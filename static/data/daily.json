@@ -16,6 +16,36 @@
       "verification_status": "feed-collected"
     },
     {
+      "date": "2026-11-28",
+      "type": "news",
+      "title": "Lab experiment shows how electrons gain energy during magnetic reconnection",
+      "summary": "Within a plasma, magnetic field lines can break apart and join up again in a new arrangement, releasing huge amounts of stored magnetic energy in the process. Named magnetic reconnection, this phenomenon is known to power dramatic solar flares and has also been recreated in lab…",
+      "url": "https://phys.org/news/2026-11-lab-electrons-gain-energy-magnetic.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-28",
+      "collected_at": "2026-11-28",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-11-28",
+      "type": "news",
+      "title": "Symmetry shortcut narrows the search for hidden magnetic patterns",
+      "summary": "In some magnetic materials, the spins of individual atoms line up in highly ordered patterns but point in directions that almost completely cancel out, leaving the material unmagnetized. The exact arrangement of these spins can strongly affect how electrons move through a…",
+      "url": "https://phys.org/news/2026-11-symmetry-shortcut-narrows-hidden-magnetic.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-28",
+      "collected_at": "2026-11-28",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-11-27",
       "type": "news",
       "title": "Nonlinear optical lattice boosts spatial coherence by concentrating light in a single mode",
@@ -11339,7 +11369,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-11-28T14:02:04+00:00",
+    "checked_at": "2026-11-28T22:14:45+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
@@ -11369,7 +11399,7 @@
         "source": "Phys.org — nuclear physics",
         "status": "PASS",
         "matched": 30,
-        "new": 1
+        "new": 2
       },
       {
         "source": "Physical Review Letters — Nuclear Physics",
