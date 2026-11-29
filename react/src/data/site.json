@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-11-29T14:05:07+00:00",
+  "generated": "2026-11-29T22:15:26+00:00",
   "config": {
     "live_theme": "congo",
     "base_url": "https://gezhuang0717.github.io/igisol.github.io/",
@@ -5670,6 +5670,21 @@
       "title": "Proposed experiment with ultracold atoms could settle a decades-old debate about quantum particle arrival times",
       "summary": "Despite its success in explaining phenomena such as the wavelike behavior of particles, quantum theory has no universally accepted answer to what seems like a very basic question: How long does it take a particle to reach a specific location or detector after it is emitted?…",
       "url": "https://phys.org/news/2026-11-ultracold-atoms-decades-debate-quantum.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-29",
+      "collected_at": "2026-11-29",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-11-29",
+      "type": "news",
+      "title": "Two experiments extend qubit lifetime without repeated error syndrome measurements",
+      "summary": "Quantum technologies, systems that process, store or collect data leveraging quantum mechanical effects, may outperform their classical counterparts in some tasks. However, the delicate quantum states they use to encode and process information can be easily disrupted by…",
+      "url": "https://phys.org/news/2026-11-qubit-lifetime-error-syndrome.html",
       "source": "Phys.org — nuclear physics",
       "tags": [
         "nuclear"

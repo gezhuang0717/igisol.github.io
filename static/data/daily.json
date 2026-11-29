@@ -16,6 +16,21 @@
       "verification_status": "feed-collected"
     },
     {
+      "date": "2026-11-29",
+      "type": "news",
+      "title": "Two experiments extend qubit lifetime without repeated error syndrome measurements",
+      "summary": "Quantum technologies, systems that process, store or collect data leveraging quantum mechanical effects, may outperform their classical counterparts in some tasks. However, the delicate quantum states they use to encode and process information can be easily disrupted by…",
+      "url": "https://phys.org/news/2026-11-qubit-lifetime-error-syndrome.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-29",
+      "collected_at": "2026-11-29",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-11-28",
       "type": "news",
       "title": "Why squeezing a rock can pull it apart",
@@ -11384,7 +11399,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-11-29T14:05:05+00:00",
+    "checked_at": "2026-11-29T22:15:25+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
