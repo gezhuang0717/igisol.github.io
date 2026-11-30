@@ -17,6 +17,254 @@
       "verification_status": "feed-collected"
     },
     {
+      "date": "2026-11-30",
+      "type": "job",
+      "title": "Tenure-Track Assistant Professor of Theoretical Hadronic Nuclear Physics — Florida State U., Tallahassee (main)",
+      "summary": "North America · deadline 2027-01-31 · JUNIOR. The Department of Physics at Florida State University (FSU) invites applications for a full- time, tenure-track Assistant Professor position in Theoretical Hadronic Nuclear Physics, with an anticipated start date of August 2027.…",
+      "url": "https://inspirehep.net/jobs/3235252",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "deadline": "2027-01-31",
+      "collected_at": "2026-11-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-11-30",
+      "type": "job",
+      "title": "Associate Professor in Instrumentation in Nuclear Physics — Nantes U.",
+      "summary": "Europe · deadline 2027-03-31 · SENIOR. Foreseeing associate professor in Instrumentation in Nuclear Physics , at Nantes University / Subatech starting in September 2027. The successful candidate will play a key role in advancing both research and academic programs within the…",
+      "url": "https://inspirehep.net/jobs/3235250",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "deadline": "2027-03-31",
+      "collected_at": "2026-11-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-11-30",
+      "type": "job",
+      "title": "Postdoctoral positions — Madrid, Autonoma U.",
+      "summary": "Europe · deadline 2027-01-08 · POSTDOC. The Institute for Theoretical Physics (IFT UAM-CSIC) announces a new call for postdoctoral positions associated with the Severo Ochoa Excellence Center CEX2025. Selected candidates will carry out their research activities within one of…",
+      "url": "https://inspirehep.net/jobs/3234751",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "deadline": "2027-01-08",
+      "collected_at": "2026-11-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-11-30",
+      "type": "job",
+      "title": "Postdoctoral Researcher in Experimental Neutrino Physics — JUNO and TRIDENT — Tsung-Dao Lee Inst., Shanghai",
+      "summary": "Asia · deadline 2027-03-31 · POSTDOC. Postdoctoral Researcher in Experimental Neutrino Physics — JUNO and TRIDENT Tsung-Dao Lee Institute, Shanghai Jiao Tong University The Tsung-Dao Lee Institute (TDLI) at Shanghai Jiao Tong University (SJTU) invites applications for a…",
+      "url": "https://inspirehep.net/jobs/3234304",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-28",
+      "deadline": "2027-03-31",
+      "collected_at": "2026-11-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-11-30",
+      "type": "job",
+      "title": "Postdoctoral positions at IFT associated with Severo Ochoa Excellence Center — U. Autonoma, Madrid (main)",
+      "summary": "Europe · deadline 2027-01-08 · POSTDOC. Postdoctoral positions at IFT associated with Severo Ochoa Excellence Center The Institute for Theoretical Physics (IFT UAM-CSIC ) announces a new call for postdoctoral positions associated with the Severo Ochoa Excellence Center CEX2025.…",
+      "url": "https://inspirehep.net/jobs/3234259",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-27",
+      "deadline": "2027-01-08",
+      "collected_at": "2026-11-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-11-30",
+      "type": "news",
+      "title": "No smooth fluid with one pressure holds open the classic wormhole in the simplest gravity coupling curvature to matter",
+      "summary": "Can a wormhole be held open by the simplest kind of matter, a fluid with the same pressure in every direction, if gravity is modified? My colleague Davide Batic, our doctoral student Mark Essa Sukaiti and I tested this in the simplest theory in which curvature and matter are…",
+      "url": "https://phys.org/news/2026-11-smooth-fluid-pressure-classic-wormhole.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "collected_at": "2026-11-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-11-30",
+      "type": "news",
+      "title": "One microcomb does the work of two in picometer-precision distance measurements",
+      "summary": "Dissipative Kerr solitons in optical microresonators have revolutionized frequency comb technology, enabling chip-scale integration of spectrometers, optical frequency synthesizers, optical clocks and lidar systems. However, integrated solitons have traditionally lacked agile…",
+      "url": "https://phys.org/news/2026-11-microcomb-picometer-precision-distance.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "collected_at": "2026-11-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-11-30",
+      "type": "news",
+      "title": "Highly sensitive optical sensor boosts detection performance by reducing 'dark current'",
+      "summary": "A research team led by Professor Seo-Jin Ko of the Department of Energy Science and Engineering at DGIST, in collaboration with a team led by Professor Han Young Woo of the Department of Chemistry at Korea University and other researchers, has developed a highly sensitive…",
+      "url": "https://phys.org/news/2026-11-highly-sensitive-optical-sensor-boosts.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "collected_at": "2026-11-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-11-30",
+      "type": "news",
+      "title": "Team reports first direct measurement of shortest-ever high-energy X-ray pulses",
+      "summary": "Researchers at the U.S. Department of Energy's (DOE) SLAC National Accelerator Laboratory developed a new \"stopwatch\" that clocks extremely fast, high-energy X-ray pulses. The new tool is the first to provide direct measurements of the fast, high-energy, or \"hard,\" X-ray pulses…",
+      "url": "https://phys.org/news/2026-11-team-shortest-high-energy-ray.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "collected_at": "2026-11-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-11-30",
+      "type": "news",
+      "title": "The squishy physics behind sticky notes",
+      "summary": "Tim Atherton thinks sticky notes are a masterpiece of design and engineering. Consider the challenges they overcome: They adhere to all kinds of surfaces, stay put for long periods and don't leave marks when removed. These feats can be attributed to the glue-like lining on the…",
+      "url": "https://phys.org/news/2026-11-squishy-physics-sticky.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "collected_at": "2026-11-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-11-30",
+      "type": "paper",
+      "title": "Experimental Demonstration of the Timelike Unruh Effect with a Trapped-Ion System",
+      "summary": "Author(s): Zhenghao Luo, Yi Li, Xingyu Zhao, Zihan Xie, Zehua Tian, and Yiheng Lin A phenomenon thought for decades to require an unattainable acceleration has been reproduced by modulating the internal clock of a trapped ion. [Phys. Rev. Lett. 137, 230201] Published Mon Nov…",
+      "url": "http://link.aps.org/doi/10.1103/fckc-3kbv",
+      "source": "Physical Review Letters — traps, masses & astrophysics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "collected_at": "2026-11-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-11-30",
+      "type": "paper",
+      "title": "Solid-State Nuclear Clock Based on VUV Absorption Spectroscopy of $^{229}\\mathrm{Th}$",
+      "summary": "Author(s): Pengfei Wang, Xu-Fei Yin, Hanlin Wang, Jinming Liu, Qichen Qin, Zhouzhi Tan, Chengrun Leng, Mingxuan Zhang, Zixuan Li, Wenxin Bu, Xuan Fan, Yihang Liu, Kjeld Beeks, Luca Toscani De Col, Benedikt Gerstenecker, Sebastian Lahs, Meng Wang, Tung-Hsun Chung, Yong-Heng Huo,…",
+      "url": "http://link.aps.org/doi/10.1103/kpbs-7d6l",
+      "source": "Physical Review Letters — traps, masses & astrophysics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "collected_at": "2026-11-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-11-30",
+      "type": "paper",
+      "title": "Evolution of chiral geometry along the odd-odd $^{74–84}\\mathrm{Rb}$ isotopic chain: A triaxial projected shell model analysis",
+      "summary": "Author(s): Meena Sharma, Aneeqa Basheer, Manvi Rajput, Suram Singh, Naresh Sharma, G. H. Bhat, S. Jehangir, Arun Bharti, and J. A. Sheikh The positive-parity rotational bands in odd-odd $^{74–84}\\mathrm{Rb}$ isotopes are investigated within the framework of the triaxial…",
+      "url": "http://link.aps.org/doi/10.1103/wcsg-lzkz",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "collected_at": "2026-11-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-11-30",
+      "type": "paper",
+      "title": "Tilted geometry of the pion emission source in $\\mathrm{Au}+\\mathrm{Au}$ collisions in the beam energy scan at the BNL Relativistic Heavy Ion Collider",
+      "summary": "Author(s): B. E. Aboona et al. (STAR Collaboration) We present the first systematic measurement of the tilt of the pion emission source in relativistic $\\mathrm{Au}+\\mathrm{Au}$ collisions at center-of-mass energies per nucleon pair, $\\sqrt{{s}_{\\mathrm{NN}}}=7.7$, 14.5, 17.3,…",
+      "url": "http://link.aps.org/doi/10.1103/zzcf-hysy",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "collected_at": "2026-11-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-11-30",
+      "type": "paper",
+      "title": "$^{3}\\mathrm{He}(α,γ)^{7}\\mathrm{Be} γ$-ray angular distribution: Measured, and calculated by effective field theory",
+      "summary": "Author(s): S. Turkat et al. The $^{3}\\mathrm{He}(α,γ)^{7}\\mathrm{Be}$ reaction takes place in several distinct astrophysical scenarios. First, in solar hydrogen burning, $^{3}\\mathrm{He}(α,γ)^{7}\\mathrm{Be}$ controls the competition between the $\\mathit{pp}$-I chain, on the one…",
+      "url": "http://link.aps.org/doi/10.1103/f2lz-s7l7",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "collected_at": "2026-11-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-11-30",
+      "type": "paper",
+      "title": "Hall effect of trions",
+      "summary": "Nature Physics, Published online: 30 November 2026; doi:10.1038/s41567-026-03541-8 Trions, three charged particles tethered together by Coulomb interactions, are observed to move together in magnetic fields, even though the magnetic forces acting on the constituent positive and…",
+      "url": "https://www.nature.com/articles/s41567-026-03541-8",
+      "source": "Nature Physics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "collected_at": "2026-11-30",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-11-29",
       "type": "news",
       "title": "Proposed experiment with ultracold atoms could settle a decades-old debate about quantum particle arrival times",
@@ -11415,7 +11663,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-11-30T10:31:03+00:00",
+    "checked_at": "2026-11-30T22:53:09+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
@@ -11427,13 +11675,13 @@
         "source": "arXiv — nuclear masses, Q-values & astrophysics",
         "status": "PASS",
         "matched": 1,
-        "new": 1
+        "new": 0
       },
       {
         "source": "INSPIRE-HEP Jobs — nuclear physics",
         "status": "PASS",
-        "matched": 0,
-        "new": 0
+        "matched": 5,
+        "new": 5
       },
       {
         "source": "APS Physics — news",
@@ -11445,7 +11693,7 @@
         "source": "Phys.org — nuclear physics",
         "status": "PASS",
         "matched": 30,
-        "new": 0
+        "new": 5
       },
       {
         "source": "Physical Review Letters — Nuclear Physics",
@@ -11456,20 +11704,20 @@
       {
         "source": "Physical Review Letters — traps, masses & astrophysics",
         "status": "PASS",
-        "matched": 0,
-        "new": 0
+        "matched": 2,
+        "new": 2
       },
       {
         "source": "Physical Review C",
         "status": "PASS",
-        "matched": 9,
-        "new": 0
+        "matched": 11,
+        "new": 3
       },
       {
         "source": "Nature Physics",
         "status": "PASS",
         "matched": 7,
-        "new": 0
+        "new": 1
       },
       {
         "source": "TRIUMF news",
