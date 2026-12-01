@@ -107,6 +107,144 @@
       "verification_status": "feed-collected"
     },
     {
+      "date": "2026-12-01",
+      "type": "job",
+      "title": "KSETA Europe: PhD positions in theoretical and experimental (astro-)particle physics and enabling technologies — KIT, Karlsruhe",
+      "summary": "Europe · deadline 2027-01-31 · PHD. The „Karlsruhe School of Elementary Particle and Astroparticle Physics: Science and Technology (KSETA)” is the Doctoral School of the KIT Center Elementary Particle and Astroparticle Physics (KCETA) at KIT (Germany). The MSCA COFUND program…",
+      "url": "https://inspirehep.net/jobs/3235787",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-01",
+      "deadline": "2027-01-31",
+      "collected_at": "2026-12-01",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "job",
+      "title": "Associate Professor (Maître de Conférences) in Subatomic Physics — U. Paris-Saclay",
+      "summary": "Europe · deadline 2026-12-11 · JUNIOR. Permanent faculty positions ( Maître/Maîtresse de conférences , MCF, approximately equivalent to Assistant Professor) in Section 29 (Subatomic Physics) are expected to open at Université Paris-Saclay (IJCLab) during the 2027 recruitment…",
+      "url": "https://inspirehep.net/jobs/3235759",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-01",
+      "deadline": "2026-12-11",
+      "collected_at": "2026-12-01",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "news",
+      "title": "Tying Bright Light in Knots",
+      "summary": "Author(s): Philip Ball A new type of knotted light structure can trap and move tiny particles. [Physics 19, 165] Published Tue Dec 01, 2026",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.165",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-01",
+      "collected_at": "2026-12-01",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "news",
+      "title": "Computer simulations of cellular membranes offer a step toward the virtual cell",
+      "summary": "A living cell, recreated on a computer, in which every molecule and process behaves just as it would in reality. EMBL scientists and collaborators have brought this dream a step closer: They developed a method that makes it possible to simulate the dynamics of cell membranes…",
+      "url": "https://phys.org/news/2026-12-simulations-cellular-membranes-virtual-cell.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-01",
+      "collected_at": "2026-12-01",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "news",
+      "title": "From lead to helium: Study points to the smallest collision systems yet for probing quark-gluon plasma",
+      "summary": "A study led by University of Cape Town (UCT) doctoral candidate Coleridge Faraday and associate professor Will Horowitz from the Department of Physics suggests that future experiments could search for jet quenching in systems as small as helium and lithium. The findings could…",
+      "url": "https://phys.org/news/2026-12-helium-smallest-collision-probing-quark.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-01",
+      "collected_at": "2026-12-01",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "news",
+      "title": "Quantum light technique reveals how a molecule's surroundings affect its behavior",
+      "summary": "Whether they're part of a material, a chemical reaction or a biological system, molecules are constantly interacting with their surroundings. Those interactions can change how molecules behave, sometimes on timescales so short that scientists measure them in femtoseconds, or…",
+      "url": "https://phys.org/news/2026-12-quantum-technique-reveals-molecule-affect.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-01",
+      "collected_at": "2026-12-01",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "news",
+      "title": "Label-free microscopy advances bring finer detail and faster imaging to living tissue cells",
+      "summary": "How can we see, in as much detail as possible, what is invisible to the naked eye? This is one of the key challenges faced by biologists and medical researchers who rely on microscopes to detect the earliest and smallest changes in the body and diagnose disease. High-quality…",
+      "url": "https://phys.org/news/2026-12-free-microscopy-advances-finer-faster.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-01",
+      "collected_at": "2026-12-01",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "news",
+      "title": "Cells on the move: Scientists discover what drives cell state transitions",
+      "summary": "Collective cell migration occurs when groups of cells move together. It shapes embryos, helps repair damaged tissue and drives the spread of cancer. Understanding the physical and molecular factors behind this movement is essential. A team at the Cluster of Excellence Physics…",
+      "url": "https://phys.org/news/2026-12-cells-scientists-cell-state-transitions.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-01",
+      "collected_at": "2026-12-01",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "paper",
+      "title": "Non-Efimovian Two-Neutron Halos with an $s$-Wave Core-Neutron Resonance",
+      "summary": "Author(s): Lucas Platter and Dam Thanh Son We consider two-neutron halo nuclei in which the neutron core subsystem displays a resonance close to threshold. Such resonances can be generated in an effective field theory in which the scattering length and effective range are…",
+      "url": "http://link.aps.org/doi/10.1103/4wg7-vjj3",
+      "source": "Physical Review Letters — Nuclear Physics",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-01",
+      "collected_at": "2026-12-01",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-11-30",
       "type": "preprint",
       "title": "Kilonova Signatures of Nuclear Mass Model and Composition Variations",
@@ -11769,25 +11907,23 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-01T06:05:06+00:00",
+    "checked_at": "2026-12-01T23:41:52+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
-        "status": "PASS",
-        "matched": 0,
-        "new": 0
+        "status": "FAILED",
+        "error": "HTTP Error 403: Forbidden"
       },
       {
         "source": "arXiv — nuclear masses, Q-values & astrophysics",
-        "status": "PASS",
-        "matched": 1,
-        "new": 1
+        "status": "FAILED",
+        "error": "HTTP Error 403: Forbidden"
       },
       {
         "source": "INSPIRE-HEP Jobs — nuclear physics",
         "status": "PASS",
-        "matched": 5,
-        "new": 0
+        "matched": 7,
+        "new": 2
       },
       {
         "source": "APS Physics — news",
@@ -11805,18 +11941,18 @@
         "source": "Physical Review Letters — Nuclear Physics",
         "status": "PASS",
         "matched": 30,
-        "new": 0
+        "new": 1
       },
       {
         "source": "Physical Review Letters — traps, masses & astrophysics",
         "status": "PASS",
-        "matched": 0,
+        "matched": 2,
         "new": 0
       },
       {
         "source": "Physical Review C",
         "status": "PASS",
-        "matched": 9,
+        "matched": 11,
         "new": 0
       },
       {
