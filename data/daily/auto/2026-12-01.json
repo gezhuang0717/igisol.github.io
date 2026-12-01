@@ -1,0 +1,111 @@
+{
+  "entries": [
+    {
+      "date": "2026-12-01",
+      "type": "preprint",
+      "title": "Systematic Study of the $Q$-Value-Dependent Surface Diffuseness and $α$-Decay Half-Lives of Superheavy Nuclei within the Coulomb and Proximity Potential Model",
+      "summary": "Zhengwei Duan et al. — The influence of a $Q$-value-dependent surface diffuseness is systematically investigated within the Coulomb and proximity potential model (CPPM) for 498 heavy and superheavy nuclei with $Z=61$-118. The results reveal an approximately linear dependence of…",
+      "url": "https://arxiv.org/abs/2611.39657v1",
+      "source": "arXiv — nuclear masses, Q-values & astrophysics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-29",
+      "arxiv": "2611.39657v1",
+      "collected_at": "2026-12-01",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "news",
+      "title": "The Unruh Effect, Without the Acceleration",
+      "summary": "Author(s): Mengjie Wang A phenomenon thought for decades to require an unattainable acceleration has been reproduced by modulating the internal clock of a trapped ion. [Physics 19, 160] Published Mon Nov 30, 2026",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.160",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "collected_at": "2026-12-01",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "news",
+      "title": "Flashing hologram demonstrates a new type of optical meta-atom",
+      "summary": "Researchers have demonstrated a new type of optical meta-atom for visible light that can be switched on and off electrically. The technology was demonstrated with a hologram of a flashing star. According to the Linköping University researchers behind the study, published in…",
+      "url": "https://phys.org/news/2026-11-hologram-optical-meta-atom.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "collected_at": "2026-12-01",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "news",
+      "title": "Modeling raindrops of all sizes—a quantum computing approach",
+      "summary": "Kazumasa Ueno and Hiroaki Miura from the University of Tokyo have developed a quantum computing approach to modeling rain droplet formation that achieves the same level of accuracy as conventional classical methods with lower computational costs. This proof-of-concept study may…",
+      "url": "https://phys.org/news/2026-11-raindrops-sizes-quantum-approach.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "collected_at": "2026-12-01",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "news",
+      "title": "A black hole's singularity may lie forever out of reach for certain quantum probes",
+      "summary": "At the center of a black hole lives an infinitely dense point, called a singularity, that contains all of the mass that black hole has \"consumed.\" However, physicists do not yet know whether that point is a real physical object or whether our current knowledge of physics is…",
+      "url": "https://phys.org/news/2026-11-black-hole-singularity-quantum-probes.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "collected_at": "2026-12-01",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "news",
+      "title": "'Electron Tesla valve' shows how electrons can flow like a fluid",
+      "summary": "Inspired by a groundbreaking fluid valve designed by Nikola Tesla over a century ago, physicists in Russia have found compelling evidence that electrons can flow collectively, just like a viscous fluid.",
+      "url": "https://phys.org/news/2026-11-electron-tesla-valve-electrons-fluid.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "collected_at": "2026-12-01",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "news",
+      "title": "Why ice is so slippery—just a millimeter of sliding can make it slicker",
+      "summary": "Walking on ice is notoriously difficult, as our feet tend to slip and this increases the risk of accidents. Many scientists have tried to understand why ice is so slippery, often proposing different theory-based explanations.",
+      "url": "https://phys.org/news/2026-11-ice-slippery-millimeter-slicker.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "collected_at": "2026-12-01",
+      "verification_status": "feed-collected"
+    }
+  ],
+  "fetched": "2026-12-01T06:05:06+00:00"
+}
