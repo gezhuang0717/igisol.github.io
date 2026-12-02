@@ -106,7 +106,206 @@
       "published": "2026-12-01",
       "collected_at": "2026-12-02",
       "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-02",
+      "type": "preprint",
+      "title": "Structural response of $^{64}$Ge and $^{130}$Cd to superstrong magnetic fields: A covariant density functional study",
+      "summary": "I. Mavroudis et al. — Superstrong magnetic fields, potentially present in magnetars or transient astrophysical events, break time-reversal symmetry and may modify single-particle levels and bulk nuclear structure. We investigate the magnetic response of $^{64}$Ge and…",
+      "url": "https://arxiv.org/abs/2611.41152v1",
+      "source": "arXiv — nuclear masses, Q-values & astrophysics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-11-30",
+      "arxiv": "2611.41152v1",
+      "collected_at": "2026-12-02",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-02",
+      "type": "job",
+      "title": "Postdoctoral researcher for DESIR Multipurpose Decay Station and preparation of first TAGS experiments at DESIR — SUBATECH, Nantes, Nantes U.",
+      "summary": "Europe · deadline 2026-12-20 · POSTDOC. Your mission We are looking for a postdoctoral researcher with strong instrumentation and detector development skills to join the Nuclear Structure and Energy (SEN) group at SUBATECH, Nantes, France. The postdoc will be involved in the…",
+      "url": "https://inspirehep.net/jobs/3236540",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-02",
+      "deadline": "2026-12-20",
+      "collected_at": "2026-12-02",
+      "verification_status": "feed-collected",
+      "facility_ids": [
+        "ganil-spiral2"
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "type": "job",
+      "title": "Postdoctoral Position in Experimental High-Energy Physics — South China Normal U.",
+      "summary": "Asia · deadline 2027-12-01 · POSTDOC. The Experimental High-Energy Nuclear Physics Group at the Institute of Quantum Matter (IQM), South China Normal University (SCNU), is led by two faculty members, Prof. Shuai Yang and Prof. Zaochen Ye. The group conducts experimental…",
+      "url": "https://inspirehep.net/jobs/3235818",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-02",
+      "deadline": "2027-12-01",
+      "collected_at": "2026-12-02",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-02",
+      "type": "news",
+      "title": "Keeping Time with Correlated Quantum Ticks",
+      "summary": "Author(s): Mischa Woods Calculations show that quantum correlations between a clock’s ticks can suppress the accumulation of timing errors, improving its precision over many ticks. [Physics 19, 164] Published Wed Dec 02, 2026",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.164",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-02",
+      "collected_at": "2026-12-02",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-02",
+      "type": "news",
+      "title": "Chiral Phonons on Simple Surfaces",
+      "summary": "Author(s): Charles Day Calculations reveal that the surfaces of symmetric crystals can host circular quantized lattice vibrations. [Physics 19, s150] Published Wed Dec 02, 2026",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.s150",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-02",
+      "collected_at": "2026-12-02",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-02",
+      "type": "news",
+      "title": "The making of a record-breaking magnet",
+      "summary": "Berkeley Lab researchers built a 6-tesla class, high-temperature superconducting dipole magnet, the strongest of its kind. The achievement offers a new blueprint for developing advanced magnets for high-energy physics research and fusion energy sources.",
+      "url": "https://phys.org/news/2026-12-magnet.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-02",
+      "collected_at": "2026-12-02",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-02",
+      "type": "news",
+      "title": "Biomolecular condensates balance photosynthesis and drought response in rice",
+      "summary": "Osmotic stress triggers liquid-liquid phase separation (LLPS) of the rice transcription factor OsbZIP13, driving the formation of nuclear condensates that redirect its transcriptional activity from growth-related processes to stress adaptation. A recent study by researchers…",
+      "url": "https://phys.org/news/2026-12-biomolecular-condensates-photosynthesis-drought-response.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-02",
+      "collected_at": "2026-12-02",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-02",
+      "type": "news",
+      "title": "RNA droplets—linked to brain disorders—age from the inside out",
+      "summary": "RNA droplets can harden as they age, potentially disrupting cellular function and contributing to neurodegenerative disorders like Huntington's disease. It turns out that this hardening begins on the inside of the droplet, according to a new University at Buffalo–led study that…",
+      "url": "https://phys.org/news/2026-12-rna-droplets-linked-brain-disorders.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-02",
+      "collected_at": "2026-12-02",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-02",
+      "type": "news",
+      "title": "Fusion experiments clear two milestones for plasma stability and pressure",
+      "summary": "Zap Energy's recent fusion campaigns have delivered its highest-performance plasma stability and compression results to date. Results from the company's Fusion Z-pinch Experiment (FuZE) platforms have been accepted as meeting two milestones in the U.S. Department of Energy's…",
+      "url": "https://phys.org/news/2026-12-fusion-milestones-plasma-stability-pressure.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-02",
+      "collected_at": "2026-12-02",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-02",
+      "type": "news",
+      "title": "Scientists reveal how butterflies build their brilliant colors in real time",
+      "summary": "By following changes in reflected light inside living butterfly pupae, new research reveals how nature constructs one of its most intricate nanoscale structures.",
+      "url": "https://phys.org/news/2026-12-scientists-reveal-butterflies-brilliant-real.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-02",
+      "collected_at": "2026-12-02",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-02",
+      "type": "paper",
+      "title": "Hidden phase boundary reveals multicomponent superconductivity in UTe 2",
+      "summary": "Nature Physics, Published online: 02 December 2026; doi:10.1038/s41567-026-03517-8 Multiple forms of superconducting order can in principle coexist within a single material, but demonstrating this coexistence has proved difficult. Now, multicomponent superconductivity has been…",
+      "url": "https://www.nature.com/articles/s41567-026-03517-8",
+      "source": "Nature Physics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-02",
+      "collected_at": "2026-12-02",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-02",
+      "type": "paper",
+      "title": "Anomalous diffusion and localization in a disorder-free atomic mixture",
+      "summary": "Nature Physics, Published online: 02 December 2026; doi:10.1038/s41567-026-03539-2 Whether quantum interference can disrupt diffusion without external disorder remains unclear. A temperature-driven crossover from diffusion to subdiffusion has now been observed in an ultracold…",
+      "url": "https://www.nature.com/articles/s41567-026-03539-2",
+      "source": "Nature Physics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-02",
+      "collected_at": "2026-12-02",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-02",
+      "type": "news",
+      "title": "IAEA Uses Nuclear Science to Assess Nepal’s Water Resources After Devastating Floods",
+      "url": "http://www.iaea.org/newscenter/pressreleases/iaea-uses-nuclear-science-to-assess-nepals-water-resources-after-devastating-floods",
+      "source": "IAEA — nuclear science news",
+      "tags": [
+        "facility"
+      ],
+      "lang": "en",
+      "collected_at": "2026-12-02",
+      "verification_status": "feed-collected"
     }
   ],
-  "fetched": "2026-12-02T07:14:40+00:00"
+  "fetched": "2026-12-02T23:19:38+00:00"
 }
