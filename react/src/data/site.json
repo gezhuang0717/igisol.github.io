@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-02T23:19:40+00:00",
+  "generated": "2026-12-03T06:26:25+00:00",
   "config": {
     "live_theme": "congo",
     "base_url": "https://gezhuang0717.github.io/igisol.github.io/",
@@ -5664,6 +5664,145 @@
     }
   ],
   "daily": [
+    {
+      "date": "2026-12-03",
+      "type": "preprint",
+      "title": "Unified deep neural network for $β$-decay rates and $β$-delayed neutron emission probabilities",
+      "summary": "To Chung Yiu et al. — A unified deep neural network for nuclear $β$-decay rates and $β$-delayed neutron emission probabilities is developed, based on the Gross theory of $β$ decay. Instead of directly learning from experimental data, the neural network is trained to predict the…",
+      "url": "https://arxiv.org/abs/2612.03580v1",
+      "source": "arXiv — nuclear masses, Q-values & astrophysics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-02",
+      "arxiv": "2612.03580v1",
+      "collected_at": "2026-12-03",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "preprint",
+      "title": "Shell-model study for weak interaction rates of $rp$-process waiting point nuclei",
+      "summary": "Shweta Sharma et al. — In this work, the weak interaction rates for $rp$-process waiting-point nuclei, i.e., $^{64}$Ge, $^{68}$Se, $^{72}$Kr, $^{76}$Sr, $^{80}$Zr, $^{84}$Mo, $^{88}$Ru, $^{92}$Pd, $^{96}$Cd, and $^{100}$Sn are calculated using shell-model. The JUN45 and GWBXG…",
+      "url": "https://arxiv.org/abs/2612.03223v1",
+      "source": "arXiv — nuclear masses, Q-values & astrophysics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-02",
+      "arxiv": "2612.03223v1",
+      "collected_at": "2026-12-03",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "preprint",
+      "title": "Shell Model Methods, Statistical Nuclear Reactions, and Beta-delayed Neutron Emission",
+      "summary": "Oliver Gorton — An ongoing problem in nuclear physics is our ability to predict the rate of neutron and gamma emission of short-lived nuclei. This is especially true for beta-delayed neutron emission, an important but understudied reaction relevant to r-process nucleosynthesis…",
+      "url": "https://arxiv.org/abs/2612.02698v1",
+      "source": "arXiv — nuclear masses, Q-values & astrophysics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-01",
+      "arxiv": "2612.02698v1",
+      "collected_at": "2026-12-03",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "news",
+      "title": "Whole-cell analysis could make metabolic fluorescence imaging faster and more accurate",
+      "summary": "Cells contain naturally fluorescent molecules that can reveal how they produce and use energy. Fluorescence lifetime imaging microscopy (FLIM) can measure changes in metabolic cofactors such as NADH and NADPH without fluorescent labels. But these molecules emit relatively…",
+      "url": "https://phys.org/news/2026-12-cell-analysis-metabolic-fluorescence-imaging.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-02",
+      "collected_at": "2026-12-03",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "news",
+      "title": "Nanoscale simulations could help engineers develop stronger materials for body armor and smartphones",
+      "summary": "A smartphone screen that doesn't shatter after being dropped. Body armor that protects the wearer against bullets. A satellite that doesn't get damaged when a micrometeorite slams into it. Manufacturers are constantly improving materials that protect against impacts.",
+      "url": "https://phys.org/news/2026-12-nanoscale-simulations-stronger-materials-body.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-02",
+      "collected_at": "2026-12-03",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "news",
+      "title": "UV LIDAR for continuous wind and temperature measurements in the middle atmosphere",
+      "summary": "Weather forecasts and climate simulations place different demands on measurement data. Weather models need current data to capture the state of the atmosphere as accurately as possible. Climate models, by contrast, require long-term measurements from widely distributed…",
+      "url": "https://phys.org/news/2026-12-uv-lidar-temperature-middle-atmosphere.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-02",
+      "collected_at": "2026-12-03",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "news",
+      "title": "First 4D electron microscopy videos show nanoparticles changing shape in liquid",
+      "summary": "A nanoparticle changing shape in liquid can be hard to understand from a flat image. Researchers have developed an automated imaging method that captures its structure in three dimensions and tracks how it changes over time. This work marks the first demonstration of 4D…",
+      "url": "https://phys.org/news/2026-12-4d-electron-microscopy-videos-nanoparticles.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-02",
+      "collected_at": "2026-12-03",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "news",
+      "title": "Papermaking byproduct combined with cellulose nanocrystals doubles the strength of wood glue",
+      "summary": "Lignin, a natural polymer that provides structural support to plants, is one of the major byproducts of the pulp and paper industry. Although industrial lignin is produced in large quantities, most of it is burned for energy recovery, with only around 2% converted into…",
+      "url": "https://phys.org/news/2026-12-papermaking-byproduct-combined-cellulose-nanocrystals.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-02",
+      "collected_at": "2026-12-03",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "paper",
+      "title": "Multinucleon Transfer Reactions and the Emergence and the Evolution of the Compound Nucleus",
+      "summary": "Author(s): Matthew Kafker and Aurel Bulgac We present the first implementation of a novel extension of the generator coordinate method (GCM), dubbed the enhanced GCM (eGCM), which is applied to the grazing multinucleon transfer (MNT) reaction…",
+      "url": "http://link.aps.org/doi/10.1103/k3xw-68xl",
+      "source": "Physical Review Letters — Nuclear Physics",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-02",
+      "collected_at": "2026-12-03",
+      "verification_status": "feed-collected"
+    },
     {
       "date": "2026-12-02",
       "type": "news",
