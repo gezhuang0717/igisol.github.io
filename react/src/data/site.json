@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-03T06:26:25+00:00",
+  "generated": "2026-12-03T20:54:58+00:00",
   "config": {
     "live_theme": "congo",
     "base_url": "https://gezhuang0717.github.io/igisol.github.io/",
@@ -5800,6 +5800,115 @@
       ],
       "lang": "en",
       "published": "2026-12-02",
+      "collected_at": "2026-12-03",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "news",
+      "title": "Ultrathin coatings enable faster, longer-lasting water electrolysis catalysts",
+      "summary": "A research team has developed a technology that simultaneously enhances the performance and durability of water electrolysis catalysts by applying an ultrathin surface coating approximately 5 nanometers (nm) thick. Through a simple surface treatment, the researchers achieved…",
+      "url": "https://phys.org/news/2026-12-ultrathin-coatings-enable-faster-longer.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-03",
+      "collected_at": "2026-12-03",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "news",
+      "title": "Tardigrade cells reveal new clues to surviving extreme dehydration",
+      "summary": "Tardigrades are among the most resilient organisms in the world. These microscopic creatures can lose almost all their water content without perishing. Now, an international research team led by Alwin Köhler from Max Perutz Labs, a joint research institution of the Medical…",
+      "url": "https://phys.org/news/2026-12-tardigrade-cells-reveal-clues-surviving.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-03",
+      "collected_at": "2026-12-03",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "news",
+      "title": "Scientists demonstrate elusive rarefaction shock waves that were predicted more than 80 years ago",
+      "summary": "Compression shock waves are a well-known physical phenomenon. Put simply, they involve a sudden, sharp increase in pressure. They occur, for example, around the nose and along the leading edges of the wings of a supersonic aircraft such as the Concorde. Because the aircraft…",
+      "url": "https://phys.org/news/2026-12-scientists-elusive-rarefaction-years.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-03",
+      "collected_at": "2026-12-03",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "news",
+      "title": "Researchers develop high-gain tunable single-frequency laser amplifier",
+      "summary": "A research team led by professor Zhang Tianshu at the Hefei Institutes of Physical Science of the Chinese Academy of Sciences has developed a single-frequency cascaded fiber–Innoslab hybrid laser amplification system. The system amplifies a 13 mW seed laser to an average output…",
+      "url": "https://phys.org/news/2026-12-high-gain-tunable-frequency-laser.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-03",
+      "collected_at": "2026-12-03",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "news",
+      "title": "Tiny optical device brings hidden details in human cells into focus by using a metasurface to manipulate light",
+      "summary": "Researchers from the ARC Centre of Excellence for Transformative Meta-Optical Systems (TMOS) at the University of Melbourne, working with colleagues at the Peter MacCallum Cancer Center, have developed an ultrathin optical device that reveals the structure of biological cells,…",
+      "url": "https://phys.org/news/2026-12-tiny-optical-device-hidden-human.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-03",
+      "collected_at": "2026-12-03",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "paper",
+      "title": "Observation of Position-Dependent Modifications of Nuclear Parton Distributions in Photonuclear $\\mathrm{Pb}+\\mathrm{Pb}$ Collisions with the ATLAS Detector",
+      "summary": "Author(s): G. Aad et al. (ATLAS Collaboration) Ultraperipheral Pb+Pb collisions indicate that modifications to parton distributions usually seen in nuclear hard scattering may be absent at the nuclear periphery, implying radial-position dependence. [Phys. Rev. Lett. 137,…",
+      "url": "http://link.aps.org/doi/10.1103/gl6b-2lbg",
+      "source": "Physical Review Letters — Nuclear Physics",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-03",
+      "collected_at": "2026-12-03",
+      "verification_status": "feed-collected",
+      "facility_ids": [
+        "anl-atlas"
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "type": "paper",
+      "title": "Superstrong dynamics and directional emission of a giant atom in a structured bath",
+      "summary": "Nature Physics, Published online: 03 December 2026; doi:10.1038/s41567-026-03481-3 Engineering the coupling of a transmon qubit to a structured environment realizes a giant atom and breaks spatial inversion symmetry. This enables access to the superstrong coupling crossover and…",
+      "url": "https://www.nature.com/articles/s41567-026-03481-3",
+      "source": "Nature Physics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-03",
       "collected_at": "2026-12-03",
       "verification_status": "feed-collected"
     },
