@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-04T10:33:38+00:00",
+  "generated": "2026-12-04T22:43:24+00:00",
   "config": {
     "live_theme": "congo",
     "base_url": "https://gezhuang0717.github.io/igisol.github.io/",
@@ -5798,6 +5798,157 @@
       ],
       "lang": "en",
       "published": "2026-12-03",
+      "collected_at": "2026-12-04",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-04",
+      "type": "news",
+      "title": "Blood Spectrum Captures New Information",
+      "summary": "Author(s): Mark Buchanan Data from thousands of participants suggest that the infrared spectrum of blood plasma carries rich biochemical information that could be used for diagnostic purposes. [Physics 19, 168] Published Fri Dec 04, 2026",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.168",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-04",
+      "collected_at": "2026-12-04",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-04",
+      "type": "news",
+      "title": "High-speed atomic force microscopy reveals how proteins reshape DNA for healthy cell division",
+      "summary": "Researchers at the Nano Life Science Institute (WPI-NanoLSI) at Kanazawa University have captured real-time images showing how proteins help fold and organize DNA. Using a powerful imaging technique that can follow individual molecules in motion, Keesiang Lim and Richard W.…",
+      "url": "https://phys.org/news/2026-12-high-atomic-microscopy-reveals-proteins.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-04",
+      "collected_at": "2026-12-04",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-04",
+      "type": "news",
+      "title": "Microcraters created by extreme-ultraviolet laser pulses offer a fast and precise way to process materials",
+      "summary": "Ultrashort, intense pulses of extreme-ultraviolet light could enable exceptionally precise, direct machining of material surfaces. A team of physicists from research institutions in Poland, Germany and Japan has demonstrated the potential of this innovative laser-based…",
+      "url": "https://phys.org/news/2026-12-microcraters-extreme-ultraviolet-laser-pulses.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-04",
+      "collected_at": "2026-12-04",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-04",
+      "type": "news",
+      "title": "Record-length nanopores hold molecules longer for improved detection",
+      "summary": "Oxford University chemists have built record-length protein nanopores that retain molecules for longer, which makes single-molecule sensing more precise.",
+      "url": "https://phys.org/news/2026-12-length-nanopores-molecules-longer.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-04",
+      "collected_at": "2026-12-04",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-04",
+      "type": "news",
+      "title": "Nanocrystal vibrations help turn near-infrared light into visible light at record efficiency",
+      "summary": "A research team led by Professor Lu Haipeng, associate professor of the Department of Chemistry at The Hong Kong University of Science and Technology (HKUST), has developed a lead-free system that uses vibrations within nanocrystals to help convert near-infrared (NIR) light…",
+      "url": "https://phys.org/news/2026-12-nanocrystal-vibrations-infrared-visible-efficiency.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-04",
+      "collected_at": "2026-12-04",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-04",
+      "type": "news",
+      "title": "Flexible motion of bacteriophage tail fibers modulates infection",
+      "summary": "Bacteriophages, which selectively infect bacteria, are attracting increasing interest as a promising therapeutic approach to overcome multidrug-resistant bacterial pathogens. As part of an international collaboration, a research team led by associate professor Hiroki Konno and…",
+      "url": "https://phys.org/news/2026-12-flexible-motion-bacteriophage-tail-fibers.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-04",
+      "collected_at": "2026-12-04",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-04",
+      "type": "paper",
+      "title": "Proton and neutron elastic scattering at low energies on He targets from ab initio optical potentials",
+      "summary": "Author(s): Darin C. Mumma, Matthew B. Burrows, Kristina D. Launey, Daniel Langr, and Tomáš Dytrych We construct and discuss ab initio nucleon-nucleus optical potentials at low energies for $^{3,4,6}\\mathrm{He}$ targets. In this work, we use the ab initio SA-NCSM/GF approach…",
+      "url": "http://link.aps.org/doi/10.1103/bs4y-27vj",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-03",
+      "collected_at": "2026-12-04",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-04",
+      "type": "paper",
+      "title": "Quantum skyrmion topology outlives entanglement",
+      "summary": "Nature Physics, Published online: 04 December 2026; doi:10.1038/s41567-026-03546-3 Integrated nanophotonics can be used to implement quantum information technologies. An integrated platform with on-chip preparation of quantum skyrmions enables preservation of skyrmion…",
+      "url": "https://www.nature.com/articles/s41567-026-03546-3",
+      "source": "Nature Physics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-04",
+      "collected_at": "2026-12-04",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-04",
+      "type": "paper",
+      "title": "A singular system",
+      "summary": "Nature Physics, Published online: 04 December 2026; doi:10.1038/s41567-026-03549-0 A system with two neutron stars has a barely bound orbit, which is promising for tests of general relativity. During the very close passage through the periastron, gravitational waves are emitted…",
+      "url": "https://www.nature.com/articles/s41567-026-03549-0",
+      "source": "Nature Physics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-04",
+      "collected_at": "2026-12-04",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-04",
+      "type": "paper",
+      "title": "A millisecond pulsar in an extremely eccentric double neutron star system",
+      "summary": "Nature Physics, Published online: 04 December 2026; doi:10.1038/s41567-026-03535-6 The pulsar PSR J0653+0443 features an extreme orbital eccentricity, which might be relevant for our understanding of binary stellar evolution.",
+      "url": "https://www.nature.com/articles/s41567-026-03535-6",
+      "source": "Nature Physics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-04",
       "collected_at": "2026-12-04",
       "verification_status": "feed-collected"
     },
