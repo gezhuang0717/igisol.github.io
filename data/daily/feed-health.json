@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-05T14:10:50+00:00",
+  "checked_at": "2026-12-05T22:27:40+00:00",
   "feeds": [
     {
       "source": "arXiv — ion traps & mass spectrometry",
@@ -53,7 +53,7 @@
       "source": "Nature Physics",
       "status": "PASS",
       "matched": 7,
-      "new": 1
+      "new": 0
     },
     {
       "source": "TRIUMF news",

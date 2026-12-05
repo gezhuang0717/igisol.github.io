@@ -89,7 +89,82 @@
       "published": "2026-12-04",
       "collected_at": "2026-12-05",
       "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-05",
+      "type": "news",
+      "title": "Room-temperature 'spooky action' may lead to more efficient quantum sensors",
+      "summary": "Quantum entanglement is one of the most remarkable features of quantum mechanics. When two particles become entangled, they share a special connection, which was famously described as \"spooky action at a distance\" by Albert Einstein. Measuring one particle reveals information…",
+      "url": "https://phys.org/news/2026-12-room-temperature-spooky-action-efficient.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-04",
+      "collected_at": "2026-12-05",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-05",
+      "type": "news",
+      "title": "Physicists create supersolid crystals from strongly interacting excitons",
+      "summary": "In contrast with liquids, solid materials generally retain their shape. At the quantum level, however, some materials can combine properties of solids and liquids, exhibiting unusual states of matter. Supersolids are materials that combine an ordered arrangement of particles…",
+      "url": "https://phys.org/news/2026-12-physicists-supersolid-crystals-strongly-interacting.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-04",
+      "collected_at": "2026-12-05",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-05",
+      "type": "news",
+      "title": "Turning chaos into order: A new route to self-assembling smart materials",
+      "summary": "Researchers from Koç University and the University of Edinburgh have discovered that chaotic fluid motion, rather than simply disrupting structures, can drive soft particles to spontaneously assemble into stable, densely packed clusters. Published in Nature Communications, the…",
+      "url": "https://phys.org/news/2026-12-chaos-route-smart-materials.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-03",
+      "collected_at": "2026-12-05",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-05",
+      "type": "news",
+      "title": "Element mixing stabilizes new kagome metals and lets scientists tune their magnetism",
+      "summary": "Scientists at the Department of Energy's (DOE) Oak Ridge National Laboratory (ORNL) have discovered a chemical strategy that could expand the search for new materials by making previously inaccessible structures possible.",
+      "url": "https://phys.org/news/2026-12-element-stabilizes-kagome-metals-scientists.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-03",
+      "collected_at": "2026-12-05",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-05",
+      "type": "news",
+      "title": "Researchers engineer giant atom that reshapes how light and matter interact",
+      "summary": "Researchers at EPFL have demonstrated the first \"giant atom\" in a controlled light environment, opening new possibilities for quantum simulation, quantum communication and the study of complex light-matter interactions.",
+      "url": "https://phys.org/news/2026-12-giant-atom-reshapes-interact.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-03",
+      "collected_at": "2026-12-05",
+      "verification_status": "feed-collected"
     }
   ],
-  "fetched": "2026-12-05T14:10:50+00:00"
+  "fetched": "2026-12-05T22:27:40+00:00"
 }
