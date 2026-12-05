@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-04T22:43:24+00:00",
+  "generated": "2026-12-05T14:10:52+00:00",
   "config": {
     "live_theme": "congo",
     "base_url": "https://gezhuang0717.github.io/igisol.github.io/",
@@ -5664,6 +5664,96 @@
     }
   ],
   "daily": [
+    {
+      "date": "2026-12-05",
+      "type": "news",
+      "title": "Midpoint amplifier could overcome a key barrier to long-distance quantum communication",
+      "summary": "Griffith University researchers have demonstrated a new way to boost quantum communication signals that could help overcome one of the biggest barriers to future quantum networks: signal loss over long distances.",
+      "url": "https://phys.org/news/2026-12-midpoint-amplifier-key-barrier-distance.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-04",
+      "collected_at": "2026-12-05",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-05",
+      "type": "news",
+      "title": "Rewriting the rules on how a spin glass can form",
+      "summary": "Spin glasses are among the most mysterious and least understood magnetic phases of matter. In conventional magnets, tiny magnetic moments, or spins, settle into an orderly arrangement below a certain temperature. However, in spin glasses, spins that have frustrated interactions…",
+      "url": "https://phys.org/news/2026-12-rewriting-glass.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-04",
+      "collected_at": "2026-12-05",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-05",
+      "type": "news",
+      "title": "Magnetic dopants help hot electrons go the distance in quantum dot solids",
+      "summary": "Scientists at Los Alamos National Laboratory have demonstrated a new way to move energetic \"hot\" electrons over remarkably long distances through films of semiconductor quantum dots. By incorporating magnetic manganese ions into the quantum dots, the researchers activated an…",
+      "url": "https://phys.org/news/2026-12-magnetic-dopants-hot-electrons-distance.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-04",
+      "collected_at": "2026-12-05",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-05",
+      "type": "news",
+      "title": "Physicists observe the 'time reflection' of optical light for the first time in the lab",
+      "summary": "Most people are familiar with reflections that occur at a surface, such as a mirror. But under very specific conditions, the reflection of a wave can also happen in time—without ever hitting a surface. Scientists have done this with some types of waves before, like sound waves…",
+      "url": "https://phys.org/news/2026-12-physicists-optical-lab.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-04",
+      "collected_at": "2026-12-05",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-05",
+      "type": "news",
+      "title": "Designing the 'eyes' of NASA's next great space telescope",
+      "summary": "The upcoming Habitable Worlds Observatory (HWO) telescope has a lot on its plate. In addition to searching for signs of life on Earth-sized planets around nearby stars, it also needs to explore everything from the earliest galaxies to the ocean moons in our own solar system. To…",
+      "url": "https://phys.org/news/2026-12-eyes-nasa-great-space-telescope.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-04",
+      "collected_at": "2026-12-05",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-05",
+      "type": "paper",
+      "title": "Local spectroscopy of loop current order in a kagome metal",
+      "summary": "Nature Physics, Published online: 04 December 2026; doi:10.1038/s41567-026-03498-8 Whether a loop current order underlies the time-reversal-symmetry-breaking state observed in kagome metals remains an open question. Now, atomic-scale magnetic probes reveal spectroscopic…",
+      "url": "https://www.nature.com/articles/s41567-026-03498-8",
+      "source": "Nature Physics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-04",
+      "collected_at": "2026-12-05",
+      "verification_status": "feed-collected"
+    },
     {
       "date": "2026-12-04",
       "type": "preprint",
