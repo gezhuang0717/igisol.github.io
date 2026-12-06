@@ -1,5 +1,5 @@
 {
-  "_comment": "Hand-written labels for the periodic-table panel and the Mulberry GUI. en/zh/fi/fr property labels and most definitions are taken from the GUI dump by tools/make_periodic_table.py; this file adds German/Japanese and the corrected origin classes, unit-aware IE/EA texts and the trace note.",
+  "_comment": "Hand-written labels for the periodic-table panel. en/zh/fi/fr property labels and most definitions are taken from the input table by tools/make_periodic_table.py; this file adds German/Japanese and the corrected origin classes, unit-aware IE/EA texts and the trace note.",
   "languages": [
     "en",
     "zh",
@@ -414,7 +414,7 @@
     },
     {
       "id": "gui",
-      "text": "Element names, definitions and the basic property table of the Mulberry periodic-table program (Zhuang Ge), audited against the reference data listed here.",
+      "text": "Element names, definitions and basic property data from the input table, checked against the reference data listed here.",
       "url": ""
     }
   ],
