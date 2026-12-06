@@ -14,5 +14,13 @@
     "常见观测量",
     "显示论文",
     "背景资料"
+  ],
+  "fr": [
+    "Guide thématique — quels sont les objets de ces recherches ?",
+    "Choisir un sujet pour filtrer les articles",
+    "Les sujets se recouvrent : un article peut relever de plusieurs thèmes. Les décomptes portent sur cette bibliographie, et non sur l’ensemble de la discipline. Un sujet sans article conserve son explication pédagogique ; cela n’implique pas l’existence d’une publication ici. Combinez le sujet, l’année, le rôle de l’auteur et la recherche. La spectrométrie de masse mesure les masses ; la spectroscopie optique mesure des spectres.",
+    "Observables typiques",
+    "Afficher les articles",
+    "Source de référence"
   ]
 }

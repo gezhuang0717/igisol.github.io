@@ -83,5 +83,22 @@
     "close_warning": "入力行があります。先に保存または出力してください。閉じますか？",
     "count": "{n} / {max} パネル",
     "invalid": "118Sn または 116Sn:1 を入力してください。"
+  },
+  "fr": {
+    "start": "Comparer dans des panneaux indépendants",
+    "help": "Fonctionnement des panneaux indépendants",
+    "hint": "Ajoutez jusqu’à quatre panneaux. Chacun possède son isotope, son tableau d’entrées, ses modèles, ses filtres et ses commandes graphiques. Ils ne se chargent que lors de leur ajout. Chaque panneau a son propre enregistrement dans le navigateur ; conservez son lien Ouvrir pour retrouver ce tableau. Un lien de disposition contient seulement les choix d’isotope et d’état, et ouvre de nouveaux tableaux vides. Exportez le CSV avant de fermer un panneau. Sur un écran étroit, les panneaux s’empilent ; choisissez Une colonne pour agrandir les graphiques.",
+    "nuclide": "Nucléide ou état (par ex. 116Sn:1)",
+    "add": "Ajouter un panneau",
+    "layout": "Disposition",
+    "two": "Deux colonnes",
+    "one": "Une colonne",
+    "share": "Afficher le lien de disposition",
+    "panel": "Panneau",
+    "open": "Ouvrir l’isotope actuel dans un nouvel onglet",
+    "close": "Fermer le panneau",
+    "close_warning": "Ce panneau contient des entrées. Exportez-les ou enregistrez-les avant de fermer. Fermer le panneau ?",
+    "count": "{n} / {max} panneaux ouverts",
+    "invalid": "Saisissez un isotope, par exemple 118Sn ou 116Sn:1."
   }
 }
