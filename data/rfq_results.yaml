@@ -72,3 +72,16 @@ ja:
   csv: 入力と結果 · CSV
   json: 入力と結果 · JSON
   badseed: RFQ の乱数シードが無効です。
+fr:
+  "results": "Droite de fonctionnement et limites en masse"
+  "line": "Droite de fonctionnement"
+  "low": "LMCO · limite inférieure en masse"
+  "high": "HMCO · limite supérieure en masse"
+  "range": "Intervalle de stabilité idéal, bornes exclues"
+  "none": "Aucune fenêtre de transmission dans la première région de stabilité."
+  "rfonly": "Sans tension continue, il n’existe pas de limite supérieure finie ; le confinement diminue lorsque m/z augmente."
+  "off": "RF coupée : aucun confinement dynamique transversal simultané."
+  "limits": "Les limites idéales de Mathieu ne sont pas des efficacités de transmission mesurées. V est l’amplitude RF de zéro à la crête ; la tension crête à crête vaut 2V. Les limites varient avec la charge ; les valeurs indiquées sont m/z en u/e."
+  "csv": "Entrées et résultats · CSV"
+  "json": "Entrées et résultats · JSON"
+  "badseed": "Graine RFQ non valide."

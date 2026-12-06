@@ -74,3 +74,13 @@ ja:
   text: 核図表で ¹³³Xe の基底状態と核異性体状態を調べ、励起エネルギーと不確かさを確認してください。核異性体は比較的長寿命の励起核状態です。MR-TOF
     ではイオンが静電ミラー間を往復します。周回数、ピーク幅、存在比を変えてみましょう。TOF-ICR では高周波励起を共鳴に沿って走査します。混合信号、単一イオン種のフィット、残差（観測値からフィット値を引いた値）を比べます。PI-ICR
     では運動の位相を検出器に画像化します。蓄積時間を変えて、角度が一周後に戻る様子を観察してください。ピーク分離、統計精度、モデルの偏りは別々の制限です。
+fr:
+  "rfq": "RFQ / piège de Paul"
+  "ptable": "Tableau périodique"
+  "label": "Recherche, publications et outils"
+  "research": "Questions de recherche"
+  "papers": "Rechercher des publications"
+  "lab": "Piège de Penning et carte des nucléides"
+  "facilities": "Explorer les installations"
+  "title": "Suivre les étapes d’une mesure"
+  "text": "Examinez les états fondamental et isomériques de ¹³³Xe, leur énergie d’excitation et leur incertitude. Un isomère est un état nucléaire excité métastable. En MR-TOF, les ions effectuent des allers-retours entre deux miroirs électrostatiques : modifiez le nombre de tours, la largeur des pics et les populations relatives. En TOF-ICR, la fréquence d’excitation est balayée autour de la résonance cyclotron : comparez le signal du mélange, l’ajustement à une seule espèce et les résidus (observé moins ajusté). En PI-ICR, les phases du mouvement ionique sont projetées sur un détecteur : modifiez le temps d’accumulation et observez les angles modulo un tour. Séparation des pics, précision statistique et biais du modèle sont des limitations distinctes."

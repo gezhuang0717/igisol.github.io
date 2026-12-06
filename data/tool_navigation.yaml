@@ -43,3 +43,12 @@ ja:
   guide_yes: 公称目安 ≥ 必要な R
   guide_no: 公称目安 < 必要な R
   guide_unknown: 公称目安は不明
+fr:
+  "fancier": "Version avancée : double piège JYFLTRAP"
+  "classic": "Jeu / démonstration d’origine"
+  "advanced": "Simulation avancée"
+  "tools": "Outils de physique"
+  "guide": "Repère de pouvoir de résolution nominal"
+  "guide_yes": "Valeur nominale ≥ R requis"
+  "guide_no": "Valeur nominale < R requis"
+  "guide_unknown": "Valeur nominale inconnue"

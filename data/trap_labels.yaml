@@ -130,3 +130,25 @@ ja:
   originy: トラップ中心 y（mm）
   originz: トラップ中心 z（mm）
   originhint: 中心座標は理想トラップと運動を一緒に平行移動し、電極のずれを模擬しません。ν₊ と ν₋ は B、U₀、d から決まり、独立には変更できません。
+fr:
+  "record": "Enregistrer le processus sélectionné"
+  "process": "Processus à enregistrer"
+  "current": "Mouvement actuel"
+  "pulse": "Impulsion π (ν₋ ↔ ν₊ réversible)"
+  "kick": "Impulsion dipolaire"
+  "gas": "Gaz tampon seul"
+  "sideband": "Gaz tampon et couplage quadrupolaire"
+  "seconds": "Durée de la vidéo (s)"
+  "phase": "Phase dipolaire (°)"
+  "gamma": "Amortissement visqueux γ (par unité de temps du modèle)"
+  "couple": "Couplage résonant continu"
+  "pause": "Pause / reprise"
+  "reset": "Réinitialiser le mouvement"
+  "note": "Modèle pédagogique : les rayons utilisent une même échelle arbitraire ; le temps et les amplitudes d’excitation sont normalisés. Une impulsion π résonante échange les amplitudes des deux modes. Une excitation dipolaire ajoute une amplitude dépendant de la phase. Un faible amortissement visqueux réduit les mouvements cyclotron et axial, mais augmente le rayon du mouvement magnétron d’énergie négative ; le couplage quadrupolaire résonant permet le recentrage. Les collisions, la diffusion, la charge d’espace et l’extraction sont négligées. La durée de lecture ne représente pas les temps d’impulsion expérimentaux."
+  "recordnote": "Mettez en pause et réglez les rayons, l’amplitude axiale, la vitesse, le nombre d’ions et la vue. L’enregistrement d’un processus sélectionné réinitialise le temps, la phase et les traces à partir des rayons actuels ; le mouvement actuel se poursuit sans réinitialisation. Les rayons initiaux et la vitesse figurent dans la vidéo. Prévisualisez puis enregistrez la vidéo. Les rayons sont normalisés ; le gaz tampon avec couplage utilise une excitation continue de bande latérale."
+  "top": "Vue transverse du mouvement ionique"
+  "side": "Vue axiale du mouvement ionique"
+  "originx": "Centre du piège x (mm)"
+  "originy": "Centre du piège y (mm)"
+  "originz": "Centre du piège z (mm)"
+  "originhint": "Les coordonnées du centre déplacent ensemble le piège idéal et les trajectoires ; elles ne simulent pas un désalignement des électrodes. Les fréquences ν₊ et ν₋ sont déterminées par B, U₀ et d et ne peuvent pas varier indépendamment."

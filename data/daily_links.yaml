@@ -35,6 +35,13 @@ labels:
     c: イオントラップ・宇宙物理コミュニティ
     w: 求人サイト
     n: 上の項目は毎日自動で収集されます。以下の情報源へはワンクリックで移動できます。
+  fr:
+    t: Autres actualités, publications et offres d’emploi
+    j: Revues scientifiques
+    f: Installations et collaborations
+    c: Communauté des pièges à ions et de l’astrophysique
+    w: Offres d’emploi
+    n: Les entrées ci-dessus sont collectées automatiquement chaque jour ; ces sources sont accessibles en un clic.
 groups:
 - key: j
   icon: 📚
