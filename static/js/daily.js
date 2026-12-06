@@ -19,13 +19,18 @@ refresh.addEventListener('click',()=>location.reload());
 const jyu=location.hostname==='users.jyu.fi' && location.pathname.startsWith('/~zgexy/');
 const remote='https://gezhuang0717.github.io/data/daily.json';
 const dailyLink=jyu?document.createElement('a'):null;
-if(dailyLink){
+function updateDailyLink(){
+  if(!dailyLink)return;
   const url=new URL('https://gezhuang0717.github.io/daily/');
   for(const key of ['period','date','group','type','source','facility']){
     const value=new URLSearchParams(location.search).get(key);
     if(value!==null)url.searchParams.set(key,value);
   }
   dailyLink.href=url.href;
+}
+if(dailyLink){
+  updateDailyLink();
+  dailyLink.addEventListener('click',updateDailyLink);
   dailyLink.textContent=({en:'Open live Daily on GitHub (English)',zh:'打开 GitHub 实时日报（英文）',fi:'Avaa GitHubin ajantasainen Daily (englanniksi)',de:'Aktuelle Daily-Seite auf GitHub (Englisch)',ja:'GitHub の最新 Daily（英語）を開く',fr:'Ouvrir les actualités sur GitHub (en anglais)'})[lang]||'Open live Daily on GitHub (English)';
 }
 async function readFeed(url){
@@ -97,7 +102,7 @@ else{const a=b.dataset.cal;if(a==='today'){pinned=false;const t=helsinkiDay();ca
 else if(a==='month'){pinned=true;setv('date',calMonth+'-01');setv('period','month');}
 else{const [y,m]=calMonth.split('-').map(Number),d=new Date(Date.UTC(y,m-1+Number(a),1));calMonth=d.toISOString().slice(0,7);renderCal(Object.fromEntries(keys.map(k=>[k,root.querySelector(`[name="${k}"]`).value])),...range(root.querySelector('[name="period"]').value,root.querySelector('[name="date"]').value));return;}}
 limit=40;render();});
-const render=()=>{const v=Object.fromEntries(keys.map(k=>[k,root.querySelector(`[name="${k}"]`).value]));if(!v.date)return;const[s,e]=range(v.period,v.date),q=v.q.toLowerCase();const rows=data.filter(x=>(v.period==='all'||x.date>=s&&x.date<=e)&&(v.type==='all'||x.type===v.type)&&(v.source==='all'||x.source===v.source)&&(v.facility==='all'||(x.facility_ids||[]).includes(v.facility))&&(!q||JSON.stringify(x).toLowerCase().includes(q)));keys.forEach(k=>{if(v[k]&&v[k]!=='all')params.set(k,v[k]);else params.delete(k);});if(!pinned)params.delete('date');if(v.period==='all')params.set('period','all');history.replaceState(null,'',location.pathname+'?'+params+location.hash);
+const render=()=>{const v=Object.fromEntries(keys.map(k=>[k,root.querySelector(`[name="${k}"]`).value]));if(!v.date)return;const[s,e]=range(v.period,v.date),q=v.q.toLowerCase();const rows=data.filter(x=>(v.period==='all'||x.date>=s&&x.date<=e)&&(v.type==='all'||x.type===v.type)&&(v.source==='all'||x.source===v.source)&&(v.facility==='all'||(x.facility_ids||[]).includes(v.facility))&&(!q||JSON.stringify(x).toLowerCase().includes(q)));keys.forEach(k=>{if(v[k]&&v[k]!=='all')params.set(k,v[k]);else params.delete(k);});if(!pinned)params.delete('date');if(v.period==='all')params.set('period','all');history.replaceState(null,'',location.pathname+'?'+params+location.hash);updateDailyLink();
 root.querySelector('.daily-count').textContent=lang==='fr'?`${rows.length} entrées · ${Math.min(rows.length,limit)} affichées · ${v.period==='all'?'tout l’historique':s+' – '+e}`:tr(`${rows.length} entries · showing ${Math.min(rows.length,limit)} · ${v.period==='all'?'full history':s+' – '+e}`,`${rows.length} 条目 · 已显示 ${Math.min(rows.length,limit)} · ${v.period==='all'?'全部历史':s+' – '+e}`);const today=helsinkiDay();
 const item=x=>`<small>${types[x.type]||esc(x.type)} · ${esc(x.date)} · ${esc(x.source||x._origin||'manual')}${x.lang&&language(x.lang)!==lang?' · '+tr('English fallback','英文回退'):''}</small><h3>${x.url&&/^https?:/.test(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`:esc(x.title)}</h3>${x.summary?`<p>${esc(x.summary)}</p>`:''}<span class="daily-meta">${['published','event_start','event_end','deadline'].filter(k=>x[k]).map(k=>esc(tr(k,({published:'发布日期',event_start:'活动开始',event_end:'活动结束',deadline:'截止日期'})[k]))+': '+esc(x[k])).join(' · ')}</span>${x.deadline&&x.deadline<today?`<span class="daily-expired">${tr('Opportunity expired','机会已截止')}</span>`:''}<p>${(x.facility_ids||[]).map(id=>{const f=facilities.find(f=>f.id===id);return`<a href="${prefix}facilities/${id}/">${esc(f?f.name[lang]||f.name.en:id)}</a>`;}).join(' · ')}</p>`;
 const shown=rows.slice(0,limit),gk=v.group||'date',keyOf=x=>gk==='date'?x.date:gk==='type'?(types[x.type]||x.type):gk==='source'?(x.source||x._origin||'manual'):gk==='facility'?((x.facility_ids||[]).map(id=>{const f=facilities.find(f=>f.id===id);return f?f.name[lang]||f.name.en:id;})[0]||tr('No facility','无设施')):'';
