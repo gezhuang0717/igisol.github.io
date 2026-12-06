@@ -18,7 +18,7 @@ test('continuous export uses exact palette and includes endpoint labels',()=>{
   assert.ok(c.calls.some(x=>x[0]==='text'&&x[1]==='-0.3'));
   assert.ok(c.calls.some(x=>x[0]==='text'&&x[1]==='0.4'));
   assert.ok(c.calls.some(x=>x[0]==='text'&&x[1]==='0'));
-  assert.equal(E.palette(3/7,mode),'hsl(0,80%,96%)');
+  assert.equal(E.palette(-mode.lo/(mode.hi-mode.lo),mode),'hsl(0,80%,96%)');
 });
 test('categorical export wraps and measure pass never paints',()=>{
   const c=context(),key={items:Array.from({length:10},(_,i)=>['red','category '+i])};
