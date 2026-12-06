@@ -469,7 +469,7 @@
     c.globalAlpha = 1;
     drawGeometryOverlays(c, v, Wd, Hd, sc);
     drawOverlays(c, v, Hd, sc);
-    if(c===g)chartProvenance();
+    if(c===g){chartProvenance();cv.dataset.renderedGeometry=[...ovl?.querySelectorAll('input[data-opt]:checked')||[]].map(b=>b.dataset.opt).join(',');}
     [[hover, ink], [pin, "#e5484d"]].forEach(([r, col]) => { if (!r || sc > 1 && r === hover) return; const [x, y] = P(r[0], r[1]); c.strokeStyle = col; c.lineWidth = 2 * sc; c.strokeRect(x - sc, y - sc, s + sc, s + sc); });
     c.fillStyle = sc > 1 ? '#222' : ink; c.font = `${12 * sc}px system-ui`; c.textAlign = "left"; c.fillText("N →", Wd - 36 * sc, Hd - 8 * sc); c.fillText("Z ↑", 6 * sc, 14 * sc);
   }
@@ -1932,7 +1932,7 @@
       if(pin)showCard(pin);impactRebuild();
     });
     inputTable=measured.table();
-    chartReady=true;root.dataset.chartReady='true';
+    chartReady=true;
     loadIndex().then(()=>{draw();reportOverlays();}).catch(error=>{modelFailure();reportOverlays();});
     buildPT(); drawLegend(); fit(); fsel.onchange(); reportOverlays();
     function openBookmark(){
@@ -1943,5 +1943,6 @@
     }
     addEventListener('popstate',openBookmark);
     if(!openBookmark()){const sn=rows.find(r=>r[0]===50&&r[1]===50);pchain.value='Z';plotChain(sn);}
-  }).catch(error => { console.error('Nuclear chart initialization failed',error);card.hidden = false; card.textContent = "Chart data could not load."; });
+    root.dataset.chartReady='true';
+  }).catch(error => { chartReady=false;root.dataset.chartReady='false';root.dataset.chartError=String(error.message||error);console.error('Nuclear chart initialization failed',error);card.hidden = false; card.textContent = "Chart data could not load. "+String(error.message||error); });
 })();

@@ -67,7 +67,8 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
         with sync_playwright() as pw:
             browser=pw.chromium.launch(headless=True,args=["--no-sandbox"])
             page=browser.new_page(viewport={"width":1200,"height":900},accept_downloads=True)
-            errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
+            errors=[];page.on("pageerror",lambda e:(errors.append(str(e)),print("PAGEERROR",str(e),flush=True)))
+            page.on("console",lambda msg:print("BROWSER",msg.type,msg.text,flush=True) if msg.type=="error" else None)
             # Follow the real upper shortcut, not merely a constructed direct URL.
             page.goto(url+"lab/?evaluation=2026",wait_until="domcontentloaded",timeout=60000)
             shortcut=page.locator('.zg-learning-links a[href$="#nuclide-chart"]').first
@@ -76,11 +77,13 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             page.wait_for_function("()=>location.hash==='#nuclide-chart'")
             assert page.locator("#nuclide-chart").count()==1
             assert page.locator("#nuclear-chart").count()==1
+            assert "evaluation=2026" in page.url, "Lab shortcut discarded selected evaluation"
             page.goto(url+"lab/#nuclear-chart",wait_until="domcontentloaded",timeout=60000)
             assert page.locator("#nuclear-chart").is_visible()
             page.goto(url+"lab/#nuclide-chart",wait_until="domcontentloaded",timeout=60000)
             chart=page.locator("#nuclide-chart")
-            page.wait_for_function("()=>document.querySelector('#nuclide-chart')?.dataset.chartReady==='true'",timeout=60000)
+            page.wait_for_function("()=>['true','false'].includes(document.querySelector('#nuclide-chart')?.dataset.chartReady)",timeout=60000)
+            assert chart.get_attribute("data-chart-ready")=="true", (chart.get_attribute("data-chart-error"),errors)
             page.wait_for_function("()=>document.querySelector('[data-nc-reaction-status]')?.dataset.ready==='ready'",timeout=90000)
             assert chart.get_attribute("data-active-evaluation")=="2026"
             overlays=chart.locator(".nc-ovl input[data-drip],.nc-ovl input[data-opt],.nc-ovl input[data-path]")
@@ -88,8 +91,13 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             chart.locator("[data-nc=fit]").click()
             canvas=chart.locator("canvas.nc-canvas")
             before=canvas.evaluate("(c)=>c.toDataURL()")
+            assert before.startswith("data:image/png;base64,") and len(before)>1000, "Invalid or empty chart canvas"
             chart.locator("[data-opt=nz]").check()
-            assert canvas.evaluate("(c)=>c.toDataURL()")!=before,"N=Z does not alter rendered pixels"
+            try:
+                page.wait_for_function("""old=>{const c=document.querySelector('#nuclide-chart canvas.nc-canvas');return c.dataset.renderedGeometry?.split(',').includes('nz')&&c.toDataURL()!==old}""",arg=before,timeout=10000)
+            except Exception:
+                print("OVERLAY DIAGNOSTIC",page.evaluate("""()=>{const r=document.querySelector('#nuclide-chart'),c=r.querySelector('canvas.nc-canvas');return {width:c.width,height:c.height,cssWidth:c._cw,cssHeight:c._ch,geometry:c.dataset.renderedGeometry,checked:r.querySelector('[data-opt=nz]').checked,ready:r.dataset.chartReady,error:r.dataset.chartError,feedback:r.querySelector('[data-nc-overlay-feedback]').textContent}}"""),errors,flush=True)
+                raise
             chart.locator("[data-opt=magic]").check()
             assert chart.locator("[data-nc-overlay-feedback]").get_attribute("data-count")=="2"
             chart.locator("[name=nc-colour]").select_option("me")
@@ -130,7 +138,11 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             data=json.loads(get_download(page,actions.nth(3),temp,"style-json",".json").read_text())
             assert data["style"]["rasterWidth"]==1440
             # One actual recording, at a small canvas size, on browsers supporting recording.
+            desktop_width=canvas.bounding_box()["width"]
             page.set_viewport_size({"width":390,"height":844})
+            page.wait_for_function("()=>{const c=document.querySelector('#nuclide-chart canvas.nc-canvas');return c.getBoundingClientRect().width<=innerWidth}")
+            assert canvas.bounding_box()["width"]<desktop_width
+            assert page.evaluate("()=>document.querySelector('#nuclide-chart').getBoundingClientRect().right<=innerWidth+2"),"Chart overflows phone viewport"
             chart.locator("[name=nc-search]").fill("133Xe[m]")
             chart.locator("[data-nc=search-zoom]").click()
             assert not chart.locator(".nc-card").is_hidden()
