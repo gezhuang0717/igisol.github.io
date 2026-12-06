@@ -18,6 +18,16 @@ refresh.type='button';refresh.className='zg-btn zg-btn-ghost';refresh.textConten
 refresh.addEventListener('click',()=>location.reload());
 const jyu=location.hostname==='users.jyu.fi' && location.pathname.startsWith('/~zgexy/');
 const remote='https://gezhuang0717.github.io/data/daily.json';
+const dailyLink=jyu?document.createElement('a'):null;
+if(dailyLink){
+  const url=new URL('https://gezhuang0717.github.io/daily/');
+  for(const key of ['period','date','group','type','source','facility']){
+    const value=new URLSearchParams(location.search).get(key);
+    if(value!==null)url.searchParams.set(key,value);
+  }
+  dailyLink.href=url.href;
+  dailyLink.textContent=({en:'Open live Daily on GitHub (English)',zh:'打开 GitHub 实时日报（英文）',fi:'Avaa GitHubin ajantasainen Daily (englanniksi)',de:'Aktuelle Daily-Seite auf GitHub (Englisch)',ja:'GitHub の最新 Daily（英語）を開く',fr:'Ouvrir les actualités sur GitHub (en anglais)'})[lang]||'Open live Daily on GitHub (English)';
+}
 async function readFeed(url){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
   try{
@@ -35,7 +45,7 @@ try{
   }
   if(!doc)doc=await readFeed(base+'data/daily.json');
 }catch{
-  root.textContent=feedUI[5]+' ';root.append(refresh);delete root.dataset.mounted;return;
+  root.textContent=feedUI[5]+' ';root.append(refresh);if(dailyLink)root.append(' ',dailyLink);delete root.dataset.mounted;return;
 }
 const grouped=new Map();for(const e of doc.entries){const id=identity(e);if(!grouped.has(id))grouped.set(id,[]);const es=grouped.get(id);if(!es.some(x=>language(x.lang)===language(e.lang)))es.push(e);}
 const data=[...grouped.values()].flatMap(es=>{const local=es.filter(e=>language(e.lang)===lang);return local.length?local:es.filter(e=>!e.lang||language(e.lang)==='en');}).sort((a,b)=>b.date.localeCompare(a.date));
@@ -55,6 +65,7 @@ if(status){
   if(failed.length)status.append(document.createElement('br'),feedUI[4]+' · '+failed.map(f=>f.source).join(', '));
   status.append(' ',refresh);
 }else root.prepend(refresh);
+if(dailyLink){if(status)status.append(' · ',dailyLink);else root.prepend(dailyLink);}
 if(includeResources)root.querySelector('[data-resource-jump]').addEventListener('click',e=>{e.preventDefault();const target=root.querySelector('#daily-more-resources');target.focus({preventScroll:true});target.scrollIntoView({block:'start'});});
 function helsinkiDay() { return helsinkiDate(); }
 const helsinkiDate=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Helsinki',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(p=>[p.type,p.value]));return p.year+'-'+p.month+'-'+p.day;};
