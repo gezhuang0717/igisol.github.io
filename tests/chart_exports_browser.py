@@ -88,6 +88,10 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             chart.locator("[name=nc-export-colorbar]").uncheck()
             bare=png_size(get_download(page,chart.locator("[data-nc=png]"),temp,"chart-no-key",".png"))
             assert withkey[0]==bare[0] and withkey[1]>bare[1],(withkey,bare)
+            chart.locator("[name=nc-export-overlays]").uncheck()
+            nolegends=png_size(get_download(page,chart.locator("[data-nc=png]"),temp,"chart-no-legends",".png"))
+            assert bare[0]==nolegends[0] and bare[1]>nolegends[1],(bare,nolegends)
+            chart.locator("[name=nc-export-overlays]").check()
             pdf_check(get_download(page,chart.locator("[data-nc=png] + button[data-pdf-export]"),temp,"chart-pdf",".pdf"))
             csv_check(get_download(page,chart.locator("[data-nc=csv]"),temp,"chart-data",".csv"),
                       ["mass_evaluation","state_evaluation","Z","N","ME_keV","dME_keV","Qbeta-_source"])

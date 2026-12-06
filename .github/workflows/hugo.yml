@@ -82,7 +82,7 @@ jobs:
   validate:
     needs: daily
     if: always() && (github.event_name != 'schedule' || github.repository == format('{0}/{0}.github.io', github.repository_owner) || github.repository == 'gezhuang0717/igisol.github.io' || github.repository == 'gezhuang0717/traps.github.io') && (needs.daily.result == 'success' || needs.daily.result == 'skipped') && (needs.daily.outputs.ran != 'no' || github.event_name != 'schedule')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:

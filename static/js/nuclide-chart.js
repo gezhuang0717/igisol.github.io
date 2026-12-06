@@ -1475,17 +1475,43 @@
     const bd=bounds(m),unit=m.rng?'log₁₀('+rngUnit(m)+')':m.u||'';
     return {bar:E.makeContinuous(bd.lo,bd.hi,v=>colourOfValue(m,v),rangeLabel(bd.lo),rangeLabel(bd.hi,true)+(unit?' '+unit:''),!!m.div),items};
   }
-  root.querySelector("[data-nc=png]").onclick = () => X.png(sc => {
-    const o=document.createElement('canvas'),h=Math.round(H()*sc),footer=30*sc;
-    o.width=Math.round(W()*sc);o.height=h+footer;
-    const ctx=o.getContext('2d'),E=window.ZGChartExport;
+  function exportOverlayKey(){
+    const items=[];
+    for(const cb of ovl?.querySelectorAll('input[data-drip]:checked,input[data-opt]:checked,input[data-path]:checked')||[]){
+      const d=cb.dataset;
+      if(d.drip){
+        if(src!=='ame'&&!MOD[src]||!dripLine(d.drip).length)continue;
+        const [color,dash]=DRIP[d.drip],q=d.drip;
+        items.push([color,'S'+(q.startsWith('s2')?'₂':'')+(q.endsWith('n')?'ₙ':'ₚ')+' = 0',{kind:'line',dash}]);
+      }else if(d.opt==='nz')items.push(['#8e4ec6','N = Z',{kind:'line',dash:[5,5]}]);
+      else if(d.opt==='magic')items.push(['#696991',T.magic_lines,{kind:'line',dash:[]}]);
+      else if(d.path&&PATHS[d.path]?.pts?.length)items.push([d.path==='r'?'#d97706':'#00873e',d.path==='r'?T.rpath:T.rppath,{kind:'dot'}]);
+    }
+    return {items};
+  }
+  root.querySelector("[data-nc=png]").onclick = () => X.png(requestedScale => {
+    const o=document.createElement('canvas'),ctx=o.getContext('2d'),E=window.ZGChartExport;
     const include=root.querySelector('[name=nc-export-colorbar]')?.checked!==false;
-    const key=include&&E?exportColorKey():{},keyHeight=E?E.drawKey(ctx,o.width,sc,key,include,false):0;
-    o.height=h+footer+keyHeight;
-    draw(ctx,o.width,h,sc);ctx.fillStyle='#fff';ctx.fillRect(0,h,o.width,footer+keyHeight);
-    ctx.fillStyle='#222';ctx.font=(11*sc)+'px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';
-    ctx.fillText(MODES[mode].label+' · '+chartProvenance(),8*sc,h+footer/2,o.width-16*sc);
-    if(E)E.drawKey(ctx,o.width,sc,key,include,true,h+footer);
+    const includeLines=root.querySelector('[name=nc-export-overlays]')?.checked!==false;
+    const caption=MODES[mode].label+' · '+chartProvenance();
+    const key=E?exportColorKey():{},overlays=exportOverlayKey();
+    // Bound the allocation, including both optional legends, so the two variants
+    // retain the same width even on mobile browsers with smaller canvas limits.
+    const allHeight=H()+(E?E.drawCaption(ctx,W(),1,caption,false)+E.drawKey(ctx,W(),1,key,true,false)+
+      (overlays.items.length?E.drawKey(ctx,W(),1,overlays,true,false):0):30);
+    const sc=Math.min(requestedScale,8192/Math.max(W(),allHeight),Math.sqrt(15000000/(W()*allHeight)));
+    const h=Math.round(H()*sc);
+    o.width=Math.round(W()*sc);o.height=h;
+    const footer=E?E.drawCaption(ctx,o.width,sc,caption,false):30*sc;
+    const keyHeight=E?E.drawKey(ctx,o.width,sc,key,include,false):0;
+    const lineHeight=E&&includeLines&&overlays.items.length?E.drawKey(ctx,o.width,sc,overlays,true,false):0;
+    o.height=h+Math.ceil(footer+keyHeight+lineHeight);
+    draw(ctx,o.width,h,sc);ctx.fillStyle='#fff';ctx.fillRect(0,h,o.width,footer+keyHeight+lineHeight);
+    if(E){
+      E.drawCaption(ctx,o.width,sc,caption,true,h);
+      E.drawKey(ctx,o.width,sc,key,include,true,h+footer);
+      if(lineHeight)E.drawKey(ctx,o.width,sc,overlays,true,true,h+footer+keyHeight);
+    }
     return o;
   }, "chart-of-nuclides-"+EDITION.year, 6);
   root.querySelector("[data-nc=csv]").onclick = () => X.csv(csvHead(), allRows().filter(pass).map(csvRow), (EDITION.ame+"-"+EDITION.nubase).toLowerCase() + (filt === "all" ? "" : "-" + filt) + (src === "ame" ? "" : "-with-" + src));
