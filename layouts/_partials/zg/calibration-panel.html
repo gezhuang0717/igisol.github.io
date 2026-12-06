@@ -1,4 +1,4 @@
-{{- /* Shared double-trap calibrant panel (CAL1, JYFLTRAP as in PyMassScanner ame_legacy: trap 1 = purification, trap 2 = precision).
+{{- /* Shared double-trap calibrant panel (CAL1, JYFLTRAP calibrant-based model: trap 1 = purification, trap 2 = precision).
        Params: scope (string), trap ("1"/"2": trap used by the host, default "2"), choose (bool: host may switch the trap),
        full (bool: ion list + results table). Script: static/js/calibration.js; physics: static/js/physics.js. */ -}}
 {{- $k := cond (hasPrefix site.Language.Lang "zh") "zh" site.Language.Lang -}}

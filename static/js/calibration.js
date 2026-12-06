@@ -1,12 +1,12 @@
 /* Shared double-trap calibrant panel (CAL1) — layouts/_partials/zg/calibration-panel.html.
-   JYFLTRAP as in PyMassScanner (ame_legacy.get_trap1/2_frequencies, get_TOFs): trap 1 = purification trap,
+   Calibrant-based double Penning trap model: trap 1 = purification trap,
    trap 2 = precision trap, each with its own reference ion(s), measured νc and ν−; TOF calibrations RFQ→T1 and T1→T2.
    Each [data-cal-panel] element gets el.zgCal = { get(trap), double(), resolve(), record() } and fires a bubbling
    "zg-cal-change" event. get() returns the calibration of the host's trap (data-trap or the "cal-trap" select), or null
    when the box is unchecked or the input is invalid, so every host keeps its ideal-trap behaviour in that case. */
 (function () {
   "use strict";
-  /* PyMassScanner R31 default.ini (2026-07-22): examples, not current measurements */
+  /* Illustrative calibration values, not current measurements */
   const PRESETS = {
     jyfltrap: { "1": [{ ion: "97Mo", q: 1, nc: 1108887.227, snc: 0, nm: 1653.063, snm: 0 }],
                 "2": [{ ion: "133Cs", q: 1, nc: 808542.788, snc: 0, nm: 1653.063, snm: 0 }],
@@ -118,7 +118,7 @@
     function record() {
       if (!on() || !dt) return null;
       const trap = c => c && { calibrants: c.list.map((x, i) => ({ ion: x.label, q: x.q, nu_c_Hz: x.nc, sigma_nu_c_Hz: x.snc, nu_minus_Hz: x.nm, sigma_nu_minus_Hz: x.snm, B_T: x.B, sigma_B_T: x.sB, weight: c.weights[i], deviation_ppb: c.ppb[i] })), B_T: c.B, sigma_B_T: c.sB, birge: c.birge };
-      return { model: "JYFLTRAP double Penning trap, calibrant-based frequencies (PyMassScanner ame_legacy)", mode: dt.mode, mass_source: dt.source, evaluation: evaluation.edition, source: catalog.metadata, constants: P.C,
+      return { model: "JYFLTRAP double Penning trap, calibrant-based frequencies", mode: dt.mode, mass_source: dt.source, evaluation: evaluation.edition, source: catalog.metadata, constants: P.C,
         uncertainty_model: dt.traps["2"]?.uncertainty_model || dt.traps["1"]?.uncertainty_model,
         trap1_purification: trap(dt.traps["1"]), trap2_precision: trap(dt.traps["2"]), B2_over_B1_minus_1: dt.fieldRatio ? dt.fieldRatio - 1 : null,
         tof_calibration: Object.fromEntries(Object.entries(dt.tof).map(([k, t]) => [k, { ion: t.ion.label, t_us: t.t }])),

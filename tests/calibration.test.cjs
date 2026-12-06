@@ -3,7 +3,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const P=require('../static/js/physics.js'),read=n=>JSON.parse(fs.readFileSync(path.join(__dirname,'../static/data',n)));
 const cat=P.catalogue(read('nuclear-states.json'),read('ame2020.json'));
 const near=(a,b,t)=>assert.ok(Math.abs(a-b)<=t,`${a} != ${b} (tol ${t})`),ion=(s,q=1)=>cat.resolve(s,{q});
-const CS={ion:ion('133Cs'),nc:808542.788,snc:0.002,nm:1653.063,snm:0.01};      // PyMassScanner trap-2 example values
+const CS={ion:ion('133Cs'),nc:808542.788,snc:0.002,nm:1653.063,snm:0.01};      // Illustrative trap-2 values
 
 test('calibrant reproduces its own frequency and uncertainty in both modes',()=>{
   for(const mode of ['fixed-minus','ideal']){const cal=P.trapCalibration([CS],mode),f=P.calibratedPenning(CS.ion,cal);
@@ -60,11 +60,11 @@ test('unchecked calibration leaves the ideal-trap result untouched (regression)'
   const a=ion('133Cs'),f=P.penning(a,7,100,.02605);near(f.nc,P.frequency(a,7),0);
 });
 
-// JYFLTRAP double trap: PyMassScanner default.ini (R31, 2026-07-22) stores trap-1 97Mo 1108887.227 Hz, trap-2 133Cs 808542.788 Hz,
+// JYFLTRAP double trap: illustrative calibration fixture uses trap-1 97Mo 1108887.227 Hz, trap-2 133Cs 808542.788 Hz,
 // ν− = 1653.063 Hz in both traps, TOF calibrants RFQ→T1 82Se 177 µs and T1→T2 133Cs 47.3 µs, and its own outputs for 39K⁺:
 // fc_T1 2757919.066, fc_T2 2757972.066, ν+ 2756319.003, νz 95460.662 Hz, TOF RFQ→T1 122.072 µs, T1→T2 25.610 µs,
 // periods 10.476 / 0.363 / 604.938 µs, 13 keV per Hz. The website must reproduce them.
-test('double trap reproduces the PyMassScanner reference outputs for 39K',()=>{
+test('double trap reproduces the numerical reference outputs for 39K',()=>{
   const dt=P.doubleTrapCalibration({traps:{'1':[{ion:ion('97Mo'),nc:1108887.227,nm:1653.063}],'2':[{ion:ion('133Cs'),nc:808542.788,nm:1653.063}]},
     tof:{rfqT1:{ion:ion('82Se'),t:177},t1T2:{ion:ion('133Cs'),t:47.3}}});
   const f=P.doubleTrapFrequencies(ion('39K'),dt);
