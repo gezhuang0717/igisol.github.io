@@ -7,7 +7,7 @@ const source=fs.readFileSync(path.join(__dirname,'../static/js/daily.js'),'utf8'
 async function failure(hostname,pathname){
   const requests=[],children=[];
   const root={dataset:{lang:'fr',root:hostname==='users.jyu.fi'?'/~zgexy/':'/'},append(...a){children.push(...a)}};
-  const context={window:{},document:{createElement:tag=>({tag,addEventListener(){}})},location:{hostname,pathname,search:'?period=month&date=2026-12-06&group=date&q=private'},URL,URLSearchParams,AbortController,setTimeout,clearTimeout,fetch:async url=>{requests.push(url);throw Error('offline');}};
+  const context={window:{},document:{querySelectorAll:()=>[],createElement:tag=>({tag,addEventListener(){}})},location:{hostname,pathname,search:'?period=month&date=2026-12-06&group=date&q=private'},URL,URLSearchParams,AbortController,setTimeout,clearTimeout,fetch:async url=>{requests.push(url);throw Error('offline');}};
   vm.runInNewContext(source,context);
   await context.window.mountDaily(root);
   return {requests,children,root};
