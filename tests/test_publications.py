@@ -45,7 +45,7 @@ def test_hugo_numbering_and_independent_roles_in_all_languages(tmp_path):
         html=(base/'publications/index.html').read_text();p=Papers(html)
         version=hashlib.sha256((ROOT/'static/js/publication-search.js').read_bytes()).hexdigest()[:12]
         assert 'js/publication-search.js?v='+version in html
-        assert len(p.papers)==102 and p.starts==['26']
+        assert len(p.papers)==len(data['papers']) and p.starts==['26']
         assert html.count('data-topic-id=')==24 and html.count('data-pub-topic-pick=')==24
         assert 'value="multi-neutron"' in html and 'value="neutron-skin"' in html
         assert [int(x['value']) for x in p.papers if 'value' in x]==list(range(26,0,-1))
