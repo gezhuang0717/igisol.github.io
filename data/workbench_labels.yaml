@@ -58,7 +58,7 @@ en:
   ions_point: Ions per frequency point
   scan_span: Scan half-span about target (Hz; 0 = automatic)
   detuning: Distribution frequency offset from target (Hz)
-  mass_note: 'Masses: AME2020 ground state + NUBASE2020 excitation energy. # marks
+  mass_note: 'Masses: AME2026 ground state + NUBASE2026 excitation energy. # marks
     extrapolated properties. Unknown uncertainty is not zero; unavailable covariance
     uses an explicit diagonal approximation. Ionization and molecular binding energies
     are omitted.'
@@ -164,7 +164,7 @@ zh:
   ions_point: 每个频率点的离子数
   scan_span: 目标频率附近扫描半宽（Hz；0 为自动）
   detuning: 事件分布频率相对目标的偏移（Hz）
-  mass_note: 质量：AME2020 基态 + NUBASE2020 激发能。# 标记外推量。未知不确定度不等于零；关联未知时明确采用对角近似。忽略电离能及分子结合能。
+  mass_note: 质量：AME2026 基态 + NUBASE2026 激发能。# 标记外推量。未知不确定度不等于零；关联未知时明确采用对角近似。忽略电离能及分子结合能。
   mr_note: 飞行时间严格按 √(mion/q) 缩放，随后加上固定电子学延迟。峰宽采用唯象模型：FWHM² = 初始峰宽² +（圈数 × 每圈展宽）²。占比是探测到的比例；存活率提示不模拟衰变产物。
   tof_note: 教学响应：t(F) = t_offset + t_scale / √(1 + κF)。F 为无量纲模式转换比例，范围 0–1。默认值：t_offset
     = 62 µs，t_scale = 193 µs，κ = 1.876；未转换背景占 8%，事件宽度 σ 为 7 和 9 µs。混合平均飞行时间按布居加权，所示组分事件密度也包含布居权重。噪声仅为示意；局部

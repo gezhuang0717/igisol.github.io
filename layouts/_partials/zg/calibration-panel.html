@@ -6,7 +6,7 @@
 {{- $trap := .trap | default "2" -}}
 {{- $id := printf "zg-cal-%s" .scope -}}
 <div class="zg-cal" data-cal-panel data-full-precision data-scope="{{ .scope }}" data-trap="{{ $trap }}"{{ if .full }} data-full{{ end }}
-  data-catalogue="{{ "data/nuclear-states.json" | relURL }}" data-ame="{{ "data/ame2020.json" | relURL }}" data-labels="{{ $L | jsonify }}">
+  data-catalogue="{{ "data/nuclear-states2026.json" | relURL }}" data-ame="{{ "data/ame2026.json" | relURL }}" data-catalogue-2020="{{ "data/nuclear-states.json" | relURL }}" data-ame-2020="{{ "data/ame2020.json" | relURL }}" data-labels="{{ $L | jsonify }}">
   <div class="zg-cal-bar">
     <button type="button" class="zg-btn zg-btn-ghost zg-cal-toggle" data-cal="toggle" aria-expanded="false" aria-controls="{{ $id }}">⚙ {{ $L.title }} <span class="zg-cal-badge">{{ $L.off }}</span></button>
     <p class="zg-cal-out" aria-live="polite"></p>
@@ -21,7 +21,7 @@
     <div class="zg-cal-dialog-status zg-small" role="status"></div>
     <div class="g-opts-row">
       <label>{{ $L.preset }} <select name="cal-preset"><option value="jyfltrap" selected>{{ $L.preset_jyfl }}</option><option value="custom">{{ $L.custom }}</option></select></label>
-      <label>{{ $L.source }} <select name="cal-source"><option value="ame" selected>AME2020</option><option value="nubase">NUBASE2020</option></select></label>
+      <label>{{ $L.source }} <select name="cal-source"><option value="ame" selected>AME2026</option><option value="nubase">NUBASE2026</option></select></label>
       <label>{{ $L.mode }} <select name="cal-mode"><option value="fixed-minus" selected>{{ $L.fixed }}</option><option value="ideal">{{ $L.ideal }}</option></select></label>
       {{- if .choose }}<label>{{ $L.trap_used }} <select name="cal-trap"><option value="1"{{ if eq $trap "1" }} selected{{ end }}>{{ $L.trap1 }}</option><option value="2"{{ if eq $trap "2" }} selected{{ end }}>{{ $L.trap2 }}</option></select></label>
       {{- else }}<span class="zg-muted zg-small">{{ $L.trap_used }}: {{ if eq $trap "1" }}{{ $L.trap1 }}{{ else }}{{ $L.trap2 }}{{ end }}</span>{{ end }}
@@ -44,7 +44,7 @@
         <tr data-tof="t1T2"><td>{{ $L.t1_t2 }}</td><td data-label="{{ $L.calibrant }}"><input type="text" name="t-ion" value="133Cs" spellcheck="false" aria-label="{{ $L.t1_t2 }}: {{ $L.calibrant }}"></td><td data-label="q"><input type="number" name="t-q" min="1" max="100" step="1" value="1" aria-label="q"></td><td data-label="{{ $L.tof_us }}"><input type="number" name="t-t" min="0" step="any" data-step-increment="1" value="47.3" aria-label="{{ $L.t1_t2 }}: {{ $L.tof_us }}"></td></tr>
       </tbody></table></div>
     </fieldset>
-    <details class="g-hints"><summary>💡 ⓘ</summary><p>{{ $L.hint }}</p></details>
+    <details class="g-hints"><summary>💡 ⓘ</summary><p data-cal-source-hint>{{ $L.hint }}</p></details>
   </dialog>
   {{- if .full }}
     <label class="zg-cal-ions">{{ $L.ions }}<textarea name="cal-ions" rows="2" spellcheck="false">39K, 85Rb, 133Cs, 94Ag, 94mAg, 129Sn, 129mSn, 170Yb+2, 12C11</textarea></label>

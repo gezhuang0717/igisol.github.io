@@ -1,20 +1,54 @@
 (function (host) {
   "use strict";
   if (host.ZGPhysics) { if (typeof module !== "undefined" && module.exports) module.exports = host.ZGPhysics; return; }
-  const C = Object.freeze({ uKeV: 931494.10242, uKg: 1.66053906660e-27, electronU: 5.48579909065e-4, e: 1.602176634e-19, version: "CODATA2018/AME2020" });
+  const C = Object.freeze({ uKeV: 931494.10242, uKg: 1.66053906660e-27, electronU: 5.48579909065e-4, e: 1.602176634e-19, version: "CODATA2018" });
   const FWHM = 2 * Math.sqrt(2 * Math.log(2));
+  // An evaluation is a paired release. Historical data must be explicitly
+  // selected; missing current assets must never fall back to another edition.
+  function evaluationYear(search = host.location?.search || "") {
+    const year = new URLSearchParams(search).get("evaluation") || "2026";
+    if (!["2020", "2026"].includes(year)) throw new Error("Unsupported AME/NUBASE edition: " + year);
+    return year;
+  }
+  function evaluationLabel(text, year) {
+    if (!["2020", "2026"].includes(String(year))) throw new Error("Unsupported AME/NUBASE edition: " + year);
+    return String(text ?? "").replace(/(NUBASE|AME)(?:2020|2026)/g, (_, name) => name + year);
+  }
+  function evaluationSources(el, year = evaluationYear()) {
+    const edition = String(year);
+    if (!["2020", "2026"].includes(edition)) throw new Error("Unsupported AME/NUBASE edition: " + edition);
+    const suffix = edition === "2020" ? "-2020" : "";
+    const catalogue = el.getAttribute("data-catalogue" + suffix), ame = el.getAttribute("data-ame" + suffix);
+    if (!catalogue || !ame) throw new Error("Missing paired " + edition + " AME/NUBASE source URLs");
+    return Object.freeze({ edition, catalogue, ame, chart: el.getAttribute("data-src" + suffix),
+      massEdition: "AME" + edition, stateEdition: "NUBASE" + edition,
+      sourceURL: edition === "2026" ? "https://amdc.impcas.ac.cn/masstables/Ame2026/filel.html" : "https://www-nds.iaea.org/amdc/ame2020/" });
+  }
+  async function loadEvaluation(el, year = evaluationYear()) {
+    const sources = evaluationSources(el, year), result = await load(sources.catalogue, sources.ame);
+    if (result.metadata.mass_edition !== sources.massEdition || result.metadata.state_edition !== sources.stateEdition)
+      throw new Error("Loaded nuclear data do not match selected evaluation " + sources.edition);
+    return result;
+  }
   const numeric = x => typeof x === "number" && Number.isFinite(x);
   function primitive(id, v, e, est = false, sigmaEst = false) { return { v, e, est, sigmaEst, offset: 0, terms: { [id]: { c: 1, e, v, est, sigmaEst } } }; }
   function combine(...terms) {
+    if (terms.some(([c]) => !numeric(c))) throw new Error("Combination coefficients must be finite numbers.");
     if (terms.some(([, x]) => !x || !numeric(x.v))) return null;
     const p = {}; let offset = 0;
     for (const [c, x] of terms) {
       offset += c * (x.offset ?? x.v);
       for (const [id, t] of Object.entries(x.terms || {})) {
-        p[id] ||= { c: 0, e: t.e, v: t.v, est: t.est, sigmaEst:t.sigmaEst }; p[id].c += c * t.c;
+        p[id] ||= { c: 0, scale: 0, e: t.e, v: t.v, est: t.est, sigmaEst:t.sigmaEst };
+        p[id].c += c * t.c; p[id].scale += Math.abs(c * t.c);
       }
     }
-    for (const id of Object.keys(p)) if (Math.abs(p[id].c) < 1e-14) delete p[id];
+    // Cancel shared primitives relative to their own coefficient scale; an
+    // absolute threshold would silently discard a real, small sensitivity.
+    for (const id of Object.keys(p)) {
+      if (Math.abs(p[id].c) <= 8 * Number.EPSILON * p[id].scale) delete p[id];
+      else delete p[id].scale;
+    }
     const e = Object.values(p).some(t => !numeric(t.e)) ? null : Math.sqrt(Object.values(p).reduce((s, t) => s + (t.c * t.e) ** 2, 0));
     const v = offset + Object.values(p).reduce((s,t)=>s+t.c*t.v,0), est = Object.values(p).some(t=>t.est);
     return { v, e, est, sigmaEst:Object.values(p).some(t=>t.sigmaEst), offset, terms: p, uncertainty_model: "diagonal primitive covariance; repeated inputs combined" };
@@ -29,20 +63,32 @@
     return combine(...weights.map((w, i) => [parity * w, getMass(Z + (axis === "Z" ? i - half : 0), N + (axis === "N" ? i - half : 0))]));
   }
   function catalogue(data, ameData) {
+    const edition = (name, kind) => {
+      const match = String(name || "").match(new RegExp("\\b" + kind + "(2020|2026)\\b"));
+      if (!match) throw new Error("Missing or unsupported " + kind + " edition metadata");
+      return kind + match[1];
+    };
+    const massEdition = edition(ameData?.metadata?.name || ameData?.source, "AME"),
+      stateEdition = edition(data?.source?.name, "NUBASE");
+    if (massEdition.slice(3) !== stateEdition.slice(6))
+      throw new Error("Mixed mass/state evaluations: " + massEdition + " with " + stateEdition);
+    if (data.source.mass_sha256 && ameData.metadata?.sha256 && data.source.mass_sha256 !== ameData.metadata.sha256)
+      throw new Error("Nuclear-state catalogue and AME mass-source checksums disagree");
     const states = new Map(data.states.map(s => [s.id, s])), groups = new Map(), ground = new Map();
     data.states.forEach(s => { const k = s.element.toLowerCase() + s.A; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); if (!s.source_state_index) ground.set(k, s); });
     const ame = new Map(ameData.rows.map(r => [r[2].toLowerCase() + r[1], r]));
     function atom(A, element, state = 0, massSource = "ame") {
+      if (!["ame", "nubase"].includes(massSource)) throw new Error("Unsupported ground-mass source: " + massSource);
       const k = element.toLowerCase() + A, gs = ground.get(k), st = gs && states.get(`${gs.Z}-${gs.N}-${state}`), am = ame.get(k);
       if (!st || st.existence === "withdrawn") throw new Error(`Unavailable state: ${A}${element}[${state}]`);
       if (state && (!numeric(st.excitation.value) || st.excitation.qualifier)) throw new Error(`Excitation energy unavailable or limited: ${A}${element}[${st.label}]`);
       const useAme = massSource === "ame" && am && numeric(am[3]);
       const me = useAme ? am[3] : gs.mass_excess.value, er = useAme ? am[4] : gs.mass_excess.uncertainty;
       if (!numeric(me) || (!useAme && gs.mass_excess.qualifier)) throw new Error(`Mass unavailable: ${A}${element}`);
-      const src = useAme ? "AME2020" : "NUBASE2020";
+      const src = useAme ? massEdition : stateEdition;
       let value = combine([1, constant(A)], [1 / C.uKeV, primitive(`${src}:${gs.id}`, me, er, useAme ? !!am[5] : gs.mass_excess.value_extrapolated, useAme ? !!am[6] : gs.mass_excess.uncertainty_extrapolated)]);
-      if (state) value = combine([1, value], [1 / C.uKeV, primitive(`NUBASE2020:Ex:${st.id}`, st.excitation.value, st.excitation.uncertainty, st.excitation.value_extrapolated, st.excitation.uncertainty_extrapolated)]);
-      return { value, state: st, A, Z: gs.Z, label: `${A}${gs.element}${state ? `[${st.label}]` : ""}`, source: src + (state ? " + NUBASE2020 excitation" : "") };
+      if (state) value = combine([1, value], [1 / C.uKeV, primitive(`${stateEdition}:Ex:${st.id}`, st.excitation.value, st.excitation.uncertainty, st.excitation.value_extrapolated, st.excitation.uncertainty_extrapolated)]);
+      return { value, state: st, A, Z: gs.Z, label: `${A}${gs.element}${state ? `[${st.label}]` : ""}`, source: src + (state ? " + " + stateEdition + " excitation" : "") };
     }
     function resolve(text, options = {}) {
       let s = String(text).trim().replace(/\s/g, ""), q = options.q ?? 1, w = options.w ?? 1, m;
@@ -87,12 +133,12 @@
       const gs=m&&ground.get(m[2].toLowerCase()+Number(m[1]));
       return gs&&/^\d+$/.test(String(index))?states.get(`${gs.Z}-${gs.N}-${Number(index)}`)||null:null;
     }
-    return { states, groups, ground, resolve, atom, lookupState, metadata: {...data.source,ground_mass_source:ameData.metadata || {description:ameData.source}} };
+    return { states, groups, ground, resolve, atom, lookupState, metadata: {...data.source,ground_mass_source:ameData.metadata || {description:ameData.source},mass_edition:massEdition,state_edition:stateEdition} };
   }
   const loads = new Map();
   function load(catalogueUrl, ameUrl) {
     const k = catalogueUrl + "|" + ameUrl;
-    if (!loads.has(k)) loads.set(k, Promise.all([catalogueUrl, ameUrl].map(async u => { const r = await fetch(u); if (!r.ok) throw new Error(`Nuclear data unavailable (${r.status})`); return r.json(); })).then(([d, a]) => catalogue(d, a)));
+    if (!loads.has(k)) loads.set(k, Promise.all([catalogueUrl, ameUrl].map(async u => { const r = await fetch(u); if (!r.ok) throw new Error(`Nuclear data unavailable (${r.status})`); return r.json(); })).then(([d, a]) => catalogue(d, a)).catch(error => { loads.delete(k); throw error; }));
     return loads.get(k);
   }
   function frequency(ion, B) { if (!(B > 0)) throw new Error("B must be positive"); return ion.q * C.e * B / (2 * Math.PI * ion.ionMassU * C.uKg); }
@@ -108,16 +154,21 @@
     const norm = ions.reduce((s, i) => s + i.w, 0); if (!(norm > 0)) throw new Error("At least one population must be positive.");
     const fw = Math.hypot(p.widthNs, p.laps * p.broadeningNs);
     const species = ions.map(i => { const flight = (p.referenceUs + p.laps * p.lapUs) * 1000 * Math.sqrt(i.ionMassU / i.q / 100), time = p.delayUs * 1000 + flight;
-      const life = i.atoms.length === 1 ? i.atoms[0].state.half_life : null;
-      const survival = life?.status === "stable" ? 1 : life?.seconds > 0 && !life.qualifier ? Math.exp(-Math.LN2 * flight * 1e-9 / life.seconds) : null;
-      return { ...i, w: i.w / norm, time, flight, fwhm: fw, sigma: fw / FWHM, resolvingPower: flight / (2 * fw), survival }; });
+      const lives = i.atoms.map(a => ({ life: a.state.half_life, count: a.count }));
+      const lifetimeKnown = lives.every(({life}) => life.status === "stable" || life.seconds > 0 && !life.qualifier);
+      const rate = lifetimeKnown ? lives.reduce((sum,{life,count}) => sum + (life.status === "stable" ? 0 : count / life.seconds),0) : null;
+      const survival = lifetimeKnown ? Math.exp(-Math.LN2 * flight * 1e-9 * rate) : null;
+      return { ...i, w: i.w / norm, time, flight, fwhm: fw, sigma: fw / FWHM, resolvingPower: flight / (2 * fw), survival,
+        survivalEstimated:lives.some(({life})=>life.value_extrapolated), survival_model:"independent nuclear decays of all constituent nuclei; molecular dissociation omitted" }; });
     const pairs = []; for (let i = 0; i < species.length; i++) for (let j = i + 1; j < species.length; j++) {
       const dm = combine([1, species[j].value], [-1, species[i].value]);
       pairs.push({ i, j, dt: species[j].time - species[i].time, widths: Math.abs(species[j].time - species[i].time) / fw, dmKeV: dm.v * C.uKeV, eKeV: dm.e == null ? null : dm.e * C.uKeV }); }
     return { species, pairs, width: fw, origin: species[0].time, parameters: p };
   }
   function calibration(t, refTime, refIon, q, delay, sigT = 0, sigRef = 0, sigDelay = 0) {
-    if (!(t > delay && refTime > delay && q > 0) || [sigT, sigRef, sigDelay].some(x => x < 0)) throw new Error("Calibration times must exceed delay.");
+    if (![t,refTime,q,delay,sigT,sigRef,sigDelay].every(numeric) || !Number.isInteger(q) ||
+        !(t > delay && refTime > delay && q > 0 && delay >= 0 && refIon?.ionMassU > 0 && refIon?.q > 0) ||
+        [sigT, sigRef, sigDelay].some(x => x < 0)) throw new Error("Calibration requires finite times greater than a nonnegative delay, integer charge, and nonnegative time uncertainties.");
     const a = t - delay, b = refTime - delay, mass = refIon.ionMassU * q / refIon.q * (a / b) ** 2;
     const derivatives = [2 * mass / a, -2 * mass / b, 2 * mass * (1 / b - 1 / a)];
     const e = refIon.e == null ? null : Math.hypot(...derivatives.map((d, i) => d * [sigT, sigRef, sigDelay][i]), mass / refIon.ionMassU * refIon.e / C.uKeV);
@@ -271,23 +322,31 @@
     const known = list.every(c => c.sB > 0);
     const w = list.map(c => known ? 1 / c.sB ** 2 : 1), W = w.reduce((a, b) => a + b, 0), a = w.map(x => x / W);
     const B = list.reduce((s, c, i) => s + a[i] * c.B, 0);
-    const sB = list.every(c => c.sB != null) ? Math.sqrt(list.reduce((s, c, i) => s + (a[i] * c.sB) ** 2, 0)) : null;
+    const massFieldSigma = combine(...list.flatMap((c, i) => Object.entries(c.terms).map(([id, t]) =>
+      [a[i] * c.B / c.m * t.c, primitive(id, 0, t.e)]))).e;
+    const sB = massFieldSigma == null ? null : Math.hypot(massFieldSigma,
+      ...list.map((c, i) => a[i] * c.B * c.snc / c.nc));
     const ppb = list.map(c => (c.B - B) / B * 1e9);
     const chi2 = known && list.length > 1 ? list.reduce((s, c) => s + ((c.B - B) / c.sB) ** 2, 0) : null;
     const k = list.reduce((s, c, i) => s + a[i] * c.k, 0), nm = list.reduce((s, c, i) => s + a[i] * c.nm, 0);
     return { mode, list, weights: a, B, sB, ppb, chi2, birge: chi2 == null ? null : Math.sqrt(chi2 / (list.length - 1)), k, nm,
+      uncertainty_model: "independent calibrant frequency errors; shared AME/NUBASE mass primitives combined; other mass correlations omitted",
+      weighting_model: known ? "inverse marginal field variances; chi-square/Birge are marginal-error diagnostics" : "equal weights because a marginal field uncertainty is missing or zero",
       convention: "nc ∝ q/m_ion (m_ion = M_atom − q·m_e); ν+ + ν− = νc; ν+² + ν−² + νz² = νc²" };
   }
   function calibratedPenning(ion, cal) {
     if (!cal || !cal.list) throw new Error("Calibration unavailable.");
     if (!(ion.ionMassU > 0 && ion.q > 0)) throw new Error("Ion unavailable.");
     const m = ion.ionMassU, q = ion.q, nc = q * C.e * cal.B / (2 * Math.PI * m * C.uKg);
-    /* σ(ln νc) = Σ_i a_i ln νc,i − ln m_ion + Σ a_i ln m_cal,i  → gradient over shared mass primitives */
-    const own = massTerms(ion), g = {};
-    let unknown = Object.values(own).some(t => !numeric(t.e)) || cal.list.some(c => Object.values(c.terms).some(t => !numeric(t.e)));
-    cal.list.forEach((c, i) => { for (const [id, t] of Object.entries(c.terms)) { g[id] ||= { c: 0, e: t.e }; g[id].c += cal.weights[i] * t.c / c.m; } });
-    for (const [id, t] of Object.entries(own)) { g[id] ||= { c: 0, e: t.e }; g[id].c -= t.c / m; }
-    const rel = unknown ? null : Math.sqrt(Object.values(g).reduce((s, t) => s + (t.c * t.e) ** 2, 0) + cal.list.reduce((s, c, i) => s + (cal.weights[i] * c.snc / c.nc) ** 2, 0));
+    // B is an arithmetic weighted field: d ln B / d ln B_i = a_i B_i/B.
+    // Combine a repeated mass before deciding whether its error is unknown.
+    const beta = cal.list.map((c, i) => cal.weights[i] * c.B / cal.B);
+    const sensitivities = cal.list.flatMap((c, i) => Object.entries(c.terms).map(([id, t]) =>
+      [beta[i] * t.c / c.m, primitive(id, 0, t.e)]));
+    for (const [id, t] of Object.entries(massTerms(ion))) sensitivities.push([-t.c / m, primitive(id, 0, t.e)]);
+    const massRelativeSigma = combine(...sensitivities).e;
+    const rel = massRelativeSigma == null ? null : Math.hypot(massRelativeSigma,
+      ...cal.list.map((c, i) => beta[i] * c.snc / c.nc));
     let np, nm, nz, stable;
     if (cal.mode === "fixed-minus") { nm = cal.nm; np = nc - nm; nz = np > 0 ? Math.sqrt(2 * np * nm) : NaN; stable = np > nm && nm > 0; }
     else { const nz2 = cal.k * q / m, D = nc * nc - 2 * nz2; nz = Math.sqrt(nz2); stable = D > 0; np = D >= 0 ? (nc + Math.sqrt(D)) / 2 : null; nm = D >= 0 ? (nc - Math.sqrt(D)) / 2 : null; }
@@ -320,6 +379,6 @@
       periodsUs: t2 && t2.nz > 0 && t2.np > 0 && t2.nm > 0 ? { axial: 1e6 / t2.nz, cyclotron: 1e6 / t2.np, magnetron: 1e6 / t2.nm } : null,
       keVperHz: t2 ? t2.keVperHz : t1 ? t1.keVperHz : null };
   }
-  const api = { C, FWHM, numeric, primitive, combine, constant, pairingIndicator, catalogue, load, frequency, penning, mrtof, calibration, conversion, tof, tofMean, tofShape, mixture, rng, gaussian, acquire, fitSingle, wrapPhase, phaseResolution, mathieuA0: MA0, mathieuB1: MB1, mathieuStable, mathieuParameters, rfqCutoffs, shortestPhaseTime, phaseTiming, phaseEnergyStep, trapCalibration, calibratedPenning, tofScale, doubleTrapCalibration, doubleTrapFrequencies };
+  const api = { C, FWHM, evaluationYear, evaluationLabel, evaluationSources, loadEvaluation, numeric, primitive, combine, constant, pairingIndicator, catalogue, load, frequency, penning, mrtof, calibration, conversion, tof, tofMean, tofShape, mixture, rng, gaussian, acquire, fitSingle, wrapPhase, phaseResolution, mathieuA0: MA0, mathieuB1: MB1, mathieuStable, mathieuParameters, rfqCutoffs, shortestPhaseTime, phaseTiming, phaseEnergyStep, trapCalibration, calibratedPenning, tofScale, doubleTrapCalibration, doubleTrapFrequencies };
   host.ZGPhysics = api; if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

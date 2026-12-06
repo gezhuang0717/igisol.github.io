@@ -25,4 +25,4 @@ I teach the doctoral course *Lasers and Traps in Nuclear Physics Studies*. The w
 {{< gallery home="true" >}}
 
 
-MASSPASS runs from **1 September 2023 to 31 August 2027**, funded by the Research Council of Finland. Position and project information follow the [university profile](https://www.jyu.fi/en/people/zhuang-ge) and [project page](https://www.jyu.fi/en/projects/mass-measurements-of-exotic-nz-nuclei-up-to-100sn-and-the-vicinity-for-nuclear-physics-and-nuclear), checked on 3 October 2026.
+MASSPASS runs from **1 September 2023 to 31 August 2027**, funded by the Research Council of Finland. Position and project information follow the [university profile](https://www.jyu.fi/en/people/zhuang-ge) and [project page](https://www.jyu.fi/en/projects/mass-measurements-of-exotic-nz-nuclei-up-to-100sn-and-the-vicinity-for-nuclear-physics-and-nuclear), checked on 6 December 2026. Zhuang Ge acknowledges the support by [Research Council of Finland](https://converis.jyu.fi/converis/portal/detail/Organisation/4381089?lang=en_GB) (previous *Academy of Finland*) under the *project No.* 354589.

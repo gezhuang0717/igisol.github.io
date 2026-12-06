@@ -1,18 +1,15 @@
 #!/usr/bin/env python3
-"""Fill data/nuclides.yaml to 366 entries (one per day of the year).
+"""Refresh the current homepage cards from NUBASE2026 (offline, reproducible).
 
-Keeps every hand-written entry and adds data-driven ones from ICRP-107 decay data
-(package `radioactivedecay`) and stable isotopes (package `periodictable`).
-Each generated fact: half-life (or stability/abundance), decay mode and daughter,
-Z/N, and a short everyday comparison of the half-life, in en/zh/fi/de/ja.
-Run:  pip install radioactivedecay periodictable && python3 tools/make_nuclides.py
+Run: python tools/make_nuclides.py [--check]
+The legacy ICRP-107/IUPAC generator is retained only behind --legacy-icrp;
+it requires radioactivedecay and periodictable and does not produce AME2026
+claims. --chart still generates its explicitly labelled legacy teaching set.
 """
 import math
 import re
 from pathlib import Path
 
-import periodictable as pt
-import radioactivedecay as rd
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -134,6 +131,8 @@ def parse(nuc):
 
 
 def main():
+    import periodictable as pt
+    import radioactivedecay as rd
     doc = yaml.safe_load(OUT.read_text())
     items = [x for x in doc["nuclides"] if not x.get("generated")]
     have = {x["sym"] for x in items}
@@ -191,13 +190,11 @@ def main():
     print(len(doc["nuclides"]), "entries,", sum(1 for x in doc["nuclides"] if x.get("generated")), "generated")
 
 
-if __name__ == "__main__" and "--chart" not in __import__("sys").argv:
-    main()
-
-
 def chart():
     """(Legacy) small ICRP-107 chart; the Lab now uses tools/make_chart_nubase.py (AME2020/NUBASE2020)."""
     import json
+    import periodictable as pt
+    import radioactivedecay as rd
     rows = {}
     for nuc in rd.DEFAULTDATA.nuclides:
         el, A, meta = parse(nuc)
@@ -221,5 +218,12 @@ def chart():
     print(len(rows), "nuclides in chart")
 
 
-if __name__ == "__main__" and "--chart" in __import__("sys").argv:
-    chart()
+if __name__ == "__main__":
+    import sys
+    if "--chart" in sys.argv:
+        chart()
+    elif "--legacy-icrp" in sys.argv:
+        main()
+    else:
+        from refresh_nuclide_facts import main as refresh
+        refresh(sys.argv[1:])

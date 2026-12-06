@@ -8,7 +8,7 @@
       <span class="pi-single"><label>{{ $t.search }} <input type="search" name="iso-search" placeholder="133Xe"></label><label class="g-chk"><input name="other-states" type="checkbox">{{ $t.other_states }}</label><label>{{ $t.iso_pick }} <select name="iso"></select></label>
       <button type="button" class="zg-btn zg-btn-ghost" data-act="rand">🎲</button></span>
       <label class="g-chk"><input type="checkbox" name="multi"> {{ $t.pi_multi }}</label>
-      <label>{{ $t.pi_mtab }} <select name="mtab"><option value="ame" selected>AME2020</option><option value="nubase">NUBASE2020</option></select></label>
+      <label>{{ $t.pi_mtab }} <select name="mtab"><option value="ame" selected>AME2026</option><option value="nubase">NUBASE2026</option></select></label>
       <label>B <select name="B-preset">{{ range seq 0 30 }}<option value="{{ . }}"{{ if eq . 7 }} selected{{ end }}>{{ printf "%.10f" (float .) }} T</option>{{ end }}<option value="custom">{{ $t.custom_field }}</option></select></label><label>{{ $t.custom_field }} <input type="number" name="B" value="7.0000000000" min="0" max="30" step="any" data-decimal-places="10" aria-label="B (T)"></label>
       <label>{{ $t.counts }} <select name="nshot"><option>20</option><option selected>100</option><option>500</option><option>2000</option></select></label>
       <label class="g-chk"><input type="checkbox" name="pix"> {{ $t.v_pix }}</label>

@@ -21,8 +21,17 @@
     const P = window.ZGPhysics, L = JSON.parse(el.dataset.labels || "{}"), full = el.hasAttribute("data-full");
     const $ = s => el.querySelector(s), out = $(".zg-cal-out"), badge = $(".zg-cal-badge");
     const body = k => el.querySelector(`[data-trap-table="${k}"] tbody`);
-    let catalog = null, dt = null, error = "", computed = [];
-    const loading = P.load(el.dataset.catalogue, el.dataset.ame).then(c => (catalog = c)).catch(e => { error = e.message; paint(); });
+    let catalog = null, dt = null, error = "", computed = [], evaluation = null;
+    const loading = Promise.resolve().then(async () => {
+      evaluation = P.evaluationSources(el);
+      catalog = await P.loadEvaluation(el, evaluation.edition);
+      el.dataset.activeEvaluation = evaluation.edition;
+      $("[name=cal-source] option[value=ame]").textContent = evaluation.massEdition;
+      $("[name=cal-source] option[value=nubase]").textContent = evaluation.stateEdition;
+      for (const key of Object.keys(L)) if (typeof L[key] === "string") L[key] = P.evaluationLabel(L[key], evaluation.edition);
+      const hint = $("[data-cal-source-hint]"); if (hint) hint.textContent = L.hint;
+      return catalog;
+    }).catch(e => { error = e.message; paint(); });
 
     function row(k, c) {
       const tr = document.createElement("tr"), cell = (label, html) => `<td data-label="${esc(label)}">${html}</td>`;
@@ -57,8 +66,9 @@
     }
     function ionOf(text, q) { try { return resolve(text, q); } catch (e) { throw new Error(`${L.bad_ion}: ${text}`); } }
     function update() {
-      dt = null; error = "";
+      dt = null; computed = [];
       if (!catalog) { paint(); return; }
+      error = "";
       try {
         const spec = { traps: {}, tof: {} };
         for (const k of ["1", "2"]) spec.traps[k] = rows(k).map(r => ({ ion: ionOf(r.text, r.q), nc: r.nc, snc: r.snc, nm: r.nm, snm: r.snm }));
@@ -69,9 +79,9 @@
           if (text && t > 0) spec.tof[tr.dataset.tof] = { ion: ionOf(text, +tr.querySelector("[name=t-q]").value || 1), t };
         });
         dt = P.doubleTrapCalibration(spec, $("[name=cal-mode]").value);
-        dt.source = opts().massSource === "ame" ? "AME2020" : "NUBASE2020";
+        dt.source = opts().massSource === "ame" ? catalog.metadata.mass_edition : catalog.metadata.state_edition;
         if (!dt.traps[hostTrap()]) throw new Error(`${L.invalid} (${hostTrap() === "1" ? L.trap1 : L.trap2})`);
-      } catch (e) { error = e.message; if (!dt || !dt.traps) dt = null; }
+      } catch (e) { error = e.message; dt = null; }
       paint();
       el.dispatchEvent(new CustomEvent("zg-cal-change", { bubbles: true, detail: { scope: el.dataset.scope } }));
       if (full) results();
@@ -108,7 +118,8 @@
     function record() {
       if (!on() || !dt) return null;
       const trap = c => c && { calibrants: c.list.map((x, i) => ({ ion: x.label, q: x.q, nu_c_Hz: x.nc, sigma_nu_c_Hz: x.snc, nu_minus_Hz: x.nm, sigma_nu_minus_Hz: x.snm, B_T: x.B, sigma_B_T: x.sB, weight: c.weights[i], deviation_ppb: c.ppb[i] })), B_T: c.B, sigma_B_T: c.sB, birge: c.birge };
-      return { model: "JYFLTRAP double Penning trap, calibrant-based frequencies (PyMassScanner ame_legacy)", mode: dt.mode, mass_source: dt.source,
+      return { model: "JYFLTRAP double Penning trap, calibrant-based frequencies (PyMassScanner ame_legacy)", mode: dt.mode, mass_source: dt.source, evaluation: evaluation.edition, source: catalog.metadata, constants: P.C,
+        uncertainty_model: dt.traps["2"]?.uncertainty_model || dt.traps["1"]?.uncertainty_model,
         trap1_purification: trap(dt.traps["1"]), trap2_precision: trap(dt.traps["2"]), B2_over_B1_minus_1: dt.fieldRatio ? dt.fieldRatio - 1 : null,
         tof_calibration: Object.fromEntries(Object.entries(dt.tof).map(([k, t]) => [k, { ion: t.ion.label, t_us: t.t }])),
         ions: computed.map(({ ion, f }) => ({ ion: ion.label, q: ion.q, ion_mass_u: ion.ionMassU, extrapolated: !!ion.est, mass_source: ion.source,
@@ -116,7 +127,7 @@
           periods_us: f.periodsUs, keV_per_Hz: f.keVperHz, tof_rfq_t1_us: f.tofRfqT1, tof_t1_t2_us: f.tofT1T2 })) };
     }
 
-    el.addEventListener("input", e => { if (e.target.name?.endsWith('-step'))return;if (e.target.closest(".zg-cal-cals")) $("[name=cal-preset]").value = "custom"; if (e.target.name !== "cal-ions") update(); });
+    el.addEventListener("input", e => { if (e.target.name?.endsWith('-step'))return;if (e.target.closest(".zg-cal-cals")) $("[name=cal-preset]").value = "custom"; if (e.target.name !== "cal-ions") update(); else if(full)results(); });
     el.addEventListener("change", e => { const n = e.target.name;
       if(n==='cal-frequency-step'||n==='cal-uncertainty-step'){
         el.querySelectorAll(n==='cal-frequency-step'?'[name=c-nc], [name=c-nm]':'[name=c-snc], [name=c-snm]').forEach(x=>{x.dataset.stepIncrement=e.target.value;});return;
@@ -129,8 +140,8 @@
       if (a === "add") { row(b.dataset.trap, { ion: "", q: 1, nc: "", snc: 0, nm: "", snm: 0 }); $("[name=cal-preset]").value = "custom"; }
       else if (a === "del") { b.closest("tr").remove(); $("[name=cal-preset]").value = "custom"; update(); }
       else if (a === "compute") results();
-      else if (a === "csv" && window.zgExport && computed.length) window.zgExport.csv(["ion", "q", "ion_mass_u", "trap1_nu_c_Hz", "trap2_nu_c_Hz", "trap2_sigma_nu_c_Hz", "trap2_nu_plus_Hz", "trap2_nu_minus_Hz", "trap2_nu_z_Hz", "axial_period_us", "cyclotron_period_us", "magnetron_period_us", "keV_per_Hz", "tof_rfq_t1_us", "tof_t1_t2_us", "mass_source", "mode"],
-        computed.map(({ ion, f }) => [ion.label, ion.q, ion.ionMassU, f.trap1?.nc, f.trap2?.nc, f.trap2?.snc, f.trap2?.np, f.trap2?.nm, f.trap2?.nz, f.periodsUs?.axial, f.periodsUs?.cyclotron, f.periodsUs?.magnetron, f.keVperHz, f.tofRfqT1, f.tofT1T2, ion.source, dt.mode]), "double-trap-frequencies");
+      else if (a === "csv" && window.zgExport && computed.length) window.zgExport.csv(["ion", "q", "ion_mass_u", "trap1_nu_c_Hz", "trap2_nu_c_Hz", "trap2_sigma_nu_c_Hz", "trap2_nu_plus_Hz", "trap2_nu_minus_Hz", "trap2_nu_z_Hz", "axial_period_us", "cyclotron_period_us", "magnetron_period_us", "keV_per_Hz", "tof_rfq_t1_us", "tof_t1_t2_us", "mass_source", "mode", "evaluation", "state_ids", "mass_value_estimated", "mass_uncertainty_estimated"],
+        computed.map(({ ion, f }) => [ion.label, ion.q, ion.ionMassU, f.trap1?.nc, f.trap2?.nc, f.trap2?.snc, f.trap2?.np, f.trap2?.nm, f.trap2?.nz, f.periodsUs?.axial, f.periodsUs?.cyclotron, f.periodsUs?.magnetron, f.keVperHz, f.tofRfqT1, f.tofT1T2, ion.source, dt.mode, evaluation.edition, ion.atoms.map(a=>a.state.id).join(";"), ion.est, ion.uncertainty_extrapolated]), "double-trap-frequencies");
       else if (a === "json") { const d = record(); if (!d) return; const blob = new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }), u = URL.createObjectURL(blob), x = document.createElement("a"); x.href = u; x.download = "double-trap-frequencies.json"; x.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
     });
     /* hint-like pop-up: the toggle button opens/closes it; ×, Escape or a click outside closes it */

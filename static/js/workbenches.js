@@ -49,7 +49,17 @@
     const check = (name, label, selected = true) => `<label class="wb-check"><input name="${name}" type="checkbox"${selected ? " checked" : ""}>${esc(label)}</label>`;
     const figure = (id, title) => `<figure class="wb-figure"><figcaption>${esc(title)}</figcaption><canvas data-plot="${id}"></canvas><div class="wb-legend" data-legend="${id}"></div><div class="wb-actions">${["png","csv","json"].map(format=>`<button class="zg-btn zg-btn-ghost" type="button" data-wb="figure-${format}" data-figure="${id}">${esc(format==="png"?T.png:format==="csv"?T.csv:T.save)}</button>`).join("")}</div></figure>`;
     let cat, ions = [], model = null, acquisition = null, fit = null, parameters = null, displayRows = [], origin = 0, view = "top", paused = matchMedia("(prefers-reduced-motion: reduce)").matches, play = 1, orbit = [], frame = null;
-    try { cat = await P.load(root.dataset.catalogue, root.dataset.ame); } catch (e) { error.hidden = false; error.textContent = e.message; summary.textContent = e.message; return; }
+    let evaluation;
+    try {
+      evaluation = P.evaluationSources(root);
+      cat = await P.loadEvaluation(root, evaluation.edition);
+      root.dataset.activeEvaluation = evaluation.edition;
+      for (const key of Object.keys(T)) if (typeof T[key] === "string") T[key] = P.evaluationLabel(T[key], evaluation.edition);
+      const status = root.querySelector("[data-wb-evaluation]"), source = root.querySelector("[data-wb-source]"), note = root.querySelector("[data-wb-mass-note]");
+      if (status) status.textContent = evaluation.massEdition + " + " + evaluation.stateEdition + (evaluation.edition === "2020" ? " · historical" : "");
+      if (source) { source.textContent = evaluation.massEdition + " + " + evaluation.stateEdition + " · AMDC"; source.href = evaluation.sourceURL; }
+      if (note) note.textContent = T.mass_note;
+    } catch (e) { error.hidden = false; error.textContent = e.message; summary.textContent = e.message; return; }
     const ionRows = kind === "penning" ? 1 : 3;
     controls.innerHTML = (kind !== "penning" ? select("number", T.number, [[1, "1"], [2, "2"], [3, "3"]], 2) + select("preset", T.preset, [["isomer", T.isomers], ["overlap", T.overlapping], ["separate", T.separated], ["unequal", T.unequal], ["three", T.three], ["molecular", T.molecular]], kind === "mr" ? "isomer" : "overlap") : "") +
       `<div class="wb-species-list">${Array.from({ length: ionRows }, (_, i) => `<fieldset class="wb-ion" data-ion-row="${i}" style="--species-colour:${COL[i]}"><legend>${T.species} ${i + 1}</legend><label>${T.species}<input name="ion-${i}" type="text" value="${kind === "mr" ? i === 2 ? "133Cs" : "133Xe" : i === 1 ? "133Xe" : i === 2 ? "133Ba" : "133Cs"}" spellcheck="false"></label><label>${T.state}<select name="state-${i}"></select></label><div class="wb-pair">${field(`charge-${i}`, T.charge, 1, 1, 100, 1)}${kind !== "penning" ? field(`weight-${i}`, T.population, kind === "mr" ? i === 0 ? 70 : 30 : 50, 0, 1000) : ""}</div><small data-ion-info="${i}"></small></fieldset>`).join("")}</div>`;
@@ -117,7 +127,6 @@
       const powers=sp.map((ion,j)=>({color:COL[j],points:ns.map((n,k)=>[n,models[k].species[j].resolvingPower])}));
       model.pairs.forEach((pair,j)=>{const a=sp[pair.i].ionMassU/sp[pair.i].q,b=sp[pair.j].ionMassU/sp[pair.j].q,required=Math.abs(a-b)>0?(a+b)/2/Math.abs(a-b):null;if(required!=null)powers.push({label:T.power_required+": "+sp[pair.i].label+"–"+sp[pair.j].label,color:COL[j],dash:[6,4],points:[[0,required],[maxLap,required]]});});
       plot(canvas("power"),powers,{xlabel:T.laps,ylabel:"R",description:T.mr_note});legend("power",sp.map(ion=>ion.label),false);powers.filter(s=>s.dash).forEach(s=>root.querySelector('[data-legend="power"]').insertAdjacentHTML("beforeend",`<span style="--species-colour:${s.color}">${esc(s.label)}</span>`));
-      root.querySelector('[data-legend="laps"]').insertAdjacentHTML("beforeend", `<span style="--species-colour:${SUM}">FWHM</span>`);
       summary.innerHTML = `<p>t₁ = <b>${fmt(model.origin / 1000, 10)} µs</b>; FWHM = <b>${fmt(model.width)} ns</b>; R₁ = ${fmt(sp[0].resolvingPower)}.</p>` + `<div class="wb-table-wrap"><table><thead><tr><th>${T.species}</th><th>t (µs)</th><th>FWHM (ns)</th><th>${T.population}</th></tr></thead><tbody>${sp.map(s=>`<tr><td>${esc(s.label)}</td><td>${fmt(s.time/1000,11)}</td><td>${fmt(s.fwhm)}</td><td>${fmt(100*s.w)}%</td></tr>`).join("")}</tbody></table></div>` + model.pairs.map(p => `<p>${p.i + 1}–${p.j + 1}: Δt = <b>${fmt(p.dt)} ns</b> (${fmt(p.widths, 3)} FWHM); ΔM = ${fmt(p.dmKeV, 8)} ± ${p.eKeV == null ? T.unknown : fmt(p.eKeV)} keV/c².</p>`).join("") + `<p>${T.survival}: ${sp.map(s => `${esc(s.label)} ${s.survival == null ? T.unknown : fmt(100 * s.survival, 4) + "%"}`).join("; ")}. ${T.mr_note}</p>`;
       try { const refIon = cat.resolve($("cal-ion").value), ref = P.mrtof([refIon], parameters).species[0];
       if (!$("cal-ref").dataset.edited) $("cal-ref").value = (ref.time / 1000).toFixed(8);
@@ -176,15 +185,31 @@
       plot(canvas("trajectory"), [{ color: SUM, points: pts }, { color: COL[1], dots: true, points: [pts[pts.length - 1]] }], { x: [-bound, bound], y: [-bound, bound], xlabel, ylabel, description: `t=${fmt(slice[slice.length - 1][0] * 1e6)} µs; ${view}` });
     }
     function update(clear = true) {
-      try { if (clear) { acquisition = null; fit = null; } ions = readIons(); if (kind === "mr") renderMR(); else if (kind === "tof") renderTOF(); else renderPenning(); error.hidden = true; root.querySelectorAll('.wb-actions button').forEach(b => b.disabled = false); }
-      catch (e) { error.hidden = false; error.textContent = e.message; model = null; summary.textContent = e.message; root.querySelectorAll('.wb-actions button').forEach(b => b.disabled = true); }
+      try { if (clear) { acquisition = null; fit = null; const result=controls.querySelector(".wb-cal-result"); if(result)result.textContent=""; } ions = readIons(); if (kind === "mr") renderMR(); else if (kind === "tof") renderTOF(); else renderPenning(); error.hidden = true; root.querySelectorAll('.wb-actions button').forEach(b => b.disabled = false); }
+      catch (e) {
+        error.hidden = false; error.textContent = e.message;
+        model = null; parameters = null; displayRows = []; orbit = []; acquisition = null; fit = null;
+        summary.textContent = e.message;
+        plots.querySelectorAll("canvas").forEach(c=>{c.getContext("2d").clearRect(0,0,c.width,c.height);c._series=[];});
+        root.querySelectorAll('.wb-actions button').forEach(b => b.disabled = true);
+      }
+    }
+    function exportCSV(headers, rows, name) {
+      const provenance = [evaluation.edition, cat.metadata.mass_edition, cat.metadata.state_edition,
+        ions.map(i=>i.label).join("; "), ions.flatMap(i=>i.atoms.map(a=>a.state.id)).join("; ")];
+      window.zgExport?.csv([...headers,"evaluation","mass_edition","state_edition","species","state_ids"],
+        rows.map(row=>[...row,...provenance]),name);
     }
     function preset(name) {
       const settings = name === "three" ? [["133Cs", 0, 50], ["133Xe", 0, 30], ["133Ba", 0, 20]] : name === "isomer" ? [["133Xe", 0, 70], ["133Xe", 1, 30]] : name === "separate" ? [["133Cs", 0, 50], ["132Cs", 0, 50]] : name === "molecular" ? [["133Cs", 0, 50], ["12C11", 0, 50]] : [["133Cs", 0, name === "unequal" ? 90 : 50], ["133Xe", 0, name === "unequal" ? 10 : 50]];
       $("number").value = settings.length;
       settings.forEach(([ion, state, w], i) => { $(`ion-${i}`).value = ion; $(`weight-${i}`).value = w; $(`charge-${i}`).value = 1; syncStates(i, false, state); }); update();
     }
-    controls.addEventListener("input", e => { if(kind === "mr" && e.target.type === "number" && e.target.name === "laps" && e.target.value !== "" && e.target.validity.valid) update(); });
+    controls.addEventListener("input", e => {
+      if (e.target.name?.startsWith("cal-")) { const result=controls.querySelector(".wb-cal-result"); if(result)result.textContent=""; }
+      else if (/^ion-/.test(e.target.name)) { syncStates(+e.target.name.split("-")[1], false); update(); }
+      else if(kind === "mr" && e.target.type === "number" && e.target.name === "laps") update();
+    });
     controls.addEventListener("change", e => {
       if (e.target.name === "preset") return preset(e.target.value);
       if (e.target.name === "number" && e.target.value === "3") { const s = kind === "mr" ? [["133Xe", 0, 60], ["133Xe", 1, 30], ["133Cs", 0, 10]] : [["133Cs", 0, 50], ["133Xe", 0, 30], ["133Ba", 0, 20]]; s.forEach(([ion, state, w], i) => { $(`ion-${i}`).value = ion; $(`weight-${i}`).value = w; syncStates(i, false, state); }); }
@@ -207,12 +232,12 @@
           const id=b.dataset.figure,c=canvas(id),format=action.slice(7),legendRows=[...root.querySelector(`[data-legend="${id}"]`).children];
           const series=c._series.map((s,i)=>({...s,label:s.label||(s.bars?T.histogram:s.dots?(id==="residuals"?T.residuals:T.observations):legendRows.find(l=>l.style.getPropertyValue("--species-colour")===s.color)?.textContent)||String(i+1)}));
           if(format==="png")window.zgExport?.png(scale=>{const off=document.createElement("canvas");plot(off,c._series,{...c._options,renderWidth:c.clientWidth,renderScale:scale,ink:"#222",background:"#fff"});return off;},kind+"-"+id);
-          if(format==="csv")window.zgExport?.csv(["series","x","y","sigma_y","x_axis","y_axis"],series.flatMap(s=>s.points.map(p=>[s.label,p[0],p[1],p[2]??"",c._options.xlabel,c._options.ylabel])),kind+"-"+id);
+          if(format==="csv")exportCSV(["series","x","y","sigma_y","x_axis","y_axis"],series.flatMap(s=>s.points.map(p=>[s.label,p[0],p[1],p[2]??"",c._options.xlabel,c._options.ylabel])),kind+"-"+id);
           if(format==="json"){const data={version:1,tool:kind,figure:id,caption:c.closest("figure").querySelector("figcaption").textContent,axes:c._options,series,parameters,controls:Object.fromEntries([...controls.querySelectorAll("[name]")].map(e=>[e.name,e.type==="checkbox"?e.checked:e.value])),ions,constants:P.C,source:cat.metadata,assumptions:[T.mass_note,T[`${kind}_note`]],seed:kind==="penning"?null:val("seed"),acquisition,fit:fit&&{...fit,predict:undefined}},a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.href=url;a.download=kind+"-"+id+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
         }
         if (action === "png") { const c = plots.querySelector("canvas"); window.zgExport?.png(scale => { const off=document.createElement("canvas"); plot(off,c._series,{...c._options,renderWidth:c.clientWidth,renderScale:scale,ink:"#222",background:"#fff"}); return off; }, kind + "-comparison"); }
         if(action === "video"){const was=paused;play=0;paused=false;paintOrbit();window.zgExport?.record(canvas("trajectory"),6,"penning-advanced-"+view,r=>{e.target.closest("button").disabled=r;if(!r)paused=was;});}
-        if (action === "csv") window.zgExport?.csv(kind === "penning" ? ["time_s", "x_mm", "y_mm", "z_mm"] : kind === "mr" ? ["tof_offset_ns", ...ions.map(i => i.label + "_counts_per_bin"), "total_counts_per_bin"] : ["frequency_Hz", ...ions.map(i => i.label + "_mean_tof_us"), "mixture_mean_tof_us", ...(fit?.predict ? ["single_species_fit_us"] : [])], displayRows, kind + "-comparison");
+        if (action === "csv") exportCSV(kind === "penning" ? ["time_s", "x_mm", "y_mm", "z_mm"] : kind === "mr" ? ["tof_offset_ns", ...ions.map(i => i.label + "_counts_per_bin"), "total_counts_per_bin"] : ["frequency_Hz", ...ions.map(i => i.label + "_mean_tof_us"), "mixture_mean_tof_us", ...(fit?.predict ? ["single_species_fit_us"] : [])], displayRows, kind + "-comparison");
         if (action === "json") { const data = { version: 2, model: kind, constants: P.C, source: cat.metadata, parameters, units: kind === "mr" ? {referenceUs:"µs at mion/q=100 u/e",lapUs:"µs/lap at mion/q=100 u/e",delayUs:"µs",widthNs:"ns FWHM",broadeningNs:"ns/lap"} : kind === "tof" ? {B:"T",T:"s",frequency:"Hz",TOF:"µs"} : {B:"T",voltage:"V",d:"m",rp:"mm",rm:"mm",axial:"mm",duration:"s"}, controls: Object.fromEntries([...controls.querySelectorAll("[name]")].map(e=>[e.name,e.type==="checkbox"?e.checked:e.value])), ions, modelResult: model, acquisition, fit: fit && { ...fit, predict: undefined }, assumptions: [T.mass_note, T[`${kind}_note`]], seed: kind === "penning" ? null : val("seed") }; const a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.href = url; a.download = kind + "-inputs-results.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
         error.hidden = true;
       } catch (err) { error.hidden = false; error.textContent = err.message; }

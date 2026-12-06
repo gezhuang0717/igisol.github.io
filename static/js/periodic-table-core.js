@@ -284,7 +284,7 @@
   }
   const CSV_HEADER = ['Z', 'symbol', 'name', 'name_en', 'block', 'state', 'mass_u', 'configuration', 'oxidation_states', 'electronegativity', 'radius_pm',
     'ionization_energy_eV', 'ionization_energy_kJ_mol', 'electron_affinity_eV', 'electron_affinity_kJ_mol', 'melting_point_K', 'boiling_point_K',
-    'density_g_cm3', 'year', 'country', 'origin_codes', 'origin_labels', 'trace_only', 'stable_isotopes'];
+    'density_g_cm3', 'year', 'country', 'origin_codes', 'origin_labels', 'trace_only', 'natural_isotopes'];
   // Rows of the data export (header + 118 elements): names in the chosen language, energies in eV and kJ/mol.
   function csvRows(m, lang) {
     const n = (e, key, unit) => { const v = value(m, e, key, unit); return v === null ? '' : String(v); };

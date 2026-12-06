@@ -30,7 +30,7 @@ Penning-loukun hiukkassimulointi, MR-TOF-kalibrointi ja 2D-MCP-paikkakalibrointi
 
 ## Tutki tutkimustyökaluja
 
-- **Massamittaukset ja pienet Q-arvot:** [Avaa nuklidikartta ja ketjukuvat](../lab/?nuclide=116Sn). Vertaa AME2020:tä saatavilla oleviin massamalleihin. Syötä massaylijäämä, kokonaisidosenergia tai atomimassa ja tarkista muuttuvat naapurisuureet sekä erot. Aloita synteettisestä esimerkistä; syöte ei ole automaattisesti varmennettu mittaus.
+- **Massamittaukset ja pienet Q-arvot:** [Avaa nuklidikartta ja ketjukuvat](../lab/?nuclide=116Sn). Vertaa AME2026:tä saatavilla oleviin massamalleihin. Syötä massaylijäämä, kokonaisidosenergia tai atomimassa ja tarkista muuttuvat naapurisuureet sekä erot. Aloita synteettisestä esimerkistä; syöte ei ole automaattisesti varmennettu mittaus.
 - **MR-TOF ja kaksoisloukku:** [Kokeile mittauspelejä](../games/). Original-, Advanced- ja Fancier-välilehdet näyttävät liikkeen, kalibroinnin ja simuloidun ilmaisimen. Ne ovat opetustyökaluja eivätkä laitteiston validointia.
 - **Tarkista tausta:** [Julkaisut](../publications/) ja [tutkimuslaitokset](../facilities/). Lab-sivun mallivalinnoissa on suorat data- ja artikkelilinkit.
 

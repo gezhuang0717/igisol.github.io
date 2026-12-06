@@ -21,14 +21,17 @@
 {{- end -}}
 {{- range hugo.Data.nuclides.nuclides -}}
   {{- $fact := or (index .fact $lang) (index .fact $base) .fact.en -}}
-  {{- $items = $items | append (dict "s" .sym "f" $fact "extra" (index (.extra | default dict) $base | default "") "source" (.source | default "https://www-nds.iaea.org/amdc/ame2020/")) -}}
+  {{- $items = $items | append (dict "s" .sym "f" $fact "extra" (index (.extra | default dict) $base | default "") "source" (.source | default "https://amdc.impcas.ac.cn/web/nubase_en.html") "sourceLabel" (.source_label | default "Reference") "evaluated" (index (.evaluated | default dict) $base | default "") "background" (.background_source | default "") "backgroundLabel" (index (.background_label | default dict) $base | default "Background")) -}}
 {{- end -}}
 <div class="zg-cards">
   <section class="zg-card zg-nod" aria-live="polite">
     <div class="zg-card-label">⚛ {{ i18n "zg_nod" | default "Nuclide of the day" }}</div>
     <div class="zg-nod-sym" id="zg-nod-sym"></div>
     <p class="zg-nod-fact" id="zg-nod-fact"></p>
-    <p class="zg-nod-extra" id="zg-nod-extra"></p><a id="zg-nod-source" target="_blank" rel="noopener">AME / NUBASE</a>
+    <p class="zg-nod-extra" id="zg-nod-extra"></p>
+    <p class="zg-nod-evaluated" id="zg-nod-evaluated" hidden></p>
+    <a id="zg-nod-source" target="_blank" rel="noopener">NUBASE2026</a>
+    <a id="zg-nod-background" target="_blank" rel="noopener" hidden></a>
     <button type="button" class="zg-btn" id="zg-nod-next">{{ i18n "zg_another" | default "Another one" }} ↻</button>
   </section>
   <section class="zg-card zg-clock">
@@ -78,7 +81,14 @@
   var hd = function(type){return +hp.find(function(p){return p.type===type;}).value;};
   var day = Math.floor(Date.UTC(hd("year"),hd("month")-1,hd("day"))/864e5), i = day % items.length, clockOffset=0;
   var sym = document.getElementById("zg-nod-sym"), fact = document.getElementById("zg-nod-fact");
-  function show() { sym.textContent = items[i].s; fact.textContent = items[i].f; document.getElementById("zg-nod-extra").textContent=items[i].extra;document.getElementById("zg-nod-source").href=items[i].source; }
+  function show() {
+    var item = items[i]; sym.textContent = item.s; fact.textContent = item.f;
+    document.getElementById("zg-nod-extra").textContent = item.extra;
+    var source = document.getElementById("zg-nod-source"); source.href = item.source; source.textContent = item.sourceLabel;
+    var evaluated = document.getElementById("zg-nod-evaluated"); evaluated.textContent = item.evaluated; evaluated.hidden = !item.evaluated;
+    var background = document.getElementById("zg-nod-background"); background.hidden = !item.background;
+    if (item.background) { background.href = item.background; background.textContent = " · " + item.backgroundLabel; }
+  }
   document.getElementById("zg-nod-next").addEventListener("click", function () { i = (i + 1) % items.length; show(); });
   show();
   var tz = "Europe/Helsinki", t = document.getElementById("zg-clock-time"), d = document.getElementById("zg-clock-date"), n = document.getElementById("zg-clock-note");

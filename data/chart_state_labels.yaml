@@ -14,7 +14,8 @@ en:
   state_questioned: questioned assignment
   state_order_uncertain: ordering uncertain
   state_order_inverted: ordering differs from ENSDF
-  state_model_note: 'Model masses apply only to ground states. Each # belongs to its adjacent value or uncertainty.'
+  state_model_note: 'Model masses apply only to ground states. Each # belongs to its adjacent value or
+    uncertainty.'
   state_link: Link to this state
   state_count: catalogued isomer assignments
   state_kinds:
@@ -23,38 +24,54 @@ en:
     analogue: analogue state
     resonance: resonance
     unclassified: classification pending
+    mixture: mixed states
   state_bases:
     source index 0: Source ground-state index 0
     source isomer label: Source isomer designation
     source IAS label: Source analogue-state designation
     NUBASE2020 section 2 higher-isomer assignment: Higher-isomer assignment, NUBASE2020 section 2
-    NUBASE2020 long-lived-state convention with record lifetime: NUBASE2020 long-lived-state convention and this
-      record’s lifetime
-    proton-resonance example in NUBASE2020 Table I explanation: Proton resonance identified in NUBASE2020 Table
-      I explanation
-    excited state; classification not established by available fields: Excited state; available fields do not establish
-      its class
-    'short-lived p/q/r record: lifetime alone does not establish level versus isomer': Short-lived p/q/r record;
-      lifetime alone cannot distinguish a level from an isomer
+    NUBASE2020 long-lived-state convention with record lifetime: NUBASE2020 long-lived-state convention
+      and this record’s lifetime
+    proton-resonance example in NUBASE2020 Table I explanation: Proton resonance identified in NUBASE2020
+      Table I explanation
+    excited state; classification not established by available fields: Excited state; available fields
+      do not establish its class
+    'short-lived p/q/r record: lifetime alone does not establish level versus isomer': Short-lived p/q/r
+      record; lifetime alone cannot distinguish a level from an isomer
+    NUBASE2026 column index=0: Ground-state index in NUBASE2026
+    NUBASE2026 isobaric-analogue index: Isobaric analogue-state index in NUBASE2026
+    NUBASE2026 mixed levels: Mixed levels in NUBASE2026
+    NUBASE2026 source isomer suffix: Source isomer designation in NUBASE2026
+    NUBASE2026 long-lived excited state, unqualified source half-life >=100ns: NUBASE2026 long-lived excited
+      state with an unqualified half-life ≥ 100 ns
+    NUBASE2026 resonance-state index: Resonance-state index in NUBASE2026
+    NUBASE2026 excited state, not enough evidence to assign isomer: Excited state; the NUBASE2026 fields
+      do not establish an isomer assignment
   state_close: Close state details
-  state_intro: These are nuclear states of the selected nuclide, not different elements. Filter the list below,
-    then click a state button to display its data.
-  state_search_hint: Search within this nuclide by exact state label (e.g. m), excitation energy (keV), spin/parity
-    (e.g. 10+) or class name. Leave blank to list every state allowed by State class.
-  state_class_hint: Ground + isomers is the usual starting list. All states includes other catalogue records. Pending
-    shows ground + records whose class is not established. Changing a filter does not change the selected detail
-    below.
+  state_intro: These are nuclear states of the selected nuclide, not different elements. Filter the list
+    below, then click a state button to display its data.
+  state_search_hint: Search within this nuclide by exact state label (e.g. m), excitation energy (keV),
+    spin/parity (e.g. 10+) or class name. Leave blank to list every state allowed by State class.
+  state_class_hint: Ground + isomers is the usual starting list. All states includes other catalogue records.
+    Pending shows ground + records whose class is not established. Changing a filter does not change the
+    selected detail below.
   state_help_title: What are g, m, n and these state classes?
-  state_definitions: g = ground state (lowest energy). m, n, … retain the source excited-state labels; the class
-    is shown separately. An isomer is a metastable excited nuclear state. An analogue state (IAS) corresponds to
-    an isospin-related state in a neighbouring nucleus. A resonance is an unbound state. Pending means the available
-    fields do not establish its class; a label alone is not proof of an isomer.
-  state_values_hint: 'Eₓ = energy above the ground state in keV; T½ = half-life; Jπ = spin and parity (+/−); ME
-    = mass excess. # flags an extrapolated value. ? or missing uncertainty means unknown, not zero. Source and ordering
-    notes explain how the assignment was classified.'
+  state_definitions: g = ground state (lowest energy). m, n, … retain the source excited-state labels;
+    the class is shown separately. An isomer is a metastable excited nuclear state. An analogue state
+    (IAS) corresponds to an isospin-related state in a neighbouring nucleus. A resonance is an unbound
+    state. Pending means the available fields do not establish its class; a label alone is not proof of
+    an isomer.
+  state_values_hint: 'Eₓ = energy above the ground state in keV; T½ = half-life; Jπ = spin and parity
+    (+/−); ME = mass excess. # flags an extrapolated value. ? or missing uncertainty means unknown, not
+    zero. Source and ordering notes explain how the assignment was classified.'
   state_matches: '{n} of {total} catalogue states match. Click a button to select one.'
   state_empty: No states match these filters. Clear the search or choose All states.
   state_reset: Reset state filters
+  evaluation: Evaluation
+  evaluation_loading: Loading the selected evaluated data…
+  evaluation_error: The selected chart data could not load.
+  evaluation_reactions_loading: Published reaction energies are loading. Recalculated energies currently
+    use independent mass uncertainties.
 zh:
   state_unknown: 不确定度未知
   fl_missing: 质量缺失
@@ -80,6 +97,7 @@ zh:
     analogue: 同量异位类似态
     resonance: 共振态
     unclassified: 分类未定
+    mixture: 混合核态
   state_bases:
     source index 0: 来源基态索引 0
     source isomer label: 来源的同核异能态标记
@@ -89,6 +107,14 @@ zh:
     proton-resonance example in NUBASE2020 Table I explanation: NUBASE2020 表 I 说明中的质子共振例子
     excited state; classification not established by available fields: 激发态；现有字段不足以确定类别
     'short-lived p/q/r record: lifetime alone does not establish level versus isomer': 短寿命 p/q/r 记录；仅凭寿命不能区分一般能级与异能态
+    NUBASE2026 column index=0: NUBASE2026 的基态索引
+    NUBASE2026 isobaric-analogue index: NUBASE2026 的同量异位类似态索引
+    NUBASE2026 mixed levels: NUBASE2026 的混合能级
+    NUBASE2026 source isomer suffix: NUBASE2026 原表异能态标记
+    NUBASE2026 long-lived excited state, unqualified source half-life >=100ns: NUBASE2026 长寿命激发态：未带界限或近似限定的半衰期
+      ≥ 100 ns
+    NUBASE2026 resonance-state index: NUBASE2026 的共振态索引
+    NUBASE2026 excited state, not enough evidence to assign isomer: 激发态；NUBASE2026 字段不足以确认异能态指认
   state_close: 关闭核态详情
   state_intro: 这里列出所选核素的不同核态，不是不同元素。先筛选下方列表，再点击核态按钮查看数据。
   state_search_hint: 在本核素内按完整核态标记（如 m）、激发能（keV）、自旋/宇称（如 10+）或类别名称搜索。留空时列出“核态类型”允许的全部核态。
@@ -99,6 +125,10 @@ zh:
   state_matches: 共 {total} 个目录核态，其中 {n} 个符合筛选。点击按钮选择核态。
   state_empty: 没有符合筛选的核态。请清空搜索或选择“所有核态”。
   state_reset: 重置核态筛选
+  evaluation: 评价版本
+  evaluation_loading: 正在载入所选评价数据…
+  evaluation_error: 无法载入所选核素图数据。
+  evaluation_reactions_loading: 正在载入原表反应能；当前重算能量使用独立质量不确定度。
 fi:
   state_unknown: epävarmuus ei saatavilla
   fl_missing: Massa puuttuu
@@ -124,36 +154,51 @@ fi:
     analogue: analogiatila
     resonance: resonanssi
     unclassified: luokitus avoin
+    mixture: sekoittuneet tilat
   state_bases:
     source index 0: Lähteen perustilaindeksi 0
     source isomer label: Lähteen isomeerimerkintä
     source IAS label: Lähteen analogiatilamerkintä
     NUBASE2020 section 2 higher-isomer assignment: Korkeamman isomeerin määritys, NUBASE2020 osa 2
-    NUBASE2020 long-lived-state convention with record lifetime: NUBASE2020:n pitkäikäisen tilan konventio ja tietueen
-      elinikä
+    NUBASE2020 long-lived-state convention with record lifetime: NUBASE2020:n pitkäikäisen tilan konventio
+      ja tietueen elinikä
     proton-resonance example in NUBASE2020 Table I explanation: NUBASE2020:n taulukon I selityksen protoniresonanssi
-    excited state; classification not established by available fields: Viritystila; käytettävissä olevat kentät
-      eivät ratkaise luokkaa
+    excited state; classification not established by available fields: Viritystila; käytettävissä olevat
+      kentät eivät ratkaise luokkaa
     'short-lived p/q/r record: lifetime alone does not establish level versus isomer': Lyhytikäinen p/q/r-tietue;
       pelkkä elinikä ei erota tasoa isomeeristä
+    NUBASE2026 column index=0: NUBASE2026:n perustilaindeksi
+    NUBASE2026 isobaric-analogue index: NUBASE2026:n isobaarisen analogiatilan indeksi
+    NUBASE2026 mixed levels: NUBASE2026:n sekoittuneet tasot
+    NUBASE2026 source isomer suffix: NUBASE2026:n isomeerimerkintä
+    NUBASE2026 long-lived excited state, unqualified source half-life >=100ns: 'NUBASE2026:n pitkäikäinen
+      viritystila: rajoittamaton puoliintumisaika ≥ 100 ns'
+    NUBASE2026 resonance-state index: NUBASE2026:n resonanssitilaindeksi
+    NUBASE2026 excited state, not enough evidence to assign isomer: Viritystila; NUBASE2026-kentät eivät
+      riitä isomeeriluokitukseen
   state_close: Sulje tilan tiedot
-  state_intro: Nämä ovat valitun nuklidin ydintiloja, eivät eri alkuaineita. Suodata luettelo ja napsauta tilapainiketta
-    nähdäksesi tiedot.
-  state_search_hint: Hae täsmällistä tilamerkintää (esim. m), viritysenergiaa (keV), spiniä/pariteettia (esim. 10+)
-    tai luokan nimeä. Tyhjä haku näyttää kaikki valitun luokan tilat.
-  state_class_hint: Perustila ja isomeerit on lähtöluettelo. Kaikki sisältää myös muut tietueet. Avoin luokitus
-    näyttää perustilan ja luokittelemattomat tietueet. Suodatin ei vaihda alla valittua tilaa.
+  state_intro: Nämä ovat valitun nuklidin ydintiloja, eivät eri alkuaineita. Suodata luettelo ja napsauta
+    tilapainiketta nähdäksesi tiedot.
+  state_search_hint: Hae täsmällistä tilamerkintää (esim. m), viritysenergiaa (keV), spiniä/pariteettia
+    (esim. 10+) tai luokan nimeä. Tyhjä haku näyttää kaikki valitun luokan tilat.
+  state_class_hint: Perustila ja isomeerit on lähtöluettelo. Kaikki sisältää myös muut tietueet. Avoin
+    luokitus näyttää perustilan ja luokittelemattomat tietueet. Suodatin ei vaihda alla valittua tilaa.
   state_help_title: Mitä g, m, n ja tilaluokat tarkoittavat?
-  state_definitions: g = matalaenergisin perustila. m, n, … säilyttävät lähteen viritystilamerkinnät; luokka ilmoitetaan
-    erikseen. Isomeeri on metastabiili viritystila. Analogiatila (IAS) liittyy isospinin kautta naapuriytimen tilaan.
-    Resonanssi on sitoutumaton tila. Avoin luokitus tarkoittaa, etteivät kentät riitä määritykseen. Kirjain ei yksin
-    todista isomeeria.
-  state_values_hint: 'Eₓ: viritysenergia (keV); T½: puoliintumisaika; Jπ: spin/pariteetti; ME: massaylijäämä. #
-    tarkoittaa ekstrapolaatiota. ? tai puuttuva epävarmuus ei ole nolla. Alkuperä- ja järjestystiedot selittävät
-    luokituksen.'
+  state_definitions: g = matalaenergisin perustila. m, n, … säilyttävät lähteen viritystilamerkinnät;
+    luokka ilmoitetaan erikseen. Isomeeri on metastabiili viritystila. Analogiatila (IAS) liittyy isospinin
+    kautta naapuriytimen tilaan. Resonanssi on sitoutumaton tila. Avoin luokitus tarkoittaa, etteivät
+    kentät riitä määritykseen. Kirjain ei yksin todista isomeeria.
+  state_values_hint: 'Eₓ: viritysenergia (keV); T½: puoliintumisaika; Jπ: spin/pariteetti; ME: massaylijäämä.
+    # tarkoittaa ekstrapolaatiota. ? tai puuttuva epävarmuus ei ole nolla. Alkuperä- ja järjestystiedot
+    selittävät luokituksen.'
   state_matches: '{n}/{total} luettelotilaa täsmää. Valitse tila painikkeella.'
   state_empty: Ei vastaavia tiloja. Tyhjennä haku tai valitse Kaikki tilat.
   state_reset: Nollaa tilasuodattimet
+  evaluation: Arviointi
+  evaluation_loading: Valitun arvioinnin tietoja ladataan…
+  evaluation_error: Valitun nuklidikartan tietoja ei voitu ladata.
+  evaluation_reactions_loading: Julkaistuja reaktioenergioita ladataan. Lasketut arvot käyttävät nyt riippumattomia
+    massaepävarmuuksia.
 de:
   state_unknown: Unsicherheit nicht verfügbar
   fl_missing: Masse fehlt
@@ -170,8 +215,8 @@ de:
   state_questioned: fragliche Zuordnung
   state_order_uncertain: Reihenfolge unsicher
   state_order_inverted: Reihenfolge weicht von ENSDF ab
-  state_model_note: 'Modellmassen gelten nur für Grundzustände. Jedes # gehört zum benachbarten Wert oder seiner
-    Unsicherheit.'
+  state_model_note: 'Modellmassen gelten nur für Grundzustände. Jedes # gehört zum benachbarten Wert oder
+    seiner Unsicherheit.'
   state_link: Link zu diesem Zustand
   state_count: katalogisierte Isomerzuordnungen
   state_kinds:
@@ -180,36 +225,54 @@ de:
     analogue: Analogzustand
     resonance: Resonanz
     unclassified: Klassifikation offen
+    mixture: gemischte Zustände
   state_bases:
     source index 0: Grundzustandsindex 0 der Quelle
     source isomer label: Isomerbezeichnung der Quelle
     source IAS label: Analogzustandsbezeichnung der Quelle
-    NUBASE2020 section 2 higher-isomer assignment: Zuordnung eines höheren Isomers, NUBASE2020 Abschnitt 2
-    NUBASE2020 long-lived-state convention with record lifetime: NUBASE2020-Konvention für langlebige Zustände und
-      Lebensdauer dieses Eintrags
-    proton-resonance example in NUBASE2020 Table I explanation: Protonenresonanz in der Erläuterung zu NUBASE2020
-      Tabelle I
-    excited state; classification not established by available fields: Angeregter Zustand; verfügbare Felder bestimmen
-      die Klasse nicht
+    NUBASE2020 section 2 higher-isomer assignment: Zuordnung eines höheren Isomers, NUBASE2020 Abschnitt
+      2
+    NUBASE2020 long-lived-state convention with record lifetime: NUBASE2020-Konvention für langlebige
+      Zustände und Lebensdauer dieses Eintrags
+    proton-resonance example in NUBASE2020 Table I explanation: Protonenresonanz in der Erläuterung zu
+      NUBASE2020 Tabelle I
+    excited state; classification not established by available fields: Angeregter Zustand; verfügbare
+      Felder bestimmen die Klasse nicht
     'short-lived p/q/r record: lifetime alone does not establish level versus isomer': Kurzlebiger p/q/r-Eintrag;
       die Lebensdauer allein unterscheidet Niveau und Isomer nicht
+    NUBASE2026 column index=0: Grundzustandsindex in NUBASE2026
+    NUBASE2026 isobaric-analogue index: Index des isobaren Analogzustands in NUBASE2026
+    NUBASE2026 mixed levels: Gemischte Niveaus in NUBASE2026
+    NUBASE2026 source isomer suffix: Isomerbezeichnung der NUBASE2026-Quelle
+    NUBASE2026 long-lived excited state, unqualified source half-life >=100ns: Langlebiger NUBASE2026-Zustand
+      mit unbeschränkter Halbwertszeit ≥ 100 ns
+    NUBASE2026 resonance-state index: Resonanzzustandsindex in NUBASE2026
+    NUBASE2026 excited state, not enough evidence to assign isomer: Angeregter Zustand; NUBASE2026-Felder
+      belegen keine Isomerzuordnung
   state_close: Zustandsdetails schließen
-  state_intro: Dies sind Kernzustände des gewählten Nuklids, keine anderen Elemente. Liste filtern und einen Zustand
-    anklicken, um seine Daten zu sehen.
-  state_search_hint: Nach genauem Zustandslabel (z. B. m), Anregungsenergie (keV), Spin/Parität (z. B. 10+) oder
-    Klassenname suchen. Leer zeigt alle Zustände der gewählten Klasse.
-  state_class_hint: Grundzustand und Isomere ist die Startliste. Alle enthält weitere Katalogeinträge. Offene Klassifikation
-    zeigt Grundzustand plus ungeklärte Einträge. Filter ändern den ausgewählten Detailzustand nicht.
+  state_intro: Dies sind Kernzustände des gewählten Nuklids, keine anderen Elemente. Liste filtern und
+    einen Zustand anklicken, um seine Daten zu sehen.
+  state_search_hint: Nach genauem Zustandslabel (z. B. m), Anregungsenergie (keV), Spin/Parität (z. B.
+    10+) oder Klassenname suchen. Leer zeigt alle Zustände der gewählten Klasse.
+  state_class_hint: Grundzustand und Isomere ist die Startliste. Alle enthält weitere Katalogeinträge.
+    Offene Klassifikation zeigt Grundzustand plus ungeklärte Einträge. Filter ändern den ausgewählten
+    Detailzustand nicht.
   state_help_title: Was bedeuten g, m, n und die Zustandsklassen?
-  state_definitions: 'g = Grundzustand mit niedrigster Energie. m, n, … erhalten die Quellenlabels; die Klasse steht
-    separat. Isomer: metastabiler angeregter Kernzustand. Analogzustand (IAS): über Isospin mit einem Nachbarkernzustand
-    verknüpft. Resonanz: ungebundener Zustand. Offen: verfügbare Felder reichen nicht zur Klassifikation. Ein Buchstabe
-    allein belegt kein Isomer.'
-  state_values_hint: 'Eₓ: Anregungsenergie (keV); T½: Halbwertszeit; Jπ: Spin/Parität; ME: Massenexzess. # bedeutet
-    extrapoliert. ? oder fehlende Unsicherheit ist nicht null. Quellen- und Reihenfolgenhinweise erläutern die Zuordnung.'
+  state_definitions: 'g = Grundzustand mit niedrigster Energie. m, n, … erhalten die Quellenlabels; die
+    Klasse steht separat. Isomer: metastabiler angeregter Kernzustand. Analogzustand (IAS): über Isospin
+    mit einem Nachbarkernzustand verknüpft. Resonanz: ungebundener Zustand. Offen: verfügbare Felder reichen
+    nicht zur Klassifikation. Ein Buchstabe allein belegt kein Isomer.'
+  state_values_hint: 'Eₓ: Anregungsenergie (keV); T½: Halbwertszeit; Jπ: Spin/Parität; ME: Massenexzess.
+    # bedeutet extrapoliert. ? oder fehlende Unsicherheit ist nicht null. Quellen- und Reihenfolgenhinweise
+    erläutern die Zuordnung.'
   state_matches: '{n} von {total} Katalogzuständen passen. Zustand per Schaltfläche wählen.'
   state_empty: Keine passenden Zustände. Suche leeren oder Alle Zustände wählen.
   state_reset: Zustandsfilter zurücksetzen
+  evaluation: Evaluation
+  evaluation_loading: Daten der gewählten Evaluation werden geladen…
+  evaluation_error: Die gewählten Nuklidkartendaten konnten nicht geladen werden.
+  evaluation_reactions_loading: Veröffentlichte Reaktionsenergien werden geladen. Neu berechnete Energien
+    verwenden vorerst unabhängige Massenunsicherheiten.
 ja:
   state_unknown: 不確かさ不明
   fl_missing: 質量欠損
@@ -235,6 +298,7 @@ ja:
     analogue: 類似状態
     resonance: 共鳴状態
     unclassified: 分類未確定
+    mixture: 混合状態
   state_bases:
     source index 0: 出典の基底状態索引 0
     source isomer label: 出典の異性体表記
@@ -244,6 +308,14 @@ ja:
     proton-resonance example in NUBASE2020 Table I explanation: NUBASE2020 表Iの説明にある陽子共鳴
     excited state; classification not established by available fields: 励起状態。利用可能な項目だけでは分類を確定できません
     'short-lived p/q/r record: lifetime alone does not establish level versus isomer': 短寿命の p/q/r 記録。寿命だけでは通常の準位と異性体を区別できません
+    NUBASE2026 column index=0: NUBASE2026 の基底状態インデックス
+    NUBASE2026 isobaric-analogue index: NUBASE2026 の同重体類似状態インデックス
+    NUBASE2026 mixed levels: NUBASE2026 の混合準位
+    NUBASE2026 source isomer suffix: NUBASE2026 原表のアイソマー表記
+    NUBASE2026 long-lived excited state, unqualified source half-life >=100ns: NUBASE2026 の長寿命励起状態：上限・下限・近似を伴わない半減期
+      ≥ 100 ns
+    NUBASE2026 resonance-state index: NUBASE2026 の共鳴状態インデックス
+    NUBASE2026 excited state, not enough evidence to assign isomer: 励起状態。NUBASE2026 の項目だけではアイソマーと確定できません
   state_close: 状態の詳細を閉じる
   state_intro: 選択した核種の異なる核状態です。別の元素ではありません。リストを絞り、状態ボタンを押してデータを表示します。
   state_search_hint: 完全一致の状態ラベル（例 m）・励起エネルギー（keV）・スピン/パリティ（例 10+）・分類名で検索。空欄なら選択分類の全状態を表示します。
@@ -254,3 +326,7 @@ ja:
   state_matches: 全 {total} 状態のうち {n} 状態が該当。ボタンで選択します。
   state_empty: 該当状態なし。検索を消すか全状態を選んでください。
   state_reset: 状態フィルターをリセット
+  evaluation: 評価版
+  evaluation_loading: 選択した評価データを読み込み中…
+  evaluation_error: 選択した核図表データを読み込めません。
+  evaluation_reactions_loading: 公表反応エネルギーを読み込み中。現在の再計算値は独立な質量不確かさを用います。

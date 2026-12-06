@@ -58,14 +58,17 @@
     const experimental=ids.filter(id=>id.startsWith('loaded:'));
     // Fixed n, 1H and alpha reference masses do not make an otherwise fully
     // new nuclide stencil mixed. They remain present in values/uncertainties.
-    const references=new Set(['AME2020:1','AME2020:1000','AME2020:1001','AME2020:2002']);
-    const ame=ids.filter(id=>id.startsWith('AME2020:')&&!references.has(id));
+    const references=new Set(['1','1000','1001','2002','0-1-0','1-0-0','1-1-0','2-2-0']);
+    const ame=ids.filter(id=>{
+      const match=id.match(/^(?:AME|NUBASE)(2020|2026):(.+)$/);
+      return match&&!references.has(match[2]);
+    });
     return {experimental,ame,mixed:experimental.length>0&&ame.length>0};
   }
   const markers=Object.freeze({circle:['●','○'],diamond:['◆','◇'],square:['■','□'],triangle:['▲','△'],down:['▼','▽'],hexagon:['⬢','⬡'],star:['★','☆']});
   // Experimental selection uses the whole AME stencil, including neighbours.
   // Models have no experimental sigma of their own; the caller supplies the
-  // AME centre sigma, or the active input sigma for New / New + AME2020.
+  // selected-evaluation centre sigma, or the active input sigma for New / New + AME.
   function experimentalFilter({mode='all',centre,reference,value,active=false,affected=false,mass,maxSigma=null}) {
     if(mode==='measured'&&(!centre||centre.est||!reference||reference.est||!value||value.est))return false;
     if(mode==='loaded'&&!active||mode==='affected'&&!affected)return false;

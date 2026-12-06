@@ -7,7 +7,7 @@ function chartFixture({filter='all',sigmaEst=false,quantity='dme'}={}){
  const ame=P.primitive('AME2020:50066',-91525.979,.096,false,sigmaEst);
  const input=P.primitive('loaded:50-66-0:test',-91515.979,1,false);
  const inputTable={active:new Map([['50-66-0',{value:input,label:'JYFLTRAP',rows:[],references:[]}]])};
- const context={P,CP,MM,inputTable,filter,maxSigma:null,pq:{value:quantity},
+ const context={EDITION:{year:"2020",ame:"AME2020",nubase:"NUBASE2020"},P,CP,MM,inputTable,filter,maxSigma:null,pq:{value:quantity},
   T:new Proxy({}, {get:(o,k)=>String(k)}),reactionDefinitions:{},extraFilters:{},dmod:()=>null,
   derivedZN:(z,n,s)=>({me:s==='hybrid'?input:ame,s2n:P.combine([1,ame],[-1,s==='hybrid'?input:ame])}),
   get:()=>ame,getter:()=>()=>input,xv:(z,n)=>n,group:()=>50,
@@ -43,7 +43,7 @@ test('actual chain CSV uses mass provenance for the sigma diagnostic and residua
  const f=chartFixture(),p=f.makePoint([50,66,'Sn'],'loaded'),saved=[];
  const residual=P.combine([1,f.input],[-1,f.ame]);
  const residualPoint={...p,valueObj:residual,dependencyValue:residual,panel:'residual',unit:'keV',y:10,e:residual.e};
- const button={},context={root:{querySelector:()=>button},plotDomain:{x0:60,x1:70,y0:0,y1:2},residualDomain:null,
+ const button={},context={EDITION:{year:"2020",ame:"AME2020",nubase:"NUBASE2020"},root:{querySelector:()=>button},plotDomain:{x0:60,x1:70,y0:0,y1:2},residualDomain:null,
   plotPts:[p],modPts:[],residualPts:[residualPoint],pq:{value:'dme'},PQ:f.PQ,pchain:{value:'Z'},
   MOD:{},MM,inputTable:f.context.inputTable,measured:{hash:()=>''},seriesMeta:()=>({shape:'diamond'}),
   pointColor:()=> 'magenta',chainInput:()=>({checked:false}),X:{csv:(...args)=>saved.push(args)}};
@@ -57,7 +57,7 @@ test('actual chain CSV uses mass provenance for the sigma diagnostic and residua
 });
 test('chart parity filters and their legend share translated labels',()=>{
  const labels={fl_ee:'偶 Z · 偶 N',fl_eo:'偶 Z · 奇 N',fl_oe:'奇 Z · 偶 N',fl_oo:'奇 Z · 奇 N'};
- const legend={},context={mode:'eo',MODES:{eo:{}},legend,T:labels,escape:s=>s};
+ const legend={},context={EDITION:{year:"2020",ame:"AME2020",nubase:"NUBASE2020"},mode:'eo',MODES:{eo:{}},legend,T:labels,escape:s=>s};
  vm.runInNewContext(slice('  function drawLegend()','\n  /* ---------- drawing')+'\ndrawLegend();',context);
  for(const text of Object.values(labels))assert.ok(legend.innerHTML.includes(text));
  assert.equal(/\beven\b|\bodd\b/.test(legend.innerHTML),false);

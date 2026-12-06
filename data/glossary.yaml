@@ -144,11 +144,11 @@ terms:
     match: {en: [mass excess], zh: [质量过剩], fi: [massaylijäämä], de: [Massenexzess], ja: [質量超過]}
     wiki: {en: Mass excess, zh: 质量过剩, fi: Massavaje, de: Massenexzess, ja: 質量超過}
     text:
-      en: "The difference between an atom's mass and its mass number A (in u), usually given in keV. AME2020 lists it for about 3 500 nuclides."
-      zh: "原子质量与其质量数 A（以 u 计）之差，通常以 keV 表示。AME2020 给出约 3500 个核素的质量过剩。"
-      fi: "Atomin massan ja massaluvun A (u-yksiköissä) erotus, yleensä keV:nä. AME2020 antaa sen noin 3 500 nuklidille."
-      de: "Differenz zwischen Atommasse und Massenzahl A (in u), meist in keV angegeben. AME2020 enthält ihn für etwa 3 500 Nuklide."
-      ja: "原子の質量と質量数 A（u 単位）との差で、通常 keV で表します。AME2020 は約3500核種について与えています。"
+      en: "The difference between an atom's mass and its mass number A (in u), usually given in keV. AME2026 gives 3 723 ground-state mass records."
+      zh: "原子质量与其质量数 A（以 u 计）之差，通常以 keV 表示。AME2026 给出 3723 条基态质量记录。"
+      fi: "Atomin massan ja massaluvun A (u-yksiköissä) erotus, yleensä keV:nä. AME2026 sisältää 3 723 perustilan massatietuetta."
+      de: "Differenz zwischen Atommasse und Massenzahl A (in u), meist in keV angegeben. AME2026 enthält 3 723 Grundzustands-Masseneinträge."
+      ja: "原子の質量と質量数 A（u 単位）との差で、通常 keV で表します。AME2026 は3723件の基底状態質量を収録しています。"
   - id: separation-energy
     name: {en: Separation energy, zh: 分离能, fi: Separaatioenergia, de: Separationsenergie, ja: 分離エネルギー}
     match: {en: [separation energy, separation energies], zh: [分离能], fi: [separaatioenergia], de: [Separationsenergie], ja: [分離エネルギー]}
@@ -192,15 +192,15 @@ terms:
       ja: "IGISOL の二重ペニングトラップ質量分析器。7 T 磁石内の精製トラップと精密トラップから成り、質量・Q 値測定と同重体純化ビームに用いられます。"
   - id: ame
     name: {en: Atomic Mass Evaluation (AME), zh: 原子质量评估（AME）, fi: Atomimassojen arviointi (AME), de: Atomic Mass Evaluation (AME), ja: 原子質量評価（AME）}
-    match: {en: [AME2020], zh: [AME2020], fi: [AME2020], de: [AME2020], ja: [AME2020]}
+    match: {en: [AME2026, AME2020], zh: [AME2026, AME2020], fi: [AME2026, AME2020], de: [AME2026, AME2020], ja: [AME2026, AME2020]}
     wiki: {en: Atomic mass, zh: 原子质量, fi: Atomimassa, de: Atommasse, ja: 原子質量}
     src: [[AMDC (IAEA), "https://www-nds.iaea.org/amdc/"]]
     text:
-      en: "The internationally recommended table of atomic masses, combining all mass measurements; NUBASE2020 is its companion for half-lives, spins and decay modes. Values marked # come from systematics."
-      zh: "国际推荐的原子质量表，综合所有质量测量；NUBASE2020 是其姊妹表，给出半衰期、自旋和衰变方式。带 # 的数值来自系统学外推。"
-      fi: "Kansainvälisesti suositeltu atomimassataulukko, joka yhdistää kaikki massamittaukset; NUBASE2020 antaa puoliintumisajat, spinit ja hajoamistavat. #-merkityt arvot ovat systematiikasta."
-      de: "Die international empfohlene Tabelle der Atommassen aus allen Messungen; NUBASE2020 ergänzt Halbwertszeiten, Spins und Zerfallsarten. Mit # markierte Werte stammen aus der Systematik."
-      ja: "すべての質量測定を統合した国際推奨の原子質量表。NUBASE2020 は半減期・スピン・崩壊様式を与える姉妹表です。# 付きの値は系統性による推定値です。"
+      en: "The internationally recommended table of atomic masses, combining all mass measurements; NUBASE is its companion for half-lives, spins and decay modes. Values marked # come from systematics."
+      zh: "国际推荐的原子质量表，综合所有质量测量；NUBASE 是其姊妹表，给出半衰期、自旋和衰变方式。带 # 的数值来自系统学外推。"
+      fi: "Kansainvälisesti suositeltu atomimassataulukko, joka yhdistää kaikki massamittaukset; NUBASE antaa puoliintumisajat, spinit ja hajoamistavat. #-merkityt arvot ovat systematiikasta."
+      de: "Die international empfohlene Tabelle der Atommassen aus allen Messungen; NUBASE ergänzt Halbwertszeiten, Spins und Zerfallsarten. Mit # markierte Werte stammen aus der Systematik."
+      ja: "すべての質量測定を統合した国際推奨の原子質量表。NUBASE は半減期・スピン・崩壊様式を与える姉妹表です。# 付きの値は系統性による推定値です。"
   - id: nz
     name: {en: N = Z nucleus, zh: N = Z 原子核, fi: N = Z -ydin, de: N = Z-Kern, ja: N = Z 核}
     match: {en: [N = Z], zh: [N = Z], fi: [N = Z], de: [N = Z], ja: [N = Z]}

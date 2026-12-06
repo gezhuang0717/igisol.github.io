@@ -1,4 +1,4 @@
-/* Interactive chart of nuclides — AME2020 / NUBASE2020 (static/data/nubase2020.json).
+/* Interactive chart of nuclides — paired AME2026 / NUBASE2026, with an explicit 2020 archive.
    Chart: zoom (wheel, ＋/−), drag to pan, click a box → zoom in + info card (all values with uncertainties;
    "#" = extrapolated / from systematics, as in AME and NUBASE). Colour modes, mass filters, search,
    mulberry periodic table. Chain plots (isotopic / isotonic / isobaric) with error bars.
@@ -10,18 +10,47 @@
 (() => {
   const root = document.querySelector("[data-nuclide-chart]");
   if (!root) return;
+  const P=window.ZGPhysics;
   const T = JSON.parse(root.dataset.labels || "{}");
-  const P=window.ZGPhysics; let catalog=null, selectedState=null;
+  let evaluationYear, sources;
+  const status=root.querySelector('.nc-load-status');
+  try { evaluationYear=P.evaluationYear(); sources=P.evaluationSources(root,evaluationYear); }
+  catch(error) { if(status){status.textContent=error.message;status.setAttribute('role','alert');} return; }
+  const EDITION=Object.freeze({year:evaluationYear,ame:sources.massEdition,nubase:sources.stateEdition});
+  const editionText=text=>P.evaluationLabel(text,evaluationYear);
+  for(const name of Object.keys(T))if(typeof T[name]==='string')T[name]=editionText(T[name]);
+  // Only active-source labels change. Explicit archive choices and references
+  // retain their actual dates and URLs, including on historical page loads.
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  while(walker.nextNode()){
+    const node=walker.currentNode;
+    if(!node.parentElement.closest('[data-nc-fixed-edition],script') && /(?:NUBASE|AME)202[06]/.test(node.nodeValue))
+      node.nodeValue=editionText(node.nodeValue);
+  }
+  root.querySelectorAll('[data-nc-source]').forEach(a=>{a.href=sources.sourceURL;a.textContent=EDITION.ame+' / '+EDITION.nubase;});
+  root.dataset.activeEvaluation=evaluationYear;root.dataset.reactionStatus='loading';
+  let catalog=null, selectedState=null,chartReady=false,loadEpoch=0;
+  const originalDisabled=new Map([...root.querySelectorAll('input,select,button')].map(el=>[el,el.disabled]));
+  const setInteractive=ready=>{for(const [el,disabled]of originalDisabled)el.disabled=ready?disabled:true;};
+  setInteractive(false);root.setAttribute('aria-busy','true');
+  const editionSelect=root.querySelector('[name=nc-edition]');
+  if(editionSelect){editionSelect.disabled=false;editionSelect.value=evaluationYear;editionSelect.onchange=()=>{
+    // Navigating the complete document resets every calculator and calibration
+    // to the same selected pair; an in-flight older load must not repaint it.
+    ++loadEpoch;chartReady=false;setInteractive(false);root.setAttribute('aria-busy','true');
+    const url=new URL(location.href);url.searchParams.set('evaluation',editionSelect.value);location.assign(url.href);
+  };}
   const unknown=T.state_unknown;
-  const cardT=cardLabels(document.documentElement.lang);
+  const cardT=Object.fromEntries(Object.entries(cardLabels(document.documentElement.lang)).map(([k,v])=>[k,editionText(v)]));
   const escape=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const cv = root.querySelector("canvas.nc-canvas"), g = cv.getContext("2d");
+  cv.setAttribute("aria-label",T.title);
   const card = root.querySelector(".nc-card"), legend = root.querySelector(".nc-legend"), ptab = root.querySelector(".nc-ptable");
   const sel = root.querySelector("[name=nc-colour]"), fsel = root.querySelector("[name=nc-filter]"), search = root.querySelector("[name=nc-search]");
   const pc = root.querySelector("canvas.nc-plot"), pg = pc.getContext("2d"), pq = root.querySelector("[name=nc-pq]"), pchain = root.querySelector("[name=nc-pchain]"), pinfo = root.querySelector(".nc-pinfo");
   const MAGIC = [2, 8, 20, 28, 50, 82, 126], SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
   const sup = n => String(n).replace(/\d/g, d => SUP[d]);
-  let rows = [], M = new Map(), EL = [], view = { s: 4, x: 10, y: 0 }, pin = null, hover = null, mode = "decay", filt = "all", anim = null;
+  let rows = [], M = new Map(), massOrigins = new Map(), EL = [], view = { s: 4, x: 10, y: 0 }, pin = null, hover = null, mode = "decay", filt = "all", anim = null;
   let chain = null, plotPts = [], modPts = [], plotHover = null, plotDomain = null, bands = [], residualPts = [], visibleSeries = [], residualDomain = null;
   const rc=root.querySelector("canvas.nc-residual"),rg=rc.getContext("2d");
   const CP = window.ZGChainPlot, rangeMemory = {};
@@ -30,7 +59,7 @@
   const axisNumber = name => { const v = chainInput(name).value; return v === '' ? null : Number(v); };
   /* theory masses: MOD[key] = {name, ref, url, map: Map(key → [ME keV, β2·1000])}; src = "ame" or a model key */
   let MOD = {}, PATHS = {}, src = "ame", extraRows = [], modelIndex = null, indexLoading = null, modelLoads = new Map(), modelErrors = new Set(), measured = null, inputTable = null;
-  let evaluated=null,evaluatedData=null,evaluatedWarning=false;
+  let evaluated=null,evaluatedData=null,evaluatedWarning=false,evaluatedLoading=true;
   const MM=window.ZGMeasuredMasses;
   const msel = root.querySelector("[name=nc-model]"), ovl = root.querySelector(".nc-ovl");
   const key = (Z, N) => Z * 1000 + N;
@@ -44,8 +73,14 @@
   const sizeCanvas = (c, w, h) => { const k = DPR(); c._cw = w; c._ch = h; c.width = Math.round(w * k); c.height = Math.round(h * k); c.style.aspectRatio = `${w} / ${h}`; };
 
   /* ---------- physics with uncertainties (keV); est = any input from systematics (#) ---------- */
-  const get = (Z, N) => { const r = M.get(key(Z, N)); return r && r[3] != null ? P.primitive("AME2020:"+key(Z,N),r[3],r[4],!!r[5],!!r[13]) : null; };
-  let MEn = { v: 8071.3181, e: 0.0004, est: false }, MEH = { v: 7288.971064, e: 0.000013, est: false }, MEa = { v: 2424.91587, e: 0.00015, est: false };
+  const get = (Z, N) => {
+    const r=M.get(key(Z,N)),origin=massOrigins.get(key(Z,N))||EDITION.ame;
+    if(!r||r.massUnavailable||!Number.isFinite(r[3]))return null;
+    const value=P.primitive(origin+':'+key(Z,N),r[3],r[4],!!r[5],!!r[13]);
+    if(origin!==EDITION.ame)value.source=origin+' ground-state mass';
+    return value;
+  };
+  let MEn=null, MEH=null, MEa=null;
   /* combine a·x + b·y + … ; uncertainties in quadrature (AME correlations neglected) */
   const comb=P.combine;
   const K=P.constant;
@@ -99,7 +134,7 @@
     qa: { label: T.m_qa, v: r => mv(D(r).qa), lo: 0, hi: 10, u: "MeV" },
     dme: { label: T.m_dme, v: r => r[4] == null ? null : Math.log10(Math.max(r[4], 1e-4)), lo: -3, hi: 3, rng: ["0.001 keV", "1 MeV"] },
     est: { label: T.m_est, f: r => r[3] == null ? "#868e96" : r[5] ? "#f59e0b" : "#0ea5e9" },
-    year: { label: T.m_year, v: r => r[9], lo: 1900, hi: 2020 },
+    year: { label: T.m_year, v: r => r[9], lo: 1900, hi: Number(evaluationYear) },
     iso: { label: T.m_iso, f: r => ["#e5e7eb", "#a78bfa", "#7c3aed", "#4c1d95"][Math.min(3, r[11].length)] },
     eo: { label: T.m_eo, f: r => ["#0ea5e9", "#f59e0b", "#22c55e", "#ef4444"][(r[0] % 2) * 2 + (r[1] % 2)] },
     s2p: { label: T.mf_s2p, v: r => mv(D(r).s2p), lo: 0, hi: 35, u: "MeV" },
@@ -227,7 +262,7 @@
     if(indexLoading)return indexLoading;
     indexLoading=fetch(root.dataset.models).then(r=>{if(!r.ok)throw new Error('Model index');return r.json();}).then(d=>{
       modelIndex=d.models;PATHS=d.paths;
-      msel.innerHTML='<option value="ame">AME2020</option>'+Object.entries(modelIndex).map(([k,m])=>'<option value="'+escape(k)+'">'+escape(m.name)+'</option>').join('');
+      msel.innerHTML='<option value="ame">'+EDITION.ame+'</option>'+Object.entries(modelIndex).map(([k,m])=>'<option value="'+escape(k)+'">'+escape(m.name)+'</option>').join('');
       root.querySelector('.nc-model-series').innerHTML=Object.entries(modelIndex).map(([k,m])=>{
         const table=m.source?.table_url||m.source?.url||new URL(m.data_url,new URL(root.dataset.models,location.href)).href;
         const paper=m.source?.doi?'https://doi.org/'+m.source.doi:m.url;
@@ -262,8 +297,11 @@
   });
   root.querySelector('[data-model-all]').onclick=()=>{root.querySelector('.nc-model-error').textContent='';root.querySelectorAll('[data-model-series]').forEach(el=>el.checked=true);Promise.allSettled(selectedModels().map(k=>loadModels(k))).then(results=>{if(results.some(r=>r.status==='rejected'))modelFailure();plotChain();});};
   root.querySelector('[data-model-none]').onclick=()=>{root.querySelectorAll('[data-model-series]').forEach(el=>el.checked=false);plotChain();};
+  let sourceRequest=0;
   function setSource(s) {
+    const request=++sourceRequest;
     const go = () => {
+      if(request!==sourceRequest||!chartReady)return;
       src = s; memo.clear(); dripCache.clear();
       if(s!=="ame"){const box=root.querySelector('[data-model-series="'+s+'"]');if(box)box.checked=true;}
       extraRows = s === "ame" ? [] : [...MOD[s].map.keys()].filter(k => !M.has(k)).map(k => { const Z = Math.floor(k / 1000), N = k % 1000, el = EL.find(e => e[0] === Z);
@@ -276,8 +314,8 @@
       if (msel) msel.disabled = true;
       loadModels(s).then(go).catch(() => {
         root.querySelector(".nc-mref").textContent = "Model data unavailable / 模型数据不可用";
-        if (msel) msel.value = src;
-      }).finally(() => { if (msel) msel.disabled = false; });
+        if (msel && request===sourceRequest) msel.value = src;
+      }).finally(() => { if (msel && request===sourceRequest && chartReady) msel.disabled = false; });
     }
   }
 
@@ -297,6 +335,43 @@
   }
 
   /* ---------- source/state presentation (pure; no mass recalculation) ---------- */
+  function lookupDisplayState(catalogue,text){
+    let name=String(text).trim().replace(/\s/g,''),index='0',match;
+    const states={g:0,m:1,n:2,p:3,q:4,r:5,x:6,i:8,j:9};
+    if((match=name.match(/^([A-Za-z]{1,2})-?(\d+)$/)))name=match[2]+match[1];
+    if((match=name.match(/^(\d+)m(\d*)([A-Za-z]{1,2})$/))){index=match[2]||'1';name=match[1]+match[3];}
+    else if((match=name.match(/^(\d+[A-Za-z]{1,2})(?:m(\d*)|\*)$/))){index=match[2]||'1';name=match[1];}
+    else if((match=name.match(/^(\d+[A-Za-z]{1,2})\[([gmnpqrxij]|\d+)\]$/))){index=String(states[match[2]]??match[2]);name=match[1];}
+    return catalogue.lookupState(name,index);
+  }
+  function lookupBookmark(catalogue,params){
+    const name=params.get('nuclide');if(!name)return null;
+    return lookupDisplayState(catalogue,params.has('state')?name+'['+params.get('state')+']':name);
+  }
+  function validateChartPair(data,catalogue,edition,reference){
+    if(!Array.isArray(data?.rows)||!Array.isArray(data?.elements)||
+       !new RegExp('\\b'+edition.ame+'\\b').test(data.source||'')||
+       !new RegExp('\\b'+edition.nubase+'\\b').test(data.source||''))
+      throw new Error('Chart source does not match selected '+edition.ame+'/'+edition.nubase);
+    const identities=new Set();
+    for(const row of data.rows){
+      const id=row[0]+'-'+row[1];
+      if(!Number.isInteger(row[0])||!Number.isInteger(row[1])||row[0]<0||row[1]<0||identities.has(id)||
+         !catalogue.lookupState((row[0]+row[1])+row[2],0))throw new Error('Invalid or mismatched chart nucleus '+id);
+      identities.add(id);
+      let atom;try{atom=catalogue.atom(row[0]+row[1],row[2],0);}catch(_){continue;}
+      if(!Number.isFinite(row[3])||Math.abs(atom.value.v-(row[0]+row[1]+row[3]/931494.10242))>1e-12||
+        (atom.value.e==null)!=(row[4]==null)||atom.value.e!=null&&Math.abs(atom.value.e*931494.10242-row[4])>1e-8||
+        !!atom.value.est!==!!row[5]||!!atom.value.sigmaEst!==!!row[13])
+        throw new Error('Chart mass or uncertainty differs from selected catalogue at '+id);
+    }
+    if(reference){
+      const expected=catalogue.metadata.ground_mass_source?.sha256,
+        actual=reference.data.metadata?.sources?.find(s=>s.table==='mass')?.sha256;
+      if(reference.adapter.edition!==edition.ame || expected&&actual&&expected!==actual)
+        throw new Error('Evaluated reactions and mass catalogue have different sources');
+    }
+  }
   function cardLabels(language='en') {
     const labels={
       en:{ground:'Ground state [g]',ame:'AME2020 ground-state mass excess',derived:'Ground-state derived quantities',selected:'Selected NUBASE2020 state',context:'The reference card and chain remain ground-state quantities.',stateME:'NUBASE2020 selected-state mass excess',excitation:'Excitation energy Eₓ',precision:'Sources and published precision',rounding:'AME2020 mass excess is shown at its tabulated precision in keV. NUBASE2020 state masses retain their published precision; small rounding differences are expected. Derived energies are in MeV; B/A is in MeV per nucleon.'},
@@ -346,7 +421,7 @@
       const unit=data.metadata?.quantity_units?.[key]||(key==='BEA'?'keV/nucleon':'keV');
       return '<tr><th>'+escape(names[key]||key)+'</th><td>'+escape(value)+' '+escape(unit)+'</td></tr>';
     }).join('');
-    const links=(data.metadata?.sources||[]).map(source=>'<a href="'+escape(source.url)+'">'+escape(source.table||'AME2020')+'</a>').join(' · ');
+    const links=(data.metadata?.sources||[]).map(source=>'<a href="'+escape(source.url)+'">'+escape(source.table||data.metadata?.name||'AME')+'</a>').join(' · ');
     return '<p>'+escape(labels.publishedNote)+'</p><table><thead><tr><th>'+escape(Z+N+' '+record.element+' [g]')+'</th><th>'+escape(labels.referenceValue)+'</th></tr></thead><tbody>'+body+'</tbody></table><p>'+escape(labels.notTabulated)+'</p><p>'+links+'</p>';
   }
 
@@ -383,7 +458,7 @@
     if (d.sn && d.sn.v < 0) out.push(T.f_nunb); if (d.sp && d.sp.v < 0) out.push(T.f_punb);
     if (r[9]) out.push(T.f_year.replace("{y}", r[9]).replace("{n}", new Date().getFullYear() - r[9]));
     if (d.BE && d.A > 1) out.push(T.f_be.replace("{e}", (d.BE.v / 1000).toFixed(1)).replace("{p}", (d.BE.v / (d.A * 931494.1) * 100).toFixed(2)));
-    if (r[6] !== 99 && r[6] > -90) { const f = 100 * Math.pow(0.5, 86400 / Math.pow(10, r[6]));
+    if (r[6] !== 99 && r[6] > -90 && !catalog?.ground.get(r[2].toLowerCase()+(Z+N))?.half_life.qualifier) { const f = 100 * Math.pow(0.5, 86400 / Math.pow(10, r[6]));
       out.push(T.f_left.replace("{p}", f >= 99.995 ? "≈ 100" : f >= 0.01 ? f.toFixed(2) : f > 1e-300 ? f.toExponential(1).replace(/e([+-]\d+)/, (_, x) => " × 10" + String(+x).replace(/-/, "⁻").replace(/\d/g, d => SUP[d])) : "≈ 0")); }
     return out;
   }
@@ -394,9 +469,9 @@
     card.innerHTML = `<button type="button" class="nc-close" aria-label="${T.state_close}">×</button>
       <div class="nc-head"><span class="nc-sym">${sup(A)}${r[2]}</span><span>${el ? el[2] : ""}<br><small>${cardT.ground} · Z = ${r[0]} · N = ${r[1]} · A = ${A}</small></span></div>
       <p class="nc-ground-context zg-small zg-muted" aria-live="polite">${cardT.context}</p>
-      ${evaluatedWarning?'<p class="zg-small" role="status">'+cardT.unavailable+'</p>':''}
+      ${evaluatedLoading||evaluatedWarning?'<p class="zg-small" role="status">'+(evaluatedLoading?T.evaluation_reactions_loading:cardT.unavailable)+'</p>':''}
       <table>${row(T.hl, r[7] === "stable" ? T.stable : r[7])}${row("Jπ", r[8] || "—")}${row(T.decay, decayText(r[10]))}
-      ${row(cardT.ame, escape(referenceMassText(d.me,unknown))+' keV')}
+      ${row(d.me?.source?.startsWith(EDITION.nubase)?cardT.ame.replace(EDITION.ame,EDITION.nubase):cardT.ame, escape(referenceMassText(d.me,unknown))+' keV')}
       <tr><th colspan="2">${cardT.derived}</th></tr>
       ${row("B/A", fv(d.BEA, 4,1000," MeV/nucleon"))}${row("Sₙ", fv(d.sn))}${row("S₂ₙ", fv(d.s2n))}${row("Sₚ", fv(d.sp))}${row("S₂ₚ", fv(d.s2p))}
       ${row("Q(β⁻)", fv(d.qbm))}${row("Q(EC)", fv(d.qec))}${row("Q(α)", fv(d.qa))}${row("δ₂ₙ", fv(d.d2n))}
@@ -405,10 +480,10 @@
       ${row(T.disc, r[9] || "—")}
       ${r[11].length ? row(T.isomers, r[11].map(i => `${sup(A)}${i[0]}${r[2]}: Eₓ = ${escape(isomerExcitationText(i,catalog?.states.get(i[7]),unknown))} keV, ${escape(i[2] || "?")}, ${escape(i[3] || "")}`).join("<br>")) : ""}</table>
       <details class="nc-explanation"><summary>${cardT.precision}</summary><p>${cardT.rounding}</p></details>
-      <details class="nc-explanation nc-published-reference"><summary>${cardT.published}</summary>${publishedReferenceHTML(evaluatedData,r[0],r[1],cardT,unknown)}</details>
+      <details class="nc-explanation nc-published-reference"><summary>${cardT.published}</summary>${publishedReferenceHTML(evaluatedData,r[0],r[1],evaluatedLoading?{...cardT,unavailable:T.evaluation_reactions_loading}:cardT,unknown)}</details>
       <div class="nc-cbtn"><button type="button" class="zg-btn" data-ch="Z">${T.p_iso}</button><button type="button" class="zg-btn" data-ch="N">${T.p_isot}</button><button type="button" class="zg-btn" data-ch="A">${T.p_isob}</button></div>
       <ul class="nc-facts">${facts(r, d).map(x => "<li>" + x + "</li>").join("")}</ul>
-      <p class="nc-src"># ${T.hashnote} · ${T.errnote}<br>AME2020 · NUBASE2020 (Chin. Phys. C 45, 030001–030003, 2021)</p>`;
+      <p class="nc-src"># ${T.hashnote} · ${T.errnote}<br>${EDITION.ame} · ${EDITION.nubase} (Chin. Phys. C ${EDITION.year==='2026'?'50, 120001–120003, 2026':'45, 030001–030003, 2021'})</p>`;
     card.insertAdjacentHTML("beforeend",measured?.annotation(r[0],r[1])||"");
     showStates(r);
     card.querySelector(".nc-close").onclick = () => { pin = null; showCard(null); draw(); };
@@ -440,10 +515,10 @@
       const format=q=>escape(sourceQuantityText(q,unknown));
       const life=state.half_life;
       card.querySelector('.nc-ground-context').textContent=selectedStateContext(state,cardT);
-      panel.querySelector(".nc-state-data").innerHTML=`<p><b>${state.A}${escape(state.element)} [${state.label}]</b> · ${escape(T.state_kinds[state.kind])}${state.existence==="withdrawn"?" — "+T.state_withdrawn:state.existence==="questioned"?" — "+T.state_questioned:""}</p><p>${cardT.stateME}: ${format(state.mass_excess)} keV<br>${cardT.excitation}: ${format(state.excitation)} keV<br>T½: ${format(life)} ${escape(life.unit)}<br>Jπ: ${escape(state.spin_parity)}</p><p>${state.ordering_uncertain?"* "+T.state_order_uncertain+". ":""}${state.ordering_inverted?"& "+T.state_order_inverted+". ":""}${escape(T.state_bases[state.classification_basis])}.</p><p>${T.state_model_note}</p>`;
-      const stateURL=new URL(location.href);stateURL.searchParams.set('nuclide',state.A+state.element);stateURL.searchParams.set('state',state.source_state_index);
+      panel.querySelector(".nc-state-data").innerHTML=`<p><b>${state.A}${escape(state.element)} [${state.label}]</b> · ${escape(T.state_kinds[state.kind]||state.kind)}${state.existence==="withdrawn"?" — "+T.state_withdrawn:state.existence==="questioned"?" — "+T.state_questioned:""}</p><p>${cardT.stateME}: ${format(state.mass_excess)} keV<br>${cardT.excitation}: ${format(state.excitation)} keV<br>T½: ${format(life)} ${escape(life.unit)}<br>Jπ: ${escape(state.spin_parity)}</p><p>${state.ordering_uncertain?"* "+T.state_order_uncertain+". ":""}${state.ordering_inverted?"& "+T.state_order_inverted+". ":""}${escape(T.state_bases[state.classification_basis]||state.classification_basis||T.state_pending)}.</p><p>${T.state_model_note}</p>`;
+      const stateURL=new URL(location.href);stateURL.searchParams.set('nuclide',state.A+state.element);stateURL.searchParams.set('state',state.source_state_index);stateURL.searchParams.set('evaluation',EDITION.year);
       const a=document.createElement("a");a.href=stateURL.href;a.textContent=T.state_link;a.onclick=e=>{e.preventDefault();history.pushState(null,'',a.href);a.textContent=T.state_link_ready;};panel.querySelector(".nc-state-data").appendChild(a);
-      if(window.parent!==window)window.parent.postMessage({type:'zg-panel-state',nuclide:state.A+state.element,state:state.source_state_index},location.origin);
+      if(window.parent!==window)window.parent.postMessage({type:'zg-panel-state',nuclide:state.A+state.element,state:state.source_state_index,evaluation:EDITION.year},location.origin);
     }
     function populate() {
       const q=panel.querySelector("input").value.trim().toLowerCase(), kind=panel.querySelector("select").value;
@@ -454,7 +529,7 @@
         return inClass && (exactLabel ? s.label.toLowerCase() === q : text.includes(q));
       });
       panel.querySelector(".nc-state-status").textContent = visible.length ? T.state_matches.replace("{n}", visible.length).replace("{total}", group.length) : T.state_empty;
-      const box=panel.querySelector(".nc-state-buttons");box.innerHTML=visible.map(st=>`<button type="button" data-state="${st.id}" aria-pressed="${selectedState===st.id}">${escape(st.label)} · ${escape(T.state_kinds[st.kind])}${st.source_state_index?" · "+escape(st.excitation.raw)+" ± "+escape(st.excitation.raw_uncertainty||"?")+" keV":""}</button>`).join("");
+      const box=panel.querySelector(".nc-state-buttons");box.innerHTML=visible.map(st=>`<button type="button" data-state="${st.id}" aria-pressed="${selectedState===st.id}">${escape(st.label)} · ${escape(T.state_kinds[st.kind]||st.kind)}${st.source_state_index?" · "+escape(sourceQuantityText(st.excitation,unknown))+" keV":""}</button>`).join("");
       box.querySelectorAll("button").forEach(b=>b.onclick=()=>detail(catalog.states.get(b.dataset.state)));
     }
     panel.querySelector(".nc-state-reset").onclick = () => { panel.querySelector("input").value = ""; panel.querySelector("select").value = "isomer"; populate(); panel.querySelector("input").focus(); };
@@ -466,7 +541,7 @@
     me: [T.m_me, d => d.me, "MeV"], be: [T.mf_be, d => d.BE, "MeV"], bea: [T.m_bea, d => d.BEA, "MeV/nucleon"], sn: ["Sₙ", d => d.sn, "MeV"], s2n: ["S₂ₙ", d => d.s2n, "MeV"],
     sp: ["Sₚ", d => d.sp, "MeV"], s2p: [T.mf_s2p, d => d.s2p, "MeV"], qbm: ["Q(β⁻)", d => d.qbm, "MeV"], qec: ["Q(EC)", d => d.qec, "MeV"],
     qa: ["Q(α)", d => d.qa, "MeV"], d2n: ["δ₂ₙ = S₂ₙ(N) − S₂ₙ(N+2)", d => d.d2n, "MeV"], dme: [T.m_dme, d => d.me?.e == null ? null : { v: d.me.e * 1000, e: null, est: d.me.est || d.me.sigmaEst, sigmaEst: d.me.sigmaEst, source: d.me.source, uncertainty_model: 'mass standard uncertainty; uncertainty of the uncertainty unavailable' }, "keV"],
-    hl: ["log₁₀(T½ / s)", (d, r) => r[6] > -90 && r[6] !== 99 ? { v: r[6] * 1000, e: 0, est: false } : null, ""],
+    hl: ["log₁₀(T½ / s)", (d, r) => {const life=catalog?.ground.get(r[2].toLowerCase()+(r[0]+r[1]))?.half_life;return r[6]>-90&&r[6]!==99&&!life?.qualifier?{v:r[6]*1000,e:null,est:!!life?.value_extrapolated}:null;}, ""],
     d3n: ["Δₙ⁽³⁾ (pairing)", d => d.d3n, "MeV"], d3p: ["Δₚ⁽³⁾ (pairing)", d => d.d3p, "MeV"],
     d5n: ["Δₙ⁽⁵⁾ (pairing, 5-point)", d => d.d5n, "MeV"], d5p: ["Δₚ⁽⁵⁾ (pairing, 5-point)", d => d.d5p, "MeV"], d2p: ["δ₂ₚ = S₂ₚ(Z) − S₂ₚ(Z+2)", d => d.d2p, "MeV"],
     dmod: ["ME(AME) − ME(model)", (d, r) => dmod(r), "MeV"],
@@ -498,10 +573,10 @@
   labelStyle();
   const seriesMeta=(k,labels)=>{
     if(['loaded','hybrid'].includes(k)){
-      const style=labelStyle(labels),name=style.labels.join(' / ')+(k==='hybrid'?' + AME2020':'');
+      const style=labelStyle(labels),name=style.labels.join(' / ')+(k==='hybrid'?' + '+EDITION.ame:'');
       return {id:k,key:k+':'+style.key,labelKey:style.key,name,short:name,color:style.color,shape:style[k],open:false};
     }
-    return k==='ame'?{id:k,key:k,name:'AME2020',short:'AME2020',color:'#3b5bdb',shape:'circle'}:{id:k,key:k,name:MOD[k]?.name||modelIndex?.[k]?.name||k,short:(MOD[k]?.name||k).split(' (')[0],color:palette[Object.keys(modelIndex||{}).indexOf(k)%palette.length],shape:'model'};
+    return k==='ame'?{id:k,key:k,name:EDITION.ame,short:EDITION.ame,color:'#3b5bdb',shape:'circle'}:{id:k,key:k,name:MOD[k]?.name||modelIndex?.[k]?.name||k,short:(MOD[k]?.name||k).split(' (')[0],color:palette[Object.keys(modelIndex||{}).indexOf(k)%palette.length],shape:'model'};
   };
   const inSeries=(p,s)=>p.styleKey===s.key;
   const chainColor=group=>{const groups=plotPts.groups||[];return groups.length>1?'hsl('+groups.indexOf(group)/groups.length*300+',75%,45%)':'#3b5bdb';};
@@ -590,7 +665,7 @@
     impactInputs();
     impactRows=window.ZGMassSurface.changes(rows,inputTable.active,derivedZN,MM.affected);
     for(const r of inputTable.active.values())if(r.state.source_state_index){
-      const s=r.state,m=s.mass_excess,old=m.value==null?null:P.primitive('NUBASE2020:'+s.id,m.value,m.uncertainty,m.value_extrapolated),gs=get(s.Z,s.N),newgs=getter('hybrid')(s.Z,s.N),centre=[s.Z,s.N,s.element];
+      const s=r.state,m=s.mass_excess,old=m.value==null?null:P.primitive(EDITION.nubase+':'+s.id,m.value,m.uncertainty,m.value_extrapolated),gs=get(s.Z,s.N),newgs=getter('hybrid')(s.Z,s.N),centre=[s.Z,s.N,s.element];
       for(const [quantity,before,after]of [['me',old,r.value],['ex',old&&gs?P.combine([1,old],[-1,gs]):null,newgs?P.combine([1,r.value],[-1,newgs]):null]])if(after)impactRows.push({r:centre,state:s.label,quantity,unit:'keV',before,after,delta:before?P.combine([1,after],[-1,before]):null});
     }
     impactRows.sort((a,b)=>a.r[0]-b.r[0]||a.r[1]-b.r[1]||a.quantity.localeCompare(b.quantity));impactRender();
@@ -688,7 +763,7 @@
         const a=q[1](derived(p.r),p.r);if(!a)continue;
         const d=P.combine([1,p.valueObj],[-1,a]),model=!['loaded','hybrid'].includes(p.series);
         if(filter==='measured'&&d.est)continue;
-        residualPts.push({...p,y:d.v,e:model?a.e:d.e,...CP.residualStyle(d,a,model),valueObj:d,dependencyValue:d,unit:pq.value==='bea'?'keV/nucleon':'keV',panel:'residual',source:p.source+' − AME2020'});
+        residualPts.push({...p,y:d.v,e:model?a.e:d.e,...CP.residualStyle(d,a,model),valueObj:d,dependencyValue:d,unit:pq.value==='bea'?'keV/nucleon':'keV',panel:'residual',source:p.source+' − '+EDITION.ame});
       }
     }
     root.querySelector('.nc-residual-panel').hidden=!chainInput('residual').checked;
@@ -790,7 +865,7 @@
     c.lineWidth=lineWidth();c.strokeStyle='rgba(127,127,160,.5)';c.strokeRect(L,top,width-L-R,height-B-top);c.fillStyle=exporting?'#222':ink;c.font='11px system-ui';
     c.textAlign='right';niceTicks(domain.y0,domain.y1,4).forEach(y=>c.fillText(fmtTick(y),L-5,py(y)+3));c.textAlign='center';
     niceTicks(domain.x0,domain.x1,Math.max(2,Math.floor((width-L-R)/50))).filter(Number.isInteger).forEach(x=>c.fillText(x,px(x),height-B+15));
-    c.fillText('Δ ('+(pq.value==='bea'?'keV/nucleon':'keV')+') = series − AME2020',(L+width-R)/2,12);c.beginPath();c.moveTo(L,py(0));c.lineTo(width-R,py(0));c.stroke();
+    c.fillText('Δ ('+(pq.value==='bea'?'keV/nucleon':'keV')+') = series − '+EDITION.ame,(L+width-R)/2,12);c.beginPath();c.moveTo(L,py(0));c.lineTo(width-R,py(0));c.stroke();
     c.save();c.beginPath();c.rect(L,top,width-L-R,height-B-top);c.clip();
     const showLine=chainInput('lines').checked,showErr=chainInput('err').checked;
     drawBands(c,residualPts,px,py);
@@ -799,7 +874,7 @@
       if(showLine&&s.id!=='loaded'){c.beginPath();ps.forEach((p,i)=>i&&CP.connects(ps[i-1],p)?c.lineTo(px(p.x),py(p.y)):c.moveTo(px(p.x),py(p.y)));c.stroke();}c.setLineDash([]);
       ps.forEach(p=>{const x=px(p.x),y=py(p.y),background=exporting?'#fff':getComputedStyle(document.documentElement).getPropertyValue('--zg-card').trim()||'#fff';CP.paintMarker(c,s.shape,x,y,2.5,s.color,p.est||s.open,background);if(showErr&&p.e>0){c.beginPath();c.moveTo(x,py(p.y-p.e));c.lineTo(x,py(p.y+p.e));c.stroke();}});
     }
-    c.restore();if(c===rg)rc.setAttribute('aria-label','Δ = series − AME2020, keV; shared x '+domain.x0+'–'+domain.x1+'; '+residualPts.length+' points');
+    c.restore();if(c===rg)rc.setAttribute('aria-label','Δ = series − '+EDITION.ame+', '+(pq.value==='bea'?'keV/nucleon':'keV')+'; shared x '+domain.x0+'–'+domain.x1+'; '+residualPts.length+' points');
   }
   rc.addEventListener('mousemove',e=>{if(!residualDomain)return;const b=rc.getBoundingClientRect(),geom=CP.geometry(residualDomain,rc._cw,rc._ch,(plotPts.groups||[]).length>1);pointDetail(CP.nearest(residualPts,(e.clientX-b.left)*rc._cw/b.width,(e.clientY-b.top)*rc._ch/b.height,geom));});
   function plotAt(e) {
@@ -866,36 +941,42 @@
     const count = {}; rows.forEach(r => { count[r[0]] = (count[r[0]] || 0) + 1; }); const max = Math.max(...Object.values(count));
     ptab.innerHTML = EL.map(([Z, s, n]) => { const [p, gc] = ptPos(Z), c = count[Z] || 0; return `<button type="button" style="grid-row:${p};grid-column:${gc};--k:${(c / max).toFixed(2)}" data-z="${Z}" title="${n} — ${c} ${T.known}"><small>${Z}</small><b>${s}</b><i>${c}</i></button>`; }).join("")
       + `<span class="nc-pt-note" style="grid-row:8;grid-column:3/19">${T.ptnote}</span>`;
-    ptab.addEventListener("click", e => {
+    ptab.onclick = e => {
       const b = e.target.closest("[data-z]"); if (!b) return;
       const Z = +b.dataset.z, iso = rows.filter(r => r[0] === Z), st = iso.find(r => r[6] === 99) || iso[Math.floor(iso.length / 2)];
       if (st) { pin = st; zoomTo(st, 22); showCard(st); pchain.value = "Z"; plotChain(st); cv.scrollIntoView({ behavior: "smooth", block: "center" }); }
-    });
+    };
   }
 
   /* ---------- exports ---------- */
   const csvRow = r => {
     const d = derived(r), info = o => o ? [!!o.est, !!o.sigmaEst,
-      o.uncertainty_model || (o.e == null ? 'uncertainty unavailable' : 'AME2020 tabulated marginal mass uncertainty'),
-      o.source || (o.uncertainty_model ? 'AME2020 marginal masses; recalculated' : 'AME2020 mass table')] : ['', '', '', ''];
+      o.uncertainty_model || (o.e == null ? 'uncertainty unavailable' : EDITION.ame+' tabulated marginal mass uncertainty'),
+      o.source || (o.uncertainty_model ? EDITION.ame+' marginal masses; recalculated' : EDITION.ame+' mass table')] : ['', '', '', ''];
     const f = o => o ? [String(o.v / 1000), o.e == null ? '' : String(o.e / 1000), o.est ? '#' : '', ...info(o)] : ['', '', '', '', '', '', ''];
     const m = src !== "ame" && MOD[src] ? MOD[src].map.get(key(r[0], r[1])) : null;
     const modelInfo = m ? [false, false, 'model uncertainty unavailable', MOD[src].name || src] : ['', '', '', ''];
-    return [r[0], r[1], r[0] + r[1], r[2], d.me ? d.me.v : '', d.me ? d.me.e ?? '' : '', d.me?.est ? '#' : '', ...info(d.me), ...f(d.BEA), ...f(d.sn), ...f(d.s2n), ...f(d.sp), ...f(d.s2p), ...f(d.qbm), ...f(d.qec), ...f(d.qa), ...f(d.d3n), ...f(d.d3p), ...f(d.vpn), ...Object.keys(window.ZGMassSurface.filters).flatMap(k=>f(d[k])), ...window.ZGMassSurface.quantities.filter(k=>k.startsWith('q')&&!['qbm','qec','qa'].includes(k)).flatMap(k=>f(d[k])), ...['BE','d2n','d2p','d5n','d5p','wig'].flatMap(k=>f(d[k])), r[7], r[8], r[10], r[9] || '', r[11].length, ...(src !== 'ame' ? [m ? m[0] : '', m && m[1] != null ? m[1] / 1000 : '', ...modelInfo] : [])];
+    return [EDITION.ame,EDITION.nubase,'g',r[12]||r[0]+'-'+r[1]+'-0',r[0], r[1], r[0] + r[1], r[2], d.me ? d.me.v : '', d.me ? d.me.e ?? '' : '', d.me?.est ? '#' : '', ...info(d.me), ...f(d.BEA), ...f(d.sn), ...f(d.s2n), ...f(d.sp), ...f(d.s2p), ...f(d.qbm), ...f(d.qec), ...f(d.qa), ...f(d.d3n), ...f(d.d3p), ...f(d.vpn), ...Object.keys(window.ZGMassSurface.filters).flatMap(k=>f(d[k])), ...window.ZGMassSurface.quantities.filter(k=>k.startsWith('q')&&!['qbm','qec','qa'].includes(k)).flatMap(k=>f(d[k])), ...['BE','d2n','d2p','d5n','d5p','wig'].flatMap(k=>f(d[k])), r[7], r[8], r[10], r[9] || '', r[11].length, ...(src !== 'ame' ? [m ? m[0] : '', m && m[1] != null ? m[1] / 1000 : '', ...modelInfo] : [])];
   };
   const csvHead = () => {
     const info = k => [k+'_value_extrapolated', k+'_uncertainty_extrapolated', k+'_uncertainty_basis', k+'_source'];
     const f = k => { const unit = k === 'BE/A' ? 'MeV_per_nucleon' : 'MeV'; return [k+'_'+unit, 'd'+k+'_'+unit, k+'_flag', ...info(k)]; };
-    return ['Z', 'N', 'A', 'El', 'ME_keV', 'dME_keV', 'ME_flag', ...info('ME'), ...['BE/A', 'Sn', 'S2n', 'Sp', 'S2p', 'Qbeta-', 'QEC', 'Qalpha', 'D3n', 'D3p', 'dVpn'].flatMap(f), ...Object.keys(window.ZGMassSurface.filters).flatMap(f), ...window.ZGMassSurface.quantities.filter(k=>k.startsWith('q')&&!['qbm','qec','qa'].includes(k)).flatMap(f), ...['BE','d2n','d2p','d5n','d5p','wig'].flatMap(f), 'T1/2', 'Jpi', 'decay_modes', 'discovery_year', 'isomers', ...(src !== 'ame' ? ['ME_keV_'+src, 'beta2_'+src, ...info('ME_'+src)] : [])];
+    return ['mass_evaluation','state_evaluation','state_label','state_id','Z', 'N', 'A', 'El', 'ME_keV', 'dME_keV', 'ME_flag', ...info('ME'), ...['BE/A', 'Sn', 'S2n', 'Sp', 'S2p', 'Qbeta-', 'QEC', 'Qalpha', 'D3n', 'D3p', 'dVpn'].flatMap(f), ...Object.keys(window.ZGMassSurface.filters).flatMap(f), ...window.ZGMassSurface.quantities.filter(k=>k.startsWith('q')&&!['qbm','qec','qa'].includes(k)).flatMap(f), ...['BE','d2n','d2p','d5n','d5p','wig'].flatMap(f), 'T1/2', 'Jpi', 'decay_modes', 'discovery_year', 'isomers', ...(src !== 'ame' ? ['ME_keV_'+src, 'beta2_'+src, ...info('ME_'+src)] : [])];
   };
   root.querySelector("[name=nc-line-width]").onchange = () => { draw(); drawPlot(); drawResidual(); };
-  root.querySelector("[data-nc=png]").onclick = () => X.png(sc => { const o = document.createElement("canvas"); o.width = W() * sc; o.height = H() * sc; draw(o.getContext("2d"), o.width, o.height, sc); return o; }, "chart-of-nuclides", 6);
-  root.querySelector("[data-nc=csv]").onclick = () => X.csv(csvHead(), allRows().filter(pass).map(csvRow), "ame2020-nubase2020" + (filt === "all" ? "" : "-" + filt) + (src === "ame" ? "" : "-with-" + src));
+  root.querySelector("[data-nc=png]").onclick = () => X.png(sc => {
+    const o=document.createElement('canvas'),footer=30*sc;o.width=W()*sc;o.height=H()*sc+footer;
+    const ctx=o.getContext('2d');draw(ctx,o.width,H()*sc,sc);ctx.fillStyle='#fff';ctx.fillRect(0,H()*sc,o.width,footer);
+    ctx.fillStyle='#222';ctx.font=`${11*sc}px system-ui`;ctx.textAlign='left';ctx.textBaseline='middle';
+    ctx.fillText(EDITION.ame+' / '+EDITION.nubase+' · '+MODES[mode].label+(MOD[src]?' · '+MOD[src].name:''),8*sc,H()*sc+footer/2);
+    return o;
+  },'chart-of-nuclides-'+EDITION.year,6);
+  root.querySelector("[data-nc=csv]").onclick = () => X.csv(csvHead(), allRows().filter(pass).map(csvRow), (EDITION.ame+'-'+EDITION.nubase).toLowerCase() + (filt === "all" ? "" : "-" + filt) + (src === "ame" ? "" : "-with-" + src));
   root.querySelector("[data-nc=video]").onclick = e => {
     const b = e.currentTarget, tour = [rows.find(r => r[0] === 50 && r[1] === 50), rows.find(r => r[0] === 55 && r[1] === 78), rows.find(r => r[0] === 82 && r[1] === 126)].filter(Boolean);
     const keep = [cv._cw, cv._ch], hi = () => { cv.width = Math.round(cv._cw * 3); cv.height = Math.round(cv._ch * 3); draw(); };
     hi();   /* record the tour at 3× the displayed size */
-    X.record(cv, 9, "chart-of-nuclides-tour", on => { b.disabled = on; b.classList.toggle("is-rec", on); if (!on) { sizeCanvas(cv, keep[0], keep[1]); draw(); } });
+    X.record(cv, 9, "chart-of-nuclides-tour-"+EDITION.year, on => { b.disabled = on; b.classList.toggle("is-rec", on); if (!on) { sizeCanvas(cv, keep[0], keep[1]); draw(); } });
     fit(); let i = 0; const next = () => { if (i < tour.length) { const r = tour[i++]; pin = r; zoomTo(r, 30, () => setTimeout(next, 900)); } else setTimeout(fit, 400); }; setTimeout(next, 600);
   };
   root.querySelector("[data-nc=ppng]").onclick = () => X.png(sc => {
@@ -905,12 +986,12 @@
     const ctx=o.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,o.width,o.height);drawPlot(ctx,o.width,pc._ch*sc,sc);
     if(includeResidual){ctx.save();ctx.setTransform(sc,0,0,sc,0,(pc._ch+gap)*sc);drawResidual(ctx,pc._cw,residualHeight,true);ctx.restore();}
     return o;
-  },"chain-"+pq.value,6);
+  },"chain-"+pq.value+"-"+EDITION.year,6);
   root.querySelector("[data-nc=pcsv]").onclick = () => {
     if(!plotDomain)return;
     const points=plotPts.concat(modPts).map(p=>({...p,panel:'value',unit:PQ[pq.value][2]})).concat(residualPts);
     X.csv(['panel','chain_type','chain','x','Z','N','A','element','quantity','unit','value','uncertainty','uncertainty_basis','flag','series','source','input_provenance','loaded_table_sha256','AME_version','model_source_url','model_raw_sha256','axis_x0','axis_x1','axis_y0','axis_y1','input_labels','marker','marker_open','color','AME_reference_extrapolated','experimental_band_lower','experimental_band_upper','value_extrapolated','uncertainty_extrapolated'],
-      points.map(p=>{const s=seriesMeta(p.series,p.labels);return [p.panel,pchain.value,p.g,p.x,p.r[0],p.r[1],p.r[0]+p.r[1],p.r[2],pq.value,p.unit,p.y,p.e??'',MOD[p.series]?(p.panel==='residual'?'AME only; model uncertainty unavailable':'unavailable model uncertainty'):(p.valueObj?.uncertainty_model||'independent primitives; shared terms cancelled'),p.est?'#':'',p.series,p.valueObj?.source||p.source,JSON.stringify(MM.provenance(p.dependencyValue||p.valueObj,inputTable)),measured.hash(),'AME2020/NUBASE2020',MOD[p.series]?.url||'',MOD[p.series]?.source?.raw_sha256||MOD[p.series]?.source?.sha256||'',plotDomain.x0,plotDomain.x1,p.panel==='value'?plotDomain.y0:residualDomain?.y0??'',p.panel==='value'?plotDomain.y1:residualDomain?.y1??'',JSON.stringify(p.labels||[]),s.shape,!!(p.est||s.open),pointColor(p,s),!!p.referenceEstimated,chainInput('band').checked&&['ame','loaded','hybrid'].includes(p.series)&&!p.est&&p.e>0?p.y-p.e:'',chainInput('band').checked&&['ame','loaded','hybrid'].includes(p.series)&&!p.est&&p.e>0?p.y+p.e:'',!!p.est,!!p.valueObj?.sigmaEst];}),'chain-'+pq.value);
+      points.map(p=>{const s=seriesMeta(p.series,p.labels);return [p.panel,pchain.value,p.g,p.x,p.r[0],p.r[1],p.r[0]+p.r[1],p.r[2],pq.value,p.unit,p.y,p.e??'',MOD[p.series]?(p.panel==='residual'?'AME only; model uncertainty unavailable':'unavailable model uncertainty'):(p.valueObj?.uncertainty_model||'independent primitives; shared terms cancelled'),p.est?'#':'',p.series,p.valueObj?.source||p.source,JSON.stringify(MM.provenance(p.dependencyValue||p.valueObj,inputTable)),measured?.hash()||'',EDITION.ame+'/'+EDITION.nubase,MOD[p.series]?.url||'',MOD[p.series]?.source?.raw_sha256||MOD[p.series]?.source?.sha256||'',plotDomain.x0,plotDomain.x1,p.panel==='value'?plotDomain.y0:residualDomain?.y0??'',p.panel==='value'?plotDomain.y1:residualDomain?.y1??'',JSON.stringify(p.labels||[]),s.shape,!!(p.est||s.open),pointColor(p,s),!!p.referenceEstimated,chainInput('band').checked&&['ame','loaded','hybrid'].includes(p.series)&&!p.est&&p.e>0?p.y-p.e:'',chainInput('band').checked&&['ame','loaded','hybrid'].includes(p.series)&&!p.est&&p.e>0?p.y+p.e:'',!!p.est,!!p.valueObj?.sigmaEst];}),'chain-'+pq.value);
   };
 
   /* ---------- events ---------- */
@@ -920,7 +1001,8 @@
     if (drag) { const b = cv.getBoundingClientRect(), k = W() / b.width, dx = (e.clientX - drag[0]) * k, dy = (e.clientY - drag[1]) * k; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; view.x = drag[2] + dx; view.y = drag[3] - dy; draw(); return; }
     hover = at(e); draw();
   });
-  cv.addEventListener("pointerup", e => { if (!moved) { const r = at(e); if (r) { pin = r; zoomTo(r, Math.max(34, view.s)); showCard(r); plotChain(r); } } drag = null; });
+  cv.addEventListener("pointerup", e => { if (chartReady && !moved) { const r = at(e); if (r) { pin = r; zoomTo(r, Math.max(34, view.s)); showCard(r); plotChain(r); } } drag = null; });
+  cv.addEventListener("pointercancel", () => { drag=null;moved=false; });
   cv.addEventListener("wheel", e => {
     e.preventDefault(); const b = cv.getBoundingClientRect(), mx = (e.clientX - b.left) * W() / b.width, my = (e.clientY - b.top) * H() / b.height;
     const s2 = Math.max(2, Math.min(80, view.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15))), k = s2 / view.s;
@@ -930,7 +1012,7 @@
   root.querySelector("[data-nc=in]").onclick = () => zoomBy(1.4);
   root.querySelector("[data-nc=out]").onclick = () => zoomBy(1 / 1.4);
   root.querySelector("[data-nc=fit]").onclick = () => { pin = null; showCard(null); fit(); };
-  root.querySelector("[data-nc=random]").onclick = () => { const p = rows.filter(pass), r = p[Math.floor(Math.random() * p.length)]; pin = r; zoomTo(r); showCard(r); plotChain(r); };
+  root.querySelector("[data-nc=random]").onclick = () => { const p = rows.filter(pass), r = p[Math.floor(Math.random() * p.length)]; if(!r)return; pin = r; zoomTo(r); showCard(r); plotChain(r); };
   sel.innerHTML = window.ZGMassQuantityMenu.html(Object.fromEntries(Object.entries(MODES).map(([k,m])=>[k,m.label])),T);
   sel.value=mode;
   sel.onchange = () => { mode = sel.value; if (MODES[mode].need && !Object.keys(MOD).length) loadModels().then(() => { memo.clear(); drawLegend(); draw(); }); drawLegend(); draw(); };
@@ -941,10 +1023,9 @@
   search.addEventListener("keydown", e => {
     if (e.key !== "Enter") return;
     try {
-      const ion=catalog.resolve(search.value), atom=ion.atoms[0];
-      if(ion.atoms.length!==1 || atom.count!==1) throw new Error(T.notfound);
-      const r=M.get(key(atom.state.Z,atom.state.N)); if(!r) throw new Error(T.notfound);
-      selectedState=atom.state.id; pin=r;zoomTo(r);showCard(r);plotChain(r);
+      const state=lookupDisplayState(catalog,search.value);
+      const r=state&&M.get(key(state.Z,state.N)); if(!r) throw new Error(T.notfound);
+      selectedState=state.id; pin=r;zoomTo(r);showCard(r);plotChain(r);
     } catch(error) { search.setCustomValidity(error.message);search.reportValidity();setTimeout(()=>search.setCustomValidity(""),1500); }
   });
   /* canvases follow the browser window: width of the card, height limited to ~78 % of the window */
@@ -958,28 +1039,64 @@
   new ResizeObserver(resize).observe(cv); new ResizeObserver(resize).observe(pc); addEventListener("resize", resize);
   new MutationObserver(()=>{updateInk();draw();drawPlot();drawResidual();}).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-theme']});
 
-  const evaluatedRequest=fetch(root.dataset.reactions).then(response=>{
-    if(!response.ok)throw new Error('Published AME2020 reference table unavailable');
+  const initializationEpoch=loadEpoch;
+  const reactionURL=root.getAttribute('data-reactions'+(evaluationYear==='2020'?'-2020':''));
+  const evaluatedRequest=fetch(reactionURL).then(response=>{
+    if(!response.ok)throw new Error('Published '+EDITION.ame+' reference table unavailable');
     return response.json();
-  }).then(data=>({data,adapter:window.ZGAMEEvaluated.fromData(data)})).catch(error=>{
-    evaluatedWarning=true;console.warn('Published AME2020 reaction values unavailable; independent-mass fallback',error);return null;
+  }).then(data=>{
+    const adapter=window.ZGAMEEvaluated.fromData(data);
+    if(adapter.edition!==EDITION.ame)throw new Error('Reaction table does not match selected '+EDITION.ame);
+    return {data,adapter};
+  }).catch(error=>{
+    console.warn('Published '+EDITION.ame+' reaction values unavailable; independent-mass fallback',error);return null;
   });
-  Promise.all([fetch(root.dataset.src).then(r=>{if(!r.ok)throw new Error("Nuclear data unavailable");return r.json();}),P.load(root.dataset.catalogue,root.dataset.ame),evaluatedRequest]).then(([d,c,reference]) => {
-    catalog=c;evaluated=reference?.adapter||null;evaluatedData=reference?.data||null;
-    rows = d.rows; EL = d.elements; rows.forEach(r => M.set(key(r[0], r[1]), r));
-    MEn = get(0, 1) || MEn; MEH = get(1, 0) || MEH; MEa = get(2, 2) || MEa;
-    root.querySelector(".nc-count").textContent = `${rows.length} ${T.nuclides} · ${rows.reduce((a,r)=>a+r[11].length,0)} ${T.state_count}`;
+  Promise.all([fetch(sources.chart).then(r=>{if(!r.ok)throw new Error('Nuclear chart data unavailable ('+r.status+')');return r.json();}),P.loadEvaluation(root,evaluationYear)]).then(([d,c]) => {
+    if(initializationEpoch!==loadEpoch)return;
+    validateChartPair(d,c,EDITION,null);
+    catalog=c;
+    rows=d.rows;EL=d.elements;M.clear();massOrigins.clear();
+    for(const r of rows){
+      M.set(key(r[0],r[1]),r);
+      try{massOrigins.set(key(r[0],r[1]),c.atom(r[0]+r[1],r[2],0).source);}
+      catch(_){r.massUnavailable=true;}
+    }
+    MEn=get(0,1);MEH=get(1,0);MEa=get(2,2);
+    if(!MEn||!MEH||!MEa)throw new Error('Selected evaluation lacks required neutron, hydrogen or helium reference mass');
+    memo.clear();dripCache.clear();
+    root.querySelector('.nc-count').textContent=`${rows.length} ${T.nuclides} · ${rows.reduce((a,r)=>a+r[11].length,0)} ${T.state_count}`;
+    const badge=root.querySelector('.nc-evaluation-provenance');
+    if(badge)badge.textContent=c.metadata.mass_edition+' + '+c.metadata.state_edition;
+    chartReady=true;setInteractive(true);root.setAttribute('aria-busy','false');
+    if(status)status.textContent=T.evaluation_reactions_loading;
     measured=window.ZGMeasuredMassUI.attach(root,T,catalog,get,table=>{inputTable=table;memo.clear();plotChain();draw();if(pin)showCard(pin);impactRebuild();});
     inputTable=measured.table();
     loadIndex().catch(modelFailure);
-    buildPT(); drawLegend(); fit(); fsel.onchange();
+    buildPT();drawLegend();fit();fsel.onchange();
     function openBookmark(){
-      const params=new URLSearchParams(location.search),name=params.get('nuclide');if(!name)return false;
-      const state=catalog.lookupState(name,params.get('state')||0),r=state&&M.get(key(state.Z,state.N));
+      const params=new URLSearchParams(location.search);
+      if(P.evaluationYear(location.search)!==evaluationYear){location.reload();return true;}
+      const name=params.get('nuclide');if(!name)return false;
+      const state=lookupBookmark(catalog,params),r=state&&M.get(key(state.Z,state.N));
       if(!r){card.hidden=false;card.textContent=T.notfound;return true;}
       search.value=name+(state.source_state_index?'['+state.label+']':'');selectedState=state.id;pin=r;zoomTo(r);showCard(r);plotChain(r);return true;
     }
     addEventListener('popstate',openBookmark);
     if(!openBookmark()){const sn=rows.find(r=>r[0]===50&&r[1]===50);pchain.value='Z';plotChain(sn);}
-  }).catch(error => { console.error('Nuclear chart initialization failed',error);card.hidden = false; card.textContent = "Chart data could not load."; });
+    // The larger evaluated-reaction table is optional and arrives after the
+    // searchable mass/state chart. Its values replace independent estimates
+    // only after source checks; the active selection and view are preserved.
+    evaluatedRequest.then(reference=>{
+      if(initializationEpoch!==loadEpoch)return;
+      try{validateChartPair(d,c,EDITION,reference);}catch(error){console.warn(error);reference=null;}
+      evaluated=reference?.adapter||null;evaluatedData=reference?.data||null;evaluatedWarning=!reference;evaluatedLoading=false;root.dataset.reactionStatus=reference?'ready':'unavailable';
+      memo.clear();dripCache.clear();if(status)status.textContent=evaluatedWarning?cardT.unavailable:'';
+      drawLegend();draw();plotChain();if(pin)showCard(pin);
+    });
+  }).catch(error=>{
+    if(initializationEpoch!==loadEpoch)return;
+    chartReady=false;setInteractive(false);if(editionSelect)editionSelect.disabled=false;root.setAttribute('aria-busy','false');
+    console.error('Nuclear chart initialization failed',error);card.hidden=false;card.textContent=T.evaluation_error+' '+error.message;
+    if(status){status.textContent=card.textContent;status.setAttribute('role','alert');}
+  });
 })();

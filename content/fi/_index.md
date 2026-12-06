@@ -25,4 +25,4 @@ Opetan tohtorikurssia *Laserit ja loukut ydinfysiikan tutkimuksessa*. Sivustolla
 {{< gallery home="true" >}}
 
 
-MASSPASS kestää **1.9.2023–31.8.2027**, ja sen rahoittaa Suomen Akatemia. Aseman ja hankkeen tiedot perustuvat [yliopiston profiiliin](https://www.jyu.fi/en/people/zhuang-ge) ja [hankesivuun](https://www.jyu.fi/en/projects/mass-measurements-of-exotic-nz-nuclei-up-to-100sn-and-the-vicinity-for-nuclear-physics-and-nuclear); tarkistettu 3.10.2026.
+MASSPASS kestää **1.9.2023–31.8.2027**, ja sen rahoittaa Suomen Akatemia. Aseman ja hankkeen tiedot perustuvat [yliopiston profiiliin](https://www.jyu.fi/en/people/zhuang-ge) ja [hankesivuun](https://www.jyu.fi/en/projects/mass-measurements-of-exotic-nz-nuclei-up-to-100sn-and-the-vicinity-for-nuclear-physics-and-nuclear); tarkistettu 6.12.2026. Zhuang Ge acknowledges the support by [Research Council of Finland](https://converis.jyu.fi/converis/portal/detail/Organisation/4381089?lang=en_GB) (previous *Academy of Finland*) under the *project No.* 354589.

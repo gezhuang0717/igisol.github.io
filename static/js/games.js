@@ -1,31 +1,63 @@
 /* Games page: physics games (the trap zoo animation lives in static/js/trap-zoo.js).
-   Data: static/data/nubase2020.json (NUBASE2020). Labels: data-labels JSON on [data-games]. */
+   Data: paired AME2026/NUBASE2026 by default; 2020 is explicitly historical. Labels: data-labels JSON on [data-games]. */
 (() => {
   const root = document.querySelector("[data-games]");
   if (!root) return;
+  const P = window.ZGPhysics;
+  const fail = error => { const alert = document.createElement("p"); alert.setAttribute("role", "alert"); alert.textContent = error.message; root.prepend(alert); };
+  let evaluation;
+  try { evaluation = P.evaluationSources(root); if (!evaluation.chart) throw new Error("Missing compact chart data for the selected evaluation"); }
+  catch (error) { fail(error); return; }
+  const AME = evaluation.massEdition, NUBASE = evaluation.stateEdition;
   const T = JSON.parse(root.dataset.labels), $ = s => root.querySelector(s);
+  for (const key of Object.keys(T)) if (typeof T[key] === "string") T[key] = P.evaluationLabel(T[key], evaluation.edition);
+  // Only presentation text follows the selected edition. The explicit historic
+  // option and the data URLs retain their identities.
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) if (!node.parentElement?.closest("[data-games-edition]")) node.nodeValue = P.evaluationLabel(node.nodeValue, evaluation.edition);
+  const editionControl = $("[data-games-edition]");
+  if (editionControl) {
+    editionControl.value = evaluation.edition;
+    editionControl.addEventListener("change", () => {
+      const url = new URL(window.location.href);
+      if (editionControl.value === "2020") url.searchParams.set("evaluation", "2020"); else url.searchParams.delete("evaluation");
+      window.location.assign(url.href);
+    });
+  }
+  const sourceStatus = $("[data-games-source-status]"), sourceLink = $("[data-games-source-link]");
+  if (sourceLink) sourceLink.href = evaluation.sourceURL;
+  if (sourceStatus) sourceStatus.textContent = AME + " + " + NUBASE + " · …";
   const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹", sup = n => String(n).replace(/\d/g, d => SUP[d]);
   const rnd = a => a[Math.floor(Math.random() * a.length)];
   const best = (k, v) => { try { const o = +localStorage.getItem("zg-game-" + k) || 0; if (v > o) localStorage.setItem("zg-game-" + k, v); return Math.max(o, v); } catch (e) { return v; } };
   let rows = [], catalog = null;
-  const P = window.ZGPhysics;
 
   /* ── 1. Half-life: higher or lower ─────────────────────────────────── */
   function hlGame() {
     const box = $("#g-hl"); let a, b, score = 0;
-    const pool = () => rows.filter(r => r[6] > -9 && r[6] < 20 && r[6] !== 99);
+    // A lifetime bound is not an exact value that can be ranked against
+    // another nucleus. Keep qualified/unknown records in the chart only.
+    const pool = () => rows.filter(r => {
+      const life = catalog.states.get(`${r[0]}-${r[1]}-0`)?.half_life;
+      return r[6] > -9 && r[6] < 20 && life?.seconds > 0 && !life.qualifier;
+    });
     const card = r => `<div class="g-nuc"><b>${sup(r[0] + r[1])}${r[2]}</b><small>Z ${r[0]} · N ${r[1]}</small></div>`;
     function round() {
-      const p = pool(); a = a || rnd(p); do { b = rnd(p); } while (b === a || Math.abs(b[6] - a[6]) < 0.15);
+      const p = pool(); a = a || rnd(p);
+      const candidates = p.filter(r => r !== a && Math.abs(r[6] - a[6]) >= 0.15);
+      if (!a || !candidates.length) { box.querySelector(".g-msg").textContent = T.missing_isomer || "No comparable evaluated lifetimes"; return; }
+      b = rnd(candidates);
       box.querySelector(".g-pair").innerHTML = card(a) + `<span class="g-vs">${T.hl_q}</span>` + card(b);
       box.querySelector(".g-msg").textContent = `${T.score}: ${score} · ${T.best}: ${best("hl", score)}`;
     }
     box.addEventListener("click", e => {
-      const pick = e.target.closest("[data-pick]")?.dataset.pick; if (!pick) return;
+      const pick = e.target.closest("[data-pick]")?.dataset.pick; if (!pick || !a || !b || box.dataset.waiting === "true") return;
+      box.dataset.waiting = "true";
       const longer = b[6] > a[6] ? "b" : "a", ok = pick === longer;
       score = ok ? score + 1 : 0;
       box.querySelector(".g-msg").textContent = `${ok ? "✔ " + T.right : "✘ " + T.wrong} ${sup(a[0] + a[1])}${a[2]}: ${a[7]} · ${sup(b[0] + b[1])}${b[2]}: ${b[7]} — ${T.score}: ${score} · ${T.best}: ${best("hl", score)}`;
-      a = b; setTimeout(round, 1400);
+      a = b; setTimeout(() => { delete box.dataset.waiting; round(); }, 1400);
     });
     round();
   }
@@ -86,10 +118,10 @@
     const box = $("#g-tof-hunt"), cv = box.querySelector("canvas"), sl = box.querySelector("input[type=range]");
     const sel = n => box.querySelector(`[name=${n}]`);
     const U = 1.66053906660e-27, ME = 9.1093837e-31, QE = 1.602176634e-19;
-    /* ion and field are selectable; ν_c = zeB/(2π m_ion), m_ion = M_atom − z·m_e (AME2020 mass) */
-    let NU_REF = 808795.0115, M_CS = 132.905451933, B = 7.0, ZQ = 1, ION = "¹³³Cs⁺", A_ION = 133;
+    /* ion and field are selectable; ν_c = zeB/(2π m_ion), m_ion = M_atom − z·m_e (selected evaluated mass) */
+    let NU_REF = 808795.0115, M_CS = 132.905451933, B = 7.0, ZQ = 1, ION = "¹³³Cs⁺", A_ION = 133, validIon = false, currentIon = null;
     function setIon() {
-      try { B=+sel("bfield").value; const ion=catalog.resolve(sel("ion").value,{q:+sel("zq").value}); ZQ=ion.q;sel("zq").value=ZQ;M_CS=ion.M;A_ION=ion.A;ION=ion.label;NU_REF=P.frequency(ion,B);box.querySelector(".tof-bad").textContent="";return true; }
+      try { B=+sel("bfield").value; const ion=catalog.resolve(sel("ion").value,{q:+sel("zq").value}); ZQ=ion.q;sel("zq").value=ZQ;M_CS=ion.M;A_ION=ion.A;ION=ion.label;NU_REF=P.frequency(ion,B);currentIon=ion;box.querySelector(".tof-bad").textContent="";return true; }
       catch(e) {box.querySelector(".tof-bad").textContent=e.message;return false;}
     }
     let nuTrue, Trf, scheme, Wd, ions = [], shots = 0, fit = null, reveal = false, step;
@@ -159,21 +191,25 @@
       g.fillStyle = ink; g.font = "13px system-ui,sans-serif"; g.textAlign = "right";
       g.fillText(`${ION} · B = ${B.toFixed(10)} T · ν_c ≈ ${NU_REF.toFixed(1)} Hz · T_rf = ${Trf * 1000} ms (${scheme === "rect" ? "rectangular" : "Ramsey 10–80–10 %"}) · ${ions.length} ions / ${shots} shots`, P.r - 4, P.t + 13);
     }
-    const draw = () => { const [g, W, H] = crisp(cv); paint(g, W, H, inkOf(), false); };
+    const draw = () => { const [g, W, H] = crisp(cv); if (validIon) paint(g, W, H, inkOf(), false); };
     function info() {
       const fw = fwhm(), R = NU_REF / fw;
       box.querySelector(".g-info").innerHTML = `FWHM ≈ ${fw.toFixed(2)} Hz (≈ ${(fw * Trf).toFixed(2)}/T_rf) · R = ν_c/FWHM ≈ ${Math.round(R).toLocaleString()} · ` +
         `δν = 0.1 Hz ↔ δm/m = ${(0.1 / NU_REF).toExponential(2)} ≈ ${(0.1 / NU_REF * M_CS * 931494.10242).toFixed(2)} keV`;
     }
     function reset() {
-      if (!setIon()) return; Trf = +sel("trf").value; scheme = sel("scheme").value; Wd = (scheme === "rect" ? 3.6 : 4.0) / Trf;   /* rectangular: central dip + 3 side minima each side; Ramsey (fringe spacing 1/T_wait = 1.25/T_rf): central + 3 fringes each side */ step = +(Wd / 160).toPrecision(2);
+      validIon = false; ions = []; shots = 0; fit = null; reveal = false; currentIon = null;
+      validIon = setIon(); sl.disabled = !validIon;
+      box.querySelectorAll("[data-act]").forEach(button => { button.disabled = !validIon && button.dataset.act !== "new"; });
+      if (!validIon) { box.querySelector(".g-info").textContent = ""; box.querySelector("output").textContent = "—"; msg(box, ""); draw(); return; }
+      Trf = +sel("trf").value; scheme = sel("scheme").value; Wd = (scheme === "rect" ? 3.6 : 4.0) / Trf;   /* rectangular: central dip + 3 side minima each side; Ramsey (fringe spacing 1/T_wait = 1.25/T_rf): central + 3 fringes each side */ step = +(Wd / 160).toPrecision(2);
       sl.min = -Wd; sl.max = Wd; sl.step = step; sl.value = 0;
       nuTrue = NU_REF + (Math.random() - 0.5) * 0.9 * Wd; ions = []; shots = 0; fit = null; reveal = false;
       upd(); info(); draw(); msg(box, TL.tof_start);
     }
     const upd = () => (box.querySelector("output").textContent = `${(NU_REF + +sl.value).toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Hz (Δ = ${(+sl.value).toFixed(2)} Hz)`);
     box.addEventListener("click", e => {
-      const a = e.target.closest("[data-act]")?.dataset.act; if (!a) return;
+      const a = e.target.closest("[data-act]")?.dataset.act; if (!a || (!validIon && a !== "new")) return;
 
       if (a === "shot") { const n = shoot(+sl.value); draw(); msg(box, `${TL.shots}: ${shots} · ${TL.ions_got}: ${n}`); }
       if (a === "scan") { const n0 = 15; for (let i = 0; i < n0; i++) shoot(+(-Wd + 2 * Wd * i / (n0 - 1)).toFixed(4)); draw(); msg(box, `${TL.shots}: ${shots} · ${TL.scan_done}`); }
@@ -183,15 +219,16 @@
         const mG = ZQ * QE * B / (2 * Math.PI * (NU_REF + +sl.value)) / U + ZQ * ME / U, dm = (mG - M_CS) * 931494.10242;
         reveal = true; draw();
         msg(box, `ν_c = ${nuTrue.toLocaleString("en", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} Hz · ${TL.yours}: ${(NU_REF + +sl.value).toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Hz (Δ = ${err.toFixed(3)} Hz = ${(err / fw).toFixed(2)} FWHM)<br>` +
-          `m = qB/(2πν_c) → ${mG.toFixed(7)} u (${dm >= 0 ? "+" : ""}${dm.toFixed(1)} keV vs AME2020) · ${TL.score}: <b>${sc}</b> · ${TL.best}: ${best("tof", sc)}`);
+          `m = qB/(2πν_c) → ${mG.toFixed(7)} u (${dm >= 0 ? "+" : ""}${dm.toFixed(1)} keV vs ${AME}) · ${TL.score}: <b>${sc}</b> · ${TL.best}: ${best("tof", sc)}`);
       }
       if (a === "new") reset();
       if (a === "png") savePNG(cv, paint, "tof-icr-resonance");
-      if (a === "csv" && window.zgExport) window.zgExport.csv(["nu_rf_Hz", "detuning_Hz", "tof_us"], ions.map(([f, t]) => [(NU_REF + f).toFixed(4), f.toFixed(4), t.toFixed(2)]), "tof-icr-ions");
+      if (a === "csv" && window.zgExport) window.zgExport.csv(["nu_rf_Hz", "detuning_Hz", "tof_us", "evaluation", "ion", "mass_source", "mass_convention"], ions.map(([f, t]) => [(NU_REF + f).toFixed(4), f.toFixed(4), t.toFixed(2), evaluation.edition, ION, currentIon.source, currentIon.mass_convention]), "tof-icr-ions");
     });
     sl.addEventListener("input", () => { upd(); draw(); });
     ["trf", "scheme", "bfield", "zq"].forEach(n => sel(n).addEventListener("change", reset));
     sel("ion").addEventListener("change", reset);
+    ["ion", "bfield"].forEach(n => sel(n).addEventListener("input", reset));
     const waitRows = () => rows.length ? reset() : setTimeout(waitRows, 250); waitRows();
     ["view", "theory"].forEach(n => sel(n).addEventListener("change", draw));
     addEventListener("resize", draw);
@@ -201,12 +238,12 @@
   function mrtofGame() {
     const box = $("#g-mr-classic"), [cv, cv2] = box.querySelectorAll("canvas"), sel = n => box.querySelector(`[name=${n}]`);
     const Physics = window.ZGPhysics, TL = T, UKEV = 931494.10242;
-    /* default pairs by name; Δm is computed from NUBASE2020/AME2020 once the data are loaded */
+    /* default pairs by name; Δm is computed from the selected NUBASE/AME pair once the data are loaded */
     const names = [["100Sn", "100In"], ["133Cs", "133Xe"], ["84Rb", "84Kr"], ["56Ni", "56Co"], ["129Sb", "129Sn"], ["101Sn", "101In"], ["94Ag", "94Pd"], ["68Se", "68As"]];
-    let pairs = [], P = null, hist = null;
-    const V = n => +sel(n).value;
+    let pairs = [], P = null, hist = null, validModel = false;
+    const V = n => sel(n).value === "" ? NaN : +sel(n).value;
     function nuc(lbl) {
-      try { const ion=catalog.resolve(lbl,{q:1}); return {label:ion.label,A:ion.A,M:ion.M,value:ion.value,e:ion.e,est:ion.est}; }
+      try { const ion=catalog.resolve(lbl,{q:1}); return {label:ion.atoms.map(a=>a.label+(a.count>1?`×${a.count}`:"")).join("·"),A:ion.A,M:ion.M,value:ion.value,e:ion.e,est:ion.est,electrons:ion.atoms.reduce((n,a)=>n+a.count*a.Z,0),source:ion.source,stateIds:ion.atoms.map(a=>a.state.id)}; }
       catch (_) { return null; }
     }
     function pairOf(a,b) {
@@ -216,11 +253,14 @@
     }
     function model(N=V("laps")) {
       const z=V("z"), dt0=V("dt0"),dl=V("dlap")/1000;
+      if (!P || ["laps","z","dt0","dlap","t0","tlap","counts","ratio"].some(n => !Number.isFinite(V(n)) || !sel(n).checkValidity()) ||
+          !Number.isInteger(z) || z < 1 || z > Math.min(P.a.electrons,P.b.electrons) || !Number.isInteger(N) || N < 0 || !(dt0 > 0 && dl >= 0 && V("tlap") > 0 && V("t0") >= 0))
+        throw new Error(TL.invalid_physical || "Invalid MR-TOF input");
       const ma=P.a.M-z*Physics.C.electronU,mb=P.b.M-z*Physics.C.electronU,s=Math.sqrt(ma/z/100);
       const t=(V("t0")+N*V("tlap"))*s*1000;
       const dT=(V("t0")+N*V("tlap"))*(Math.sqrt(mb/z/100)-s)*1000;
       const fw=Math.hypot(dt0,N*dl),R=t/(2*fw),need=P.dm===0?Infinity:(ma+mb)/2*UKEV/Math.abs(P.dm);
-      return {N,t,dT,fw,R,need,dt0,dl,s};
+      return {N,t,dT,fw,R,need,dt0,dl,s,ionMass:ma};
     }
     function sample(m) {            /* counts per bin with Poisson-like sampling; ratio sets the 2nd peak */
       const n1 = V("counts"), n2 = Math.round(n1 * V("ratio")), lo = Math.min(0, m.dT), hi = Math.max(0, m.dT);
@@ -258,18 +298,27 @@
       g.fillStyle = "#f76b15"; g.beginPath(); g.arc(X(m.N), Y(tr(m.R)), 5, 0, 6.283); g.fill();
     }
     function draw(resample) {
-      if (!P) return; if (resample) hist = null;
-      const m = model();
+      if (!P) { invalidate(); return; } if (resample) hist = null;
+      let m;
+      try { m = model(); }
+      catch (error) { invalidate(error.message); return; }
+      validModel = true;
+      box.querySelectorAll('[data-act="auto"], [data-act="png"], [data-act="png2"], [data-act="csv"]').forEach(b=>b.disabled=false);
       { const [g, W, H] = crisp(cv); paint(g, W, H, inkOf()); }
       { const [g, W, H] = crisp(cv2); paint2(g, W, H, inkOf()); }
       const ok = Math.abs(m.dT) >= m.fw, h = P.est ? "#" : "";
-      msg(box, `${P.a.label} – ${P.b.label}: M(${P.b.label}) − M(${P.a.label}) = ${(P.e==null?fmtN(P.dm)+h+" ± ?":fmtU(P.dm,P.e,h))} keV (AME2020 + NUBASE2020 Eₓ) · m/q = ${(P.m / V("z")).toFixed(4)} u · t = ${(m.t / 1000).toFixed(3)} µs · Δt = ${m.dT.toFixed(2)} ns · FWHM = ${m.fw.toFixed(2)} ns · R ≈ ${Math.round(m.R).toLocaleString()} (${TL.need} ${Math.round(m.need).toLocaleString()}) · ${ok ? "✔ " + TL.separated : "… " + TL.overlap}` +
+      msg(box, `${P.a.label} – ${P.b.label}: M(${P.b.label}) − M(${P.a.label}) = ${(P.e==null?fmtN(P.dm)+h+" ± ?":fmtU(P.dm,P.e,h))} keV (${AME} + ${NUBASE} Eₓ) · m/q = ${(m.ionMass / V("z")).toFixed(4)} u · t = ${(m.t / 1000).toFixed(3)} µs · Δt = ${m.dT.toFixed(2)} ns · FWHM = ${m.fw.toFixed(2)} ns · R ≈ ${Math.round(m.R).toLocaleString()} (${TL.need} ${Math.round(m.need).toLocaleString()}) · ${ok ? "✔ " + TL.separated : "… " + TL.overlap}` +
         (m.dl > 0 ? ` · ${TL.mr_sat}: N ≈ ${Math.round(m.dt0 / m.dl).toLocaleString()}` : ""));
+    }
+    function invalidate(message = "") {
+      validModel = false; hist = null;
+      crisp(cv); crisp(cv2); box.querySelector(".g-msg").textContent = message;
+      box.querySelectorAll('[data-act="auto"], [data-act="png"], [data-act="png2"], [data-act="csv"]').forEach(b=>b.disabled=true);
     }
     function fillPairs() {
       sel("pair").innerHTML = pairs.map((p, i) => `<option value="${i}">${p.a.label} / ${p.b.label} (Δm = ${Math.abs(p.dm).toFixed(0)} keV)</option>`).join("");
     }
-    function randomPair() { /* two neighbouring isobars from NUBASE2020 that live ≥ 10 ms */
+    function randomPair() { /* two neighbouring isobars from the selected NUBASE edition that live ≥ 10 ms */
       const ok = rows.filter(r => r[6] >= -2 && r[5] === 0), by = new Map(); ok.forEach(r => by.set(r[0] + "," + (r[0] + r[1]), r));
       for (let k = 0; k < 500; k++) { const a = rnd(ok), b = by.get((a[0] + 1) + "," + (a[0] + a[1])); if (!b) continue;
         const A = a[0] + a[1], p = pairOf(A + a[2], A + b[2]); if (!p || Math.abs(p.dm) < 30) continue;
@@ -278,12 +327,13 @@
     function manual() {
       const on = sel("manual").checked; box.querySelector(".mr-man").hidden = !on; if (!on) { P = pairs[+sel("pair").value] || pairs[0]; draw(true); return; }
       const p = pairOf(sel("n1").value, sel("n2").value); box.querySelector(".mr-bad").textContent = p ? "" : TL.rfq_bad;
-      if (p) { P = p; draw(true); }
+      P = p;
+      if (p) draw(true); else invalidate(TL.rfq_bad);
     }
     box.addEventListener("input", e => { const n = e.target.name; if (n === "n1" || n === "n2") return manual(); if (n && n !== "pair") draw(true); });
     box.addEventListener("change", e => { const n = e.target.name; if (n === "pair") { P = pairs[+e.target.value]; draw(true); } if (n === "manual") manual(); });
     box.addEventListener("click", e => {
-      const a = e.target.closest("[data-act]")?.dataset.act; if (!a) return;
+      const a = e.target.closest("[data-act]")?.dataset.act; if (!a || (!validModel && !["new", "rand"].includes(a))) return;
       if (a === "rand" && rows.length) randomPair();
       if (a === "new") { sel("laps").value = 0; sel("laps").dispatchEvent(new Event("input", { bubbles: true })); }
       if (a === "auto") { /* smallest number of laps that separates the pair */
@@ -293,7 +343,7 @@
       }
       if (a === "png") savePNG(cv, paint, "mrtof-spectrum");
       if (a === "png2") savePNG(cv2, paint2, "mrtof-resolving-power");
-      if (a === "csv" && window.zgExport && hist) window.zgExport.csv(["tof_minus_t1_ns", "counts"], hist.h.map((v, i) => [(hist.x0 + (i + 0.5) * hist.span / hist.nb).toFixed(4), v]), "mrtof-spectrum");
+      if (a === "csv" && window.zgExport && hist) window.zgExport.csv(["tof_minus_t1_ns", "counts", "evaluation", "species_1", "species_2", "charge", "mass_sources", "state_ids"], hist.h.map((v, i) => [(hist.x0 + (i + 0.5) * hist.span / hist.nb).toFixed(4), v, evaluation.edition, P.a.label, P.b.label, V("z"), [P.a.source,P.b.source].join("; "), [...P.a.stateIds,...P.b.stateIds].join(";")]), "mrtof-spectrum");
     });
     addEventListener("resize", () => draw(false));
     const init = () => { if (!rows.length) return setTimeout(init, 200);
@@ -430,7 +480,7 @@
       if (a === "video" && window.ZGCoolingView) { ZGCoolingView.recordPanel(box,[cv,cvd],'rfq-ions-and-stability',()=>({parameters:{trap:'RFQ',species:species.map(s=>s.label).join(', '),...Object.fromEntries(['U','V','r0','f','emit','cycles'].map(n=>[n,V(n)])),seed:V('rfq-seed')},view:{plots:'cross-section + a–q stability',voltage:'V rod zero-to-peak RF (differential=2V); U DC'},time_s:xi/(Math.PI*V('f')*1e6)}),()=>{running=true;});return; }
       if(a==='json'||a==='csv') {
         const cuts=currentCutoffs(),parameters=Object.fromEntries(['U','V','r0','f','emit','cycles'].map(n=>[n,V(n)]));
-        const source={name:'AME2020 + NUBASE2020',url:'https://www-nds.iaea.org/amdc/ame2020/',doi:'10.1088/1674-1137/abddae'};
+        const source={name:AME+" + "+NUBASE,url:evaluation.sourceURL,mass:catalog.metadata.ground_mass_source,states:catalog.metadata};
         const results=species.map(sp=>{const [a,q]=aq(sp);return {...designFor(sp),label:sp.label,mass_u:sp.m,charge:sp.z,a,q,stable:mathieuStable(a,q),transmitted:sp.t,lost:sp.l,observed_fraction:sp.t+sp.l?sp.t/(sp.t+sp.l):null,source:sp.source||'illustrative integer mass'};});
         const cleanCuts={...cuts,highMassU:Number.isFinite(cuts.highMassU)?cuts.highMassU:null,highMassUnbounded:cuts.highMassU===Infinity};
         const record={model:'ideal linear RFQ / Mathieu dynamics',source,seed:V('rfq-seed'),parameters,units:{U:'V DC',V:'V rod zero-to-peak RF (differential = 2V)',r0:'mm',f:'MHz',emit:'percent r0',cycles:'RF cycles',lowMassU:'u/e',highMassU:'u/e'},cutoffs:cleanCuts,species:results,simulation_time_xi:xi,assumptions:[RT.limits,TL.rfq_convention]};
@@ -452,13 +502,12 @@
   function piicrGame(boxId = "g-pi-classic") {
     const box = $("#" + boxId); if (!box) return;   /* g-pi-classic (original) and g-pi-fancier (double-trap tab) are independent instances */
     const TL = T, [cv, cvh] = box.querySelectorAll("canvas"), sel = n => box.querySelector(`[name=${n}]`), V = n => +sel(n).value;
-    /* CODATA 2018 / AME2020 constants */
-    const UKEV = 931494.10242, QE = 1.602176634e-19, U = 1.66053906660e-27, MEU = 5.48579909065e-4, UNIT = { ys: 1e-24, zs: 1e-21, as: 1e-18, fs: 1e-15, ps: 1e-12, ns: 1e-9, us: 1e-6, "μs": 1e-6, ms: 1e-3, s: 1, m: 60, h: 3600, d: 86400, y: 3.156e7, ky: 3.156e10, My: 3.156e13, Gy: 3.156e16 };
+    /* CODATA 2018 constants; the nuclear evaluation is recorded separately. */
+    const UKEV = P.C.uKeV, QE = P.C.e, U = P.C.uKg, MEU = P.C.electronU, UNIT = { ys: 1e-24, zs: 1e-21, as: 1e-18, fs: 1e-15, ps: 1e-12, ns: 1e-9, us: 1e-6, "μs": 1e-6, ms: 1e-3, s: 1, m: 60, h: 3600, d: 86400, y: 3.156e7, ky: 3.156e10, My: 3.156e13, Gy: 3.156e16 };
     const COL = ["#3e63dd", "#e5484d", "#30a46c", "#f76b15", "#8e4ec6", "#0090ff", "#d6409f", "#978365", "#12a594", "#ffb224"];
     const hl = t => { const m = String(t || "").replace("#", "").match(/^([\d.]+)\s*([a-zA-Zμ]+)/); return m && UNIT[m[2]] ? +m[1] * UNIT[m[2]] : t === "stable" ? Infinity : null; };
-    let list = [], S = null, hits = [], ame = null, multi = [], bad = [];
-    fetch(root.dataset.ame).then(r => r.json()).then(d => { ame = new Map(d.rows.map(r => [r[2].toLowerCase() + r[1], r])); if (sel("multi").checked) parse(); }).catch(() => {});
-    function build() {
+    let list = [], S = null, hits = [], multi = [], bad = [];
+    function build(preferred = sel("iso").value) {
       list = [];
       for (const state of catalog.states.values()) {
         if ((!sel("other-states").checked && state.kind !== "isomer") || state.source_state_index === 0 || state.existence === "withdrawn" || !(state.excitation.value > 0) || state.excitation.qualifier) continue;
@@ -469,7 +518,7 @@
         } catch (_) { /* Data-only records remain visible in the chart. */ }
       }
       list.sort((a,b)=>a.A-b.A);
-      filterList("54-79-1");
+      filterList(preferred || "54-79-1");
     }
     function filterList(preferred) {
       const query = sel("iso-search").value.trim().toLowerCase(), prior = preferred || sel("iso").value;
@@ -478,8 +527,8 @@
       if (matches.some(x=>x.id === prior)) sel("iso").value=prior;
       pick();
     }
-    function pick() { S = list.find(x=>x.id === sel("iso").value); hits = []; piRandom=P.rng(V("pi-seed"));phaseOffsets=[]; if (!S) { msg(box,TL.missing_isomer); return; } draw(); }
-    function ion(text) { try { const x=catalog.resolve(text,{massSource:sel("mtab").value}); return {...x,src:x.source,ex:x.atoms.reduce((v,a)=>v+(a.state.excitation.value||0)*a.count,0)}; } catch (error) { return null; } }
+    function pick() { S = list.find(x=>x.id === sel("iso").value); hits = []; piRandom=P.rng(V("pi-seed"));phaseOffsets=[]; draw(); }
+    function ion(text) { try { const x=catalog.resolve(text,{massSource:sel("mtab").value}); return {...x,src:x.source,ex:x.atoms.reduce((v,a)=>v+(a.state.source_state_index?a.state.excitation.value:0)*a.count,0)}; } catch (error) { return null; } }
     let piRandom = P.rng(20261007), phaseOffsets = [];
     function parse() {
       multi = []; bad = [];
@@ -574,14 +623,14 @@
       return `⚙ ${c.list.map(x => x.label).join(", ")} · B₂ = ${p.B.toFixed(10)} T · ${c.mode}` + (f.trap1 ? ` · ${ref.label}: νc(T1) = ${f.trap1.nc.toFixed(3)} Hz` : "") +
         (f.tofRfqT1 != null ? ` · TOF RFQ→T1 ${f.tofRfqT1.toFixed(3)} µs` : "") + (f.tofT1T2 != null ? ` · T1→T2 ${f.tofT1T2.toFixed(3)} µs` : "") + "<br>";
     }
-    function table(p) {      /* eigenfrequencies of every species (ideal trap, masses from AME2020 / NUBASE2020) */
+    function table(p) {      /* eigenfrequencies of every species (ideal trap, masses from the selected AME/NUBASE pair) */
       const ref = p.sp[0];
       const energy=P.phaseEnergyStep({...ref,ionMassU:ref.M-ref.q*MEU},p.B,p.t);box.querySelector(".pi-energy-hint").textContent=`${TL.reference_label}: ${ref.label}; B = ${p.B.toFixed(10)} T; t = ${(p.t*1000).toFixed(6)} ms; δνc = ${energy.deltaHz.toPrecision(6)} Hz; ${TL.unwrapped_angle}: ${energy.angleDeg.toPrecision(6)}°; ${TL.wrapped_angle}: ${energy.residualDeg.toPrecision(6)}°.`;
       const rowsH = p.sp.map(s => `<tr><td><span class="pi-dot" style="background:${s.col}"></span>${s.label}</td><td>${s.q}</td><td>${(s.M - s.q * MEU).toFixed(8)}<br>σ = ${s.e == null ? "?" : s.e.toPrecision(4)} keV</td>` +
         `<td>${f3(s.nc)}${s.snc != null ? `<br><small>± ${s.snc.toPrecision(3)}</small>` : ""}</td><td>${f3(s.np)}</td><td>${f3(s.nm)}</td><td>${f3(s.nz)}</td><td>${(s.phi * 180 / Math.PI).toFixed(2)}°</td>` +
         `<td>${s === ref ? "—" : ((s.nc - ref.nc) >= 0 ? "+" : "") + (s.nc - ref.nc).toFixed(4) + " Hz / " + (adist(s.phi, ref.phi) * 180 / Math.PI).toFixed(2) + "°"}</td>` +
         `<td>${(s.nc*p.t).toFixed(6)}</td><td>${Math.floor(s.nc*p.t)}</td><td>${((s.nc-ref.nc)*p.t).toFixed(6)}</td><td>${deltaDegrees((s.nc-ref.nc)*p.t).toFixed(2)}</td><td>${s===ref?"—":s.nc===ref.nc?"∞":(500/Math.abs(s.nc-ref.nc)).toFixed(2)}</td>` +
-        `<td class="zg-muted">${s.src || "NUBASE2020"}${s.est ? " (#)" : ""}</td></tr>`).join("");
+        `<td class="zg-muted">${s.src || NUBASE}${s.est ? " (#)" : ""}</td></tr>`).join("");
       const target=sel("t180-target"),old=target.value;target.innerHTML=p.sp.slice(1).map((s,i)=>`<option value="${i+1}">${s.label}</option>`).join("");if([...target.options].some(o=>o.value===old))target.value=old;
       const other=p.sp[+target.value],time180=other&&other.nc!==ref.nc?500/Math.abs(other.nc-ref.nc):null;sel("t180").value=time180==null?"":time180.toFixed(2);box.querySelector('[data-act="apply180"]').disabled=time180==null||time180>10000||time180<.005;
       box.querySelector(".pi-freq").innerHTML = `<table class="zg-table pi-tab"><thead><tr><th>${TL.ion}</th><th>q</th><th>m_ion (u)</th><th>ν_c (Hz)</th><th>ν₊ (Hz)</th><th>ν₋ (Hz)</th><th>ν_z (Hz)</th><th>φ_c</th><th>Δν_c / Δφ</th><th>${TL.total_turns}</th><th>${TL.complete_turns}</th><th>${TL.delta_turns}</th><th>${TL.residual_phase}</th><th>${TL.t180}</th><th>${TL.pi_mtab}</th></tr></thead><tbody>${rowsH}</tbody></table>` +
@@ -607,7 +656,7 @@
     const mq = s => (s.M - s.q * MEU) / s.q;
     function draw() {
       ["actual-tacc","ideal-tacc","reference-mismatch"].forEach(n=>sel(n).value="");box.querySelector(".pi-reference-timing").textContent="";
-      let p; try { if (!S && !isMulti()) return; p=phys(); } catch(e) { msg(box,e.message); [cv,cvh].forEach(c=>{const [g,W,H]=crisp(c);g.clearRect(0,0,W,H)}); box.querySelector(".pi-freq").textContent="";box.querySelector(".pi-times").hidden=true;sel("t180").value="";box.querySelector("[data-act=apply180]").disabled=true;box.querySelector(".pi-energy-hint").textContent="";return; }
+      let p; try { if (!S && !isMulti()) throw new Error(TL.missing_isomer); p=phys(); } catch(e) { msg(box,e.message); [cv,cvh].forEach(c=>{const [g,W,H]=crisp(c);g.clearRect(0,0,W,H)}); box.querySelector(".pi-freq").textContent="";box.querySelector(".pi-times").hidden=true;sel("t180").value="";box.querySelector("[data-act=apply180]").disabled=true;box.querySelector(".pi-energy-hint").textContent="";return; }
       if (!p.resolution.defined) { msg(box,TL.zero_radius); [cv,cvh].forEach(c=>{ const [g,W,H]=crisp(c); g.clearRect(0,0,W,H); }); box.querySelector(".pi-freq").textContent="";box.querySelector(".pi-times").hidden=true;sel("t180").value="";box.querySelector("[data-act=apply180]").disabled=true;box.querySelector(".pi-energy-hint").textContent="";return; }
       if (p.sp.some(s=>!s.stable)) { msg(box,TL.unconfined);[cv,cvh].forEach(c=>{const [g,W,H]=crisp(c);g.clearRect(0,0,W,H);});box.querySelector(".pi-freq").textContent="";box.querySelector(".pi-times").hidden=true;sel("t180").value="";box.querySelector("[data-act=apply180]").disabled=true;box.querySelector(".pi-energy-hint").textContent="";return; }
       { const [g, W, H] = crisp(cv); paint(g, W, H, inkOf()); }
@@ -631,7 +680,7 @@
     box.addEventListener("input",e=>{if(["compare-times","compare-t2","compare-t3"].includes(e.target.name))draw();});
     box.addEventListener("input", e => { const n = e.target.name; if(n === "phase-offset"){if(!e.target.validity.valid||e.target.value === "")return;const origin=V("phase-offset"),delta=(origin-plottedOrigin)*Math.PI/180,c=Math.cos(delta),s=Math.sin(delta);hits=hits.map(([x,y,k])=>[c*x-s*y,s*x+c*y,k]);plottedOrigin=origin;draw();return;} if (["compare-times","compare-t2","compare-t3","centre-lines","separation-sigma","t180-target"].includes(n)){draw();return;} if (["tacc", "B", "spot", "centre-spot", "ratio", "cfrac", "u0", "dch", "radius", "floor", "centroid-count", "pi-seed", "phase-offset", "minus-offset", "plus-offset", "overlap-reference", "phase-clock"].includes(n)) { hits = []; phaseOffsets=[];piRandom=P.rng(V("pi-seed"));phaseOffsets=[];draw(); } });
     let tId = 0;
-    box.addEventListener("input", e => { if (e.target.name === "ions") { clearTimeout(tId); tId = setTimeout(parse, 350); } });
+    box.addEventListener("input", e => { if (e.target.name === "ions") { clearTimeout(tId); multi=[];bad=[];hits=[];draw();tId = setTimeout(parse, 350); } });
     box.addEventListener("change", e => { const n = e.target.name;
       if(n === "separation-preset"){if(e.target.value!=="custom"){sel("separation-sigma").value=e.target.value;sel("separation-sigma").dispatchEvent(new Event("input",{bubbles:true}));sel("separation-sigma").dispatchEvent(new Event("change",{bubbles:true}));}return;}
       if(n === "separation-sigma"){const value=V("separation-sigma"),known=Array.from(sel("separation-preset").options).some(o=>o.value!=="custom"&&Number(o.value)===value);sel("separation-preset").value=known?String(value):"custom";}
@@ -642,7 +691,7 @@
       if(["overlap-reference","phase-clock"].includes(n)){hits=[];phaseOffsets=[];draw();}
       if (n === "other-states") build(); if (n === "iso") pick(); if (n === "iso-search") filterList(); if (n === "pix" || n === "ref") draw();
       if (n === "multi") { box.querySelector(".pi-man").hidden = !e.target.checked; box.querySelector(".pi-single").hidden = e.target.checked; e.target.checked ? parse() : (hits = [], draw()); }
-      if (n === "mtab") { sel("multi").checked ? parse() : draw(); } });
+      if (n === "mtab") { hits=[];phaseOffsets=[];piRandom=P.rng(V("pi-seed"));sel("multi").checked ? parse() : build(S?.id); } });
     box.addEventListener("click", e => {
       const a = e.target.closest("[data-act]")?.dataset.act; if (!a || (!S && !isMulti())) return;
       try {
@@ -657,12 +706,12 @@
         const el=sel("tacc");el.value=best;el.dispatchEvent(new Event("input",{bubbles:true}));shoot(V("nshot"));draw(); }
       if (a === "png") { savePNG(cv, paint, "pi-icr-detector"); }
       if (a === "png2") savePNG(cvh, paintH, "pi-icr-angle");
-      if (a === "csv" && window.zgExport) { const sp = phys().sp; window.zgExport.csv(["x_rel", "y_rel", "x_mm", "y_mm", "detector_radius_mm", "angle_deg", "state"], hits.map(([x, y, k]) => [x, y, x*detectorRadius(), y*detectorRadius(), detectorRadius(), k === 2 ? "" : ((Math.atan2(y, x) * 180 / Math.PI + 360) % 360), k === 2 ? "centre" : k === 3 ? "magnetron-reference" : (sp[k - 10] || {}).txt || "?"]), "pi-icr-hits"); }
-      if (a === "fcsv" && window.zgExport) { const p=phys(),ref=p.sp[0];window.zgExport.csv(["ion","q","m_ion_u","mass_sigma_keV","nu_c_Hz","nu_plus_Hz","nu_minus_Hz","nu_z_Hz","phi_c_deg","mass_table","B_T","U0_V","d_mm","t_acc_ms","total_turns","complete_turns","delta_turns_from_first","residual_delta_deg","first_180_time_ms","phase_origin_deg","seed","spot_radius_mm","detector_radius_mm","separation_target_sigma","requested_tacc_ms","ideal_tacc_ms","minus_offset_deg","plus_offset_deg","overlap_reference","clock_ns","reference_mismatch_deg","configured_clock_ns"],p.sp.map(s=>[s.txt,s.q,s.M-s.q*MEU,s.e??"",s.nc,s.np,s.nm,s.nz,s.phi*180/Math.PI,s.src||"NUBASE2020",p.B,V("u0"),V("dch"),p.t*1000,s.nc*p.t,Math.floor(s.nc*p.t),(s.nc-ref.nc)*p.t,deltaDegrees((s.nc-ref.nc)*p.t),s===ref?"":s.nc===ref.nc?"unavailable":500/Math.abs(s.nc-ref.nc),V("phase-offset"),V("pi-seed"),V("radius"),detectorRadius(),V("separation-sigma"),V("tacc"),p.timing.idealSeconds*1000,V("minus-offset"),V("plus-offset"),sel("overlap-reference").checked,p.timing.clockNs,p.timing.residualDeg,V("phase-clock")]),"pi-icr-frequencies"); }
+      if (a === "csv" && window.zgExport) { const sp = phys().sp; window.zgExport.csv(["x_rel", "y_rel", "x_mm", "y_mm", "detector_radius_mm", "angle_deg", "state", "evaluation", "mass_sources", "state_ids"], hits.map(([x, y, k]) => [x, y, x*detectorRadius(), y*detectorRadius(), detectorRadius(), k === 2 ? "" : ((Math.atan2(y, x) * 180 / Math.PI + 360) % 360), k === 2 ? "centre" : k === 3 ? "magnetron-reference" : (sp[k - 10] || {}).txt || "?", evaluation.edition, sp.map(s=>s.source).join("; "), sp.flatMap(s=>s.atoms.map(a=>a.state.id)).join("; ")]), "pi-icr-hits"); }
+      if (a === "fcsv" && window.zgExport) { const p=phys(),ref=p.sp[0];window.zgExport.csv(["ion","q","m_ion_u","mass_sigma_keV","nu_c_Hz","nu_plus_Hz","nu_minus_Hz","nu_z_Hz","phi_c_deg","mass_table","B_T","U0_V","d_mm","t_acc_ms","total_turns","complete_turns","delta_turns_from_first","residual_delta_deg","first_180_time_ms","phase_origin_deg","seed","spot_radius_mm","detector_radius_mm","separation_target_sigma","requested_tacc_ms","ideal_tacc_ms","minus_offset_deg","plus_offset_deg","overlap_reference","clock_ns","reference_mismatch_deg","configured_clock_ns"],p.sp.map(s=>[s.txt,s.q,s.M-s.q*MEU,s.e??"",s.nc,s.np,s.nm,s.nz,s.phi*180/Math.PI,s.src||NUBASE,p.B,V("u0"),V("dch"),p.t*1000,s.nc*p.t,Math.floor(s.nc*p.t),(s.nc-ref.nc)*p.t,deltaDegrees((s.nc-ref.nc)*p.t),s===ref?"":s.nc===ref.nc?"unavailable":500/Math.abs(s.nc-ref.nc),V("phase-offset"),V("pi-seed"),V("radius"),detectorRadius(),V("separation-sigma"),V("tacc"),p.timing.idealSeconds*1000,V("minus-offset"),V("plus-offset"),sel("overlap-reference").checked,p.timing.clockNs,p.timing.residualDeg,V("phase-clock")]),"pi-icr-frequencies"); }
       } catch(e) { msg(box,e.message); }
     });
     sel("iso-search").addEventListener("input",()=>filterList());
-    box.addEventListener("click",e=>{if(e.target.closest("[data-act=json]")){try {const p=phys(),ref=p.sp[0];const data={model:"PI-ICR ideal phase",source:{names:["AME2020","NUBASE2020"],url:"https://www-nds.iaea.org/amdc/"},constants:P.C,parameters:{B:p.B,manual_B_T:V("B"),field_source:p.calibrated?"calibrants":"manual",U0:V("u0"),d_mm:V("dch"),tacc_ms:p.t*1000,requested_tacc_ms:V("tacc"),ideal_tacc_ms:p.timing.idealSeconds*1000,minus_offset_deg:V("minus-offset"),plus_offset_deg:V("plus-offset"),overlap_reference:sel("overlap-reference").checked,clock_ns:p.timing.clockNs,configured_clock_ns:V("phase-clock"),reference_mismatch_deg:p.timing.residualDeg,radius_mm:V("radius"),detector_view_radius_mm:detectorRadius(),event_sigma_mm:V("spot")/10,centre_sigma_mm:V("centre-spot"),angular_floor_mrad:V("floor"),counts:V("centroid-count"),separation_sigma:V("separation-sigma"),phase_origin_deg:V("phase-offset"),centre_lines:sel("centre-lines").checked,seed:V("pi-seed")},units:{B:"T",U0:"V",d_mm:"mm",tacc_ms:"ms",requested_tacc_ms:"ms",ideal_tacc_ms:"ms",minus_offset_deg:"deg",plus_offset_deg:"deg",clock_ns:"ns",configured_clock_ns:"ns",reference_mismatch_deg:"deg",radius_mm:"mm",detector_view_radius_mm:"mm",event_sigma_mm:"mm",centre_sigma_mm:"mm",angular_floor_mrad:"mrad",hits:"normalized Cartesian coordinates"},comparison:{enabled:sel("compare-times").checked,requested_times_ms:[V("tacc"),V("compare-t2"),V("compare-t3")],times_ms:[p.t*1000,...[V("compare-t2"),V("compare-t3")].map(ms=>phaseTiming(ms/1000,p.nu).actualSeconds*1000)]},assumptions:["Ideal Penning frequencies; known frequencies set the complete turn count", "Independent detector events; angular floor is shared per species and dataset", "Drawing radius is 21 mm up to a 20 mm spot radius and 32 mm above; detector acceptance losses are not simulated", "Atomic mass minus q electron masses; ionization and molecular binding energies omitted"],timing:p.timing,reference:{ion:ref.label,magnetron_phase_deg:p.magnetronPhi*180/Math.PI,projected_cyclotron_phase_deg:ref.phi*180/Math.PI},species:species(),results:p.sp.map(s=>({ion:s.label,nu_c_Hz:s.nc,projected_phase_deg:s.phi*180/Math.PI,total_turns:s.nc*p.t,complete_turns:Math.floor(s.nc*p.t),delta_turns:(s.nc-ref.nc)*p.t,residual_delta_deg:deltaDegrees((s.nc-ref.nc)*p.t),first_180_time_ms:s===ref||s.nc===ref.nc?null:500/Math.abs(s.nc-ref.nc)})),one_keV:P.phaseEnergyStep({...ref,ionMassU:ref.M-ref.q*MEU},p.B,p.t),hits};const link=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));link.href=url;link.download="pi-icr-inputs-results.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){msg(box,e.message);}}});
+    box.addEventListener("click",e=>{if(e.target.closest("[data-act=json]")){try {const p=phys(),ref=p.sp[0];const data={model:"PI-ICR ideal phase",evaluation:evaluation.edition,source:{names:[AME,NUBASE],url:evaluation.sourceURL,catalogue:catalog.metadata},constants:P.C,parameters:{B:p.B,manual_B_T:V("B"),field_source:p.calibrated?"calibrants":"manual",U0:V("u0"),d_mm:V("dch"),tacc_ms:p.t*1000,requested_tacc_ms:V("tacc"),ideal_tacc_ms:p.timing.idealSeconds*1000,minus_offset_deg:V("minus-offset"),plus_offset_deg:V("plus-offset"),overlap_reference:sel("overlap-reference").checked,clock_ns:p.timing.clockNs,configured_clock_ns:V("phase-clock"),reference_mismatch_deg:p.timing.residualDeg,radius_mm:V("radius"),detector_view_radius_mm:detectorRadius(),event_sigma_mm:V("spot")/10,centre_sigma_mm:V("centre-spot"),angular_floor_mrad:V("floor"),counts:V("centroid-count"),separation_sigma:V("separation-sigma"),phase_origin_deg:V("phase-offset"),centre_lines:sel("centre-lines").checked,seed:V("pi-seed")},units:{B:"T",U0:"V",d_mm:"mm",tacc_ms:"ms",requested_tacc_ms:"ms",ideal_tacc_ms:"ms",minus_offset_deg:"deg",plus_offset_deg:"deg",clock_ns:"ns",configured_clock_ns:"ns",reference_mismatch_deg:"deg",radius_mm:"mm",detector_view_radius_mm:"mm",event_sigma_mm:"mm",centre_sigma_mm:"mm",angular_floor_mrad:"mrad",hits:"normalized Cartesian coordinates"},comparison:{enabled:sel("compare-times").checked,requested_times_ms:[V("tacc"),V("compare-t2"),V("compare-t3")],times_ms:[p.t*1000,...[V("compare-t2"),V("compare-t3")].map(ms=>phaseTiming(ms/1000,p.nu).actualSeconds*1000)]},assumptions:["Ideal Penning frequencies; known frequencies set the complete turn count", "Independent detector events; angular floor is shared per species and dataset", "Drawing radius is 21 mm up to a 20 mm spot radius and 32 mm above; detector acceptance losses are not simulated", "Atomic mass minus q electron masses; ionization and molecular binding energies omitted"],timing:p.timing,reference:{ion:ref.label,magnetron_phase_deg:p.magnetronPhi*180/Math.PI,projected_cyclotron_phase_deg:ref.phi*180/Math.PI},species:species(),results:p.sp.map(s=>({ion:s.label,nu_c_Hz:s.nc,projected_phase_deg:s.phi*180/Math.PI,total_turns:s.nc*p.t,complete_turns:Math.floor(s.nc*p.t),delta_turns:(s.nc-ref.nc)*p.t,residual_delta_deg:deltaDegrees((s.nc-ref.nc)*p.t),first_180_time_ms:s===ref||s.nc===ref.nc?null:500/Math.abs(s.nc-ref.nc)})),one_keV:P.phaseEnergyStep({...ref,ionMassU:ref.M-ref.q*MEU},p.B,p.t),hits};const link=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));link.href=url;link.download="pi-icr-inputs-results.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){msg(box,e.message);}}});
     const init = () => rows.length ? build() : setTimeout(init, 200); init();
   }
 
@@ -689,7 +738,12 @@
     next();
   }
 
-  Promise.all([fetch(root.dataset.src).then(r => {if(!r.ok)throw new Error("Nuclear data unavailable");return r.json();}), P.load(root.dataset.catalogue,root.dataset.ame)]).then(([d,c])=>{rows=d.rows;catalog=c;hlGame();quiz(d.elements);tofGame();mrtofGame();rfqGame();piicrGame("g-pi-classic");piicrGame("g-pi-fancier");}).catch(e=>{root.insertAdjacentHTML("afterbegin",`<p role="alert">${e.message}</p>`);});
+  Promise.all([fetch(evaluation.chart).then(r => { if (!r.ok) throw new Error("Nuclear data unavailable"); return r.json(); }), P.loadEvaluation(root, evaluation.edition)]).then(([d, c]) => {
+    if (!Array.isArray(d.rows) || !String(d.source).includes(AME) || !String(d.source).includes(NUBASE)) throw new Error("Compact chart data do not match selected nuclear evaluation");
+    rows = d.rows; catalog = c; root.dataset.activeEvaluation = evaluation.edition;
+    if (sourceStatus) sourceStatus.textContent = AME + " + " + NUBASE + (evaluation.edition === "2020" ? " · historical" : "");
+    hlGame(); quiz(d.elements); tofGame(); mrtofGame(); rfqGame(); piicrGame("g-pi-classic"); piicrGame("g-pi-fancier");
+  }).catch(error => { if (sourceStatus) sourceStatus.textContent = AME + " + " + NUBASE + " · " + error.message; fail(error); });
   /* number boxes next to sliders: typing a value moves the slider (and widens its range if needed) */
   root.querySelectorAll(".g-num[data-for]").forEach(n => {
     const box = n.closest(".g-box"), r = box && box.querySelector(`input[type=range][name="${n.dataset.for}"]`); if (!r) return;

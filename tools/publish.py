@@ -260,6 +260,13 @@ def run_gate(base_url=SITE_URL) -> Gate:
 
 
 def push(a):
+    # These source repositories are deployed by their existing Actions workflow.
+    # The historical publisher below replaces an entire generated-only checkout
+    # and its README; using it here would destroy the source/publication layout.
+    if (ROOT / ".github/workflows/hugo.yml").is_file():
+        sys.exit("This source repository deploys through .github/workflows/hugo.yml. "
+                 "Use check/links, then commit the reviewed source changes; "
+                 "the legacy generated-only push command is disabled here.")
     g = run_gate(a.base_url)
     if not g.ok:
         sys.exit(1)
@@ -273,10 +280,13 @@ def push(a):
     env = dict(os.environ, GIT_AUTHOR_NAME=OWNER_NAME, GIT_AUTHOR_EMAIL=OWNER_EMAIL,
                GIT_COMMITTER_NAME=OWNER_NAME, GIT_COMMITTER_EMAIL=OWNER_EMAIL)
     git = lambda *c, **k: subprocess.run(["git", *c], cwd=work, text=True, capture_output=True, env=env, **k)
-    if a.fresh or git("clone", "--depth", "1", repo, ".").returncode != 0:
+    if a.fresh:
         shutil.rmtree(work); work.mkdir()
         git("init", "-q", "-b", "main"); git("remote", "add", "origin", repo)
-        a.fresh = True
+    elif git("clone", "--depth", "1", repo, ".").returncode != 0:
+        sys.exit("Could not clone deployment target; no repository or history was replaced.")
+    if (work / "site.yaml").exists() or (work / ".github/workflows/hugo.yml").exists():
+        sys.exit("Refusing to overwrite a website source repository with generated output.")
     for item in work.iterdir():
         if item.name != ".git":
             shutil.rmtree(item) if item.is_dir() else item.unlink()
