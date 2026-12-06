@@ -10,6 +10,8 @@ description: "ユヴァスキュラ大学 フィンランド・アカデミー�
 
 エキゾチック原子核・ビーム（IGISOL）グループに所属し、ペニングトラップ JYFLTRAP と多重反射飛行時間型（MR-TOF）質量分析を用いています。アカデミー研究員プロジェクト [MASSPASS](https://www.jyu.fi/en/projects/mass-measurements-of-exotic-nz-nuclei-up-to-100sn-and-the-vicinity-for-nuclear-physics-and-nuclear) の代表として、IGISOL と理化学研究所（RIKEN）で二重魔法数核 ¹⁰⁰Sn までの *N* = *Z* エキゾチック核の質量測定を進めています。
 
+**研究助成への謝辞：** Zhuang Ge は、[フィンランド研究評議会](https://converis.jyu.fi/converis/portal/detail/Organisation/4381089?lang=en_GB)（Research Council of Finland、旧称 Academy of Finland）によるプロジェクト番号 354589 の研究助成に感謝します。
+
 埼玉大学・理化学研究所仁科加速器科学研究センター（日本）と中国科学院大学・中国科学院近代物理研究所で博士号を取得しました。RIKEN、GSI、IMP の蓄積リング施設と IGISOL で研究を行い、JYFLTRAP（2019–2021 年）と GSI の FRS/Super-FRS グループ（2021–2023 年）での博士研究員を経て、2023 年にアカデミー研究員としてユヴァスキュラに戻りました。
 
 博士課程の講義「核物理研究におけるレーザーとトラップ」を担当しています。本サイトには主な公開論文と講演を掲載しており、メンバーと共同研究者は[グループのページ](group/)をご覧ください。
@@ -25,4 +27,4 @@ description: "ユヴァスキュラ大学 フィンランド・アカデミー�
 {{< gallery home="true" >}}
 
 
-MASSPASS の期間は **2023 年 9 月 1 日〜2027 年 8 月 31 日**で、フィンランド研究評議会（Research Council of Finland）の資金で実施されています。職位とプロジェクトの情報は[大学のプロフィール](https://www.jyu.fi/en/people/zhuang-ge)と[プロジェクトページ](https://www.jyu.fi/en/projects/mass-measurements-of-exotic-nz-nuclei-up-to-100sn-and-the-vicinity-for-nuclear-physics-and-nuclear)に基づき、2026 年 12 月 6 日に確認しました。 Zhuang Ge acknowledges the support by [Research Council of Finland](https://converis.jyu.fi/converis/portal/detail/Organisation/4381089?lang=en_GB) (previous *Academy of Finland*) under the *project No.* 354589.
+MASSPASS の期間は **2023 年 9 月 1 日〜2027 年 8 月 31 日**で、フィンランド研究評議会（Research Council of Finland）の資金で実施されています。職位とプロジェクトの情報は[大学のプロフィール](https://www.jyu.fi/en/people/zhuang-ge)と[プロジェクトページ](https://www.jyu.fi/en/projects/mass-measurements-of-exotic-nz-nuclei-up-to-100sn-and-the-vicinity-for-nuclear-physics-and-nuclear)に基づき、2026 年 12 月 6 日に確認しました。
