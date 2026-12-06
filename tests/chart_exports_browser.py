@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Real browser acceptance of the chart exports, using the exact built website.
+No remote services or credentials are required; all downloads are temporary.
+Run: python tests/chart_exports_browser.py public https://example.test/base/
+"""
+import csv
+import functools
+import http.server
+import json
+from pathlib import Path
+import struct
+import sys
+import tempfile
+import threading
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright
+
+PUBLIC=Path(sys.argv[1]).resolve()
+PREFIX=urlsplit(sys.argv[2]).path.strip("/")
+assert (PUBLIC/"lab/index.html").is_file(), PUBLIC
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *_): pass
+
+def png_size(path):
+    with path.open("rb") as f: b=f.read(24)
+    assert b[:8]==b"\x89PNG\r\n\x1a\n" and b[12:16]==b"IHDR", path
+    w,h=struct.unpack(">II",b[16:24])
+    assert w>100 and h>100, (w,h)
+    return w,h
+
+def get_download(page, button, dest, tag, suffix, timeout=45000):
+    with page.expect_download(timeout=timeout) as pending:
+        button.click()
+    d=pending.value
+    assert d.failure() is None, d.failure()
+    assert d.suggested_filename.lower().endswith(suffix), d.suggested_filename
+    path=dest/(tag+Path(d.suggested_filename).suffix)
+    d.save_as(path)
+    assert path.stat().st_size>0, path
+    print("DOWNLOAD",tag,path.stat().st_size,flush=True)
+    return path
+
+def pdf_check(path):
+    data=path.read_bytes()
+    assert data.startswith(b"%PDF-") and data.rstrip().endswith(b"%%EOF")
+    assert b"/Subtype /Image" in data
+
+def csv_check(path, fields):
+    with path.open(encoding="utf-8-sig",newline="") as f:
+        rows=list(csv.reader(f))
+    assert len(rows)>1 and len(rows[0])==len(set(rows[0])), path
+    assert set(fields)<=set(rows[0]), (path,fields)
+    assert all(len(r)==len(rows[0]) for r in rows[1:]), path
+    return rows
+
+with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
+    temp=Path(tmp); web=temp/"web"; web.mkdir()
+    if PREFIX:
+        dest=web/PREFIX;dest.parent.mkdir(parents=True,exist_ok=True)
+        dest.symlink_to(PUBLIC,target_is_directory=True);directory=web
+    else:
+        directory=PUBLIC
+    server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Quiet,directory=str(directory)))
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    url=f"http://127.0.0.1:{server.server_port}/"+(PREFIX+"/" if PREFIX else "")
+    try:
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(headless=True,args=["--no-sandbox"])
+            page=browser.new_page(viewport={"width":1200,"height":900},accept_downloads=True)
+            errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
+            page.goto(url+"lab/#nuclide-chart",wait_until="domcontentloaded",timeout=60000)
+            chart=page.locator("#nuclide-chart")
+            page.wait_for_function("()=>document.querySelector('#nuclide-chart')?.dataset.chartReady==='true'",timeout=60000)
+            page.wait_for_function("()=>document.querySelector('[data-nc-reaction-status]')?.dataset.ready==='ready'",timeout=90000)
+            assert chart.get_attribute("data-active-evaluation")=="2026"
+            overlays=chart.locator(".nc-ovl input[data-drip],.nc-ovl input[data-opt],.nc-ovl input[data-path]")
+            assert overlays.count()==8 and not any(x.is_checked() for x in overlays.all())
+            chart.locator("[data-nc=fit]").click()
+            canvas=chart.locator("canvas.nc-canvas")
+            before=canvas.evaluate("(c)=>c.toDataURL()")
+            chart.locator("[data-opt=nz]").check()
+            assert canvas.evaluate("(c)=>c.toDataURL()")!=before,"N=Z does not alter rendered pixels"
+            chart.locator("[data-opt=magic]").check()
+            assert chart.locator("[data-nc-overlay-feedback]").get_attribute("data-count")=="2"
+            chart.locator("[name=nc-colour]").select_option("me")
+            chart.locator("[name=nc-export-colorbar]").check()
+            withkey=png_size(get_download(page,chart.locator("[data-nc=png]"),temp,"chart-key",".png"))
+            chart.locator("[name=nc-export-colorbar]").uncheck()
+            bare=png_size(get_download(page,chart.locator("[data-nc=png]"),temp,"chart-no-key",".png"))
+            assert withkey[0]==bare[0] and withkey[1]>bare[1],(withkey,bare)
+            pdf_check(get_download(page,chart.locator("[data-nc=png] + button[data-pdf-export]"),temp,"chart-pdf",".pdf"))
+            csv_check(get_download(page,chart.locator("[data-nc=csv]"),temp,"chart-data",".csv"),
+                      ["mass_evaluation","state_evaluation","Z","N","ME_keV","dME_keV","Qbeta-_source"])
+            chart.locator("[name=nc-search]").fill("100Sn")
+            chart.locator("[data-nc=search-zoom]").click()
+            assert "AME2026" in chart.locator(".nc-card").inner_text()
+            chart.locator("[name=nc-pq]").select_option("me")
+            chart.locator("[name=nc-lines]").check()
+            chart.locator("[name=nc-gap-lines]").check()
+            chart.locator("[name=nc-import-lines]").check()
+            style=chart.locator("[data-chain-figure-style] .zg-figure-style")
+            style.locator("summary").first.click()
+            style.locator("[data-figure-style=rasterWidth]").fill("1440")
+            w,h=png_size(get_download(page,chart.locator("[data-nc=ppng]"),temp,"chain-png",".png"))
+            assert w==1440,(w,h)
+            pdf_check(get_download(page,chart.locator("[data-nc=ppng] + button[data-pdf-export]"),temp,"chain-pdf",".pdf"))
+            rows=csv_check(get_download(page,chart.locator("[data-nc=pcsv]"),temp,"chain-csv",".csv"),
+                           ["Z","N","value","uncertainty","source","figure_style_json","line_mode","gap_guides","connect_imported_points"])
+            assert all(r[rows[0].index("gap_guides")]=="true" for r in rows[1:])
+            assert all(r[rows[0].index("connect_imported_points")]=="true" for r in rows[1:])
+            actions=style.locator(".zg-figure-actions button")
+            assert actions.count()==4
+            csv_check(get_download(page,actions.nth(0),temp,"style-csv",".csv"),["name","value"])
+            txt=get_download(page,actions.nth(1),temp,"style-txt",".txt").read_text()
+            assert "rasterWidth" in txt and "1440" in txt
+            data=json.loads(get_download(page,actions.nth(3),temp,"style-json",".json").read_text())
+            assert data["style"]["rasterWidth"]==1440
+            # One actual recording, at a small canvas size, on browsers supporting recording.
+            page.set_viewport_size({"width":390,"height":844})
+            chart.locator("[name=nc-search]").fill("133Xe[m]")
+            chart.locator("[data-nc=search-zoom]").click()
+            assert not chart.locator(".nc-card").is_hidden()
+            if page.evaluate("()=>!!window.MediaRecorder && !!HTMLCanvasElement.prototype.captureStream"):
+                movie=get_download(page,chart.locator("[data-nc=video]"),temp,"chart-tour",(".mp4",".webm"),timeout=90000)
+                with movie.open("rb") as f: head=f.read(16)
+                assert head[:4]==b"\x1a\x45\xdf\xa3" or head[4:8]==b"ftyp",head
+            else:
+                print("SKIP video: browser recording API unavailable",flush=True)
+            assert not errors,errors
+            browser.close()
+            print("PASS real browser: line controls, colorbar on/off, chart and chain PNG/PDF/CSV, style files, mobile search, supported video",flush=True)
+    finally:
+        server.shutdown();server.server_close()
