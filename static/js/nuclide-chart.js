@@ -169,6 +169,7 @@
   };
   const pass = r => r.mo ? filt === "all" : FILTERS[filt][1](r);
   const allRows = () => src === "ame" ? rows : rows.concat(extraRows);
+  function updateChartCount(){const count=allRows().filter(pass).length;const el=root.querySelector(".nc-fcount");if(el)el.textContent=`${count} / ${allRows().length} ${T.nuclides}`;}
   const sourceLabelsByLang={"en":["Mass source (and drip lines)","Color data","Cell coverage","Reference nuclide catalogue","Reference + selected model (model-only cells marked *)","Drip boundaries","Geometry only (N = Z / magic numbers)","r-process: fixed ETFSI literature path","rp-process: illustrative fixed path","crossing segments","no confirmed crossing","model loading / unavailable","Reference data (not a theoretical prediction)","External nuclear-property data","Evaluation comparison","User-supplied values","Residual (reference − model)","Theoretical mass table","Evaluated masses / derived energies","Reference metadata / filters remain tied to the evaluated catalogue. Missing values are not filled from another mass source. Drip lines require a positive-to-nonpositive separation-energy crossing; a table edge is not a drip line."],"zh":["质量来源（及滴线）","颜色数据来源","核素格点范围","评价核素目录","评价目录 + 所选模型（仅模型核素标 *）","滴线来源","仅几何参考（N = Z／幻数）","r 过程：ETFSI 文献固定路径","rp 过程：示意固定路径","交叉线段","无确认零交叉","模型加载中／不可用","评价参考数据（非理论预测）","外部核性质数据","评价版本比较","用户输入值","残差（评价 − 模型）","理论质量表","评价质量／导出能量","参考核性质及筛选仍基于评价目录。缺失值不以其他质量源填充。滴线要求分离能从正变为非正；表格边界不等于滴线。"],"fi":["Massalähde (ja tippurajat)","Värityksen tietolähde","Nuklidien kattavuus","Arvioitu nuklidiluettelo","Viite + valittu malli (vain mallin nuklidit *)","Tippurajat","Vain geometria (N = Z / maagiset luvut)","r-prosessi: kiinteä ETFSI-kirjallisuuspolku","rp-prosessi: havainnollistava kiinteä polku","ylityssegmenttiä","ei vahvistettua nollanylitystä","malli latautuu / ei saatavilla","Viitetiedot (ei teoriaennuste)","Ulkoiset ydinominaisuustiedot","Arviointien vertailu","Käyttäjän arvot","Erotus (viite − malli)","Teoreettinen massataulukko","Arvioidut massat / johdetut energiat","Viitetiedot ja suodattimet perustuvat arvioituun luetteloon. Puuttuvia arvoja ei täytetä toisesta massalähteestä. Tippuraja edellyttää positiivisen erotusenergian muuttumista ei-positiiviseksi."],"de":["Massenquelle (und Abbruchlinien)","Farbdaten","Nuklidabdeckung","Evaluierter Nuklidkatalog","Referenz + gewähltes Modell (reine Modellnuklide *)","Abbruchlinien","Nur Geometrie (N = Z / magische Zahlen)","r-Prozess: fester ETFSI-Literaturpfad","rp-Prozess: illustrativer fester Pfad","Übergangssegmente","kein bestätigter Nulldurchgang","Modell lädt / nicht verfügbar","Referenzdaten (keine Theorievorhersage)","Externe Kerneigenschaftsdaten","Evaluationsvergleich","Benutzerwerte","Residuum (Referenz − Modell)","Theoretische Massentabelle","Evaluierte Massen / abgeleitete Energien","Referenzdaten und Filter bleiben am evaluierten Katalog orientiert. Fehlende Werte werden nicht aus anderen Massenquellen ergänzt. Abbruchlinien erfordern einen Übergang der Separationsenergie von positiv zu nichtpositiv."],"ja":["質量データ源（およびドリップ線）","色のデータ源","核種の範囲","評価済み核種カタログ","評価カタログ＋選択モデル（モデルのみの核種は *）","ドリップ線","幾何学的基準のみ（N = Z／魔法数）","r 過程：ETFSI 文献の固定経路","rp 過程：例示的な固定経路","交差区間","確認されたゼロ交差なし","モデル読込中／利用不可","評価データ（理論予測ではない）","外部核特性データ","評価版の比較","ユーザー入力値","残差（評価 − モデル）","理論質量表","評価質量／導出エネルギー","参照核特性とフィルタは評価カタログに基づきます。欠損値を別の質量源で補完しません。ドリップ線には分離エネルギーの正から非正への交差が必要です。"],"fr":["Source des masses (et limites de liaison)","Source des couleurs","Couverture des nucléides","Catalogue évalué","Référence + modèle sélectionné (nucléides du modèle seul : *)","Limites de liaison","Géométrie uniquement (N = Z / nombres magiques)","Processus r : trajet ETFSI fixe de la littérature","Processus rp : trajet fixe illustratif","segments de croisement","aucun passage par zéro confirmé","modèle en cours de chargement / indisponible","Données de référence (pas une prédiction théorique)","Données externes de propriétés nucléaires","Comparaison des évaluations","Valeurs fournies par l’utilisateur","Résidu (référence − modèle)","Table de masses théoriques","Masses évaluées / énergies dérivées","Les métadonnées et filtres de référence restent liés au catalogue évalué. Les valeurs manquantes ne sont pas complétées par une autre source. Une limite exige un passage de l’énergie de séparation de positive à non positive."]};
   const sourceLabels=sourceLabelsByLang[(document.documentElement.lang||"en").split("-")[0]]||sourceLabelsByLang.en;
   function chartSourceInfo(mode,src,edition,modelName,modelReady,labels){
@@ -201,7 +202,7 @@
       else if(d.path){parts.push(labels[d.path==='r'?7:8]);}
     }
     const overlayText=parts.join(' · ');
-    if(node){node.textContent=labels[1]+': '+info.color+' | '+labels[2]+': '+info.coverage+' | '+labels[5]+': '+info.drip+(overlayText?' | '+overlayText:'');}
+    if(node){const coverage=info.coverage+' ('+rows.length+(src==='ame'?'':' + '+extraRows.length+' *')+')';const next=labels[1]+': '+info.color+' | '+labels[2]+': '+coverage+' | '+labels[5]+': '+info.drip+(overlayText?' | '+overlayText:'');if(node.textContent!==next)node.textContent=next;}
     return labels[1]+': '+info.color+' | '+labels[5]+': '+info.drip+(overlayText?' | '+overlayText:'');
   }
 
@@ -223,19 +224,32 @@
   }
 
   /* ---------- drawing (any context / scale, for high-res export) ---------- */
+  function geometrySegments(v,Wd,Hd,magic,showMagic,showNZ){
+    const s=v.s,x=N=>v.x+N*s,y=Z=>Hd-v.y-Z*s,lines=[];
+    if(showMagic)for(const m of magic){
+      lines.push([[x(m),0],[x(m),Hd]],[[x(m+1),0],[x(m+1),Hd]]);
+      lines.push([[0,y(m)],[Wd,y(m)]],[[0,y(m+1)],[Wd,y(m+1)]]);
+    }
+    const end=Math.max(0,Math.ceil(Math.max((Wd-v.x)/s,(Hd-v.y)/s)));
+    return {magic:lines,nz:showNZ?[[x(0),y(0)],[x(end),y(end)]]:null};
+  }
+  function drawGeometryOverlays(c,v,Wd,Hd,sc){
+    const on=n=>!!ovl?.querySelector('[data-opt='+n+']')?.checked;
+    const seg=geometrySegments(v,Wd,Hd,MAGIC,on('magic'),on('nz'));
+    c.save();c.globalAlpha=1;
+    const line=pts=>{c.moveTo(...pts[0]);c.lineTo(...pts[1]);};
+    c.lineWidth=Math.max(.65*sc,.65*lineWidth()*sc);
+    c.strokeStyle='rgba(105,105,145,.75)';c.setLineDash([]);c.beginPath();
+    for(const pts of seg.magic)line(pts);c.stroke();
+    if(seg.nz){c.strokeStyle='#8e4ec6';c.lineWidth=Math.max(sc,lineWidth()*sc);c.setLineDash([5*sc,5*sc]);c.beginPath();line(seg.nz);c.stroke();}
+    c.restore();
+  }
   function draw(c = g, Wd = cv._cw, Hd = cv._ch, sc = 1) {
     if (c === g) g.setTransform(cv.width / cv._cw, 0, 0, cv.height / cv._ch, 0, 0);
     const v = { s: view.s * sc, x: view.x * sc, y: view.y * sc }, s = v.s;
     const P = (Z, N) => [v.x + N * s, Hd - v.y - (Z + 1) * s];
     c.clearRect(0, 0, Wd, Hd);
     if (sc > 1) { c.fillStyle = "#ffffff"; c.fillRect(0, 0, Wd, Hd); }
-    c.strokeStyle = "rgba(127,127,160,.35)"; c.lineWidth = 0.45 * lineWidth() * sc;
-    const optOn = n => !ovl || !ovl.querySelector(`[data-opt=${n}]`) || ovl.querySelector(`[data-opt=${n}]`).checked;
-    if (optOn("magic")) MAGIC.forEach(m => {
-      const [x] = P(0, m); c.beginPath(); c.moveTo(x, 0); c.lineTo(x, Hd); c.moveTo(x + s, 0); c.lineTo(x + s, Hd); c.stroke();
-      if (m <= 120) { const [, y] = P(m, 0); c.beginPath(); c.moveTo(0, y); c.lineTo(Wd, y); c.moveTo(0, y + s); c.lineTo(Wd, y + s); c.stroke(); }
-    });
-    if (optOn("nz")) { c.save(); c.strokeStyle = "rgba(142,78,198,.75)"; c.lineWidth = lineWidth() * sc; c.setLineDash([5 * sc, 5 * sc]); const a = P(0, 0), b = P(120, 120); c.beginPath(); c.moveTo(a[0], a[1] + s); c.lineTo(b[0] + s, b[1]); c.stroke(); c.restore(); }
     const big = s >= 26 * sc, mid = s >= 14 * sc;
     c.textAlign = "center"; c.textBaseline = "middle";
     for (const r of allRows()) {
@@ -253,6 +267,7 @@
       }
     }
     c.globalAlpha = 1;
+    drawGeometryOverlays(c, v, Wd, Hd, sc);
     drawOverlays(c, v, Hd, sc);
     if(c===g)chartProvenance();
     [[hover, ink], [pin, "#e5484d"]].forEach(([r, col]) => { if (!r || sc > 1 && r === hover) return; const [x, y] = P(r[0], r[1]); c.strokeStyle = col; c.lineWidth = 2 * sc; c.strokeRect(x - sc, y - sc, s + sc, s + sc); });
@@ -345,7 +360,9 @@
       extraRows = s === "ame" ? [] : [...MOD[s].map.keys()].filter(k => !M.has(k)).map(k => { const Z = Math.floor(k / 1000), N = k % 1000, el = EL.find(e => e[0] === Z);
         const r = [Z, N, el ? el[1] : "Z" + Z, null, null, 0, -97, "—", "", null, "", []]; r.mo = true; return r; });
       root.querySelector(".nc-mref").innerHTML = s === "ame" ? "" : `${T.modnote} <a href="${MOD[s].url}" target="_blank" rel="noopener">${MOD[s].ref}</a>`;
-      drawLegend(); draw(); plotChain(); if (pin) showCard(pin);
+      if(pin?.mo){pin=extraRows.find(r=>r[0]===pin[0]&&r[1]===pin[1])||null;if(!pin)showCard(null);}
+      if(hover?.mo)hover=null;
+      drawLegend();if(chartFitted)fit();else draw();updateChartCount();plotChain();if(pin)showCard(pin);
     };
     if (s === "ame") { go(); if(MODES[mode].need&&!MOD[modelKey()])loadModels(modelKey()).then(()=>{drawLegend();draw();}).catch(modelFailure); }
     else {
@@ -1108,7 +1125,7 @@
   if (msel) msel.onchange = () => setSource(msel.value);
   if (ovl) ovl.addEventListener("change", e => { if (e.target.dataset.path && e.target.checked && !Object.keys(PATHS).length) loadIndex().then(draw).catch(modelFailure); draw(); });
   fsel.innerHTML = Object.entries(FILTERS).map(([k, f]) => `<option value="${k}">${f[0]}</option>`).join("");
-  fsel.onchange = () => { filt = fsel.value; draw(); root.querySelector(".nc-fcount").textContent = `${rows.filter(pass).length} ${T.nuclides}`; };
+  fsel.onchange = () => { filt = fsel.value; draw(); updateChartCount(); };
   function searchAndZoom(){
     if(!chartReady||!catalog)return false;
     search.setCustomValidity("");
