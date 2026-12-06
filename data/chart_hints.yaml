@@ -15,7 +15,7 @@ en:
     - ["Wigner indicator W", "This chart defines W(Z,N) = δVpn(Z,N) − [δVpn(Z,N+2) + δVpn(Z,N−2)]/2, at fixed Z. It compares the local value to neighbours two neutrons away and can highlight structure near N = Z. It has energy units; it is neither the number of protons nor a universal standalone measurement of Wigner energy. Its value depends on this stencil and available masses."]
     - ["Mass models, residual and β₂", "FRDM1992 was published in 1995; FRDM2012 in 2016. HFB-17 and HFB-D1M are distinct models. ME(AME) − ME(model) is positive when the evaluated mass excess is larger. β₂ is a dimensionless quadrupole deformation parameter: its sign distinguishes prolate/oblate within the model convention. Model error bars are unavailable here, not zero; a global RMS error is not a per-nucleus uncertainty."]
     - ["Chain plots and uncertainties", "An isotopic chain fixes Z; an isotonic chain fixes N; an isobaric chain fixes A. Range controls select chains and horizontal coordinates. Error bars show quoted standard uncertainties; shared occurrences of the same mass cancel before propagation. Remaining distinct masses use a diagonal covariance approximation because the full AME covariance is unavailable. A connecting line guides the eye; gaps are missing data, not zero."]
-    - ["Process paths, colours and saved figures", "r denotes rapid neutron capture; rp denotes rapid proton capture. The orange and green paths are illustrative paths, not a reaction-network calculation for every temperature or density. EC means electron capture; β⁺ means positron decay. Adjust overlay width before saving the high-resolution PNG. CSV keeps numeric precision. Website branding is omitted from figures."]
+    - ["Process paths, colours and saved figures", "r denotes rapid neutron capture; rp denotes rapid proton capture. The orange and green paths are illustrative paths, not a reaction-network calculation for every temperature or density. EC means electron capture; β⁺ means positron decay. Adjust overlay width before PNG/PDF saving; PDF contains the same high-resolution image. CSV keeps numeric precision. Website branding is omitted from figures."]
 zh:
   title: 核素图提示——符号、筛选与计算
   entries:
@@ -33,7 +33,7 @@ zh:
     - ["维格纳指标 W", "本图定义 W(Z,N) = δVpn(Z,N) − [δVpn(Z,N+2) + δVpn(Z,N−2)]/2，保持 Z 不变。它将局部值与相隔两个中子的邻核比较，可突出 N = Z 附近结构。W 的单位是能量；它不是质子数，也不是独立、普适的维格纳能实测值，取决于差分定义与可用质量。"]
     - ["质量模型、残差与 β₂", "FRDM1992 于 1995 年发表，FRDM2012 于 2016 年发表；HFB-17、HFB-D1M 是不同模型。ME(AME) − ME(模型)>0 表示评价质量过剩较大。β₂ 是无量纲四极形变参数，其符号在模型约定中区分长椭球/扁椭球。模型不确定度未提供，不等于零；整体均方根误差不能当成逐核误差棒。"]
     - ["核素链与不确定度", "同位素链固定 Z，同中子素链固定 N，同量异位素链固定 A。范围控件选择链及横坐标。误差棒使用标准不确定度，同一质量的重复项先合并并抵消。完整 AME 协方差未提供，对其余不同质量采用对角协方差近似。连线只引导视线；数据缺口不是零值。"]
-    - ["过程路径、颜色与保存", "r 为快中子俘获，rp 为快质子俘获。橙色、绿色路径是示意，并非适用于所有温度与密度的反应网络计算。EC 为电子俘获，β⁺ 为正电子衰变。保存高分辨率 PNG 前可调叠加线宽；CSV 保留数值精度，图内不加网站署名。"]
+    - ["过程路径、颜色与保存", "r 为快中子俘获，rp 为快质子俘获。橙色、绿色路径是示意，并非适用于所有温度与密度的反应网络计算。EC 为电子俘获，β⁺ 为正电子衰变。保存 PNG/PDF 前可调叠加线宽；PDF 保存相同的高分辨率图像，CSV 保留数值精度，图内不加网站署名。"]
 fi:
   title: Kartan ohjeet — symbolit, suodattimet ja laskenta
   entries:
@@ -51,7 +51,7 @@ fi:
     - ["Wigner-indikaattori W", "Tässä W(Z,N) = δVpn(Z,N) − [δVpn(Z,N+2) + δVpn(Z,N−2)]/2 kiinteällä Z:lla. Vertailu kahden neutronin päässä oleviin naapureihin voi korostaa N = Z:n rakennetta. W on energiasuure, ei protonien määrä eikä yleispätevä erillinen Wigner-energian mittaus. Tulos riippuu erotusmääritelmästä ja saatavista massoista."]
     - ["Massamallit, jäännös ja β₂", "FRDM1992 julkaistiin 1995 ja FRDM2012 vuonna 2016. HFB-17 ja HFB-D1M ovat eri malleja. Positiivinen ME(AME) − ME(malli) tarkoittaa suurempaa arvioitua massaylijäämää. β₂ on dimensioton kvadrupolideformaatio; etumerkki erottaa pitkänomaisen ja litistyneen muodon mallikonventiossa. Malliepävarmuutta ei ole annettu: se ei ole nolla eikä mallin globaali RMS ole yksittäisen ytimen virhepalkki."]
     - ["Ketjut ja epävarmuudet", "Isotooppiketjussa Z on vakio, isotoniketjussa N ja isobaariketjussa A. Aluevalinnat rajaavat ketjuja ja vaaka-akselia. Virhepalkit ovat standardiepävarmuuksia. Saman massan toistuvat termit yhdistetään ennen etenemislaskua; muille käytetään diagonaalista kovarianssiapproksimaatiota, koska täysi AME-kovarianssi puuttuu. Viiva ohjaa silmää; aukko ei ole nolla."]
-    - ["Prosessipolut ja tallennus", "r tarkoittaa nopeaa neutronisieppausta ja rp nopeaa protonisieppausta. Oranssi ja vihreä polku ovat havainnollisia, eivät jokaisen lämpötilan ja tiheyden reaktioverkkolaskuja. EC on elektronisieppaus ja β⁺ positronihajoaminen. Tarkka PNG-kuva käyttää valittua viivanleveyttä. CSV säilyttää numerotarkkuuden. Kuviin ei lisätä verkkosivun nimeä."]
+    - ["Prosessipolut ja tallennus", "r tarkoittaa nopeaa neutronisieppausta ja rp nopeaa protonisieppausta. Oranssi ja vihreä polku ovat havainnollisia, eivät jokaisen lämpötilan ja tiheyden reaktioverkkolaskuja. EC on elektronisieppaus ja β⁺ positronihajoaminen. PNG/PDF käyttää valittua viivanleveyttä; PDF sisältää tarkan kuvan. CSV säilyttää numerotarkkuuden. Kuviin ei lisätä verkkosivun nimeä."]
 de:
   title: Kartenhinweise — Symbole, Filter und Berechnungen
   entries:
@@ -69,7 +69,7 @@ de:
     - ["Wigner-Indikator W", "Hier ist W(Z,N) = δVpn(Z,N) − [δVpn(Z,N+2) + δVpn(Z,N−2)]/2 bei festem Z. Der Vergleich mit zwei Neutronen entfernten Nachbarn kann Struktur bei N = Z hervorheben. W hat Energieeinheiten und ist weder die Protonenzahl noch eine allgemeingültige unabhängige Messung der Wigner-Energie. Er hängt von der Differenzdefinition und verfügbaren Massen ab."]
     - ["Massenmodelle, Residuum und β₂", "FRDM1992 erschien 1995, FRDM2012 im Jahr 2016. HFB-17 und HFB-D1M sind verschiedene Modelle. Positives ME(AME) − ME(Modell) bedeutet einen größeren evaluierten Massenexzess. β₂ ist die dimensionslose Quadrupoldeformation; das Vorzeichen unterscheidet längliche und abgeflachte Formen in der Modellkonvention. Modellunsicherheit ist nicht verfügbar, nicht null; ein globaler RMS-Fehler ist kein kernspezifischer Fehlerbalken."]
     - ["Ketten und Unsicherheiten", "Isotopenketten halten Z fest, Isotonenketten N und Isobarenketten A. Bereichswahlen begrenzen Ketten und horizontale Koordinaten. Fehlerbalken zeigen Standardunsicherheiten. Wiederholte Terme derselben Masse werden vor der Fortpflanzung zusammengeführt; andere Massen verwenden eine diagonale Kovarianznäherung, weil die vollständige AME-Kovarianz fehlt. Linien führen das Auge; Lücken sind keine Nullwerte."]
-    - ["Prozesspfade und Speicherung", "r bedeutet schnellen Neutroneneinfang, rp schnellen Protoneneinfang. Orange und grüne Pfade sind illustrativ und keine Netzwerkrechnung für alle Temperaturen und Dichten. EC ist Elektroneneinfang, β⁺ Positronenzerfall. PNG speichert das hochauflösende Bild mit der gewählten Linienbreite. CSV erhält Zahlengenauigkeit. Figuren tragen keinen Webseitennamen."]
+    - ["Prozesspfade und Speicherung", "r bedeutet schnellen Neutroneneinfang, rp schnellen Protoneneinfang. Orange und grüne Pfade sind illustrativ und keine Netzwerkrechnung für alle Temperaturen und Dichten. EC ist Elektroneneinfang, β⁺ Positronenzerfall. PNG/PDF verwendet die gewählte Linienbreite; PDF enthält das hochauflösende Bild. CSV erhält Zahlengenauigkeit. Figuren tragen keinen Webseitennamen."]
 ja:
   title: 核図表のヒント — 記号、フィルター、計算
   entries:
@@ -87,22 +87,63 @@ ja:
     - ["ウィグナー指標 W", "この図の定義は Z 固定で W(Z,N) = δVpn(Z,N) − [δVpn(Z,N+2) + δVpn(Z,N−2)]/2 です。中性子二個分離れた隣接核と比較し、N = Z 付近の構造を強調できます。W はエネルギー量であり、陽子数でも、普遍的な独立のウィグナーエネルギー実測値でもありません。差分の定義と利用できる質量に依存します。"]
     - ["質量モデル、残差、β₂", "FRDM1992 は 1995 年、FRDM2012 は 2016 年に発表されました。HFB-17、HFB-D1M は異なるモデルです。ME(AME) − ME(モデル)>0 は評価質量超過の方が大きいことを示します。β₂ は無次元四重極変形で、符号はモデル規約で長球／扁球を区別します。モデルの不確かさは未提供で、ゼロではありません。全体の RMS 誤差は核ごとの誤差棒ではありません。"]
     - ["核種系列と不確かさ", "同位体系列は Z、同中性子体系列は N、同重体系列は A を固定します。範囲設定は系列と横座標を選びます。誤差棒は標準不確かさです。同じ質量の重複項を先にまとめ、残る異なる質量には完全な AME 共分散がないため対角近似を使います。連線は視線の案内で、欠損はゼロではありません。"]
-    - ["過程経路と保存", "r は速い中性子捕獲、rp は速い陽子捕獲です。橙色と緑色の経路は例示で、あらゆる温度・密度の反応網計算ではありません。EC は電子捕獲、β⁺ は陽電子崩壊です。高解像度 PNG は選んだ線幅で保存します。CSV は数値精度を保ち、図にウェブサイト名を入れません。"]
+    - ["過程経路と保存", "r は速い中性子捕獲、rp は速い陽子捕獲です。橙色と緑色の経路は例示で、あらゆる温度・密度の反応網計算ではありません。EC は電子捕獲、β⁺ は陽電子崩壊です。PNG／PDF は選んだ線幅を使用し、PDF には高解像度画像を保存します。CSV は数値精度を保ち、図にウェブサイト名を入れません。"]
 fr:
-  title: "Aide à la carte — symboles, filtres et calculs"
+  title: 'Aide de la carte : symboles, filtres et calculs'
   entries:
-    - ["Z, N et A","Z est le nombre de protons et identifie l’élément ; N est le nombre de neutrons ; A = Z + N est le nombre de masse. Déplacez-vous vers la droite pour ajouter des neutrons et vers le haut pour ajouter des protons. A est un entier, pas une masse atomique mesurée en u."]
-    - ["Excès de masse ME","ME = (m_atom − A u)c², où m_atom est la masse de l’atome neutre dans son état fondamental. L’excès de masse est exprimé en énergie ; une valeur négative n’implique pas une masse négative. L’atome neutre de ¹²C définit 12 u : son excès de masse est nul. 1 MeV = 1 000 keV."]
-    - ["Énergie de liaison B et B/A","Dans la convention des masses atomiques, B = Z ME(¹H) + N ME(n) − ME(Z,N). B/A est la moyenne par nucléon. Cette combinaison comprend les faibles différences de liaison électronique ; une énergie de liaison nucléaire de haute précision exige les corrections correspondantes."]
-    - ["Filtres de masse","Mesurée/extrapolée sélectionne l’indicateur de qualité ; # signale une estimation par systématique. δm < 1, 10 ou 100 keV signifie que l’incertitude-type est inférieure au seuil et que la masse n’est pas extrapolée. Les masses manquantes et les incertitudes inconnues sont traitées séparément. Un champ vide ne signifie jamais une incertitude nulle."]
-    - ["Autres filtres","Les filtres distinguent stabilité, demi-vie connue, isomères confirmés, Z/N magiques, parité de A, N < Z et N≈Z. Pair/impair désigne le nombre entier de protons ou de neutrons. Δ⁽³⁾/Δ⁽⁵⁾ nécessite toutes les masses voisines de la formule. Faible Q exige une énergie positive de désintégration β⁻ ou de capture électronique, inférieure à 1 MeV. L’indicateur d’extrapolation de l’énergie d’excitation est indépendant de celui de la masse de l’état fondamental."]
-    - ["États, demi-vie et spin","Un isomère est un état nucléaire métastable, pas un autre élément. La liste conserve les désignations de la source, les états excités et les énergies Eₓ au-dessus de l’état fondamental. Les autres niveaux et états analogues nécessitent le filtre avancé. T½ désigne la demi-vie ; Jπ, le spin et la parité. Les modèles prédisent ici les masses des états fondamentaux, pas les énergies d’excitation des isomères."]
-    - ["Énergies de séparation et limites de stabilité","Sₙ est l’énergie nécessaire pour retirer un neutron ; S₂ₙ concerne deux neutrons. Sₚ et S₂ₚ sont les grandeurs analogues pour les protons. Une énergie négative rend l’émission énergétiquement permise, sans déterminer la durée de vie. Une ligne marque la dernière entrée liée selon la convention de la table, et non une frontière continue mesurée. La limite d’une table peut tronquer cette ligne."]
-    - ["Énergies Q de désintégration","Q est l’énergie disponible pour la désintégration. Avec les masses atomiques neutres, Q(β⁻) = ME(parent) − ME(fils), comme pour Q(EC). Pour Q(α), on soustrait les excès de masse du noyau fils et de ⁴He. L’émission β⁺ nécessite en outre 2mₑc² ≈ 1,022 MeV ; Q(EC) positif ne suffit pas à autoriser β⁺."]
-    - ["Écarts de couches δ₂ₙ et δ₂ₚ","δ₂ₙ(Z,N) = S₂ₙ(Z,N) − S₂ₙ(Z,N+2) ; remplacez N par Z pour les protons. Une variation brusque peut indiquer une fermeture de couche. Les guides indiquent 2, 8, 20, 28, 50, 82 et 126, sans supposer que toutes les fermetures restent aussi marquées loin de la stabilité."]
-    - ["Indicateurs d’appariement Δ⁽³⁾ et Δ⁽⁵⁾","Ces grandeurs décrivent l’alternance pair-impair des masses et ne mesurent pas directement les écarts microscopiques. À Z fixé, Δₙ⁽³⁾ = (−1)ᴺ[ME(N+1) − 2ME(N) + ME(N−1)]/2. La convention à cinq points est Δₙ⁽⁵⁾ = −(−1)ᴺ[ME(N+2) − 4ME(N+1) + 6ME(N) − 4ME(N−1) + ME(N−2)]/8. Pour les protons, utilisez Z. Les voisins manquants empêchent le calcul."]
-    - ["Indicateur proton-neutron δVpn","Pour Z et N pairs, δVpn = [B(Z,N) − B(Z,N−2) − B(Z−2,N) + B(Z−2,N−2)]/4. Il estime une interaction moyenne par différences d’énergies de liaison. Les autres parités utilisent des schémas de différences finies distincts ; la courbe ne représente pas un potentiel isolé entre deux particules."]
-    - ["Indicateur de Wigner W","La carte définit W(Z,N) = δVpn(Z,N) − [δVpn(Z,N+2) + δVpn(Z,N−2)]/2, à Z fixé. Elle compare la valeur locale à celles des noyaux voisins à deux neutrons de distance, notamment près de N = Z. W s’exprime en énergie et dépend de ce schéma et des masses disponibles ; ce n’est pas une mesure universelle de l’énergie de Wigner."]
-    - ["Modèles de masse, résidus et β₂","FRDM1992 a été publié en 1995, FRDM2012 en 2016. HFB-17 et HFB-D1M sont distincts. ME(AME) − ME(modèle) est positif si l’excès de masse évalué est supérieur. β₂ est un paramètre de déformation quadrupolaire sans dimension ; son signe distingue les formes prolate et oblate selon la convention du modèle. Les incertitudes des modèles sont indisponibles ici, pas nulles ; un écart quadratique moyen global n’est pas une incertitude individuelle."]
-    - ["Chaînes et incertitudes","Une chaîne isotopique fixe Z, une chaîne isotonique N, une chaîne isobarique A. Les commandes sélectionnent les chaînes et les abscisses. Les barres indiquent les incertitudes-types publiées. Les contributions répétées d’une même masse se compensent avant propagation ; les masses distinctes restantes utilisent l’approximation diagonale de covariance lorsque la covariance complète n’est pas disponible. Les lignes guident l’œil ; les lacunes signalent des données manquantes, pas des zéros."]
-    - ["Trajectoires, couleurs et export","r désigne la capture rapide de neutrons et rp la capture rapide de protons. Les trajectoires orange et verte sont illustratives, pas des calculs de réseau pour toute température ou densité. EC signifie capture électronique et β⁺ émission de positron. Réglez l’épaisseur des lignes avant d’enregistrer le PNG haute résolution. Le CSV conserve la précision numérique. Les figures ne comportent pas la marque du site."]
+  - - Z, N et A
+    - Z compte les protons et identifie l’élément ; N compte les neutrons ; A = Z + N est le nombre de masse. Vers
+      la droite on ajoute des neutrons, vers le haut des protons. A est un nombre entier, pas une masse mesurée
+      en u.
+  - - Excès de masse ME
+    - ME = (m_atom − A u)c² pour l’atome neutre fondamental. C’est une différence d’énergie, pas une masse négative
+      quand ME < 0. L’atome neutre ¹²C définit 12 u et ME = 0. Un MeV vaut 1000 keV.
+  - - Liaison B et B/A
+    - La convention atomique est B = Z ME(¹H) + N ME(n) − ME(Z,N). B/A est la moyenne par nucléon. Les petites différences
+      de liaison électronique sont incluses ; une liaison nucléaire de haute précision exige leur correction.
+  - - Filtres de masse
+    - 'Mesuré/extrapolé utilise l’indicateur de qualité ; # signifie estimé par systématique. δm < 1, 10 ou 100
+      keV exige une erreur standard inférieure au seuil et une masse non extrapolée. Masse absente et incertitude
+      inconnue sont distinctes ; un champ vide ne vaut jamais zéro.'
+  - - Autres filtres
+    - 'Stabilité, demi-vie connue, isomères confirmés, Z/N magique, A pair/impair, N < Z et N≈Z sélectionnent des
+      propriétés différentes. Δ⁽³⁾/Δ⁽⁵⁾ exige tous les voisins. Faible Q sélectionne une énergie positive β⁻ ou
+      EC sous 1 MeV. Le # d’excitation est indépendant du # de masse fondamentale.'
+  - - États, demi-vie et spin
+    - Un isomère est un état nucléaire métastable, pas un autre élément. La liste conserve les désignations, états
+      supérieurs et excitations Eₓ. Les autres niveaux et IAS exigent le filtre avancé. T½ est la demi-vie ; Jπ
+      le spin/parité. Les modèles donnent les masses fondamentales, pas les excitations isomériques.
+  - - Séparation et limites de liaison
+    - Sₙ retire un neutron, S₂ₙ deux ; Sₚ et S₂ₚ sont analogues. Une énergie négative autorise l’émission sans en
+      donner la durée. La ligne indique la dernière entrée liée selon la table affichée, pas une frontière continue
+      directement mesurée ; le bord de la table peut la limiter.
+  - - Énergies Q
+    - Avec les masses atomiques neutres, Q(β⁻) = ME(parent) − ME(fils), comme Q(EC) ; Q(α) retranche aussi ME(⁴He).
+      L’émission β⁺ exige en plus 2mₑc² ≈ 1.022 MeV. Un Q(EC) positif ne suffit donc pas pour β⁺.
+  - - Écarts de couches δ₂ₙ et δ₂ₚ
+    - δ₂ₙ(Z,N) = S₂ₙ(Z,N) − S₂ₙ(Z,N+2) ; la forme protonique emploie Z. Une variation brusque peut indiquer une
+      fermeture de couche. Les repères 2, 8, 20, 28, 50, 82, 126 ne garantissent pas une même force de couche partout.
+  - - Appariement Δ⁽³⁾ et Δ⁽⁵⁾
+    - 'Ce sont des indicateurs d’alternance pair-impair, pas des écarts microscopiques mesurés directement. À Z
+      fixe : Δₙ⁽³⁾ = (−1)ᴺ[ME(N+1) − 2ME(N) + ME(N−1)]/2 ; Δₙ⁽⁵⁾ = −(−1)ᴺ[ME(N+2) − 4ME(N+1) + 6ME(N) − 4ME(N−1)
+      + ME(N−2)]/8. Remplacer N par Z pour les protons. Voisin absent : résultat absent.'
+  - - Indicateur proton–neutron δVpn
+    - Pour Z et N pairs, δVpn = [B(Z,N) − B(Z,N−2) − B(Z−2,N) + B(Z−2,N−2)]/4. Cette différence estime une interaction
+      moyenne. Les autres parités emploient d’autres stencils ; la courbe n’est pas un potentiel isolé à deux particules.
+  - - Indicateur de Wigner W
+    - Ici W(Z,N) = δVpn(Z,N) − [δVpn(Z,N+2) + δVpn(Z,N−2)]/2, à Z fixe. Il compare les voisins à deux neutrons et
+      peut mettre en évidence N = Z. Il possède une unité d’énergie ; il dépend du stencil et des masses disponibles.
+  - - Modèles, résidu et β₂
+    - FRDM1992 a été publié en 1995, FRDM2012 en 2016 ; HFB-17 et HFB-D1M sont distincts. ME(AME) − ME(modèle) est
+      positif si l’excès évalué est supérieur. β₂ est une déformation quadrupolaire sans unité. L’erreur d’un modèle
+      est indisponible, pas nulle ; une RMS globale n’est pas l’erreur de chaque noyau.
+  - - Chaînes et incertitudes
+    - Une chaîne isotopique fixe Z, isotonique N, isobarique A. Les plages sélectionnent les chaînes et abscisses.
+      Les barres sont les erreurs standards ; une même masse s’annule avant propagation. Les autres masses utilisent
+      une covariance diagonale approchée, faute de covariance AME complète. Une lacune n’est pas zéro et une ligne
+      guide seulement l’œil.
+  - - Trajets, couleurs et figures
+    - r signifie capture rapide de neutrons ; rp, capture rapide de protons. Les trajets sont illustratifs, pas
+      un calcul de réseau pour toutes les conditions. EC = capture électronique ; β⁺ = émission de positon. Ajustez
+      les lignes avant l’export PNG/PDF ; le PDF reprend l’image haute résolution, le CSV la précision numérique.
+      Les figures omettent la marque du site.

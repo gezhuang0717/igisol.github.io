@@ -18,8 +18,8 @@
     }
     return { x0, x1, y0, y1, warnings };
   }
-  function geometry(extent, width, height, multiple = false, scale = 1, legendHeight = 0) {
-    const L = 62 * scale, R = (multiple ? 78 : 18) * scale, T = (18+legendHeight) * scale, B = 42 * scale;
+  function geometry(extent, width, height, multiple = false, scale = 1, legendHeight = 0, padding = {}) {
+    const L = (padding.left??62) * scale, R = (padding.right??(multiple ? 78 : 18)) * scale, T = (18+legendHeight) * scale, B = (padding.bottom??42) * scale;
     const px = x => L + (x - extent.x0) / (extent.x1 - extent.x0) * (width - L - R);
     const py = y => height - B - (y - extent.y0) / (extent.y1 - extent.y0) * (height - B - T);
     return { L, R, T, B, right: width - R, bottom: height - B, px, py, clampY: y => Math.max(T, Math.min(height - B, py(y))) };
@@ -34,6 +34,44 @@
     return found;
   }
   const connects = (a, b, step = 1) => a && b && a.g === b.g && a.series === b.series && b.x - a.x === step;
+  function lineSegments(points){
+    const sorted=points.filter(valid).slice().sort((a,b)=>a.x-b.x),solid=[],gaps=[];
+    for(let i=1;i<sorted.length;i++){
+      const a=sorted[i-1],b=sorted[i],step=b.x-a.x;
+      if(a.g!==b.g||a.series!==b.series||a.styleKey!==b.styleKey||step<=0)continue;
+      (step===1?solid:gaps).push([a,b]);
+    }
+    return {solid,gaps};
+  }
+  /* Segments of the "revised" curve of one chain: AME2020 points where nothing changed, the changed (New + AME2020) value where one exists.
+     mode "revised": every pair of neighbouring N; mode "changed": only the pairs that touch a changed point. Returns [[pointA, pointB], ...]. */
+  function revisedSegments(amePts, changedPts, mode) {
+    const byX = new Map(amePts.map(p => [p.x, { p, changed: false }]));
+    for (const p of changedPts) byX.set(p.x, { p, changed: true });
+    const xs = [...byX.keys()].sort((a, b) => a - b), out = [];
+    for (let i = 1; i < xs.length; i++) {
+      if (xs[i] - xs[i - 1] !== 1) continue;
+      const a = byX.get(xs[i - 1]), b = byX.get(xs[i]);
+      if (mode === 'changed' && !a.changed && !b.changed) continue;
+      out.push([a.p, b.p]);
+    }
+    return out;
+  }
+  /* One mass input gives one point and one legend entry: a "loaded" (New) point is dropped when its formula also contains an AME2020 mass (S_n of a
+     single new mass always needs a neighbour, so it is a "New + AME2020" value) or, for plain points, when a "hybrid" point of the same input labels,
+     chain and N has the same value and uncertainty. Returns a new array; other points are untouched. */
+  function mergeDuplicateInputs(points) {
+    const same = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
+    const hybrids = points.filter(p => p.series === 'hybrid');
+    return points.filter(p => {
+      if (p.series !== 'loaded') return true;
+      if (composition(p.dependencyValue || p.valueObj).mixed) return false;   // the formula needs an AME2020 mass: its place is "New + AME2020"
+      const labels = JSON.stringify(p.labels || []);
+      return !hybrids.some(h => h.g === p.g && h.x === p.x && JSON.stringify(h.labels || []) === labels && same(h.y, p.y) && same(h.e ?? 0, p.e ?? 0));
+    });
+  }
+  /* Horizontal marker offset (in N) of a series, so that markers with the same value do not hide each other. */
+  const seriesShift = (series, dodge) => series === 'loaded' ? -dodge : series === 'hybrid' ? dodge : series === 'mine' ? -2 * dodge : 0;
   function rangeFor(memory, type, own) {
     return memory[type] || { c0: String(own), c1: String(own), x0: '', x1: '' };
   }
@@ -58,17 +96,20 @@
     const experimental=ids.filter(id=>id.startsWith('loaded:'));
     // Fixed n, 1H and alpha reference masses do not make an otherwise fully
     // new nuclide stencil mixed. They remain present in values/uncertainties.
-    const references=new Set(['1','1000','1001','2002','0-1-0','1-0-0','1-1-0','2-2-0']);
+    // Both published evaluations use the same isotopic identity keys, but
+    // evaluated 2020 and 2026 masses must remain distinct primitive IDs.
+    // Exclude the shared n/H/d/He4 mass anchors used by derived stencils.
+    const references=new Set([1,1000,1001,2002]);
     const ame=ids.filter(id=>{
-      const match=id.match(/^(?:AME|NUBASE)(2020|2026):(.+)$/);
-      return match&&!references.has(match[2]);
+      const match=/^AME(?:2020|2026):(\d+)$/.exec(id);
+      return match&&!references.has(Number(match[1]));
     });
     return {experimental,ame,mixed:experimental.length>0&&ame.length>0};
   }
   const markers=Object.freeze({circle:['●','○'],diamond:['◆','◇'],square:['■','□'],triangle:['▲','△'],down:['▼','▽'],hexagon:['⬢','⬡'],star:['★','☆']});
   // Experimental selection uses the whole AME stencil, including neighbours.
   // Models have no experimental sigma of their own; the caller supplies the
-  // selected-evaluation centre sigma, or the active input sigma for New / New + AME.
+  // AME centre sigma, or the active input sigma for New / New + AME2020.
   function experimentalFilter({mode='all',centre,reference,value,active=false,affected=false,mass,maxSigma=null}) {
     if(mode==='measured'&&(!centre||centre.est||!reference||reference.est||!value||value.est))return false;
     if(mode==='loaded'&&!active||mode==='affected'&&!affected)return false;
@@ -97,7 +138,7 @@
   function paintMarker(c,shape,x,y,r,color,open=false,background='#fff'){
     markerPath(c,shape,x,y,r);c.fillStyle=open?background:color;c.strokeStyle=color;c.fill();c.stroke();
   }
-  const api = { chainExtent, geometry, nearest, connects, rangeFor, zoomExtent, panExtent, chartFit, composition, experimentalFilter, experimentalBands, residualStyle, markers, markerPath, paintMarker };
+  const api = { chainExtent, geometry, nearest, connects, lineSegments, revisedSegments, seriesShift, mergeDuplicateInputs, rangeFor, zoomExtent, panExtent, chartFit, composition, experimentalFilter, experimentalBands, residualStyle, markers, markerPath, paintMarker };
   host.ZGChainPlot = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

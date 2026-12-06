@@ -1,4 +1,4 @@
-/* Interactive chart of nuclides — paired AME2026 / NUBASE2026, with an explicit 2020 archive.
+/* Interactive chart of nuclides — AME2026 / NUBASE2026 by default; explicit 2020 archive.
    Chart: zoom (wheel, ＋/−), drag to pan, click a box → zoom in + info card (all values with uncertainties;
    "#" = extrapolated / from systematics, as in AME and NUBASE). Colour modes, mass filters, search,
    periodic table. Chain plots (isotopic / isotonic / isobaric) with error bars.
@@ -6,60 +6,107 @@
    Theory masses (FRDM 1995, HFB-17, HFB-D1M from static/data/massmodels.json, built by tools/make_mass_models.py):
    mass source select, drip lines (Sn, S2n, Sp, S2p = 0), r-/rp-process paths, model curves in chain plots,
    β2 deformation and ME(AME) − ME(model) colour modes. Pairing / p-n quantities: δVpn, Wigner indicator W, Δ(3)n, Δ(3)p.
-   Labels: data-labels JSON (five languages) from layouts/_shortcodes/nuclide-chart.html + data/nuclide_chart_labels.yaml. */
+   Labels: data-labels JSON (six languages) from layouts/_shortcodes/nuclide-chart.html + data/nuclide_chart_labels.yaml. */
 (() => {
   const root = document.querySelector("[data-nuclide-chart]");
   if (!root) return;
-  const P=window.ZGPhysics;
-  const T = JSON.parse(root.dataset.labels || "{}");
-  let evaluationYear, sources;
-  const status=root.querySelector('.nc-load-status');
-  try { evaluationYear=P.evaluationYear(); sources=P.evaluationSources(root,evaluationYear); }
-  catch(error) { if(status){status.textContent=error.message;status.setAttribute('role','alert');} return; }
-  const EDITION=Object.freeze({year:evaluationYear,ame:sources.massEdition,nubase:sources.stateEdition});
-  const editionText=text=>P.evaluationLabel(text,evaluationYear);
-  for(const name of Object.keys(T))if(typeof T[name]==='string')T[name]=editionText(T[name]);
-  // Only active-source labels change. Explicit archive choices and references
-  // retain their actual dates and URLs, including on historical page loads.
-  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-  while(walker.nextNode()){
-    const node=walker.currentNode;
-    if(!node.parentElement.closest('[data-nc-fixed-edition],script') && /(?:NUBASE|AME)202[06]/.test(node.nodeValue))
-      node.nodeValue=editionText(node.nodeValue);
+  const requestedEvaluation=new URLSearchParams(window.location.search).get('evaluation')||'2026';
+  if(!['2020','2026'].includes(requestedEvaluation)){const status=root.querySelector('[data-nc-reaction-status]');if(status)status.textContent='Unsupported AME/NUBASE edition: '+requestedEvaluation;return;}
+  const evaluationYear=requestedEvaluation;
+  const EDITION={year:evaluationYear,ame:'AME'+evaluationYear,nubase:'NUBASE'+evaluationYear};
+  const editionText=text=>String(text??'').replaceAll('AME2020',EDITION.ame).replaceAll('NUBASE2020',EDITION.nubase);
+  if(evaluationYear==='2020'){
+    // Explicit historical selection: refuse mixed AME2020/2026 data silently.
+    for(const name of ['ame','src','catalogue','reactions']){
+      // data-ame-2020 retains its hyphen before digits in DOMStringMap,
+      // so dataset.ame2020 is undefined. Read the exact HTML attribute.
+      const reference=root.getAttribute('data-'+name+'-2020');
+      if(!reference)throw Error('Historical '+name+' source unavailable');
+      root.dataset[name]=reference;
+    }
   }
-  root.querySelectorAll('[data-nc-source]').forEach(a=>{a.href=sources.sourceURL;a.textContent=EDITION.ame+' / '+EDITION.nubase;});
-  root.dataset.activeEvaluation=evaluationYear;root.dataset.reactionStatus='loading';
-  let catalog=null, selectedState=null,chartReady=false,loadEpoch=0;
-  const originalDisabled=new Map([...root.querySelectorAll('input,select,button')].map(el=>[el,el.disabled]));
-  const setInteractive=ready=>{for(const [el,disabled]of originalDisabled)el.disabled=ready?disabled:true;};
-  setInteractive(false);root.setAttribute('aria-busy','true');
   const editionSelect=root.querySelector('[name=nc-edition]');
-  if(editionSelect){editionSelect.disabled=false;editionSelect.value=evaluationYear;editionSelect.onchange=()=>{
-    // Navigating the complete document resets every calculator and calibration
-    // to the same selected pair; an in-flight older load must not repaint it.
-    ++loadEpoch;chartReady=false;setInteractive(false);root.setAttribute('aria-busy','true');
-    const url=new URL(location.href);url.searchParams.set('evaluation',editionSelect.value);location.assign(url.href);
-  };}
+  if(editionSelect){
+    editionSelect.value=evaluationYear;
+    editionSelect.addEventListener('change',()=>{
+      const url=new URL(window.location.href);
+      if(editionSelect.value==='2020')url.searchParams.set('evaluation','2020');
+      else url.searchParams.delete('evaluation');
+      window.location.assign(url.href);
+    });
+  }
+  root.dataset.activeEvaluation=evaluationYear;
+  const sourceBadge=root.querySelector('.nc-evaluation-provenance');
+  if(sourceBadge&&evaluationYear==='2020')sourceBadge.textContent='AME2020 + NUBASE2020 (historical evaluation)';
+  const T = JSON.parse(root.dataset.labels || "{}");
+  for(const key of Object.keys(T)){
+    if(typeof T[key]!=='string')continue;
+    // This key intentionally names TWO distinct evaluations. Replacing every
+    // occurrence of AME2020 would produce the false "AME2026 − AME2026" label.
+    // The 2020 chart does not offer this 2026−2020 comparison.
+    if(key==='m_dame20')continue;
+    T[key]=evaluationYear==='2026'?
+      T[key].replaceAll('AME2020','AME2026').replaceAll('NUBASE2020','NUBASE2026'):
+      T[key].replaceAll('AME2026','AME2020').replaceAll('NUBASE2026','NUBASE2020');
+  }
+  // Hugo renders the initial control/help text before the evaluation is known.
+  // Bind only explicitly marked labels: comparison labels and archive/source
+  // links must keep both original evaluation identities and URLs intact.
+  for(const node of root.querySelectorAll('[data-nc-label]')){
+    const value=T[node.dataset.ncLabel];
+    if(typeof value==='string')node.textContent=value;
+  }
+  for(const node of root.querySelectorAll('[data-nc-aria-label]')){
+    const value=T[node.dataset.ncAriaLabel];
+    if(typeof value==='string')node.setAttribute('aria-label',value);
+  }
+  const title=root.querySelector('h2');if(title)title.textContent=T.title;
+  const P=window.ZGPhysics; let catalog=null, selectedState=null;
   const unknown=T.state_unknown;
   const cardT=Object.fromEntries(Object.entries(cardLabels(document.documentElement.lang)).map(([k,v])=>[k,editionText(v)]));
   const escape=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const cv = root.querySelector("canvas.nc-canvas"), g = cv.getContext("2d");
-  cv.setAttribute("aria-label",T.title);
   const card = root.querySelector(".nc-card"), legend = root.querySelector(".nc-legend"), ptab = root.querySelector(".nc-ptable");
   const sel = root.querySelector("[name=nc-colour]"), fsel = root.querySelector("[name=nc-filter]"), search = root.querySelector("[name=nc-search]");
   const pc = root.querySelector("canvas.nc-plot"), pg = pc.getContext("2d"), pq = root.querySelector("[name=nc-pq]"), pchain = root.querySelector("[name=nc-pchain]"), pinfo = root.querySelector(".nc-pinfo");
   const MAGIC = [2, 8, 20, 28, 50, 82, 126], SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
   const sup = n => String(n).replace(/\d/g, d => SUP[d]);
-  let rows = [], M = new Map(), massOrigins = new Map(), EL = [], view = { s: 4, x: 10, y: 0 }, pin = null, hover = null, mode = "decay", filt = "all", anim = null;
+  let rows = [], M = new Map(), massOrigins=new Map(), EL = [], view = { s: 4, x: 10, y: 0 }, pin = null, hover = null, mode = "decay", filt = "all", anim = null;
   let chain = null, plotPts = [], modPts = [], plotHover = null, plotDomain = null, bands = [], residualPts = [], visibleSeries = [], residualDomain = null;
   const rc=root.querySelector("canvas.nc-residual"),rg=rc.getContext("2d");
-  const CP = window.ZGChainPlot, rangeMemory = {};
+  // Cached standalone HTML may predate the optional figure-style asset/host.
+  // Keep the scientific chart and existing exports usable at baseline settings.
+  const CP = window.ZGChainPlot, FS=typeof window.ZGFigureStyle?.controls==='function'?window.ZGFigureStyle:{
+    controls:(_parent,{baseline})=>({get:()=>({...baseline}),valid:()=>true}),
+    exportName:(_style,name)=>name,
+    wrapText:(value,width,size,measure)=>{const lines=[];let part='';for(const char of String(value)){if(part&&(measure?measure(part+char):(part.length+1)*size*.62)>width){lines.push(part);part='';}part+=char;}if(part)lines.push(part);return lines.length?lines:[''];}
+  }, rangeMemory = {};
+  const chainStyleBase={titleSize:11,axisSize:11,tickSize:11,legendSize:10.5,markerDiameter:7.2,lineWidth:1,rasterWidth:5760,filename:''};
+  let chainFigureStyle;
+  const chainStyle=()=>chainFigureStyle?.get()||chainStyleBase;
   let activeChainType = pchain.value;
   const chainInput = name => root.querySelector(`[name=nc-${name}]`);
   const axisNumber = name => { const v = chainInput(name).value; return v === '' ? null : Number(v); };
   /* theory masses: MOD[key] = {name, ref, url, map: Map(key → [ME keV, β2·1000])}; src = "ame" or a model key */
   let MOD = {}, PATHS = {}, src = "ame", extraRows = [], modelIndex = null, indexLoading = null, modelLoads = new Map(), modelErrors = new Set(), measured = null, inputTable = null;
-  let evaluated=null,evaluatedData=null,evaluatedWarning=false,evaluatedLoading=true;
+  let evaluated=null,evaluatedData=null,evaluatedWarning=false,chartReady=false;
+  const reactionStatus=root.querySelector('[data-nc-reaction-status]');
+  const zhReaction=document.documentElement.lang.startsWith('zh');
+  function updateReactionStatus(state,detail=''){
+    if(!reactionStatus)return;
+    reactionStatus.dataset.ready=state;
+    const titles=zhReaction?{
+      loading:'核质量/核态先显示；AME 原始反应能与评价不确定度仍在载入。当前重新计算值仅是临时独立质量近似，不是正式评价协方差。',
+      ready:EDITION.ame+' 官方 rct1/rct2 反应能及表列评价误差已载入；完整质量协方差矩阵未载入。',
+      error:EDITION.ame+' 反应表载入失败：差分反应能使用独立质量近似，不能当作已评价协方差。'
+    }:{
+      loading:'Mass/state chart available; evaluated AME reaction energies and uncertainties are still loading. Recalculated quantities in the meantime are provisional diagonal-mass approximations.',
+      ready:EDITION.ame+' rct1/rct2 reaction energies and published marginal uncertainties loaded. The full mass covariance matrix is not available here.',
+      error:EDITION.ame+' reaction tables unavailable; recalculated reaction energies use diagonal-mass approximations, not official covariance.'
+    };
+    reactionStatus.textContent=titles[state]+(detail?' '+detail:'');
+  }
+  updateReactionStatus('loading');
   const MM=window.ZGMeasuredMasses;
   const msel = root.querySelector("[name=nc-model]"), ovl = root.querySelector(".nc-ovl");
   const key = (Z, N) => Z * 1000 + N;
@@ -80,7 +127,7 @@
     if(origin!==EDITION.ame)value.source=origin+' ground-state mass';
     return value;
   };
-  let MEn=null, MEH=null, MEa=null;
+  let MEn = { v: 8071.3181, e: 0.0004, est: false }, MEH = { v: 7288.971064, e: 0.000013, est: false }, MEa = { v: 2424.91587, e: 0.00015, est: false };
   /* combine a·x + b·y + … ; uncertainties in quadrature (AME correlations neglected) */
   const comb=P.combine;
   const K=P.constant;
@@ -109,6 +156,117 @@
   const ramp = x => `hsl(${(1 - Math.max(0, Math.min(1, x))) * 270},85%,52%)`;
   const mv = (o, f = 1000) => o == null ? null : o.v / f;
   const D = r => derivedZN(r[0], r[1], src);          /* derived values from the current mass source */
+
+  /* Experimental overlays (charge radii, moments, B(E2), E(2+)) and AME edition comparisons, loaded on demand from the compact tables
+     built by tools/make_nuclear_properties.py and tools/make_chart_overlays.py. Unknown values stay null; nothing is invented. */
+  const AUX = { props: null, be2: null, ed: null }, auxJobs = {}, auxBase = root.dataset.aux || "";
+  let EDSTATS = null;  /* meta.stats of the edition table: measured / estimated masses and NUBASE isomers per AME edition */
+  const auxFile = { props: "nuclear-properties-compact.json", be2: "be2-compact.json", ed: "ame-editions-compact.json" };
+  function auxBuild(name, j) {
+    const c = Object.fromEntries(j.columns.map((n, i) => [n, i]));
+    if (name === "props") {
+      const m = new Map();
+      for (const x of j.rows) { const k = key(x[c.Z], x[c.A] - x[c.Z]); if (m.has(k) && x[c.kind] === "u") continue; m.set(k, { r: x[c.r_fm], sr: x[c.sigma_r_fm], mu: x[c.mu_muN], smu: x[c.sigma_mu_muN], Q: x[c.Q_b], sQ: x[c.sigma_Q_b], jp: x[c.Jpi] }); }
+      return m;
+    }
+    if (name === "be2") return new Map(j.rows.map(x => [key(x[c.Z], x[c.N]), { E: x[c.E2_keV], sE: x[c.sigma_E2_keV], b: x[c.be2_up_e2b2], sb: x[c.sigma_be2_up_e2b2], beta: x[c.beta2], sbeta: x[c.sigma_beta2], year: x[c.evaluation_year] }]));
+    EDSTATS = (j.meta && j.meta.stats) || null;
+    return Object.fromEntries(Object.entries(j.editions).map(([e, rows]) => [e, new Map(rows.map(x => [key(x[0], x[1]), [x[2], x[3], x[4]]]))]));
+  }
+  function loadAux(name) {
+    if (AUX[name]) return Promise.resolve();
+    return auxJobs[name] || (auxJobs[name] = (async()=>{
+      const response=await fetch(auxBase+auxFile[name]);
+      if(!response.ok)throw Error("overlay data "+response.status);
+      const source=await response.json(),result=auxBuild(name,source);
+      if(name==='ed' && evaluationYear==='2026'){
+        // The historical compact overlay stores 1995/2003/2012/2016 masses
+        // but only 2020 *counts*. Load the actual 2020 published mass table
+        // before enabling the AME2026 - AME2020 comparison colour/chain.
+        const historical=root.getAttribute('data-ame-2020');
+        if(!historical)throw Error('Historical 2020 mass table URL is missing');
+        const [oldResp,newResp]=await Promise.all([fetch(historical),fetch(root.dataset.ame)]);
+        if(!oldResp.ok||!newResp.ok)throw Error('Evaluated mass comparison table unavailable');
+        const [oldMass,newMass]=await Promise.all([oldResp.json(),newResp.json()]);
+        if(oldMass.metadata?.name!=='AME2020'||newMass.metadata?.name!=='AME2026')
+          throw Error('Evaluation source identity mismatch');
+        result.ame2020=new Map(oldMass.rows.map(r=>[key(r[0],r[1]-r[0]),[r[3],r[4],r[5]]]));
+        const states=[...catalog.states.values()];
+        const isomers=states.filter(s=>s.kind==='isomer'&&s.existence!=='withdrawn');
+        const estimated=newMass.rows.filter(r=>r[5]).length;
+        EDSTATS.ame2026={
+          nuclides:newMass.rows.length,
+          measured:newMass.rows.length-estimated,estimated,
+          nubase:{
+            table:'NUBASE2026',url:catalog.metadata.url,
+            raw_sha256:catalog.metadata.sha256,
+            ground_states:rows.length,
+            ground_measured:rows.filter(r=>r[3]!=null&&!r[5]).length,
+            ground_estimated:rows.filter(r=>r[3]!=null&&r[5]).length,
+            ground_no_mass:rows.filter(r=>r[3]==null).length,
+            isomers:isomers.length,
+            nuclides_with_isomers:rows.filter(r=>r[11]?.length).length,
+            other_excited_states:states.filter(s=>s.source_state_index>0&&
+              !['isomer','analogue'].includes(s.kind)).length
+          }
+        };
+      }
+      AUX[name]=result;autoCache.clear();
+      if(name==='ed')titleEditionOptions();
+    })().catch(error=>{
+      delete auxJobs[name];
+      const box=root.querySelector('.nc-model-error');
+      if(box)box.textContent=(T.aux_error||'Could not load the overlay data.')+' '+error.message;
+      throw error;
+    }));
+  }
+  const auxGet = (name, r) => AUX[name] && AUX[name].get(key(r[0], r[1]));
+  const edDiff = (ed, r) => {
+    const m = AUX.ed && AUX.ed[ed] && AUX.ed[ed].get(key(r[0], r[1]));
+    if (!m || r[3] == null) return null;
+    // Published editions share input data. Their cross-edition covariance is
+    // unknown: their difference has a well-defined central value, but not a
+    // statistically justified sigma from quadrature of marginal errors.
+    return { v: r[3] - m[0], e:null, est: !!(r[5] || m[2]),
+      uncertainty_model:'Cross-edition covariance unavailable; do not infer significance' };
+  };
+  const USER = { map: new Map(), column: "", rows: [], parsed: null, typed: null };  /* independent typed observable; mass adoption is explicit */
+  let manualRange = null;  /* {lo, hi} set by the visitor; null = default */
+  const rangeByQuantity=new Map();  /* restore user-defined bounds on returning to a quantity */
+  /* Default scalar colour range: every finite available value, including extrema. The 2–98% window is an explicit opt-in button.
+     Do not cache a fallback before an overlay/model table has loaded. Manual bounds always take precedence. */
+  const autoCache = new Map();
+  function autoBounds(m) {
+    const id = [src,m.label,filt,zpar,npar].join('|'),hit=autoCache.get(id); if(hit)return hit;
+    let lo = Infinity, hi = -Infinity;
+    for (const r of allRows()) {
+      if(!pass(r))continue;
+      const v=m.v(r);
+      if(v!=null&&Number.isFinite(v)){if(v<lo)lo=v;if(v>hi)hi=v;}
+    }
+    if (!(hi >= lo)) return null;
+    if (hi === lo) { lo -= 0.5; hi += 0.5; }
+    const b = { lo, hi }; autoCache.set(id, b); return b;
+  }
+  const bounds = m => manualRange || (!m.staticRange && m.v && autoBounds(m)) || { lo: m.lo, hi: m.hi };
+  /* Display/prefill limits outwards, so checking Manual never clips a rounded data extremum. */
+  function rangeLabel(value, upper = false) {
+    if (!Number.isFinite(value) || value === 0) return String(value);
+    const step = Math.pow(10, Math.floor(Math.log10(Math.abs(value))) - 5);
+    if (!(step > 0) || !Number.isFinite(step)) return String(value);
+    const rounded = (upper ? Math.ceil(value / step) : Math.floor(value / step)) * step;
+    return String(Number(rounded.toPrecision(7)));
+  }
+  const pick = (name, f) => r => { const a = auxGet(name, r); const v = a ? f(a) : null; return v == null || Number.isNaN(v) ? null : v; };
+  const logPos = x => x > 0 ? Math.log10(x) : null;
+  /* discrete classes with a fixed legend (ground-state spin, mass precision, model deviation), parity filters and view options */
+  const CL = window.ZGChartClasses, WHITE = "#ffffff";
+  let emptyColour = "#e5e7eb", zpar = "all", npar = "all", isoMark = false;
+  let classOn = false, classN = 9, classMethod = "equal", classText = "", classScheme = "default", classState = null, isolateMode = "";  /* divided colour bar (off = the continuous bar) */
+  const isolate = new Set();
+  let syncClassControls = () => {}, syncRangeControls = () => {};
+  const syncColourControls = () => { syncClassControls(); syncRangeControls(); };
+  const binMode = (label, of, list, none, extra = {}) => ({ label, f: r => { const k = of(r); return k == null ? (none ? none[0] : "#e5e7eb") : list[k][0]; }, bins: { of, list, none }, ...extra });
   const reactionDefinitions={
     q2bm:{label:'Q(2β⁻)',formula:'ME(Z,N) − ME(Z+2,N−2)',terms:[[0,0,1],[2,-2,-1]]},
     q2ec:{label:'Q(2EC)',formula:'ME(Z,N) − ME(Z−2,N+2)',terms:[[0,0,1],[-2,2,-1]]},
@@ -123,7 +281,12 @@
   };
   const MODES = {
     decay: { label: T.m_decay, f: r => DC[decayClass(r)] },
-    hl: { label: T.m_hl, f: r => r[6] === 99 ? "#111827" : r[6] <= -98 ? "#e2e8f0" : ramp((r[6] + 9) / 29), range: ["1 ns", "10²⁰ s"] },
+    hl: { label: T.m_hl,
+      v: r => r[6]===99||r[6]<=-98?null:r[6],
+      lo:-9,hi:20,u:'log₁₀(s)',staticRange:true,
+      // Stable nuclei and unknown half-lives remain explicit exceptions,
+      // never treated as arbitrary enormous/negative numeric lifetimes.
+      special:'stable-and-unavailable' },
     be: { label: T.mf_be, v: r => mv(D(r).BE), lo: 0, hi: 2100, u: "MeV" },
     bea: { label: T.m_bea, v: r => mv(D(r).BEA), lo: 7.0, hi: 8.8, u: "MeV/nucleon" },
     me: { label: T.m_me, v: r => mv(D(r).me), lo: -95, hi: 80, u: "MeV" },
@@ -134,7 +297,7 @@
     qa: { label: T.m_qa, v: r => mv(D(r).qa), lo: 0, hi: 10, u: "MeV" },
     dme: { label: T.m_dme, v: r => r[4] == null ? null : Math.log10(Math.max(r[4], 1e-4)), lo: -3, hi: 3, rng: ["0.001 keV", "1 MeV"] },
     est: { label: T.m_est, f: r => r[3] == null ? "#868e96" : r[5] ? "#f59e0b" : "#0ea5e9" },
-    year: { label: T.m_year, v: r => r[9], lo: 1900, hi: Number(evaluationYear) },
+    year: { label: T.m_year, v: r => r[9], lo: 1900, hi: 2026 },
     iso: { label: T.m_iso, f: r => ["#e5e7eb", "#a78bfa", "#7c3aed", "#4c1d95"][Math.min(3, r[11].length)] },
     eo: { label: T.m_eo, f: r => ["#0ea5e9", "#f59e0b", "#22c55e", "#ef4444"][(r[0] % 2) * 2 + (r[1] % 2)] },
     s2p: { label: T.mf_s2p, v: r => mv(D(r).s2p), lo: 0, hi: 35, u: "MeV" },
@@ -149,6 +312,23 @@
     d3n: { label: T.m_d3n, v: r => mv(D(r).d3n), lo: 0, hi: 2.5, u: "MeV" },
     beta2: { label: T.m_beta2, need: true, v: r => { const v = MOD[modelKey()] && MOD[modelKey()].map.get(key(r[0], r[1])); return v && v[1] != null ? v[1] / 1000 : null; }, lo: -0.3, hi: 0.4, div: true },
     dmod: { label: T.m_dmod, need: true, v: r => mv(dmod(r)), lo: -3, hi: 3, u: "MeV", div: true },
+    rms: { label: T.m_rms, aux: "props", v: pick("props", a => a.r), lo: 1.5, hi: 6, u: "fm" },
+    mu: { label: T.m_mu, aux: "props", v: pick("props", a => a.mu), lo: -5, hi: 5, u: "μN", div: true },
+    qmom: { label: T.m_qmom, aux: "props", v: pick("props", a => a.Q), lo: -1.5, hi: 1.5, u: "b", div: true },
+    e2p: { label: T.m_e2p, aux: "be2", v: pick("be2", a => logPos(a.E)), lo: 1.5, hi: 3.7, rng: ["32 keV", "5 MeV"] },
+    be2: { label: T.m_be2, aux: "be2", v: pick("be2", a => logPos(a.b)), lo: -3, hi: 1.3, rng: ["10⁻³ e²b²", "20 e²b²"] },
+    beta2e: { label: T.m_beta2e, aux: "be2", v: pick("be2", a => a.beta), lo: 0, hi: 0.5 },
+    dame16: { label: T.m_dame16, aux: "ed", v: r => { const d = edDiff("ame2016", r); return d ? d.v : null; }, lo: -30, hi: 30, u: "keV", div: true, auto: true },
+    ...(evaluationYear==='2026' ? {dame20: {label: T.m_dame20,
+      aux:'ed',v:r=>{const d=edDiff('ame2020',r);return d?d.v:null;},
+      lo:-30,hi:30,u:'keV',div:true,auto:true}} : {}),
+    dame12: { label: T.m_dame12, aux: "ed", v: r => { const d = edDiff("ame2012", r); return d ? d.v : null; }, lo: -30, hi: 30, u: "keV", div: true, auto: true },
+    mine: { label: T.m_mine, user: true, v: r => { const x = USER.map.get(key(r[0], r[1])); return x === undefined ? null : x; }, lo: 0, hi: 1 },
+    dame03: { label: T.m_dame03, aux: "ed", v: r => { const d = edDiff("ame2003", r); return d ? d.v : null; }, lo: -30, hi: 30, u: "keV", div: true, auto: true },
+    dame95: { label: T.m_dame95, aux: "ed", v: r => { const d = edDiff("ame1995", r); return d ? d.v : null; }, lo: -30, hi: 30, u: "keV", div: true, auto: true },
+    spinb: binMode(T.m_spinb, r => CL.spinClass(r[8]), CL.SPIN_LABELS.map((l, i) => [CL.SPIN_COLOURS[i], l]), [WHITE, T.lg_uncertain]),
+    precb: binMode(T.m_precb, r => CL.precisionClass(r[4], r[5], r[3] != null), [...CL.PRECISION_LABELS.map((l, i) => [CL.PRECISION_COLOURS[i], l]), ["#d946ef", T.extrap], [WHITE, T.lg_unknown]], null),
+    dmodb: binMode(T.m_dmodb, r => { const x = dmod(r); return CL.deviationClass(x ? x.v : null); }, CL.DEVIATION_LABELS.map((l, i) => [CL.DEVIATION_COLOURS[i], "ΔME " + l]), [WHITE, T.lg_nodata], { need: true }),
   };
   for(const [name,q]of Object.entries(reactionDefinitions))MODES[name]={label:q.label,v:r=>mv(D(r)[name]),lo:-40,hi:40,u:'MeV',div:true};
   const extraFilters=window.ZGMassSurface.filters;
@@ -167,7 +347,7 @@
     unb: [T.fl_unb || "particle-unbound (Sₙ or Sₚ < 0)", r => { const d = derived(r); return (d.sn && d.sn.v < 0) || (d.sp && d.sp.v < 0); }],
     lowq: [T.fl_lowq || "Q(β) < 1 MeV", r => { const d = derived(r); return (d.qbm && d.qbm.v > 0 && d.qbm.v < 1000) || (d.qec && d.qec.v > 0 && d.qec.v < 1000); }],
   };
-  const pass = r => r.mo ? filt === "all" : FILTERS[filt][1](r);
+  const pass = r => (r.mo ? filt === "all" : FILTERS[filt][1](r)) && CL.parityOk(r[0], zpar) && CL.parityOk(r[1], npar);
   const allRows = () => src === "ame" ? rows : rows.concat(extraRows);
   function updateChartCount(){const count=allRows().filter(pass).length;const el=root.querySelector(".nc-fcount");if(el)el.textContent=`${count} / ${allRows().length} ${T.nuclides}`;}
   const sourceLabelsByLang={"en":["Mass source (and drip lines)","Color data","Cell coverage","Reference nuclide catalogue","Reference + selected model (model-only cells marked *)","Drip boundaries","Geometry only (N = Z / magic numbers)","r-process: fixed ETFSI literature path","rp-process: illustrative fixed path","crossing segments","no confirmed crossing","model loading / unavailable","Reference data (not a theoretical prediction)","External nuclear-property data","Evaluation comparison","User-supplied values","Residual (reference − model)","Theoretical mass table","Evaluated masses / derived energies","Reference metadata / filters remain tied to the evaluated catalogue. Missing values are not filled from another mass source. Drip lines require a positive-to-nonpositive separation-energy crossing; a table edge is not a drip line."],"zh":["质量来源（及滴线）","颜色数据来源","核素格点范围","评价核素目录","评价目录 + 所选模型（仅模型核素标 *）","滴线来源","仅几何参考（N = Z／幻数）","r 过程：ETFSI 文献固定路径","rp 过程：示意固定路径","交叉线段","无确认零交叉","模型加载中／不可用","评价参考数据（非理论预测）","外部核性质数据","评价版本比较","用户输入值","残差（评价 − 模型）","理论质量表","评价质量／导出能量","参考核性质及筛选仍基于评价目录。缺失值不以其他质量源填充。滴线要求分离能从正变为非正；表格边界不等于滴线。"],"fi":["Massalähde (ja tippurajat)","Värityksen tietolähde","Nuklidien kattavuus","Arvioitu nuklidiluettelo","Viite + valittu malli (vain mallin nuklidit *)","Tippurajat","Vain geometria (N = Z / maagiset luvut)","r-prosessi: kiinteä ETFSI-kirjallisuuspolku","rp-prosessi: havainnollistava kiinteä polku","ylityssegmenttiä","ei vahvistettua nollanylitystä","malli latautuu / ei saatavilla","Viitetiedot (ei teoriaennuste)","Ulkoiset ydinominaisuustiedot","Arviointien vertailu","Käyttäjän arvot","Erotus (viite − malli)","Teoreettinen massataulukko","Arvioidut massat / johdetut energiat","Viitetiedot ja suodattimet perustuvat arvioituun luetteloon. Puuttuvia arvoja ei täytetä toisesta massalähteestä. Tippuraja edellyttää positiivisen erotusenergian muuttumista ei-positiiviseksi."],"de":["Massenquelle (und Abbruchlinien)","Farbdaten","Nuklidabdeckung","Evaluierter Nuklidkatalog","Referenz + gewähltes Modell (reine Modellnuklide *)","Abbruchlinien","Nur Geometrie (N = Z / magische Zahlen)","r-Prozess: fester ETFSI-Literaturpfad","rp-Prozess: illustrativer fester Pfad","Übergangssegmente","kein bestätigter Nulldurchgang","Modell lädt / nicht verfügbar","Referenzdaten (keine Theorievorhersage)","Externe Kerneigenschaftsdaten","Evaluationsvergleich","Benutzerwerte","Residuum (Referenz − Modell)","Theoretische Massentabelle","Evaluierte Massen / abgeleitete Energien","Referenzdaten und Filter bleiben am evaluierten Katalog orientiert. Fehlende Werte werden nicht aus anderen Massenquellen ergänzt. Abbruchlinien erfordern einen Übergang der Separationsenergie von positiv zu nichtpositiv."],"ja":["質量データ源（およびドリップ線）","色のデータ源","核種の範囲","評価済み核種カタログ","評価カタログ＋選択モデル（モデルのみの核種は *）","ドリップ線","幾何学的基準のみ（N = Z／魔法数）","r 過程：ETFSI 文献の固定経路","rp 過程：例示的な固定経路","交差区間","確認されたゼロ交差なし","モデル読込中／利用不可","評価データ（理論予測ではない）","外部核特性データ","評価版の比較","ユーザー入力値","残差（評価 − モデル）","理論質量表","評価質量／導出エネルギー","参照核特性とフィルタは評価カタログに基づきます。欠損値を別の質量源で補完しません。ドリップ線には分離エネルギーの正から非正への交差が必要です。"],"fr":["Source des masses (et limites de liaison)","Source des couleurs","Couverture des nucléides","Catalogue évalué","Référence + modèle sélectionné (nucléides du modèle seul : *)","Limites de liaison","Géométrie uniquement (N = Z / nombres magiques)","Processus r : trajet ETFSI fixe de la littérature","Processus rp : trajet fixe illustratif","segments de croisement","aucun passage par zéro confirmé","modèle en cours de chargement / indisponible","Données de référence (pas une prédiction théorique)","Données externes de propriétés nucléaires","Comparaison des évaluations","Valeurs fournies par l’utilisateur","Résidu (référence − modèle)","Table de masses théoriques","Masses évaluées / énergies dérivées","Les métadonnées et filtres de référence restent liés au catalogue évalué. Les valeurs manquantes ne sont pas complétées par une autre source. Une limite exige un passage de l’énergie de séparation de positive à non positive."]};
@@ -206,13 +386,27 @@
     return labels[1]+': '+info.color+' | '+labels[5]+': '+info.drip+(overlayText?' | '+overlayText:'');
   }
 
+
   function colour(r) {
-    const m = MODES[mode]; if (m.f) return m.f(r);
-    const v = m.v(r); if (v == null) return "#e5e7eb";
-    const x = (v - m.lo) / (m.hi - m.lo);
-    if (m.div && window.ZGChartExport) return window.ZGChartExport.palette(x,m);
-    if (m.div) { const t = Math.max(0, Math.min(1, x)), a = Math.abs(t - (0 - m.lo) / (m.hi - m.lo)) * 2; return t < (0 - m.lo) / (m.hi - m.lo) ? `hsl(220,80%,${96 - 50 * Math.min(1, a)}%)` : `hsl(0,80%,${96 - 50 * Math.min(1, a)}%)`; }
-    return ramp(x);
+    const m=MODES[mode];
+    if(mode==='hl'){
+      if(r[6]===99)return '#111827';
+      if(r[6]<=-98)return '#e2e8f0';
+    }
+    if(m.f)return m.f(r);
+    let v = m.v(r); if (v == null) return emptyColour;
+    if (classOn && classState && classState.mode === mode) v = classState.centres[CL.classIndex(v, classState.edges)];
+    return colourOfValue(m, v);
+  }
+  function colourOfValue(m, v) {
+    const bd = bounds(m), x = (v - bd.lo) / (bd.hi - bd.lo), zero = (0 - bd.lo) / (bd.hi - bd.lo);
+    if (m.div) { const t = Math.max(0, Math.min(1, x)), a = t < zero ? (zero > 0 ? (zero - t) / zero : 0) : (zero < 1 ? (t - zero) / (1 - zero) : 0); return t < zero ? `hsl(220,80%,${96 - 50 * Math.min(1, a)}%)` : `hsl(0,80%,${96 - 50 * Math.min(1, a)}%)`; }
+    return classOn && classScheme === "viridis" ? CL.viridis(x) : ramp(x);
+  }
+  function colourGradient(m) {
+    const bd = bounds(m), steps = Array.from({ length: 17 }, (_, i) => i / 16);
+    if (m.div && bd.lo < 0 && bd.hi > 0) steps.push(-bd.lo / (bd.hi - bd.lo));
+    return 'linear-gradient(90deg,' + [...new Set(steps)].sort((a,b) => a-b).map(t => colourOfValue(m, bd.lo + (bd.hi - bd.lo) * t) + ' ' + (100*t) + '%').join(',') + ')';
   }
   function drawLegend() {
     const m = MODES[mode];
@@ -220,7 +414,11 @@
     else if (mode === "est") legend.innerHTML = `<span><i style="background:#0ea5e9"></i>${T.measured}</span><span><i style="background:#f59e0b"></i>${T.extrap}</span>`;
     else if (mode === "iso") legend.innerHTML = [0, 1, 2, 3].map(n => `<span><i style="background:${["#e5e7eb", "#a78bfa", "#7c3aed", "#4c1d95"][n]}"></i>${n}${n === 3 ? "+" : ""}</span>`).join("");
     else if (mode === "eo") legend.innerHTML = [["#0ea5e9", T.fl_ee], ["#f59e0b", T.fl_eo], ["#22c55e", T.fl_oe], ["#ef4444", T.fl_oo]].map(([c, l]) => `<span><i style="background:${c}"></i>${escape(l)}</span>`).join("");
-    else { const lo = m.range ? m.range[0] : m.rng ? m.rng[0] : m.lo, hi = m.range ? m.range[1] : m.rng ? m.rng[1] : m.hi; legend.innerHTML = `<span>${lo}</span><span class="nc-ramp${m.div ? " nc-ramp-div" : ""}"></span><span>${hi} ${m.u || ""}</span>` + (m.need ? `<span class="nc-mnote">${MOD[modelKey()] ? MOD[modelKey()].name : ""}</span>` : ""); const rampNode=legend.querySelector?.(".nc-ramp");if(rampNode?.style&&window.ZGChartExport)rampNode.style.background="linear-gradient(to right,"+window.ZGChartExport.stops(m).map(([v,c])=>c+" "+(100*v)+"%").join(",")+")"; }
+    else if (m.bins) legend.innerHTML = legendItems([...m.bins.list, ...(m.bins.none ? [m.bins.none] : [])].map(([c, l], i) => ({ key: i === m.bins.list.length ? "none" : i, c, l }))) + (m.need && MOD[modelKey()] ? `<span class="nc-mnote">${escape(MOD[modelKey()].name)}</span>` : "");
+    else if (classOn && m.v) legend.innerHTML = classLegend(m);
+    else { const bd = bounds(m), numeric = !!m.v, lo = numeric ? rangeLabel(bd.lo) : m.range ? m.range[0] : m.rng ? m.rng[0] : m.lo, hi = numeric ? rangeLabel(bd.hi, true) : m.range ? m.range[1] : m.rng ? m.rng[1] : m.hi; legend.innerHTML = `<span>${lo}</span><span class="nc-ramp${m.div ? " nc-ramp-div" : ""}" style="background:${colourGradient(m)}"></span><span>${hi} ${m.u || ""}</span>` + (m.need ? `<span class="nc-mnote">${MOD[modelKey()] ? MOD[modelKey()].name : ""}</span>` : ""); }
+    if(mode==='hl')legend.innerHTML+=`<span><i style="background:#111827"></i>${escape(T.stable)}</span><span><i style="background:#e2e8f0"></i>${escape(T.lg_nodata)}</span>`;
+     drawStats();
   }
 
   /* ---------- drawing (any context / scale, for high-res export) ---------- */
@@ -250,20 +448,22 @@
     const P = (Z, N) => [v.x + N * s, Hd - v.y - (Z + 1) * s];
     c.clearRect(0, 0, Wd, Hd);
     if (sc > 1) { c.fillStyle = "#ffffff"; c.fillRect(0, 0, Wd, Hd); }
-    const big = s >= 26 * sc, mid = s >= 14 * sc;
+    const big = s >= 26 * sc, mid = s >= 14 * sc, iso = activeIso();
     c.textAlign = "center"; c.textBaseline = "middle";
     for (const r of allRows()) {
       const [x, y] = P(r[0], r[1]);
       if (x < -s || y < -s || x > Wd || y > Hd) continue;
-      const ok = pass(r); c.globalAlpha = ok ? (r.mo && (src==="ame" || MODES[mode].f || ["hl","dme","year","rms","mu","qmom","e2p","be2","beta2e","mine"].includes(mode) || mode.startsWith("dame")) ? 0.5 : 1) : 0.1;
-      c.fillStyle = r.mo && (mode === "decay" || MODES[mode].f) ? "#cbd5e1" : colour(r); c.fillRect(x, y, s - (s > 3 ? sc : 0.3), s - (s > 3 ? sc : 0.3));
+      const ok = pass(r) && (!iso || iso.has(classOf(r))); c.globalAlpha = ok ? (r.mo && (src==="ame" || MODES[mode].f || ["hl","dme","year","rms","mu","qmom","e2p","be2","beta2e","mine"].includes(mode) || mode.startsWith("dame")) ? 0.5 : 1) : 0.1;
+      const fill = r.mo && (mode === "decay" || MODES[mode].f) ? "#cbd5e1" : colour(r); c.fillStyle = fill; c.fillRect(x, y, s - (s > 3 ? sc : 0.3), s - (s > 3 ? sc : 0.3));
+      if (isoMark && ok && r[11].length && s >= 5 * sc) { const t = Math.min(s * 0.38, 9 * sc), e = s > 3 ? sc : 0.3; c.fillStyle = "#7c3aed"; c.beginPath(); c.moveTo(x + s - e - t, y); c.lineTo(x + s - e, y); c.lineTo(x + s - e, y + t); c.closePath(); c.fill(); }
       if(ok&&s>=10*sc&&measured?.marked(r[0],r[1])){c.strokeStyle="#a71984";c.lineWidth=2*sc;c.strokeRect(x+sc,y+sc,s-3*sc,s-3*sc);}
       if (mid && ok) {
-        const dark = r[6] === 99 || ["bm", "sf", "n"].includes(decayClass(r)) && mode === "decay";
+        const dark = r[6] === 99 || ["bm", "sf", "n"].includes(decayClass(r)) && mode === "decay" || (MODES[mode].bins && darkHex(fill));
         c.fillStyle = dark ? "#fff" : "#111";
         c.font = `${Math.min(14 * sc, s * 0.28)}px system-ui`;
         c.fillText(sup(r[0] + r[1]) + r[2] + (r[5] ? "#" : "") + (r.mo ? "*" : "") + (measured?.marked(r[0],r[1]) ? "★" : ""), x + s / 2, y + s * (big ? 0.32 : 0.5));
         if (big && !r.mo) { c.font = `${Math.min(11 * sc, s * 0.2)}px system-ui`; c.fillText(r[7].replace("stable", "★"), x + s / 2, y + s * 0.68); }
+        if (s >= 66 * sc && !r.mo) { c.font = `${Math.min(9.5 * sc, s * 0.13)}px system-ui`; if (r[3] != null) c.fillText(meText(r), x + s / 2, y + s * 0.82); const th = src !== "ame" ? getM(src, r[0], r[1]) : null; if (th) c.fillText("th " + Math.round(th.v), x + s / 2, y + s * 0.93); }
       }
     }
     c.globalAlpha = 1;
@@ -273,6 +473,115 @@
     [[hover, ink], [pin, "#e5484d"]].forEach(([r, col]) => { if (!r || sc > 1 && r === hover) return; const [x, y] = P(r[0], r[1]); c.strokeStyle = col; c.lineWidth = 2 * sc; c.strokeRect(x - sc, y - sc, s + sc, s + sc); });
     c.fillStyle = sc > 1 ? '#222' : ink; c.font = `${12 * sc}px system-ui`; c.textAlign = "left"; c.fillText("N →", Wd - 36 * sc, Hd - 8 * sc); c.fillText("Z ↑", 6 * sc, 14 * sc);
   }
+  /* ---------- label boxes: summary of the plotted values, AME edition hint and edition table ---------- */
+  const statBox = root.querySelector(".nc-statbox"), edHint = root.querySelector(".nc-edhint"), edBox = root.querySelector(".nc-editions"), edTable = root.querySelector(".nc-ed-table");
+  const EDMODE = { dame95: "ame1995", dame03: "ame2003", dame12: "ame2012",
+    dame16: "ame2016", dame20: "ame2020" };
+  const RNG_UNIT = { e2p: "keV", be2: "e²b²", dme: "keV" };   /* colour modes that store log10 of the quantity */
+  const CATS = {
+    decay: { of: r => decayClass(r), list: [["stable", T.stable], ["bm", "β⁻"], ["bp", "β⁺/EC"], ["a", "α"], ["sf", "SF"], ["p", "p"], ["n", "n"], ["it", "IT"], ["punst", T.punst]] },
+    est: { of: r => r[3] == null ? "none" : r[5] ? "x" : "m", list: [["m", T.measured], ["x", T.extrap]] },
+    iso: { of: r => Math.min(3, r[11].length), list: [[0, "0"], [1, "1"], [2, "2"], [3, "3+"]] },
+    eo: { of: r => (r[0] % 2) * 2 + (r[1] % 2), list: [[0, T.fl_ee], [1, T.fl_eo], [2, T.fl_oe], [3, T.fl_oo]] },
+  };
+  const nuc = r => sup(r[0] + r[1]) + r[2];
+  /* ---- divided colour bar: class edges, legend with counts, click to isolate ---- */
+  const rngUnit = m => m.rng ? RNG_UNIT[mode] || "" : m.u || "";
+  function refreshClassState() {
+    const m = MODES[mode]; classState = null;
+    if (!classOn || m.f || !m.v) return;
+    const bd = bounds(m); let edges;
+    if (classMethod === "manual") { edges = CL.parseEdges(classText); if (m.rng) edges = edges.filter(e => e > 0).map(Math.log10); }
+    else if (classMethod === "quantile") edges = CL.quantileEdges(allRows().filter(pass).map(r => m.v(r)).filter(Number.isFinite), classN);
+    else edges = CL.equalEdges(bd.lo, bd.hi, classN, !!m.div);
+    if (edges.length) classState = { mode, edges, centres: CL.classCentres(edges, bd.lo, bd.hi) };
+  }
+  function legendItems(items) {
+    return items.map(it => `<button type="button" class="nc-lg" data-class="${it.key}" aria-pressed="false" title="${escape(T.cl_isolate)}"><i style="background:${it.c};outline:1px solid rgba(100,116,139,.55)"></i>${escape(it.l)} <small data-count="${it.key}"></small></button>`).join("")
+      + `<button type="button" class="nc-lg nc-lg-all" data-class="all" hidden>${escape(T.cl_show_all)}</button>`;
+  }
+  function classLegend(m) {
+    refreshClassState();
+    const st = classState; if (!st) return `<span class="nc-mnote">${escape(T.cl_none)}</span>`;
+    const f = v => String(Number((m.rng ? Math.pow(10, v) : v).toPrecision(4))), unit = rngUnit(m), labels = CL.classLabels(st.edges, f);
+    return legendItems(labels.map((l, i) => ({ key: i, c: colourOfValue(m, st.centres[i]), l: l + (unit ? " " + unit : "") })));
+  }
+  const activeIso = () => isolateMode === mode && isolate.size ? isolate : null;
+  function classOf(r) {
+    const m = MODES[mode];
+    if (m.bins) { const k = m.bins.of(r); return k == null ? "none" : k; }
+    if (classOn && classState && classState.mode === mode && m.v) { const v = m.v(r); return v == null || !Number.isFinite(v) ? "none" : CL.classIndex(v, classState.edges); }
+    return null;
+  }
+  function decorateLegend() {
+    const m = MODES[mode], counts = new Map(), iso = activeIso();
+    if (m.bins || (classOn && classState)) for (const r of allRows()) { if (!pass(r)) continue; const k = classOf(r); counts.set(k, (counts.get(k) || 0) + 1); }
+    legend.querySelectorAll("[data-count]").forEach(el => { const k = el.dataset.count === "none" ? "none" : Number(el.dataset.count); el.textContent = "· " + (counts.get(k) || 0); });
+    legend.querySelectorAll("[data-class]").forEach(b => {
+      if (b.dataset.class === "all") { b.hidden = !iso; return; }
+      const on = !!iso && iso.has(b.dataset.class === "none" ? "none" : Number(b.dataset.class));
+      b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("nc-lg-on", on);
+    });
+  }
+  const darkHex = h => { const m = /^#([0-9a-f]{6})$/i.exec(h); if (!m) return false; const n = parseInt(m[1], 16); return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) < 140; };
+  const meText = r => "ME " + Number(r[3].toFixed(Math.abs(r[3]) >= 1e5 ? 0 : 1)) + (r[4] != null ? "(" + Number(r[4].toPrecision(2)) + ")" : "") + (r[5] ? "#" : "");
+  const num = x => String(Number(Number(x).toPrecision(5)));
+  const fill = (text, o) => String(text || "").replace(/\{(\w+)\}/g, (_, k) => o[k] ?? "");
+  const edLabel = ed => ed.toUpperCase();
+  const edText = ed => { const e = EDSTATS && EDSTATS[ed]; return e ? fill(T.ed_opt_title, { ed: edLabel(ed), n: e.nuclides, m: e.measured, e: e.estimated, i: e.nubase ? e.nubase.isomers : "?", nub: e.nubase ? e.nubase.table : "NUBASE" }) : ""; };
+  function drawStats() {
+    if (!statBox) return;
+    const m = MODES[mode], list = allRows().filter(pass), ST = window.ZGChartStats;
+    const cat = CATS[mode] || (m.bins && { of: r => { const k = m.bins.of(r); return k == null ? "none" : k; }, list: [...m.bins.list.map(([, l], i) => [i, l]), ...(m.bins.none ? [["none", m.bins.none[1]]] : [])] });
+    const strong = t => `<b>${t}</b>`;
+    let html = "";
+    if (cat) {
+      const count = new Map(); for (const r of list) { const k = cat.of(r); count.set(k, (count.get(k) || 0) + 1); }
+      html = strong(fill(T.st_n, { n: list.length })) + " · " + cat.list.map(([k, l]) => `${escape(l)} ${strong(count.get(k) || 0)}`).join(" · ");
+    } else if (mode === "hl") {
+      const known = list.filter(r => r[6] > -98 && r[6] < 99), s = ST.summarize(known.map(r => ({ v: r[6], id: r }))), stable = list.filter(r => r[6] === 99).length;
+      const t = v => ST.scientificSeconds(v);
+      html = s ? strong(fill(T.st_hl, { n: s.n })) + ` · ${T.st_min} ${strong(t(s.min.v))} (${nuc(s.min.id)}) · ${T.st_max} ${strong(t(s.max.v))} (${nuc(s.max.id)}) · ${T.st_median} ${strong(t(s.median))} · ${T.st_hl_stable} ${strong(stable)}` : escape(T.st_none);
+    } else if (m.v) {
+      const items = list.map(r => ({ v: m.v(r), id: r })), s = ST.summarize(items);
+      const unit = m.rng ? RNG_UNIT[mode] || "" : m.u || "", shown = v => num(m.rng ? Math.pow(10, v) : v) + (unit ? " " + unit : "");
+      if (!s) html = escape(T.st_none);
+      else {
+        const bd = bounds(m), out = items.filter(x => Number.isFinite(x.v) && (x.v < bd.lo || x.v > bd.hi)).length;
+        html = strong(fill(T.st_n, { n: s.n })) + ` · ${T.st_min} ${strong(shown(s.min.v))} (${nuc(s.min.id)}) · ${T.st_max} ${strong(shown(s.max.v))} (${nuc(s.max.id)}) · ${T.st_median} ${strong(shown(s.median))}` + (out ? ` · ${fill(T.st_clipped, { k: out })}` : "");
+      }
+    }
+    statBox.innerHTML = html;
+    decorateLegend(); drawEdHint(); renderEditions();
+  }
+  function drawEdHint() {
+    if (!edHint) return;
+    const ed = EDMODE[mode]; edHint.hidden = !ed; if (!ed) return;
+    if (!AUX.ed || !EDSTATS) { edHint.textContent = T.ed_loading; return; }
+    const c = window.ZGChartStats.compareEditions(rows, AUX.ed[ed], key), label = edLabel(ed), lines = [edText(ed), fill(T.ed_hint_head, { ed: label, n: c.compared })];
+    if (c.added) lines.push(fill(T.ed_hint_new, { ed: label, n: c.added }));
+    if (c.dropped) lines.push(fill(T.ed_hint_drop, { ed: label, n: c.dropped }));
+    if (c.estimatedToMeasured || c.measuredToEstimated) lines.push(fill(T.ed_hint_stat, { a: c.estimatedToMeasured, b: c.measuredToEstimated }));
+    if (c.largest) lines.push(fill(T.ed_hint_spread, { med: num(c.medianAbs), mean: num(c.meanDifference), max: num(c.largest.v), id: sup(c.largest.id[0] + c.largest.id[1]) + (EL.find(e => e[0] === c.largest.id[0]) || [0, "Z" + c.largest.id[0]])[1] }));
+    lines.push(document.documentElement.lang.startsWith('zh')
+      ? '不同评价版本共享部分实验数据，缺少跨评价协方差；不报告三倍标准差显著性。'
+      : 'Evaluations share experimental inputs. Cross-edition covariance is unavailable; no 3σ significance is claimed.');
+    edHint.innerHTML = lines.map(l => `<p>${escape(l)}</p>`).join("");
+  }
+  function renderEditions() {
+    if (!edTable || !edBox || !edBox.open) return;
+    const ST = window.ZGChartStats;
+    if (!EDSTATS) { edTable.textContent = T.ed_loading; return; }
+    const head = [T.ed_col_ed, T.ed_col_nub, T.ed_col_n, T.ed_col_meas, T.ed_col_est, T.ed_col_iso, T.ed_col_wiso, T.ed_col_oth], cur = EDMODE[mode] || "ame"+evaluationYear;
+    edTable.innerHTML = `<table class="nc-ed-tab"><thead><tr>${head.map(h => `<th scope="col">${escape(h)}</th>`).join("")}</tr></thead><tbody>` + ST.editionRows(EDSTATS).map(e =>
+      `<tr${e.key === cur ? ' class="nc-ed-cur" aria-current="true"' : ""}><th scope="row">${e.label}</th><td>${escape(e.nubase)}</td><td>${e.nuclides}</td><td>${e.measured}</td><td>${e.estimated}</td><td>${e.isomers ?? "—"}</td><td>${e.withIsomers ?? "—"}</td><td>${e.other ?? "—"}</td></tr>`).join("") + "</tbody></table>";
+  }
+  function titleEditionOptions() {   /* hover hint for every AME edition entry of the colour menu */
+    if (!EDSTATS) return;
+    for (const o of sel.options) { const ed = EDMODE[o.value]; if (ed) o.title = edText(ed); }
+  }
+  if (edBox) edBox.addEventListener("toggle", () => { if (!edBox.open) return; renderEditions(); if (!EDSTATS) loadAux("ed").then(() => { renderEditions(); titleEditionOptions(); }).catch(() => {}); });
+
   /* ---------- theory masses, drip lines and process paths ---------- */
   const DRIP = { sn: ["#2563eb", [6, 4]], s2n: ["#1e3a8a", []], sp: ["#ef4444", [6, 4]], s2p: ["#991b1b", []] };
   const dripCache = new Map();
@@ -336,7 +645,7 @@
       const dataURL=new URL(m.data_url,new URL(root.dataset.models,location.href));if(m.payload_sha256)dataURL.searchParams.set('v',m.payload_sha256);
       const promise=fetch(dataURL).then(r=>{if(!r.ok)throw new Error('Model data');return r.json();}).then(d=>{
         const map=new Map();d.rows.forEach(([z,n,me,b])=>map.set(key(z,n),[me,b]));
-        MOD[k]={...m,map};modelErrors.delete(k);memo.clear();dripCache.clear();return MOD[k];
+        MOD[k]={...m,map};modelErrors.delete(k);memo.clear();autoCache.clear();dripCache.clear();return MOD[k];
       }).catch(e=>{modelLoads.delete(k);modelErrors.add(k);throw e;});
       modelLoads.set(k,promise);return promise;
     });
@@ -350,27 +659,24 @@
   });
   root.querySelector('[data-model-all]').onclick=()=>{root.querySelector('.nc-model-error').textContent='';root.querySelectorAll('[data-model-series]').forEach(el=>el.checked=true);Promise.allSettled(selectedModels().map(k=>loadModels(k))).then(results=>{if(results.some(r=>r.status==='rejected'))modelFailure();plotChain();});};
   root.querySelector('[data-model-none]').onclick=()=>{root.querySelectorAll('[data-model-series]').forEach(el=>el.checked=false);plotChain();};
-  let sourceRequest=0;
   function setSource(s) {
-    const request=++sourceRequest;
     const go = () => {
-      if(request!==sourceRequest||!chartReady)return;
-      src = s; memo.clear(); dripCache.clear();
+      src = s; memo.clear(); autoCache.clear(); dripCache.clear();
       if(s!=="ame"){const box=root.querySelector('[data-model-series="'+s+'"]');if(box)box.checked=true;}
       extraRows = s === "ame" ? [] : [...MOD[s].map.keys()].filter(k => !M.has(k)).map(k => { const Z = Math.floor(k / 1000), N = k % 1000, el = EL.find(e => e[0] === Z);
         const r = [Z, N, el ? el[1] : "Z" + Z, null, null, 0, -97, "—", "", null, "", []]; r.mo = true; return r; });
       root.querySelector(".nc-mref").innerHTML = s === "ame" ? "" : `${T.modnote} <a href="${MOD[s].url}" target="_blank" rel="noopener">${MOD[s].ref}</a>`;
       if(pin?.mo){pin=extraRows.find(r=>r[0]===pin[0]&&r[1]===pin[1])||null;if(!pin)showCard(null);}
       if(hover?.mo)hover=null;
-      drawLegend();if(chartFitted)fit();else draw();updateChartCount();plotChain();if(pin)showCard(pin);
+      drawLegend();if(chartFitted)fit();else draw();updateChartCount();syncColourControls();plotChain();if(pin)showCard(pin);reportOverlays();
     };
     if (s === "ame") { go(); if(MODES[mode].need&&!MOD[modelKey()])loadModels(modelKey()).then(()=>{drawLegend();draw();}).catch(modelFailure); }
     else {
       if (msel) msel.disabled = true;
       loadModels(s).then(go).catch(() => {
-        root.querySelector(".nc-mref").textContent = "Model data unavailable / 模型数据不可用";
-        if (msel && request===sourceRequest) msel.value = src;
-      }).finally(() => { if (msel && request===sourceRequest && chartReady) msel.disabled = false; });
+        root.querySelector(".nc-mref").textContent = T.loaded_model_error;
+        if (msel) msel.value = src;
+      }).finally(() => { if (msel) msel.disabled = false; });
     }
   }
 
@@ -454,7 +760,14 @@
       ja:{published:'AME2020 公表質量と反応エネルギー · 基底状態',publishedNote:'AME2020 の公表値と評価不確かさは質量相関を含みます。新しい入力と模型の差分量は別に再計算し、未知の模型不確かさは未知のままです。Q 値は記載した反応経路に対応し、観測分岐比や電子殻固有の中微子エネルギーを表しません。',unavailable:'AME2020 公表反応表を読み込めません。再計算値は独立な質量不確かさを用い、AME の評価反応不確かさとは異なります。',referenceValue:'値 ± 不確かさ',notTabulated:'— = 公表表に値なし。各 # は隣接する値または不確かさに対応します。'}
     };
     const k=String(language).toLowerCase().split('-')[0];
-    return {...(labels[k]||labels.en),...(referenceLabels[k]||referenceLabels.en)};
+    // The card's source is the selected evaluation, not the historical 2020 default.
+    // Keep each language's original wording and replace only the edition tokens.
+    const activeEdition=typeof EDITION==='object'&&EDITION?
+      {ame:EDITION.ame,nubase:EDITION.nubase}:{ame:'AME2020',nubase:'NUBASE2020'};
+    return Object.fromEntries(Object.entries({...labels[k]||labels.en,...referenceLabels[k]||referenceLabels.en})
+      .map(([name,value])=>[name,typeof value==='string'
+        ?value.replaceAll('AME2020',activeEdition.ame).replaceAll('NUBASE2020',activeEdition.nubase)
+        :value]));
   }
   function referenceMassText(value,unknown='?') {
     if(!value||!Number.isFinite(value.v))return '—';
@@ -487,7 +800,7 @@
       const unit=data.metadata?.quantity_units?.[key]||(key==='BEA'?'keV/nucleon':'keV');
       return '<tr><th>'+escape(names[key]||key)+'</th><td>'+escape(value)+' '+escape(unit)+'</td></tr>';
     }).join('');
-    const links=(data.metadata?.sources||[]).map(source=>'<a href="'+escape(source.url)+'">'+escape(source.table||data.metadata?.name||'AME')+'</a>').join(' · ');
+    const links=(data.metadata?.sources||[]).map(source=>'<a href="'+escape(source.url)+'">'+escape(source.table||EDITION.ame)+'</a>').join(' · ');
     return '<p>'+escape(labels.publishedNote)+'</p><table><thead><tr><th>'+escape(Z+N+' '+record.element+' [g]')+'</th><th>'+escape(labels.referenceValue)+'</th></tr></thead><tbody>'+body+'</tbody></table><p>'+escape(labels.notTabulated)+'</p><p>'+links+'</p>';
   }
 
@@ -524,10 +837,15 @@
     if (d.sn && d.sn.v < 0) out.push(T.f_nunb); if (d.sp && d.sp.v < 0) out.push(T.f_punb);
     if (r[9]) out.push(T.f_year.replace("{y}", r[9]).replace("{n}", new Date().getFullYear() - r[9]));
     if (d.BE && d.A > 1) out.push(T.f_be.replace("{e}", (d.BE.v / 1000).toFixed(1)).replace("{p}", (d.BE.v / (d.A * 931494.1) * 100).toFixed(2)));
-    if (r[6] !== 99 && r[6] > -90 && !catalog?.ground.get(r[2].toLowerCase()+(Z+N))?.half_life.qualifier) { const f = 100 * Math.pow(0.5, 86400 / Math.pow(10, r[6]));
+    if (r[6] !== 99 && r[6] > -90) { const f = 100 * Math.pow(0.5, 86400 / Math.pow(10, r[6]));
       out.push(T.f_left.replace("{p}", f >= 99.995 ? "≈ 100" : f >= 0.01 ? f.toFixed(2) : f > 1e-300 ? f.toExponential(1).replace(/e([+-]\d+)/, (_, x) => " × 10" + String(+x).replace(/-/, "⁻").replace(/\d/g, d => SUP[d])) : "≈ 0")); }
     return out;
   }
+  /* separation and decay channels of the card: green when energetically possible (Q > 0 decay, S < 0 emission), red when not, grey without data */
+  const CHANNELS = [["S", "Sₙ", "sn"], ["S", "Sₚ", "sp"], ["Q", "Q(α)", "qa"], ["Q", "Q(β⁻)", "qbm"], ["Q", "Q(β⁺/EC)", "qec"], ["Q", "Q(ECp)", "qep"], ["Q", "Q(β⁻n)", "qbmn"],
+    ["S", "S₂ₙ", "s2n"], ["S", "S₂ₚ", "s2p"], ["Q", "Q(2β⁻)", "q2bm"], ["Q", "Q(2EC)", "q2ec"], ["Q", "Q(2β⁺)", "q2bp"]];
+  const channelItems = d => CHANNELS.map(([kind, name, k]) => { const o = d[k], st = CL.channelState(kind, o ? o.v : null);
+    return `<li class="nc-ch nc-ch-${st}" title="${escape(T["ch_" + st])}"><b>${name}</b> = ${o ? fv(o, 1, 1, "") : "—"}</li>`; }).join("");
   function showCard(r) {
     if (!r) { card.hidden = true; return; }
     const d = derived(r), dm = src !== "ame" && MOD[src] ? derivedZN(r[0], r[1], src) : null, A = r[0] + r[1], el = EL.find(e => e[0] === r[0]), row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
@@ -535,21 +853,22 @@
     card.innerHTML = `<button type="button" class="nc-close" aria-label="${T.state_close}">×</button>
       <div class="nc-head"><span class="nc-sym">${sup(A)}${r[2]}</span><span>${el ? el[2] : ""}<br><small>${cardT.ground} · Z = ${r[0]} · N = ${r[1]} · A = ${A}</small></span></div>
       <p class="nc-ground-context zg-small zg-muted" aria-live="polite">${cardT.context}</p>
-      ${evaluatedLoading||evaluatedWarning?'<p class="zg-small" role="status">'+(evaluatedLoading?T.evaluation_reactions_loading:cardT.unavailable)+'</p>':''}
+      ${evaluatedWarning?'<p class="zg-small" role="status">'+cardT.unavailable+'</p>':''}
       <table>${row(T.hl, r[7] === "stable" ? T.stable : r[7])}${row("Jπ", r[8] || "—")}${row(T.decay, decayText(r[10]))}
-      ${row(d.me?.source?.startsWith(EDITION.nubase)?cardT.ame.replace(EDITION.ame,EDITION.nubase):cardT.ame, escape(referenceMassText(d.me,unknown))+' keV')}
+      ${row(cardT.ame, escape(referenceMassText(d.me,unknown))+' keV')}
       <tr><th colspan="2">${cardT.derived}</th></tr>
       ${row("B/A", fv(d.BEA, 4,1000," MeV/nucleon"))}${row("Sₙ", fv(d.sn))}${row("S₂ₙ", fv(d.s2n))}${row("Sₚ", fv(d.sp))}${row("S₂ₚ", fv(d.s2p))}
       ${row("Q(β⁻)", fv(d.qbm))}${row("Q(EC)", fv(d.qec))}${row("Q(α)", fv(d.qa))}${row("δ₂ₙ", fv(d.d2n))}
       ${row("Δₙ⁽³⁾ · Δₚ⁽³⁾", fv(d.d3n) + "<br>" + fv(d.d3p))}${row("δV<sub>pn</sub>", fv(d.vpn))}${row(T.wig, fv(d.wig))}
       ${dm ? `<tr class="nc-mrow"><th colspan="2">${MOD[src].name} · ${cardT.ground}</th></tr>${row(T.me, dm.me ? (dm.me.v / 1000).toFixed(3) + " MeV" : "—")}${row("ME(AME) − ME(" + T.model_short + ")", d.me && dm.me ? ((d.me.v - dm.me.v) / 1000).toFixed(3) + " MeV" : "—")}${row("Sₙ · S₂ₙ", fv(dm.sn, 3).replace(/ ± 0\.000/, "") + " · " + fv(dm.s2n, 3).replace(/ ± 0\.000/, ""))}${row("Sₚ · S₂ₚ", fv(dm.sp, 3).replace(/ ± 0\.000/, "") + " · " + fv(dm.s2p, 3).replace(/ ± 0\.000/, ""))}${row("β₂", dm.beta2 ? (dm.beta2.v / 1000).toFixed(3) : "—")}` : ""}
+      <tr class="nc-chan-row"><th colspan="2">${T.ch_title}</th></tr><tr><td colspan="2"><ul class="nc-chan" aria-label="${escape(T.ch_title)}">${channelItems(d)}</ul><p class="zg-small zg-muted">${T.ch_help}</p></td></tr>
       ${row(T.disc, r[9] || "—")}
       ${r[11].length ? row(T.isomers, r[11].map(i => `${sup(A)}${i[0]}${r[2]}: Eₓ = ${escape(isomerExcitationText(i,catalog?.states.get(i[7]),unknown))} keV, ${escape(i[2] || "?")}, ${escape(i[3] || "")}`).join("<br>")) : ""}</table>
       <details class="nc-explanation"><summary>${cardT.precision}</summary><p>${cardT.rounding}</p></details>
-      <details class="nc-explanation nc-published-reference"><summary>${cardT.published}</summary>${publishedReferenceHTML(evaluatedData,r[0],r[1],evaluatedLoading?{...cardT,unavailable:T.evaluation_reactions_loading}:cardT,unknown)}</details>
+      <details class="nc-explanation nc-published-reference"><summary>${cardT.published}</summary>${publishedReferenceHTML(evaluatedData,r[0],r[1],cardT,unknown)}</details>
       <div class="nc-cbtn"><button type="button" class="zg-btn" data-ch="Z">${T.p_iso}</button><button type="button" class="zg-btn" data-ch="N">${T.p_isot}</button><button type="button" class="zg-btn" data-ch="A">${T.p_isob}</button></div>
       <ul class="nc-facts">${facts(r, d).map(x => "<li>" + x + "</li>").join("")}</ul>
-      <p class="nc-src"># ${T.hashnote} · ${T.errnote}<br>${EDITION.ame} · ${EDITION.nubase} (Chin. Phys. C ${EDITION.year==='2026'?'50, 120001–120003, 2026':'45, 030001–030003, 2021'})</p>`;
+      <p class="nc-src"># ${T.hashnote} · ${T.errnote}<br>${EDITION.ame} · ${EDITION.nubase} (Chin. Phys. C ${evaluationYear==='2026'?'50, 120001–120003, 2026':'45, 030001–030003, 2021'})</p>`;
     card.insertAdjacentHTML("beforeend",measured?.annotation(r[0],r[1])||"");
     showStates(r);
     card.querySelector(".nc-close").onclick = () => { pin = null; showCard(null); draw(); };
@@ -581,10 +900,10 @@
       const format=q=>escape(sourceQuantityText(q,unknown));
       const life=state.half_life;
       card.querySelector('.nc-ground-context').textContent=selectedStateContext(state,cardT);
-      panel.querySelector(".nc-state-data").innerHTML=`<p><b>${state.A}${escape(state.element)} [${state.label}]</b> · ${escape(T.state_kinds[state.kind]||state.kind)}${state.existence==="withdrawn"?" — "+T.state_withdrawn:state.existence==="questioned"?" — "+T.state_questioned:""}</p><p>${cardT.stateME}: ${format(state.mass_excess)} keV<br>${cardT.excitation}: ${format(state.excitation)} keV<br>T½: ${format(life)} ${escape(life.unit)}<br>Jπ: ${escape(state.spin_parity)}</p><p>${state.ordering_uncertain?"* "+T.state_order_uncertain+". ":""}${state.ordering_inverted?"& "+T.state_order_inverted+". ":""}${escape(T.state_bases[state.classification_basis]||state.classification_basis||T.state_pending)}.</p><p>${T.state_model_note}</p>`;
-      const stateURL=new URL(location.href);stateURL.searchParams.set('nuclide',state.A+state.element);stateURL.searchParams.set('state',state.source_state_index);stateURL.searchParams.set('evaluation',EDITION.year);
+      panel.querySelector(".nc-state-data").innerHTML=`<p><b>${state.A}${escape(state.element)} [${state.label}]</b> · ${escape(T.state_kinds[state.kind])}${state.existence==="withdrawn"?" — "+T.state_withdrawn:state.existence==="questioned"?" — "+T.state_questioned:""}</p><p>${cardT.stateME}: ${format(state.mass_excess)} keV<br>${cardT.excitation}: ${format(state.excitation)} keV<br>T½: ${format(life)} ${escape(life.unit)}<br>Jπ: ${escape(state.spin_parity)}</p><p>${state.ordering_uncertain?"* "+T.state_order_uncertain+". ":""}${state.ordering_inverted?"& "+T.state_order_inverted+". ":""}${escape(T.state_bases[state.classification_basis])}.</p><p>${T.state_model_note}</p>`;
+      const stateURL=new URL(location.href);stateURL.searchParams.set('nuclide',state.A+state.element);stateURL.searchParams.set('state',state.source_state_index);
       const a=document.createElement("a");a.href=stateURL.href;a.textContent=T.state_link;a.onclick=e=>{e.preventDefault();history.pushState(null,'',a.href);a.textContent=T.state_link_ready;};panel.querySelector(".nc-state-data").appendChild(a);
-      if(window.parent!==window)window.parent.postMessage({type:'zg-panel-state',nuclide:state.A+state.element,state:state.source_state_index,evaluation:EDITION.year},location.origin);
+      if(window.parent!==window)window.parent.postMessage({type:'zg-panel-state',nuclide:state.A+state.element,state:state.source_state_index},location.origin);
     }
     function populate() {
       const q=panel.querySelector("input").value.trim().toLowerCase(), kind=panel.querySelector("select").value;
@@ -595,7 +914,7 @@
         return inClass && (exactLabel ? s.label.toLowerCase() === q : text.includes(q));
       });
       panel.querySelector(".nc-state-status").textContent = visible.length ? T.state_matches.replace("{n}", visible.length).replace("{total}", group.length) : T.state_empty;
-      const box=panel.querySelector(".nc-state-buttons");box.innerHTML=visible.map(st=>`<button type="button" data-state="${st.id}" aria-pressed="${selectedState===st.id}">${escape(st.label)} · ${escape(T.state_kinds[st.kind]||st.kind)}${st.source_state_index?" · "+escape(sourceQuantityText(st.excitation,unknown))+" keV":""}</button>`).join("");
+      const box=panel.querySelector(".nc-state-buttons");box.innerHTML=visible.map(st=>`<button type="button" data-state="${st.id}" aria-pressed="${selectedState===st.id}">${escape(st.label)} · ${escape(T.state_kinds[st.kind])}${st.source_state_index?" · "+escape(st.excitation.raw)+" ± "+escape(st.excitation.raw_uncertainty||"?")+" keV":""}</button>`).join("");
       box.querySelectorAll("button").forEach(b=>b.onclick=()=>detail(catalog.states.get(b.dataset.state)));
     }
     panel.querySelector(".nc-state-reset").onclick = () => { panel.querySelector("input").value = ""; panel.querySelector("select").value = "isomer"; populate(); panel.querySelector("input").focus(); };
@@ -605,9 +924,10 @@
   /* ---------- chain plot with error bars ---------- */
   const PQ = {
     me: [T.m_me, d => d.me, "MeV"], be: [T.mf_be, d => d.BE, "MeV"], bea: [T.m_bea, d => d.BEA, "MeV/nucleon"], sn: ["Sₙ", d => d.sn, "MeV"], s2n: ["S₂ₙ", d => d.s2n, "MeV"],
+    atomic: [T.loaded_atomic, d => d.me ? P.combine([1000/P.C.uKeV,d.me],[1000,P.constant(d.A)]) : null, "u"],
     sp: ["Sₚ", d => d.sp, "MeV"], s2p: [T.mf_s2p, d => d.s2p, "MeV"], qbm: ["Q(β⁻)", d => d.qbm, "MeV"], qec: ["Q(EC)", d => d.qec, "MeV"],
     qa: ["Q(α)", d => d.qa, "MeV"], d2n: ["δ₂ₙ = S₂ₙ(N) − S₂ₙ(N+2)", d => d.d2n, "MeV"], dme: [T.m_dme, d => d.me?.e == null ? null : { v: d.me.e * 1000, e: null, est: d.me.est || d.me.sigmaEst, sigmaEst: d.me.sigmaEst, source: d.me.source, uncertainty_model: 'mass standard uncertainty; uncertainty of the uncertainty unavailable' }, "keV"],
-    hl: ["log₁₀(T½ / s)", (d, r) => {const life=catalog?.ground.get(r[2].toLowerCase()+(r[0]+r[1]))?.half_life;return r[6]>-90&&r[6]!==99&&!life?.qualifier?{v:r[6]*1000,e:null,est:!!life?.value_extrapolated}:null;}, ""],
+    hl: ["log₁₀(T½ / s)", (d, r) => r[6] > -90 && r[6] !== 99 ? { v: r[6] * 1000, e: 0, est: false } : null, ""],
     d3n: ["Δₙ⁽³⁾ (pairing)", d => d.d3n, "MeV"], d3p: ["Δₚ⁽³⁾ (pairing)", d => d.d3p, "MeV"],
     d5n: ["Δₙ⁽⁵⁾ (pairing, 5-point)", d => d.d5n, "MeV"], d5p: ["Δₚ⁽⁵⁾ (pairing, 5-point)", d => d.d5p, "MeV"], d2p: ["δ₂ₚ = S₂ₚ(Z) − S₂ₚ(Z+2)", d => d.d2p, "MeV"],
     dmod: ["ME(AME) − ME(model)", (d, r) => dmod(r), "MeV"],
@@ -616,9 +936,23 @@
   };
   for(const [name,q]of Object.entries(reactionDefinitions))PQ[name]=[q.label,d=>d[name],'MeV'];
   for(const [name,f]of Object.entries(extraFilters))PQ[name]=[filterLabel(name,f),d=>d[name],'MeV'];
+  const linear = label => String(label).replace(/,\s*(?:log scale|对数|log|échelle log|対数)\)/, ")"); // chain plots show the value itself, not its logarithm
+  const expObj = (v, e) => v == null ? null : { v: v * 1000, e: e == null ? null : e * 1000, est: false };
+  PQ.rms = [T.m_rms, (d, r) => { const a = auxGet("props", r); return a ? expObj(a.r, a.sr) : null; }, "fm"];
+  PQ.mu = [T.m_mu, (d, r) => { const a = auxGet("props", r); return a ? expObj(a.mu, a.smu) : null; }, "μN"];
+  PQ.qmom = [T.m_qmom, (d, r) => { const a = auxGet("props", r); return a ? expObj(a.Q, a.sQ) : null; }, "b"];
+  PQ.e2p = [linear(T.m_e2p), (d, r) => { const a = auxGet("be2", r); return a ? expObj(a.E, a.sE) : null; }, "keV"];
+  PQ.be2 = [linear(T.m_be2), (d, r) => { const a = auxGet("be2", r); return a ? expObj(a.b, a.sb) : null; }, "e²b²"];
+  PQ.beta2e = [T.m_beta2e, (d, r) => { const a = auxGet("be2", r); return a ? expObj(a.beta, a.sbeta) : null; }, ""];
+  PQ.mine = [T.m_mine, () => null, ""]; // Custom values are an independent series, never an evaluated reference.
+  for (const [name, ed] of [["dame16", "ame2016"], ["dame12", "ame2012"], ["dame03", "ame2003"], ["dame95", "ame1995"], ...(evaluationYear==='2026'?[["dame20","ame2020"]]:[])])
+    PQ[name] = [T["m_" + name],
+      (d,r)=>{const x=edDiff(ed,r);return x?{v:x.v*1000,e:null,est:x.est,
+        uncertainty_model:x.uncertainty_model}:null;}, "keV"];
   // A plotted standard uncertainty is not a linear mass expression. Keep its
   // underlying mass separate for filtering, input labels and CSV provenance.
-  const dependencyValue=(quantity,derived,value)=>quantity==='dme'?derived.me:value;
+  const EXPQ = ["rms", "mu", "qmom", "e2p", "be2", "beta2e", "dame20", "dame16", "dame12", "dame03", "dame95", "mine"];
+  const dependencyValue=(quantity,derived,value)=>quantity==='dme'||EXPQ.includes(quantity)?derived.me:value;
   const formulaDefinitions={...extraFilters,...reactionDefinitions};
   const offsets=f=>f.terms.map(([z,n])=>'('+z+', '+n+')').join(' · ');
   root.querySelector('.nc-filter-definitions').innerHTML='<table><thead><tr><th>'+escape(T.pq)+'</th><th>'+escape(T.mf_formula)+'</th><th>'+escape(T.mf_neighbours)+'</th></tr></thead><tbody>'+Object.entries(formulaDefinitions).map(([name,f])=>'<tr><th>'+escape(f.label||filterLabel(name,f))+'</th><td>'+escape(f.formula)+'</td><td>'+escape(offsets(f))+'</td></tr>').join('')+'</tbody></table>';
@@ -637,16 +971,24 @@
     return {key,...labelStyles.get(key)};
   }
   labelStyle();
+  const referenceName=()=>['rms','mu','qmom'].includes(pq.value)?'IAEA LiveChart':['e2p','be2','beta2e'].includes(pq.value)?'NNDC B(E2)':pq.value==='mine'?T.mine_no_reference:EDITION.ame;
   const seriesMeta=(k,labels)=>{
+    if(k==='mine')return {id:k,key:k,name:USER.typed?.label||T.m_mine,short:USER.typed?.label||T.m_mine,color:'#b41c81',shape:'diamond'};
     if(['loaded','hybrid'].includes(k)){
       const style=labelStyle(labels),name=style.labels.join(' / ')+(k==='hybrid'?' + '+EDITION.ame:'');
       return {id:k,key:k+':'+style.key,labelKey:style.key,name,short:name,color:style.color,shape:style[k],open:false};
     }
-    return k==='ame'?{id:k,key:k,name:EDITION.ame,short:EDITION.ame,color:'#3b5bdb',shape:'circle'}:{id:k,key:k,name:MOD[k]?.name||modelIndex?.[k]?.name||k,short:(MOD[k]?.name||k).split(' (')[0],color:palette[Object.keys(modelIndex||{}).indexOf(k)%palette.length],shape:'model'};
+    return k==='ame'?{id:k,key:k,name:referenceName(),short:referenceName(),color:'#3b5bdb',shape:'circle'}:{id:k,key:k,name:MOD[k]?.name||modelIndex?.[k]?.name||k,short:(MOD[k]?.name||k).split(' (')[0],color:palette[Object.keys(modelIndex||{}).indexOf(k)%palette.length],shape:'model'};
   };
   const inSeries=(p,s)=>p.styleKey===s.key;
   const chainColor=group=>{const groups=plotPts.groups||[];return groups.length>1?'hsl('+groups.indexOf(group)/groups.length*300+',75%,45%)':'#3b5bdb';};
-  const pointColor=(p,s)=>s.id==='ame'?chainColor(p.g):s.color;
+  /* Publication options of the chain plot: line mode, marker offset (dodge) and a grey AME2020 reference. They change only the drawing. */
+  const AME_GREY='#8a8f98';
+  const chainOpt=()=>({lines:chainInput('lines').checked,mode:chainInput('linemode')?.value||'series',dodge:Math.max(0,Math.min(.4,Number(chainInput('dodge')?.value)||0)),mute:!!chainInput('muteame')?.checked});
+  const muteActive=()=>chainOpt().mute&&plotPts.some(p=>p.series!=='ame');
+  const shiftOf=series=>CP.seriesShift(series,chainOpt().dodge);
+  const pointColor=(p,s)=>s.id==='ame'?(muteActive()?AME_GREY:chainColor(p.g)):s.color;
+  const legendColor=s=>s.id==='ame'&&muteActive()?AME_GREY:s.color;
   let markerSignature='';
   function markerControls(){
     const current=new Set();
@@ -666,23 +1008,38 @@
   const markerGlyph=s=>s.shape==='model'?'– –':CP.markers[s.shape][s.open?1:0];
   const hasEstimated=s=>plotPts.concat(modPts,residualPts).some(p=>inSeries(p,s)&&p.est);
   const legendGlyph=s=>markerGlyph(s)+(hasEstimated(s)?' '+(CP.markers[s.shape]?.[1]||'○')+'#':'');
+  function wrapFigureText(text,width,size){pg.save();pg.font=size+'px system-ui';const lines=FS.wrapText(text,Math.max(80,width),size,value=>pg.measureText(value).width);pg.restore();return lines;}
+  const hasMeasured=s=>plotPts.concat(modPts,residualPts).some(p=>inSeries(p,s)&&!p.est);
+  /* Legend: one line per series (filled and hollow-# glyphs together) or, with "measured and extrapolated (#) on separate lines", one line for the
+     filled marker (measured) and one for the hollow marker with # (extrapolated) of every series that has both. */
   function seriesLegendLines(w){
-    const max=Math.max(12,Math.floor((w-120)/6.2)),out=[];
+    const out=[],split=!!chainInput('legendsplit')?.checked;
     for(const s of visibleSeries.slice(0,16)){
-      const name=s.short.slice(0,160);for(let i=0;i<name.length;i+=max)out.push({style:s,first:i===0,text:name.slice(i,i+max)});
+      const filled=s.shape==='model'?'– –':CP.markers[s.shape][0],hollow=(CP.markers[s.shape]?.[1]||'○')+'#',est=split&&hasEstimated(s),meas=hasMeasured(s);
+      const entries=est?(meas?[{glyph:filled,suffix:' · '+T.leg_measured},{glyph:hollow,suffix:' · '+T.leg_extrapolated}]:[{glyph:hollow,suffix:' · '+T.leg_extrapolated}]):[{glyph:null,suffix:''}];
+      for(const e of entries)wrapFigureText((s.short+e.suffix).slice(0,170),w-150,chainStyle().legendSize).forEach((text,i)=>out.push({style:s,first:i===0,text,glyph:e.glyph}));
     }
     if(visibleSeries.length>16)out.push({text:T.marker_more.replace('{n}',visibleSeries.length-16)});return out;
   }
   let inputLegend=[];
   function inputLegendLines(w){
-    const max=Math.max(15,Math.floor((w-80)/6.2)),lines=[];
-    for(const entry of inputLegend.slice(0,8)){
-      const words=entry.text.slice(0,400).split(/\s+/);let line='';for(const word of words){if(line&&(line+' '+word).length>max){lines.push(line);line='';}if(word.length>max){if(line){lines.push(line);line='';}for(let i=0;i<word.length;i+=max)lines.push(word.slice(i,i+max));}else line=line?line+' '+word:word;}if(line)lines.push(line);
-    }if(inputLegend.length>8)lines.push('+ '+(inputLegend.length-8)+' · '+T.loaded_details);return lines;
+    const lines=inputLegend.slice(0,8).flatMap(entry=>wrapFigureText(entry.text.slice(0,400),w-100,chainStyle().legendSize));
+    if(inputLegend.length>8)lines.push('+ '+(inputLegend.length-8)+' · '+T.loaded_details);return lines;
   }
-  const legendHeight=w=>16*(seriesLegendLines(w).length+inputLegendLines(w).length);
-  const plotGeom=(domain,w,h,sc=1)=>CP.geometry(domain,w,h,(plotPts.groups||[]).length>1,sc,legendHeight(w/sc));
+  const legendRow=()=>Math.max(16,chainStyle().legendSize*1.5);
+  const titleLines=w=>wrapFigureText((pchain.value+' = '+(chain?(pchain.value==='Z'?chain[0]:pchain.value==='N'?chain[1]:chain[0]+chain[1]):'')+' · '+(PQ[pq.value]?.[0]||'')).trim(),Math.max(100,w-100),chainStyle().titleSize);
+  const titleHeight=w=>titleLines(w).length*chainStyle().titleSize*1.35+5;
+  const legendHeight=w=>titleHeight(w)+legendRow()*(seriesLegendLines(w).length+inputLegendLines(w).length);
+  function plotPadding(domain,multiple){
+    const st=chainStyle();pg.save();pg.font=st.tickSize+'px system-ui';const measured=Math.max(...niceTicks(domain.y0,domain.y1,6).map(y=>pg.measureText(fmtTick(y)).width),0);pg.restore();
+    return {left:Math.max(62,Math.min(160,measured+st.axisSize+20)),right:multiple?78:Math.max(18,st.tickSize),bottom:Math.max(42,st.axisSize+st.tickSize+20)};
+  }
+  const plotGeom=(domain,w,h,sc=1)=>CP.geometry(domain,w,h,(plotPts.groups||[]).length>1,sc,legendHeight(w/sc),plotPadding(domain,(plotPts.groups||[]).length>1));
+  const residualGeom=(domain,w,h)=>CP.geometry(domain,w,h,(plotPts.groups||[]).length>1,1,Math.max(0,chainStyle().titleSize-11)*1.5,plotPadding(domain,(plotPts.groups||[]).length>1));
+  const figureStyleHost=root.querySelector('[data-chain-figure-style]');
+  chainFigureStyle=figureStyleHost?FS.controls(figureStyleHost,{lang:(document.documentElement.lang||'en').split('-')[0],prefix:'chain',baseline:chainStyleBase,onChange:()=>{resize();drawPlot();drawResidual();}}):{get:()=>({...chainStyleBase}),valid:()=>true};
   function humanInputs(p){
+    if(p.typed_provenance){const r=p.typed_provenance;return r.inputValue+' ± '+(r.inputSigma??T.mine_unknown)+' '+r.inputUnit+' · '+r.quantity+(r.reference?' · '+r.reference:'');}
     return MM.provenance(p.dependencyValue||p.valueObj,inputTable).map(x=>{
       const loaded=x.id.startsWith('loaded:')?inputTable.active.get(x.id.split(':')[1]):null;
       const r=M.get(Number(x.id.split(':').pop()));
@@ -699,10 +1056,14 @@
   }
   function pointTable(){
     const d=root.querySelector('.nc-point-table');if(!d.open||!plotDomain)return;
-    const ps=plotPts.concat(modPts).filter(p=>p.x>=plotDomain.x0&&p.x<=plotDomain.x1).slice(0,300);
-    d.querySelector('div').innerHTML='<table><thead><tr><th>Z,N</th><th>x</th><th>'+escape(PQ[pq.value][0])+'</th><th>σ</th><th>'+escape(T.point_source_inputs)+'</th></tr></thead><tbody>'+ps.map(p=>'<tr><td>'+p.r[0]+','+p.r[1]+'</td><td>'+p.x+'</td><td>'+p.y+(p.est?' #':'')+'</td><td>'+(p.e??'—')+'</td><td>'+escape(p.source)+'<br>'+escape(humanInputs(p))+'</td></tr>').join('')+'</tbody></table>';
+    const every=plotPts.concat(modPts).filter(p=>p.x>=plotDomain.x0&&p.x<=plotDomain.x1);
+    const limitBox=d.querySelector('[name=nc-pt-limit]'),allBox=d.querySelector('[name=nc-pt-all]');
+    const wanted=allBox.checked?every.length:Math.max(1,Math.floor(Number(limitBox.value))||300),ps=every.slice(0,wanted);
+    limitBox.disabled=allBox.checked;d.querySelector('.nc-pt-count').textContent=T.pt_count.replace('{n}',ps.length).replace('{total}',every.length);
+    d.querySelector('.nc-table-scroll').innerHTML='<table><thead><tr><th>Z,N</th><th>x</th><th>'+escape(PQ[pq.value][0])+'</th><th>σ</th><th>'+escape(T.point_source_inputs)+'</th></tr></thead><tbody>'+ps.map(p=>'<tr><td>'+p.r[0]+','+p.r[1]+'</td><td>'+p.x+'</td><td>'+p.y+(p.est?' #':'')+'</td><td>'+(p.e??'—')+'</td><td>'+escape(p.source)+'<br>'+escape(humanInputs(p))+'</td></tr>').join('')+'</tbody></table>';
   }
   root.querySelector('.nc-point-table').addEventListener('toggle',pointTable);
+  root.querySelectorAll('.nc-point-table [name=nc-pt-limit], .nc-point-table [name=nc-pt-all]').forEach(el=>el.addEventListener('input',pointTable));
   const impact=root.querySelector('.nc-impact'),impactInput=root.querySelector('[name=nc-impact-input]'),impactQ=root.querySelector('[name=nc-impact-quantity]'),impactM=root.querySelector('[name=nc-impact-model]');
   let impactRows=[],impactPage=0,impactRequest=0;
   const impactNames={...Object.fromEntries(Object.entries(PQ).map(([k,v])=>[k,v[0]])),BE:T.loaded_be,BEA:T.m_bea,ex:'Eₓ from ME'};
@@ -770,6 +1131,11 @@
     const belongs=(z,n)=>group(z,n)>=first&&group(z,n)<first+shown;
     const inX=(z,n)=>(xlo==null||xv(z,n)>=xlo)&&(xhi==null||xv(z,n)<=xhi);
     const advanced=shown<=6,filter=chainInput('exp-filter').value,maxSigma=axisNumber('max-sigma');
+    const ownMatches=!!USER.typed&&(USER.typed.quantity==='custom'?'mine':USER.typed.quantity)===pq.value;
+    const ownControl=root.querySelector('[data-series=mine]');ownControl.disabled=!ownMatches;
+    root.querySelector('[data-series-mine-label]').textContent=USER.typed?.label||T.m_mine;
+    root.querySelector('[data-series-reference-label]').textContent='● ○# '+referenceName();
+    root.querySelector('[data-series=ame]').disabled=pq.value==='mine';
     const hasNewGround=!!inputTable&&[...inputTable.active.values()].some(r=>!r.state.source_state_index);
     [...inputTable?.active.values()||[]].filter(r=>!r.state.source_state_index).map(r=>MM.labels(r.value,inputTable)).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))).forEach(labels=>labelStyle(labels));
     for(const s of ['loaded','hybrid']){
@@ -780,7 +1146,7 @@
     const passPoint=(r,v,source)=>{
       const [z,n]=r,ame=get(z,n),mass=source==='loaded'||source==='hybrid'?getter('hybrid')(z,n):ame;
       const referenceDerived=derivedZN(z,n,'ame'),hybridDerived=derivedZN(z,n,'hybrid');
-      const reference=['hl','beta2'].includes(pq.value)?ame:q[1](referenceDerived,r);
+      const reference=['hl','beta2',...EXPQ].includes(pq.value)?ame:q[1](referenceDerived,r);
       return CP.experimentalFilter({mode:filter,centre:ame,reference,value:v,
         active:!!inputTable?.active.has(z+'-'+n+'-0'),
         affected:MM.affected(dependencyValue(pq.value,hybridDerived,q[1](hybridDerived,r))),mass,maxSigma});
@@ -795,18 +1161,24 @@
     plotPts=[];modPts=[];residualPts=[];bands=[];plotHover=null;pointDetail(null);
     const centres=new Map(rows.filter(r=>belongs(r[0],r[1])).map(r=>[key(r[0],r[1]),r]));
     for(const r of inputTable?.active.values()||[])if(!r.state.source_state_index&&belongs(r.state.Z,r.state.N)&&!centres.has(key(r.state.Z,r.state.N)))centres.set(key(r.state.Z,r.state.N),[r.state.Z,r.state.N,r.state.element,null,null,0,-97,'—','',null,'',[]]);
+    if(ownMatches)for(const r of USER.typed.rows)if(belongs(r.Z,r.N)&&!centres.has(key(r.Z,r.N)))centres.set(key(r.Z,r.N),[r.Z,r.N,(EL.find(e=>e[0]===r.Z)||[r.Z,'Z'+r.Z])[1],null,null,0,-97,'—','',null,'',[]]);
     for(const s of ['ame','loaded','hybrid']){
       if(!root.querySelector('[data-series='+s+']').checked||s!=='ame'&&(!advanced||!hasNewGround))continue;
-      if(s!=='ame'&&['hl','beta2','dmod'].includes(pq.value))continue;
+      if(s!=='ame'&&['hl','beta2','dmod',...EXPQ].includes(pq.value))continue;
       for(const r of centres.values()){
         if(!inX(r[0],r[1])||s==='loaded'&&!inputTable?.active.has(r[0]+'-'+r[1]+'-0'))continue;
         const p=makePoint(r,s);if(p)plotPts.push(p);
       }
     }
+    if(ownMatches&&ownControl.checked)for(const u of USER.typed.rows){
+      if(!belongs(u.Z,u.N)||!inX(u.Z,u.N))continue;
+      const r=centres.get(key(u.Z,u.N)),style=seriesMeta('mine');
+      plotPts.push({r,x:xv(u.Z,u.N),y:u.value,e:u.sigma,est:false,g:group(u.Z,u.N),series:'mine',styleKey:style.key,labels:[u.label||T.m_mine],source:style.name,typed_provenance:u,valueObj:{v:u.value*1000,e:u.sigma===null?null:u.sigma*1000,est:false,uncertainty_model:'user-reported standard uncertainty; unknown stays unknown; no covariance supplied'}});
+    }
     const modelKeys=selectedModels();
-    const modelReason=modelKeys.length&&!advanced?T.loaded_cap:modelKeys.length&&['dme','hl','dmod'].includes(pq.value)?T.model_quantity:modelKeys.some(k=>modelErrors.has(k))?T.loaded_model_error:modelKeys.some(k=>!MOD[k])?T.loaded_model_loading:'';
+    const modelReason=modelKeys.length&&!advanced?T.loaded_cap:modelKeys.length&&['dme','hl','dmod',...EXPQ].includes(pq.value)?T.model_quantity:modelKeys.some(k=>modelErrors.has(k))?T.loaded_model_error:modelKeys.some(k=>!MOD[k])?T.loaded_model_loading:'';
     const modelNuclei=[];
-    if(advanced&&!['dme','hl','dmod'].includes(pq.value))for(const mk of modelKeys){
+    if(advanced&&!['dme','hl','dmod',...EXPQ].includes(pq.value))for(const mk of modelKeys){
       if(!MOD[mk])continue;
       for(const k of MOD[mk].map.keys()){
         const z=Math.floor(k/1000),n=k%1000;if(!belongs(z,n))continue;modelNuclei.push([z,n]);if(!inX(z,n))continue;
@@ -814,6 +1186,9 @@
         const p=makePoint(r,mk);if(p)modPts.push(p);
       }
     }
+    /* One point per mass input: the "New" value of an input nucleus and its "New + AME2020" value are the same number when the quantity needs no neighbour that is not new,
+       so the duplicate New marker (and its legend line) is dropped; unequal values are both kept. */
+    if(chainInput('merge')?.checked){const kept=CP.mergeDuplicateInputs(plotPts);plotPts.length=0;plotPts.push(...kept);}
     const sort=(a,b)=>a.series.localeCompare(b.series)||a.g-b.g||a.x-b.x;plotPts.sort(sort);modPts.sort(sort);
     plotPts.groups=[...new Set(plotPts.concat(modPts).map(p=>p.g))];
     const seriesRank=s=>s.id==='ame'?0:s.id==='loaded'?1:s.id==='hybrid'?2:3;
@@ -824,8 +1199,8 @@
     if(chainInput('band').checked){
       bands=CP.experimentalBands(plotPts);
     }
-    if(chainInput('residual').checked&&!['hl','dme','dmod','beta2'].includes(pq.value)){
-      for(const p of plotPts.concat(modPts).filter(p=>p.series!=='ame')){
+    if(chainInput('residual').checked&&!['hl','dme','dmod','beta2','atomic',...EXPQ].includes(pq.value)){
+      for(const p of plotPts.concat(modPts).filter(p=>!['ame','mine'].includes(p.series))){
         const a=q[1](derived(p.r),p.r);if(!a)continue;
         const d=P.combine([1,p.valueObj],[-1,a]),model=!['loaded','hybrid'].includes(p.series);
         if(filter==='measured'&&d.est)continue;
@@ -833,7 +1208,33 @@
       }
     }
     root.querySelector('.nc-residual-panel').hidden=!chainInput('residual').checked;
-    root.querySelector('.nc-series-legend').innerHTML=visibleSeries.map(s=>'<span style="--series-color:'+s.color+'"><b aria-hidden="true">'+legendGlyph(s)+'</b> '+escape(s.name)+' ('+plotPts.concat(modPts).filter(p=>inSeries(p,s)).length+')</span>').join('');
+    const seriesFeedback=root.querySelector('[data-nc-series-feedback]');
+    if(seriesFeedback){
+      const zh=document.documentElement.lang.startsWith('zh'),messages=[];
+      const activeModels=selectedModels();
+      if(chainInput('band').checked){
+        messages.push((zh?'实验/导入不确定度带':'Imported/experimental uncertainty bands')+': '+bands.length+
+          (bands.length?'':(zh?'（当前没有适用点，请先导入带不确定度的数据）':
+            ' (no applicable points; add data with reported uncertainties)')));
+      }
+      if(chainInput('residual').checked){
+        messages.push((zh?'对 AME 的残差点':'Residual points against AME')+': '+residualPts.length+
+          (residualPts.length?'':(zh?'（需要可比较的非参比数据）':
+            ' (choose another evaluated/model or loaded comparison series)')));
+      }
+      if(!hasNewGround&&['loaded','hybrid'].some(s=>root.querySelector('[data-series='+s+']').checked)){
+        messages.push(zh?'当前没有导入新的基态质量，相关系列不会显示。':
+          'No new ground-state mass data are loaded; selected input series cannot appear.');
+      }
+      if(activeModels.length&&!advanced){
+        messages.push(zh?'模型比较需要少于或等于 6 条同时选择的核素链。':
+          'Model comparison requires at most six simultaneously selected nuclide chains.');
+      }
+      seriesFeedback.textContent=messages.join(' · ');
+      seriesFeedback.dataset.bandCount=String(bands.length);
+      seriesFeedback.dataset.residualCount=String(residualPts.length);
+    }
+    root.querySelector('.nc-series-legend').innerHTML=visibleSeries.map(s=>'<span style="--series-color:'+legendColor(s)+'"><b aria-hidden="true">'+legendGlyph(s)+'</b> '+escape(s.name)+' ('+plotPts.concat(modPts).filter(p=>inSeries(p,s)).length+')</span>').join('');
     const label=(ch==='Z'?T.p_iso:ch==='N'?T.p_isot:T.p_isob)+': '+ch+' = '+first+(shown>1?'–'+(first+shown-1):'');
     pinfo.textContent=label+' · '+q[0]+' · '+(plotPts.length+modPts.length)+' '+T.points+' · '+T.chain_count.replace('{shown}',shown).replace('{total}',total)+(modelReason?' · '+modelReason:'')+(!advanced&&modelReason!==T.loaded_cap&&['loaded','hybrid'].some(s=>root.querySelector('[data-series='+s+']').checked)?' · '+T.loaded_cap:'')+' · '+bands.length+' '+T.loaded_band_points+(hasNewGround&&root.querySelector('[data-series=hybrid]').checked&&!plotPts.some(p=>p.series==='hybrid')?' · '+T.loaded_no_mixed:'');
     const fullX=[...centres.values()].map(r=>xv(r[0],r[1])).concat(modelNuclei.map(([z,n])=>xv(z,n)));
@@ -842,6 +1243,19 @@
     root.querySelector('.nc-manual-x').hidden=chainInput('xscale').value!=='manual';root.querySelector('.nc-manual-y').hidden=chainInput('yscale').value!=='manual';
     pc.setAttribute('aria-label',label+'; '+q[0]+'; x '+plotDomain.x0+'–'+plotDomain.x1+'; '+(plotPts.length+modPts.length)+' '+T.points);
     pointTable();resize();drawPlot();drawResidual();
+  }
+  /* "revised": the whole chain with the new inputs (AME2020 values replaced by the New + AME2020 value where one exists);
+     "changed": only the segments that touch a changed point. Lines run through the true N; only the markers are offset. */
+  function drawChainConnections(c,points,px,py,sc){
+    const segments=CP.lineSegments(points);
+    const paint=items=>{c.beginPath();for(const [a,b] of items){c.moveTo(px(a.x),py(a.y));c.lineTo(px(b.x),py(b.y));}c.stroke();};
+    paint(segments.solid);
+    if(chainInput('gap-lines')?.checked){c.save();c.setLineDash([2*sc,5*sc]);paint(segments.gaps);c.restore();}
+  }
+  function drawRevised(c,px,py,group,hyb,mode){
+    c.save();c.lineJoin='round';c.lineCap='round';c.beginPath();
+    for(const [a,b] of CP.revisedSegments(plotPts.filter(p=>p.series==='ame'&&p.g===group),hyb,mode)){c.moveTo(px(a.x),py(a.y));c.lineTo(px(b.x),py(b.y));}
+    c.stroke();c.restore();
   }
   function drawBands(c,points,px,py,sc=1){
     if(!chainInput('band').checked)return;
@@ -859,52 +1273,58 @@
     }c.restore();
   }
   function drawPlot(c = pg, Wd = pc._cw, Hd = pc._ch, sc = 1) {
+    const st=chainStyle(),lw=lineWidth()*st.lineWidth,mark=st.markerDiameter/7.2;
     if (c === pg) pg.setTransform(pc.width / pc._cw, 0, 0, pc.height / pc._ch, 0, 0);
     c.clearRect(0, 0, Wd, Hd); c.fillStyle = sc > 1 ? "#fff" : "transparent"; if (sc > 1) c.fillRect(0, 0, Wd, Hd);
-    if (!plotPts.length && !modPts.length) { c.fillStyle = "#888"; c.font = `${13 * sc}px system-ui`; c.fillText(chain ? T.loaded_no_points : T.p_hint, 20 * sc, 30 * sc); return; }
+    if (!plotPts.length && !modPts.length) { c.fillStyle = "#888"; c.font = `${st.axisSize * sc}px system-ui`; c.fillText(chain ? T.loaded_no_points : T.p_hint, 20 * sc, 30 * sc); return; }
     const { x0,x1,y0,y1 } = plotDomain, geom = plotGeom(plotDomain,Wd,Hd,sc);
     const { L,R,T:Tp,B,px,py } = geom;
-    c.strokeStyle = "rgba(127,127,160,.45)"; c.lineWidth = 0.45 * lineWidth() * sc; c.strokeRect(L, Tp, Wd - L - R, Hd - B - Tp);
-    c.fillStyle = sc > 1 ? "#222" : ink; c.font = `${11 * sc}px system-ui`; c.textAlign = "center";
+    c.strokeStyle = "rgba(127,127,160,.45)"; c.lineWidth = 0.45 * lw * sc; c.strokeRect(L, Tp, Wd - L - R, Hd - B - Tp);
+    c.fillStyle = sc > 1 ? "#222" : ink; c.font = `${st.tickSize * sc}px system-ui`; c.textAlign = "center";
     const xTicks = Math.max(2, Math.min(12, Math.floor((Wd - L - R) / (45 * sc))));
     niceTicks(x0, x1, xTicks).filter(x => Number.isInteger(x)).forEach(x => { c.fillText(x, px(x), Hd - B + 15 * sc); c.save(); c.strokeStyle = "rgba(127,127,160,.15)"; c.beginPath(); c.moveTo(px(x), Tp); c.lineTo(px(x), Hd - B); c.stroke(); c.restore(); });
+    c.font=`${st.axisSize * sc}px system-ui`;
     const ch = pchain.value; c.fillText(ch === "Z" ? "N" : "Z", (L + Wd - R) / 2, Hd - 8 * sc);
-    c.textAlign = "right"; niceTicks(y0, y1, 6).forEach(y => { c.fillText(fmtTick(y), L - 6 * sc, py(y) + 4 * sc); c.save(); c.strokeStyle = "rgba(127,127,160,.15)"; c.beginPath(); c.moveTo(L, py(y)); c.lineTo(Wd - R, py(y)); c.stroke(); c.restore(); });
-    c.save(); c.translate(14 * sc, (Tp + Hd - B) / 2); c.rotate(-Math.PI / 2); c.textAlign = "center"; c.fillText(`${PQ[pq.value][0]}${PQ[pq.value][2] ? " (" + PQ[pq.value][2] + ")" : ""}`, 0, 0); c.restore();
+    c.font=`${st.tickSize * sc}px system-ui`;c.textAlign = "right"; niceTicks(y0, y1, 6).forEach(y => { c.fillText(fmtTick(y), L - 6 * sc, py(y) + 4 * sc); c.save(); c.strokeStyle = "rgba(127,127,160,.15)"; c.beginPath(); c.moveTo(L, py(y)); c.lineTo(Wd - R, py(y)); c.stroke(); c.restore(); });
+    c.font=`${st.axisSize * sc}px system-ui`;c.save(); c.translate((st.axisSize+3) * sc, (Tp + Hd - B) / 2); c.rotate(-Math.PI / 2); c.textAlign = "center"; c.fillText(`${PQ[pq.value][0]}${PQ[pq.value][2] ? " (" + PQ[pq.value][2] + ")" : ""}`, 0, 0); c.restore();
     c.strokeStyle = "rgba(229,72,77,.35)"; c.setLineDash([4 * sc, 4 * sc]);
     MAGIC.forEach(m => { if (m > x0 && m < x1) { c.beginPath(); c.moveTo(px(m), Tp); c.lineTo(px(m), Hd - B); c.stroke(); } }); c.setLineDash([]);
     c.save(); c.beginPath(); c.rect(L,Tp,Wd-L-R,Hd-B-Tp); c.clip();
     const groups=plotPts.groups||[],multi=groups.length>1;
     const gcol=chainColor;
     const showLine=chainInput('lines').checked,showErr=chainInput('err').checked;
+    const modeSetting=chainInput('linemode').value||'series',dodge=Math.max(0,Math.min(.4,Number(chainInput('dodge').value)||0)),shiftOf=series=>CP.seriesShift(series,dodge);   /* publication options: line mode and marker offset */
     drawBands(c,plotPts,px,py,sc);
     // Mixed calculations first, then the reference and new input centres.
     const paintOrder=visibleSeries.slice().sort((a,b)=>(a.id==='loaded'?2:a.id==='ame'?1:0)-(b.id==='loaded'?2:b.id==='ame'?1:0));
     for(const s of paintOrder)for(const group of groups){
       const ps=plotPts.concat(modPts).filter(p=>inSeries(p,s)&&p.g===group);if(!ps.length)continue;
       const col=pointColor(ps[0],s);
-      c.strokeStyle=col;c.lineWidth=(s.shape==='model'?1:1.2)*lineWidth()*sc;c.setLineDash(s.shape==='model'?[6*sc,4*sc]:s.id==='hybrid'?[2*sc,3*sc]:[]);
-      if(showLine&&s.id!=='loaded'){c.beginPath();ps.forEach((p,i)=>i&&CP.connects(ps[i-1],p)?c.lineTo(px(p.x),py(p.y)):c.moveTo(px(p.x),py(p.y)));c.stroke();}c.setLineDash([]);
+      c.strokeStyle=col;c.lineWidth=(s.shape==='model'?1:1.2)*lw*sc;c.setLineDash(s.shape==='model'?[6*sc,4*sc]:s.id==='hybrid'?[2*sc,3*sc]:[]);
+      const hybridSets=visibleSeries.filter(v=>v.id==='hybrid').length,lineMode=modeSetting==='revised'&&hybridSets>1?'changed':modeSetting,revisedLine=showLine&&s.id==='hybrid'&&(lineMode==='revised'||lineMode==='changed');   /* several input sets: each colours only its own changed segments */
+      if(revisedLine){c.setLineDash([]);c.lineWidth=1.7*lw*sc;drawRevised(c,px,py,group,ps,lineMode);}
+      else if(showLine&&(s.id!=='loaded'||chainInput('import-lines')?.checked)){drawChainConnections(c,ps,px,py,sc);}c.setLineDash([]);
       for(const p of ps){
         if(p.x<x0||p.x>x1)continue;
-        const xx=px(p.x),yy=py(p.y),color=col;c.strokeStyle=color;c.fillStyle=color;
+        const xx=px(p.x+shiftOf(p.series)),yy=py(p.y),color=col;c.strokeStyle=color;c.fillStyle=color;
         if(p.y<y0||p.y>y1){const y=geom.clampY(p.y),sign=p.y>y1?1:-1;c.beginPath();c.moveTo(xx,y);c.lineTo(xx-4*sc,y+sign*7*sc);c.lineTo(xx+4*sc,y+sign*7*sc);c.closePath();c.fill();continue;}
         if(showErr&&p.e>0){c.beginPath();c.moveTo(xx,py(p.y-p.e));c.lineTo(xx,py(p.y+p.e));for(const ey of [p.y-p.e,p.y+p.e]){c.moveTo(xx-3*sc,py(ey));c.lineTo(xx+3*sc,py(ey));}c.stroke();}
-        const radius=(s.shape==='model'?1.8:multi?2.8:3.6)*sc;
+        const radius=(s.shape==='model'?1.8:multi?2.8:3.6)*mark*sc;
         const background=sc>1?'#fff':getComputedStyle(document.documentElement).getPropertyValue('--zg-card').trim()||'#fff';
         CP.paintMarker(c,s.shape,xx,yy,radius,color,p.est||s.open,background);
         if(chainInput('reference-ring').checked&&chain&&p.r[0]===chain[0]&&p.r[1]===chain[1]){c.strokeStyle='#e5484d';c.lineWidth=1.5*sc;c.beginPath();c.arc(xx,yy,7*sc,0,6.283);c.stroke();}
       }
     }
     c.restore();
-    if(multi)groups.forEach(gk=>{const ps=plotPts.filter(p=>p.series==='ame'&&p.g===gk&&p.x>=x0&&p.x<=x1);if(!ps.length)return;const p=ps[ps.length-1];c.fillStyle=gcol(gk);c.font=10*sc+'px system-ui';c.textAlign='left';c.fillText(ch+'='+gk,Math.min(px(p.x)+5*sc,Wd-R+4*sc),geom.clampY(p.y)+3*sc);});
-    c.textAlign='left';c.font=10.5*sc+'px system-ui';
+    if(multi)groups.forEach(gk=>{const ps=plotPts.filter(p=>p.series==='ame'&&p.g===gk&&p.x>=x0&&p.x<=x1);if(!ps.length)return;const p=ps[ps.length-1];c.fillStyle=gcol(gk);c.font=st.tickSize*10/11*sc+'px system-ui';c.textAlign='left';c.fillText(ch+'='+gk,Math.min(px(p.x)+5*sc,Wd-R+4*sc),geom.clampY(p.y)+3*sc);});
+    c.textAlign='center';c.fillStyle=sc>1?'#222':ink;c.font=st.titleSize*sc+'px system-ui';titleLines(Wd/sc).forEach((text,i)=>c.fillText(text,Wd/2,(st.titleSize+2+i*st.titleSize*1.35)*sc));
+    c.textAlign='left';c.font=st.legendSize*sc+'px system-ui';
     const legendLines=seriesLegendLines(Wd/sc);
-    legendLines.forEach((line,i)=>{const y=(12+i*16)*sc;if(line.first){c.fillStyle=line.style.color;c.fillText(legendGlyph(line.style),L,y);}c.fillStyle=sc>1?'#222':ink;c.fillText(line.text,L+40*sc,y);});
-    c.fillStyle=sc>1?'#222':ink;inputLegendLines(Wd/sc).forEach((text,i)=>c.fillText(text,L,(12+16*(legendLines.length+i))*sc));
+    legendLines.forEach((line,i)=>{const y=(titleHeight(Wd/sc)+12+i*legendRow())*sc;if(line.first){c.fillStyle=legendColor(line.style);c.fillText(line.glyph||legendGlyph(line.style),L,y);}c.fillStyle=sc>1?'#222':ink;c.fillText(line.text,L+40*sc,y);});
+    c.fillStyle=sc>1?'#222':ink;inputLegendLines(Wd/sc).forEach((text,i)=>c.fillText(text,L,(titleHeight(Wd/sc)+12+legendRow()*(legendLines.length+i))*sc));
     if (plotHover && sc === 1 && plotHover.r) {
       const p = plotHover, value = p.e == null ? Number(p.y.toPrecision(7)).toString() : (([a,b])=>p.e>0?a+(p.est?'#':'')+' ± '+b:a)(fmtU(p.y,p.e));
-      c.fillStyle=ink;c.textAlign='left';c.font='12px system-ui';
+      c.fillStyle=ink;c.textAlign='left';c.font=st.tickSize*12/11+'px system-ui';
       const width=Wd-L-R-8, text=`${sup(p.r[0]+p.r[1])}${p.r[2]}: ${value}${p.source?' ('+p.source+')':''}`, lines=[];
       let line='';for(const word of text.split(' ')){const next=line?line+' '+word:word;if(line&&c.measureText(next).width>width){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);
       const left=Math.max(L+4,Math.min(px(p.x)+8,Wd-R-width)), top=Math.max(Tp+16,Math.min(geom.clampY(p.y)-10,Hd-B-lines.length*14));
@@ -912,10 +1332,11 @@
     }
   }
   function drawResidual(c=rg,width=pc._cw,height=Math.max(230,Math.min(320,width*.45)),exporting=false){
+    const st=chainStyle(),mark=st.markerDiameter/7.2;
     if(!plotDomain||root.querySelector('.nc-residual-panel').hidden)return;
     if(c===rg){sizeCanvas(rc,width,height);c.setTransform(rc.width/width,0,0,rc.height/height,0,0);}c.clearRect(0,0,width,height);if(exporting){c.fillStyle='#fff';c.fillRect(0,0,width,height);}
     if(!residualPts.length){
-      residualDomain=null;c.fillStyle=exporting?'#222':ink;c.font='12px system-ui';c.textAlign='left';
+      residualDomain=null;c.fillStyle=exporting?'#222':ink;c.font=st.tickSize*12/11+'px system-ui';c.textAlign='left';
       const words=T.loaded_residual_empty.split(/\s+/);let line='',y=28;
       for(const word of words){
         const next=line?line+' '+word:word;
@@ -927,22 +1348,22 @@
     }
     const domain={...CP.chainExtent(residualPts,[],{errors:chainInput('axis-errors').checked}),x0:plotDomain.x0,x1:plotDomain.x1};
     domain.y0=Math.min(domain.y0,0);domain.y1=Math.max(domain.y1,0);residualDomain=domain;
-    const geom=CP.geometry(domain,width,height,(plotPts.groups||[]).length>1),{L,R,T:top,B,px,py}=geom;
-    c.lineWidth=lineWidth();c.strokeStyle='rgba(127,127,160,.5)';c.strokeRect(L,top,width-L-R,height-B-top);c.fillStyle=exporting?'#222':ink;c.font='11px system-ui';
+    const geom=residualGeom(domain,width,height),{L,R,T:top,B,px,py}=geom;
+    c.lineWidth=lineWidth()*st.lineWidth;c.strokeStyle='rgba(127,127,160,.5)';c.strokeRect(L,top,width-L-R,height-B-top);c.fillStyle=exporting?'#222':ink;c.font=st.tickSize+'px system-ui';
     c.textAlign='right';niceTicks(domain.y0,domain.y1,4).forEach(y=>c.fillText(fmtTick(y),L-5,py(y)+3));c.textAlign='center';
     niceTicks(domain.x0,domain.x1,Math.max(2,Math.floor((width-L-R)/50))).filter(Number.isInteger).forEach(x=>c.fillText(x,px(x),height-B+15));
-    c.fillText('Δ ('+(pq.value==='bea'?'keV/nucleon':'keV')+') = series − '+EDITION.ame,(L+width-R)/2,12);c.beginPath();c.moveTo(L,py(0));c.lineTo(width-R,py(0));c.stroke();
+    c.font=st.titleSize+'px system-ui';c.fillText('Δ ('+(pq.value==='bea'?'keV/nucleon':'keV')+') = series − '+EDITION.ame,(L+width-R)/2,Math.max(12,st.titleSize+1));c.beginPath();c.moveTo(L,py(0));c.lineTo(width-R,py(0));c.stroke();
     c.save();c.beginPath();c.rect(L,top,width-L-R,height-B-top);c.clip();
     const showLine=chainInput('lines').checked,showErr=chainInput('err').checked;
     drawBands(c,residualPts,px,py);
     for(const s of visibleSeries.filter(s=>s.id!=='ame'))for(const group of plotPts.groups||[]){
       const ps=residualPts.filter(p=>inSeries(p,s)&&p.g===group);c.strokeStyle=s.color;c.fillStyle=s.color;c.setLineDash(s.shape==='model'?[5,3]:s.id==='hybrid'?[2,3]:[]);
-      if(showLine&&s.id!=='loaded'){c.beginPath();ps.forEach((p,i)=>i&&CP.connects(ps[i-1],p)?c.lineTo(px(p.x),py(p.y)):c.moveTo(px(p.x),py(p.y)));c.stroke();}c.setLineDash([]);
-      ps.forEach(p=>{const x=px(p.x),y=py(p.y),background=exporting?'#fff':getComputedStyle(document.documentElement).getPropertyValue('--zg-card').trim()||'#fff';CP.paintMarker(c,s.shape,x,y,2.5,s.color,p.est||s.open,background);if(showErr&&p.e>0){c.beginPath();c.moveTo(x,py(p.y-p.e));c.lineTo(x,py(p.y+p.e));c.stroke();}});
+      if(showLine&&(s.id!=='loaded'||chainInput('import-lines')?.checked)){drawChainConnections(c,ps,px,py,sc);}c.setLineDash([]);
+      ps.forEach(p=>{const x=px(p.x+shiftOf(p.series)),y=py(p.y),background=exporting?'#fff':getComputedStyle(document.documentElement).getPropertyValue('--zg-card').trim()||'#fff';CP.paintMarker(c,s.shape,x,y,2.5*mark,s.color,p.est||s.open,background);if(showErr&&p.e>0){c.beginPath();c.moveTo(x,py(p.y-p.e));c.lineTo(x,py(p.y+p.e));c.stroke();}});
     }
-    c.restore();if(c===rg)rc.setAttribute('aria-label','Δ = series − '+EDITION.ame+', '+(pq.value==='bea'?'keV/nucleon':'keV')+'; shared x '+domain.x0+'–'+domain.x1+'; '+residualPts.length+' points');
+    c.restore();if(c===rg)rc.setAttribute('aria-label','Δ = series − '+EDITION.ame+', keV; shared x '+domain.x0+'–'+domain.x1+'; '+residualPts.length+' points');
   }
-  rc.addEventListener('mousemove',e=>{if(!residualDomain)return;const b=rc.getBoundingClientRect(),geom=CP.geometry(residualDomain,rc._cw,rc._ch,(plotPts.groups||[]).length>1);pointDetail(CP.nearest(residualPts,(e.clientX-b.left)*rc._cw/b.width,(e.clientY-b.top)*rc._ch/b.height,geom));});
+  rc.addEventListener('mousemove',e=>{if(!residualDomain)return;const b=rc.getBoundingClientRect(),geom=residualGeom(residualDomain,rc._cw,rc._ch);pointDetail(CP.nearest(residualPts,(e.clientX-b.left)*rc._cw/b.width,(e.clientY-b.top)*rc._ch/b.height,geom));});
   function plotAt(e) {
     if(!plotDomain)return null;const b=pc.getBoundingClientRect(),x=(e.clientX-b.left)*pc._cw/b.width,y=(e.clientY-b.top)*pc._ch/b.height,geom=plotGeom(plotDomain,pc._cw,pc._ch);
     if(x<geom.L||x>geom.right||y<geom.T||y>geom.bottom)return null;
@@ -986,8 +1407,16 @@
     if(e.key==='+'||e.key==='=')zoomPlot(1/1.5);else if(e.key==='-')zoomPlot(1.5);else if(e.key==='Home')fitPlot();
     else if(e.key.startsWith('Arrow'))applyPlotView(CP.panExtent(plotDomain,e.key==='ArrowLeft'?-dx:e.key==='ArrowRight'?dx:0,e.key==='ArrowDown'?-dy:e.key==='ArrowUp'?dy:0));
   });
-  pq.onchange = () => { if (["beta2", "dmod"].includes(pq.value) && !Object.keys(MOD).length) loadModels().then(() => plotChain()); plotChain(); };
-  root.querySelectorAll(".nc-prange input, [name=nc-lines], [name=nc-err], [name=nc-reference-ring]").forEach(el => el.addEventListener("input", () => plotChain()));
+  pq.onchange = () => { if (["beta2", "dmod"].includes(pq.value) && !Object.keys(MOD).length) loadModels().then(() => plotChain()); const au = EXPQ.includes(pq.value) && MODES[pq.value].aux; if (au && !AUX[au]) loadAux(au).then(() => plotChain()).catch(() => plotChain()); plotChain(); };
+  root.querySelectorAll(".nc-prange input, [name=nc-lines], [name=nc-gap-lines], [name=nc-import-lines], [name=nc-err], [name=nc-reference-ring], [name=nc-linemode], [name=nc-dodge], [name=nc-muteame], [name=nc-merge], [name=nc-legendsplit]").forEach(el => el.addEventListener("input", () => plotChain()));
+  /* One choice that sets the options together: "publication" = revised curve in colour over a grey AME2020 line, markers offset, error bars, no reference ring. */
+  chainInput('pubpreset')?.addEventListener('change',e=>{
+    const v=e.target.value;if(!v)return;
+    const set=(n,x)=>{const el=chainInput(n);if(!el)return;if(el.type==='checkbox')el.checked=!!x;else el.value=x;};
+    if(v==='publication'){set('lines',true);set('linemode','revised');set('dodge',.12);set('muteame',true);set('err',true);set('band',false);set('reference-ring',false);set('merge',true);set('legendsplit',true);}
+    else{set('lines',true);set('linemode','series');set('dodge',0);set('muteame',false);set('err',true);set('reference-ring',true);set('legendsplit',false);}
+    plotChain();
+  });
   root.querySelectorAll('.nc-axes input,.nc-axes select').forEach(el=>el.addEventListener('input',()=>plotChain()));
   const rgb = root.querySelector("[name=nc-range]"); if (rgb) rgb.addEventListener("change", () => { root.querySelector(".nc-prange-in").hidden = !rgb.checked;
     if (rgb.checked && chain) { const ch = pchain.value, own = ch === "Z" ? chain[0] : ch === "N" ? chain[1] : chain[0] + chain[1], set = (n, v) => { const el = root.querySelector(`[name=${n}]`); if (el.value === "") el.value = v; };
@@ -1007,11 +1436,11 @@
     const count = {}; rows.forEach(r => { count[r[0]] = (count[r[0]] || 0) + 1; }); const max = Math.max(...Object.values(count));
     ptab.innerHTML = EL.map(([Z, s, n]) => { const [p, gc] = ptPos(Z), c = count[Z] || 0; return `<button type="button" style="grid-row:${p};grid-column:${gc};--k:${(c / max).toFixed(2)}" data-z="${Z}" title="${n} — ${c} ${T.known}"><small>${Z}</small><b>${s}</b><i>${c}</i></button>`; }).join("")
       + `<span class="nc-pt-note" style="grid-row:8;grid-column:3/19">${T.ptnote}</span>`;
-    ptab.onclick = e => {
+    ptab.addEventListener("click", e => {
       const b = e.target.closest("[data-z]"); if (!b) return;
       const Z = +b.dataset.z, iso = rows.filter(r => r[0] === Z), st = iso.find(r => r[6] === 99) || iso[Math.floor(iso.length / 2)];
       if (st) { pin = st; zoomTo(st, 22); showCard(st); pchain.value = "Z"; plotChain(st); cv.scrollIntoView({ behavior: "smooth", block: "center" }); }
-    };
+    });
   }
 
   /* ---------- exports ---------- */
@@ -1031,49 +1460,55 @@
   };
   root.querySelector("[name=nc-line-width]").onchange = () => { draw(); drawPlot(); drawResidual(); };
   function exportColorKey(){
-    const m=MODES[mode];
-    if(mode==='decay')return {items:[['stable',T.stable],['bm','β⁻'],['bp','β⁺/EC'],['a','α'],['sf','SF'],['p','p'],['n','n'],['it','IT'],['punst',T.punst],['other',T.state_unknown]].map(([k,l])=>[DC[k],l])};
-    if(mode==='est')return {items:[['#0ea5e9',T.measured],['#f59e0b',T.extrap],['#868e96',T.state_unknown]]};
+    const m=MODES[mode],E=window.ZGChartExport;
+    if(mode==='decay')return {items:[...CATS.decay.list,['other',T.lg_unknown]].map(([k,l])=>[DC[k],l])};
+    if(mode==='est')return {items:[['#0ea5e9',T.measured],['#f59e0b',T.extrap],['#868e96',T.lg_unknown]]};
     if(mode==='iso')return {items:['#e5e7eb','#a78bfa','#7c3aed','#4c1d95'].map((c,i)=>[c,i===3?'3+':String(i)])};
     if(mode==='eo')return {items:[['#0ea5e9',T.fl_ee],['#f59e0b',T.fl_eo],['#22c55e',T.fl_oe],['#ef4444',T.fl_oo]]};
-    const range=m.range||m.rng||[m.lo,m.hi];
-    return {bar:{mode:m,lo:range[0],hi:String(range[1])+(m.u?' '+m.u:''),zero:m.div&&m.lo<0&&m.hi>0?-m.lo/(m.hi-m.lo):null},
-      items:mode==='hl'?[['#111827',T.stable],['#e2e8f0',T.state_unknown]]:[['#e5e7eb',T.state_unknown]]};
+    if(m.bins)return {items:[...m.bins.list,...(m.bins.none?[m.bins.none]:[])]};
+    const items=mode==='hl'?[['#111827',T.stable],['#e2e8f0',T.lg_nodata]]:[[emptyColour,T.lg_nodata]];
+    if(classOn&&m.v&&classState&&classState.mode===mode){
+      const st=classState,f=v=>String(Number((m.rng?Math.pow(10,v):v).toPrecision(4))),unit=rngUnit(m);
+      const classes=CL.classLabels(st.edges,f).map((label,i)=>[colourOfValue(m,st.centres[i]),label+(unit?' '+unit:'')]);
+      return {items:classes.concat(items)};
+    }
+    const bd=bounds(m),unit=m.rng?'log₁₀('+rngUnit(m)+')':m.u||'';
+    return {bar:E.makeContinuous(bd.lo,bd.hi,v=>colourOfValue(m,v),rangeLabel(bd.lo),rangeLabel(bd.hi,true)+(unit?' '+unit:''),!!m.div),items};
   }
   root.querySelector("[data-nc=png]").onclick = () => X.png(sc => {
-    const o=document.createElement('canvas'),footer=30*sc,chartHeight=H()*sc;
-    o.width=W()*sc;o.height=chartHeight+footer;
-    const ctx=o.getContext('2d'),key=exportColorKey(),helper=window.ZGChartExport;
+    const o=document.createElement('canvas'),h=Math.round(H()*sc),footer=30*sc;
+    o.width=Math.round(W()*sc);o.height=h+footer;
+    const ctx=o.getContext('2d'),E=window.ZGChartExport;
     const include=root.querySelector('[name=nc-export-colorbar]')?.checked!==false;
-    const keyHeight=helper?helper.drawKey(ctx,o.width,sc,key,include,false):0;
-    o.height=chartHeight+footer+keyHeight;
-    draw(ctx,o.width,chartHeight,sc);ctx.fillStyle='#fff';ctx.fillRect(0,chartHeight,o.width,footer+keyHeight);
+    const key=include&&E?exportColorKey():{},keyHeight=E?E.drawKey(ctx,o.width,sc,key,include,false):0;
+    o.height=h+footer+keyHeight;
+    draw(ctx,o.width,h,sc);ctx.fillStyle='#fff';ctx.fillRect(0,h,o.width,footer+keyHeight);
     ctx.fillStyle='#222';ctx.font=(11*sc)+'px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';
-    ctx.fillText(MODES[mode].label+' · '+chartProvenance(),8*sc,chartHeight+footer/2,o.width-16*sc);
-    if(helper)helper.drawKey(ctx,o.width,sc,key,include,true,chartHeight+footer);
+    ctx.fillText(MODES[mode].label+' · '+chartProvenance(),8*sc,h+footer/2,o.width-16*sc);
+    if(E)E.drawKey(ctx,o.width,sc,key,include,true,h+footer);
     return o;
-  },'chart-of-nuclides-'+EDITION.year,6);
-  root.querySelector("[data-nc=csv]").onclick = () => X.csv(csvHead(), allRows().filter(pass).map(csvRow), (EDITION.ame+'-'+EDITION.nubase).toLowerCase() + (filt === "all" ? "" : "-" + filt) + (src === "ame" ? "" : "-with-" + src));
+  }, "chart-of-nuclides-"+EDITION.year, 6);
+  root.querySelector("[data-nc=csv]").onclick = () => X.csv(csvHead(), allRows().filter(pass).map(csvRow), (EDITION.ame+"-"+EDITION.nubase).toLowerCase() + (filt === "all" ? "" : "-" + filt) + (src === "ame" ? "" : "-with-" + src));
   root.querySelector("[data-nc=video]").onclick = e => {
     const b = e.currentTarget, tour = [rows.find(r => r[0] === 50 && r[1] === 50), rows.find(r => r[0] === 55 && r[1] === 78), rows.find(r => r[0] === 82 && r[1] === 126)].filter(Boolean);
     const keep = [cv._cw, cv._ch], hi = () => { cv.width = Math.round(cv._cw * 3); cv.height = Math.round(cv._ch * 3); draw(); };
     hi();   /* record the tour at 3× the displayed size */
-    X.record(cv, 9, "chart-of-nuclides-tour-"+EDITION.year, on => { b.disabled = on; b.classList.toggle("is-rec", on); if (!on) { sizeCanvas(cv, keep[0], keep[1]); draw(); } });
+    X.record(cv, 9, "chart-of-nuclides-tour", on => { b.disabled = on; b.classList.toggle("is-rec", on); if (!on) { sizeCanvas(cv, keep[0], keep[1]); draw(); } });
     fit(); let i = 0; const next = () => { if (i < tour.length) { const r = tour[i++]; pin = r; zoomTo(r, 30, () => setTimeout(next, 900)); } else setTimeout(fit, 400); }; setTimeout(next, 600);
   };
-  root.querySelector("[data-nc=ppng]").onclick = () => X.png(sc => {
+  root.querySelector("[data-nc=ppng]").onclick = () => {if(!chainFigureStyle.valid())return;return X.png(sc => {
     const o=document.createElement('canvas'),includeResidual=!root.querySelector('.nc-residual-panel').hidden;
     const residualHeight=includeResidual?Math.max(230,Math.min(320,pc._cw*.45)):0,gap=includeResidual?18:0;
     o.width=pc._cw*sc;o.height=(pc._ch+gap+residualHeight)*sc;
     const ctx=o.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,o.width,o.height);drawPlot(ctx,o.width,pc._ch*sc,sc);
     if(includeResidual){ctx.save();ctx.setTransform(sc,0,0,sc,0,(pc._ch+gap)*sc);drawResidual(ctx,pc._cw,residualHeight,true);ctx.restore();}
     return o;
-  },"chain-"+pq.value+"-"+EDITION.year,6);
+  },FS.exportName(chainStyle(),"chain-"+pq.value),chainStyle().rasterWidth/pc._cw);};
   root.querySelector("[data-nc=pcsv]").onclick = () => {
-    if(!plotDomain)return;
+    if(!plotDomain||!chainFigureStyle.valid())return;
     const points=plotPts.concat(modPts).map(p=>({...p,panel:'value',unit:PQ[pq.value][2]})).concat(residualPts);
-    X.csv(['panel','chain_type','chain','x','Z','N','A','element','quantity','unit','value','uncertainty','uncertainty_basis','flag','series','source','input_provenance','loaded_table_sha256','AME_version','model_source_url','model_raw_sha256','axis_x0','axis_x1','axis_y0','axis_y1','input_labels','marker','marker_open','color','AME_reference_extrapolated','experimental_band_lower','experimental_band_upper','value_extrapolated','uncertainty_extrapolated'],
-      points.map(p=>{const s=seriesMeta(p.series,p.labels);return [p.panel,pchain.value,p.g,p.x,p.r[0],p.r[1],p.r[0]+p.r[1],p.r[2],pq.value,p.unit,p.y,p.e??'',MOD[p.series]?(p.panel==='residual'?'AME only; model uncertainty unavailable':'unavailable model uncertainty'):(p.valueObj?.uncertainty_model||'independent primitives; shared terms cancelled'),p.est?'#':'',p.series,p.valueObj?.source||p.source,JSON.stringify(MM.provenance(p.dependencyValue||p.valueObj,inputTable)),measured?.hash()||'',EDITION.ame+'/'+EDITION.nubase,MOD[p.series]?.url||'',MOD[p.series]?.source?.raw_sha256||MOD[p.series]?.source?.sha256||'',plotDomain.x0,plotDomain.x1,p.panel==='value'?plotDomain.y0:residualDomain?.y0??'',p.panel==='value'?plotDomain.y1:residualDomain?.y1??'',JSON.stringify(p.labels||[]),s.shape,!!(p.est||s.open),pointColor(p,s),!!p.referenceEstimated,chainInput('band').checked&&['ame','loaded','hybrid'].includes(p.series)&&!p.est&&p.e>0?p.y-p.e:'',chainInput('band').checked&&['ame','loaded','hybrid'].includes(p.series)&&!p.est&&p.e>0?p.y+p.e:'',!!p.est,!!p.valueObj?.sigmaEst];}),'chain-'+pq.value);
+    X.csv(['panel','chain_type','chain','x','Z','N','A','element','quantity','unit','value','uncertainty','uncertainty_basis','flag','series','source','input_provenance','loaded_table_sha256','AME_version','model_source_url','model_raw_sha256','axis_x0','axis_x1','axis_y0','axis_y1','input_labels','marker','marker_open','color','AME_reference_extrapolated','experimental_band_lower','experimental_band_upper','value_extrapolated','uncertainty_extrapolated','figure_style_json','line_mode','marker_offset_N','AME_grey','gap_guides','connect_imported_points'],
+      points.map(p=>{const s=seriesMeta(p.series,p.labels);return [p.panel,pchain.value,p.g,p.x,p.r[0],p.r[1],p.r[0]+p.r[1],p.r[2],pq.value,p.unit,p.y,p.e??'',MOD[p.series]?(p.panel==='residual'?'AME only; model uncertainty unavailable':'unavailable model uncertainty'):(p.valueObj?.uncertainty_model||'independent primitives; shared terms cancelled'),p.est?'#':'',p.series,p.valueObj?.source||p.source,JSON.stringify(p.typed_provenance?[p.typed_provenance]:MM.provenance(p.dependencyValue||p.valueObj,inputTable)),measured.hash(),EDITION.ame+'/'+EDITION.nubase,MOD[p.series]?.url||'',MOD[p.series]?.source?.raw_sha256||MOD[p.series]?.source?.sha256||'',plotDomain.x0,plotDomain.x1,p.panel==='value'?plotDomain.y0:residualDomain?.y0??'',p.panel==='value'?plotDomain.y1:residualDomain?.y1??'',JSON.stringify(p.labels||[]),s.shape,!!(p.est||s.open),pointColor(p,s),!!p.referenceEstimated,chainInput('band').checked&&['ame','loaded','hybrid'].includes(p.series)&&!p.est&&p.e>0?p.y-p.e:'',chainInput('band').checked&&['ame','loaded','hybrid'].includes(p.series)&&!p.est&&p.e>0?p.y+p.e:'',!!p.est,!!p.valueObj?.sigmaEst,JSON.stringify(chainStyle()),chainInput('lines').checked?(chainInput('linemode').value||'series'):'none',Number(chainInput('dodge').value)||0,!!chainInput('muteame').checked,!!chainInput('gap-lines')?.checked,!!chainInput('import-lines')?.checked];}),FS.exportName(chainStyle(),'chain-'+pq.value));
   };
 
   /* ---------- events ---------- */
@@ -1118,14 +1553,279 @@
   root.querySelector("[data-nc=in]").onclick=()=>zoomBy(1.4);
   root.querySelector("[data-nc=out]").onclick=()=>zoomBy(1/1.4);
   root.querySelector("[data-nc=fit]").onclick = () => { pin = null; showCard(null); fit(); };
-  root.querySelector("[data-nc=random]").onclick = () => { const p = rows.filter(pass), r = p[Math.floor(Math.random() * p.length)]; if(!r)return; pin = r; zoomTo(r); showCard(r); plotChain(r); };
+  root.querySelector("[data-nc=random]").onclick = () => { const p = rows.filter(pass), r = p[Math.floor(Math.random() * p.length)]; if (!r) return; pin = r; zoomTo(r); showCard(r); plotChain(r); };
   sel.innerHTML = window.ZGMassQuantityMenu.html(Object.fromEntries(Object.entries(MODES).map(([k,m])=>[k,m.label])),T);
   sel.value=mode;
-  sel.onchange = () => { mode = sel.value; if (MODES[mode].need && !MOD[modelKey()]) loadModels().then(() => { memo.clear(); drawLegend(); draw(); }); drawLegend(); draw(); };
+  function changeColourMode() {
+    if(manualRange)rangeByQuantity.set(mode,{...manualRange});
+    mode=sel.value;
+    manualRange=rangeByQuantity.has(mode)?{...rangeByQuantity.get(mode)}:null;
+    isolate.clear();isolateMode="";
+    const refresh = () => { memo.clear(); drawLegend(); draw(); syncColourControls(); };
+    if (MODES[mode].need && !MOD[modelKey()]) loadModels().then(refresh).catch(modelFailure);
+    const au = MODES[mode].aux;
+    if (au && !AUX[au]) loadAux(au).then(refresh).catch(() => {});
+    refresh();
+  }
+  sel.onchange = changeColourMode;
+
+  /* ---- parity filters, hotkeys, isomer marks and the colour of empty cells ---- */
+  {
+    const q = n => root.querySelector('[name="' + n + '"]'), zS = q("nc-zpar"), nS = q("nc-npar"), isoC = q("nc-isomark"), emC = q("nc-empty"), hk = root.querySelector(".nc-hotkey-status");
+    const say = (key, v) => { if (hk) hk.textContent = fill(T[key], { v }); }, onoff = b => b ? T.hk_on : T.hk_off;
+    const refresh=()=>{memo.clear();autoCache.clear();fsel.onchange();};
+    if (zS) zS.onchange = () => { zpar = zS.value; refresh(); };
+    if (nS) nS.onchange = () => { npar = nS.value; refresh(); };
+    if (isoC) isoC.onchange = () => { isoMark = isoC.checked; draw(); };
+    if (emC) emC.oninput = () => { emptyColour = emC.value; memo.clear(); draw(); };
+    cv.tabIndex = 0; cv.addEventListener("pointerdown", () => cv.focus({ preventScroll: true }));
+    cv.addEventListener("keydown", e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key.toLowerCase(); let used = true;
+      if (k === "m") { const b = ovl && ovl.querySelector("[data-opt=magic]"); if (b) { b.checked = !b.checked; draw(); say("hk_magic", onoff(b.checked)); } }
+      else if (k === "p") { zpar = CL.nextParity(zpar); if (zS) zS.value = zpar; refresh(); say("hk_zpar", T["par_" + zpar]); }
+      else if (k === "n") { npar = CL.nextParity(npar); if (nS) nS.value = npar; refresh(); say("hk_npar", T["par_" + npar]); }
+      else if (k === "i") { isoMark = !isoMark; if (isoC) isoC.checked = isoMark; draw(); say("hk_iso", onoff(isoMark)); }
+      else if (k === "d") { let i = sel.selectedIndex, n = sel.options.length; do { i = (i + 1) % n; } while (sel.options[i].value === "mine" && !USER.map.size && n > 1); sel.selectedIndex = i; sel.onchange(); say("hk_mode", sel.options[i].text); }
+      else if (k === "g") { pin = null; showCard(null); fit(); }
+      else if (k === "s") search.focus();
+      else used = false;
+      if (used) e.preventDefault();
+    });
+  }
+
+  /* ---- divided colour bar (default off: the continuous bar) ---- */
+  {
+    const q = n => root.querySelector('[name="' + n + '"]'), cOn = q("nc-classes"), cN = q("nc-class-n"), cM = q("nc-class-method"), cE = q("nc-class-edges"), cS = q("nc-class-scheme"), note = root.querySelector(".nc-class-note");
+    if (cOn && cN && cM && cE && cS) {
+      const sync = syncClassControls = () => {
+        const m = MODES[mode], off = !!m.f || !m.v, on = cOn.checked && !off, manual = cM.value === "manual";
+        cOn.disabled = off; cN.disabled = !on || manual; cM.disabled = !on; cE.hidden = !manual; cE.disabled = !on || !manual; cS.disabled = !on || !!m.div;
+        note.textContent = off ? T.cl_off_mode : on && m.div && !manual && classMethod === "equal" ? fill(T.cl_note_zero, { n: classState ? classState.edges.length + 1 : "" }) : "";
+      };
+      const checkManualEdges=()=>{
+        if(!cOn.checked||cM.value!=='manual'||cOn.disabled){
+          cE.setCustomValidity('');cE.removeAttribute('aria-invalid');return true;
+        }
+        // The lower-level parser intentionally tolerates malformed input for
+        // importing old files. The interactive editor must NEVER silently
+        // ignore invalid/unsorted boundaries or give a misleading legend.
+        const tokens=cE.value.trim().split(/[\s,;]+/).filter(Boolean);
+        const nums=tokens.map(Number),positive=!!MODES[mode].rng;
+        const valid=tokens.length>=1&&tokens.length<=19&&nums.every((v,i)=>
+          Number.isFinite(v)&&(!positive||v>0)&&(i===0||v>nums[i-1]));
+        if(!valid){
+          const message=T.cl_invalid_edges||'Enter 1–19 strictly increasing finite class edges.';
+          cE.setCustomValidity(message);cE.setAttribute('aria-invalid','true');
+          cE.hidden=false;cE.disabled=false;cN.disabled=true;
+          note.textContent=message;return false;
+        }
+        cE.setCustomValidity('');cE.removeAttribute('aria-invalid');
+        return true;
+      };
+      const apply=()=>{
+        if(!checkManualEdges())return; 
+        classOn=cOn.checked;classN=Math.max(3,Math.min(20,Math.round(Number(cN.value))||9));
+        classMethod=cM.value;classText=cE.value;classScheme=cS.value;
+        isolate.clear();isolateMode='';memo.clear();drawLegend();draw();sync();
+      };
+      [cOn, cM, cS].forEach(e => { e.onchange = apply; }); cN.oninput = cE.oninput = apply;
+      legend.addEventListener("click", e => {
+        const b = e.target.closest("[data-class]"); if (!b) return;
+        const k = b.dataset.class;
+        if (k === "all") isolate.clear(); else { const key = k === "none" ? "none" : Number(k); if (isolateMode !== mode) isolate.clear(); isolate.has(key) ? isolate.delete(key) : isolate.add(key); }
+        isolateMode = mode; draw(); drawStats();
+      });
+      cv.addEventListener("keydown", e => { if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "c" && !cOn.disabled) { cOn.checked = !cOn.checked; apply(); const h = root.querySelector(".nc-hotkey-status"); if (h) h.textContent = fill(T.hk_class, { v: cOn.checked ? T.hk_on : T.hk_off }); e.preventDefault(); } });
+      sync();
+    }
+  }
+
+  /* ---- manual colour range and the visitor's own data layer ---- */
+  {
+    const q = n => root.querySelector('[name="' + n + '"]'), chk = q("nc-range-manual"), minI = q("nc-range-min"), maxI = q("nc-range-max"), note = root.querySelector(".nc-range-note"), autoB = root.querySelector('[data-nc="range-auto"]'), fullB = root.querySelector('[data-nc="range-full"]'), numericB=root.querySelector('[data-nc="range-numeric"]');
+    const ta = q("nc-mine-text"), fileI = q("nc-mine-file"), colS = q("nc-mine-col"), status = root.querySelector(".nc-mine-status"), UD = window.ZGChartUserData, TD=window.ZGChartTypedData;
+    const redraw = () => { memo.clear(); drawLegend(); draw(); };
+    const clearValidity = () => { [minI, maxI].forEach(e => { e.setCustomValidity(""); e.removeAttribute("aria-invalid"); }); };
+    function syncRange() {
+      const m=MODES[mode],off=!!m.f||!m.v;
+      [chk,autoB,fullB].forEach(e=>{if(e)e.disabled=off;});
+      if(numericB)numericB.hidden=!off;
+      minI.disabled=maxI.disabled=off||!manualRange;
+      clearValidity();
+      const bd=bounds(m);
+      chk.checked=!!manualRange&&!off;
+      if(off){
+        minI.value='';maxI.value='';
+        note.textContent=T.range_off_mode||T.cl_off_mode;
+        note.setAttribute('data-range-state','categorical');
+        note.setAttribute('data-range-unit','');
+      }else{
+        minI.value=manualRange?String(bd.lo):rangeLabel(bd.lo);
+        maxI.value=manualRange?String(bd.hi):rangeLabel(bd.hi,true);
+        const unit=m.rng?'log₁₀'+(rngUnit(m)?' ('+rngUnit(m)+')':''):(m.u||'');
+        note.setAttribute('data-range-unit',unit);
+        note.setAttribute('data-range-state',manualRange?'manual':'automatic');
+        note.setAttribute('data-range-lo',String(bd.lo));
+        note.setAttribute('data-range-hi',String(bd.hi));
+        note.textContent=(manualRange?(T.range_active||'Manual range applied'):(T.range_auto_info||'Automatic range'))+
+          ': '+rangeLabel(bd.lo)+' … '+rangeLabel(bd.hi,true)+(unit?' '+unit:'')+
+          (manualRange?' · '+(T.range_clip||'out-of-range values clipped'):'')+
+          (m.rng?' · '+T.range_log:'');
+      }
+    }
+    syncRangeControls = syncRange;
+    function applyManual() {
+      if (chk.disabled || !chk.checked) return;
+      minI.disabled = maxI.disabled = false;
+      const lo = Number(minI.value), hi = Number(maxI.value);
+      if (minI.value === "" || maxI.value === "" || !Number.isFinite(lo) || !Number.isFinite(hi) || !(lo < hi)) { note.textContent = T.range_bad; [minI, maxI].forEach(e => { e.setCustomValidity(T.range_bad); e.setAttribute("aria-invalid", "true"); }); return; }
+      clearValidity(); manualRange={lo,hi};rangeByQuantity.set(mode,{lo,hi});
+      syncRange();redraw();syncClassControls();
+    }
+    chk.onchange=()=>{if(!chk.checked){manualRange=null;rangeByQuantity.delete(mode);syncRange();redraw();}
+      else applyManual();};
+    minI.oninput = maxI.oninput = applyManual;
+    const dataRange = full => {   /* full: the true minimum and maximum; otherwise the 2–98 % window that ignores a few outliers */
+      const m = MODES[mode], vals = []; if (m.f) return;
+      for (const r of allRows()) { if (!pass(r)) continue; const v = m.v(r); if (v != null && Number.isFinite(v)) vals.push(v); }
+      const rr = full ? UD.range(vals) : UD.robustRange(vals); if (!rr) { note.textContent = T.mine_empty || "no values"; return; }
+      let [lo, hi] = rr; if (hi === lo) { lo -= 0.5; hi += 0.5; }
+      if (m.div && !full) { const a = Math.max(Math.abs(lo), Math.abs(hi)); lo = -a; hi = a; }
+      manualRange={lo,hi};rangeByQuantity.set(mode,{lo,hi});
+      syncRange();redraw();syncClassControls();
+    };
+    autoB.onclick=()=>dataRange(false);if(fullB)fullB.onclick=()=>dataRange(true);
+    if(numericB)numericB.onclick=()=>{sel.value='me';sel.onchange();};
+    syncRange();
+    // own data
+    const symbolMap = () => new Map((EL || []).map(e => [e[1], e[0]]));
+    const quantityS=q('nc-mine-quantity'),unitS=q('nc-mine-unit'),sigmaS=q('nc-mine-sigma'),customUnit=q('nc-mine-custom-unit'),labelI=q('nc-mine-label'),referenceI=q('nc-mine-reference');
+    const appendB=root.querySelector('[data-nc=mine-append]'),replaceB=root.querySelector('[data-nc=mine-replace]');
+    const option=(value,text)=>Object.assign(document.createElement('option'),{value,textContent:text});
+    quantityS.replaceChildren(option('custom',T.mine_custom),...Object.keys(TD.specs).filter(k=>PQ[k]).map(k=>option(k,PQ[k][0])));
+    function syncUnits(preferred){
+      unitS.replaceChildren(...TD.units(quantityS.value).map(u=>option(u,u==='custom'?T.mine_custom:u)));
+      if(TD.units(quantityS.value).includes(preferred))unitS.value=preferred;
+      root.querySelector('.nc-mine-custom-unit').hidden=quantityS.value!=='custom';
+    }
+    syncUnits();
+    const options=()=>({quantity:quantityS.value,unit:unitS.value,customUnit:customUnit.value,valueColumn:colS.value,sigmaColumn:sigmaS.value,label:labelI.value,reference:referenceI.value});
+    function inputError(e){status.textContent=(T.error_prefix||'Check input: ')+(T['mine_error_'+e.message]||e.message);appendB.disabled=replaceB.disabled=true;}
+    function columns(parsed,value=colS.value,sigma=sigmaS.value){
+      colS.replaceChildren(...parsed.valueColumns.map(c=>option(c,c)));if(parsed.valueColumns.includes(value))colS.value=value;
+      sigmaS.replaceChildren(option('',T.mine_unknown),...parsed.valueColumns.map(c=>option(c,c)));if(parsed.valueColumns.includes(sigma)&&sigma!==colS.value)sigmaS.value=sigma;
+    }
+    function build(focus=false){
+      if(!USER.parsed)return false;
+      try{
+        const typed=TD.adapt(USER.parsed,options()),map=new Map(typed.rows.map(r=>[key(r.Z,r.N),r.value]));
+        USER.typed=typed;USER.map=map;USER.column=colS.value;autoCache.clear();
+        const matched=typed.rows.filter(r=>M.has(key(r.Z,r.N))).length,rg=UD.range([...map.values()]);
+        if(rg){MODES.mine.lo=rg[0];MODES.mine.hi=rg[1]>rg[0]?rg[1]:rg[0]+1;}
+        MODES.mine.label=T.m_mine+' ('+typed.unit+')';
+        const colourOption=sel.querySelector('option[value=mine]');if(colourOption)colourOption.textContent=MODES.mine.label;
+        PQ.mine[0]=typed.label||T.m_mine;PQ.mine[2]=typed.unit;
+        appendB.disabled=replaceB.disabled=!typed.massAdoptable;
+        const preview=root.querySelector('.nc-mine-preview');preview.textContent='';
+        if(typed.massAdoptable){
+          try{preview.textContent=T.mine_conversion_preview+' '+TD.massRows(typed).slice(0,3).map((r,i)=>{const normalized=MM.normalize(r,i,catalog);return (r.Z+r.N)+(EL.find(e=>e[0]===r.Z)||[r.Z,'Z'+r.Z])[1]+': '+r.quantity+' = '+r.value+' ± '+(r.uncertainty??T.mine_unknown)+' '+r.unit+(r.quantity==='bea'?' · BE = '+Number((r.value*(r.Z+r.N)).toPrecision(10))+' '+r.unit.replace('/nucleon',''):'')+' → ME = '+Number(normalized.me.toPrecision(10))+' ± '+(normalized.e===null?T.mine_unknown:Number(normalized.e.toPrecision(8)))+' keV';}).join('; ');}catch(e){preview.textContent=T.mine_conversion_preview+' '+(T.loaded_errors[e.message]||e.message);appendB.disabled=replaceB.disabled=true;}
+        }
+        status.textContent=T.mine_status.replace('{m}',matched).replace('{n}',map.size).replace('{e}',USER.parsed.errors.length+typed.errors.length)+' · '+(typed.label||T.m_mine)+' · '+(typed.quantity==='custom'?T.mine_custom:PQ[typed.quantity][0])+' ('+typed.unit+') · '+T.mine_unknown_count.replace('{n}',typed.rows.filter(r=>r.sigma===null).length)+(USER.parsed.duplicates?' · '+T.mine_duplicates.replace('{n}',USER.parsed.duplicates):'');
+        // A replacement user table invalidates any remembered colour limits
+        // for the old table; other published-quantity preferences are retained.
+        manualRange=null;rangeByQuantity.delete('mine');
+        pq.value=typed.quantity==='custom'?'mine':typed.quantity;
+        if(focus){const u=typed.rows[0];chainInput('range').checked=false;root.querySelector('.nc-prange-in').hidden=true;chainInput('xscale').value='data';chainInput('yscale').value='data';chain=M.get(key(u.Z,u.N))||[u.Z,u.N,(EL.find(e=>e[0]===u.Z)||[u.Z,'Z'+u.Z])[1]];}
+        if(mode!=='mine'){sel.value='mine';sel.onchange();}else{syncRange();redraw();}
+        pq.onchange();return true;
+      }catch(e){inputError(e);return false;}
+    }
+    function apply(){
+      try{
+        let text=ta.value,settings=null;
+        if(/^\s*\{/.test(text)&&JSON.parse(text).schema==='traps.typed-data.v1'){
+          settings=TD.restore(text);text=settings.text;
+          TD.adapt(UD.parse(text,{symbolToZ:symbolMap()}),settings.options); // Reject invalid units/settings before touching the working controls.
+        }
+        const parsed=UD.parse(text,{symbolToZ:symbolMap()});if(!parsed.rows.length)throw Error('rows');
+        if(settings){
+          const o=settings.options;quantityS.value=o.quantity||'custom';syncUnits(o.unit);customUnit.value=o.customUnit||'';labelI.value=o.label||'';referenceI.value=o.reference||'';ta.value=text;
+          columns(parsed,o.valueColumn,o.sigmaColumn);
+          for(const control of root.querySelectorAll('[data-series],[data-model-series]')){const id=control.dataset.series||'model:'+control.dataset.modelSeries;if(typeof settings.series?.[id]==='boolean')control.checked=settings.series[id];}
+        }else columns(parsed);
+        USER.parsed=parsed;build(true);if(settings)Promise.allSettled(selectedModels().map(k=>loadModels(k))).then(()=>plotChain());
+      }catch(e){inputError(e);}
+    }
+    root.querySelector('[data-nc="mine-apply"]').onclick = apply;
+    root.querySelector('[data-nc="mine-clear"]').onclick = () => { USER.map = new Map(); USER.parsed = USER.typed = null; autoCache.clear(); manualRange = null; rangeByQuantity.delete('mine'); ta.value = ""; colS.replaceChildren();sigmaS.replaceChildren(option('',T.mine_unknown));appendB.disabled=replaceB.disabled=true; status.textContent = "";root.querySelector('.nc-mine-preview').textContent=''; if (mode === "mine") { syncRange(); redraw(); }plotChain(); };
+    colS.onchange=()=>{if(sigmaS.value===colS.value)sigmaS.value='';build();};sigmaS.onchange=unitS.onchange=()=>build();
+    quantityS.onchange=()=>{syncUnits();build();};for(const input of [customUnit,labelI,referenceI])input.addEventListener('change',()=>build());
+    for(const [button,method]of [[appendB,'append'],[replaceB,'replace']])button.onclick=()=>{
+      try{if(!build())return;const table=measured[method](TD.massRows(USER.typed));status.textContent+=' · '+T.mine_adopted.replace('{n}',USER.typed.rows.length)+(table.errors.some(e=>e.code==='weighted_sigma')?' · '+T.mine_weighted_sigma:'');}catch(e){inputError(e);}
+    };
+    root.querySelector('[data-nc=mine-save]').onclick=()=>{
+      try{if(!build())return;const checked={};for(const control of root.querySelectorAll('[data-series],[data-model-series]'))checked[control.dataset.series||'model:'+control.dataset.modelSeries]=control.checked;X.save(new Blob([JSON.stringify(TD.portable(ta.value,options(),checked),null,2)],{type:'application/json'}),'typed-chart-input-'+X.stamp()+'.json');}catch(e){inputError(e);}
+    };
+    fileI.onchange = async () => { const f = fileI.files[0]; if (!f) return; try { if (f.size > 5000000) throw Error("file larger than 5 MB"); ta.value = await f.text(); apply(); } catch (e) { status.textContent = (T.error_prefix || "Check input: ") + e.message; } finally { fileI.value = ""; } };
+  }
   if (msel) msel.onchange = () => setSource(msel.value);
-  if (ovl) ovl.addEventListener("change", e => { if (e.target.dataset.path && e.target.checked && !Object.keys(PATHS).length) loadIndex().then(draw).catch(modelFailure); draw(); });
+  /* Chart overlays deliberately distinguish checkboxes that alter a visible
+     contour from a selected overlay with no evaluated crossing points.
+     Without this feedback, valid zero-point drip lines look like broken UI. */
+  const ovlFeedback=root.querySelector('[data-nc-overlay-feedback]');
+  const reportOverlays=()=>{
+    if(!ovl||!ovlFeedback)return;
+    const active=[...ovl.querySelectorAll('input[data-drip]:checked,input[data-opt]:checked,input[data-path]:checked')];
+    const zh=document.documentElement.lang.startsWith('zh');
+    const total=active.length,parts=[];
+    for(const cb of active){
+      if(cb.dataset.opt){
+        parts.push(cb.dataset.opt==='nz'?'N = Z':zh?'幻数线':'Magic-number lines');
+      }else if(cb.dataset.drip){
+        const name='S'+(cb.dataset.drip.startsWith('s2')?'₂':'')+(cb.dataset.drip.endsWith('n')?'ₙ':'ₚ');
+        const n=rows.length&&(src==='ame'||MOD[src])?dripLine(cb.dataset.drip).length:null;
+        parts.push(name+' = 0: '+(n==null?'…':String(n))+
+          (n===0?(zh?'（没有可确认的零交叉）':' (no confirmed crossing)'):''));
+      }else if(cb.dataset.path){
+        const name=cb.dataset.path==='r'?'r':'rp',record=PATHS[name];
+        parts.push(name+'-path: '+(record?.pts?.length??(zh?'加载中':'loading'))+
+          (zh?' 个参考点':' reference points'));
+      }
+    }
+    ovlFeedback.textContent=(zh?'叠加层':'Overlays')+': '+total+' · '+
+      (parts.length?parts.join(' · '):(zh?'全部关闭':'all off'))+
+      (zh?'。仅画出已具备数据的线；零交叉未必存在。':
+        '. A selected contour may have no evaluated crossing points.');
+    ovlFeedback.dataset.count=String(total);
+    ovlFeedback.dataset.ready=rows.length?'true':'false';
+  };
+  if(ovl){
+    ovl.addEventListener('change',e=>{
+      const cb=e.target.closest('input[data-drip],input[data-opt],input[data-path]');
+      if(!cb)return;
+      if(cb.dataset.path&&cb.checked&&!Object.keys(PATHS).length){
+        loadIndex().then(()=>{draw();reportOverlays();}).catch(error=>{
+          modelFailure();if(ovlFeedback)ovlFeedback.textContent=(document.documentElement.lang.startsWith('zh')?'无法加载路径数据':'Reference paths unavailable')+': '+error.message;
+        });
+      }
+      draw();reportOverlays();
+    });
+    const setAll=(checked,defaultOnly=false)=>{
+      ovl.querySelectorAll('input[type=checkbox]').forEach(box=>{
+        box.checked=defaultOnly?false:checked;
+      });
+      draw();reportOverlays();
+    };
+    root.querySelector('[data-nc-overlay-clear]')?.addEventListener('click',()=>setAll(false));
+    root.querySelector('[data-nc-overlay-default]')?.addEventListener('click',()=>setAll(false,true));
+  }
   fsel.innerHTML = Object.entries(FILTERS).map(([k, f]) => `<option value="${k}">${f[0]}</option>`).join("");
-  fsel.onchange = () => { filt = fsel.value; draw(); updateChartCount(); };
+  fsel.onchange=()=>{
+    filt=fsel.value;autoCache.clear();drawLegend();draw();drawStats();
+    syncRangeControls();
+    updateChartCount();
+  };
   function searchAndZoom(){
     if(!chartReady||!catalog)return false;
     search.setCustomValidity("");
@@ -1153,64 +1853,69 @@
   new ResizeObserver(resize).observe(cv); new ResizeObserver(resize).observe(pc); addEventListener("resize", resize);
   new MutationObserver(()=>{updateInk();draw();drawPlot();drawResidual();}).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-theme']});
 
-  const initializationEpoch=loadEpoch;
-  const reactionURL=root.getAttribute('data-reactions'+(evaluationYear==='2020'?'-2020':''));
-  const evaluatedRequest=fetch(reactionURL).then(response=>{
+  // Fetch the published rct1/rct2 Q tables in parallel, but do NOT block
+  // displaying the mass/state chart on a ~9.5 MB reaction-energy JSON payload.
+  // A recorded evaluated Q uncertainty only becomes available after hydration.
+  void fetch(root.dataset.reactions).then(response=>{
     if(!response.ok)throw new Error('Published '+EDITION.ame+' reference table unavailable');
     return response.json();
   }).then(data=>{
     const adapter=window.ZGAMEEvaluated.fromData(data);
-    if(adapter.edition!==EDITION.ame)throw new Error('Reaction table does not match selected '+EDITION.ame);
-    return {data,adapter};
-  }).catch(error=>{
-    console.warn('Published '+EDITION.ame+' reaction values unavailable; independent-mass fallback',error);return null;
-  });
-  Promise.all([fetch(sources.chart).then(r=>{if(!r.ok)throw new Error('Nuclear chart data unavailable ('+r.status+')');return r.json();}),P.loadEvaluation(root,evaluationYear)]).then(([d,c]) => {
-    if(initializationEpoch!==loadEpoch)return;
-    validateChartPair(d,c,EDITION,null);
-    catalog=c;
-    rows=d.rows;EL=d.elements;M.clear();massOrigins.clear();
-    for(const r of rows){
-      M.set(key(r[0],r[1]),r);
-      try{massOrigins.set(key(r[0],r[1]),c.atom(r[0]+r[1],r[2],0).source);}
-      catch(_){r.massUnavailable=true;}
+    if(!adapter||adapter.edition!==EDITION.ame)throw Error('Reaction table does not match selected '+EDITION.ame);
+    if(chartReady)validateChartPair({rows,elements:EL,source:EDITION.ame+' '+EDITION.nubase},catalog,EDITION,{data,adapter});
+    evaluated=adapter;evaluatedData=data;evaluatedWarning=false;
+    updateReactionStatus('ready');
+    if(chartReady){
+      memo.clear();autoCache.clear();dripCache.clear();
+      drawLegend();draw();
+      if(chain)plotChain();
+      if(pin)showCard(pin);
     }
+  }).catch(error=>{
+    evaluatedWarning=true;
+    updateReactionStatus('error',error.message);
+    console.warn('Published '+EDITION.ame+' reaction values unavailable; independent-mass fallback',error);
+    if(chartReady&&pin)showCard(pin);
+  });
+  Promise.all([fetch(root.dataset.src).then(r=>{if(!r.ok)throw new Error("Nuclear data unavailable");return r.json();}),P.load(root.dataset.catalogue,root.dataset.ame)]).then(([d,c]) => {
+    if(c.metadata.mass_edition!==EDITION.ame||c.metadata.state_edition!==EDITION.nubase)throw Error('Mass and state catalogue do not match selected evaluation');
+    validateChartPair(d,c,EDITION,null);
+    if(evaluated){try{validateChartPair(d,c,EDITION,{data:evaluatedData,adapter:evaluated});}catch(error){evaluated=null;evaluatedData=null;evaluatedWarning=true;updateReactionStatus('error',error.message);}}
+    catalog=c;
+    // The chart's selected evaluated mass table is authoritative for ALL
+    // comparison captions. Set this synchronously at data-readiness time,
+    // independent of whether the advanced importer has initialized.
+    const editionHeader=root.querySelector('[data-nc-mass-evaluation]');
+    if(editionHeader){
+      const label=catalog.metadata?.mass_edition||EDITION.ame;
+      editionHeader.textContent=label;
+      editionHeader.dataset.evaluation=label;
+    }
+    rows=d.rows;EL=d.elements;M.clear();massOrigins.clear();
+    for(const r of rows){M.set(key(r[0],r[1]),r);try{massOrigins.set(key(r[0],r[1]),c.atom(r[0]+r[1],r[2],0).source);}catch(_){r.massUnavailable=true;}}
     MEn=get(0,1);MEH=get(1,0);MEa=get(2,2);
-    if(!MEn||!MEH||!MEa)throw new Error('Selected evaluation lacks required neutron, hydrogen or helium reference mass');
+    if(!MEn||!MEH||!MEa)throw Error('Selected evaluation lacks neutron, hydrogen or helium reference mass');
     memo.clear();dripCache.clear();
-    root.querySelector('.nc-count').textContent=`${rows.length} ${T.nuclides} · ${rows.reduce((a,r)=>a+r[11].length,0)} ${T.state_count}`;
-    const badge=root.querySelector('.nc-evaluation-provenance');
-    if(badge)badge.textContent=c.metadata.mass_edition+' + '+c.metadata.state_edition;
-    chartReady=true;setInteractive(true);root.setAttribute('aria-busy','false');
-    if(status)status.textContent=T.evaluation_reactions_loading;
-    measured=window.ZGMeasuredMassUI.attach(root,T,catalog,get,table=>{inputTable=table;memo.clear();plotChain();draw();if(pin)showCard(pin);impactRebuild();});
+    root.querySelector(".nc-count").textContent = `${rows.length} ${T.nuclides} · ${rows.reduce((a,r)=>a+r[11].length,0)} ${T.state_count}`;
+    measured=window.ZGMeasuredMassUI.attach(root,T,catalog,get,table=>{
+      // A newly adopted/removed input changes stencils and may shift the extrema.
+      // Clear the automatic range as well as derived-value memoization; otherwise
+      // the colourbar can reflect a previous imported mass table.
+      inputTable=table;memo.clear();autoCache.clear();
+      drawLegend();draw();syncColourControls();plotChain();
+      if(pin)showCard(pin);impactRebuild();
+    });
     inputTable=measured.table();
-    loadIndex().catch(modelFailure);
-    buildPT();drawLegend();fit();fsel.onchange();
+    chartReady=true;root.dataset.chartReady='true';
+    loadIndex().then(()=>{draw();reportOverlays();}).catch(error=>{modelFailure();reportOverlays();});
+    buildPT(); drawLegend(); fit(); fsel.onchange(); reportOverlays();
     function openBookmark(){
-      const params=new URLSearchParams(location.search);
-      if(P.evaluationYear(location.search)!==evaluationYear){location.reload();return true;}
-      const name=params.get('nuclide');if(!name)return false;
+      const params=new URLSearchParams(location.search),name=params.get('nuclide');if(!name)return false;
       const state=lookupBookmark(catalog,params),r=state&&M.get(key(state.Z,state.N));
       if(!r){card.hidden=false;card.textContent=T.notfound;return true;}
       search.value=name+(state.source_state_index?'['+state.label+']':'');selectedState=state.id;pin=r;zoomTo(r);showCard(r);plotChain(r);return true;
     }
     addEventListener('popstate',openBookmark);
     if(!openBookmark()){const sn=rows.find(r=>r[0]===50&&r[1]===50);pchain.value='Z';plotChain(sn);}
-    // The larger evaluated-reaction table is optional and arrives after the
-    // searchable mass/state chart. Its values replace independent estimates
-    // only after source checks; the active selection and view are preserved.
-    evaluatedRequest.then(reference=>{
-      if(initializationEpoch!==loadEpoch)return;
-      try{validateChartPair(d,c,EDITION,reference);}catch(error){console.warn(error);reference=null;}
-      evaluated=reference?.adapter||null;evaluatedData=reference?.data||null;evaluatedWarning=!reference;evaluatedLoading=false;root.dataset.reactionStatus=reference?'ready':'unavailable';
-      memo.clear();dripCache.clear();if(status)status.textContent=evaluatedWarning?cardT.unavailable:'';
-      drawLegend();draw();plotChain();if(pin)showCard(pin);
-    });
-  }).catch(error=>{
-    if(initializationEpoch!==loadEpoch)return;
-    chartReady=false;setInteractive(false);if(editionSelect)editionSelect.disabled=false;root.setAttribute('aria-busy','false');
-    console.error('Nuclear chart initialization failed',error);card.hidden=false;card.textContent=T.evaluation_error+' '+error.message;
-    if(status){status.textContent=card.textContent;status.setAttribute('role','alert');}
-  });
+  }).catch(error => { console.error('Nuclear chart initialization failed',error);card.hidden = false; card.textContent = "Chart data could not load."; });
 })();

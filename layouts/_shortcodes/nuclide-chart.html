@@ -1,6 +1,6 @@
 {{- /*
   Interactive chart of nuclides (AME2026 / NUBASE2026) + periodic table.  Usage: {{< nuclide-chart >}}
-  Data: paired 2026 or historical 2020 assets (python3 tools/import_ame2026.py). Code: static/js/nuclide-chart.js
+  Data: static/data/nubase2026.json (python3 tools/make_chart_nubase.py). Code: static/js/nuclide-chart.js
 */ -}}
 {{- $lang := site.Language.Lang -}}
 {{- $k := cond (hasPrefix $lang "zh") "zh" $lang -}}
@@ -34,22 +34,24 @@
   "f_dmagic" "二重魔法核：Z も N も魔法数。" "f_magic" "魔法数 {k}——閉殻。" "f_nz" "N = Z：陽子数と中性子数が等しい。" "f_mirror" "鏡像核は {m}。" "f_light" "この元素の既知で最も軽い同位体。" "f_heavy" "この元素の既知で最も重い同位体。" "f_nunb" "中性子ドリップラインの外（Sₙ < 0）。" "f_punb" "陽子ドリップラインの外（Sₚ < 0）。" "f_year" "{y} 年に初めて同定——{n} 年前。" "f_be" "全結合エネルギー {e} MeV：原子核は自由な核子より {p}% 軽い。" "f_left" "試料は1日後に {p}% 残ります。" "filter" "表示" "fl_all" "全核種" "fl_meas" "実測質量" "fl_extr" "外挿質量（#）" "fl_stable" "安定核" "fl_hl" "半減期既知" "fl_iso" "アイソマーあり" "fl_magic" "Z か N が魔法数" "p_iso" "同位体系列" "p_isot" "同中性子体系列" "p_isob" "同重体系列" "points" "点" "p_hint" "核図表の原子核をクリックすると系列をプロットします。" "hashnote" "# = 系統性からの外挿値（AME2026/NUBASE2026 と同じ）" "errnote" "AME2026 表のエネルギーには評価不確かさを使用。未掲載、新入力、模型の導出量は独立な質量から伝播（AME 相関は無視）" "plot" "誤差棒つき系列プロット" "pq" "物理量" "pchain" "系列" "png" "PNG（高解像度）" "csv" "CSV データ" "video" "動画ツアー"))
 -}}
 {{- $t := index $L $k | default $en -}}
-{{- if eq $k "fr" }}{{ $t = merge $t (dict "title" "Carte des nucléides — AME2026 / NUBASE2026" "note" "Zoomez avec la molette ou les boutons +/−, faites glisser la carte pour la déplacer et cliquez sur une case pour afficher les données du noyau. Recherchez, par exemple, 100Sn ou Cs-133. Les lignes indiquent les nombres magiques et N = Z." "colour" "Colorer selon" "search" "Rechercher un nucléide" "in" "Agrandir" "out" "Réduire" "fit" "Carte entière" "random" "Au hasard" "pt" "Tableau périodique — cliquez sur un élément pour accéder à ses isotopes" "ptnote" "L’intensité de la couleur augmente avec le nombre d’isotopes connus." "m_decay" "Mode de désintégration" "m_hl" "Demi-vie" "m_bea" "Énergie de liaison par nucléon" "m_me" "Excès de masse" "m_sn" "Énergie de séparation d’un neutron Sₙ" "m_s2n" "Énergie de séparation de deux neutrons S₂ₙ" "m_sp" "Énergie de séparation d’un proton Sₚ" "m_qb" "Énergie Q de désintégration β⁻" "m_qa" "Énergie Q de désintégration α" "m_dme" "Incertitude de masse" "m_est" "Masse mesurée ou extrapolée" "m_year" "Année de découverte" "m_iso" "Nombre d’isomères" "m_eo" "Parité de Z et N" "stable" "stable" "punst" "non lié vis-à-vis de l’émission de particules" "measured" "mesurée" "extrap" "extrapolée (#)" "hl" "Demi-vie" "decay" "Désintégration" "me" "Excès de masse" "disc" "Découvert en" "isomers" "isomères" "abund" "abondance" "known" "isotopes connus" "nuclides" "nucléides" "notfound" "Aucun résultat — essayez 100Sn, par exemple." "f_dmagic" "Doublement magique : Z et N sont des nombres magiques." "f_magic" "{k} magique — couche fermée." "f_nz" "N = Z : autant de protons que de neutrons." "f_mirror" "Son noyau miroir est {m}." "f_light" "Isotope connu le plus léger de cet élément." "f_heavy" "Isotope connu le plus lourd de cet élément." "f_nunb" "Émission d’un neutron énergétiquement permise (Sₙ < 0)." "f_punb" "Émission d’un proton énergétiquement permise (Sₚ < 0)." "f_year" "Identifié pour la première fois en {y}, il y a {n} ans." "f_be" "Énergie de liaison totale : {e} MeV, soit un défaut de masse relatif de {p} % dans la convention affichée." "f_left" "Il resterait {p} % d’un échantillon initial après une journée." "filter" "Afficher" "fl_all" "Tous les nucléides" "fl_meas" "Masses mesurées" "fl_extr" "Masses extrapolées (#)" "fl_stable" "Stables" "fl_hl" "Demi-vie connue" "fl_iso" "Avec isomères" "fl_magic" "Z ou N magique" "p_iso" "Chaîne isotopique" "p_isot" "Chaîne isotonique" "p_isob" "Chaîne isobarique" "points" "points" "p_hint" "Cliquez sur un noyau dans la carte pour tracer sa chaîne." "hashnote" "# : estimation à partir de la systématique (extrapolation), selon l’évaluation sélectionnée." "errnote" "Les énergies tabulées par l’AME utilisent les incertitudes évaluées ; les grandeurs non tabulées, les nouvelles masses et les modèles utilisent une propagation indépendante des masses (corrélations AME négligées)." "plot" "Courbes des chaînes avec barres d’incertitude" "pq" "Grandeur" "pchain" "Chaîne" "png" "PNG (haute résolution)" "csv" "Données CSV" "video" "Visite vidéo") }}{{ end -}}
 {{- with hugo.Data.nuclide_chart_labels }}{{ $t = merge $t (index . "en") (index . $k | default dict) }}{{ end -}}
-{{- $t = merge $t (index hugo.Data.chart_state_labels "en") (index hugo.Data.chart_state_labels $k | default dict) -}}
-{{- $t = merge $t (index hugo.Data.chain_labels "en") (index hugo.Data.chain_labels $k | default dict) -}}
-{{- $t = merge $t (index hugo.Data.measured_labels "en") (index hugo.Data.measured_labels $k | default dict) -}}
-{{- $t = merge $t (index hugo.Data.mass_filter_labels "en") (index hugo.Data.mass_filter_labels $k | default dict) -}}
+{{- $t = merge $t (index hugo.Data.chart_state_labels $k) -}}
+{{- $t = merge $t (index hugo.Data.chain_labels $k) -}}
+{{- $t = merge $t (index hugo.Data.measured_labels $k) -}}
+{{- $t = merge $t (index hugo.Data.mass_filter_labels $k) -}}
 {{- if not .Page.Params.independentPanel }}{{ partial "zg/independent-panels.html" .Page }}{{ end -}}
-<section id="nuclear-chart" tabindex="-1" class="zg-card nc" data-nuclide-chart data-catalogue="{{ "data/nuclear-states2026.json" | relURL }}?v={{ readFile "static/data/nuclear-states2026.json" | sha256 }}" data-ame="{{ "data/ame2026.json" | relURL }}?v={{ readFile "static/data/ame2026.json" | sha256 }}" data-src="{{ "data/nubase2026.json" | relURL }}?v={{ readFile "static/data/nubase2026.json" | sha256 }}" data-reactions="{{ "data/ame2026-reactions.json" | relURL }}?v={{ readFile "static/data/ame2026-reactions.json" | sha256 }}" data-catalogue-2020="{{ "data/nuclear-states.json" | relURL }}?v={{ readFile "static/data/nuclear-states.json" | sha256 }}" data-ame-2020="{{ "data/ame2020.json" | relURL }}?v={{ readFile "static/data/ame2020.json" | sha256 }}" data-src-2020="{{ "data/nubase2020.json" | relURL }}?v={{ readFile "static/data/nubase2020.json" | sha256 }}" data-reactions-2020="{{ "data/ame2020-reactions.json" | relURL }}?v={{ readFile "static/data/ame2020-reactions.json" | sha256 }}" data-models="{{ "data/massmodels-index.json" | relURL }}?v={{ readFile "static/data/massmodels-index.json" | sha256 }}" data-labels="{{ $t | jsonify }}">
+<section class="zg-card nc" id="nuclide-chart" data-nuclide-chart data-aux="{{ "data/research-cache/" | relURL }}" data-edition="2026" data-catalogue="{{ "data/nuclear-states2026.json" | relURL }}" data-ame="{{ "data/ame2026.json" | relURL }}" data-src="{{ "data/nubase2026.json" | relURL }}" data-reactions="{{ "data/ame2026-reactions.json" | relURL }}?v={{ readFile "static/data/ame2026-reactions.json" | sha256 }}" data-ame-2020="{{ "data/ame2020.json" | relURL }}" data-src-2020="{{ "data/nubase2020.json" | relURL }}" data-catalogue-2020="{{ "data/nuclear-states.json" | relURL }}" data-reactions-2020="{{ "data/ame2020-reactions.json" | relURL }}?v={{ readFile "static/data/ame2020-reactions.json" | sha256 }}" data-models="{{ "data/massmodels-index.json" | relURL }}?v={{ readFile "static/data/massmodels-index.json" | sha256 }}" data-labels="{{ $t | jsonify }}">
   <h2>{{ $t.title }}</h2>
-  <div class="nc-bar"><label>{{ $t.evaluation }} <select name="nc-edition" data-nc-fixed-edition><option value="2026">AME2026 / NUBASE2026</option><option value="2020">AME2020 / NUBASE2020</option></select></label><span class="nc-evaluation-provenance zg-small"></span></div>
-  <p class="nc-load-status zg-small" role="status" aria-live="polite">{{ $t.evaluation_loading }}</p>
   <p class="zg-muted">{{ $t.note }} <span class="nc-count"></span></p>
+  <p class="zg-muted zg-small nc-reaction-status" data-nc-reaction-status data-ready="loading" role="status" aria-live="polite">{{ if hasPrefix site.Language.Lang "zh" }}核素图先加载基态/核态数据；AME 反应能与评价误差将随后载入（加载前的差分不代表完整评价协方差）。{{ else }}Loading nuclide masses/states first; evaluated AME reaction energies and uncertainties will follow. Recalculated quantities before hydration are not official covariance results.{{ end }}</p>
   {{ partial "zg/control-help.html" "chart" }}
   <div class="nc-bar">
+    <label>{{ if hasPrefix site.Language.Lang "zh" }}核质量评价版本{{ else }}Mass / nuclear-state evaluation{{ end }} <select name="nc-edition" aria-label="AME and NUBASE evaluation edition"><option value="2026" selected>AME2026 + NUBASE2026 (default)</option><option value="2020">AME2020 + NUBASE2020 (historical)</option></select></label>
+    <span class="nc-evaluation-provenance zg-muted" role="status">© AMDC · <a href="https://amdc.impcas.ac.cn/masstables/Ame2026/filel.html" target="_blank" rel="noopener">AME2026 · official masses, reaction energies, NUBASE states</a></span>
     <label>{{ $t.colour }} <select name="nc-colour"></select></label>
     <label>{{ $t.filter }} <select name="nc-filter"></select></label> <small class="nc-fcount"></small>
+    <label>{{ $t.par_z }} <select name="nc-zpar"><option value="all">{{ $t.par_all }}</option><option value="odd">{{ $t.par_odd }}</option><option value="even">{{ $t.par_even }}</option></select></label>
+    <label>{{ $t.par_n }} <select name="nc-npar"><option value="all">{{ $t.par_all }}</option><option value="odd">{{ $t.par_odd }}</option><option value="even">{{ $t.par_even }}</option></select></label>
   {{- $searchZoom := index (dict "en" "Search & zoom" "zh" "搜索并放大" "fi" "Hae ja lähennä" "de" "Suchen & zoomen" "ja" "検索して拡大" "fr" "Rechercher et zoomer") $k | default "Search & zoom" -}}
     <input type="search" name="nc-search" enterkeyhint="search" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="{{ $t.search }} (100Sn)" aria-label="{{ $t.search }}">
     <button type="button" class="zg-btn" data-nc="search-zoom">{{ $searchZoom }}</button>
@@ -58,6 +60,55 @@
     <button type="button" class="zg-btn zg-btn-ghost" data-nc="fit">{{ $t.fit }}</button>
     <button type="button" class="zg-btn zg-btn-ghost" data-nc="random">🎲 {{ $t.random }}</button>
   </div>
+  <div class="nc-bar nc-rangebar">
+    <label class="nc-chk"><input type="checkbox" name="nc-range-manual"> {{ $t.range_manual }}</label>
+    <label>{{ $t.range_min }} <input type="number" name="nc-range-min" step="any" aria-label="{{ $t.range_min }}"></label>
+    <label>{{ $t.range_max }} <input type="number" name="nc-range-max" step="any" aria-label="{{ $t.range_max }}"></label>
+    <button type="button" class="zg-btn zg-btn-ghost" data-nc="range-full">{{ $t.range_full }}</button>
+    <button type="button" class="zg-btn zg-btn-ghost" data-nc="range-auto">{{ $t.range_auto }}</button>
+    <button type="button" class="zg-btn zg-btn-ghost" data-nc="range-numeric" hidden>{{ $t.range_choose_numeric }}</button>
+    <small class="nc-range-note" role="status" aria-live="polite"></small>
+  </div>
+  <div class="nc-bar nc-classbar">
+    <label class="nc-chk"><input type="checkbox" name="nc-classes"> {{ $t.cl_use }}</label>
+    <label>{{ $t.cl_n }} <input type="number" name="nc-class-n" min="3" max="20" step="1" value="9" disabled></label>
+    <label>{{ $t.cl_method }} <select name="nc-class-method" disabled><option value="equal">{{ $t.cl_equal }}</option><option value="quantile">{{ $t.cl_quantile }}</option><option value="manual">{{ $t.cl_manual }}</option></select></label>
+    <input type="text" name="nc-class-edges" placeholder="-1000, -500, 0, 500, 1000" aria-label="{{ $t.cl_edges }}" spellcheck="false" hidden disabled>
+    <label>{{ $t.cl_scheme }} <select name="nc-class-scheme" disabled><option value="default">{{ $t.cl_scheme_default }}</option><option value="viridis">{{ $t.cl_scheme_viridis }}</option></select></label>
+    <small class="nc-class-note" role="status"></small>
+  </div>
+  <details class="nc-explanation nc-class-help"><summary>💡 {{ $t.cl_help_t }}</summary><p class="zg-small">{{ $t.cl_help }}</p></details>
+  <div class="nc-bar nc-viewbar">
+    <label class="nc-chk"><input type="checkbox" name="nc-isomark"> {{ $t.opt_isomark }}</label>
+    <label>{{ $t.opt_empty }} <input type="color" name="nc-empty" value="#e5e7eb"></label>
+  </div>
+  <p class="nc-hotkeys zg-small zg-muted"><b>{{ $t.hk_title }}:</b> {{ $t.hk_text }} <span class="nc-hotkey-status" role="status" aria-live="polite"></span></p>
+  <details class="nc-mine"><summary>{{ $t.mine_title }}</summary>
+    <p class="zg-muted">{{ $t.mine_help }}</p>
+    <p class="zg-small">{{ $t.mine_typed_help }}</p>
+    <p class="zg-small"><strong>{{ $t.mine_global_assignment }}</strong></p>
+    <textarea name="nc-mine-text" rows="6" spellcheck="false" aria-label="{{ $t.mine_title }}" placeholder="50,50,8"></textarea>
+    <div class="nc-bar">
+      <label>{{ $t.mine_file }} <input type="file" name="nc-mine-file" accept=".csv,.tsv,.txt,.json"></label>
+      <label>{{ $t.mine_column }} <select name="nc-mine-col"></select></label>
+      <label>{{ $t.mine_quantity }} <select name="nc-mine-quantity"></select></label>
+      <label>{{ $t.mine_unit }} <select name="nc-mine-unit"></select></label>
+      <label class="nc-mine-custom-unit">{{ $t.mine_unit_label }} <input name="nc-mine-custom-unit" value="{{ $t.mine_arbitrary_unit }}" maxlength="80"></label>
+      <label>{{ $t.mine_sigma }} <select name="nc-mine-sigma"><option value="">{{ $t.mine_unknown }}</option></select></label>
+      <label>{{ $t.mine_label }} <input name="nc-mine-label" value="{{ $t.m_mine }}" maxlength="120"></label>
+      <label>{{ $t.mine_reference }} <input name="nc-mine-reference" maxlength="500"></label>
+      <button type="button" class="zg-btn" data-nc="mine-apply">{{ $t.mine_apply }}</button>
+      <button type="button" class="zg-btn zg-btn-ghost" data-nc="mine-clear">{{ $t.mine_clear }}</button>
+    </div>
+    <div class="nc-bar">
+      <button type="button" class="zg-btn zg-btn-ghost" data-nc="mine-save">{{ $t.mine_save }}</button>
+      <button type="button" class="zg-btn zg-btn-ghost" data-nc="mine-append" disabled>{{ $t.mine_append }}</button>
+      <button type="button" class="zg-btn zg-btn-ghost" data-nc="mine-replace" disabled>{{ $t.mine_replace }}</button>
+    </div>
+    <p class="zg-small">{{ $t.mine_adopt_help }}</p>
+    <p class="nc-mine-status" role="status"></p>
+    <p class="nc-mine-preview zg-small"></p>
+  </details>
   <div class="nc-bar nc-bar2">
     <label>{{ index (dict "en" "Mass source (and drip lines)" "zh" "质量来源（及滴线）" "fi" "Massalähde (ja tippurajat)" "de" "Massenquelle (und Abbruchlinien)" "ja" "質量データ源（およびドリップ線）" "fr" "Source des masses (et limites de liaison)") $k | default "Mass source (and drip lines)" }} <select name="nc-model"><option value="ame">AME2026 ({{ $t.mod_exp }})</option></select></label>
     <span class="nc-ovl">{{ $t.ovl }}:
@@ -70,16 +121,22 @@
       <label class="nc-chk"><input type="checkbox" data-path="r"><i style="background:#d97706;border-radius:50%"></i>{{ $t.rpath }}</label>
       <label class="nc-chk"><input type="checkbox" data-path="rp"><i style="background:#00873e;border-radius:50%"></i>{{ $t.rppath }}</label>
     </span>
+    <button type="button" class="zg-btn zg-btn-ghost" data-nc-overlay-default>{{ if hasPrefix site.Language.Lang "zh" }}恢复默认（全部关闭）{{ else }}Reset overlays{{ end }}</button>
+    <button type="button" class="zg-btn zg-btn-ghost" data-nc-overlay-clear>{{ if hasPrefix site.Language.Lang "zh" }}清除叠加{{ else }}Clear overlays{{ end }}</button>
   </div>
+  <p class="nc-overlay-status zg-small zg-muted" data-nc-overlay-feedback role="status" aria-live="polite"></p>
   <div class="nc-bar"><label>{{ $t.line_width }} <select name="nc-line-width"><option value="0.5">0.50 px</option><option value="1" selected>1.00 px</option><option value="1.5">1.50 px</option><option value="2">2.00 px</option></select></label><small>{{ $t.export_hint }}</small></div>
   <p class="nc-mref zg-small zg-muted"></p>
   <p class="zg-small nc-source-info" data-nc-source-info aria-live="polite"></p>
   <p class="zg-small zg-muted">{{ index (dict "en" "Reference metadata / filters remain tied to the evaluated catalogue. Missing values are not filled from another mass source. Drip lines require a positive-to-nonpositive separation-energy crossing; a table edge is not a drip line." "zh" "参考核性质及筛选仍基于评价目录。缺失值不以其他质量源填充。滴线要求分离能从正变为非正；表格边界不等于滴线。" "fi" "Viitetiedot ja suodattimet perustuvat arvioituun luetteloon. Puuttuvia arvoja ei täytetä toisesta massalähteestä. Tippuraja edellyttää positiivisen erotusenergian muuttumista ei-positiiviseksi." "de" "Referenzdaten und Filter bleiben am evaluierten Katalog orientiert. Fehlende Werte werden nicht aus anderen Massenquellen ergänzt. Abbruchlinien erfordern einen Übergang der Separationsenergie von positiv zu nichtpositiv." "ja" "参照核特性とフィルタは評価カタログに基づきます。欠損値を別の質量源で補完しません。ドリップ線には分離エネルギーの正から非正への交差が必要です。" "fr" "Les métadonnées et filtres de référence restent liés au catalogue évalué. Les valeurs manquantes ne sont pas complétées par une autre source. Une limite exige un passage de l’énergie de séparation de positive à non positive.") $k | default "Reference metadata remain tied to the evaluated catalogue." }}</p>
   <div class="nc-stage">
-    <canvas class="nc-canvas" width="960" height="600" aria-label="{{ $t.title }}"></canvas>
+    <canvas class="nc-canvas" width="960" height="600" data-nc-aria-label="title" aria-label="{{ $t.title }}"></canvas>
     <aside class="nc-card" hidden></aside>
   </div>
   <p class="nc-legend"></p>
+  <p class="nc-statbox zg-small" role="status" aria-live="polite"></p>
+  <div class="nc-edhint zg-small" role="status" aria-live="polite" hidden></div>
+  <details class="nc-editions"><summary>🗂 {{ $t.ed_title }}</summary><p class="zg-small">{{ $t.ed_intro }}</p><div class="nc-table-scroll nc-ed-table"></div><p class="zg-small zg-muted">{{ $t.ed_note }}</p></details>
   {{- $exportColorLabel := index (dict "en" "Include color bar / color key in saved figure" "zh" "保存图片时包含色标／颜色图例" "fi" "Sisällytä väripalkki tai väriselite tallennettavaan kuvaan" "de" "Farbbalken / Farblegende in gespeicherter Abbildung anzeigen" "ja" "保存する図にカラーバー／色凡例を含める" "fr" "Inclure la barre de couleurs / légende dans la figure enregistrée") $k | default "Include color bar / color key in saved figure" -}}
   <div class="nc-export"><label class="nc-chk"><input type="checkbox" name="nc-export-colorbar" checked> {{ $exportColorLabel }}</label><button type="button" class="zg-btn zg-btn-ghost" data-nc="png">⤓ {{ $t.png }}</button><button type="button" class="zg-btn zg-btn-ghost" data-nc="csv">⤓ {{ $t.csv }}</button><button type="button" class="zg-btn zg-btn-ghost" data-nc="video">⏺ {{ $t.video }}</button></div>
   <h3>📈 {{ $t.plot }}</h3>
@@ -89,29 +146,41 @@
     <label>{{ $t.pq }} <select name="nc-pq" aria-describedby="nc-filter-formula"></select></label>
     <label>{{ $t.pchain }} <select name="nc-pchain"><option value="Z">{{ $t.p_iso }}</option><option value="N">{{ $t.p_isot }}</option><option value="A">{{ $t.p_isob }}</option></select></label>
     <label class="nc-chk"><input type="checkbox" name="nc-lines" checked> {{ $t.p_lines }}</label>
+    <label class="nc-chk"><input type="checkbox" name="nc-gap-lines"> {{ index (dict "en" "Dashed guides across data gaps" "zh" "以虚线跨越缺失数据" "fi" "Katkoviivat data-aukkojen yli" "de" "Gestrichelte Hilfslinien über Datenlücken" "ja" "欠損区間を破線で接続" "fr" "Guides en pointillés à travers les lacunes") $k }}</label>
+    <label class="nc-chk"><input type="checkbox" name="nc-import-lines"> {{ index (dict "en" "Connect imported points" "zh" "连接导入点" "fi" "Yhdistä tuodut pisteet" "de" "Importierte Punkte verbinden" "ja" "インポート点を接続" "fr" "Relier les points importés") $k }}</label>
+    <small class="zg-muted">{{ index (dict "en" "Dashed guides are visual only; no missing values are interpolated." "zh" "虚线仅作视觉引导；不插补缺失数值。" "fi" "Katkoviivat ovat vain visuaalisia ohjeita; arvoja ei interpoloida." "de" "Hilfslinien dienen nur der Orientierung; fehlende Werte werden nicht interpoliert." "ja" "破線は視覚的な補助のみで、欠損値を補間しません。" "fr" "Les guides sont uniquement visuels ; aucune valeur manquante n’est interpolée.") $k }}</small>
     <label class="nc-chk"><input type="checkbox" name="nc-err" checked> {{ $t.p_err }}</label>
+    <label>{{ $t.p_linemode }} <select name="nc-linemode"><option value="series">{{ $t.lm_series }}</option><option value="revised" data-nc-label="lm_revised">{{ $t.lm_revised }}</option><option value="changed">{{ $t.lm_changed }}</option></select></label>
+    <label>{{ $t.p_dodge }} <input type="number" name="nc-dodge" class="nc-num" min="0" max="0.4" step="0.02" value="0"></label>
+    <label class="nc-chk"><input type="checkbox" name="nc-muteame"> <span data-nc-label="p_muteame">{{ $t.p_muteame }}</span></label>
+    <label class="nc-chk"><input type="checkbox" name="nc-merge" checked> {{ $t.p_merge }}</label>
+    <label class="nc-chk"><input type="checkbox" name="nc-legendsplit"> {{ $t.p_legendsplit }}</label>
+    <label>{{ $t.p_preset }} <select name="nc-pubpreset"><option value="">—</option><option value="publication">{{ $t.pp_publication }}</option><option value="default">{{ $t.pp_default }}</option></select></label>
     <span class="nc-prange"><label class="nc-chk"><input type="checkbox" name="nc-range"> {{ $t.p_range }}</label>
       <span class="nc-prange-in" hidden>{{ $t.p_chains }} <input type="number" name="nc-c0" class="nc-num"> – <input type="number" name="nc-c1" class="nc-num"> · {{ $t.p_x }} <input type="number" name="nc-x0" class="nc-num" placeholder="min"> – <input type="number" name="nc-x1" class="nc-num" placeholder="max"></span></span>
   </div>
+  <details class="nc-explanation nc-pub-help"><summary>{{ $t.loaded_hint_toggle }} · {{ $t.p_pub_title }}</summary><p class="zg-small" data-nc-label="p_pub_hint">{{ $t.p_pub_hint }}</p><p class="zg-small" data-nc-label="p_merge_hint">{{ $t.p_merge_hint }}</p></details>
   <p id="nc-filter-formula" class="nc-filter-formula zg-small" hidden></p>
-  <details class="nc-mass-filter-help nc-explanation"><summary>{{ $t.mf_title }}</summary><p>{{ $t.mf_intro }}</p><div class="nc-table-scroll nc-filter-definitions"></div><p>{{ $t.mf_pn_note }}</p><p>{{ $t.mf_convention }}</p><p>{{ $t.mf_missing }}</p><p><a href="https://doi.org/10.1103/PhysRevC.99.064313">Ayet San Andrés et al. (2019) · S₂ₙ</a> · <a href="https://doi.org/10.1103/PhysRevC.107.029901">Erratum (2023)</a> · <a href="https://doi.org/10.1103/PhysRevLett.94.092501">Cakirli et al. (2005) · δVpn</a></p></details>
+  <details class="nc-mass-filter-help nc-explanation"><summary>{{ $t.mf_title }}</summary><p data-nc-label="mf_intro">{{ $t.mf_intro }}</p><div class="nc-table-scroll nc-filter-definitions"></div><p>{{ $t.mf_pn_note }}</p><p>{{ $t.mf_convention }}</p><p>{{ $t.mf_missing }}</p><p><a href="https://doi.org/10.1103/PhysRevC.99.064313">Ayet San Andrés et al. (2019) · S₂ₙ</a> · <a href="https://doi.org/10.1103/PhysRevC.107.029901">Erratum (2023)</a> · <a href="https://doi.org/10.1103/PhysRevLett.94.092501">Cakirli et al. (2005) · δVpn</a></p></details>
   <fieldset class="nc-series"><legend>{{ $t.loaded_series }}</legend>
     <details class="nc-explanation"><summary>{{ $t.loaded_hint_toggle }}</summary><p class="zg-small">{{ $t.loaded_select_hint }}</p></details>
     <div class="nc-series-choices">
-      <div class="nc-series-option"><label><input type="checkbox" data-series="ame" aria-describedby="nc-ame-hint" checked><span>● ○# AME2026</span></label><details class="nc-explanation"><summary>{{ $t.loaded_hint_toggle }}</summary><p id="nc-ame-hint">{{ $t.loaded_ame_hint }}</p></details></div>
-      <div class="nc-series-option"><label><input type="checkbox" data-series="loaded" aria-describedby="nc-new-hint"><span>{{ $t.loaded_only }}</span></label><details class="nc-explanation"><summary>{{ $t.loaded_hint_toggle }}</summary><p id="nc-new-hint">{{ $t.loaded_new_hint }}</p></details></div>
-      <div class="nc-series-option"><label><input type="checkbox" data-series="hybrid" aria-describedby="nc-hybrid-hint"><span>{{ $t.loaded_hybrid }}</span></label><details class="nc-explanation"><summary>{{ $t.loaded_hint_toggle }}</summary><p id="nc-hybrid-hint">{{ $t.loaded_hybrid_hint }}</p></details></div>
+      <div class="nc-series-option"><label><input type="checkbox" data-series="ame" aria-describedby="nc-ame-hint" checked><span data-series-reference-label>● ○# AME2026</span></label><details class="nc-explanation"><summary>{{ $t.loaded_hint_toggle }}</summary><p id="nc-ame-hint" data-nc-label="loaded_ame_hint">{{ $t.loaded_ame_hint }}</p></details></div>
+      <div class="nc-series-option"><label><input type="checkbox" data-series="mine" checked disabled><span data-series-mine-label>{{ $t.m_mine }}</span></label></div>
+      <div class="nc-series-option"><label><input type="checkbox" data-series="loaded" aria-describedby="nc-new-hint"><span>{{ $t.loaded_only }}</span></label><details class="nc-explanation"><summary>{{ $t.loaded_hint_toggle }}</summary><p id="nc-new-hint" data-nc-label="loaded_new_hint">{{ $t.loaded_new_hint }}</p></details></div>
+      <div class="nc-series-option"><label><input type="checkbox" data-series="hybrid" aria-describedby="nc-hybrid-hint"><span data-nc-label="loaded_hybrid">{{ $t.loaded_hybrid }}</span></label><details class="nc-explanation"><summary>{{ $t.loaded_hint_toggle }}</summary><p id="nc-hybrid-hint" data-nc-label="loaded_hybrid_hint">{{ $t.loaded_hybrid_hint }}</p></details></div>
     </div>
-    <details class="nc-marker-settings"><summary>{{ $t.marker_title }}</summary><p class="zg-small">{{ $t.marker_hint }}</p><div class="nc-marker-rows"></div><p class="nc-marker-status zg-small" role="status"></p></details>
+    <details class="nc-marker-settings"><summary>{{ $t.marker_title }}</summary><p class="zg-small" data-nc-label="marker_hint">{{ $t.marker_hint }}</p><div class="nc-marker-rows"></div><p class="nc-marker-status zg-small" role="status"></p></details>
     <details><summary>{{ $t.loaded_models }}</summary><p class="zg-small">{{ $t.loaded_models_hint }}</p><div class="nc-bar"><button type="button" class="zg-btn zg-btn-ghost" data-model-all>{{ $t.loaded_all }}</button><button type="button" class="zg-btn zg-btn-ghost" data-model-none>{{ $t.loaded_none }}</button></div><div class="nc-model-series"></div><p class="nc-model-error zg-small" role="status"></p></details>
     <p><strong>{{ $t.loaded_overlay_title }}</strong></p>
     <div class="nc-series-choices">
       <div class="nc-series-option"><label><input type="checkbox" name="nc-band" aria-describedby="nc-band-hint"><span>{{ $t.loaded_band }}</span></label><details class="nc-explanation"><summary>{{ $t.loaded_hint_toggle }}</summary><p id="nc-band-hint">{{ $t.loaded_band_hint }}</p></details></div>
-      <div class="nc-series-option"><label><input type="checkbox" name="nc-residual" aria-describedby="nc-residual-hint"><span>{{ $t.loaded_residual }}</span></label><details class="nc-explanation"><summary>{{ $t.loaded_hint_toggle }}</summary><p id="nc-residual-hint">{{ $t.loaded_residual_hint }}</p></details></div>
+      <div class="nc-series-option"><label><input type="checkbox" name="nc-residual" aria-describedby="nc-residual-hint"><span data-nc-label="loaded_residual">{{ $t.loaded_residual }}</span></label><details class="nc-explanation"><summary>{{ $t.loaded_hint_toggle }}</summary><p id="nc-residual-hint" data-nc-label="loaded_residual_hint">{{ $t.loaded_residual_hint }}</p></details></div>
     </div>
+    <p class="nc-series-feedback zg-small zg-muted" data-nc-series-feedback role="status" aria-live="polite"></p>
   </fieldset>
   <details class="nc-explanation"><summary>{{ $t.loaded_hint_toggle }} · {{ $t.loaded_reference_ring }}</summary><p id="nc-ring-hint">{{ $t.loaded_ring_hint }}</p></details>
-  <details class="nc-explanation"><summary>{{ $t.loaded_hint_toggle }} · ● ○# ◆ ◇# ■ □#</summary><p class="zg-small nc-series-key">{{ $t.loaded_style_key }} {{ $t.loaded_requires_ground }}</p></details>
+  <details class="nc-explanation"><summary>{{ $t.loaded_hint_toggle }} · ● ○# ◆ ◇# ■ □#</summary><p class="zg-small nc-series-key"><span data-nc-label="loaded_style_key">{{ $t.loaded_style_key }}</span> {{ $t.loaded_requires_ground }}</p></details>
   <div class="nc-bar nc-experiment-filter"><label>{{ $t.loaded_plotfilter }} <select name="nc-exp-filter"><option value="all">{{ $t.loaded_filter_all }}</option><option value="measured">{{ $t.loaded_filter_meas }}</option><option value="loaded">{{ $t.loaded_filter_centres }}</option><option value="affected">{{ $t.loaded_filter_affected }}</option></select></label><label>{{ $t.loaded_maxsigma }} <input type="number" name="nc-max-sigma" min="0" step="any" class="nc-num"></label></div>
   <details class="nc-explanation"><summary>{{ $t.loaded_hint_toggle }} · {{ $t.loaded_plotfilter }}</summary><p class="zg-small zg-muted">{{ $t.loaded_filter_hint }}</p></details>
   <div class="nc-bar nc-axes">
@@ -125,26 +194,40 @@
   <p class="nc-axis-note zg-small zg-muted" aria-live="polite"></p>
   <div class="nc-series-legend zg-small" aria-live="polite"></div><p class="zg-small">{{ $t.marker_key }}</p>
   <div class="nc-input-legend zg-small" aria-live="polite"></div>
+  <div data-chain-figure-style></div>
   <div class="nc-bar nc-plot-toolbar" role="group" aria-label="{{ $t.plot_tools }}"><strong>{{ $t.plot_tools }}</strong><label class="nc-chk nc-ring-control"><input type="checkbox" name="nc-reference-ring" aria-describedby="nc-ring-hint" checked><span aria-hidden="true" style="display:inline-block;width:14px;height:14px;border:2px solid #e5484d;border-radius:50%"></span> {{ $t.loaded_reference_ring }}</label><button type="button" class="zg-btn" data-nc="ppng">⤓ {{ $t.png }}</button><button type="button" class="zg-btn" data-nc="pcsv">⤓ {{ $t.csv }}</button><button type="button" class="zg-btn zg-btn-ghost" data-plot="in">＋</button><button type="button" class="zg-btn zg-btn-ghost" data-plot="out">−</button><button type="button" class="zg-btn zg-btn-ghost" data-plot="fit">{{ $t.plot_fit }}</button></div>
   <details class="nc-explanation"><summary>{{ $t.loaded_hint_toggle }} · ＋ / − / ↔</summary><p class="zg-small">{{ $t.plot_navigation }}</p></details>
   <canvas class="nc-plot" width="960" height="480" tabindex="0" aria-label="{{ $t.plot }}" style="touch-action:none;cursor:grab"></canvas>
-  <details class="nc-explanation"><summary>{{ $t.loaded_hint_toggle }} · ● ○ ◆ □</summary><p class="zg-small zg-muted">{{ $t.loaded_legend }}</p><p class="zg-muted zg-small"># {{ $t.hashnote }}; {{ $t.errnote }}.</p></details>
-  <div class="nc-residual-panel" hidden><details class="nc-explanation"><summary>{{ $t.loaded_hint_toggle }} · Δ</summary><p class="zg-small">{{ $t.loaded_residual_hint }}</p></details><canvas class="nc-residual nc-plot" width="960" height="300" aria-label="{{ $t.loaded_residual }}"></canvas></div>
+  <details class="nc-explanation"><summary>{{ $t.loaded_hint_toggle }} · ● ○ ◆ □</summary><p class="zg-small zg-muted" data-nc-label="loaded_legend">{{ $t.loaded_legend }}</p><p class="zg-muted zg-small"># <span data-nc-label="hashnote">{{ $t.hashnote }}</span>; <span data-nc-label="errnote">{{ $t.errnote }}</span>.</p></details>
+  <div class="nc-residual-panel" hidden><details class="nc-explanation"><summary>{{ $t.loaded_hint_toggle }} · Δ</summary><p class="zg-small" data-nc-label="loaded_residual_hint">{{ $t.loaded_residual_hint }}</p></details><canvas class="nc-residual nc-plot" width="960" height="300" data-nc-aria-label="loaded_residual" aria-label="{{ $t.loaded_residual }}"></canvas></div>
   <p class="nc-point-detail zg-small" aria-live="polite"></p>
-  <details class="nc-point-table"><summary>{{ $t.loaded_details }}</summary><div class="nc-table-scroll"></div></details>
-  {{- $h := index hugo.Data.chart_hints $k | default (index hugo.Data.chart_hints "en") -}}
-  <details class="nc-defs"><summary>💡 {{ $h.title }}</summary><dl>{{ range $h.entries }}<dt><strong>{{ index . 0 }}</strong></dt><dd>{{ index . 1 }}</dd>{{ end }}</dl><p><a data-nc-source href="https://amdc.impcas.ac.cn/masstables/Ame2026/filel.html">AME2026 / NUBASE2026</a> · <a href="https://doi.org/10.1103/PhysRevLett.94.092501">δVpn</a> · <a href="https://doi.org/10.1088/1674-1137/43/4/044105">Δ⁽⁵⁾</a> · <a href="https://arxiv.org/abs/1508.06294">FRDM2012</a></p></details>
+  <details class="nc-point-table"><summary>{{ $t.loaded_details }}</summary><div class="nc-bar zg-small"><label>{{ $t.pt_limit }} <input type="number" name="nc-pt-limit" class="nc-num" min="1" step="50" value="300"></label><label class="nc-chk"><input type="checkbox" name="nc-pt-all"> {{ $t.pt_all }}</label><span class="nc-pt-count zg-muted" role="status"></span></div><div class="nc-table-scroll"></div></details>
+  {{- $h := index hugo.Data.chart_hints $k -}}
+  <details class="nc-defs"><summary>💡 {{ $h.title }}</summary><dl>{{ range $h.entries }}<dt><strong>{{ index . 0 }}</strong></dt><dd>{{ index . 1 }}</dd>{{ end }}</dl><p><a href="https://amdc.impcas.ac.cn/masstables/Ame2026/filel.html">AME2026 / NUBASE2026 (official)</a> · <a href="https://amdc.impcas.ac.cn/masstables/Ame2026/massround.mas26">AME2026 rounded published table</a> · <a href="https://amdc.impcas.ac.cn/masstables/Ame2026/covariance.zip">AME2026 original covariance ZIP (download; not applied to plotted new-mass errors)</a> · <a href="https://www-nds.iaea.org/amdc/ame2020/">AME2020 archive</a> · <a href="https://doi.org/10.1103/PhysRevLett.94.092501">δVpn</a> · <a href="https://doi.org/10.1088/1674-1137/43/4/044105">Δ⁽⁵⁾</a> · <a href="https://arxiv.org/abs/1508.06294">FRDM2012</a></p></details>
   <h3>{{ $t.pt }}</h3>
   <div class="nc-ptable"></div>
 </section>
-<script defer src="{{ "js/zg-export.js" | relURL }}"></script>
+{{/* The Lab shortcode already supplies these helpers before the chart. Keep standalone chart pages self-contained. */}}
+{{ if not (.Page.HasShortcode "lab") }}
+<script defer src="{{ "js/zg-export.js" | relURL }}?v={{ readFile "static/js/zg-export.js" | sha256 }}"></script>
 <script defer src="{{ "js/physics.js" | relURL }}?v={{ readFile "static/js/physics.js" | sha256 }}"></script>
+{{ end }}
 <script defer src="{{ "js/chain-plot.js" | relURL }}?v={{ readFile "static/js/chain-plot.js" | sha256 }}"></script>
+{{ if not (.Page.Store.Get "zg-figure-style-loaded") }}{{ .Page.Store.Set "zg-figure-style-loaded" true }}
+<link rel="stylesheet" href="{{ "css/figure-style.css" | relURL }}?v={{ readFile "static/css/figure-style.css" | sha256 }}">
+<script defer src="{{ "js/figure-style.js" | relURL }}?v={{ readFile "static/js/figure-style.js" | sha256 }}"></script>
+{{ end }}
 <script defer src="{{ "js/mass-quantity-menu.js" | relURL }}?v={{ readFile "static/js/mass-quantity-menu.js" | sha256 }}"></script>
 <script defer src="{{ "js/ame-evaluated.js" | relURL }}?v={{ readFile "static/js/ame-evaluated.js" | sha256 }}"></script>
 <script defer src="{{ "js/mass-surface.js" | relURL }}?v={{ readFile "static/js/mass-surface.js" | sha256 }}"></script>
 <script defer src="{{ "js/measured-masses.js" | relURL }}?v={{ readFile "static/js/measured-masses.js" | sha256 }}"></script>
 {{ if .Page.Params.independentPanel }}<script defer src="{{ "js/independent-panels.js" | relURL }}?v={{ readFile "static/js/independent-panels.js" | sha256 }}"></script>{{ end }}
 <script defer src="{{ "js/measured-masses-ui.js" | relURL }}?v={{ readFile "static/js/measured-masses-ui.js" | sha256 }}"></script>
+<script defer src="{{ "js/chart-user-data.js" | relURL }}?v={{ readFile "static/js/chart-user-data.js" | sha256 }}"></script>
+<script defer src="{{ "js/chart-typed-data.js" | relURL }}?v={{ readFile "static/js/chart-typed-data.js" | sha256 }}"></script>
+<script defer src="{{ "js/chart-classes.js" | relURL }}?v={{ readFile "static/js/chart-classes.js" | sha256 }}"></script>
+<script defer src="{{ "js/chart-stats.js" | relURL }}?v={{ readFile "static/js/chart-stats.js" | sha256 }}"></script>
 <script defer src="{{ "js/chart-export.js" | relURL }}?v={{ readFile "static/js/chart-export.js" | sha256 }}"></script>
 <script defer src="{{ "js/nuclide-chart.js" | relURL }}?v={{ readFile "static/js/nuclide-chart.js" | sha256 }}"></script>
+
+{{ partial "zg/page-data.html" . }}
