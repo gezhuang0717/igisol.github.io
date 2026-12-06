@@ -15,10 +15,10 @@ test('daily and Another sequence change subject and region, wrap once, and cover
   assert.equal(index,start);assert.equal(seen.size,12);
   assert.equal(new Set(entries.map(e=>e.category)).size,6);
 });
-test('all five languages provide sourced reason, work and context for every profile',()=>{
+test('all six languages provide sourced reason, work and context for every profile',()=>{
   assert.equal(new Set(data.entries.map(e=>e.id)).size,data.entries.length);
   for(const e of data.entries){
-    for(const l of ['en','zh','fi','de','ja'])for(const k of ['reason','work','context'])assert.ok(e.texts[l][k].trim().length>3,e.id+' '+l+' '+k);
+    for(const l of ['en','zh','fi','de','ja','fr'])for(const k of ['reason','work','context'])assert.ok(e.texts[l][k].trim().length>3,e.id+' '+l+' '+k);
     for(const url of Object.values(e.sources))assert.equal(new URL(url).hostname,'www.nobelprize.org');
     assert.ok(e.born&&e.birthplace);assert.ok(e.affiliations.length||e.residences.length);
     assert.ok(['1','1/2','1/3','1/4'].includes(e.portion));
@@ -50,7 +50,7 @@ test('each featured prize lists every recipient and shares sum to the whole priz
     assert.ok(e.award_people.some(p=>e.id.startsWith(p.id+'-')));
     assert.ok(Math.abs(e.award_people.reduce((s,p)=>s+Number(p.share.split('/')[0])/Number(p.share.split('/')[1]||1),0)-1)<1e-10);
     assert.match(e.announced,/^\d{4}-\d{2}-\d{2}$/);
-    for(const lang of ['en','zh','fi','de','ja'])assert.ok(e.texts[lang].question.length>5);
+    for(const lang of ['en','zh','fi','de','ja','fr'])assert.ok(e.texts[lang].question.length>5);
   }
   assert.equal(data.entries.find(e=>e.id==='26-1921').announced,'1922-11-09');
 });

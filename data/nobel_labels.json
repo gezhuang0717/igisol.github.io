@@ -328,7 +328,7 @@
     "question": "Question à approfondir",
     "announced": "Date de l’annonce",
     "directory_count": "{count} lauréats et organisations correspondant aux critères · données officielles {min}–{max} · vérifiées le {date}",
-    "directory_note": "La liste complète reprend les noms et les prix du registre officiel. Les douze profils détaillés sont actuellement accessibles en anglais sur cette version du site ; les autres noms renvoient à leur biographie officielle.",
+    "directory_note": "La liste reprend les noms et les prix du registre officiel. Douze profils pédagogiques détaillés sont disponibles en six langues ; les autres noms renvoient à leur biographie officielle.",
     "choose": "Profil sélectionné"
   }
 }

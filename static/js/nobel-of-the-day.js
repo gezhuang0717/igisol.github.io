@@ -2,6 +2,7 @@
   'use strict';
   const api=factory();
   if(typeof module==='object'&&module.exports)module.exports=api;
+  if(typeof window!=='undefined')window.ZGNobel=api;
   if(typeof document!=='undefined')document.querySelectorAll('[data-nobel-card]').forEach(root=>api.mount(root));
 })(function () {
   'use strict';
@@ -20,6 +21,9 @@
   }
   const pageOf=(people,count=40)=>people.slice(0,count);
   function mount(root){
+    if(root.dataset.nobelMounted)return ()=>{};
+    root.dataset.nobelMounted='1';
+    let disposed=false;
     const T=JSON.parse(root.dataset.labels),lang=root.dataset.lang,next=root.querySelector('[data-nobel-next]'),today=root.querySelector('[data-nobel-today]'),retry=root.querySelector('[data-nobel-retry]');
     const chooser=root.querySelector('[data-nobel-choose]');
     let entries=[],current=0,day=helsinkiDay(),loading=false;
@@ -50,7 +54,7 @@
       if(loading)return;loading=true;retry.disabled=true;text('.zg-nobel-count',T.loading);
       try{
         const response=await fetch(root.dataset.src);if(!response.ok)throw Error('collection');
-        const data=await response.json();if(!Array.isArray(data.entries)||!data.entries.length||data.entries.some(e=>!e.texts?.[lang]||!categories.includes(e.category)))throw Error('schema');
+        const data=await response.json();if(disposed)return;if(!Array.isArray(data.entries)||!data.entries.length||data.entries.some(e=>!e.texts?.[lang]||!categories.includes(e.category)))throw Error('schema');
         entries=data.entries;chooser.replaceChildren();
         entries.forEach((e,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=(e.names?.[lang]||e.name)+' · '+e.year+' · '+T.categories[categories.indexOf(e.category)];chooser.append(option);});
         chooser.disabled=false;day=helsinkiDay();show(indexForDay(day,entries.length));root.querySelector('.zg-nobel-error').hidden=true;
@@ -79,7 +83,7 @@
       if(registry||directoryLoading)return;directoryLoading=true;directoryRetry.hidden=true;text('[data-nobel-directory-count]',T.loading);
       try{
         const response=await fetch(root.dataset.directorySrc);if(!response.ok)throw Error('directory');
-        const data=await response.json();
+        const data=await response.json();if(disposed)return;
         if(!Array.isArray(data.people)||!data.people.length||data.people.some(p=>!p.name||!Array.isArray(p.awards)||new URL(p.url).hostname!=='www.nobelprize.org'||p.awards.some(a=>!categories.includes(a.category))))throw Error('directory schema');
         registry=data;
         [...new Set(data.people.flatMap(p=>p.awards.map(a=>a.year)))].sort((a,b)=>b-a).forEach(y=>{const option=document.createElement('option');option.value=String(y);option.textContent=String(y);year.append(option);});
@@ -91,8 +95,10 @@
     for(const control of [search,category,year])control.addEventListener(control===search?'input':'change',()=>{visible=40;drawDirectory();});
     more.addEventListener('click',()=>{visible+=40;drawDirectory();});
     directoryRetry.addEventListener('click',loadDirectory);
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDay();});
-    setInterval(checkDay,30000);load();
+    const visibility=()=>{if(!document.hidden)checkDay();};
+    document.addEventListener('visibilitychange',visibility);
+    const timer=setInterval(checkDay,30000);load();
+    return ()=>{disposed=true;clearInterval(timer);document.removeEventListener('visibilitychange',visibility);};
   }
   return {helsinkiDay,indexForDay,nextIndex,filterDirectory,pageOf,mount};
 });
