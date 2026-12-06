@@ -271,7 +271,9 @@
     tabs.table = () => {
       const host = h('div'), bar = h('div', {class: 'pt-bar-row'}), body = h('div', {class: 'pt-body'}), cardEl = h('div', {class: 'pt-card'}), narrow = h('div', {class: 'pt-card pt-card-narrow'});
       let yearIn = null, yearOut = null;
-      const search = h('input', {type: 'search', class: 'pt-search', placeholder: t('search'), 'aria-label': t('search'), value: S.query, oninput: ev => { S.query = ev.target.value; draw(); }, onkeydown: ev => { if (ev.key === 'Enter') { const r = P.search(m, S.query); if (r[0]) { S.sel = r[0]; draw(); } } }});
+      const selectSearch=()=>{const r=P.search(m,S.query);if(!S.query.trim()||!r.length)return;S.sel=r[0];search.blur();draw();const cell=body.querySelector('[data-sym="'+S.sel+'"]');cell?.scrollIntoView({block:'nearest',inline:'center',behavior:'auto'});};
+      const search = h('input', {type: 'search', class: 'pt-search', enterkeyhint:'search', placeholder: t('search'), 'aria-label': t('search'), value: S.query, oninput: ev => { S.query = ev.target.value; draw(); }, onkeydown: ev => { if (ev.key === 'Enter'&&!ev.isComposing) {ev.preventDefault();selectSearch();} }});
+      const pickSearch=h('button',{type:'button',class:'zg-btn pt-select-result',onclick:selectSearch},({en:'Select result',zh:'选择搜索结果',fi:'Valitse hakutulos',de:'Suchergebnis auswählen',ja:'検索結果を選択',fr:'Sélectionner le résultat'})[S.lang]||'Select result');
       const stopPlay = () => { clearInterval(S.playTimer); S.playTimer = 0; };
       function togglePlay() {
         if (S.playTimer) { stopPlay(); return; }
@@ -286,7 +288,7 @@
           S.scheme === 'heat' ? check(t('logscale'), S.log, v => { S.log = v; draw(); }) : null,
           check(t('timeline'), S.timeline, v => { S.timeline = v; if (!v) stopPlay(); rebuildBar(); draw(); }), yearIn, yearOut, S.timeline ? h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: togglePlay}, '▶ ' + t('play')) : null,
           h('label', {class: 'pt-field'}, t('cell'), h('input', {type: 'range', min: 24, max: 80, step: 1, value: S.cell || autoCell(), oninput: ev => { S.cell = Number(ev.target.value); draw(); }})),
-          h('label', {class: 'pt-field'}, `${t('cell_text')} (${Math.round(S.textScale * 100)} %)`, h('input', {type: 'range', min: 50, max: 200, step: 5, value: Math.round(S.textScale * 100), 'aria-label': t('cell_text'), oninput: ev => { S.textScale = Number(ev.target.value) / 100; rebuildBar(); draw(); }})), search);
+          h('label', {class: 'pt-field'}, `${t('cell_text')} (${Math.round(S.textScale * 100)} %)`, h('input', {type: 'range', min: 50, max: 200, step: 5, value: Math.round(S.textScale * 100), 'aria-label': t('cell_text'), oninput: ev => { S.textScale = Number(ev.target.value) / 100; rebuildBar(); draw(); }})), search,pickSearch);
       }
       function compareBox() { // second element: Shift/Ctrl/Cmd+click in the table
         if (!S.mark) return h('p', {class: 'zg-small zg-muted'}, t('compare_hint'));

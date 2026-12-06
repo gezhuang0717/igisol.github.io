@@ -240,10 +240,10 @@
   }
   function drawOverlays(c, v, Hd, sc) {
     if (!ovl) return; const s = v.s, xN = N => v.x + N * s, yZ = Z => Hd - v.y - Z * s;
-    ovl.querySelectorAll("input[data-drip]:checked").forEach(cb => {
+    [...ovl.querySelectorAll("input[data-drip]:checked")].sort((a,b)=>DRIP[a.dataset.drip][1].length-DRIP[b.dataset.drip][1].length).forEach(cb => {
       const q = cb.dataset.drip; if (src !== "ame" && !MOD[src]) return;
       const [col, dash] = DRIP[q], pts = dripLine(q), nType = q === "sn" || q === "s2n";
-      c.strokeStyle = col; c.lineWidth = Math.max(0.35 * sc, Math.min(lineWidth() * sc, 0.3 * s)); c.lineJoin = "round"; c.lineCap = "round"; c.setLineDash(dash.map(d => d * sc)); c.beginPath();
+      c.strokeStyle = col; c.lineWidth = Math.max((dash.length ? .85 : 1.15)*sc, Math.min(lineWidth() * sc, 0.3 * s)); c.lineJoin = "round"; c.lineCap = "round"; c.setLineDash(dash.map(d => d * sc)); c.beginPath();
       let prev = null;
       pts.forEach(([i, j]) => {
         if (nType) { const x = xN(j + 1); if (prev && prev[0] === i - 1) c.lineTo(x, yZ(i)); else c.moveTo(x, yZ(i)); c.lineTo(x, yZ(i + 1)); }
@@ -320,12 +320,23 @@
     }
   }
 
+  // CSS-pixel coordinates; chart y axis has a bottom origin.
+  function chartZoomAt(v,scale,x,y,height){
+    const s=Math.max(.15,Math.min(80,scale)),k=s/v.s;
+    return {s,x:x-(x-v.x)*k,y:height-y-(height-y-v.y)*k};
+  }
+  function chartResizeView(v,oldW,oldH,newW,newH){
+    return {s:v.s,x:v.x+(newW-oldW)/2,y:v.y+(newH-oldH)/2};
+  }
+  let chartFitted=true;
   const W = () => cv._cw, H = () => cv._ch;
-  function fit() { cancelAnimationFrame(anim); view = CP.chartFit(allRows(), W(), H()); draw(); }
-  function zoomTo(r, s = 34, done) {
+  function fit() { cancelAnimationFrame(anim); chartFitted=true;view = CP.chartFit(allRows(), W(), H()); draw(); }
+  function zoomTo(r, s = 34, done, immediate=false) {
+    chartFitted=false;
     const wide = cv.getBoundingClientRect().width > 640, cxp = wide ? W() * 0.3 : W() / 2;
     const target = { s, x: cxp - (r[1] + 0.5) * s, y: H() / 2 - (r[0] + 0.5) * s }, start = { ...view }, t0 = performance.now();
     cancelAnimationFrame(anim);
+    if(immediate||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){view=target;draw();done?.();return;}
     const step = now => { const k = Math.min(1, (now - t0) / 600), e = k * k * (3 - 2 * k); view = { s: start.s + (target.s - start.s) * e, x: start.x + (target.x - start.x) * e, y: start.y + (target.y - start.y) * e }; draw(); if (k < 1) anim = requestAnimationFrame(step); else done && done(); };
     anim = requestAnimationFrame(step);
   }
@@ -1012,43 +1023,75 @@
   };
 
   /* ---------- events ---------- */
-  let drag = null, moved = false;
-  cv.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY, view.x, view.y]; moved = false; cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener("pointermove", e => {
-    if (drag) { const b = cv.getBoundingClientRect(), k = W() / b.width, dx = (e.clientX - drag[0]) * k, dy = (e.clientY - drag[1]) * k; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; view.x = drag[2] + dx; view.y = drag[3] - dy; draw(); return; }
-    hover = at(e); draw();
+  const chartPointers=new Map();let drag=null,moved=false,pinch=null;
+  const chartPoint=e=>{const b=cv.getBoundingClientRect();return {x:(e.clientX-b.left)*W()/b.width,y:(e.clientY-b.top)*H()/b.height};};
+  const midpoint=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  cv.addEventListener("pointerdown",e=>{
+    if(!chartReady||e.button>0||chartPointers.size>=2)return;
+    cancelAnimationFrame(anim);cv.setPointerCapture(e.pointerId);
+    const p=chartPoint(e);chartPointers.set(e.pointerId,p);
+    if(chartPointers.size===1){drag={p,v:{...view}};moved=false;pinch=null;}
+    else{const [a,b]=[...chartPointers.values()];pinch={center:midpoint(a,b),d:Math.max(1,distance(a,b)),v:{...view}};moved=true;}
   });
-  cv.addEventListener("pointerup", e => { if (chartReady && !moved) { const r = at(e); if (r) { pin = r; zoomTo(r, Math.max(34, view.s)); showCard(r); plotChain(r); } } drag = null; });
-  cv.addEventListener("pointercancel", () => { drag=null;moved=false; });
-  cv.addEventListener("wheel", e => {
-    e.preventDefault(); const b = cv.getBoundingClientRect(), mx = (e.clientX - b.left) * W() / b.width, my = (e.clientY - b.top) * H() / b.height;
-    const s2 = Math.max(2, Math.min(80, view.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15))), k = s2 / view.s;
-    view.x = mx - (mx - view.x) * k; view.y = (H() - my) - ((H() - my) - view.y) * k; view.s = s2; draw();
-  }, { passive: false });
-  const zoomBy = f => { const cx = W() / 2, cy = H() / 2, s2 = Math.max(2, Math.min(80, view.s * f)), k = s2 / view.s; view.x = cx - (cx - view.x) * k; view.y = (H() - cy) - ((H() - cy) - view.y) * k; view.s = s2; draw(); };
-  root.querySelector("[data-nc=in]").onclick = () => zoomBy(1.4);
-  root.querySelector("[data-nc=out]").onclick = () => zoomBy(1 / 1.4);
+  cv.addEventListener("pointermove",e=>{
+    const p=chartPoint(e);
+    if(!chartPointers.has(e.pointerId)){if(e.pointerType==='mouse'&&!chartPointers.size){hover=at(e);draw();}return;}
+    chartPointers.set(e.pointerId,p);
+    if(chartPointers.size===2&&pinch){const [a,b]=[...chartPointers.values()],m=midpoint(a,b);
+      view=chartZoomAt(pinch.v,pinch.v.s*distance(a,b)/pinch.d,pinch.center.x,pinch.center.y,H());
+      view.x+=m.x-pinch.center.x;view.y-=m.y-pinch.center.y;chartFitted=false;moved=true;draw();return;}
+    if(!drag)return;
+    const dx=p.x-drag.p.x,dy=p.y-drag.p.y;
+    if(Math.hypot(dx,dy)<5&&!moved)return;
+    moved=true;chartFitted=false;view={...drag.v,x:drag.v.x+dx,y:drag.v.y-dy};draw();
+  });
+  function endChartPointer(e,cancelled=false){
+    if(!chartPointers.has(e.pointerId))return;
+    const tap=!cancelled&&!moved&&chartPointers.size===1;
+    chartPointers.delete(e.pointerId);pinch=null;
+    if(chartPointers.size){drag={p:[...chartPointers.values()][0],v:{...view}};moved=true;}
+    else{drag=null;if(tap&&chartReady){const r=at(e);if(r){pin=r;zoomTo(r,Math.max(34,view.s),undefined,e.pointerType!=='mouse');showCard(r);plotChain(r);}}}
+  }
+  cv.addEventListener("pointerup",e=>endChartPointer(e));
+  cv.addEventListener("pointercancel",e=>endChartPointer(e,true));
+  cv.addEventListener("lostpointercapture",e=>endChartPointer(e,true));
+  cv.addEventListener("wheel",e=>{
+    if(!chartReady)return;e.preventDefault();cancelAnimationFrame(anim);
+    const p=chartPoint(e);chartFitted=false;view=chartZoomAt(view,view.s*(e.deltaY<0?1.15:1/1.15),p.x,p.y,H());draw();
+  },{passive:false});
+  const zoomBy=f=>{if(!chartReady)return;cancelAnimationFrame(anim);chartFitted=false;view=chartZoomAt(view,view.s*f,W()/2,H()/2,H());draw();};
+  root.querySelector("[data-nc=in]").onclick=()=>zoomBy(1.4);
+  root.querySelector("[data-nc=out]").onclick=()=>zoomBy(1/1.4);
   root.querySelector("[data-nc=fit]").onclick = () => { pin = null; showCard(null); fit(); };
   root.querySelector("[data-nc=random]").onclick = () => { const p = rows.filter(pass), r = p[Math.floor(Math.random() * p.length)]; if(!r)return; pin = r; zoomTo(r); showCard(r); plotChain(r); };
   sel.innerHTML = window.ZGMassQuantityMenu.html(Object.fromEntries(Object.entries(MODES).map(([k,m])=>[k,m.label])),T);
   sel.value=mode;
   sel.onchange = () => { mode = sel.value; if (MODES[mode].need && !Object.keys(MOD).length) loadModels().then(() => { memo.clear(); drawLegend(); draw(); }); drawLegend(); draw(); };
   if (msel) msel.onchange = () => setSource(msel.value);
-  if (ovl) ovl.addEventListener("change", e => { if (e.target.dataset.path && !Object.keys(PATHS).length) loadModels().then(draw); draw(); });
+  if (ovl) ovl.addEventListener("change", e => { if (e.target.dataset.path && e.target.checked && !Object.keys(PATHS).length) loadIndex().then(draw).catch(modelFailure); draw(); });
   fsel.innerHTML = Object.entries(FILTERS).map(([k, f]) => `<option value="${k}">${f[0]}</option>`).join("");
   fsel.onchange = () => { filt = fsel.value; draw(); root.querySelector(".nc-fcount").textContent = `${rows.filter(pass).length} ${T.nuclides}`; };
-  search.addEventListener("keydown", e => {
-    if (e.key !== "Enter") return;
+  function searchAndZoom(){
+    if(!chartReady||!catalog)return false;
+    search.setCustomValidity("");
+    if(!search.value.trim()){if(pin){zoomTo(pin,Math.max(34,view.s),undefined,true);return true;}search.focus();return false;}
     try {
       const state=lookupDisplayState(catalog,search.value);
-      const r=state&&M.get(key(state.Z,state.N)); if(!r) throw new Error(T.notfound);
-      selectedState=state.id; pin=r;zoomTo(r);showCard(r);plotChain(r);
-    } catch(error) { search.setCustomValidity(error.message);search.reportValidity();setTimeout(()=>search.setCustomValidity(""),1500); }
-  });
+      const r=state&&M.get(key(state.Z,state.N));if(!r)throw new Error(T.notfound);
+      selectedState=state.id;pin=r;
+      search.blur();zoomTo(r,Math.max(34,view.s),undefined,true);showCard(r);plotChain(r);
+      if(cv.getBoundingClientRect().width<=640)cv.scrollIntoView({block:"start",behavior:"auto"});
+      return true;
+    } catch(error) {search.setCustomValidity(error.message);search.reportValidity();return false;}
+  }
+  search.addEventListener("input",()=>search.setCustomValidity(""));
+  search.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();searchAndZoom();}});
+  root.querySelector("[data-nc=search-zoom]")?.addEventListener("click",searchAndZoom);
   /* canvases follow the browser window: width of the card, height limited to ~78 % of the window */
   const resize = () => {
     const w = Math.round(cv.getBoundingClientRect().width), h = Math.round(Math.min(w * 0.62, innerHeight * 0.78, 1100));
-    if (w && (Math.abs(w - cv._cw) > 2 || Math.abs(h - cv._ch) > 2 || cv.width !== Math.round(w * DPR()))) { sizeCanvas(cv, w, h); fit(); }
+    if (w && (Math.abs(w - cv._cw) > 2 || Math.abs(h - cv._ch) > 2 || cv.width !== Math.round(w * DPR()))) { const oldW=W(),oldH=H();cancelAnimationFrame(anim);sizeCanvas(cv,w,h);if(chartFitted)fit();else{view=chartResizeView(view,oldW,oldH,w,h);draw();} }
     const pw = Math.round(pc.getBoundingClientRect().width);
     const ph = Math.round(Math.max(260,Math.min(pw * 0.5, innerHeight * 0.6, 700))+legendHeight(pw));
     if (pw && (Math.abs(pw - pc._cw) > 2 || Math.abs(ph - pc._ch) > 2 || pc.width !== Math.round(pw * DPR()))) { sizeCanvas(pc, pw, ph); drawPlot();drawResidual(); }
