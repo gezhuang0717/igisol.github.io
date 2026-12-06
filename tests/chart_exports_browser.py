@@ -68,6 +68,16 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             browser=pw.chromium.launch(headless=True,args=["--no-sandbox"])
             page=browser.new_page(viewport={"width":1200,"height":900},accept_downloads=True)
             errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
+            # Follow the real upper shortcut, not merely a constructed direct URL.
+            page.goto(url+"lab/?evaluation=2026",wait_until="domcontentloaded",timeout=60000)
+            shortcut=page.locator('.zg-learning-links a[href$="#nuclide-chart"]').first
+            assert shortcut.count()==1, "Missing upper nuclear chart shortcut"
+            shortcut.click()
+            page.wait_for_function("()=>location.hash==='#nuclide-chart'")
+            assert page.locator("#nuclide-chart").count()==1
+            assert page.locator("#nuclear-chart").count()==1
+            page.goto(url+"lab/#nuclear-chart",wait_until="domcontentloaded",timeout=60000)
+            assert page.locator("#nuclear-chart").is_visible()
             page.goto(url+"lab/#nuclide-chart",wait_until="domcontentloaded",timeout=60000)
             chart=page.locator("#nuclide-chart")
             page.wait_for_function("()=>document.querySelector('#nuclide-chart')?.dataset.chartReady==='true'",timeout=60000)
