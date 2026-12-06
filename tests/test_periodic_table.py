@@ -1,4 +1,4 @@
-"""Checks for static/data/periodic-table.json (Games periodic-table panel and Mulberry GUI data)."""
+"""Checks for static/data/periodic-table.json (Games periodic-table panel)."""
 import json
 import subprocess
 import sys
@@ -95,7 +95,7 @@ def test_labels_and_definitions_complete_in_six_languages():
 def test_public_data_has_sources_but_no_change_log():
     meta = D["meta"]
     assert {s["id"] for s in meta["sources"]} >= {"johnson2019", "cmglee", "kobayashi2020", "ciaaw", "nist_asd", "weeks"} and "gui" not in {s["id"] for s in meta["sources"]}
-    assert "fixes" not in meta and "inputs_sha256" not in meta and "Mulberry" not in json.dumps(meta)
+    assert "fixes" not in meta and "inputs_sha256" not in meta and meta["title"] == "Periodic table data"
 
 
 def test_full_build_records_every_correction():

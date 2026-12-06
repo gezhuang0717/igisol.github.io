@@ -295,11 +295,11 @@
     const turns=deltaHz*time,angleDeg=turns===0?0:360*turns;
     return {energyKeV,massStepU,deltaHz,turns,angleDeg,residualDeg:(wrapPhase(2*Math.PI*turns+Math.PI)-Math.PI)*180/Math.PI};
   }
-  /* ---------- calibrant-based trap frequencies (as in PyMassScanner, ame_legacy 172–219) ----------
+  /* ---------- calibrant-based trap frequencies ----------
      A calibrant is a resolved ion (catalogue.resolve) with a measured cyclotron frequency nc ± snc and magnetron
      frequency nm ± snm (Hz). The effective field follows from nc = qeB/(2π m_ion); every other ion or state is scaled by
      the frequency-ratio law nc(ion) = nc(cal)·(m_cal/m_ion)·(q_ion/q_cal) (isomers include Ex through the catalogue mass).
-     Modes:  "fixed-minus" (PyMassScanner): ν− is the calibrant's ν− for every ion; ν+ = νc − ν−; νz = √(2ν+ν−).
+     Modes:  "fixed-minus": ν− is the calibrant's ν− for every ion; ν+ = νc − ν−; νz = √(2ν+ν−).
              "ideal": νz² ∝ q/m from the calibrant (ideal quadrupole), ν± = [νc ± √(νc² − 2νz²)]/2 (mass-dependent ν−).
      Uncertainty: relative σ of νc combines the calibrant σνc and the mass covariance of shared primitives (AME/NUBASE inputs),
      so an ion identical to the calibrant returns exactly σνc; several calibrants are averaged with weights 1/σB². */
@@ -359,11 +359,11 @@
     if (!(tCal > 0 && calIon.ionMassU > 0 && ion.ionMassU > 0)) throw new Error("Invalid TOF scaling input.");
     return tCal * Math.sqrt((ion.ionMassU / ion.q) / (calIon.ionMassU / calIon.q));
   }
-  /* ---------- JYFLTRAP double Penning trap (PyMassScanner ame_legacy: get_trap1/2_frequencies, get_TOFs) ----------
+  /* ---------- JYFLTRAP double Penning trap ----------
      Trap 1 = purification trap (mass-selective buffer-gas cooling: νc for the conversion/cleaning scan);
      Trap 2 = precision trap (TOF-ICR/PI-ICR: νc, ν+ = νc − ν−, νz, motion periods, keV per Hz).
      Each trap has its own calibrant(s) and ν−. TOF calibrations RFQ→T1 and T1→T2 scale as √(m/q) of the ion mass
-     (here including the isomer excitation, which PyMassScanner's get_TOFs omits). */
+     (including isomer excitation in the ion mass). */
   function doubleTrapCalibration(spec, mode = "fixed-minus") {
     const out = { mode, traps: {}, tof: {} };
     for (const k of ["1", "2"]) if (spec.traps && spec.traps[k] && spec.traps[k].length) out.traps[k] = trapCalibration(spec.traps[k], mode);

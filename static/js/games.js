@@ -546,8 +546,7 @@
       const ground=catalog.resolve(`${st.A}${st.element}`,options), excited=catalog.resolve(`${st.A}${st.element}[${st.source_state_index}]`,options);
       return [{...ground,w:1-r,col:COL[0],src:ground.source},{...excited,w:r,col:COL[1],src:excited.source}];
     }
-    /* Fancier tab only: with a double-trap calibration panel in this box, νc/ν±/νz come from the trap-2 calibrant(s)
-       (PyMassScanner get_trap2_frequencies); the original box has no panel, so calOf() is always null there. */
+    /* Fancier tab only: with a double-trap calibration panel in this box, νc/ν±/νz come from the trap-2 calibrant(s); the original box has no panel, so calOf() is always null there. */
     const calEl = box.querySelector("[data-cal-panel]"), calOf = () => (calEl && window.ZGCal ? window.ZGCal.active(calEl) : null);
     const fieldB = () => { const c = calOf(); return c ? c.B : V("B"); };
     function freqs(sp) { const ion={...sp,ionMassU:sp.M-sp.q*P.C.electronU}, c=calOf(); return c ? P.calibratedPenning(ion,c) : P.penning(ion,V("B"),V("u0"),V("dch")/1000); }
@@ -617,7 +616,7 @@
     }
     const f3 = v => isFinite(v) ? v.toLocaleString("en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 }) : "—";
     const deltaDegrees = cycles => (ph(2*Math.PI*cycles+Math.PI)-Math.PI)*180/Math.PI;
-    function doubleTrapNote(p) {   /* fancier tab: trap-1 cleaning νc and RFQ→T1 / T1→T2 TOFs of the reference ion (PyMassScanner get_TOFs) */
+    function doubleTrapNote(p) {   /* fancier tab: trap-1 cleaning νc and RFQ→T1 / T1→T2 TOFs of the reference ion */
       const dt = calEl.zgCal.double(), ref = p.sp[0]; if (!dt) return "";
       const f = P.doubleTrapFrequencies({...ref, ionMassU: ref.M - ref.q * P.C.electronU}, dt), c = calOf();
       return `⚙ ${c.list.map(x => x.label).join(", ")} · B₂ = ${p.B.toFixed(10)} T · ${c.mode}` + (f.trap1 ? ` · ${ref.label}: νc(T1) = ${f.trap1.nc.toFixed(3)} Hz` : "") +

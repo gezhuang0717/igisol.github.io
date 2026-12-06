@@ -6,7 +6,7 @@ Inputs (all in tools/data/):
                          frdm1995, hfb17, hfbd1m were extracted from TALYS-1.95 structure/masses/{moller,hfb,hfbd1m}
                          (copy on the PSSD: /Volumes/PSSD/codex/talys/TALYS-1.95-macos-arm64-v2/).
   paths/r-process-etfsi.csv  N,Z   r-process path digitised from ApJ 815, 82 (2015), Fig. 2 (doi:10.1088/0004-637X/815/2/82)
-  paths/rp-process.txt       N Z   approximate rp-process path (Mulberry data set)
+  paths/rp-process.txt       N Z   illustrative approximate rp-process path
 
 Add another model (e.g. FRDM2012, WS4): put <key>.txt in the same format into massmodels/ and add an entry to MODELS.
 Run:  python3 tools/make_mass_models.py
@@ -72,7 +72,7 @@ def main():
                                   "source": json.loads(provenance.read_text()) if provenance.exists() else {"lineage": "legacy TALYS1.95 normalized extraction; see citation"}}
     out["paths"]["r"] = {"name": "r-process path (ETFSI masses)", "ref": "digitised from ApJ 815, 82 (2015), Fig. 2", "url": "https://doi.org/10.1088/0004-637X/815/2/82",
                          "pts": read_path(D / "paths/r-process-etfsi.csv")}
-    out["paths"]["rp"] = {"name": "rp-process path (approximate)", "ref": "approximate path, Mulberry data set", "url": "", "pts": read_path(D / "paths/rp-process.txt")}
+    out["paths"]["rp"] = {"name": "rp-process path (approximate)", "ref": "illustrative approximate path; not a calculated trajectory", "url": "", "pts": read_path(D / "paths/rp-process.txt")}
     dst = ROOT / "static/data/massmodels.json"
     write_changed(dst, json.dumps(out, separators=(",", ":"), ensure_ascii=False, allow_nan=False))
     print(f"Wrote {dst.relative_to(ROOT)}: " + ", ".join(f"{k} {len(v['rows'])}" for k, v in out["models"].items())

@@ -1,7 +1,7 @@
 /* Interactive chart of nuclides — paired AME2026 / NUBASE2026, with an explicit 2020 archive.
    Chart: zoom (wheel, ＋/−), drag to pan, click a box → zoom in + info card (all values with uncertainties;
    "#" = extrapolated / from systematics, as in AME and NUBASE). Colour modes, mass filters, search,
-   mulberry periodic table. Chain plots (isotopic / isotonic / isobaric) with error bars.
+   periodic table. Chain plots (isotopic / isotonic / isobaric) with error bars.
    Exports: high-resolution PNG, CSV with uncertainties, WebM video (zoom tour) — via static/js/zg-export.js.
    Theory masses (FRDM 1995, HFB-17, HFB-D1M from static/data/massmodels.json, built by tools/make_mass_models.py):
    mass source select, drip lines (Sn, S2n, Sp, S2p = 0), r-/rp-process paths, model curves in chain plots,
@@ -941,7 +941,7 @@
   root.querySelectorAll('.nc-series input,.nc-experiment-filter input,.nc-experiment-filter select').forEach(el=>el.addEventListener('input',()=>plotChain()));
   pchain.onchange = () => plotChain();
 
-  /* ---------- periodic table (mulberry) ---------- */
+  /* ---------- periodic table ---------- */
   function ptPos(Z) {
     if (Z === 1) return [1, 1]; if (Z === 2) return [1, 18];
     if (Z <= 10) return [2, Z <= 4 ? Z - 2 : Z + 8]; if (Z <= 18) return [3, Z <= 12 ? Z - 10 : Z];

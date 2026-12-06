@@ -97,8 +97,7 @@ en:
   phase_timing_note: These are counterclockwise offsets of the projected detector patterns, in the
     magnetron-reference frame. The first entered ion, or the ground state in single-pair mode, sets
     the reference frequencies. With overlap enabled, the requested time advances to the next solution
-    of νc t + (δ₊ − δ₋)/360° = integer. The default clock rounds this ideal time to 4 ns, following
-    the PyMassScanner timing convention; the remaining mismatch is shown rather than hidden. Ideal
+    of νc t + (δ₊ − δ₋)/360° = integer. The default clock rounds this ideal time to 4 ns; the remaining mismatch is shown rather than hidden. Ideal
     timing gives exact overlap. Plots, turn counts, uncertainty, comparisons and exports use the
     actual time. The common origin rotates all spots without changing separations.
   phase_timing_source: PI-ICR phase and overlap method
@@ -181,7 +180,7 @@ zh:
   requested_tacc: 请求的累积时间 t_acc
   phase_timing_title: 参考相位与计时
   phase_timing_note: 这些是磁控管参考坐标系中投影到探测器后的相位偏移，逆时针为正。输入的第一种离子，或单对模式的基态，决定参考频率。勾选重合后，请求时间向上调整到 νc t
-    + (δ₊ − δ₋)/360° 为整数的下一个解。默认时钟按 PyMassScanner 的约定将理想时间舍入到 4 ns，并显示剩余残差。选择理想计时可精确重合。图、圈数、不确定度、时间比较和导出均使用实际时间。共同原点仍同时旋转所有斑点，不改变相对分离。
+    + (δ₊ − δ₋)/360° 为整数的下一个解。默认时钟将理想时间舍入到 4 ns，并显示剩余残差。选择理想计时可精确重合。图、圈数、不确定度、时间比较和导出均使用实际时间。共同原点仍同时旋转所有斑点，不改变相对分离。
   phase_timing_source: PI-ICR 相位与斑点重合方法
 fi:
   centre_sigma: "Keskipistepilven σx,y (mm)"
@@ -282,7 +281,7 @@ fi:
   phase_timing_note: Siirrot koskevat detektorille projisoituja kuvioita magnetronireferenssin koordinaatistossa;
     positiivinen kulma on vastapäivään. Ensimmäinen syötetty ioni tai parin perustila määrää referenssitaajuudet.
     Päällekkäisyys siirtää pyydetyn ajan seuraavaan ratkaisuun, jossa νc t + (δ₊ − δ₋)/360° on kokonaisluku.
-    Oletuskello pyöristää ideaalisen ajan 4 ns:n välein PyMassScannerin tapaan; jäljelle jäävä vaihe-ero
+    Oletuskello pyöristää ideaalisen ajan 4 ns:n välein; jäljelle jäävä vaihe-ero
     näytetään. Ideaalinen ajoitus tuottaa tarkan päällekkäisyyden. Kuviot, kierrokset, epävarmuudet,
     vertailut ja vienti käyttävät todellista aikaa. Yhteinen origo kiertää kaikkia täpliä muuttamatta
     suhteellisia eroja.
@@ -389,7 +388,7 @@ de:
   phase_timing_note: Die Versätze gelten für die projizierten Detektormuster im Magnetron-Referenzsystem;
     positive Winkel laufen gegen den Uhrzeigersinn. Das erste eingegebene Ion oder der Grundzustand
     des Paars bestimmt die Referenzfrequenzen. Die Überlagerung erhöht die gewünschte Zeit bis zur
-    nächsten Lösung mit ganzzahligem νc t + (δ₊ − δ₋)/360°. Der Standardzeitgeber rundet wie PyMassScanner
+    nächsten Lösung mit ganzzahligem νc t + (δ₊ − δ₋)/360°. Der Standardzeitgeber rundet
     auf 4 ns; der verbleibende Phasenrest wird angezeigt. Ideale Zeitgebung liefert genaue Überlagerung.
     Diagramme, Umläufe, Unsicherheiten, Vergleiche und Exporte verwenden die tatsächliche Zeit. Der
     gemeinsame Ursprung dreht alle Flecken bei unveränderten relativen Abständen.
@@ -475,5 +474,5 @@ ja:
   requested_tacc: 指定した蓄積時間 t_acc
   phase_timing_title: 基準位相とタイミング
   phase_timing_note: 磁気回転基準の座標系で、検出器へ投影したパターンの位相をずらします。反時計回りが正です。入力した最初のイオン、または単一対の基底状態が基準周波数を決めます。重ね合わせを有効にすると、νc
-    t + (δ₊ − δ₋)/360° が整数になる次の解へ指定時間を進めます。標準クロックは PyMassScanner と同様に理想時間を 4 ns 刻みに丸め、残る位相差を表示します。理想タイミングでは正確に重なります。図、周回数、不確かさ、時間比較、出力には実際の時間を使います。共通の原点はすべてのスポットを回転させ、相対的な間隔を保ちます。
+    t + (δ₊ − δ₋)/360° が整数になる次の解へ指定時間を進めます。標準クロックは 理想時間を 4 ns 刻みに丸め、残る位相差を表示します。理想タイミングでは正確に重なります。図、周回数、不確かさ、時間比較、出力には実際の時間を使います。共通の原点はすべてのスポットを回転させ、相対的な間隔を保ちます。
   phase_timing_source: PI-ICR の位相と重ね合わせ法

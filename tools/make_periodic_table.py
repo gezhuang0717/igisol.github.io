@@ -2,7 +2,7 @@
 """Build static/data/periodic-table.json for the Games periodic-table panel.
 
 Inputs (all in tools/periodic_source/):
-  gui_dump.json       element data, names, definitions and translations extracted from the Mulberry GUI
+  gui_dump.json       element data, names, definitions and translations (input table)
   origins_johnson.tsv per-element origin codes (Johnson / OSU table, read from the Commons SVG)
   names_de_ja.tsv     hand-written German and Japanese names
   i18n_hand.json      hand-written labels, origin classes, definitions, sources
@@ -35,7 +35,7 @@ ORIGIN_ORDER = ["b", "j", "y", "o", "g", "c", "z"]
 EV_TO_KJ_MOL = 96.4853321233  # 1 eV per particle in kJ/mol (CODATA 2018 exact: e*N_A/1000)
 TRACE_Z = {84, 85, 86, 87, 88, 89, 91, 93, 94}  # Po-Ac, Pa, Np, Pu: only trace amounts in nature
 
-# Colours shared by the website and the Mulberry GUI (group colours follow the usual textbook scheme).
+# Element group colours (group colours follow the usual textbook scheme).
 GROUP_ORDER = ["Alkali Metal", "Alkaline Earth Metal", "Transition Metal", "Post-transition Metal", "Metalloid",
                "Nonmetal", "Halogen", "Noble Gas", "Lanthanide", "Actinide"]
 GROUP_COLOR = {"Alkali Metal": "#ff6666", "Alkaline Earth Metal": "#ffdead", "Transition Metal": "#ffc0c0",
@@ -218,7 +218,7 @@ def build() -> dict:
     inputs = {n: sha256(SRC / n) for n in ("gui_dump.json", "origins_johnson.tsv", "names_de_ja.tsv", "i18n_hand.json")}
     return {
         "meta": {
-            "title": "Periodic table data for the Games panel and the Mulberry GUI",
+            "title": "Periodic table data",
             "units": {"mass": "u", "radius": "pm", "ie": "eV", "ea": "eV", "mp": "K", "bp": "K", "density": "g/cm3",
                       "iso": "natural abundance, percent", "ev_to_kj_mol": EV_TO_KJ_MOL},
             "origin_note": "Origin classes are qualitative sets after Johnson (OSU); no percentages are implied. "
