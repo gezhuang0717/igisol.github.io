@@ -1,0 +1,65 @@
+{
+  "entries": [
+    {
+      "date": "2026-12-06",
+      "type": "news",
+      "title": "Microscopy in extreme conditions reveals hidden quantum edge channels in a layered crystal",
+      "summary": "Scientists at the U.S. Department of Energy (DOE) Ames National Laboratory have expanded their ability to explore and understand materials that are of interest for potential spintronics and quantum computing applications. Using a custom microscope they developed, the scientists…",
+      "url": "https://phys.org/news/2026-12-microscopy-extreme-conditions-reveals-hidden.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-03",
+      "collected_at": "2026-12-06",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-06",
+      "type": "news",
+      "title": "Breaking the intensity barrier for heavy-ion beams",
+      "summary": "One of the biggest challenges in building a heavy-ion accelerator is that ions of heavy atoms are packed with positive charges. They're the nuclei of atoms—just protons and neutrons—with all their negatively charged electrons stripped away. Without the electrons, those…",
+      "url": "https://phys.org/news/2026-12-intensity-barrier-heavy-ion.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-03",
+      "collected_at": "2026-12-06",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-06",
+      "type": "news",
+      "title": "New strategy enables scalable cryopreservation of therapeutic organoids",
+      "summary": "A newly developed thermodynamics-guided cryopreservation strategy, called CRYSTL, enables large solid organoids to be cryopreserved and recovered with high viability in clinical-grade cryobags. The approach achieved 24-hour recovery viabilities of 86.9% for human liver cell…",
+      "url": "https://phys.org/news/2026-12-strategy-enables-scalable-cryopreservation-therapeutic.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-03",
+      "collected_at": "2026-12-06",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-06",
+      "type": "news",
+      "title": "Physicists transfer the angular momentum of light to a superconductor",
+      "summary": "Beams of light with a twisting wave pattern can carry orbital angular momentum, a property linked to a physical system's rotational motion. This property could potentially influence matter and alter its underlying characteristics.",
+      "url": "https://phys.org/news/2026-12-physicists-angular-momentum-superconductor.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-03",
+      "collected_at": "2026-12-06",
+      "verification_status": "feed-collected"
+    }
+  ],
+  "fetched": "2026-12-06T13:35:39+00:00"
+}
