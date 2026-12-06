@@ -9,6 +9,8 @@ Je suis **chercheur titulaire d’un financement du Conseil de la recherche de F
 
 Je travaille dans le groupe Exotic Nuclei and Beams (IGISOL), notamment avec le piège de Penning JYFLTRAP et la spectrométrie de masse à temps de vol multiréflexion (MR-TOF). En tant que responsable scientifique du projet [MASSPASS](https://www.jyu.fi/en/projects/mass-measurements-of-exotic-nz-nuclei-up-to-100sn-and-the-vicinity-for-nuclear-physics-and-nuclear), je dirige des mesures de masse de noyaux exotiques *N* = *Z* jusqu’au noyau doublement magique ¹⁰⁰Sn, auprès d’IGISOL et du RIKEN.
 
+**Remerciements financiers :** Zhuang Ge remercie le [Conseil de la recherche de Finlande](https://converis.jyu.fi/converis/portal/detail/Organisation/4381089?lang=en_GB) (anciennement Academy of Finland) pour son soutien financier dans le cadre du projet nº 354589.
+
 J’ai obtenu deux doctorats, l’un à l’Université de Saitama et au centre Nishina du RIKEN (Japon), l’autre à l’Université de l’Académie chinoise des sciences et à l’Institut de physique moderne. J’ai travaillé auprès des anneaux de stockage du RIKEN, du GSI et de l’IMP ainsi qu’à IGISOL, comme chercheur postdoctoral à JYFLTRAP (2019–2021), puis dans le groupe FRS/Super-FRS du GSI (2021–2023), avant de revenir à Jyväskylä en 2023.
 
 J’enseigne le cours doctoral *Lasers and Traps in Nuclear Physics Studies*. Ce site présente une sélection de publications publiques et les principales conférences ; la page [Équipe](group/) présente les membres et les collaborations.
@@ -25,4 +27,4 @@ J’enseigne le cours doctoral *Lasers and Traps in Nuclear Physics Studies*. Ce
 
 {{< gallery home="true" >}}
 
-MASSPASS se déroule du **1er septembre 2023 au 31 août 2027**, avec le soutien du Conseil de la recherche de Finlande. Les informations relatives au poste et au projet proviennent du [profil universitaire](https://www.jyu.fi/en/people/zhuang-ge) et de la [page du projet](https://www.jyu.fi/en/projects/mass-measurements-of-exotic-nz-nuclei-up-to-100sn-and-the-vicinity-for-nuclear-physics-and-nuclear), consultés le 6 décembre 2026. Zhuang Ge remercie le [Conseil de la recherche de Finlande](https://converis.jyu.fi/converis/portal/detail/Organisation/4381089?lang=en_GB) (anciennement *Academy of Finland*) pour son soutien dans le cadre du projet nº 354589.
+MASSPASS se déroule du **1er septembre 2023 au 31 août 2027**, avec le soutien du Conseil de la recherche de Finlande. Les informations relatives au poste et au projet proviennent du [profil universitaire](https://www.jyu.fi/en/people/zhuang-ge) et de la [page du projet](https://www.jyu.fi/en/projects/mass-measurements-of-exotic-nz-nuclei-up-to-100sn-and-the-vicinity-for-nuclear-physics-and-nuclear), consultés le 6 décembre 2026.
