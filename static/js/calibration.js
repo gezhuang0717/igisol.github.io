@@ -24,6 +24,7 @@
     let catalog = null, dt = null, error = "", computed = [], evaluation = null;
     const loading = Promise.resolve().then(async () => {
       evaluation = P.evaluationSources(el);
+      const selector=$('[data-page-evaluation]');if(selector){selector.value=evaluation.edition;selector.addEventListener("change",()=>{const u=new URL(location.href);if(selector.value==="2020")u.searchParams.set("evaluation","2020");else u.searchParams.delete("evaluation");location.assign(u.href);});}
       catalog = await P.loadEvaluation(el, evaluation.edition);
       el.dataset.activeEvaluation = evaluation.edition;
       $("[name=cal-source] option[value=ame]").textContent = evaluation.massEdition;

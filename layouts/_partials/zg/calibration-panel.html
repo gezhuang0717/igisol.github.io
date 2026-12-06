@@ -6,7 +6,7 @@
 {{- $trap := .trap | default "2" -}}
 {{- $id := printf "zg-cal-%s" .scope -}}
 <div class="zg-cal" data-cal-panel data-full-precision data-scope="{{ .scope }}" data-trap="{{ $trap }}"{{ if .full }} data-full{{ end }}
-  data-catalogue="{{ "data/nuclear-states2026.json" | relURL }}" data-ame="{{ "data/ame2026.json" | relURL }}" data-catalogue-2020="{{ "data/nuclear-states.json" | relURL }}" data-ame-2020="{{ "data/ame2020.json" | relURL }}" data-labels="{{ $L | jsonify }}">
+  data-catalogue="{{ "data/nuclear-states2026.json" | relURL }}?v={{ readFile "static/data/nuclear-states2026.json" | sha256 }}" data-ame="{{ "data/ame2026.json" | relURL }}?v={{ readFile "static/data/ame2026.json" | sha256 }}" data-catalogue-2020="{{ "data/nuclear-states.json" | relURL }}?v={{ readFile "static/data/nuclear-states.json" | sha256 }}" data-ame-2020="{{ "data/ame2020.json" | relURL }}?v={{ readFile "static/data/ame2020.json" | sha256 }}" data-labels="{{ $L | jsonify }}">
   <div class="zg-cal-bar">
     <button type="button" class="zg-btn zg-btn-ghost zg-cal-toggle" data-cal="toggle" aria-expanded="false" aria-controls="{{ $id }}">⚙ {{ $L.title }} <span class="zg-cal-badge">{{ $L.off }}</span></button>
     <p class="zg-cal-out" aria-live="polite"></p>
@@ -20,6 +20,7 @@
     <label class="g-chk"><input type="checkbox" name="cal-on"{{ if or .full .on }} checked{{ end }}> {{ $L.use }}</label>
     <div class="zg-cal-dialog-status zg-small" role="status"></div>
     <div class="g-opts-row">
+      <label>{{ index (dict "en" "Nuclear-data evaluation" "zh" "核数据评价版本" "fi" "Ydindatan arviointiversio" "de" "Kerndatenauswertung" "ja" "核データ評価版" "fr" "Évaluation des données nucléaires") $k | default "Nuclear-data evaluation" }} <select data-page-evaluation><option value="2026" selected>AME2026 + NUBASE2026</option><option value="2020">AME2020 + NUBASE2020 (historical)</option></select></label>
       <label>{{ $L.preset }} <select name="cal-preset"><option value="jyfltrap" selected>{{ $L.preset_jyfl }}</option><option value="custom">{{ $L.custom }}</option></select></label>
       <label>{{ $L.source }} <select name="cal-source"><option value="ame" selected>AME2026</option><option value="nubase">NUBASE2026</option></select></label>
       <label>{{ $L.mode }} <select name="cal-mode"><option value="fixed-minus" selected>{{ $L.fixed }}</option><option value="ideal">{{ $L.ideal }}</option></select></label>

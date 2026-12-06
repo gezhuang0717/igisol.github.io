@@ -15,7 +15,7 @@
   // option and the data URLs retain their identities.
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   let node;
-  while ((node = walker.nextNode())) if (!node.parentElement?.closest("[data-games-edition]")) node.nodeValue = P.evaluationLabel(node.nodeValue, evaluation.edition);
+  while ((node = walker.nextNode())) if (!node.parentElement?.closest("[data-games-edition],[data-page-evaluation]")) node.nodeValue = P.evaluationLabel(node.nodeValue, evaluation.edition);
   const editionControl = $("[data-games-edition]");
   if (editionControl) {
     editionControl.value = evaluation.edition;
@@ -547,7 +547,7 @@
       return [{...ground,w:1-r,col:COL[0],src:ground.source},{...excited,w:r,col:COL[1],src:excited.source}];
     }
     /* Fancier tab only: with a double-trap calibration panel in this box, νc/ν±/νz come from the trap-2 calibrant(s); the original box has no panel, so calOf() is always null there. */
-    const calEl = box.querySelector("[data-cal-panel]"), calOf = () => (calEl && window.ZGCal ? window.ZGCal.active(calEl) : null);
+    const calEl = box.querySelector("[data-cal-panel]"), calOf = () => {if(!calEl?.querySelector("[name=cal-on]")?.checked)return null;const c=window.ZGCal?.active(calEl);if(!c||calEl.dataset.activeEvaluation!==evaluation.edition)throw Error(calEl.zgCal?.state()?.error||"Calibration loading or evaluation mismatch");return c;};
     const fieldB = () => { const c = calOf(); return c ? c.B : V("B"); };
     function freqs(sp) { const ion={...sp,ionMassU:sp.M-sp.q*P.C.electronU}, c=calOf(); return c ? P.calibratedPenning(ion,c) : P.penning(ion,V("B"),V("u0"),V("dch")/1000); }
     if (calEl) calEl.addEventListener("zg-cal-change", () => { hits = []; phaseOffsets = []; try { draw(); } catch (e) { /* redrawn on next input */ } });

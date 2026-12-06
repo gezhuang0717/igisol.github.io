@@ -130,3 +130,17 @@ test('selected-edition loader rejects mislabeled assets and retries transient fa
     assert.ok(calls.every(url=>url.includes('2026')));
   }finally{global.fetch=previous;}
 });
+
+test('current calibration, Games and workbenches have visible edition controls and content-versioned Lab scripts',()=>{
+ const readText=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+ for(const name of ['calibration-panel','measurement-workbench']){const html=readText('layouts/_partials/zg/'+name+'.html');assert.match(html,/data-page-evaluation/);assert.match(html,/value="2026" selected/);assert.ok(html.includes('data-ame="{{ "data/ame2026.json"'));}
+ const html=readText('layouts/_shortcodes/lab.html');for(const name of ['physics','calibration','workbenches'])assert.ok(html.includes('readFile "static/js/'+name+'.js" | sha256'));
+ for(const name of ['games','workbenches'])assert.ok(readText('static/js/'+name+'.js').includes('calEl.dataset.activeEvaluation!==evaluation.edition'));
+});
+test('double-trap calibration actually uses current masses and current isomer excitation',()=>{
+ const now=P.catalogue(currentStates,currentMasses),old=P.catalogue(oldStates,oldMasses);
+ const make=cat=>P.doubleTrapCalibration({traps:{'1':[{ion:cat.resolve('97Mo'),nc:1108887.227,snc:0,nm:1653.063,snm:0}],'2':[{ion:cat.resolve('133Cs'),nc:808542.788,snc:0,nm:1653.063,snm:0}]},tof:{rfqT1:{ion:cat.resolve('82Se'),t:177},t1T2:{ion:cat.resolve('133Cs'),t:47.3}}},'fixed-minus');
+ const a=make(now),b=make(old);assert.notEqual(a.traps['2'].B,b.traps['2'].B);
+ const cs=P.doubleTrapFrequencies(now.resolve('133Cs'),a);near(cs.trap2.nc,808542.788,1e-8);
+ const g=now.resolve('133Xe'),m=now.resolve('133Xe[m]');assert.equal(g.source,'AME2026');assert.equal(m.source,'AME2026 + NUBASE2026 excitation');assert.ok(P.doubleTrapFrequencies(m,a).trap2.nc<P.doubleTrapFrequencies(g,a).trap2.nc);
+});

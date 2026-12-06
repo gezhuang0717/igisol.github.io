@@ -103,10 +103,10 @@
 </section>
 
 </div>
-<script defer src="{{ "js/physics.js" | relURL }}?v=state-links-2"></script>
-<script defer src="{{ "js/calibration.js" | relURL }}"></script>
-<script defer src="{{ "js/workbenches.js" | relURL }}"></script>
+<script defer src="{{ "js/physics.js" | relURL }}?v={{ readFile "static/js/physics.js" | sha256 }}"></script>
+<script defer src="{{ "js/calibration.js" | relURL }}?v={{ readFile "static/js/calibration.js" | sha256 }}"></script>
+<script defer src="{{ "js/workbenches.js" | relURL }}?v={{ readFile "static/js/workbenches.js" | sha256 }}"></script>
 <script defer src="{{ "js/topic-navigation.js" | relURL }}?v={{ readFile "static/js/topic-navigation.js" | sha256 }}"></script>
-<script defer src="{{ "js/decimal-controls.js" | relURL }}"></script>
-<script src="{{ "js/zg-export.js" | relURL }}"></script>
-<script defer src="{{ "js/lab-calculators.js" | relURL }}"></script>
+<script defer src="{{ "js/decimal-controls.js" | relURL }}?v={{ readFile "static/js/decimal-controls.js" | sha256 }}"></script>
+<script src="{{ "js/zg-export.js" | relURL }}?v={{ readFile "static/js/zg-export.js" | sha256 }}"></script>
+<script defer src="{{ "js/lab-calculators.js" | relURL }}?v={{ readFile "static/js/lab-calculators.js" | sha256 }}"></script>

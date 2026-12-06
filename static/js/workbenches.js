@@ -56,6 +56,7 @@
       root.dataset.activeEvaluation = evaluation.edition;
       for (const key of Object.keys(T)) if (typeof T[key] === "string") T[key] = P.evaluationLabel(T[key], evaluation.edition);
       const status = root.querySelector("[data-wb-evaluation]"), source = root.querySelector("[data-wb-source]"), note = root.querySelector("[data-wb-mass-note]");
+      const selector=root.querySelector("[data-page-evaluation]");if(selector){selector.value=evaluation.edition;selector.addEventListener("change",()=>{const u=new URL(location.href);if(selector.value==="2020")u.searchParams.set("evaluation","2020");else u.searchParams.delete("evaluation");location.assign(u.href);});}
       if (status) status.textContent = evaluation.massEdition + " + " + evaluation.stateEdition + (evaluation.edition === "2020" ? " · historical" : "");
       if (source) { source.textContent = evaluation.massEdition + " + " + evaluation.stateEdition + " · AMDC"; source.href = evaluation.sourceURL; }
       if (note) note.textContent = T.mass_note;
@@ -135,7 +136,7 @@
       displayRows = xs.map((x, i) => [x, ...curves.filter(c => !c.bars).map(c => c.points[i][1])]);
     }
     /* CAL1: calibrant-based field (and ν−/νz) when the calibration box is checked */
-    const calEl = root.querySelector("[data-cal-panel]"), calOf = () => (window.ZGCal ? window.ZGCal.active(calEl) : null);
+    const calEl = root.querySelector("[data-cal-panel]"), calOf = () => {if(!calEl?.querySelector("[name=cal-on]")?.checked)return null;const c=window.ZGCal?.active(calEl);if(!c||calEl.dataset.activeEvaluation!==evaluation.edition)throw Error(calEl.zgCal?.state()?.error||T.loading);return c;};
     /* fancier tab: double-trap summary for one ion (trap-1 cleaning νc, trap-2 frequencies, periods, TOFs) */
     function calibrationNote(ion) {
       const dt = calEl && calEl.zgCal ? calEl.zgCal.double() : null, c = calOf(); if (!dt || !c) return "";
