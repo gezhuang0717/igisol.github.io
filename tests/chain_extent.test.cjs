@@ -68,7 +68,7 @@ test('model export retains missing deformation and every model-only chart nucleu
  button.onclick();
  const [head,rows]=saved[0],b=head.indexOf('beta2_ktuy05'),m=head.indexOf('ME_keV_ktuy05');
  assert.equal(rows.length,2);assert.equal(rows[0][b],'');assert.equal(rows[1][b],'');
- assert.equal(rows[0][m],-91210);assert.equal(rows[1][m],315130);assert.equal(rows[1][4],'');
+ assert.equal(rows[0][m],-91210);assert.equal(rows[1][m],315130);assert.equal(rows[1][head.indexOf('ME_keV')],'');assert.equal(rows[1][head.indexOf('mass_evaluation')],'');assert.equal(rows[1][head.indexOf('state_id')],'');
  assert.ok(rows.every(row=>row.length===head.length));
  for(const row of rows){assert.equal(row[head.indexOf('ME_ktuy05_value_extrapolated')],false);assert.equal(row[head.indexOf('ME_ktuy05_uncertainty_extrapolated')],false);assert.equal(row[head.indexOf('ME_ktuy05_source')],'ktuy05');assert.equal(row[head.indexOf('ME_ktuy05_uncertainty_basis')],'model uncertainty unavailable');}
  for(const k of Object.keys(context.window.ZGMassSurface.filters))assert.ok(head.includes(k+'_MeV')&&head.includes(k+'_flag'));

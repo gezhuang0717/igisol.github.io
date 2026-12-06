@@ -1,12 +1,18 @@
-/* Published AME2020 and AME2026 evaluated values/uncertainties, in keV.
+/* Published AME2020/AME2026 values and evaluated uncertainties, in keV.
    Raw mass/reaction tables are distinct from browser-local and model stencils. */
 (function(host){
   'use strict';
   function fromData(data){
     if(!data || !data.records || data.unit!=='keV')throw new Error('Invalid AME evaluated table');
-    const edition=/AME2026/i.test(data.metadata?.name||data.source||'')?'AME2026':'AME2020';
-    const direct=(z,n,q)=>{const entry=data.records[`${z},${n}`]?.values[q];
-      return entry?{...entry,evaluation_edition:edition}:null;};
+    const match=String(data.metadata?.name||data.source||'').match(/\bAME(2020|2026)\b/);
+    if(!match)throw new Error('Missing or unsupported AME reaction edition metadata');
+    const edition='AME'+match[1];
+    if(data.schema && data.schema!=='zg-ame'+match[1]+'-reactions-v1')throw new Error('AME reaction schema and edition disagree');
+    const direct=(z,n,q)=>{
+      const entry=data.records[`${z},${n}`]?.values[q];
+      return entry?{...entry,evaluation_edition:edition,
+        source_file:data.metadata?.sources?.find(s=>s.table===data.metadata?.quantity_sources?.[q])?.filename||entry.source_file}:null;
+    };
     const reverse=(z,n,q,dz,dn)=>{
       const t=direct(z+dz,n+dn,q);
       return t&&{...t,value:t.value==null?null:-t.value,derived_from:`reverse ${q} at Z=${z+dz},N=${n+dn}`};
@@ -32,12 +38,17 @@
     if(!tab || !Number.isFinite(tab.value))return null;
     // Retain mass identity terms for whole-stencil filters/provenance. They do
     // not represent the covariance of the published reaction uncertainty.
-    const edition=tab.evaluation_edition||'AME2020';
-    const value={...(recomputed||{}),v:tab.value,e:tab.uncertainty,
+    const identities=Object.keys(recomputed?.terms||{}).map(id=>id.match(/^AME(2020|2026):/)?.[0].slice(0,-1)).filter(Boolean);
+    const edition=tab.evaluation_edition||[...new Set(identities)][0];
+    if(!['AME2020','AME2026'].includes(edition)||identities.some(name=>name!==edition))
+      throw new Error('Evaluated reaction and mass expression editions disagree');
+    const sigma=tab.uncertainty;
+    if(sigma!=null && (!Number.isFinite(sigma)||sigma<0))throw new Error('Invalid evaluated uncertainty');
+    const value={...(recomputed||{}),v:tab.value,e:sigma??null,
       est:!!tab.value_extrapolated,sigmaEst:!!tab.uncertainty_extrapolated,
       offset:(recomputed?.offset||0)+tab.value-(recomputed?.v||0),
       uncertainty_model:edition+' evaluated table; mass correlations retained',
-      source:tab.derived_from?edition+' evaluated mass difference':edition+' published table',published:true,
+      source:edition+(tab.derived_from?' evaluated mass difference':' published table'),published:true,
       table_source:tab.source_file||tab.source||null,derived_from:tab.derived_from||null,
       recomputed_value:recomputed?.v??null,recomputed_uncertainty:recomputed?.e??null};
     return value;
