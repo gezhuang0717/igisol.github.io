@@ -16,9 +16,9 @@
   Labels come from i18n/<lang>.yaml (keys zg_lab_*); English is the fallback.
   Styles: .zg-lab in assets/css/extended/zg-rainbow.css
 */ -}}
-<script defer src="{{ "js/trap-motion.js" | relURL }}"></script>
-<script defer src="{{ "js/trap2d.js" | relURL }}"></script>
-<div class="zg-lab">
+<script defer src="{{ "js/trap-motion.js" | relURL }}?v={{ readFile "static/js/trap-motion.js" | sha256 }}"></script>
+<script defer src="{{ "js/trap2d.js" | relURL }}?v={{ readFile "static/js/trap2d.js" | sha256 }}"></script>
+<div class="zg-lab" id="penning-motion" tabindex="-1">
 <datalist id="trap-phase-presets"><option value="0"><option value="45"><option value="90"><option value="180"><option value="270"></datalist>
 
 <section id="penning-tools" data-local-tabs class="zg-tool">{{ partial "zg/local-tabs.html" (dict "id" "penning" "fancier" true) }}<div data-local-panel="classic">
@@ -34,8 +34,11 @@
     <label>ν₊ / ν₋ <input type="range" id="zg-ratio" min="2" max="200" value="18" step="0.01"><output id="zg-ratio-o">18</output></label>
     <label>r₊ <input type="range" id="zg-rp" min="0" max="200" step="0.01" value="25"><output id="zg-rp-o">25</output></label>
     <label>r₋ <input type="range" id="zg-rm" min="0" max="200" step="0.01" value="70"><output id="zg-rm-o">70</output></label>
-    <label>{{ i18n "zg_lab_speed" | default "Speed" }} <input type="range" id="zg-speed" min="1" max="60" value="6" step="0.01"><output id="zg-speed-o">6</output></label>
+    <label>{{ (index hugo.Data.trap_labels $k).axial }} <input type="range" id="zg-az" min="0" max="100" step="0.01" value="65"><output id="zg-az-o">65</output></label>
+    <label>{{ (index hugo.Data.trap_labels $k).playback }} <input type="range" id="zg-speed" min="0.01" max="60" value="6" step="0.01"><output id="zg-speed-o">6</output></label>
   </div>
+  <p class="zg-muted zg-small">{{ (index hugo.Data.trap_labels $k).units }}</p>
+  <p class="zg-small" data-axial-status aria-live="off" style="font-variant-numeric:tabular-nums"></p>
   <div class="zg-row">
     <button type="button" class="zg-btn" id="zg-convert">{{ i18n "zg_lab_convert" | default "Quadrupole excitation at ν_c (π pulse)" }}</button>
     <button type="button" class="zg-btn zg-btn-ghost" id="zg-sim-png">⤓ PNG</button>
@@ -48,7 +51,7 @@
 </section>
 
 {{ partial "zg/legacy-penning3d.html" . }}
-</div><div data-local-panel="advanced">{{ partial "zg/measurement-workbench.html" (dict "kind" "penning" "id" "penning-motion") }}</div><div data-local-panel="fancier" hidden><section class="zg-card" id="calibrated-frequencies">{{ partial "zg/calibration-panel.html" (dict "scope" "lab" "full" true "on" true) }}</section>{{ partial "zg/measurement-workbench.html" (dict "kind" "penning" "id" "penning-motion-fancier" "cal" true) }}</div></section>
+</div><div data-local-panel="advanced">{{ partial "zg/measurement-workbench.html" (dict "kind" "penning" "id" "penning-motion-advanced") }}</div><div data-local-panel="fancier" hidden><section class="zg-card" id="calibrated-frequencies">{{ partial "zg/calibration-panel.html" (dict "scope" "lab" "full" true "on" true) }}</section>{{ partial "zg/measurement-workbench.html" (dict "kind" "penning" "id" "penning-motion-fancier" "cal" true) }}</div></section>
 <section class="zg-card">
   <h2>{{ i18n "zg_lab_nuc" | default "Cyclotron-frequency calculator" }}</h2>
   {{ partial "zg/control-help.html" "cyclotron" }}
@@ -103,7 +106,7 @@
 <script defer src="{{ "js/physics.js" | relURL }}?v=state-links-2"></script>
 <script defer src="{{ "js/calibration.js" | relURL }}"></script>
 <script defer src="{{ "js/workbenches.js" | relURL }}"></script>
-<script defer src="{{ "js/topic-navigation.js" | relURL }}"></script>
+<script defer src="{{ "js/topic-navigation.js" | relURL }}?v={{ readFile "static/js/topic-navigation.js" | sha256 }}"></script>
 <script defer src="{{ "js/decimal-controls.js" | relURL }}"></script>
 <script src="{{ "js/zg-export.js" | relURL }}"></script>
 <script defer src="{{ "js/lab-calculators.js" | relURL }}"></script>

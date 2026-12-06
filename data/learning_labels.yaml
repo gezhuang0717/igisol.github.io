@@ -1,10 +1,11 @@
 en:
+  lab: "Penning trap"
+  chart: "Nuclear chart"
   rfq: RFQ / Paul trap
   ptable: Periodic table
   label: Research, papers and tools
   research: Research questions
   papers: Find publications
-  lab: Penning trap and nuclear chart
   facilities: Explore facilities
   title: Try a measurement walkthrough
   text: 'Inspect the ¹³³Xe ground and isomeric states in the chart, including excitation
@@ -17,23 +18,25 @@ en:
     a full turn. Peak separation, statistical precision and model bias describe different
     limitations.'
 zh:
+  lab: "彭宁阱"
+  chart: "核素图"
   rfq: RFQ / 保罗阱
   ptable: 元素周期表
   label: 研究、论文与工具
   research: 研究问题
   papers: 检索论文
-  lab: 彭宁阱与核素图
   facilities: 相关设施
   title: 练习：从核态数据到测量结果
   text: 先在核素图查看 ¹³³Xe 的基态和同核异能态，确认激发能及其不确定度。同核异能态是寿命相对较长的原子核激发态。在 MR-TOF 中，离子在静电反射镜之间往返：改变圈数、峰宽和各离子占比。在
     TOF-ICR 中，射频激发扫描回旋共振：比较混合信号、单离子种类拟合和残差（观测值减去拟合值）。在 PI-ICR 中，探测器成像反映离子运动相位：改变累积时间，观察角度绕满一圈后回到起点。峰分离、统计精度和模型偏差是不同的限制。
 fi:
+  lab: "Penning-loukku"
+  chart: "Nuklidikartta"
   rfq: RFQ / Paul-loukku
   ptable: Jaksollinen järjestelmä
   label: Tutkimus, julkaisut ja työkalut
   research: Tutkimuskysymykset
   papers: Hae julkaisuja
-  lab: Penning-loukku ja nuklidikartta
   facilities: Tutustu laitoksiin
   title: Kokeile mittauksen vaiheita
   text: 'Tarkastele kartasta ¹³³Xe:n perus- ja isomeerisiä tiloja sekä viritysenergiaa
@@ -45,12 +48,13 @@ fi:
     ja tarkastele täyden kierroksen yli kiertyviä kulmia. Piikkien erottuminen, tilastollinen
     tarkkuus ja malliharha ovat eri rajoituksia.'
 de:
+  lab: "Penningfalle"
+  chart: "Nuklidkarte"
   rfq: RFQ / Paul-Falle
   ptable: Periodensystem
   label: Forschung, Veröffentlichungen und Werkzeuge
   research: Forschungsfragen
   papers: Veröffentlichungen finden
-  lab: Penningfalle und Nuklidkarte
   facilities: Einrichtungen erkunden
   title: Einen Messablauf ausprobieren
   text: 'Untersuchen Sie die Grund- und isomeren Zustände von ¹³³Xe in der Karte,
@@ -63,24 +67,26 @@ de:
     Peaktrennung, statistische Präzision und Modellverzerrung sind unterschiedliche
     Grenzen.'
 ja:
+  lab: "ペニングトラップ"
+  chart: "核図表"
   rfq: RFQ / ポールトラップ
   ptable: 周期表
   label: 研究・論文・ツール
   research: 研究課題
   papers: 論文を検索
-  lab: ペニングトラップと核図表
   facilities: 施設を見る
   title: 測定の流れを試す
   text: 核図表で ¹³³Xe の基底状態と核異性体状態を調べ、励起エネルギーと不確かさを確認してください。核異性体は比較的長寿命の励起核状態です。MR-TOF
     ではイオンが静電ミラー間を往復します。周回数、ピーク幅、存在比を変えてみましょう。TOF-ICR では高周波励起を共鳴に沿って走査します。混合信号、単一イオン種のフィット、残差（観測値からフィット値を引いた値）を比べます。PI-ICR
     では運動の位相を検出器に画像化します。蓄積時間を変えて、角度が一周後に戻る様子を観察してください。ピーク分離、統計精度、モデルの偏りは別々の制限です。
 fr:
+  lab: "Piège de Penning"
+  chart: "Carte des nucléides"
   "rfq": "RFQ / piège de Paul"
   "ptable": "Tableau périodique"
   "label": "Recherche, publications et outils"
   "research": "Questions de recherche"
   "papers": "Rechercher des publications"
-  "lab": "Piège de Penning et carte des nucléides"
   "facilities": "Explorer les installations"
   "title": "Suivre les étapes d’une mesure"
   "text": "Examinez les états fondamental et isomériques de ¹³³Xe, leur énergie d’excitation et leur incertitude. Un isomère est un état nucléaire excité métastable. En MR-TOF, les ions effectuent des allers-retours entre deux miroirs électrostatiques : modifiez le nombre de tours, la largeur des pics et les populations relatives. En TOF-ICR, la fréquence d’excitation est balayée autour de la résonance cyclotron : comparez le signal du mélange, l’ajustement à une seule espèce et les résidus (observé moins ajusté). En PI-ICR, les phases du mouvement ionique sont projetées sur un détecteur : modifiez le temps d’accumulation et observez les angles modulo un tour. Séparation des pics, précision statistique et biais du modèle sont des limitations distinctes."

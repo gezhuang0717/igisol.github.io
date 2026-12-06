@@ -35,6 +35,11 @@
     const p=mul(o.plus,phase(-f.wp*time)), m=mul(o.minus,phase(-f.wm*time));
     return [p[0]+m[0],p[1]+m[1],o.axial*Math.cos(f.wz*time+o.phz)];
   }
-  const API={modes,coupling,drag,kick,point,radius};
+  // Differentiate z=A(t) cos(wz*t+phz), including the weak-drag envelope.
+  function axialVelocity(o,f,time,gamma=0) {
+    const theta=f.wz*time+o.phz;
+    return -o.axial*(f.wz*Math.sin(theta)+gamma/2*Math.cos(theta));
+  }
+  const API={axialVelocity,modes,coupling,drag,kick,point,radius};
   host.ZGTrapMotion=API; if(typeof module!=="undefined") module.exports=API;
 })(typeof window!=="undefined"?window:globalThis);

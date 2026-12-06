@@ -10,6 +10,21 @@
   document.querySelectorAll("[data-local-tabs]").forEach(root=>{
     const buttons=[...root.querySelectorAll(":scope > .zg-local-tabs [data-local-tab]")],panels=[...root.querySelectorAll(":scope > [data-local-panel]")];
     const select=name=>{buttons.forEach(b=>{const on=b.dataset.localTab===name;b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;b.classList.toggle("zg-btn-ghost",!on);});panels.forEach(p=>p.hidden=p.dataset.localPanel!==name);dispatchEvent(new Event("resize"));};
-    buttons.forEach((b,i)=>{const p=panels.find(p=>p.dataset.localPanel===b.dataset.localTab);p.id=b.id+"-panel";p.setAttribute("role","tabpanel");p.setAttribute("aria-labelledby",b.id);b.setAttribute("aria-controls",p.id);b.addEventListener("click",()=>select(b.dataset.localTab));b.addEventListener("keydown",e=>{let n;if(e.key==="ArrowRight")n=(i+1)%buttons.length;if(e.key==="ArrowLeft")n=(i+buttons.length-1)%buttons.length;if(e.key==="Home")n=0;if(e.key==="End")n=buttons.length-1;if(n!=null){e.preventDefault();select(buttons[n].dataset.localTab);buttons[n].focus();}});});select("classic");
+    buttons.forEach((b,i)=>{const p=panels.find(p=>p.dataset.localPanel===b.dataset.localTab);p.id=b.id+"-panel";p.setAttribute("role","tabpanel");p.setAttribute("aria-labelledby",b.id);b.setAttribute("aria-controls",p.id);b.addEventListener("click",()=>select(b.dataset.localTab));b.addEventListener("keydown",e=>{let n;if(e.key==="ArrowRight")n=(i+1)%buttons.length;if(e.key==="ArrowLeft")n=(i+buttons.length-1)%buttons.length;if(e.key==="Home")n=0;if(e.key==="End")n=buttons.length-1;if(n!=null){e.preventDefault();select(buttons[n].dataset.localTab);buttons[n].focus();}});});
+    const follow = () => {
+      const target = document.getElementById(location.hash.slice(1));
+      if (!target) return false;
+      const panel = panels.find(p => p.contains(target));
+      if (!panel && target !== root && !(target.id === "penning-motion" && root.id === "penning-tools")) return false;
+      select(panel?.dataset.localPanel || "classic");
+      target.scrollIntoView();
+      return true;
+    };
+    if (!follow()) select("classic");
+    window.addEventListener("hashchange", follow);
+    // Same-fragment links do not dispatch hashchange.
+    document.addEventListener("click", e => {
+      if (e.target.closest("a[href]")?.href === location.href) follow();
+    });
   });
 })();

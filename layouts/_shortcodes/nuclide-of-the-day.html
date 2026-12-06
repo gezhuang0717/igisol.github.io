@@ -71,7 +71,7 @@
     <p class="zg-country-source"><a href="https://unstats.un.org/unsd/methodology/m49/overview/" target="_blank" rel="noopener">{{ $ct.source }}</a><br><span class="zg-country-count"></span></p><details><summary>{{ $ct.reading }}</summary><p>{{ $ct.metadata_note }}</p><a href="https://www.wikidata.org/">Wikidata</a></details>
   </section>
 </div>
-<script defer src="{{ "js/country-card.js" | relURL }}"></script>
+<script defer src="{{ "js/country-card.js" | relURL }}?v={{ readFile "static/js/country-card.js" | sha256 }}"></script>
 <script defer src="{{ "js/daily-reading.js" | relURL }}"></script>
 <script defer src="{{ "js/nobel-of-the-day.js" | relURL }}?v={{ ("static/js/nobel-of-the-day.js" | readFile | sha256) | truncate 12 "" }}"></script>
 <script>

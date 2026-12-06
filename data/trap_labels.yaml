@@ -1,4 +1,7 @@
 en:
+  axial: "Axial amplitude z₀ (%)"
+  playback: "Playback speed"
+  units: "Amplitudes use % of the model length. Speed sets model time units per second. v_z below is the signed axial velocity in % per model time unit."
   record: Record selected process
   process: Recording process
   current: Current motion
@@ -29,6 +32,9 @@ en:
   originhint: Centre coordinates translate the ideal trap and plotted motion together; they do not simulate
     electrode misalignment. ν₊ and ν₋ follow B, U₀ and d and cannot be varied independently.
 zh:
+  axial: "轴向振幅 z₀ (%)"
+  playback: "播放速度"
+  units: "振幅以模型长度的百分比表示。播放速度表示每秒经过的模型时间单位数。下方的 v_z 是带符号的轴向速度，单位为 % / 模型时间单位。"
   record: 录制所选过程
   process: 录制过程
   current: 当前运动
@@ -51,6 +57,9 @@ zh:
   originz: 阱中心 z（mm）
   originhint: 中心坐标同时平移理想阱与绘制的运动，不代表电极错位。ν₊、ν₋ 由 B、U₀、d 决定，不能独立调节。
 fi:
+  axial: "Aksiaalinen amplitudi z₀ (%)"
+  playback: "Toistonopeus"
+  units: "Amplitudit ilmaistaan prosentteina mallin pituusyksiköstä. Toistonopeus kertoo mallin aikayksiköiden määrän sekunnissa. v_z on etumerkillinen aksiaalinen nopeus prosentteina mallin aikayksikköä kohti."
   record: Tallenna valittu prosessi
   process: Tallennettava prosessi
   current: Nykyinen liike
@@ -80,6 +89,9 @@ fi:
   originhint: Keskus siirtää ideaaliloukkua ja sen liikettä yhdessä, eikä mallinna elektrodien kohdistusvirhettä.
     ν₊ ja ν₋ määräytyvät arvoista B, U₀ ja d, eikä niitä voi muuttaa riippumattomasti.
 de:
+  axial: "Axiale Amplitude z₀ (%)"
+  playback: "Wiedergabetempo"
+  units: "Amplituden sind in Prozent der Modelllänge angegeben. Das Wiedergabetempo bestimmt die Modellzeiteinheiten pro Sekunde. v_z ist die vorzeichenbehaftete axiale Geschwindigkeit in Prozent pro Modellzeiteinheit."
   record: Gewählten Prozess aufnehmen
   process: Aufnahmeprozess
   current: Aktuelle Bewegung
@@ -109,6 +121,9 @@ de:
   originhint: Das Zentrum verschiebt ideale Falle und Bewegung gemeinsam; es simuliert keine Elektrodenfehlstellung.
     ν₊ und ν₋ folgen B, U₀ und d und sind nicht unabhängig einstellbar.
 ja:
+  axial: "軸方向の振幅 z₀ (%)"
+  playback: "再生速度"
+  units: "振幅はモデルの基準長に対する百分率です。再生速度は実時間の1秒間に進むモデル時間を表します。v_z は符号付きの軸方向速度で、単位はモデル時間単位あたりの % です。"
   record: 選択した過程を録画
   process: 録画する過程
   current: 現在の運動
@@ -131,6 +146,9 @@ ja:
   originz: トラップ中心 z（mm）
   originhint: 中心座標は理想トラップと運動を一緒に平行移動し、電極のずれを模擬しません。ν₊ と ν₋ は B、U₀、d から決まり、独立には変更できません。
 fr:
+  axial: "Amplitude axiale z₀ (%)"
+  playback: "Vitesse de lecture"
+  units: "Les amplitudes sont exprimées en pourcentage de la longueur de référence du modèle. La vitesse de lecture règle le nombre d’unités de temps du modèle par seconde. v_z désigne la vitesse axiale signée, en % par unité de temps du modèle."
   "record": "Enregistrer le processus sélectionné"
   "process": "Processus à enregistrer"
   "current": "Mouvement actuel"

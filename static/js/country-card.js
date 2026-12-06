@@ -8,10 +8,25 @@
       const response=await fetch(root.dataset.countrySrc);if(!response.ok)throw Error('country data');const data=await response.json(),day=dayNumber(),eligible=data.countries.filter(c=>c.places.length);let country=eligible[day%eligible.length],storyIndex=day,highlights={};
       try{const r=await fetch(root.dataset.highlightsSrc);if(r.ok)highlights=(await r.json()).highlights;}catch(_){/* The original linked-place collection remains available offline. */}
       for(const c of [...data.countries].sort((a,b)=>a.names[lang].localeCompare(b.names[lang],lang))){const opt=document.createElement('option');opt.value=c.iso2;opt.textContent=c.flag+' '+c.names[lang];select.append(opt);}
+      const places=document.createElement("select");
+      places.hidden=true;
+      places.dataset.placeSelect="";
+      places.setAttribute("aria-label",T.all_places);
+      places.style.maxWidth="100%";
+      all.closest("label").after(places);
+      places.addEventListener("change",()=>{storyIndex=places.selectedIndex;show();});
       function show(){
         select.value=country.iso2;root.dataset.country=country.iso2;root.querySelector('.zg-country-name').textContent=country.names[lang];root.querySelector('.zg-country-flag').textContent=country.flag;
         root.querySelector('.zg-country-location').textContent=format(T.location,{location:country.location[lang].join(' · ')});
-        const curated=highlights[country.iso2]||[];root.querySelector('.zg-country-all').hidden=!curated.length;
+        const curated=highlights[country.iso2]||[];root.querySelector('.zg-country-all').hidden=!country.places.length;
+        places.hidden=!all.checked||!country.places.length;
+        if(!places.hidden){
+          if(places.dataset.country!==country.iso2){
+            places.dataset.country=country.iso2;
+            places.replaceChildren(...country.places.map(id=>new Option(data.places[id].names[lang],id)));
+          }
+          places.selectedIndex=storyIndex % country.places.length;
+        }
         const pool=curated.length&&!all.checked?curated:country.places.map(place=>({place})),h=pool.length?pool[storyIndex%pool.length]:null,p=h?data.places[h.place]:null;
         const heading=root.querySelector('.zg-country-place'),story=root.querySelector('.zg-country-story'),joke=root.querySelector('.zg-country-joke'),links=root.querySelector('.zg-country-links');links.replaceChildren();
         const add=(label,url)=>{const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener';links.append(a);};

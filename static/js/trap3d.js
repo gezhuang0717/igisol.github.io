@@ -19,8 +19,12 @@
     t=0;pulse=null;dip=0;
   }
   const control=s=>root.querySelector(s);
-  function liveRadii(){const o=ions[0];if(!o)return;for(const [k,value] of [["rp",100*M.radius(o.plus)],["rm",100*M.radius(o.minus)],["az",100*o.axial]]){const r=q(k);if(value>+r.max){r.max=Math.ceil(value);if(r._number)r._number.max=r.max;}r.value=value;r.parentElement.querySelector('output').textContent=value.toFixed(2);if(r._number)r._number.value=value.toFixed(2);}}
-  function begin(a,T=8){paused=false;if(a==='pulse')pulse={elapsed:0,T};if(a==='dipole')dip=8;}
+  function liveRadii(){const o=ions[0];if(!o)return;for(const [k,value] of [["rp",100*M.radius(o.plus)],["rm",100*M.radius(o.minus)],["az",100*o.axial]]){const r=q(k);if(value>+r.max){r.max=Math.ceil(value);if(r._number)r._number.max=r.max;}r.value=value;r.parentElement.querySelector('output').textContent=value.toFixed(2);if(r._number&&r._number!==document.activeElement)r._number.value=value.toFixed(2);}}
+  function setPaused(value){
+    paused=value;control('[data-motion-action="pause"]').setAttribute('aria-pressed',String(value));
+  }
+  setPaused(paused);
+  function begin(a,T=8){setPaused(false);if(a==='pulse')pulse={elapsed:0,T};if(a==='dipole')dip=8;}
   function P(x, y, z) {
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     const x1 = x * cy - y * sy, y1 = x * sy + y * cy, y2 = y1 * cp - z * sp, z2 = y1 * sp + z * cp;
@@ -56,7 +60,7 @@
       const pos=M.point(o,f,t+dt);o.trail.push(pos);const L=+q("trail").value;while(o.trail.length>L)o.trail.shift();
     });
     if(pulse){pulse.elapsed+=dt;if(pulse.elapsed>=pulse.T-1e-10)pulse=null;}
-    dip=Math.max(0,dip-dt);t+=dt;liveRadii();
+    dip=Math.max(0,dip-dt);t+=dt;
   }
   function draw() {
     g.setTransform(cv.width / LW(), 0, 0, cv.height / LH(), 0, 0); g.clearRect(0, 0, LW(), LH());
@@ -79,7 +83,7 @@
   }
   function recordingCaption(){if(recording){window.zgExport.caption(g,LW(),recordText);g.globalCompositeOperation='destination-over';g.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--zg-card').trim()||'#fff';g.fillRect(0,0,LW(),LH());g.globalCompositeOperation='source-over';}}
   function loop(now){const rect=root.getBoundingClientRect(),visible=rect.bottom>0&&rect.top<innerHeight;const elapsed=last?Math.min(.05,(now-last)/1000):0;last=now;
-    if(!paused&&!root.closest('[hidden]')&&(visible||recording)){const dt=elapsed*(+q("speed").value),n=Math.max(1,Math.ceil(M.modes(+q("ratio").value).wp*dt/.2));for(let k=0;k<n;k++)step(dt/n);if(q("auto").checked&&!drag)yaw+=elapsed*.24;}
+    if(!paused&&!root.closest('[hidden]')&&(visible||recording)){const dt=elapsed*(+q("speed").value),n=Math.max(1,Math.ceil(M.modes(+q("ratio").value).wp*dt/.2));for(let k=0;k<n;k++)step(dt/n);liveRadii();if(q("auto").checked&&!drag)yaw+=elapsed*.24;}
     if(visible||recording){draw();recordingCaption();}requestAnimationFrame(loop);
   }
 
@@ -104,13 +108,13 @@
       recordText=['r+0='+Number(q('rp').value).toFixed(2)+'; r−0='+Number(q('rm').value).toFixed(2)+'; z0='+Number(q('az').value).toFixed(2)+' (% of display scale)', 'ratio='+q('ratio').value+'; speed='+q('speed').value+'; ions='+q('ions').value+'; '+process];
       if(process!=='current'){makeIons();liveRadii();q('cool').checked=process==='gas'||process==='sideband';control('[data-sideband]').checked=process==='sideband';}
       cv.width=LW()*3;cv.height=LH()*3;draw();
-      zgExport.record(cv,seconds,'penning-3d-'+process,r=>{recording=r;b.disabled=r;b.classList.toggle('is-rec',r);if(r){paused=false;if(process==='pulse')begin('pulse',seconds*(+q('speed').value)*.75);if(process==='kick')begin('dipole');draw();recordingCaption();}else{paused=was;cv.width=w;cv.height=h;draw();}});
+      zgExport.record(cv,seconds,'penning-3d-'+process,r=>{recording=r;b.disabled=r;b.classList.toggle('is-rec',r);if(r){setPaused(false);if(process==='pulse')begin('pulse',seconds*(+q('speed').value)*.75);if(process==='kick')begin('dipole');draw();recordingCaption();}else{setPaused(was);cv.width=w;cv.height=h;draw();}});
     }
   });
   control('[data-motion-action="pause"]').onclick=()=>{paused=!paused;control('[data-motion-action="pause"]').setAttribute('aria-pressed',String(paused));};
   control('[data-motion-action="reset"]').onclick=()=>{q('rp').value=25;q('rm').value=65;q('az').value=45;makeIons();liveRadii();};
   ["ions", "spread", "rp", "rm", "az"].forEach(n => q(n).addEventListener("input", makeIons));
-  root.querySelectorAll("input[type=range]").forEach(r => { const o = r.parentElement.querySelector("output"); if (o) { const u = () => (o.textContent = r.step==="1"||["ions","trail"].includes(r.name)?r.value:(+r.value).toFixed(2)); r.addEventListener("input",u);u();const n=document.createElement('input');n.type='number';n.min=r.min;n.max=r.max;n.step=r.step||'1';n.value=o.textContent;n.className='zg-motion-number';n.setAttribute('aria-label',r.parentElement.childNodes[0].textContent.trim());r.after(n);r._number=n;r.addEventListener('input',()=>n.value=o.textContent);n.addEventListener('input',()=>{if(n.value!==''&&n.validity.valid){r.value=n.value;r.dispatchEvent(new Event('input'));}}); } });
+  root.querySelectorAll("input[type=range]").forEach(r => { const o = r.parentElement.querySelector("output"); if (o) { const u = () => (o.textContent = r.step==="1"||["ions","trail"].includes(r.name)?r.value:(+r.value).toFixed(2)); r.addEventListener("input",u);u();const n=document.createElement('input');n.type='number';n.min=r.min;n.max=r.max;n.step=r.step||'1';n.value=o.textContent;n.className='zg-motion-number';n.setAttribute('aria-label',r.parentElement.childNodes[0].textContent.trim());r.after(n);r._number=n;r.addEventListener('input',()=>{if(n!==document.activeElement)n.value=o.textContent;});n.addEventListener('blur',()=>n.value=o.textContent);n.addEventListener('input',()=>{if(n.value!==''&&n.validity.valid){r.value=n.value;r.dispatchEvent(new Event('input'));}}); } });
   /* logical size follows the card width (height ≤ 80 % of the window); backing store at ≥ 2× for sharp lines */
   const fitCanvas = () => { const w = Math.round(cv.getBoundingClientRect().width), h = Math.round(Math.min(w * 0.78, innerHeight * 0.8)), k = Math.min(3, Math.max(2, devicePixelRatio || 1));
     if (w && (Math.abs(w - LW()) > 2 || Math.abs(h - LH()) > 2)) { cv._w = w; cv._h = h; cv.width = w * k; cv.height = h * k; cv.style.aspectRatio = `${w} / ${h}`; } };
