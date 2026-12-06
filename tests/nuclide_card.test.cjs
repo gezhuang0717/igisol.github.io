@@ -1,15 +1,28 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const FS=require('../static/js/figure-style.js');
 const source=fs.readFileSync('static/js/nuclide-chart.js','utf8');
 const catalogue=JSON.parse(fs.readFileSync('static/data/nuclear-states.json'));
 const chart=JSON.parse(fs.readFileSync('static/data/nubase2020.json'));
 const states=new Map(catalogue.states.map(s=>[s.id,s]));
 function helpers(extra={}){
- const context={evaluatedLoading:false,EDITION:{year:"2020",ame:"AME2020",nubase:"NUBASE2020"},escape:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),...extra};
+ const context={evaluationYear:'2020',EDITION:{ame:'AME2020',nubase:'NUBASE2020'},escape:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),...extra};
  const defs=source.slice(source.indexOf('  const reactionDefinitions='),source.indexOf('  const MODES ='));
  const start=source.indexOf('  /* ---------- source/state presentation'),end=source.indexOf('  /* ---------- formatting:',start);
  assert.ok(start>0&&end>start);
  vm.createContext(context);vm.runInContext(defs+source.slice(start,end),context);return context;
 }
+test('all five localized nuclide cards switch 2020/2026 source labels without mixing evaluations',()=>{
+ for(const edition of ['2020','2026'])for(const lang of ['en','zh','fi','de','ja']){
+   const h=helpers({evaluationYear:edition,EDITION:{ame:'AME'+edition,nubase:'NUBASE'+edition}});
+   const labels=h.cardLabels(lang);
+   for(const key of ['ame','selected','published','publishedNote','rounding']){
+     assert.match(labels[key],new RegExp('(?:AME|NUBASE)'+edition),lang+' / '+key);
+     assert.doesNotMatch(labels[key],new RegExp('(?:AME|NUBASE)'+(edition==='2020'?'2026':'2020')),
+       lang+' / '+key);
+   }
+ }
+});
+
 test('AME mass display retains source precision and independent value/uncertainty flags',()=>{
  const h=helpers();
  assert.equal(h.referenceMassText({v:-91525.979,e:.096,est:false,sigmaEst:false}),'-91525.979 ± 0.096');
@@ -62,7 +75,7 @@ test('chart CSV exports the published 155Eu Qβ uncertainty and every newly avai
  const get=(z,n)=>{const r=masses.get(z*1000+n);return r?P.primitive('AME2020:'+(z*1000+n),r[3],r[4],!!r[5],!!r[13]):null;};
  const surface=S.create(()=>get,{MEn:get(0,1),MEH:get(1,0),MEa:get(2,2)},()=>null,(z,n,q)=>evaluated.get(z,n,q));
  const eu=masses.get(63092),button={},saved=[];
- const context={evaluatedLoading:false,EDITION:{year:"2020",ame:"AME2020",nubase:"NUBASE2020"},window:{ZGMassSurface:S},src:'ame',MOD:{},key:(z,n)=>z*1000+n,derived:r=>surface.derive(r[0],r[1]),allRows:()=>[eu],pass:()=>true,filt:'all',root:{querySelector:()=>button},X:{csv:(...args)=>saved.push(args)}};
+ const context={evaluationYear:'2020',EDITION:{ame:'AME2020',nubase:'NUBASE2020'},window:{ZGMassSurface:S},src:'ame',MOD:{},key:(z,n)=>z*1000+n,derived:r=>surface.derive(r[0],r[1]),allRows:()=>[eu],pass:()=>true,filt:'all',root:{querySelector:()=>button},X:{csv:(...args)=>saved.push(args)}};
  const start=source.indexOf('  const csvRow ='),end=source.indexOf('  root.querySelector("[name=nc-line-width]")',start);
  const line=source.split('\n').find(x=>x.includes('root.querySelector("[data-nc=csv]").onclick'));
  vm.runInNewContext(source.slice(start,end)+'\n'+line,context);button.onclick();
@@ -82,7 +95,7 @@ test('actual chart CSV keeps asymmetric # flags, absent quantities and tabulated
  const d={me:{v:-91525.979,e:.096,est:false,sigmaEst:true,source:'AME2020 published table',uncertainty_model:'AME2020 evaluated table; mass correlations retained'},
   BEA:{v:8523.1166,e:.0009,est:true,sigmaEst:false,source:'AME2020 published table',uncertainty_model:'AME2020 evaluated table; mass correlations retained'},
   d3n:{v:100,e:2,est:false,sigmaEst:true,uncertainty_model:'diagonal primitive covariance; repeated inputs combined'}};
- const context={evaluatedLoading:false,EDITION:{year:"2020",ame:"AME2020",nubase:"NUBASE2020"},window:{ZGMassSurface:S},src:'ame',MOD:{},key:(z,n)=>z*1000+n,derived:()=>d,allRows:()=>[row],pass:()=>true,filt:'all',root:{querySelector:()=>button},X:{csv:(...args)=>saved.push(args)}};
+ const context={evaluationYear:'2020',EDITION:{ame:'AME2020',nubase:'NUBASE2020'},window:{ZGMassSurface:S},src:'ame',MOD:{},key:(z,n)=>z*1000+n,derived:()=>d,allRows:()=>[row],pass:()=>true,filt:'all',root:{querySelector:()=>button},X:{csv:(...args)=>saved.push(args)}};
  const start=source.indexOf('  const csvRow ='),end=source.indexOf('  root.querySelector("[name=nc-line-width]")',start);
  const line=source.split('\n').find(x=>x.includes('root.querySelector("[data-nc=csv]").onclick'));
  vm.runInNewContext(source.slice(start,end)+'\n'+line,context);button.onclick();
@@ -97,12 +110,14 @@ test('actual chart CSV keeps asymmetric # flags, absent quantities and tabulated
 });
 test('chain CSV keeps evaluated and independent uncertainty provenance distinct',()=>{
  const button={},saved=[],base={r:[63,92,'Eu'],g:63,x:92,y:.2519612,e:.0008682,est:false,series:'ame',source:'AME2020',valueObj:{uncertainty_model:'AME2020 evaluated table; mass correlations retained',source:'AME2020 published table',sigmaEst:true}};
- const context={evaluatedLoading:false,EDITION:{year:"2020",ame:"AME2020",nubase:"NUBASE2020"},root:{querySelector:()=>button},plotDomain:{x0:90,x1:94,y0:0,y1:1},plotPts:[base],modPts:[],residualPts:[],PQ:{qbm:['Q(β⁻)',null,'MeV']},pq:{value:'qbm'},pchain:{value:'Z'},MOD:{},seriesMeta:()=>({shape:'circle'}),MM:{provenance:()=>[]},inputTable:null,measured:{hash:()=>''},residualDomain:null,pointColor:()=>'blue',chainInput:()=>({checked:false}),X:{csv:(...args)=>saved.push(args)}};
+ const style=FS.normalize();
+ const context={evaluationYear:'2020',EDITION:{ame:'AME2020',nubase:'NUBASE2020'},root:{querySelector:()=>button},plotDomain:{x0:90,x1:94,y0:0,y1:1},plotPts:[base],modPts:[],residualPts:[],PQ:{qbm:['Q(β⁻)',null,'MeV']},pq:{value:'qbm'},pchain:{value:'Z'},MOD:{},seriesMeta:()=>({shape:'circle'}),MM:{provenance:()=>[]},inputTable:null,measured:{hash:()=>''},residualDomain:null,pointColor:()=>'blue',chainInput:()=>({checked:false}),X:{csv:(...args)=>saved.push(args)},FS,chainStyle:()=>style,chainFigureStyle:{valid:()=>true}};
  const start=source.indexOf('  root.querySelector("[data-nc=pcsv]").onclick'),end=source.indexOf('  /* ---------- events',start);
  vm.runInNewContext(source.slice(start,end),context);button.onclick();
  let [header,rows]=saved[0];assert.equal(rows[0][header.indexOf('uncertainty_basis')],base.valueObj.uncertainty_model);
  assert.equal(rows[0][header.indexOf('uncertainty')],.0008682);
  assert.equal(rows[0].length,header.length);assert.equal(rows[0][header.indexOf('source')],'AME2020 published table');
+ assert.deepEqual(JSON.parse(rows[0][header.indexOf('figure_style_json')]),style);assert.equal(saved[0][2],'chain-qbm');
  assert.equal(rows[0][header.indexOf('flag')],'');assert.equal(rows[0][header.indexOf('value_extrapolated')],false);assert.equal(rows[0][header.indexOf('uncertainty_extrapolated')],true);
  base.est=true;base.valueObj={uncertainty_model:'diagonal primitive covariance; repeated inputs combined',sigmaEst:false};button.onclick();
  [header,rows]=saved[1];assert.match(rows[0][header.indexOf('uncertainty_basis')],/^diagonal primitive covariance/);
@@ -121,7 +136,7 @@ function domHarness(language,selected='50-66-1'){
  const ground={me:{v:-91525.979,e:.096},BEA:{v:8523.116587586206,e:.0008646403}};
  const h=helpers({card,T,unknown:'?',catalog:{groups:new Map([['sn116',group]]),states},selectedState:selected,evaluatedData:null,evaluatedWarning:false,
   src:'ame',MOD:{},EL:[],derived:()=>ground,derivedZN:()=>ground,sup:n=>String(n),facts:()=>[],decayText:()=>'',measured:null,
-  fv:(v,d=3,f=1000,u=' MeV')=>v?v.v/f+u:'—',document:{createElement:tag=>tag==='div'?panel:empty()},window,
+  fv:(v,d=3,f=1000,u=' MeV')=>v?v.v/f+u:'—',channelItems:()=>'',document:{createElement:tag=>tag==='div'?panel:empty()},window,
   location:{href:'https://example.test/lab/?nuclide=116Sn'},URL,history:{pushState(){}}});
  h.cardT=h.cardLabels(language);
  const start=source.indexOf('  function showCard(r)'),end=source.indexOf('  /* ---------- chain plot',start);

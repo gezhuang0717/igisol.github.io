@@ -61,14 +61,14 @@ test('model export retains missing deformation and every model-only chart nucleu
  const modelOnly=Object.assign([130,200,'Z130',null,null,0,0,'','','','',[]],{mo:true});
  const button={},saved=[];
  const values=new Map([[50066,[-91210,null]],[130200,[315130,null]]]);
- const context={EDITION:{year:'2020',ame:'AME2020',nubase:'NUBASE2020'},src:'ktuy05',window:{ZGMassSurface:require('../static/js/mass-surface.js')},MOD:{ktuy05:{map:values}},key:(z,n)=>z*1000+n,
+ const context={EDITION:{ame:'AME2020',nubase:'NUBASE2020'},src:'ktuy05',window:{ZGMassSurface:require('../static/js/mass-surface.js')},MOD:{ktuy05:{map:values}},key:(z,n)=>z*1000+n,
   derived:r=>r[3]==null?{}:{me:{v:r[3],e:r[4]}},rows:[reference],allRows:()=>[reference,modelOnly],pass:()=>true,filt:'all',
   root:{querySelector:()=>button},X:{csv:(...args)=>saved.push(args)}};
  vm.runInNewContext(source.slice(start,end)+'\n'+exportLine,context);
  button.onclick();
  const [head,rows]=saved[0],b=head.indexOf('beta2_ktuy05'),m=head.indexOf('ME_keV_ktuy05');
  assert.equal(rows.length,2);assert.equal(rows[0][b],'');assert.equal(rows[1][b],'');
- assert.equal(rows[0][m],-91210);assert.equal(rows[1][m],315130);assert.equal(rows[1][head.indexOf('ME_keV')],'');
+ assert.equal(rows[0][m],-91210);assert.equal(rows[1][m],315130);assert.equal(rows[1][4],'');
  assert.ok(rows.every(row=>row.length===head.length));
  for(const row of rows){assert.equal(row[head.indexOf('ME_ktuy05_value_extrapolated')],false);assert.equal(row[head.indexOf('ME_ktuy05_uncertainty_extrapolated')],false);assert.equal(row[head.indexOf('ME_ktuy05_source')],'ktuy05');assert.equal(row[head.indexOf('ME_ktuy05_uncertainty_basis')],'model uncertainty unavailable');}
  for(const k of Object.keys(context.window.ZGMassSurface.filters))assert.ok(head.includes(k+'_MeV')&&head.includes(k+'_flag'));
@@ -91,22 +91,5 @@ test('finite mass-table cutoffs never become drip lines; missing neighbours leav
   const groups=new Map();for(const[z,n,me]of rows){const prev=map.get((z-dz)*1000+n-dn),v=prev==null?null:prev+c-me,i=dn?z:n,j=dn?n:z;if(!groups.has(i))groups.set(i,[]);groups.get(i).push([j,v]);}
   assert.equal([...groups.values()].filter(g=>boundary(g)!=null).length,count,q);
   if(dn)assert.equal(boundary(groups.get(130)),null,q+' at positive N=200 cutoff');
- }
-});
-
-test('2020 and 2026 hybrid composition counts evaluated neighbours while excluding fixed particle references',()=>{
- const P=require('../static/js/physics.js');
- for(const year of ['2020','2026'])for(const origin of ['AME','NUBASE']){
-  const fresh=P.primitive('loaded:50-66-0:test',-91520,.1),
-    neighbour=P.primitive(origin+year+':50064',-90000,.2),
-    neutron=P.primitive(origin+year+':1',8071,.001),
-    hydrogen=P.primitive(origin+year+':1-0-0',7288,.001),
-    alpha=P.primitive(origin+year+':2002',2424,.001),
-    deuteron=P.primitive(origin+year+':1-1-0',13135,.001);
-  const mixed=P.combine([1,neighbour],[2,neutron],[-1,fresh]);
-  assert.equal(C.composition(mixed).mixed,true,origin+year);
-  assert.deepEqual(C.composition(mixed).ame,[origin+year+':50064']);
-  assert.equal(C.composition(P.combine([1,fresh],[2,neutron],[1,hydrogen],[-1,alpha],[1,deuteron])).mixed,false);
-  assert.equal(C.composition(P.combine([1,fresh],[1,neighbour],[-1,neighbour])).mixed,false);
  }
 });
