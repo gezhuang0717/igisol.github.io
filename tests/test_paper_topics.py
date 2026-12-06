@@ -9,7 +9,9 @@ def test_topic_registry_and_classification_preserve_old_publications():
  for t in registry['topics']:
   for key in ['name','description','observables']:assert t[key]['en'] and t[key]['zh']
   assert t['sources'] and all(s['url'].startswith('https://') for s in t['sources'])
- papers=yaml.safe_load((ROOT/'data/publications.yaml').read_text())['papers'];assert len(papers)==100
+ papers=yaml.safe_load((ROOT/'data/publications.yaml').read_text())['papers'];assert len(papers)>=102
+ dois=[p['doi'].strip().lower() for p in papers if p.get('doi')]
+ assert len(dois)==len(set(dois))
  for p in papers:assert set(p.get('topics',[])).issubset(ids) and len(p.get('topics',[]))==len(set(p.get('topics',[])))
  by_title={p['title']:p for p in papers}
  neutron=next(p for p in papers if 'correlated free four-neutron' in p['title'])
