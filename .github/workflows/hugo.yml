@@ -29,7 +29,7 @@ env:
   HUGO_VERSION: 0.166.0
 jobs:
   daily:
-    # Runs on schedule, on manual request, and on every push to main (a push refreshes Daily only if it is older than 12 h)
+    # Runs on schedule, on manual request, and on every push to main (catch up any missed feed slot)
     # Owner-approved Daily parity: root, IGISOL and traps each retain and refresh their own archive.
     if: (github.repository == format('{0}/{0}.github.io', github.repository_owner) || github.repository == 'gezhuang0717/igisol.github.io' || github.repository == 'gezhuang0717/traps.github.io') && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'push' || inputs.fetch)
     runs-on: ubuntu-latest
@@ -44,16 +44,11 @@ jobs:
           ref: main
           fetch-depth: 50
       - id: decide
-        name: Decide (Helsinki slot 00:xx / 08:xx, or last update older than 12 h)
+        name: Decide whether the latest Helsinki feed slot is due
         run: |
-          H=$(TZ=Europe/Helsinki date +%H)
-          LAST=$(git log -1 --format=%ct -- data/daily/feed-health.json || echo 0)
-          AGE=$(( ($(date +%s) - ${LAST:-0}) / 3600 ))
-          RUN=no
+          RUN=$(python3 tools/daily_due.py)
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then RUN=yes; fi
-          if [ "${{ github.event_name }}" = "schedule" ]; then case "$H" in 00|01|08|09) RUN=yes ;; esac; fi
-          if [ "$AGE" -ge 12 ]; then RUN=yes; fi
-          echo "Helsinki hour $H, last Daily update ${AGE} h ago -> run=$RUN"
+          echo "Helsinki $(TZ=Europe/Helsinki date '+%F %R'), refresh=$RUN"
           echo "run=$RUN" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         if: steps.decide.outputs.run == 'yes'
@@ -157,7 +152,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.retry.outputs.page_url || steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -168,4 +163,11 @@ jobs:
         with:
           path: public
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Wait before retrying the same validated Pages artifact
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
