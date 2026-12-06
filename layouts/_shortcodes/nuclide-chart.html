@@ -59,7 +59,7 @@
     <button type="button" class="zg-btn zg-btn-ghost" data-nc="random">🎲 {{ $t.random }}</button>
   </div>
   <div class="nc-bar nc-bar2">
-    <label>{{ $t.model }} <select name="nc-model"><option value="ame">AME2026 ({{ $t.mod_exp }})</option></select></label>
+    <label>{{ index (dict "en" "Mass source (and drip lines)" "zh" "质量来源（及滴线）" "fi" "Massalähde (ja tippurajat)" "de" "Massenquelle (und Abbruchlinien)" "ja" "質量データ源（およびドリップ線）" "fr" "Source des masses (et limites de liaison)") $k | default "Mass source (and drip lines)" }} <select name="nc-model"><option value="ame">AME2026 ({{ $t.mod_exp }})</option></select></label>
     <span class="nc-ovl">{{ $t.ovl }}:
       <label class="nc-chk"><input type="checkbox" data-drip="sn"><i style="border-color:#2563eb;border-style:dashed"></i>Sₙ = 0</label>
       <label class="nc-chk"><input type="checkbox" data-drip="s2n"><i style="border-color:#1e3a8a"></i>S₂ₙ = 0</label>
@@ -73,6 +73,8 @@
   </div>
   <div class="nc-bar"><label>{{ $t.line_width }} <select name="nc-line-width"><option value="0.5">0.50 px</option><option value="1" selected>1.00 px</option><option value="1.5">1.50 px</option><option value="2">2.00 px</option></select></label><small>{{ $t.export_hint }}</small></div>
   <p class="nc-mref zg-small zg-muted"></p>
+  <p class="zg-small nc-source-info" data-nc-source-info aria-live="polite"></p>
+  <p class="zg-small zg-muted">{{ index (dict "en" "Reference metadata / filters remain tied to the evaluated catalogue. Missing values are not filled from another mass source. Drip lines require a positive-to-nonpositive separation-energy crossing; a table edge is not a drip line." "zh" "参考核性质及筛选仍基于评价目录。缺失值不以其他质量源填充。滴线要求分离能从正变为非正；表格边界不等于滴线。" "fi" "Viitetiedot ja suodattimet perustuvat arvioituun luetteloon. Puuttuvia arvoja ei täytetä toisesta massalähteestä. Tippuraja edellyttää positiivisen erotusenergian muuttumista ei-positiiviseksi." "de" "Referenzdaten und Filter bleiben am evaluierten Katalog orientiert. Fehlende Werte werden nicht aus anderen Massenquellen ergänzt. Abbruchlinien erfordern einen Übergang der Separationsenergie von positiv zu nichtpositiv." "ja" "参照核特性とフィルタは評価カタログに基づきます。欠損値を別の質量源で補完しません。ドリップ線には分離エネルギーの正から非正への交差が必要です。" "fr" "Les métadonnées et filtres de référence restent liés au catalogue évalué. Les valeurs manquantes ne sont pas complétées par une autre source. Une limite exige un passage de l’énergie de séparation de positive à non positive.") $k | default "Reference metadata remain tied to the evaluated catalogue." }}</p>
   <div class="nc-stage">
     <canvas class="nc-canvas" width="960" height="600" aria-label="{{ $t.title }}"></canvas>
     <aside class="nc-card" hidden></aside>
