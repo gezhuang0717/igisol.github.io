@@ -10,7 +10,8 @@
   "ja" (dict "penning" "ペニング" "flower" "PI-ICR 花" "paul" "パウル" "mrtof" "MR-TOF" "ring" "蓄積リング" "speed" "速度" "ions" "イオン数" "palette" "配色" "rainbow" "虹" "isotope" "質量別" "mono" "アイス" "trails" "軌跡" "play" "再生 / 停止" "shot" "PNG 保存" "hint" "ポインタでイオンを偏向 · クリックでイオンを入射")
 -}}
 {{- $t := index $L $k | default (index $L "en") -}}
-{{- $sub := dict "en" "Academy Research Fellow · Penning traps & MR-TOF · University of Jyväskylä" "zh" "芬兰科学院研究员 · 彭宁阱与多次反射飞行时间质谱 · 于韦斯屈莱大学" "fi" "Akatemiatutkija · Penning-loukut ja MR-TOF · Jyväskylän yliopisto" "de" "Academy Research Fellow · Penning-Fallen & MR-TOF · Universität Jyväskylä" "ja" "フィンランド・アカデミー研究員 · ペニングトラップと MR-TOF · ユヴァスキュラ大学" -}}
+{{- if eq $k "fr" }}{{ $t = dict "penning" "Penning" "flower" "Rosace PI-ICR" "paul" "Piège de Paul" "mrtof" "MR-TOF" "ring" "Anneau de stockage" "speed" "Vitesse" "ions" "Ions" "palette" "Couleurs" "rainbow" "Arc-en-ciel" "isotope" "Selon la masse" "mono" "Bleu glacier" "trails" "Trajectoires" "play" "Lecture / pause" "shot" "Enregistrer en PNG" "hint" "Déplacez le pointeur pour dévier les ions · cliquez pour injecter un paquet d’ions" }}{{ end -}}
+{{- $sub := dict "en" "Academy Research Fellow · Penning traps & MR-TOF · University of Jyväskylä" "zh" "芬兰科学院研究员 · 彭宁阱与多次反射飞行时间质谱 · 于韦斯屈莱大学" "fi" "Akatemiatutkija · Penning-loukut ja MR-TOF · Jyväskylän yliopisto" "de" "Academy Research Fellow · Penning-Fallen & MR-TOF · Universität Jyväskylä" "ja" "フィンランド・アカデミー研究員 · ペニングトラップと MR-TOF · ユヴァスキュラ大学" "fr" "Chercheur financé par le Conseil de la recherche de Finlande · Pièges de Penning et MR-TOF · Université de Jyväskylä" -}}
 {{- $mode := .mode | default "penning" -}}
 <link rel="stylesheet" href="{{ "css/ion-hero.css" | relURL }}">
 <section class="ionhero" data-ionhero data-mode="{{ $mode }}" data-ions="{{ .ions | default "36" }}" aria-label="{{ .name | default site.Title }}">
@@ -18,10 +19,10 @@
     <canvas aria-hidden="true"></canvas>
     <div class="ionhero-text">
       <p class="ionhero-name">{{ .name | default site.Title }}</p>
-      <p class="ionhero-sub">{{ .subtitle | default (index $sub $k) }}</p>
+      <p class="ionhero-sub">{{ .subtitle | default (index $sub $k | default site.Params.headline) }}</p>
     </div>
   </div>
-  <div class="ionhero-controls" role="group" aria-label="Ion trace controls">
+  <div class="ionhero-controls" role="group" aria-label="{{ if eq $k "fr" }}Commandes de l’animation des ions{{ else }}Ion trace controls{{ end }}">
     <span class="ionhero-modes">
       {{- range slice "penning" "flower" "paul" "mrtof" "ring" }}
       <button type="button" data-mode="{{ . }}" aria-pressed="{{ eq . $mode }}">{{ index $t . }}</button>
@@ -33,7 +34,7 @@
     <button type="button" data-act="trails" aria-pressed="true">{{ $t.trails }}</button>
     <button type="button" data-act="play" aria-pressed="true" title="{{ $t.play }}">⏯</button>
     <button type="button" data-act="shot" title="{{ $t.shot }}">⤓ PNG</button>
-    <button type="button" data-act="video" title="Video (8 s)">⏺ Video</button>
+    <button type="button" data-act="video" title="{{ if eq $k "fr" }}Vidéo (8 s){{ else }}Video (8 s){{ end }}">⏺ {{ if eq $k "fr" }}Vidéo{{ else }}Video{{ end }}</button>
   </div>
   <p class="ionhero-hint">{{ $t.hint }}</p>
 </section>

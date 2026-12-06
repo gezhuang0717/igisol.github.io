@@ -1,10 +1,10 @@
 {{- $lang := . -}}
-{{- $t := index hugo.Data.nobel_labels $lang -}}
+{{- $t := index hugo.Data.nobel_labels $lang | default (index hugo.Data.nobel_labels "en") -}}
 {{- $collection := "static/data/nobel-laureates.json" | readFile | transform.Unmarshal -}}
 {{- $entry := index $collection.entries 0 -}}
-{{- $text := index $entry.texts $lang -}}
-<section class="zg-card zg-nobel" data-nobel-card data-lang="{{ $lang }}" data-src="{{ "data/nobel-laureates.json" | relURL }}?v={{ ("static/data/nobel-laureates.json" | readFile | sha256) | truncate 12 "" }}" data-directory-src="{{ "data/nobel-directory.json" | relURL }}?v={{ ("static/data/nobel-directory.json" | readFile | sha256) | truncate 12 "" }}" data-labels="{{ $t | jsonify }}">
-  <div class="zg-card-label">🏅 {{ $t.title }}</div>
+{{- $text := index $entry.texts $lang | default (index $entry.texts "en") -}}
+<section class="zg-card zg-nobel" data-nobel-card data-lang="{{ cond (eq $lang "fr") "en" $lang }}" data-src="{{ "data/nobel-laureates.json" | relURL }}?v={{ ("static/data/nobel-laureates.json" | readFile | sha256) | truncate 12 "" }}" data-directory-src="{{ "data/nobel-directory.json" | relURL }}?v={{ ("static/data/nobel-directory.json" | readFile | sha256) | truncate 12 "" }}" data-labels="{{ $t | jsonify }}">
+  <div class="zg-card-label">🏅 {{ $t.title }}</div>{{ if eq $lang "fr" }}<p class="zg-muted">Les biographies détaillées sont actuellement en anglais.</p>{{ end }}
   <div class="zg-nobel-content" aria-live="polite" aria-atomic="true">
     <p class="zg-nobel-award">{{ $entry.year }} · {{ index $t.categories 0 }}</p>
     <h3 class="zg-nobel-name">{{ $entry.name }}</h3>

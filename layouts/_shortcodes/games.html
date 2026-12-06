@@ -38,11 +38,12 @@
    "t_penning" "双曲面ペニングトラップ" "t_cyl" "円筒型ペニングトラップ" "t_paul" "パウル（RF）トラップ" "t_linear" "線形パウルトラップ / RFQ" "t_mrtof" "MR-TOF 質量分析器" "t_ring" "蓄積リング" "t_ebit" "EBIT" "t_orbi" "オービトラップ"
    "new" "もう一度" "score" "得点" "best" "最高" "right" "正解！" "wrong" "おしい。" "yours" "あなたの答え")) -}}
 {{- $t := index $L $k | default $en -}}
+{{- if eq $k "fr" }}{{ $t = merge $t (dict "hl" "Demi-vies" "hl_n" "Choisissez le noyau dont la demi-vie est la plus longue." "hl_q" "Quel noyau possède la demi-vie la plus longue ?" "tof" "Spectrométrie TOF-ICR" "tof_n" "Excitez les ions et repérez la résonance cyclotron." "tof_start" "Démarrer la mesure" "shot" "Tir" "guess" "Votre estimation" "shots" "Tirs" "mr" "Séparation par MR-TOF" "mr_n" "Augmentez le nombre de tours pour séparer les pics de masse." "laps" "Tours" "need" "Nécessaire" "separated" "Séparés" "overlap" "Chevauchement" "quiz" "Quiz de physique nucléaire" "quiz_n" "Testez vos connaissances sur les noyaux et les éléments." "q_magic" "Quel nombre est magique ?" "q_dmagic" "Quel noyau est doublement magique ?" "gal" "Galerie des pièges à ions" "gal_n" "Découvrez les principes des instruments de piégeage et de spectrométrie de masse." "t_penning" "Piège de Penning" "t_cyl" "Piège cylindrique" "t_paul" "Piège de Paul" "t_linear" "Piège linéaire" "t_mrtof" "MR-TOF" "t_ring" "Anneau de stockage" "t_ebit" "EBIT" "t_orbi" "Orbitrap" "new" "Nouveau" "score" "Score" "best" "Meilleur score" "right" "Correct !" "wrong" "Incorrect" "yours" "Votre réponse") }}{{ end -}}
 {{- with hugo.Data.games_labels }}{{ $t = merge $t (index . "en") (index . $k | default dict) }}{{ end -}}
-{{- $t = merge $t (index hugo.Data.game_additions $k) -}}
+{{- $t = merge $t (index hugo.Data.game_additions "en") (index hugo.Data.game_additions $k | default dict) -}}
 <div class="zg-games" data-games data-catalogue="{{ "data/nuclear-states2026.json" | relURL }}" data-src="{{ "data/nubase2026.json" | relURL }}" data-ame="{{ "data/ame2026.json" | relURL }}" data-catalogue-2020="{{ "data/nuclear-states.json" | relURL }}" data-src-2020="{{ "data/nubase2020.json" | relURL }}" data-ame-2020="{{ "data/ame2020.json" | relURL }}" data-labels="{{ $t | jsonify }}">
-  <div class="zg-card" role="group" aria-label="Nuclear evaluation">
-    <label>{{ if eq $k "zh" }}核数据评价版本{{ else if eq $k "fi" }}Ydindatan arviointiversio{{ else if eq $k "de" }}Kerndatenausgabe{{ else if eq $k "ja" }}核データ評価版{{ else }}Nuclear evaluation{{ end }}
+  <div class="zg-card" role="group" aria-label="{{ if eq $k "fr" }}Évaluation des données nucléaires{{ else }}Nuclear evaluation{{ end }}">
+    <label>{{ if eq $k "zh" }}核数据评价版本{{ else if eq $k "fi" }}Ydindatan arviointiversio{{ else if eq $k "de" }}Kerndatenausgabe{{ else if eq $k "ja" }}核データ評価版{{ else if eq $k "fr" }}Évaluation des données nucléaires{{ else }}Nuclear evaluation{{ end }}
       <select data-games-edition><option value="2026" selected>AME2026 + NUBASE2026</option><option value="2020">AME2020 + NUBASE2020 (historical)</option></select>
     </label>
     <span class="zg-muted" data-games-source-status role="status">AME2026 + NUBASE2026</span>
