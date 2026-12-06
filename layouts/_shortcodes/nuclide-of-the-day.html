@@ -21,7 +21,7 @@
 {{- end -}}
 {{- range hugo.Data.nuclides.nuclides -}}
   {{- $fact := or (index .fact $lang) (index .fact $base) .fact.en -}}
-  {{- $items = $items | append (dict "s" .sym "f" $fact "extra" (index (.extra | default dict) $base | default "") "source" (.source | default "https://amdc.impcas.ac.cn/web/nubase_en.html") "sourceLabel" (.source_label | default "Reference") "evaluated" (index (.evaluated | default dict) $base | default "") "background" (.background_source | default "") "backgroundLabel" (index (.background_label | default dict) $base | default "Background")) -}}
+  {{- $items = $items | append (dict "s" .sym "f" $fact "extra" (index (.extra | default dict) $base | default (index (.extra | default dict) "en") | default "") "source" (.source | default "https://amdc.impcas.ac.cn/web/nubase_en.html") "sourceLabel" (.source_label | default "Reference") "evaluated" (index (.evaluated | default dict) $base | default (index (.evaluated | default dict) "en") | default "") "background" (.background_source | default "") "backgroundLabel" (index (.background_label | default dict) $base | default "Background")) -}}
 {{- end -}}
 <div class="zg-cards">
   <section class="zg-card zg-nod" aria-live="polite">
@@ -43,7 +43,7 @@
     <button type="button" class="zg-btn" id="zg-clock-next">{{ i18n "zg_another" }} ↻</button>
   </section>
   <section class="zg-card zg-word">
-    <div class="zg-card-label">💬 {{ i18n "zg_word" | default (index (dict "en" "Word of the day" "zh" "每日一词" "fi" "Päivän sana" "de" "Wort des Tages" "ja" "今日のことば") $base | default "Word of the day") }}</div>
+    <div class="zg-card-label">💬 {{ i18n "zg_word" | default (index (dict "en" "Word of the day" "zh" "每日一词" "fi" "Päivän sana" "de" "Wort des Tages" "ja" "今日のことば" "fr" "Mot du jour") $base | default "Word of the day") }}</div>
     <div class="zg-word-w" id="zg-word-w"></div>
     <p class="zg-word-o" id="zg-word-o"></p>
     <p class="zg-word-s" id="zg-word-s"></p>
@@ -51,8 +51,8 @@
   </section>
   {{ partial "zg/nobel-of-the-day.html" $base }}
   {{- $rt := index hugo.Data.daily_reading_labels $base -}}
-  <section class="zg-card zg-reading" data-daily-reading data-lang="{{ $base }}" data-src="{{ (printf "data/daily-readings/%s.json" $base) | relURL }}" data-labels="{{ $rt | jsonify }}">
-    <div class="zg-card-label">🪶 {{ $rt.title }}</div>
+  <section class="zg-card zg-reading" data-daily-reading data-lang="{{ $base }}" data-src="{{ (printf "data/daily-readings/%s.json" (cond (eq $base "fr") "en" $base)) | relURL }}" data-labels="{{ $rt | jsonify }}">
+    <div class="zg-card-label">🪶 {{ $rt.title }}</div>{{ if eq $base "fr" }}<p class="zg-muted" lang="fr">Textes de lecture en anglais, en attendant leur traduction française.</p>{{ end }}
     <label class="zg-reading-select">{{ $rt.collection }} <select disabled><option value="all">{{ $rt.all }}</option>{{ range $code := slice "en" "zh" "fi" "de" "ja" "original" }}<option value="{{ $code }}">{{ index $rt.languages $code }}</option>{{ end }}</select></label>
     <div class="zg-reading-content" aria-live="polite"><p class="zg-reading-kind"></p><h3 class="zg-reading-title"></h3><blockquote class="zg-reading-text"></blockquote><p class="zg-reading-author"></p><p class="zg-reading-explanation">{{ $rt.loading }}</p></div>
     <details hidden><summary>{{ $rt.show_original }}</summary><blockquote class="zg-reading-original"></blockquote></details>
@@ -60,8 +60,8 @@
     <button type="button" class="zg-btn" disabled>{{ $rt.next }} ↻</button><p class="zg-reading-count"></p>
   </section>
   {{- $ct := index hugo.Data.country_labels $base -}}
-  <section class="zg-card zg-country" data-country-card data-country-src="{{ "data/country-cards.json" | relURL }}" data-country-lang="{{ $base }}" data-highlights-src="{{ "data/country-highlights.json" | relURL }}" data-country-labels="{{ $ct | jsonify }}">
-    <div class="zg-card-label">🌍 {{ $ct.title }}</div>
+  <section class="zg-card zg-country" data-country-card data-country-src="{{ "data/country-cards.json" | relURL }}" data-country-lang="{{ cond (eq $base "fr") "en" $base }}" data-highlights-src="{{ "data/country-highlights.json" | relURL }}" data-country-labels="{{ $ct | jsonify }}">
+    <div class="zg-card-label">🌍 {{ $ct.title }}</div>{{ if eq $base "fr" }}<p class="zg-muted" lang="fr">Les notices géographiques sont actuellement en anglais.</p>{{ end }}
     <label class="zg-country-select">{{ $ct.select }} <select data-country-select disabled></select></label>
     <label class="zg-country-all" hidden><input type="checkbox" data-country-all> {{ $ct.all_places }}</label>
     <div class="zg-country-heading"><span class="zg-country-flag" aria-hidden="true"></span><strong class="zg-country-name"></strong></div>

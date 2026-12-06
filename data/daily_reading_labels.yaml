@@ -68,3 +68,17 @@ ja:
   error: 文集を読み込めませんでした。ページを再読み込みしてください。
   count: '{count} 篇の異なる読み物'
   languages: {en: 英語, zh: 中国語, fi: フィンランド語, de: ドイツ語, ja: 日本語, original: 新しい短文}
+fr:
+  "title": "Phrase / poème du jour"
+  "collection": "Collection"
+  "all": "Toutes les traditions"
+  "original": "Réflexion originale"
+  "excerpt": "Extrait de poème"
+  "rendering": "Adaptation en prose"
+  "show_original": "Texte original"
+  "source": "Lire la source"
+  "next": "Autre lecture"
+  "loading": "Ouverture d’une petite fenêtre sur les mots…"
+  "error": "Les lectures n’ont pas pu être chargées. Rechargez la page."
+  "count": "{count} lectures distinctes"
+  "languages": {"en":"Anglais","zh":"Chinois","fi":"Finnois","de":"Allemand","ja":"Japonais","original":"Réflexions originales"}

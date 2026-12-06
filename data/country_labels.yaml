@@ -96,3 +96,22 @@ ja:
   reading: この場所について読む
   metadata_note: 場所は公開地理情報に基づきます。随想は創作であり、歴史的な引用ではありません。
   all_places: すべての場所を見る
+fr:
+  "title": "Pays / région du jour"
+  "location": "Région de l’ONU : {location}."
+  "intro": "Découvrez sa géographie, sa culture et son histoire."
+  "wiki": "Wikipédia"
+  "maps": "Google Maps"
+  "baidu": "Baidu Maps"
+  "another": "Un autre pays"
+  "loading": "Ouverture de l’atlas…"
+  "error": "La fiche du pays n’a pas pu être chargée. Rechargez la page."
+  "source": "Géographie : ONU M49"
+  "collection": "{count} lieux distincts, avec des liens de lecture et des légendes de voyage variées"
+  "select": "Choisir un pays / une région"
+  "story_next": "Une autre histoire"
+  "place": "Lieu à découvrir"
+  "coordinates": "Latitude {lat}° · longitude {lon}°"
+  "reading": "En savoir plus sur ce lieu"
+  "metadata_note": "Les thèmes s’appuient sur des données géographiques ouvertes ; les légendes sont ludiques et ne sont pas des citations historiques."
+  "all_places": "Explorer tous les lieux"

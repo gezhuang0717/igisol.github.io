@@ -22,7 +22,7 @@ def test_srcset_and_project_absolute_assets(tmp_path,monkeypatch):
     (tmp_path/'b.png').write_bytes(b'b')
     assert publish.check_links(publish.Gate(),'https://example.test/traps.github.io/')
 
-def test_real_hugo_resolved_markdown_links_preserve_query_and_fragment_in_five_languages(tmp_path):
+def test_real_hugo_resolved_markdown_links_preserve_query_and_fragment_in_six_languages(tmp_path):
     hugo=os.environ.get('HUGO_TEST_BIN') or shutil.which('hugo')
     if not hugo:pytest.skip('Pinned Hugo required; installed in CI before tests')
     root=Path(__file__).resolve().parents[1]
@@ -30,7 +30,7 @@ def test_real_hugo_resolved_markdown_links_preserve_query_and_fragment_in_five_l
     (layouts/'_markup/render-link.html').write_bytes((root/'layouts/_markup/render-link.html').read_bytes())
     (layouts/'single.html').write_text('{{ .Content }}')
     config=['baseURL="https://example.test/traps.github.io/"','defaultContentLanguage="en"','disableKinds=["taxonomy","term","RSS","sitemap","robotsTXT","404"]']
-    for lang in ('en','zh-hans','fi','de','ja'):
+    for lang in ('en','zh-hans','fi','de','ja','fr'):
         content=tmp_path/'content'/lang;content.mkdir(parents=True)
         (content/'from.md').write_text('---\ntitle: From\n---\n[State](../lab/?nuclide=116Sn&state=1#details)\n')
         (content/'lab.md').write_text('---\ntitle: Lab\n---\n## Details\n')
@@ -39,7 +39,7 @@ def test_real_hugo_resolved_markdown_links_preserve_query_and_fragment_in_five_l
     env={**os.environ,'GOMAXPROCS':'1','GOMEMLIMIT':'96MiB'}
     result=subprocess.run([hugo,'--source',str(tmp_path),'--destination',str(tmp_path/'public'),'--noBuildLock'],env=env,text=True,capture_output=True)
     assert result.returncode==0,result.stderr
-    for lang in ('en','zh-hans','fi','de','ja'):
+    for lang in ('en','zh-hans','fi','de','ja','fr'):
         prefix='' if lang=='en' else lang+'/'
         links=publish.Links();links.feed((tmp_path/'public'/prefix/'from/index.html').read_text())
         assert links.urls==[f'https://example.test/traps.github.io/{prefix}lab/?nuclide=116Sn&state=1#details']

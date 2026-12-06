@@ -29,8 +29,9 @@
     "zh" (dict "wiki" "维基百科" "wikien" "英文维基百科" "baike" "百度百科" "close" "关闭" "more" "延伸阅读")
     "fi" (dict "wiki" "Wikipedia (suomi)" "wikien" "Wikipedia (englanti)" "baike" "Baidu Baike" "close" "Sulje" "more" "Lue lisää")
     "de" (dict "wiki" "Wikipedia (deutsch)" "wikien" "Wikipedia (englisch)" "baike" "Baidu Baike" "close" "Schließen" "more" "Mehr")
+    "fr" (dict "wiki" "Wikipédia" "wikien" "Wikipédia en anglais" "baike" "Baidu Baike" "close" "Fermer" "more" "En savoir plus")
     "ja" (dict "wiki" "ウィキペディア" "wikien" "英語版ウィキペディア" "baike" "百度百科" "close" "閉じる" "more" "参考")
 -}}
-<script type="application/json" id="zg-gloss-data" data-lang="{{ $k }}" data-labels="{{ index $L $k | jsonify }}">{{ $list | jsonify | safeJS }}</script>
+<script type="application/json" id="zg-gloss-data" data-lang="{{ $k }}" data-labels="{{ index $L $k | default (index $L "en") | jsonify }}">{{ $list | jsonify | safeJS }}</script>
 <script src="{{ "js/glossary.js" | relURL }}" defer></script>
 {{- end -}}

@@ -330,3 +330,38 @@ ja:
   evaluation_loading: 選択した評価データを読み込み中…
   evaluation_error: 選択した核図表データを読み込めません。
   evaluation_reactions_loading: 公表反応エネルギーを読み込み中。現在の再計算値は独立な質量不確かさを用います。
+fr:
+  "state_unknown": "Incertitude indisponible"
+  "fl_missing": "Masse manquante"
+  "fl_unknown_unc": "Incertitude de masse inconnue"
+  "fl_known_unc": "Incertitude de masse connue"
+  "fl_state_hash": "Énergie d’excitation extrapolée"
+  "state_heading": "États et provenance"
+  "state_search": "Rechercher des états"
+  "state_class": "Classe d’état"
+  "state_isomers": "État fondamental et isomères"
+  "state_all": "Tous les états (y compris niveaux et IAS)"
+  "state_pending": "État fondamental et classification en attente"
+  "state_withdrawn": "Attribution retirée"
+  "state_questioned": "Attribution mise en doute"
+  "state_order_uncertain": "Ordre des états incertain"
+  "state_order_inverted": "Ordre différent de celui d’ENSDF"
+  "state_model_note": "Les masses théoriques concernent uniquement les états fondamentaux. Chaque # s’applique à la valeur ou à l’incertitude adjacente."
+  "state_link": "Lien vers cet état"
+  "state_count": "Attributions isomériques cataloguées"
+  "state_kinds": {"ground":"État fondamental","isomer":"Isomère","analogue":"État analogue","resonance":"Résonance","unclassified":"Classification en attente","mixture":"Mélange d’états"}
+  "state_bases": {"source index 0":"Indice 0 de l’état fondamental dans la source","source isomer label":"Désignation de l’isomère dans la source","source IAS label":"Désignation de l’état analogue dans la source","NUBASE2020 section 2 higher-isomer assignment":"Attribution d’un isomère supérieur, NUBASE2020, section 2","NUBASE2020 long-lived-state convention with record lifetime":"Convention NUBASE2020 pour les états de longue durée de vie et durée de vie de la fiche","proton-resonance example in NUBASE2020 Table I explanation":"Résonance protonique identifiée dans l’explication du tableau I de NUBASE2020","excited state; classification not established by available fields":"État excité ; classe non établie par les champs disponibles","short-lived p/q/r record: lifetime alone does not establish level versus isomer":"Fiche p/q/r de courte durée de vie ; la durée de vie seule ne distingue pas un niveau d’un isomère","NUBASE2026 column index=0":"Indice de l’état fondamental dans NUBASE2026","NUBASE2026 isobaric-analogue index":"Indice d’état analogue isobarique dans NUBASE2026","NUBASE2026 mixed levels":"Niveaux mélangés dans NUBASE2026","NUBASE2026 source isomer suffix":"Désignation de l’isomère dans NUBASE2026","NUBASE2026 long-lived excited state, unqualified source half-life >=100ns":"État excité de longue durée de vie dans NUBASE2026, période non qualifiée ≥ 100 ns","NUBASE2026 resonance-state index":"Indice d’état résonant dans NUBASE2026","NUBASE2026 excited state, not enough evidence to assign isomer":"État excité ; les champs NUBASE2026 ne suffisent pas à établir une attribution isomérique"}
+  "state_close": "Fermer les détails de l’état"
+  "state_intro": "Il s’agit des états nucléaires du nucléide sélectionné, et non d’éléments différents. Filtrez la liste puis sélectionnez un état pour afficher ses données."
+  "state_search_hint": "Recherchez dans ce nucléide une désignation exacte (par ex. m), une énergie d’excitation (keV), un spin et une parité (par ex. 10+) ou une classe. Laissez vide pour afficher tous les états de la classe choisie."
+  "state_class_hint": "État fondamental et isomères constitue la liste de départ habituelle. Tous les états inclut les autres fiches du catalogue. Classification en attente affiche l’état fondamental et les fiches non classées. Un changement de filtre ne modifie pas la fiche sélectionnée ci-dessous."
+  "state_help_title": "Que signifient g, m, n et les classes d’états ?"
+  "state_definitions": "g = état fondamental (énergie minimale). m, n, … conservent les désignations d’états excités de la source ; leur classe est indiquée séparément. Un isomère est un état nucléaire excité métastable. Un état analogue isobarique (IAS) correspond à un état apparenté par l’isospin dans un noyau voisin. Une résonance est un état non lié. Une classification en attente signifie que les champs disponibles ne suffisent pas à établir sa classe ; une désignation ne prouve pas l’existence d’un isomère."
+  "state_values_hint": "Eₓ = énergie au-dessus de l’état fondamental en keV ; T½ = période radioactive ; Jπ = spin et parité (+/−) ; ME = excès de masse. # indique une valeur extrapolée. ? ou une incertitude manquante signifie inconnue, et non nulle. Les remarques de provenance et d’ordre décrivent l’attribution."
+  "state_matches": "{n} états du catalogue sur {total} correspondent. Sélectionnez un bouton pour choisir un état."
+  "state_empty": "Aucun état ne correspond aux filtres. Effacez la recherche ou choisissez Tous les états."
+  "state_reset": "Réinitialiser les filtres d’états"
+  "evaluation": "Évaluation"
+  "evaluation_loading": "Chargement des données évaluées sélectionnées…"
+  "evaluation_error": "Les données sélectionnées de la carte n’ont pas pu être chargées."
+  "evaluation_reactions_loading": "Chargement des énergies de réaction publiées. Les énergies recalculées utilisent provisoirement les incertitudes de masses indépendantes."

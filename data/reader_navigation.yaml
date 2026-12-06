@@ -33,3 +33,10 @@ ja:
   previous: 前の章
   next: 次の章
   back: 目次
+fr:
+  "contents": "Chapitres"
+  "supplements": "Compléments et références"
+  "sources": "Sources et lectures complémentaires"
+  "previous": "Chapitre précédent"
+  "next": "Chapitre suivant"
+  "back": "Sommaire"
