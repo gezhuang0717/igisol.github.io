@@ -173,6 +173,7 @@
     const m = MODES[mode]; if (m.f) return m.f(r);
     const v = m.v(r); if (v == null) return "#e5e7eb";
     const x = (v - m.lo) / (m.hi - m.lo);
+    if (m.div && window.ZGChartExport) return window.ZGChartExport.palette(x,m);
     if (m.div) { const t = Math.max(0, Math.min(1, x)), a = Math.abs(t - (0 - m.lo) / (m.hi - m.lo)) * 2; return t < (0 - m.lo) / (m.hi - m.lo) ? `hsl(220,80%,${96 - 50 * Math.min(1, a)}%)` : `hsl(0,80%,${96 - 50 * Math.min(1, a)}%)`; }
     return ramp(x);
   }
@@ -964,11 +965,27 @@
     return ['mass_evaluation','state_evaluation','state_label','state_id','Z', 'N', 'A', 'El', 'ME_keV', 'dME_keV', 'ME_flag', ...info('ME'), ...['BE/A', 'Sn', 'S2n', 'Sp', 'S2p', 'Qbeta-', 'QEC', 'Qalpha', 'D3n', 'D3p', 'dVpn'].flatMap(f), ...Object.keys(window.ZGMassSurface.filters).flatMap(f), ...window.ZGMassSurface.quantities.filter(k=>k.startsWith('q')&&!['qbm','qec','qa'].includes(k)).flatMap(f), ...['BE','d2n','d2p','d5n','d5p','wig'].flatMap(f), 'T1/2', 'Jpi', 'decay_modes', 'discovery_year', 'isomers', ...(src !== 'ame' ? ['ME_keV_'+src, 'beta2_'+src, ...info('ME_'+src)] : [])];
   };
   root.querySelector("[name=nc-line-width]").onchange = () => { draw(); drawPlot(); drawResidual(); };
+  function exportColorKey(){
+    const m=MODES[mode];
+    if(mode==='decay')return {items:[['stable',T.stable],['bm','β⁻'],['bp','β⁺/EC'],['a','α'],['sf','SF'],['p','p'],['n','n'],['it','IT'],['punst',T.punst],['other',T.state_unknown]].map(([k,l])=>[DC[k],l])};
+    if(mode==='est')return {items:[['#0ea5e9',T.measured],['#f59e0b',T.extrap],['#868e96',T.state_unknown]]};
+    if(mode==='iso')return {items:['#e5e7eb','#a78bfa','#7c3aed','#4c1d95'].map((c,i)=>[c,i===3?'3+':String(i)])};
+    if(mode==='eo')return {items:[['#0ea5e9',T.fl_ee],['#f59e0b',T.fl_eo],['#22c55e',T.fl_oe],['#ef4444',T.fl_oo]]};
+    const range=m.range||m.rng||[m.lo,m.hi];
+    return {bar:{mode:m,lo:range[0],hi:String(range[1])+(m.u?' '+m.u:''),zero:m.div&&m.lo<0&&m.hi>0?-m.lo/(m.hi-m.lo):null},
+      items:mode==='hl'?[['#111827',T.stable],['#e2e8f0',T.state_unknown]]:[['#e5e7eb',T.state_unknown]]};
+  }
   root.querySelector("[data-nc=png]").onclick = () => X.png(sc => {
-    const o=document.createElement('canvas'),footer=30*sc;o.width=W()*sc;o.height=H()*sc+footer;
-    const ctx=o.getContext('2d');draw(ctx,o.width,H()*sc,sc);ctx.fillStyle='#fff';ctx.fillRect(0,H()*sc,o.width,footer);
-    ctx.fillStyle='#222';ctx.font=`${11*sc}px system-ui`;ctx.textAlign='left';ctx.textBaseline='middle';
-    ctx.fillText(EDITION.ame+' / '+EDITION.nubase+' · '+MODES[mode].label+(MOD[src]?' · '+MOD[src].name:''),8*sc,H()*sc+footer/2);
+    const o=document.createElement('canvas'),footer=30*sc,chartHeight=H()*sc;
+    o.width=W()*sc;o.height=chartHeight+footer;
+    const ctx=o.getContext('2d'),key=exportColorKey(),helper=window.ZGChartExport;
+    const include=root.querySelector('[name=nc-export-colorbar]')?.checked!==false;
+    const keyHeight=helper?helper.drawKey(ctx,o.width,sc,key,include,false):0;
+    o.height=chartHeight+footer+keyHeight;
+    draw(ctx,o.width,chartHeight,sc);ctx.fillStyle='#fff';ctx.fillRect(0,chartHeight,o.width,footer+keyHeight);
+    ctx.fillStyle='#222';ctx.font=(11*sc)+'px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';
+    ctx.fillText(EDITION.ame+' / '+EDITION.nubase+' · '+MODES[mode].label+(MOD[src]?' · '+MOD[src].name:''),8*sc,chartHeight+footer/2);
+    if(helper)helper.drawKey(ctx,o.width,sc,key,include,true,chartHeight+footer);
     return o;
   },'chart-of-nuclides-'+EDITION.year,6);
   root.querySelector("[data-nc=csv]").onclick = () => X.csv(csvHead(), allRows().filter(pass).map(csvRow), (EDITION.ame+'-'+EDITION.nubase).toLowerCase() + (filt === "all" ? "" : "-" + filt) + (src === "ame" ? "" : "-with-" + src));
