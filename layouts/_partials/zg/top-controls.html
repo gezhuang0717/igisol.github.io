@@ -34,5 +34,35 @@
   document.addEventListener("click", function (e) {
     document.querySelectorAll("details.zg-lang[open]").forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute("open"); });
   });
+  // Congo nests menu links inside a label that toggles a hidden checkbox.
+  // Only keys pressed on the label itself should toggle the menu.
+  document.addEventListener("DOMContentLoaded", function () {
+    var button = document.getElementById("menu-button");
+    var toggle = document.getElementById("menu-controller");
+    if (!button || !toggle || !button.contains(toggle)) return;
+    button.setAttribute("aria-controls", "menu-wrapper");
+    button.onkeydown = function (e) {
+      if (e.target === button && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        toggle.click();
+      }
+    };
+    function closeMenu() {
+      toggle.checked = false;
+      button.setAttribute("aria-expanded", "false");
+    }
+    window.addEventListener("pageshow", closeMenu);
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      var language = document.querySelector("details.zg-lang[open]");
+      if (language) {
+        language.open = false;
+        language.querySelector("summary").focus();
+      } else if (toggle.checked) {
+        closeMenu();
+        button.focus();
+      }
+    });
+  });
 </script>
 {{ partial "zg/fun.html" . }}
