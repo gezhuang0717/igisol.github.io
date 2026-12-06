@@ -455,7 +455,7 @@ html.dark .zg-cal-pop{background:#1c1c24;color:#e8e8ef}
 #g-laser-p .g-laser-grid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){#g-laser-p .g-laser-grid{grid-template-columns:1fr}}
 
 /* Cooling workspace: readable multi-panel frames and an explicit export toolbar. */
-.max-w-prose:has(> .zg-games){max-width:none!important;width:100%}
+.max-w-prose:has(> .zg-games),.max-w-prose:has(> .zg-lab),.max-w-prose:has(> [data-nuclide-chart]){max-width:none!important;width:100%;min-width:0}
 .g-laser-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .g-laser figure{border:1px solid #cad7e7;border-radius:14px;box-shadow:0 4px 14px #1635590a;padding:12px;background:linear-gradient(145deg,#ffffff,#f8fbff)}
 .g-laser figcaption{opacity:1!important;letter-spacing:.01em;padding-bottom:8px;border-bottom:1px solid #e3eaf3}
@@ -579,3 +579,8 @@ html.dark .zg-cal-pop{background:#1c1c24;color:#e8e8ef}
 .nc-edhint{margin:.35rem 0;padding:.4rem .6rem;border-left:4px solid var(--zg-blue,#2563eb);border-radius:0 8px 8px 0;background:var(--zg-card-alt,rgba(37,99,235,.08))}.nc-edhint[hidden]{display:none}.nc-edhint p{margin:.15rem 0}
 .nc-editions{margin:.4rem 0}.nc-ed-tab{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}.nc-ed-tab th,.nc-ed-tab td{padding:.25rem .5rem;border-bottom:1px solid var(--zg-line,rgba(127,127,160,.3));text-align:right;white-space:nowrap}.nc-ed-tab th:first-child,.nc-ed-tab td:first-child,.nc-ed-tab th:nth-child(2),.nc-ed-tab td:nth-child(2){text-align:left}.nc-ed-tab tr.nc-ed-cur{background:rgba(142,78,198,.16);font-weight:600}
 .nc-rangebar{font-size:.85rem}.nc-rangebar input[type=number]{width:7.5rem}.nc-range-note{color:var(--zg-muted,#64748b)}.nc-mine{margin:.4rem 0}.nc-mine summary{cursor:pointer;font-weight:650}.nc-mine textarea{width:100%;box-sizing:border-box;font:12.5px/1.45 ui-monospace,Menlo,monospace}.nc-mine-status{font-size:.85rem;margin:.3rem 0}
+
+/* Keep the expanded Lab within the viewport, including narrow touch screens. */
+.zg-lab,.nc{min-width:0;max-width:100%;box-sizing:border-box}
+.nc .nc-bar>*,.nc .nc-export>*,.nc .nc-ovl{min-width:0;max-width:100%;box-sizing:border-box}
+@media(max-width:640px){.nc .nc-bar select,.nc .nc-bar input:not([type=checkbox]):not([type=radio]),.nc .nc-export button{max-width:100%}.nc .nc-card table{white-space:normal;overflow-wrap:anywhere}.nc .nc-card th{white-space:normal}.zg-learning-links{flex-wrap:wrap}}
