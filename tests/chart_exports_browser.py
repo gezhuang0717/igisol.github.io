@@ -4,22 +4,41 @@ No remote services or credentials are required; all downloads are temporary.
 Run: python tests/chart_exports_browser.py public https://example.test/base/
 """
 import csv
-import functools
-import http.server
+import mimetypes
 import json
 from pathlib import Path
 import struct
 import sys
 import tempfile
-import threading
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, unquote
 from playwright.sync_api import sync_playwright
 
 PUBLIC=Path(sys.argv[1]).resolve()
-PREFIX=urlsplit(sys.argv[2]).path.strip("/")
+BASE=sys.argv[2].rstrip("/")+"/"
+ORIGIN=urlsplit(BASE)
+PREFIX=ORIGIN.path.rstrip("/")+"/"
 assert (PUBLIC/"lab/index.html").is_file(), PUBLIC
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *_): pass
+def local_asset(route):
+    # Serve the exact production build under its intended origin, preserving SRI.
+    # Never fetch a deployed or stale asset from the real website.
+    u=urlsplit(route.request.url)
+    if (u.scheme,u.netloc)!=(ORIGIN.scheme,ORIGIN.netloc):
+        route.abort()
+        return
+    if not u.path.startswith(PREFIX):
+        route.fulfill(status=404,body="Outside built site")
+        return
+    path=(PUBLIC/unquote(u.path[len(PREFIX):])).resolve()
+    if not path.is_relative_to(PUBLIC):
+        route.fulfill(status=403,body="Outside build")
+        return
+    if path.is_dir(): path=path/"index.html"
+    if not path.is_file():
+        route.fulfill(status=404,body="Missing built asset")
+        return
+    mime=mimetypes.guess_type(str(path))[0] or "application/octet-stream"
+    route.fulfill(status=200,path=str(path),content_type=mime)
+
 
 def png_size(path):
     with path.open("rb") as f: b=f.read(24)
@@ -54,19 +73,13 @@ def csv_check(path, fields):
     return rows
 
 with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
-    temp=Path(tmp); web=temp/"web"; web.mkdir()
-    if PREFIX:
-        dest=web/PREFIX;dest.parent.mkdir(parents=True,exist_ok=True)
-        dest.symlink_to(PUBLIC,target_is_directory=True);directory=web
-    else:
-        directory=PUBLIC
-    server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Quiet,directory=str(directory)))
-    threading.Thread(target=server.serve_forever,daemon=True).start()
-    url=f"http://127.0.0.1:{server.server_port}/"+(PREFIX+"/" if PREFIX else "")
+    temp=Path(tmp)
+    url=BASE
     try:
         with sync_playwright() as pw:
             browser=pw.chromium.launch(headless=True,args=["--no-sandbox"])
-            page=browser.new_page(viewport={"width":1200,"height":900},accept_downloads=True)
+            page=browser.new_page(viewport={"width":1200,"height":900},accept_downloads=True,service_workers="block")
+            page.route("**/*",local_asset)
             errors=[];page.on("pageerror",lambda e:(errors.append(str(e)),print("PAGEERROR",str(e),flush=True)))
             page.on("console",lambda msg:print("BROWSER",msg.type,msg.text,flush=True) if msg.type=="error" else None)
             # Follow the real upper shortcut, not merely a constructed direct URL.
@@ -91,7 +104,7 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             chart.locator("[data-nc=fit]").click()
             canvas=chart.locator("canvas.nc-canvas")
             before=canvas.evaluate("(c)=>c.toDataURL()")
-            assert before.startswith("data:image/png;base64,") and len(before)>1000, "Invalid or empty chart canvas"
+            assert before.startswith("data:image/png;base64,") and len(before)>1000, ("Invalid or empty chart canvas",canvas.evaluate("(c)=>({width:c.width,height:c.height,cssWidth:c._cw,cssHeight:c._ch,rect:c.getBoundingClientRect().toJSON()})"),errors)
             chart.locator("[data-opt=nz]").check()
             try:
                 page.wait_for_function("""old=>{const c=document.querySelector('#nuclide-chart canvas.nc-canvas');return c.dataset.renderedGeometry?.split(',').includes('nz')&&c.toDataURL()!==old}""",arg=before,timeout=10000)
@@ -156,4 +169,4 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             browser.close()
             print("PASS real browser: line controls, colorbar on/off, chart and chain PNG/PDF/CSV, style files, mobile search, supported video",flush=True)
     finally:
-        server.shutdown();server.server_close()
+        pass

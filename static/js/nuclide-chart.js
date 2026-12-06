@@ -463,7 +463,6 @@
         c.font = `${Math.min(14 * sc, s * 0.28)}px system-ui`;
         c.fillText(sup(r[0] + r[1]) + r[2] + (r[5] ? "#" : "") + (r.mo ? "*" : "") + (measured?.marked(r[0],r[1]) ? "★" : ""), x + s / 2, y + s * (big ? 0.32 : 0.5));
         if (big && !r.mo) { c.font = `${Math.min(11 * sc, s * 0.2)}px system-ui`; c.fillText(r[7].replace("stable", "★"), x + s / 2, y + s * 0.68); }
-        if (s >= 66 * sc && !r.mo) { c.font = `${Math.min(9.5 * sc, s * 0.13)}px system-ui`; if (r[3] != null) c.fillText(meText(r), x + s / 2, y + s * 0.82); const th = src !== "ame" ? getM(src, r[0], r[1]) : null; if (th) c.fillText("th " + Math.round(th.v), x + s / 2, y + s * 0.93); }
       }
     }
     c.globalAlpha = 1;
@@ -524,7 +523,6 @@
     });
   }
   const darkHex = h => { const m = /^#([0-9a-f]{6})$/i.exec(h); if (!m) return false; const n = parseInt(m[1], 16); return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) < 140; };
-  const meText = r => "ME " + Number(r[3].toFixed(Math.abs(r[3]) >= 1e5 ? 0 : 1)) + (r[4] != null ? "(" + Number(r[4].toPrecision(2)) + ")" : "") + (r[5] ? "#" : "");
   const num = x => String(Number(Number(x).toPrecision(5)));
   const fill = (text, o) => String(text || "").replace(/\{(\w+)\}/g, (_, k) => o[k] ?? "");
   const edLabel = ed => ed.toUpperCase();
@@ -1871,7 +1869,7 @@
   /* canvases follow the browser window: width of the card, height limited to ~78 % of the window */
   const resize = () => {
     const w = Math.round(cv.getBoundingClientRect().width), h = Math.round(Math.min(w * 0.62, innerHeight * 0.78, 1100));
-    if (w && (Math.abs(w - cv._cw) > 2 || Math.abs(h - cv._ch) > 2 || cv.width !== Math.round(w * DPR()))) { const oldW=W(),oldH=H();cancelAnimationFrame(anim);sizeCanvas(cv,w,h);if(chartFitted)fit();else{view=chartResizeView(view,oldW,oldH,w,h);draw();} }
+    if (w > 0 && h > 0 && (Math.abs(w - cv._cw) > 2 || Math.abs(h - cv._ch) > 2 || cv.width !== Math.round(w * DPR()))) { const oldW=W(),oldH=H();cancelAnimationFrame(anim);sizeCanvas(cv,w,h);if(chartFitted)fit();else{view=chartResizeView(view,oldW,oldH,w,h);draw();} }
     const pw = Math.round(pc.getBoundingClientRect().width);
     const ph = Math.round(Math.max(260,Math.min(pw * 0.5, innerHeight * 0.6, 700))+legendHeight(pw));
     if (pw && (Math.abs(pw - pc._cw) > 2 || Math.abs(ph - pc._ch) > 2 || pc.width !== Math.round(pw * DPR()))) { sizeCanvas(pc, pw, ph); drawPlot();drawResidual(); }
