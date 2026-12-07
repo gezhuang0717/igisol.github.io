@@ -2,7 +2,8 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const code=fs.readFileSync('static/js/nuclide-chart.js','utf8');
 test('geometry overlays are painted after nuclear cells',()=>{
  const draw=code.slice(code.indexOf('  function draw(c ='),code.indexOf('  const DRIP ='));
- assert.ok(draw.indexOf('for (const r of allRows())')<draw.indexOf('drawGeometryOverlays(c, v, Wd, Hd, sc)'));
+ const paint=draw.indexOf('for (const r of paintRows)'),overlays=draw.indexOf('drawGeometryOverlays(c, v, Wd, Hd, sc)');
+ assert.ok(paint>=0&&overlays>paint,'cell paint loop must exist before geometry overlays');
  const ctx={};vm.runInNewContext(code.slice(code.indexOf('  function geometrySegments('),code.indexOf('  function drawGeometryOverlays(')),ctx);
  const v={s:4,x:5,y:7},g=ctx.geometrySegments(v,100,80,[2],true,true);
  assert.equal(JSON.stringify(g.nz),JSON.stringify([[5,73],[101,-23]]));
