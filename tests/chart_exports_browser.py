@@ -150,6 +150,7 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             chart.locator("[name=nc-axis-scale]").uncheck()
             assert canvas.evaluate("(c)=>c.toDataURL()")!=year_image,"Integer axes did not change pixels"
             chart.locator("[name=nc-axis-scale]").check()
+            assert canvas.evaluate("(c)=>c.toDataURL()")==year_image,"Re-enabling N/Z numbers did not restore the chart"
             chart.locator("[name=nc-colour]").select_option("me")
             chart.locator("[name=nc-export-colorbar]").check()
             withkey=png_size(get_download(page,chart.locator("[data-nc=png]"),temp,"chart-key",".png"))
@@ -201,6 +202,14 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             page.wait_for_function("()=>{const c=document.querySelector('#nuclide-chart canvas.nc-canvas');return c.getBoundingClientRect().width<=innerWidth}")
             assert canvas.bounding_box()["width"]<desktop_width
             assert page.evaluate("()=>document.querySelector('#nuclide-chart').getBoundingClientRect().right<=innerWidth+2"),"Chart overflows phone viewport"
+            chart.locator("[data-nc=fit]").click()
+            mobile_axes=chart.locator("[name=nc-axis-scale]")
+            assert mobile_axes.is_visible() and mobile_axes.is_checked()
+            mobile_with=canvas.evaluate("(c)=>c.toDataURL()")
+            mobile_axes.uncheck()
+            assert canvas.evaluate("(c)=>c.toDataURL()")!=mobile_with,"Mobile N/Z numbers did not hide"
+            mobile_axes.check()
+            assert canvas.evaluate("(c)=>c.toDataURL()")==mobile_with,"Mobile N/Z numbers did not restore"
             chart.locator("[name=nc-search]").fill("133Xe[m]")
             chart.locator("[data-nc=search-zoom]").click()
             assert not chart.locator(".nc-card").is_hidden()
