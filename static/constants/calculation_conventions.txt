@@ -1,0 +1,21 @@
+AME2026 / NUBASE2026 reference constants
+All uncertainties are one standard deviation. Neutral atomic masses unless explicitly stated.
+ME(Z,N) = (M_atom/u - A) * 931494.10372 keV.
+Sn = ME(Z,N-1) + ME_n - ME(Z,N)
+S2n = ME(Z,N-2) + 2*ME_n - ME(Z,N)
+Sp = ME(Z-1,N) + ME_H - ME(Z,N)
+S2p = ME(Z-2,N) + 2*ME_H - ME(Z,N)
+Salpha = ME(Z-2,N-2) + ME_4He - ME(Z,N)
+Qalpha = -Salpha
+Qbeta- = ME(Z,N) - ME(Z+1,N-1)
+QEC = ME(Z,N) - ME(Z-1,N+1)
+Qbeta+ = QEC - 2*me*c^2
+Atomic-mass binding convention: B = Z*ME_H + N*ME_n - ME(Z,N).
+Nuclear binding B_nuc = B - Be(Z) + Z*I_H, with all energies in consistent units.
+For positive ions M_ion = M_atom - q*me + sum(I_i)/c^2.
+Separation energies depend on the nucleus; they are not universal constants.
+Use evaluated rct1.mas26/rct2.mas26 values and uncertainties when available.
+For a linear combination use variance = a^T C a; diagonal-only is an approximation.
+NUBASE2026 generally includes isomeric states with half-life >=100 ns. Keep evaluated exceptions and unknown half-lives; do not filter out records by threshold.
+Reference table only: existing calculators and historical catalogue conversions may still use CODATA2018 (931494.10242 keV/u). A full edition-aware calculator migration has not been validated; do not interpret this reference page as a change to their numerical backend.
+Sources: W.J. Huang et al., The AME2026 Atomic Mass Evaluation I and II, Chinese Physics C 50 (2026) 120002 and 120003, Table A; https://doi.org/10.1088/1674-1137/aebcec ; https://doi.org/10.1088/1674-1137/aebceb ; F.G. Kondev et al., NUBASE2026, 120001, https://doi.org/10.1088/1674-1137/aebced . AMDC https://amdc.impcas.ac.cn/web/masseval.html

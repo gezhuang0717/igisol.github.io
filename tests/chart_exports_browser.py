@@ -117,7 +117,7 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert chart.locator(".nc-range-note").get_attribute("data-range-state")=="manual"
             assert chart.locator(".nc-range-note").get_attribute("data-range-hi")=="1"
             manual.uncheck()
-            edges.fill("0.1, 1, 5, 10, 50, 100, 500, 1000")
+            edges.fill("0.1, 1, 2, 5, 10, 50, 100, 200")
             classes.uncheck()
             assert chart.locator(".nc-legend .nc-ramp").count()==1
             classes.check()

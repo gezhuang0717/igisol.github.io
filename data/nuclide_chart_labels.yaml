@@ -169,7 +169,7 @@ en:
   precision_help: "Precision: enter uncertainty boundaries in keV (nonnegative). Eight edges give nine numerical classes. Extrapolated masses/uncertainties and unavailable data remain separate."
   dim_excluded: "Fade excluded nuclei instead of hiding them"
   mass_cell_note: "Mass labels: ME in keV, uncertainty in parentheses in units of the last digits; # = extrapolated. NUBASE fallback is explicitly marked."
-  precision_extrap: "Extrapolated mass or uncertainty"
+  precision_extrap: "Extrapolated"
   m_dmodb: "ME(AME) − ME(model), classes (keV)"
   mf_group_classes: "Classes with fixed legends"
   lg_uncertain: "uncertain"

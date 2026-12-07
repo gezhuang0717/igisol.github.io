@@ -1,0 +1,11 @@
+quantity,symbol,value,standard_uncertainty,unit,source
+Atomic mass unit,u,1.66053906892e-27,5.2e-37,kg,AME2026 I Table A
+Mass energy conversion,uc2,931494.10372,0.00029,keV/u,AME2026 I Table A
+Electron mass,me,0.0005485799090441,9.7e-15,u,AME2026 I Table A
+Electron rest energy,mec2,510.99895069,0.00000016,keV,AME2026 I Table A
+Proton mass,mp,1.007276466597,8e-12,u,AME2026 I Table A
+Alpha particle mass,malpha,4.00150617966,4e-11,u,AME2026 I Table A
+Neutron hydrogen mass difference,mn-mH,0.00083988400,4.7e-10,u,AME2026 I Table A
+Neutron hydrogen energy difference,(mn-mH)c2,782.34699,0.00044,keV,AME2026 I Table A
+Speed of light,c,299792458,0,m/s,SI exact
+Elementary charge,e,1.602176634e-19,0,C,SI exact
