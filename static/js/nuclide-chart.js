@@ -44,7 +44,10 @@
     // This key intentionally names TWO distinct evaluations. Replacing every
     // occurrence of AME2020 would produce the false "AME2026 − AME2026" label.
     // The 2020 chart does not offer this 2026−2020 comparison.
+    // The publication preset is sourced from NUBASE2026 Figure 1, even
+    // when it is applied to an explicitly selected historical data evaluation.
     if(key==='m_dame20')continue;
+    if(key==='precision_paper'||key==='precision_paper_note')continue;
     T[key]=evaluationYear==='2026'?
       T[key].replaceAll('AME2020','AME2026').replaceAll('NUBASE2020','NUBASE2026'):
       T[key].replaceAll('AME2026','AME2020').replaceAll('NUBASE2026','NUBASE2020');
