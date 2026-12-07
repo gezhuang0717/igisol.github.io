@@ -120,7 +120,13 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert chart.locator(".nc-legend .nc-ramp").count()==1
             classes.check()
             assert chart.locator(".nc-legend [data-class='8']").count()==1
-            print("PASS precision default, custom edges, manual range and class toggle",flush=True)
+            chart.locator("[name=nc-precision-preset]").select_option("paper")
+            assert chart.locator("[name=nc-class-n]").input_value()=="7"
+            assert chart.locator(".nc-legend [data-class='6']").count()==1
+            assert chart.locator(".nc-legend [data-class='extrap']").count()==1
+            chart.locator("[name=nc-precision-preset]").select_option("custom")
+            assert chart.locator("[name=nc-class-n]").input_value()=="9"
+            print("PASS precision presets and custom edges",flush=True)
             overlays=chart.locator(".nc-ovl input[data-drip],.nc-ovl input[data-opt],.nc-ovl input[data-path]")
             assert overlays.count()==8 and sum(x.is_checked() for x in overlays.all())==2
             assert chart.locator('[data-opt=nz]').is_checked() and chart.locator('[data-opt=magic]').is_checked()
@@ -160,6 +166,9 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             chart.locator("[name=nc-search]").fill("100Sn")
             chart.locator("[data-nc=search-zoom]").click()
             assert "AME2026" in chart.locator(".nc-card").inner_text()
+            assert chart.locator(".nc-state-references").count()==1
+            assert "ENSDF:" in chart.locator(".nc-state-references").inner_text()
+            assert chart.locator(".nc-state-references a[href*='nndc.bnl.gov/nsr']").count()==1
             chart.locator("[name=nc-cell-labels]").select_option("identity")
             chart.locator("[name=nc-cell-zoom]").evaluate("(e)=>{e.value=75;e.dispatchEvent(new Event('input',{bubbles:true}))}")
             identity_image=canvas.evaluate("(c)=>c.toDataURL()")

@@ -399,6 +399,7 @@
       else if(d.path){parts.push(labels[d.path==='r'?7:8]);}
     }
     if(mode==='year'&&EDITION.year==='2026')parts.push('NUBASE2020: '+rows.filter(r=>discoveryYear(r)!=null).length+' / '+rows.length+'; '+yearStatus);
+    if(officialPrecision())parts.push('NUBASE2026 Fig. 1 · DOI 10.1088/1674-1137/aebced');
     const overlayText=parts.join(' · ');
     if(node){const coverage=info.coverage+' ('+rows.length+(src==='ame'?'':' + '+extraRows.length+' *')+')';const next=labels[1]+': '+info.color+' | '+labels[2]+': '+coverage+' | '+labels[5]+': '+info.drip+(overlayText?' | '+overlayText:'');if(node.textContent!==next)node.textContent=next;}
     const massNote=['precb','dme','me'].includes(mode)?' | '+EDITION.ame+' · ME(σ) keV · '+(T.mass_cell_note||'parentheses: last digits; NUBASE fallback marked'):'';
@@ -407,6 +408,15 @@
 
 
   // Mass precision is a numerical uncertainty, not a categorical decay mode.
+  function officialPrecision(){return mode==='precb'&&classOn&&classMethod==='nubase26';}
+  function precisionIndex(v,edges,official=false){
+    if(!official)return CL.classIndex(v,edges);
+    let i=0;while(i<edges.length&&v>=edges[i])i++;return i;
+  }
+  function precisionLabels(edges,format,official=false){
+    if(!official)return CL.classLabels(edges,format);
+    return ['< '+format(edges[0]),...edges.slice(1).map((e,i)=>format(edges[i])+' ≤ u < '+format(e)),'≥ '+format(edges.at(-1))];
+  }
   function precisionStatus(r){
     if(r.mo||r.massUnavailable||!Number.isFinite(r[3]))return 'none';
     if(r[5]||r[13])return 'extrap';
@@ -414,14 +424,15 @@
     return null;
   }
   function precisionSpecialItems(){
-    return [{key:'extrap',c:'#d946ef',l:T.precision_extrap||T.extrap},{key:'none',c:emptyColour,l:T.lg_unknown}];
+    return [{key:'extrap',c:officialPrecision()?'#ff0000':'#d946ef',l:T.precision_extrap||T.extrap},{key:'none',c:emptyColour,l:T.lg_unknown}];
   }
   function precisionClassColour(m,v,index){
     const bd=bounds(m),clipped=Math.max(bd.lo,Math.min(bd.hi,v));
     if(classOn&&classState&&classState.mode===mode&&classState.edges.length){
       // Manual class edges define membership, including the open-ended last
       // class. Only an explicitly enabled manual range may clip its colour.
-      const i=index??CL.classIndex(v,classState.edges);
+      const i=index??precisionIndex(v,classState.edges,officialPrecision());
+      if(officialPrecision())return ['#000000','#800080','#0000ff','#008000','#ffff00','#ffa500','#a00020'][i];
       const effective=manualRange?CL.classIndex(classState.centres[i],classState.edges):i;
       const t=effective/classState.edges.length;
       return classScheme==='viridis'?CL.viridis(t):ramp(t);
@@ -435,7 +446,7 @@
       if(r[6]===99)return '#111827';
       if(r[6]<=-98)return '#e2e8f0';
     }
-    if(m.precision){const status=precisionStatus(r);if(status)return status==='extrap'?'#d946ef':emptyColour;}
+    if(m.precision){const status=precisionStatus(r);if(status)return status==='extrap'?(officialPrecision()?'#ff0000':'#d946ef'):emptyColour;}
     if(m.f)return m.f(r);
     let v = m.v(r); if (!Number.isFinite(v)) return emptyColour;
     if(m.precision)return precisionClassColour(m,v);
@@ -615,7 +626,8 @@
     const m = MODES[mode]; classState = null;
     if (!classOn || m.f || !m.v) return;
     const bd = bounds(m); let edges;
-    if (classMethod === "manual") { edges = CL.parseEdges(classText); if (m.rng) edges = edges.filter(e => e > 0).map(Math.log10); }
+    if(m.precision&&officialPrecision())edges=[1,2,4,12,60,200];
+    else if (classMethod === "manual") { edges = CL.parseEdges(classText); if (m.rng) edges = edges.filter(e => e > 0).map(Math.log10); }
     else if (classMethod === "quantile") edges = CL.quantileEdges(allRows().filter(pass).map(r => m.v(r)).filter(Number.isFinite), classN);
     else edges = CL.equalEdges(bd.lo, bd.hi, classN, !!m.div);
     if (edges.length) classState = { mode, edges, centres: CL.classCentres(edges, bd.lo, bd.hi) };
@@ -627,7 +639,7 @@
   function classLegend(m) {
     refreshClassState();
     const st = classState; if (!st) return `<span class="nc-mnote">${escape(T.cl_none)}</span>`;
-    const f = v => String(Number((m.rng ? Math.pow(10, v) : v).toPrecision(4))), unit = rngUnit(m), labels = CL.classLabels(st.edges, f);
+    const f = v => String(Number((m.rng ? Math.pow(10, v) : v).toPrecision(4))), unit = rngUnit(m), labels = precisionLabels(st.edges,f,m.precision&&officialPrecision());
     const items=labels.map((l,i)=>({key:i,c:m.precision?precisionClassColour(m,st.centres[i],i):colourOfValue(m,st.centres[i]),l:l+(unit?" "+unit:"")}));
     return legendItems(m.precision?items.concat(precisionSpecialItems()):items.concat([{key:"none",c:emptyColour,l:T.lg_nodata}]));
   }
@@ -636,7 +648,7 @@
     const m = MODES[mode];
     if(m.precision){const special=precisionStatus(r);if(special)return special;}
     if (m.bins) { const k = m.bins.of(r); return k == null ? "none" : k; }
-    if (classOn && classState && classState.mode === mode && m.v) { const v = m.v(r); return v == null || !Number.isFinite(v) ? "none" : CL.classIndex(v, classState.edges); }
+    if (classOn && classState && classState.mode === mode && m.v) { const v = m.v(r); return v == null || !Number.isFinite(v) ? "none" : precisionIndex(v,classState.edges,m.precision&&officialPrecision()); }
     return null;
   }
   function decorateLegend() {
@@ -1001,6 +1013,23 @@
   }
 
 
+  function nuclearReferenceFields(state,edition){
+    const raw=String(state?.ensdf_year||'').trim();
+    const y=/^\d{2}$/.test(raw)?Number(raw):null;
+    const cutoff=y===null?null:(y<=Number(edition)%100?2000:1900)+y;
+    return {raw,cutoff,reference:String(state?.reference||'').trim(),line:state?.source_line??null};
+  }
+  function nuclearReferenceHTML(state){
+    const f=nuclearReferenceFields(state,evaluationYear),is26=evaluationYear==='2026';
+    const paper=is26?'https://doi.org/10.1088/1674-1137/aebced':'https://doi.org/10.1088/1674-1137/abddae';
+    const massPaper=is26?'https://doi.org/10.1088/1674-1137/aebceb':'https://doi.org/10.1088/1674-1137/abddaf';
+    return '<details class="nc-explanation nc-state-references" open><summary>'+escape(T.references_heading||'Evaluated data and references')+'</summary>'+
+      '<p><b>ENSDF:</b> '+(f.cutoff==null?'—':escape(String(f.cutoff))+' ('+escape(f.raw)+')')+'<br>'+escape(T.ens_cutoff_note||'Cutoff year consulted by NUBASE, not discovery year.')+
+      '<br><b>NSR / '+escape(T.reference_field||'reference field')+':</b> '+(f.reference?escape(f.reference):escape(T.reference_unavailable||'Not supplied in this ASCII record; consult the published Table I and its comments.'))+
+      (f.line==null?'':'<br>'+escape(EDITION.nubase)+' · '+escape(T.reference_line||'source line')+' '+f.line)+'</p>'+
+      '<p><a href="'+paper+'" target="_blank" rel="noopener noreferrer">'+EDITION.nubase+' · Table I</a> · <a href="'+massPaper+'" target="_blank" rel="noopener noreferrer">'+EDITION.ame+' II</a> · <a href="https://www.nndc.bnl.gov/nsr/" target="_blank" rel="noopener noreferrer">NSR</a> · <a href="https://www.nndc.bnl.gov/ensdfarchivals/" target="_blank" rel="noopener noreferrer">ENSDF</a> · <a href="https://www.nndc.bnl.gov/nudat3/" target="_blank" rel="noopener noreferrer">NuDat 3</a></p>'+
+      (is26?'<p><a href="https://amdc.impcas.ac.cn/web/masseval.html" target="_blank" rel="noopener noreferrer">AME2026 / NUBASE2026 · full bibliography (AMDC)</a></p>':'')+'</details>';
+  }
   function showStates(r) {
     const group=catalog?.groups.get(r[2].toLowerCase()+(r[0]+r[1])); if(!group)return;
     const panel=document.createElement("div");panel.className="nc-state-list";
@@ -1026,6 +1055,7 @@
       const life=state.half_life;
       card.querySelector('.nc-ground-context').textContent=selectedStateContext(state,cardT);
       panel.querySelector(".nc-state-data").innerHTML=`<p><b>${state.A}${escape(state.element)} [${state.label}]</b> · ${escape(T.state_kinds[state.kind])}${state.existence==="withdrawn"?" — "+T.state_withdrawn:state.existence==="questioned"?" — "+T.state_questioned:""}</p><p>${cardT.stateME}: ${format(state.mass_excess)} keV<br>${cardT.excitation}: ${format(state.excitation)} keV<br>T½: ${format(life)} ${escape(life.unit)}<br>Jπ: ${escape(state.spin_parity)}</p><p>${state.ordering_uncertain?"* "+T.state_order_uncertain+". ":""}${state.ordering_inverted?"& "+T.state_order_inverted+". ":""}${escape(T.state_bases[state.classification_basis])}.</p><p>${T.state_model_note}</p>`;
+      panel.querySelector(".nc-state-data").innerHTML+=nuclearReferenceHTML(state);
       const stateURL=new URL(location.href);stateURL.searchParams.set('nuclide',state.A+state.element);stateURL.searchParams.set('state',state.source_state_index);
       const a=document.createElement("a");a.href=stateURL.href;a.textContent=T.state_link;a.onclick=e=>{e.preventDefault();history.pushState(null,'',a.href);a.textContent=T.state_link_ready;};panel.querySelector(".nc-state-data").appendChild(a);
       if(window.parent!==window)window.parent.postMessage({type:'zg-panel-state',nuclide:state.A+state.element,state:state.source_state_index},location.origin);
@@ -1594,7 +1624,7 @@
     const items=m.precision?precisionSpecialItems().map(it=>[it.c,it.l]):mode==='hl'?[['#111827',T.stable],['#e2e8f0',T.lg_nodata]]:[[emptyColour,T.lg_nodata]];
     if(classOn&&m.v&&classState&&classState.mode===mode){
       const st=classState,f=v=>String(Number((m.rng?Math.pow(10,v):v).toPrecision(4))),unit=rngUnit(m);
-      const classes=CL.classLabels(st.edges,f).map((label,i)=>[m.precision?precisionClassColour(m,st.centres[i],i):colourOfValue(m,st.centres[i]),label+(unit?' '+unit:'')]);
+      const classes=precisionLabels(st.edges,f,m.precision&&officialPrecision()).map((label,i)=>[m.precision?precisionClassColour(m,st.centres[i],i):colourOfValue(m,st.centres[i]),label+(unit?' '+unit:'')]);
       return {items:classes.concat(items)};
     }
     const bd=bounds(m),unit=m.rng?'log₁₀('+rngUnit(m)+')':m.u||'';
@@ -1772,9 +1802,12 @@
     const q = n => root.querySelector('[name="' + n + '"]'), cOn = q("nc-classes"), cN = q("nc-class-n"), cM = q("nc-class-method"), cE = q("nc-class-edges"), cS = q("nc-class-scheme"), note = root.querySelector(".nc-class-note");
     if (cOn && cN && cM && cE && cS) {
       const sync = syncClassControls = () => {
-        const m = MODES[mode], off = !!m.f || !m.v, on = cOn.checked && !off, manual = cM.value === "manual";
-        cOn.disabled = off; cN.disabled = !on || manual; cM.disabled = !on; cE.hidden = !manual; cE.disabled = !on || !manual; cS.disabled = !on || !!m.div;
-        note.textContent = off ? T.cl_off_mode : m.precision ? (T.precision_help||"Precision: σ in keV; extrapolated and unavailable values are separate.") : on && m.div && !manual && classMethod === "equal" ? fill(T.cl_note_zero, { n: classState ? classState.edges.length + 1 : "" }) : "";
+        const m = MODES[mode], off = !!m.f || !m.v, on = cOn.checked && !off, manual = cM.value === "manual", official=!!m.precision&&cM.value==="nubase26";
+        const opt=cM.querySelector?.('option[value="nubase26"]');if(opt)opt.disabled=!m.precision;
+        const preset=root.querySelector("[name=nc-precision-preset]");if(preset)preset.disabled=!m.precision;
+        cOn.disabled = off; cN.disabled = !on || manual || official; cM.disabled = !on; cE.hidden = !manual&&!official; cE.disabled = !on || !manual; cS.disabled = !on || !!m.div || official;
+        if(official){cN.value="7";cE.value="1, 2, 4, 12, 60, 200";}
+        note.textContent = off ? T.cl_off_mode : official ? (T.precision_paper_note||"NUBASE2026 Figure 1: seven classes, lower edges inclusive; fixed approximate publication palette.") : m.precision ? (T.precision_help||"Precision: σ in keV; extrapolated and unavailable values are separate.") : on && m.div && !manual && classMethod === "equal" ? fill(T.cl_note_zero, { n: classState ? classState.edges.length + 1 : "" }) : "";
       };
       const checkManualEdges=()=>{
         if(!cOn.checked||cM.value!=='manual'||cOn.disabled){
@@ -1800,10 +1833,21 @@
         if(!checkManualEdges())return; 
         classOn=cOn.checked;classN=Math.max(3,Math.min(20,Math.round(Number(cN.value))||9));
         classMethod=cM.value;classText=cE.value;classScheme=cS.value;
+        if(classMethod==="nubase26"&&MODES[mode].precision){classN=7;cN.value="7";}
         if(classMethod==="manual"&&classOn){classN=CL.parseEdges(classText).length+1;cN.value=String(classN);}
-        isolate.clear();isolateMode='';memo.clear();drawLegend();draw();sync();
+        isolate.clear();isolateMode='';memo.clear();drawLegend();draw();sync();syncRangeControls();
       };
       [cOn, cM, cS].forEach(e => { e.onchange = apply; }); cN.oninput = cE.oninput = apply;
+      const preset=root.querySelector('[name=nc-precision-preset]');
+      if(preset)preset.onchange=()=>{
+        if(!MODES[mode].precision||!preset.value)return;
+        cOn.checked=true;
+        const choices={custom:'0.1, 1, 5, 10, 50, 100, 500, 1000',fine:'0.001, 0.01, 0.1, 1, 5, 10, 50, 100',paper:'1, 2, 4, 12, 60, 200'};
+        if(!choices[preset.value])return;
+        cM.value=preset.value==='paper'?'nubase26':'manual';
+        cE.value=choices[preset.value];cN.value=String(CL.parseEdges(cE.value).length+1);
+        cS.value='default';apply();preset.value='';
+      };
       legend.addEventListener("click", e => {
         const b = e.target.closest("[data-class]"); if (!b) return;
         const k = b.dataset.class;
@@ -1822,17 +1866,17 @@
     const redraw = () => { memo.clear(); drawLegend(); draw(); };
     const clearValidity = () => { [minI, maxI].forEach(e => { e.setCustomValidity(""); e.removeAttribute("aria-invalid"); }); };
     function syncRange() {
-      const m=MODES[mode],off=!!m.f||!m.v;
+      const m=MODES[mode],official=officialPrecision(),off=!!m.f||!m.v||official;
       [chk,autoB,fullB].forEach(e=>{if(e)e.disabled=off;});
-      if(numericB)numericB.hidden=!off;
+      if(numericB)numericB.hidden=!off||official;
       minI.disabled=maxI.disabled=off||!manualRange;
       clearValidity();
       const bd=bounds(m);
       chk.checked=!!manualRange&&!off;
       if(off){
         minI.value='';maxI.value='';
-        note.textContent=T.range_off_mode||T.cl_off_mode;
-        note.setAttribute('data-range-state','categorical');
+        note.textContent=official?(T.precision_paper_note||"NUBASE2026 Figure 1 uses fixed boundaries. Select an editable precision preset to change the range."):(T.range_off_mode||T.cl_off_mode);
+        note.setAttribute('data-range-state',official?'publication-preset':'categorical');
         note.setAttribute('data-range-unit','');
       }else{
         minI.value=manualRange?String(bd.lo):rangeLabel(bd.lo);

@@ -150,6 +150,7 @@ for(const language of ['en','zh'])test(language+': selecting an isomer labels th
  assert.match(t.card.innerHTML,/-91525\.979 ± 0\.096 keV/);assert.match(t.card.innerHTML,/MeV\/nucleon/);
  assert.match(t.info.innerHTML,/-89160\.00 ± 0\.10/);assert.match(t.info.innerHTML,/2365\.975 ± 0\.021/);
  assert.match(t.note.textContent,/116Sn \[m\]/);
+ assert.match(t.info.innerHTML,/ENSDF:/);assert.match(t.info.innerHTML,/https:\/\/www\.nndc\.bnl\.gov\/nsr\//);
  t.buttons().find(b=>b.dataset.state==='50-66-0').onclick();
  assert.match(t.info.innerHTML,/-91525\.98 ± 0\.10/);assert.match(t.note.textContent,/116Sn \[g\]/);
  assert.match(t.card.innerHTML,/-91525\.979 ± 0\.096 keV/);

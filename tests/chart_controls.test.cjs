@@ -38,7 +38,7 @@ function harness(initial='decay') {
   if(initial==='precb'){ctx.classOn=true;ctx.classMethod='manual';ctx.classText='0.1, 1, 5, 10, 50, 100, 500, 1000';get('nc-classes').checked=true;get('nc-class-method').value='manual';get('nc-class-edges').value=ctx.classText;ctx.rows=[[50,50,'Sn',-1,.03],[50,51,'Sn',-2,.3],[50,52,'Sn',-3,3],[50,53,'Sn',-4,30],[50,54,'Sn',-5,300],[50,55,'Sn',-6,30,1],[50,56,'Sn',null,null]];}
   ctx.draw=()=>{ctx.painted=ctx.rows.map(r=>ctx.colour(r));};
   vm.createContext(ctx);
-  vm.runInContext(cut('  const autoCache = new Map();','  const pick =')+'\n'+cut('  function precisionStatus(r){','  /* ---------- drawing')+'\n'+cut('  const rngUnit =','  const darkHex =')+'\n'+cut('  function changeColourMode()','  /* ---- parity filters')+'\n'+cut('  /* ---- divided colour bar (default off:','  if (msel) msel.onchange')+'\nthis.colour=colour;this.bounds=bounds;this.colourGradient=colourGradient;this.syncColourControls=syncColourControls;',vm.createContext(Object.assign(ctx,{syncClassControls:()=>{},syncRangeControls:()=>{},syncColourControls:()=>{ctx.syncClassControls();ctx.syncRangeControls();}})));
+  vm.runInContext(cut('  const autoCache = new Map();','  const pick =')+'\n'+cut('  function officialPrecision(){','  /* ---------- drawing')+'\n'+cut('  const rngUnit =','  const darkHex =')+'\n'+cut('  function changeColourMode()','  /* ---- parity filters')+'\n'+cut('  /* ---- divided colour bar (default off:','  if (msel) msel.onchange')+'\nthis.colour=colour;this.bounds=bounds;this.colourGradient=colourGradient;this.syncColourControls=syncColourControls;',vm.createContext(Object.assign(ctx,{syncClassControls:()=>{},syncRangeControls:()=>{},syncColourControls:()=>{ctx.syncClassControls();ctx.syncRangeControls();}})));
   return {ctx,get,legend,canvas,setMode(name,direct=false){ctx.sel.value=name;if(direct)ctx.sel.onchange();else ctx.sel.fire('change');}};
 }
 
@@ -271,4 +271,28 @@ test('all nine requested precision classes have distinct default colours, includ
  for(const c of colours)assert.ok(h.legend.innerHTML.includes(c));
  vm.runInContext(cut('  function exportColorKey(){','  function exportOverlayKey(){'),h.ctx);
  assert.deepEqual(Array.from(h.ctx.exportColorKey().items.slice(0,9),p=>p[0]),colours);
+});
+
+test('official Fig.1 uses exact lower-inclusive boundaries and distinct publication palette',()=>{
+ const h=harness('precb');h.setMode('precb');
+ h.get('nc-precision-preset').value='paper';h.get('nc-precision-preset').fire('change');
+ assert.deepEqual([...h.ctx.classState.edges],[1,2,4,12,60,200]);
+ assert.equal(h.get('nc-class-n').value,'7');
+ assert.equal(h.get('nc-range-manual').disabled,true);
+ assert.equal(h.get('.nc-range-note').attrs['data-range-state'],'publication-preset');
+ assert.equal(h.ctx.colour([50,50,'Sn',-1,.999]),'#000000');
+ assert.equal(h.ctx.colour([50,50,'Sn',-1,1]),'#800080');
+ assert.equal(h.ctx.colour([50,50,'Sn',-1,200]),'#a00020');
+ assert.equal(h.ctx.colour([50,50,'Sn',-1,1,1]),'#ff0000');
+ assert.match(h.legend.innerHTML,/≥ 200 keV/);
+ vm.runInNewContext(cut('  function exportColorKey(){','  function exportOverlayKey(){'),h.ctx);
+ assert.deepEqual(Array.from(h.ctx.exportColorKey().items.slice(0,7),p=>p[0]),['#000000','#800080','#0000ff','#008000','#ffff00','#ffa500','#a00020']);
+ h.get('nc-precision-preset').value='custom';h.get('nc-precision-preset').fire('change');
+ assert.equal(h.ctx.classState.edges.length,8);assert.equal(h.get('nc-class-edges').disabled,false);
+});
+test('state bibliography preserves raw cutoff and reference and does not invent missing references',()=>{
+ const ctx={};vm.runInNewContext(cut('  function nuclearReferenceFields(','  function nuclearReferenceHTML('),ctx);
+ assert.equal(ctx.nuclearReferenceFields({ensdf_year:'99',reference:'',source_line:1},'2026').cutoff,1999);
+ assert.equal(ctx.nuclearReferenceFields({ensdf_year:'19',reference:'24St06 TD'},'2026').reference,'24St06 TD');
+ assert.equal(ctx.nuclearReferenceFields({},'2026').cutoff,null);
 });

@@ -73,9 +73,10 @@
   <div class="nc-bar nc-classbar">
     <label class="nc-chk"><input type="checkbox" name="nc-classes" checked> {{ $t.cl_use }}</label>
     <label>{{ $t.cl_n }} <input type="number" name="nc-class-n" min="3" max="20" step="1" value="9" disabled></label>
-    <label>{{ $t.cl_method }} <select name="nc-class-method" disabled><option value="equal">{{ $t.cl_equal }}</option><option value="quantile">{{ $t.cl_quantile }}</option><option value="manual" selected>{{ $t.cl_manual }}</option></select></label>
+    <label>{{ $t.cl_method }} <select name="nc-class-method" disabled><option value="equal">{{ $t.cl_equal }}</option><option value="quantile">{{ $t.cl_quantile }}</option><option value="manual" selected>{{ $t.cl_manual }}</option><option value="nubase26">{{ $t.precision_paper }}</option></select></label>
     <label>{{ $t.cl_edges }} <input type="text" name="nc-class-edges" value="0.1, 1, 5, 10, 50, 100, 500, 1000" placeholder="0.1, 1, 5, 10, 50, 100, 500, 1000" aria-label="{{ $t.cl_edges }}" spellcheck="false"></label>
     <label>{{ $t.cl_scheme }} <select name="nc-class-scheme" disabled><option value="default">{{ $t.cl_scheme_default }}</option><option value="viridis">{{ $t.cl_scheme_viridis }}</option></select></label>
+    <label>{{ $t.precision_presets }} <select name="nc-precision-preset"><option value="">—</option><option value="custom">{{ $t.precision_custom }}</option><option value="paper">{{ $t.precision_paper }}</option><option value="fine">{{ $t.precision_fine }}</option></select></label>
     <small class="nc-class-note" role="status"></small>
     <small class="zg-muted" data-nc-label="mass_cell_note">{{ $t.mass_cell_note }}</small>
   </div>
