@@ -129,6 +129,11 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             chart.locator("[name=nc-search]").fill("100Sn")
             chart.locator("[data-nc=search-zoom]").click()
             assert "AME2026" in chart.locator(".nc-card").inner_text()
+            chart.locator("[name=nc-cell-labels]").select_option("identity")
+            chart.locator("[name=nc-cell-zoom]").evaluate("(e)=>{e.value=75;e.dispatchEvent(new Event('input',{bubbles:true}))}")
+            identity_image=canvas.evaluate("(c)=>c.toDataURL()")
+            chart.locator("[name=nc-cell-labels]").select_option("adaptive")
+            assert canvas.evaluate("(c)=>c.toDataURL()")!=identity_image,"Adaptive cell labels did not change rendered pixels"
             chart.locator("[name=nc-pq]").select_option("me")
             chart.locator("[name=nc-lines]").check()
             chart.locator("[name=nc-gap-lines]").check()
