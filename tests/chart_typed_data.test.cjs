@@ -66,3 +66,16 @@ test('portable input settings reproduce the exact typed observable and selected 
  const restored=TD.restore(JSON.stringify(saved));assert.deepEqual(TD.adapt(UD.parse(restored.text),restored.options),original);assert.deepEqual(restored.series,saved.series);
  assert.throws(()=>TD.restore(JSON.stringify({...saved,schema:'other'})),/settings/);assert.throws(()=>TD.restore(JSON.stringify({...saved,series:{ame:'true'}})),/settings/);
 });
+
+test('CSV and TXT sessions preserve raw multiline text, quoted metadata and booleans without JSON saving',()=>{
+ const raw='Z,N,value,uncertainty\r\n50,50,-1.23,\r\n50,51,-2.5,0.1';
+ const o={quantity:'me',unit:'MeV',customUnit:'',valueColumn:'value',sigmaColumn:'uncertainty',label:'Paper, "draft"',reference:'line 1\nline 2'};
+ const series={ame:true,mine:false,'model:frdm2012':true};
+ for(const format of ['csv','txt']){
+  const text=TD.portableDelimited(raw,o,series,format);assert.ok(TD.isPortable(text));
+  const recovered=TD.restore(text);assert.equal(recovered.text,raw);assert.deepEqual(recovered.options,o);assert.deepEqual(recovered.series,series);
+  assert.throws(()=>TD.restore(text.replace('traps.typed-data.v2','invalid')),/settings/);
+ }
+ assert.equal(TD.isPortable(raw),false);
+ assert.equal(TD.isPortable(JSON.stringify(TD.portable(raw,o,series))),true);
+});

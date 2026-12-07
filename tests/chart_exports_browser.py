@@ -260,12 +260,11 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert all(r[rows[0].index("gap_guides")]=="true" for r in rows[1:])
             assert all(r[rows[0].index("connect_imported_points")]=="true" for r in rows[1:])
             actions=style.locator(".zg-figure-actions button")
-            assert actions.count()==4
+            assert actions.count()==3
             csv_check(get_download(page,actions.nth(0),temp,"style-csv",".csv"),["name","value"])
             txt=get_download(page,actions.nth(1),temp,"style-txt",".txt").read_text()
             assert "rasterWidth" in txt and "1440" in txt
-            data=json.loads(get_download(page,actions.nth(3),temp,"style-json",".json").read_text())
-            assert data["style"]["rasterWidth"]==1440
+            assert "rasterWidth\t1440" in txt
             # One actual recording, at a small canvas size, on browsers supporting recording.
             desktop_width=canvas.bounding_box()["width"]
             page.set_viewport_size({"width":390,"height":844})
