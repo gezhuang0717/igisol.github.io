@@ -222,13 +222,15 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert modal.locator(".nc-card").get_attribute("data-expansion-identity")=="same-card"
             assert evidence.inner_text().replace("↙ Return to compact view","").strip()==before_text.replace("↗ Expand publications and influences","").strip()
             assert modal.locator(".nc-card").evaluate("(e)=>e.scrollHeight>e.clientHeight")
-            for fmt,delimiter in [("csv",","),("txt","\t")]:
-                saved=get_download(page,evidence.locator("[data-nc-evidence-save='"+fmt+"']"),temp,"expanded-162Ta-"+fmt,"."+fmt)
-                with saved.open(encoding="utf-8-sig",newline="") as stream:
-                    evidence_rows=list(csv.DictReader(stream,delimiter=delimiter))
-                assert evidence_rows and all(r["state_id"]=="73-89-0" and r["edition"]=="2026" for r in evidence_rows)
-                assert any(r["section"]=="input_equation_candidate" and "1986RU05" in r["reference_key"] for r in evidence_rows)
-                assert all(not r["published_influence_percent"] for r in evidence_rows if r["section"]=="input_equation_candidate")
+            saved=get_download(page,evidence.locator("[data-nc-evidence-save='csv']"),temp,"expanded-162Ta-csv",".csv")
+            with saved.open(encoding="utf-8-sig",newline="") as stream:
+                evidence_rows=list(csv.DictReader(stream))
+            assert evidence_rows and all(r["state_id"]=="73-89-0" and r["edition"]=="2026" and r["export_schema"]=="ame2026-scientific-evidence-v2" for r in evidence_rows)
+            assert any(r["section"]=="input_equation_candidate" and "1986RU05" in r["reference_key"] for r in evidence_rows)
+            assert all(not r["published_influence_percent"] for r in evidence_rows if r["section"]=="input_equation_candidate")
+            report=get_download(page,evidence.locator("[data-nc-evidence-save='txt']"),temp,"expanded-162Ta-txt",".txt").read_text(encoding="utf-8-sig")
+            for token in ["Scientific reference evidence","State ID: 73-89-0","1986RU05","5. AME I","6. INTERPRETATION"]:
+                assert token in report,token
             page.keyboard.press("Escape")
             modal.wait_for(state="hidden")
             assert chart.locator(".nc-stage > .nc-card").get_attribute("data-expansion-identity")=="same-card"

@@ -51,8 +51,39 @@ test("readable CSV/TXT evidence preserves scientific rows and never allocates we
  assert.ok(hf.some(r=>r.section==="input_equation_candidate"&&r.input_printed==="3931 6"));
  for(const format of ["csv","txt"]){
   const text=E.serializeEvidence(tc,"43-59-0",format);
-  assert.ok(text.startsWith("\uFEFFsection"+(format==="csv"?",":"\t")+"edition"));
+  assert.ok(text.startsWith(format==="csv"?"\uFEFFsection,edition":"\uFEFFAME2026 / NUBASE2026 — Scientific reference evidence"));
   for(const value of ["7180 10","79.8","20.2","100.0","1982DE03","1969BL16","https://"])assert.ok(text.includes(value),value);
  }
  assert.throws(()=>E.serializeEvidence(tc,"43-59-0","json"));
+});
+
+test("user-reported 193W, 202Au and 203Hg exports retain sources and clarify units/attribution",()=>{
+ const w=E.evidenceTable(find("74-119-0"),"74-119-0"),au=E.evidenceTable(find("79-123-0"),"79-123-0"),hg=E.evidenceTable(find("80-123-0"),"80-123-0");
+ assert.equal(w[0].ensdf_cutoff_year,"2017");assert.equal(w[0].listed_influence_percent,"");
+ assert.equal(w[0].listed_equation_count,0);
+ const a=au.filter(r=>r.section==="input_equation_candidate");
+ assert.equal(a.length,5);assert.equal(a[0].input_value,"-26202");assert.equal(a[0].input_sigma_1s,"34");assert.equal(a[0].value_unit,"µu");
+ assert.equal(a[0].reference_key,"");assert.equal(a[0].nsr_lookup_candidate_key,"2008CHZI");
+ assert.equal(a[0].reference_status,"unverified_nsr_lookup_candidate");
+ assert.equal(a[4].nsr_lookup_candidate_key,"2003WIZV");assert.equal(a[4].value_unit,"keV");
+ assert.equal(a[4].adjusted_parse_status,"not_printed");assert.match(a[4].adjusted_availability,/secondary/);
+ assert.equal(au[0].listed_influence_percent,"");
+ assert.equal(hg[0].listed_influence_percent,"100");assert.equal(hg[0].candidate_attributed_percent,"3.4");
+ assert.equal(hg[0].unassigned_influence_percent,"96.6");assert.equal(hg[0].unassigned_equation_count,1);
+ const inf=hg.find(r=>r.published_influence_percent==="96.6"),avg=hg.find(r=>r.reference_field==="average");
+ assert.equal(inf.ame1_candidate_equation,"203Hg(β−)203Tl");assert.equal(inf.equation_match_key,avg.equation_match_key);
+ assert.equal(avg.reference_status,"averaged_input_not_a_publication");assert.equal(avg.published_influence_percent,undefined);
+ assert.ok(hg.filter(r=>r.section==="input_equation_candidate").every(r=>r.published_influence_percent===undefined));
+ assert.equal(E.evidenceFilename(find("80-123-0"),"80-123-0","txt"),"203Hg_g_80-123-0_AME2026_references.txt");
+ const txt=E.serializeEvidence(find("80-123-0"),"80-123-0","txt");
+ for(const v of ["Unassigned listed influence: 96.6 %","489.2 ± 2.","average","5. AME I","203Hg(β −)203Tl"])assert.ok(txt.includes(v),v);
+});
+test("strict source pair parsing, flags and conservative equation classification",()=>{
+ assert.deepEqual(E.parsePrinted("8660# 100#"),{status:"parsed_pair",value:"8660",sigma:"100",valueFlag:"#",sigmaFlag:"#"});
+ assert.equal(E.parsePrinted("*").status,"no_calculated_mass");
+ assert.equal(E.parsePrinted("not a number").status,"raw_only_review_required");
+ assert.equal(E.equationUnit("C7H14−98Ru").unit,"");
+ assert.equal(E.equationUnit("140Sm−133Cs1.053").unit,"µu");
+ assert.equal(E.equationUnit("204Hg(d,t)203Hg").unit,"keV");
+ assert.equal(E.equationUnit("202Hg(d,p)203Hg−204Hg()205Hg").unit,"keV");
 });
