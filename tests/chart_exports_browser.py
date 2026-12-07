@@ -170,6 +170,19 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert chart.locator(".nc-state-references").count()==1
             assert "ENSDF:" in chart.locator(".nc-state-references").inner_text()
             assert chart.locator(".nc-state-references a[href*='nndc.bnl.gov/nsr']").count()==1
+            # Printed reference fields are independent of the raw NUBASE ASCII.
+            for nuclide,state_id,expected in [
+                ("182Hf","72-110-0",["2004VO16","1983BU03","1974WA14","No published influence listed"]),
+                ("102Tc","43-59-0",["79.8%","20.2%","100.0%","1982DE03","1969BL16"])]:
+                chart.locator("[name=nc-search]").fill(nuclide)
+                chart.locator("[data-nc=search-zoom]").click()
+                evidence=chart.locator(".nc-published-evidence[data-ref-state='"+state_id+"'][data-ref-ready='true']")
+                evidence.wait_for(state="visible",timeout=60000)
+                body=evidence.inner_text()
+                assert all(x in body for x in expected),(nuclide,body)
+                assert evidence.locator("a[href*='nndc.bnl.gov/nsr/nsrlink.jsp']").count()>0
+            chart.locator("[name=nc-search]").fill("100Sn")
+            chart.locator("[data-nc=search-zoom]").click()
             chart.locator("[name=nc-cell-labels]").select_option("identity")
             chart.locator("[name=nc-cell-zoom]").evaluate("(e)=>{e.value=75;e.dispatchEvent(new Event('input',{bubbles:true}))}")
             identity_image=canvas.evaluate("(c)=>c.toDataURL()")
