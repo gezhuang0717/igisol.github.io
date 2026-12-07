@@ -40,7 +40,7 @@
 {{- $t = merge $t (index hugo.Data.measured_labels $k) -}}
 {{- $t = merge $t (index hugo.Data.mass_filter_labels $k) -}}
 {{- if not .Page.Params.independentPanel }}{{ partial "zg/independent-panels.html" .Page }}{{ end -}}
-<section class="zg-card nc" id="nuclide-chart" style="scroll-margin-top:5rem" data-nuclide-chart data-aux="{{ "data/research-cache/" | relURL }}" data-edition="2026" data-catalogue="{{ "data/nuclear-states2026.json" | relURL }}" data-ame="{{ "data/ame2026.json" | relURL }}" data-src="{{ "data/nubase2026.json" | relURL }}" data-reactions="{{ "data/ame2026-reactions.json" | relURL }}?v={{ readFile "static/data/ame2026-reactions.json" | sha256 }}" data-ame-2020="{{ "data/ame2020.json" | relURL }}" data-src-2020="{{ "data/nubase2020.json" | relURL }}" data-catalogue-2020="{{ "data/nuclear-states.json" | relURL }}" data-reactions-2020="{{ "data/ame2020-reactions.json" | relURL }}?v={{ readFile "static/data/ame2020-reactions.json" | sha256 }}" data-models="{{ "data/massmodels-index.json" | relURL }}?v={{ readFile "static/data/massmodels-index.json" | sha256 }}" data-labels="{{ $t | jsonify }}">
+<section class="zg-card nc" id="nuclide-chart" style="scroll-margin-top:5rem" data-nuclide-chart data-aux="{{ "data/research-cache/" | relURL }}" data-edition="2026" data-discovery="{{ "data/discovery-years-2020.json" | relURL }}?v={{ readFile "static/data/discovery-years-2020.json" | sha256 }}" data-catalogue="{{ "data/nuclear-states2026.json" | relURL }}" data-ame="{{ "data/ame2026.json" | relURL }}" data-src="{{ "data/nubase2026.json" | relURL }}" data-reactions="{{ "data/ame2026-reactions.json" | relURL }}?v={{ readFile "static/data/ame2026-reactions.json" | sha256 }}" data-ame-2020="{{ "data/ame2020.json" | relURL }}" data-src-2020="{{ "data/nubase2020.json" | relURL }}" data-catalogue-2020="{{ "data/nuclear-states.json" | relURL }}" data-reactions-2020="{{ "data/ame2020-reactions.json" | relURL }}?v={{ readFile "static/data/ame2020-reactions.json" | sha256 }}" data-models="{{ "data/massmodels-index.json" | relURL }}?v={{ readFile "static/data/massmodels-index.json" | sha256 }}" data-labels="{{ $t | jsonify }}">
   <h2 id="nuclear-chart" style="scroll-margin-top:5rem">{{ $t.title }}</h2>
   <p class="zg-small">{{ index (dict "en" "Nuclear structure and decay references" "zh" "核结构与衰变参考" "fi" "Ydinrakenteen ja hajoamisen lähteet" "de" "Quellen zu Kernstruktur und Zerfall" "ja" "核構造と崩壊の資料" "fr" "Références de structure et de décroissance") $k }}: <a href="https://www.nndc.bnl.gov/nudat3/" target="_blank" rel="noopener noreferrer">NNDC NuDat 3</a> · <a href="https://www-nds.iaea.org/relnsd/vcharthtml/VChartHTML.html" target="_blank" rel="noopener noreferrer">IAEA LiveChart</a></p>
   <p class="zg-muted">{{ $t.note }} <span class="nc-count"></span></p>
@@ -83,6 +83,7 @@
   <div class="nc-bar nc-viewbar">
     <label>{{ index (dict "en" "Cell labels" "zh" "核素格点标签" "fi" "Nuklidien tekstit" "de" "Zellbeschriftung" "ja" "核種ラベル" "fr" "Étiquettes des cellules") $k }} <select name="nc-cell-labels"><option value="adaptive">{{ index (dict "en" "Adaptive: selected property" "zh" "自适应：所选物理量" "fi" "Mukautuva: valittu suure" "de" "Adaptiv: gewählte Größe" "ja" "自動：選択した物理量" "fr" "Adaptatif : grandeur sélectionnée") $k }}</option><option value="standard">{{ index (dict "en" "Identity + half-life" "zh" "核素＋半衰期" "fi" "Nuklidi ja puoliintumisaika" "de" "Nuklid und Halbwertszeit" "ja" "核種と半減期" "fr" "Nucléide et demi-vie") $k }}</option><option value="identity">{{ index (dict "en" "Identity only" "zh" "仅核素名称" "fi" "Vain nuklidi" "de" "Nur Nuklid" "ja" "核種のみ" "fr" "Nucléide seul") $k }}</option></select></label>
     <label>{{ index (dict "en" "Chart zoom" "zh" "核素图缩放" "fi" "Kartan zoomaus" "de" "Kartenzoom" "ja" "核図表の拡大" "fr" "Zoom de la carte") $k }} <input type="range" name="nc-cell-zoom" min="0.15" max="80" step="any" value="4"></label>
+    <label class="nc-chk"><input type="checkbox" name="nc-axis-scale" checked> {{ index (dict "en" "Show integer N / Z scales" "zh" "显示 N / Z 整数刻度" "fi" "Näytä N / Z -asteikot kokonaislukuina" "de" "Ganzzahlige N-/Z-Skalen anzeigen" "ja" "N / Z の整数目盛を表示" "fr" "Afficher les graduations entières N / Z") $k }}</label>
     <label class="nc-chk"><input type="checkbox" name="nc-dim-excluded"> {{ $t.dim_excluded }}</label>
     <label class="nc-chk"><input type="checkbox" name="nc-isomark"> {{ $t.opt_isomark }}</label>
     <label>{{ $t.opt_empty }} <input type="color" name="nc-empty" value="#e5e7eb"></label>
@@ -121,12 +122,12 @@
       <label class="nc-chk"><input type="checkbox" data-drip="s2n"><i style="border-color:#1e3a8a"></i>S₂ₙ = 0</label>
       <label class="nc-chk"><input type="checkbox" data-drip="sp"><i style="border-color:#ef4444;border-style:dashed"></i>Sₚ = 0</label>
       <label class="nc-chk"><input type="checkbox" data-drip="s2p"><i style="border-color:#991b1b"></i>S₂ₚ = 0</label>
-      <label class="nc-chk"><input type="checkbox" data-opt="nz"><i style="border-color:#8e4ec6;border-style:dashed"></i>N = Z</label>
-      <label class="nc-chk"><input type="checkbox" data-opt="magic"><i style="border-color:rgba(127,127,160,.7)"></i>{{ $t.magic_lines }}</label>
+      <label class="nc-chk"><input type="checkbox" data-opt="nz" checked><i style="border-color:#8e4ec6;border-style:dashed"></i>N = Z</label>
+      <label class="nc-chk"><input type="checkbox" data-opt="magic" checked><i style="border-color:rgba(127,127,160,.7)"></i>{{ $t.magic_lines }}</label>
       <label class="nc-chk"><input type="checkbox" data-path="r"><i style="background:#d97706;border-radius:50%"></i>{{ $t.rpath }}</label>
       <label class="nc-chk"><input type="checkbox" data-path="rp"><i style="background:#00873e;border-radius:50%"></i>{{ $t.rppath }}</label>
     </span>
-    <button type="button" class="zg-btn zg-btn-ghost" data-nc-overlay-default>{{ if hasPrefix site.Language.Lang "zh" }}恢复默认（全部关闭）{{ else }}Reset overlays{{ end }}</button>
+    <button type="button" class="zg-btn zg-btn-ghost" data-nc-overlay-default>{{ if hasPrefix site.Language.Lang "zh" }}恢复默认（N = Z 与幻数线）{{ else }}Reset overlays{{ end }}</button>
     <button type="button" class="zg-btn zg-btn-ghost" data-nc-overlay-clear>{{ if hasPrefix site.Language.Lang "zh" }}清除叠加{{ else }}Clear overlays{{ end }}</button>
   </div>
   <p class="nc-overlay-status zg-small zg-muted" data-nc-overlay-feedback role="status" aria-live="polite"></p>

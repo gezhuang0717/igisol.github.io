@@ -279,6 +279,22 @@
     qpa:{label:'Q(p,α)',formula:'ME(Z,N) + ME(¹H) − ME(Z−1,N−2) − ME(⁴He)',terms:[[0,0,1],[-1,-2,-1]]},
     qna:{label:'Q(n,α)',formula:'ME(Z,N) + ME(n) − ME(Z−2,N−1) − ME(⁴He)',terms:[[0,0,1],[-2,-1,-1]]}
   };
+  let historicalYears=new Map(),yearLoad=null,yearStatus='idle';
+  function discoveryYear(r){
+    const y=r[9];
+    if(Number.isInteger(y)&&y>0&&y<=Number(EDITION.year))return y;
+    return !r.mo&&EDITION.year==='2026'?(historicalYears.get(key(r[0],r[1]))??null):null;
+  }
+  function loadDiscoveryYears(){
+    if(EDITION.year!=='2026')return Promise.resolve();
+    if(yearLoad)return yearLoad;
+    yearStatus='loading';
+    yearLoad=fetch(root.dataset.discovery).then(r=>{if(!r.ok)throw Error('Historical discovery-year data unavailable');return r.json();}).then(d=>{
+      if(!d.source?.startsWith('NUBASE2020')||!Array.isArray(d.rows))throw Error('Invalid discovery-year provenance');
+      historicalYears=new Map(d.rows.map(([z,n,y])=>[key(z,n),y]));yearStatus='ready';autoCache.clear();
+    }).catch(e=>{yearStatus='error';yearLoad=null;throw e;});
+    return yearLoad;
+  }
   const MODES = {
     decay: { label: T.m_decay, f: r => DC[decayClass(r)] },
     hl: { label: T.m_hl,
@@ -297,7 +313,7 @@
     qa: { label: T.m_qa, v: r => mv(D(r).qa), lo: 0, hi: 10, u: "MeV" },
     dme: { label: T.m_dme, v: r => r[4] == null ? null : Math.log10(Math.max(r[4], 1e-4)), lo: -3, hi: 3, rng: ["0.001 keV", "1 MeV"] },
     est: { label: T.m_est, f: r => r[3] == null ? "#868e96" : r[5] ? "#f59e0b" : "#0ea5e9" },
-    year: { label: T.m_year, v: r => r[9], lo: 1900, hi: 2026 },
+    year: { label: T.m_year, v: discoveryYear, lo: 1900, hi: 2020, u:"" },
     iso: { label: T.m_iso, f: r => ["#e5e7eb", "#a78bfa", "#7c3aed", "#4c1d95"][Math.min(3, r[11].length)] },
     eo: { label: T.m_eo, f: r => ["#0ea5e9", "#f59e0b", "#22c55e", "#ef4444"][(r[0] % 2) * 2 + (r[1] % 2)] },
     s2p: { label: T.mf_s2p, v: r => mv(D(r).s2p), lo: 0, hi: 35, u: "MeV" },
@@ -355,7 +371,8 @@
   function chartSourceInfo(mode,src,edition,modelName,modelReady,labels){
     let color;
     if(mode==='eo')color=labels[6];
-    else if(['hl','decay','iso','spinb','year'].includes(mode))color=edition.nubase+' — '+labels[12];
+    else if(mode==='year')color='NUBASE2020 — '+labels[12];
+    else if(['hl','decay','iso','spinb'].includes(mode))color=edition.nubase+' — '+labels[12];
     else if(['dme','est','precb'].includes(mode))color=edition.ame+' — '+labels[12];
     else if(['rms','mu','qmom','e2p','be2','beta2e'].includes(mode))color=labels[13];
     else if(/^dame\d+$/.test(mode))color=labels[14]+' · '+edition.ame+' − AME'+(mode==='dame95'?'1995':'20'+mode.slice(-2));
@@ -381,6 +398,7 @@
       }else if(d.opt){parts.push(d.opt==='nz'?'N = Z':T.magic_lines);}
       else if(d.path){parts.push(labels[d.path==='r'?7:8]);}
     }
+    if(mode==='year'&&EDITION.year==='2026')parts.push('NUBASE2020: '+rows.filter(r=>discoveryYear(r)!=null).length+' / '+rows.length+'; '+yearStatus);
     const overlayText=parts.join(' · ');
     if(node){const coverage=info.coverage+' ('+rows.length+(src==='ame'?'':' + '+extraRows.length+' *')+')';const next=labels[1]+': '+info.color+' | '+labels[2]+': '+coverage+' | '+labels[5]+': '+info.drip+(overlayText?' | '+overlayText:'');if(node.textContent!==next)node.textContent=next;}
     const massNote=['precb','dme','me'].includes(mode)?' | '+EDITION.ame+' · ME(σ) keV · '+(T.mass_cell_note||'parentheses: last digits; NUBASE fallback marked'):'';
@@ -419,7 +437,7 @@
     }
     if(m.precision){const status=precisionStatus(r);if(status)return status==='extrap'?'#d946ef':emptyColour;}
     if(m.f)return m.f(r);
-    let v = m.v(r); if (v == null) return emptyColour;
+    let v = m.v(r); if (!Number.isFinite(v)) return emptyColour;
     if(m.precision)return precisionClassColour(m,v);
     if (classOn && classState && classState.mode === mode) v = classState.centres[CL.classIndex(v, classState.edges)];
     return colourOfValue(m, v);
@@ -522,6 +540,26 @@
     if(width>maxWidth)c.font=(bold?'600 ':'')+(size*sc*maxWidth/width)+'px system-ui';
     c.fillText(text,x,y);
   }
+  function chartAxisTicks(v,width,height){
+    const step=[1,2,5,10,20,50,100,200,500,1000].find(k=>k*v.s>=42)||1000;
+    const axis=(offset,extent)=>{
+      const lo=Math.max(0,Math.ceil((-offset/v.s-.5)/step)*step),hi=Math.floor(((extent-offset)/v.s-.5)/step)*step;
+      const out=[];for(let n=lo;n<=hi;n+=step)out.push(n);return out;
+    };
+    return {n:axis(v.x,width),z:axis(v.y,height)};
+  }
+  function drawChartAxes(c,v,width,height,sc){
+    if(!root.querySelector('[name=nc-axis-scale]')?.checked)return;
+    const ticks=chartAxisTicks({s:v.s/sc,x:v.x/sc,y:v.y/sc},width/sc,height/sc);
+    c.save();c.globalAlpha=1;c.font=(11*sc)+'px system-ui';c.fillStyle=sc>1?'#222':ink;c.strokeStyle=c.fillStyle;
+    c.lineWidth=sc;c.textAlign='center';c.textBaseline='bottom';
+    for(const n of ticks.n){const x=v.x+(n+.5)*v.s;if(x<30*sc||x>width-36*sc)continue;
+      c.beginPath();c.moveTo(x,height);c.lineTo(x,height-5*sc);c.stroke();c.fillText(String(n),x,height-6*sc);}
+    c.textAlign='left';c.textBaseline='middle';
+    for(const z of ticks.z){const y=height-v.y-(z+.5)*v.s;if(y<24*sc||y>height-24*sc)continue;
+      c.beginPath();c.moveTo(0,y);c.lineTo(5*sc,y);c.stroke();c.fillText(String(z),7*sc,y);}
+    c.restore();
+  }
   function draw(c = g, Wd = cv._cw, Hd = cv._ch, sc = 1) {
     if (c === g) g.setTransform(cv.width / cv._cw, 0, 0, cv.height / cv._ch, 0, 0);
     const v = { s: view.s * sc, x: view.x * sc, y: view.y * sc }, s = v.s;
@@ -557,6 +595,7 @@
     if(c===g){const slider=root.querySelector('[name=nc-cell-zoom]');if(slider)slider.value=String(Math.max(.15,Math.min(80,view.s)));chartProvenance();cv.dataset.renderedGeometry=[...ovl?.querySelectorAll('input[data-opt]:checked')||[]].map(b=>b.dataset.opt).join(',');}
     [[hover, ink], [pin, "#e5484d"]].forEach(([r, col]) => { if (!r || sc > 1 && r === hover) return; const [x, y] = P(r[0], r[1]); c.strokeStyle = col; c.lineWidth = 2 * sc; c.strokeRect(x - sc, y - sc, s + sc, s + sc); });
     c.fillStyle = sc > 1 ? '#222' : ink; c.font = `${12 * sc}px system-ui`; c.textAlign = "left"; c.fillText("N →", Wd - 36 * sc, Hd - 8 * sc); c.fillText("Z ↑", 6 * sc, 14 * sc);
+    drawChartAxes(c,v,Wd,Hd,sc);
   }
   /* ---------- label boxes: summary of the plotted values, AME edition hint and edition table ---------- */
   const statBox = root.querySelector(".nc-statbox"), edHint = root.querySelector(".nc-edhint"), edBox = root.querySelector(".nc-editions"), edTable = root.querySelector(".nc-ed-table");
@@ -590,7 +629,7 @@
     const st = classState; if (!st) return `<span class="nc-mnote">${escape(T.cl_none)}</span>`;
     const f = v => String(Number((m.rng ? Math.pow(10, v) : v).toPrecision(4))), unit = rngUnit(m), labels = CL.classLabels(st.edges, f);
     const items=labels.map((l,i)=>({key:i,c:m.precision?precisionClassColour(m,st.centres[i],i):colourOfValue(m,st.centres[i]),l:l+(unit?" "+unit:"")}));
-    return legendItems(m.precision?items.concat(precisionSpecialItems()):items);
+    return legendItems(m.precision?items.concat(precisionSpecialItems()):items.concat([{key:"none",c:emptyColour,l:T.lg_nodata}]));
   }
   const activeIso = () => isolateMode === mode && isolate.size ? isolate : null;
   function classOf(r) {
@@ -921,7 +960,7 @@
     const iso = rows.filter(x => x[0] === Z), lo = Math.min(...iso.map(x => x[1])), hi = Math.max(...iso.map(x => x[1]));
     if (N === lo) out.push(T.f_light); if (N === hi) out.push(T.f_heavy);
     if (d.sn && d.sn.v < 0) out.push(T.f_nunb); if (d.sp && d.sp.v < 0) out.push(T.f_punb);
-    if (r[9]) out.push(T.f_year.replace("{y}", r[9]).replace("{n}", new Date().getFullYear() - r[9]));
+    if (discoveryYear(r)!=null) out.push(T.f_year.replace("{y}", discoveryYear(r)).replace("{n}", new Date().getFullYear() - discoveryYear(r)));
     if (d.BE && d.A > 1) out.push(T.f_be.replace("{e}", (d.BE.v / 1000).toFixed(1)).replace("{p}", (d.BE.v / (d.A * 931494.1) * 100).toFixed(2)));
     if (r[6] !== 99 && r[6] > -90) { const f = 100 * Math.pow(0.5, 86400 / Math.pow(10, r[6]));
       out.push(T.f_left.replace("{p}", f >= 99.995 ? "≈ 100" : f >= 0.01 ? f.toFixed(2) : f > 1e-300 ? f.toExponential(1).replace(/e([+-]\d+)/, (_, x) => " × 10" + String(+x).replace(/-/, "⁻").replace(/\d/g, d => SUP[d])) : "≈ 0")); }
@@ -948,7 +987,7 @@
       ${row("Δₙ⁽³⁾ · Δₚ⁽³⁾", fv(d.d3n) + "<br>" + fv(d.d3p))}${row("δV<sub>pn</sub>", fv(d.vpn))}${row(T.wig, fv(d.wig))}
       ${dm ? `<tr class="nc-mrow"><th colspan="2">${MOD[src].name} · ${cardT.ground}</th></tr>${row(T.me, dm.me ? (dm.me.v / 1000).toFixed(3) + " MeV" : "—")}${row("ME(AME) − ME(" + T.model_short + ")", d.me && dm.me ? ((d.me.v - dm.me.v) / 1000).toFixed(3) + " MeV" : "—")}${row("Sₙ · S₂ₙ", fv(dm.sn, 3).replace(/ ± 0\.000/, "") + " · " + fv(dm.s2n, 3).replace(/ ± 0\.000/, ""))}${row("Sₚ · S₂ₚ", fv(dm.sp, 3).replace(/ ± 0\.000/, "") + " · " + fv(dm.s2p, 3).replace(/ ± 0\.000/, ""))}${row("β₂", dm.beta2 ? (dm.beta2.v / 1000).toFixed(3) : "—")}` : ""}
       <tr class="nc-chan-row"><th colspan="2">${T.ch_title}</th></tr><tr><td colspan="2"><ul class="nc-chan" aria-label="${escape(T.ch_title)}">${channelItems(d)}</ul><p class="zg-small zg-muted">${T.ch_help}</p></td></tr>
-      ${row(T.disc, r[9] || "—")}
+      ${row(T.disc, discoveryYear(r)==null?"—":discoveryYear(r)+" (NUBASE2020)")}
       ${r[11].length ? row(T.isomers, r[11].map(i => `${sup(A)}${i[0]}${r[2]}: Eₓ = ${escape(isomerExcitationText(i,catalog?.states.get(i[7]),unknown))} keV, ${escape(i[2] || "?")}, ${escape(i[3] || "")}`).join("<br>")) : ""}</table>
       <details class="nc-explanation"><summary>${cardT.precision}</summary><p>${cardT.rounding}</p></details>
       <details class="nc-explanation nc-published-reference"><summary>${cardT.published}</summary>${publishedReferenceHTML(evaluatedData,r[0],r[1],cardT,unknown)}</details>
@@ -1537,12 +1576,12 @@
     const f = o => o ? [String(o.v / 1000), o.e == null ? '' : String(o.e / 1000), o.est ? '#' : '', ...info(o)] : ['', '', '', '', '', '', ''];
     const m = src !== "ame" && MOD[src] ? MOD[src].map.get(key(r[0], r[1])) : null;
     const modelInfo = m ? [false, false, 'model uncertainty unavailable', MOD[src].name || src] : ['', '', '', ''];
-    return [r.mo?'':EDITION.ame,r.mo?'':EDITION.nubase,r.mo?'':'g',r.mo?'':(r[12]||r[0]+'-'+r[1]+'-0'),r[0], r[1], r[0] + r[1], r[2], d.me ? d.me.v : '', d.me ? d.me.e ?? '' : '', d.me?.est ? '#' : '', ...info(d.me), ...f(d.BEA), ...f(d.sn), ...f(d.s2n), ...f(d.sp), ...f(d.s2p), ...f(d.qbm), ...f(d.qec), ...f(d.qa), ...f(d.d3n), ...f(d.d3p), ...f(d.vpn), ...Object.keys(window.ZGMassSurface.filters).flatMap(k=>f(d[k])), ...window.ZGMassSurface.quantities.filter(k=>k.startsWith('q')&&!['qbm','qec','qa'].includes(k)).flatMap(k=>f(d[k])), ...['BE','d2n','d2p','d5n','d5p','wig'].flatMap(k=>f(d[k])), r[7], r[8], r[10], r[9] || '', r[11].length, ...(src !== 'ame' ? [m ? m[0] : '', m && m[1] != null ? m[1] / 1000 : '', ...modelInfo] : [])];
+    return [r.mo?'':EDITION.ame,r.mo?'':EDITION.nubase,r.mo?'':'g',r.mo?'':(r[12]||r[0]+'-'+r[1]+'-0'),r[0], r[1], r[0] + r[1], r[2], d.me ? d.me.v : '', d.me ? d.me.e ?? '' : '', d.me?.est ? '#' : '', ...info(d.me), ...f(d.BEA), ...f(d.sn), ...f(d.s2n), ...f(d.sp), ...f(d.s2p), ...f(d.qbm), ...f(d.qec), ...f(d.qa), ...f(d.d3n), ...f(d.d3p), ...f(d.vpn), ...Object.keys(window.ZGMassSurface.filters).flatMap(k=>f(d[k])), ...window.ZGMassSurface.quantities.filter(k=>k.startsWith('q')&&!['qbm','qec','qa'].includes(k)).flatMap(k=>f(d[k])), ...['BE','d2n','d2p','d5n','d5p','wig'].flatMap(k=>f(d[k])), r[7], r[8], r[10], r[9] || '', r[11].length, ...(typeof discoveryYear==='function'?[discoveryYear(r)??'',discoveryYear(r)!=null?'NUBASE2020':'']:['','']), ...(src !== 'ame' ? [m ? m[0] : '', m && m[1] != null ? m[1] / 1000 : '', ...modelInfo] : [])];
   };
   const csvHead = () => {
     const info = k => [k+'_value_extrapolated', k+'_uncertainty_extrapolated', k+'_uncertainty_basis', k+'_source'];
     const f = k => { const unit = k === 'BE/A' ? 'MeV_per_nucleon' : 'MeV'; return [k+'_'+unit, 'd'+k+'_'+unit, k+'_flag', ...info(k)]; };
-    return ['mass_evaluation','state_evaluation','state_label','state_id','Z', 'N', 'A', 'El', 'ME_keV', 'dME_keV', 'ME_flag', ...info('ME'), ...['BE/A', 'Sn', 'S2n', 'Sp', 'S2p', 'Qbeta-', 'QEC', 'Qalpha', 'D3n', 'D3p', 'dVpn'].flatMap(f), ...Object.keys(window.ZGMassSurface.filters).flatMap(f), ...window.ZGMassSurface.quantities.filter(k=>k.startsWith('q')&&!['qbm','qec','qa'].includes(k)).flatMap(f), ...['BE','d2n','d2p','d5n','d5p','wig'].flatMap(f), 'T1/2', 'Jpi', 'decay_modes', 'discovery_year', 'isomers', ...(src !== 'ame' ? ['ME_keV_'+src, 'beta2_'+src, ...info('ME_'+src)] : [])];
+    return ['mass_evaluation','state_evaluation','state_label','state_id','Z', 'N', 'A', 'El', 'ME_keV', 'dME_keV', 'ME_flag', ...info('ME'), ...['BE/A', 'Sn', 'S2n', 'Sp', 'S2p', 'Qbeta-', 'QEC', 'Qalpha', 'D3n', 'D3p', 'dVpn'].flatMap(f), ...Object.keys(window.ZGMassSurface.filters).flatMap(f), ...window.ZGMassSurface.quantities.filter(k=>k.startsWith('q')&&!['qbm','qec','qa'].includes(k)).flatMap(f), ...['BE','d2n','d2p','d5n','d5p','wig'].flatMap(f), 'T1/2', 'Jpi', 'decay_modes', 'discovery_year', 'isomers', 'discovery_year_display', 'discovery_year_display_source', ...(src !== 'ame' ? ['ME_keV_'+src, 'beta2_'+src, ...info('ME_'+src)] : [])];
   };
   root.querySelector("[name=nc-line-width]").onchange = () => { draw(); drawPlot(); drawResidual(); };
   function exportColorKey(){
@@ -1664,6 +1703,7 @@
   const zoomBy=f=>{if(!chartReady)return;cancelAnimationFrame(anim);chartFitted=false;view=chartZoomAt(view,view.s*f,W()/2,H()/2,H());draw();};
   root.querySelector('[name=nc-cell-labels]')?.addEventListener('change',()=>draw());
   root.querySelector('[name=nc-dim-excluded]')?.addEventListener('change',()=>draw());
+  root.querySelector('[name=nc-axis-scale]')?.addEventListener('change',()=>draw());
   root.querySelector('[name=nc-cell-zoom]')?.addEventListener('input',e=>{
     if(!chartReady)return;const scale=Number(e.target.value);
     cancelAnimationFrame(anim);chartFitted=false;
@@ -1695,6 +1735,7 @@
     isolate.clear();isolateMode="";
     const refresh = () => { memo.clear(); drawLegend(); draw(); syncColourControls(); };
     if (MODES[mode].need && !MOD[modelKey()]) loadModels().then(refresh).catch(modelFailure);
+    if(mode==='year'&&typeof loadDiscoveryYears==='function')loadDiscoveryYears().then(()=>{refresh();if(typeof pin!=='undefined'&&pin)showCard(pin);}).catch(error=>{refresh();console.warn(error);});
     const au = MODES[mode].aux;
     if (au && !AUX[au]) loadAux(au).then(refresh).catch(() => {});
     refresh();
@@ -1947,7 +1988,7 @@
     });
     const setAll=(checked,defaultOnly=false)=>{
       ovl.querySelectorAll('input[type=checkbox]').forEach(box=>{
-        box.checked=defaultOnly?false:checked;
+        box.checked=defaultOnly?['nz','magic'].includes(box.dataset.opt):checked;
       });
       draw();reportOverlays();
     };
@@ -2052,5 +2093,6 @@
     addEventListener('popstate',openBookmark);
     if(!openBookmark()){const sn=rows.find(r=>r[0]===50&&r[1]===50);pchain.value='Z';plotChain(sn);}
     root.dataset.chartReady='true';
+    if(EDITION.year==='2026')loadDiscoveryYears().then(()=>{if(mode==='year'){drawLegend();draw();syncColourControls();}if(pin)showCard(pin);}).catch(error=>{console.warn(error);if(mode==='year')draw();});
   }).catch(error => { chartReady=false;root.dataset.chartReady='false';root.dataset.chartError=String(error.message||error);console.error('Nuclear chart initialization failed',error);card.hidden = false; card.textContent = "Chart data could not load. "+String(error.message||error); });
 })();

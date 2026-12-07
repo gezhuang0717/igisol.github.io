@@ -42,10 +42,10 @@ function harness(initial='decay') {
   return {ctx,get,legend,canvas,setMode(name,direct=false){ctx.sel.value=name;if(direct)ctx.sel.onchange();else ctx.sel.fire('change');}};
 }
 
-test('fresh overlay defaults leave all lines off; no runtime handler forces saved line choices',()=>{
+test('fresh overlay defaults enable only N = Z and magic-number geometry',()=>{
   const overlays=[...template.matchAll(/<input\b[^>]*data-(drip|opt|path)="([^"]+)"[^>]*>/g)];
   assert.equal(overlays.length,8);
-  assert.deepEqual(overlays.filter(m=>/\schecked(?:\s|>)/.test(m[0])).map(m=>m[2]),[]);
+  assert.deepEqual(overlays.filter(m=>/\schecked(?:\s|>)/.test(m[0])).map(m=>m[2]),['nz','magic']);
   assert.match(template, /name="nc-classes"[^>]*checked/);
   assert.doesNotMatch(source,/data-(?:drip|path)[^\n]{0,50}\.checked\s*=\s*(?:true|false)/);
 });

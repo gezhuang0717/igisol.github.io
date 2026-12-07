@@ -1,9 +1,9 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync('static/js/nuclide-chart.js','utf8');
 const markup=fs.readFileSync('layouts/_shortcodes/nuclide-chart.html','utf8');
-test('all eight nuclear chart overlays default off and touch search is visible',()=>{
+test('only N = Z and magic-number overlays default on and touch search is visible',()=>{
  const boxes=[...markup.matchAll(/<input type="checkbox" data-(?:drip|opt|path)="(sn|s2n|sp|s2p|nz|magic|r|rp)"[^>]*>/g)];
- assert.equal(boxes.length,8);for(const b of boxes)assert.doesNotMatch(b[0],/\bchecked\b/);
+ assert.equal(boxes.length,8);assert.deepEqual(boxes.filter(b=>/\bchecked\b/.test(b[0])).map(b=>b[1]),['nz','magic']);
  assert.match(markup,/data-nc="search-zoom"/);assert.match(markup,/enterkeyhint="search"/);
 });
 test('resize preserves chart centre and scale; pinch anchors same nuclear coordinates',()=>{

@@ -122,7 +122,10 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert chart.locator(".nc-legend [data-class='8']").count()==1
             print("PASS precision default, custom edges, manual range and class toggle",flush=True)
             overlays=chart.locator(".nc-ovl input[data-drip],.nc-ovl input[data-opt],.nc-ovl input[data-path]")
-            assert overlays.count()==8 and not any(x.is_checked() for x in overlays.all())
+            assert overlays.count()==8 and sum(x.is_checked() for x in overlays.all())==2
+            assert chart.locator('[data-opt=nz]').is_checked() and chart.locator('[data-opt=magic]').is_checked()
+            chart.locator('[data-nc-overlay-clear]').click()
+            assert not any(x.is_checked() for x in overlays.all())
             chart.locator("[data-nc=fit]").click()
             canvas=chart.locator("canvas.nc-canvas")
             before=canvas.evaluate("(c)=>c.toDataURL()")
@@ -135,6 +138,12 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
                 raise
             chart.locator("[data-opt=magic]").check()
             assert chart.locator("[data-nc-overlay-feedback]").get_attribute("data-count")=="2"
+            chart.locator("[name=nc-colour]").select_option("year")
+            page.wait_for_function("()=>document.querySelector('[data-nc-source-info]').textContent.includes('NUBASE2020:')&&document.querySelector('[data-nc-source-info]').textContent.includes('ready')")
+            year_image=canvas.evaluate("(c)=>c.toDataURL()")
+            chart.locator("[name=nc-axis-scale]").uncheck()
+            assert canvas.evaluate("(c)=>c.toDataURL()")!=year_image,"Integer axes did not change pixels"
+            chart.locator("[name=nc-axis-scale]").check()
             chart.locator("[name=nc-colour]").select_option("me")
             chart.locator("[name=nc-export-colorbar]").check()
             withkey=png_size(get_download(page,chart.locator("[data-nc=png]"),temp,"chart-key",".png"))
