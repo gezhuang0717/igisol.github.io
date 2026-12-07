@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-07T09:44:47+00:00",
+  "generated": "2026-12-07T23:15:41+00:00",
   "config": {
     "live_theme": "congo",
     "base_url": "https://gezhuang0717.github.io/igisol.github.io/",
@@ -5952,6 +5952,112 @@
       "lang": "en",
       "published": "2026-12-04",
       "arxiv": "2612.07411v1",
+      "collected_at": "2026-12-07",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-07",
+      "type": "job",
+      "title": "Innovative Algorithm Lab Fellows for Cluster of Excellence “Color meets Flavor” — U. Bonn (main), Tech. U., Dortmund (main), U. Siegen (main), Jülich, Forschungszentrum",
+      "summary": "Europe · deadline 2027-01-17 · POSTDOC. The Cluster of Excellence Color meets Flavor (CmF) invites applications for up to two fellowship positions (2+1 years) within the newly established Innovative Algorithm Lab (IAL) . The IAL supports cutting-edge research at the interface…",
+      "url": "https://inspirehep.net/jobs/3238720",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-07",
+      "deadline": "2027-01-17",
+      "collected_at": "2026-12-07",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-07",
+      "type": "news",
+      "title": "Ultrafast process turns untreated wood and agricultural materials into cellulose nanocrystals",
+      "summary": "Nanomaterials, such as cellulose nanocrystals, combine the renewability of plants with extraordinary strength, stiffness and light weight. Derived from biomass like wood, bamboo and crop stalks, they offer a sustainable, biodegradable alternative to today's plastics. However,…",
+      "url": "https://phys.org/news/2026-12-ultrafast-untreated-wood-agricultural-materials.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-07",
+      "collected_at": "2026-12-07",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-07",
+      "type": "news",
+      "title": "Can nanosilver fluoride fight cavities without leaving a stain? The answer may start on the shelf",
+      "summary": "Researchers at Oregon State University have found ways to improve a promising new, noninvasive treatment for dental caries, a therapy that involves a dentist applying a liquid mixture of silver nanoparticles and fluoride to decaying teeth.",
+      "url": "https://phys.org/news/2026-12-nanosilver-fluoride-cavities-shelf.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-07",
+      "collected_at": "2026-12-07",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-07",
+      "type": "news",
+      "title": "This AI system could speed up medicine, energy and security research",
+      "summary": "Watching the heart and lungs at work, developing new cancer treatments, detecting traces of explosives and keeping a rover trekking on Mars are a few applications of rare isotope research.",
+      "url": "https://phys.org/news/2026-12-ai-medicine-energy.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-07",
+      "collected_at": "2026-12-07",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-07",
+      "type": "news",
+      "title": "Foundation model for super-resolution microscopy simplifies nanoscale image analysis",
+      "summary": "A team from Université Laval has developed the first foundation model for super-resolution microscopy, making it easier to analyze biomedical images at the nanometer scale. The study is published in Nature Methods.",
+      "url": "https://phys.org/news/2026-12-foundation-super-resolution-microscopy-nanoscale.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-07",
+      "collected_at": "2026-12-07",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-07",
+      "type": "news",
+      "title": "How mammals re-engineered their backbones to return to the sea",
+      "summary": "The path of evolution is often thought of as a straight line from the oceans onto land. However, for some mammals, time on land was merely a pit stop before their return to water, a move that would bring about major evolutionary change.",
+      "url": "https://phys.org/news/2026-12-mammals-backbones-sea.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-07",
+      "collected_at": "2026-12-07",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-07",
+      "type": "paper",
+      "title": "Conditional squeezing of a mechanical oscillator approaching the quantum regime",
+      "summary": "Nature Physics, Published online: 07 December 2026; doi:10.1038/s41567-026-03537-4 Squeezed states have reduced noise in one degree of freedom, making them an attractive resource for precision measurements. Now, a mechanical oscillator has been put into a squeezed state with…",
+      "url": "https://www.nature.com/articles/s41567-026-03537-4",
+      "source": "Nature Physics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-07",
       "collected_at": "2026-12-07",
       "verification_status": "feed-collected"
     },
