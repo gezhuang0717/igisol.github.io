@@ -1062,6 +1062,16 @@
       card.querySelector('.nc-ground-context').textContent=selectedStateContext(state,cardT);
       panel.querySelector(".nc-state-data").innerHTML=`<p><b>${state.A}${escape(state.element)} [${state.label}]</b> · ${escape(T.state_kinds[state.kind])}${state.existence==="withdrawn"?" — "+T.state_withdrawn:state.existence==="questioned"?" — "+T.state_questioned:""}</p><p>${cardT.stateME}: ${format(state.mass_excess)} keV<br>${cardT.excitation}: ${format(state.excitation)} keV<br>T½: ${format(life)} ${escape(life.unit)}<br>Jπ: ${escape(state.spin_parity)}</p><p>${state.ordering_uncertain?"* "+T.state_order_uncertain+". ":""}${state.ordering_inverted?"& "+T.state_order_inverted+". ":""}${escape(T.state_bases[state.classification_basis])}.</p><p>${T.state_model_note}</p>`;
       panel.querySelector(".nc-state-data").innerHTML+=nuclearReferenceHTML(state);
+      // Show the printed publication evidence before the raw ASCII field.
+      // Keep edition and exact nuclear-state identity locked during async loading.
+      if(evaluationYear==="2026"){
+        const detailNode=panel.querySelector(".nc-state-data");
+        const evidence=document.createElement("div");evidence.className="nc-published-evidence";
+        detailNode.insertBefore(evidence,detailNode.querySelector(".nc-state-references"));
+        if(window.ZGNuclearReferenceEvidence)window.ZGNuclearReferenceEvidence.mount(evidence,root.dataset.referenceIndex,state.id,evaluationYear,document.documentElement?.lang||"en");
+        else evidence.textContent="AME2026 reference evidence module unavailable.";
+      }
+
       const stateURL=new URL(location.href);stateURL.searchParams.set('nuclide',state.A+state.element);stateURL.searchParams.set('state',state.source_state_index);
       const a=document.createElement("a");a.href=stateURL.href;a.textContent=T.state_link;a.onclick=e=>{e.preventDefault();history.pushState(null,'',a.href);a.textContent=T.state_link_ready;};panel.querySelector(".nc-state-data").appendChild(a);
       if(window.parent!==window)window.parent.postMessage({type:'zg-panel-state',nuclide:state.A+state.element,state:state.source_state_index},location.origin);

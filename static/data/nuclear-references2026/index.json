@@ -1,0 +1,117 @@
+{
+  "schema": "ame2026-published-reference-index-v1",
+  "edition": "2026",
+  "review_status": "machine_extracted_pending_individual_review",
+  "sources": {
+    "nubase": "https://amdc.impcas.ac.cn/masstables/Ame2026/Kondev_2026_Chinese_Phys._C_50_120001.pdf",
+    "ame1": "https://amdc.impcas.ac.cn/masstables/Ame2026/Huang_2026_Chinese_Phys._C_50_120002.pdf",
+    "ame2": "https://amdc.impcas.ac.cn/masstables/Ame2026/Huang_2026_Chinese_Phys._C_50_120003.pdf",
+    "bibliography": "https://amdc.impcas.ac.cn/masstables/Ame2026/full_references.pdf"
+  },
+  "source_csv_sha256": {
+    "nubase_state_reference_fields.csv": "7e9552fb0445ddcfdb86e61b4bb54ef598d48036cc84640934b0dac44a38a895",
+    "nubase_reference_links.csv": "1eee34f72b00702ac4ed06e4e41f9ecb827697ad87993bdaa026e009c3b11300",
+    "ame1_input_candidates.csv": "02ee29ea54e2cf32e0d1831e8dac9e6b7bed0c3d1ce09c8f640cf40d1d0dc499",
+    "ame2_influences.csv": "46f7f05bba6b3b436bc25c035226a4f3de5d3067ebb1e35a5ea12066362b374f",
+    "bibliography_index.csv": "36d444a0650d86ac0beb60f8fd6f469d750e7b2161e16074a07af427619d6502"
+  },
+  "catalogue_sha256": "e3d02b0e9061e7fb42eb7305f10f35c20fd8cac34827a72fe916b9be30f3b5c8",
+  "counts": {
+    "states": 6151,
+    "references": 15092,
+    "inputs": 15987,
+    "equations": 9262,
+    "influence_terms": 3421,
+    "influence_states": 1491,
+    "exact_candidate_joins": 3420,
+    "bibliography": 9099,
+    "states_with_explicit_equation_mentions": 3532,
+    "ambiguous_token_mentions": 39
+  },
+  "columns": {
+    "state": [
+      "printed_identity",
+      "PDF_page",
+      "printed_reference_field",
+      "ENSDF_year_printed",
+      "ENSDF_matches_catalogue",
+      "references",
+      "influences",
+      "explicit_equation_mentions"
+    ],
+    "reference": [
+      "source",
+      "property_codes",
+      "printed_reference",
+      "resolved_reference",
+      "bibliography_PDF_page",
+      "source_PDF_page",
+      "resolution"
+    ],
+    "influence": [
+      "equation",
+      "influence_percent",
+      "PDF_page",
+      "input_equation_key",
+      "join_status"
+    ],
+    "input": [
+      "PDF_page",
+      "degree",
+      "input_raw",
+      "adjusted_raw",
+      "reference_field",
+      "resolved_keys",
+      "laboratory"
+    ],
+    "bibliography": [
+      "PDF_page",
+      "citation_line",
+      "verified_DOI_if_known"
+    ]
+  },
+  "shards": [
+    {
+      "path": "z000-019.json",
+      "z_min": 0,
+      "z_max": 19,
+      "states": 505,
+      "sha256": "23d96a5d52d646642859225409dc05c61143ea1863657f4a73d3421ac73de020"
+    },
+    {
+      "path": "z020-039.json",
+      "z_min": 20,
+      "z_max": 39,
+      "states": 1017,
+      "sha256": "17d51e1604dc95461612fdb0a21965556c2967c8ce386e58e52e6d5a839fa3db"
+    },
+    {
+      "path": "z040-059.json",
+      "z_min": 40,
+      "z_max": 59,
+      "states": 1433,
+      "sha256": "66b8c41b17342f741024e98c42dc32ae1da31cb33a52979589e0147b5bf80447"
+    },
+    {
+      "path": "z060-079.json",
+      "z_min": 60,
+      "z_max": 79,
+      "states": 1517,
+      "sha256": "1bb0fa4b79c8afb7a21f58f9edd809b58bd0d41c9144a79ed645a6c2fdc7ab56"
+    },
+    {
+      "path": "z080-099.json",
+      "z_min": 80,
+      "z_max": 99,
+      "states": 1274,
+      "sha256": "3ba7d2c51825eb871dd1493815c1b99601d7d3e36c9d8036ba9c2e6329f4ca9b"
+    },
+    {
+      "path": "z100-118.json",
+      "z_min": 100,
+      "z_max": 118,
+      "states": 405,
+      "sha256": "1d2632f531a3da6554ce25e6b0d36652fc930f7b0414e52948eb8ecf1d837fe4"
+    }
+  ]
+}
