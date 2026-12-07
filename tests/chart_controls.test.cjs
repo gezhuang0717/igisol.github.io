@@ -32,12 +32,13 @@ function harness(initial='decay') {
     window:{ZGChartUserData:UD,ZGChartTypedData:TD,ZGChartExport:E},document:{createElement:()=>({})},key:(z,n)=>z*1000+n,chain:null,chainInput:n=>get('nc-'+n),pq:{value:'mine',onchange(){}},PQ:{mine:['My data',()=>null,'counts']},plotChain(){},loads:[],allRows(){return ctx.rows.concat(ctx.src==='ame'?[]:ctx.extraRows);},loadModels:()=>Promise.resolve(),loadAux:name=>{ctx.loads.push(name);return Promise.resolve().then(()=>{ctx.AUX[name]=true;ctx.rows=[{value:-800},{value:0},{value:1450}];});}
   };
   const numerical={label:'ME',v:r=>r.value,lo:-30,hi:30};
-  ctx.MODES={decay:{label:'decay',f:()=> '#111'},me:numerical,
+  ctx.MODES={decay:{label:'decay',f:()=> '#111'},precb:{label:'precision',precision:true,v:r=>ctx.precisionStatus(r)===null?r[4]:null,lo:0,hi:1000,u:'keV',staticRange:true},me:numerical,
     hl:{label:'Half-life',v:r=>r.value,lo:-9,hi:20,u:'log₁₀(s)',staticRange:true},
     dme:{...numerical,label:'precision',rng:['0.001 keV','1 MeV'],lo:-3,hi:3},dame16:{...numerical,label:'edition',v:r=>ctx.AUX.ed?r.value:null,auto:true,div:true,aux:'ed'},beta2:{...numerical,label:'model',div:true,lo:-.3,hi:.4},mine:{...numerical,label:'mine',user:true,lo:0,hi:1}};
+  if(initial==='precb'){ctx.classOn=true;ctx.classMethod='manual';ctx.classText='0.1, 1, 5, 10, 50, 100, 500, 1000';get('nc-classes').checked=true;get('nc-class-method').value='manual';get('nc-class-edges').value=ctx.classText;ctx.rows=[[50,50,'Sn',-1,.03],[50,51,'Sn',-2,.3],[50,52,'Sn',-3,3],[50,53,'Sn',-4,30],[50,54,'Sn',-5,300],[50,55,'Sn',-6,30,1],[50,56,'Sn',null,null]];}
   ctx.draw=()=>{ctx.painted=ctx.rows.map(r=>ctx.colour(r));};
   vm.createContext(ctx);
-  vm.runInContext(cut('  const autoCache = new Map();','  const pick =')+'\n'+cut('  function colour(r) {','  /* ---------- drawing')+'\n'+cut('  const rngUnit =','  const darkHex =')+'\n'+cut('  function changeColourMode()','  /* ---- parity filters')+'\n'+cut('  /* ---- divided colour bar (default off:','  if (msel) msel.onchange')+'\nthis.colour=colour;this.bounds=bounds;this.colourGradient=colourGradient;this.syncColourControls=syncColourControls;',vm.createContext(Object.assign(ctx,{syncClassControls:()=>{},syncRangeControls:()=>{},syncColourControls:()=>{ctx.syncClassControls();ctx.syncRangeControls();}})));
+  vm.runInContext(cut('  const autoCache = new Map();','  const pick =')+'\n'+cut('  function precisionStatus(r){','  /* ---------- drawing')+'\n'+cut('  const rngUnit =','  const darkHex =')+'\n'+cut('  function changeColourMode()','  /* ---- parity filters')+'\n'+cut('  /* ---- divided colour bar (default off:','  if (msel) msel.onchange')+'\nthis.colour=colour;this.bounds=bounds;this.colourGradient=colourGradient;this.syncColourControls=syncColourControls;',vm.createContext(Object.assign(ctx,{syncClassControls:()=>{},syncRangeControls:()=>{},syncColourControls:()=>{ctx.syncClassControls();ctx.syncRangeControls();}})));
   return {ctx,get,legend,canvas,setMode(name,direct=false){ctx.sel.value=name;if(direct)ctx.sel.onchange();else ctx.sel.fire('change');}};
 }
 
@@ -45,7 +46,7 @@ test('fresh overlay defaults leave all lines off; no runtime handler forces save
   const overlays=[...template.matchAll(/<input\b[^>]*data-(drip|opt|path)="([^"]+)"[^>]*>/g)];
   assert.equal(overlays.length,8);
   assert.deepEqual(overlays.filter(m=>/\schecked(?:\s|>)/.test(m[0])).map(m=>m[2]),[]);
-  assert.doesNotMatch(template, /name="nc-classes"[^>]*checked/);
+  assert.match(template, /name="nc-classes"[^>]*checked/);
   assert.doesNotMatch(source,/data-(?:drip|path)[^\n]{0,50}\.checked\s*=\s*(?:true|false)/);
 });
 
@@ -242,4 +243,20 @@ test('automatic bound labels and manual prefill round outwards, preserving extre
   const h=harness();h.ctx.rows=[{value:-0.123456789},{value:1.23456789}];h.setMode('me');
   assert.ok(Number(h.get('nc-range-min').value)<=-0.123456789);assert.ok(Number(h.get('nc-range-max').value)>=1.23456789);
   h.get('nc-range-manual').checked=true;h.get('nc-range-manual').fire('change');assert.ok(h.ctx.manualRange.lo<=-0.123456789);assert.ok(h.ctx.manualRange.hi>=1.23456789);
+});
+
+test('default precision classes are editable in keV, with nine classes and explicit special values',()=>{
+ const h=harness('precb');h.ctx.drawLegend?.();h.setMode('precb');
+ assert.equal(h.get('nc-classes').disabled,false);assert.equal(h.get('nc-classes').checked,true);
+ assert.equal(h.get('nc-range-manual').disabled,false);assert.equal(h.get('nc-class-edges').disabled,false);
+ assert.equal(h.ctx.classState.edges.length,8);assert.match(h.legend.innerHTML,/data-class="extrap"/);
+ assert.equal(h.ctx.colour(h.ctx.rows[5]),'#d946ef');assert.equal(h.ctx.colour(h.ctx.rows[6]),'#e5e7eb');
+ const before=h.ctx.painted.slice();
+ h.get('nc-class-edges').value='0.01, 0.02, 0.05, 0.1, 1, 10, 50, 100';h.get('nc-class-edges').fire('input');
+ assert.equal(h.ctx.classState.edges.length,8);assert.notDeepEqual(h.ctx.painted,before);
+ h.get('nc-range-manual').checked=true;h.get('nc-range-manual').fire('change');
+ h.get('nc-range-max').value='1';h.get('nc-range-max').fire('input');assert.equal(h.ctx.manualRange.hi,1);
+ h.setMode('me');assert.equal(h.get('nc-class-method').value,'equal');
+ h.setMode('precb');assert.equal(h.get('nc-class-method').value,'manual');assert.equal(h.get('nc-class-edges').value,'0.01, 0.02, 0.05, 0.1, 1, 10, 50, 100');
+ assert.equal(h.get('nc-range-max').value,'1');
 });

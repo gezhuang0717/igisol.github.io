@@ -125,11 +125,11 @@ test('viridis is a smooth colour-blind-safe ramp from dark purple to yellow', ()
   for (let i = 1; i <= 20; i++) assert.ok(lum(i / 20) > lum((i - 1) / 20), String(i));   // monotonic lightness
 });
 
-test('the divided colour bar is off by default and wired to its controls', () => {
+test('the divided colour bar defaults to nine editable precision classes', () => {
   const template = fs.readFileSync(path.join(__dirname, '../layouts/_shortcodes/nuclide-chart.html'), 'utf8');
   for (const name of ['nc-classes', 'nc-class-n', 'nc-class-method', 'nc-class-edges', 'nc-class-scheme', 'nc-class-note']) assert.ok(template.includes(name), name);
-  assert.doesNotMatch(template, /name="nc-classes"[^>]*checked/);                       // the old continuous bar stays the default
-  assert.match(source, /let classOn = false, classN = 9, classMethod = "equal"/);
+  assert.match(template, /name="nc-classes"[^>]*checked/);
+  assert.match(source, /let classOn = true, classN = 9, classMethod = "manual"/);
   assert.match(source, /classOn && classScheme === "viridis" \? CL\.viridis\(x\) : ramp\(x\)/);   // off: the unchanged ramp
   assert.match(source, /e\.key\.toLowerCase\(\) === "c"/);
 });

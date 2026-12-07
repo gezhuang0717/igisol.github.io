@@ -20,3 +20,12 @@ test('renderer uses selected property, not unconditional mass excess',()=>{
  assert.match(src,/cellProperty\(r\)/);assert.doesNotMatch(src,/meText\(/);
  assert.match(src,/row\(cardT\.ame,/);assert.match(src,/'ME_keV'/);
 });
+
+test('mass labels preserve AME numeric precision, last digit uncertainty and flags',()=>{
+ assert.equal(ctx.formatMassCell({v:-91525.979,e:.006}),'-91525.979(6) keV');
+ assert.equal(ctx.formatMassCell({v:12500,e:300,est:true,sigmaEst:true}),'12500#(300#) keV');
+ assert.equal(ctx.formatMassCell({v:0,e:0}),'0(0) keV');
+ assert.equal(ctx.formatMassCell({v:123,e:null}),'123(?) keV');
+ assert.equal(ctx.formatMassCell({v:10,e:1},'NUBASE2026'),'10(1) keV NUBASE2026');
+ assert.equal(ctx.formatMassCell(null),'');
+});

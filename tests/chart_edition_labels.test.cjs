@@ -14,7 +14,7 @@ function labelsFor(language){
   // These five localized scalar labels are quoted JSON-compatible YAML strings.
   // Other labels are read from their actual JSON sources, not copied fixtures.
   const labels={};
-  for(const key of ['p_merge_hint','lm_revised','p_muteame','p_pub_hint','m_dame20']){
+  for(const key of ['p_merge_hint','lm_revised','p_muteame','p_pub_hint','m_dame20','mass_cell_note']){
     const match=block.match(new RegExp('^  '+key+': (".*")$','m'));
     assert.ok(match,language+' '+key);labels[key]=JSON.parse(match[1]);
   }

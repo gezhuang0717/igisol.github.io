@@ -71,7 +71,7 @@
   const pc = root.querySelector("canvas.nc-plot"), pg = pc.getContext("2d"), pq = root.querySelector("[name=nc-pq]"), pchain = root.querySelector("[name=nc-pchain]"), pinfo = root.querySelector(".nc-pinfo");
   const MAGIC = [2, 8, 20, 28, 50, 82, 126], SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
   const sup = n => String(n).replace(/\d/g, d => SUP[d]);
-  let rows = [], M = new Map(), massOrigins=new Map(), EL = [], view = { s: 4, x: 10, y: 0 }, pin = null, hover = null, mode = "decay", filt = "all", anim = null;
+  let rows = [], M = new Map(), massOrigins=new Map(), EL = [], view = { s: 4, x: 10, y: 0 }, pin = null, hover = null, mode = "precb", filt = "all", anim = null;
   let chain = null, plotPts = [], modPts = [], plotHover = null, plotDomain = null, bands = [], residualPts = [], visibleSeries = [], residualDomain = null;
   const rc=root.querySelector("canvas.nc-residual"),rg=rc.getContext("2d");
   // Cached standalone HTML may predate the optional figure-style asset/host.
@@ -262,7 +262,7 @@
   /* discrete classes with a fixed legend (ground-state spin, mass precision, model deviation), parity filters and view options */
   const CL = window.ZGChartClasses, WHITE = "#ffffff";
   let emptyColour = "#e5e7eb", zpar = "all", npar = "all", isoMark = false;
-  let classOn = false, classN = 9, classMethod = "equal", classText = "", classScheme = "default", classState = null, isolateMode = "";  /* divided colour bar (off = the continuous bar) */
+  let classOn = true, classN = 9, classMethod = "manual", classText = "0.1, 1, 5, 10, 50, 100, 500, 1000", classScheme = "default", classState = null, isolateMode = "";  /* initial precision scale in physical keV */
   const isolate = new Set();
   let syncClassControls = () => {}, syncRangeControls = () => {};
   const syncColourControls = () => { syncClassControls(); syncRangeControls(); };
@@ -327,7 +327,7 @@
     dame03: { label: T.m_dame03, aux: "ed", v: r => { const d = edDiff("ame2003", r); return d ? d.v : null; }, lo: -30, hi: 30, u: "keV", div: true, auto: true },
     dame95: { label: T.m_dame95, aux: "ed", v: r => { const d = edDiff("ame1995", r); return d ? d.v : null; }, lo: -30, hi: 30, u: "keV", div: true, auto: true },
     spinb: binMode(T.m_spinb, r => CL.spinClass(r[8]), CL.SPIN_LABELS.map((l, i) => [CL.SPIN_COLOURS[i], l]), [WHITE, T.lg_uncertain]),
-    precb: binMode(T.m_precb, r => CL.precisionClass(r[4], r[5], r[3] != null), [...CL.PRECISION_LABELS.map((l, i) => [CL.PRECISION_COLOURS[i], l]), ["#d946ef", T.extrap], [WHITE, T.lg_unknown]], null),
+    precb: {label:T.m_precb,precision:true,v:r=>precisionStatus(r)===null?r[4]:null,lo:0,hi:1000,u:"keV",staticRange:true},
     dmodb: binMode(T.m_dmodb, r => { const x = dmod(r); return CL.deviationClass(x ? x.v : null); }, CL.DEVIATION_LABELS.map((l, i) => [CL.DEVIATION_COLOURS[i], "ΔME " + l]), [WHITE, T.lg_nodata], { need: true }),
   };
   for(const [name,q]of Object.entries(reactionDefinitions))MODES[name]={label:q.label,v:r=>mv(D(r)[name]),lo:-40,hi:40,u:'MeV',div:true};
@@ -383,22 +383,44 @@
     }
     const overlayText=parts.join(' · ');
     if(node){const coverage=info.coverage+' ('+rows.length+(src==='ame'?'':' + '+extraRows.length+' *')+')';const next=labels[1]+': '+info.color+' | '+labels[2]+': '+coverage+' | '+labels[5]+': '+info.drip+(overlayText?' | '+overlayText:'');if(node.textContent!==next)node.textContent=next;}
-    return labels[1]+': '+info.color+' | '+labels[5]+': '+info.drip+(overlayText?' | '+overlayText:'');
+    const massNote=['precb','dme','me'].includes(mode)?' | '+EDITION.ame+' · ME(σ) keV · '+(T.mass_cell_note||'parentheses: last digits; NUBASE fallback marked'):'';
+    return labels[1]+': '+info.color+' | '+labels[5]+': '+info.drip+(overlayText?' | '+overlayText:'')+massNote;
   }
 
 
+  // Mass precision is a numerical uncertainty, not a categorical decay mode.
+  function precisionStatus(r){
+    if(r.mo||r.massUnavailable||!Number.isFinite(r[3]))return 'none';
+    if(r[5]||r[13])return 'extrap';
+    if(!Number.isFinite(r[4])||r[4]<0)return 'none';
+    return null;
+  }
+  function precisionSpecialItems(){
+    return [{key:'extrap',c:'#d946ef',l:T.precision_extrap||T.extrap},{key:'none',c:emptyColour,l:T.lg_unknown}];
+  }
+  function precisionClassColour(m,v){
+    const bd=bounds(m),clipped=Math.max(bd.lo,Math.min(bd.hi,v));
+    if(classOn&&classState&&classState.mode===mode&&classState.edges.length){
+      const i=CL.classIndex(clipped,classState.edges),t=i/classState.edges.length;
+      return classScheme==='viridis'?CL.viridis(t):ramp(t);
+    }
+    const t=(clipped-bd.lo)/(bd.hi-bd.lo);
+    return ramp(t);
+  }
   function colour(r) {
     const m=MODES[mode];
     if(mode==='hl'){
       if(r[6]===99)return '#111827';
       if(r[6]<=-98)return '#e2e8f0';
     }
+    if(m.precision){const status=precisionStatus(r);if(status)return status==='extrap'?'#d946ef':emptyColour;}
     if(m.f)return m.f(r);
     let v = m.v(r); if (v == null) return emptyColour;
     if (classOn && classState && classState.mode === mode) v = classState.centres[CL.classIndex(v, classState.edges)];
     return colourOfValue(m, v);
   }
   function colourOfValue(m, v) {
+    if(m.precision)return precisionClassColour(m,v);
     const bd = bounds(m), x = (v - bd.lo) / (bd.hi - bd.lo), zero = (0 - bd.lo) / (bd.hi - bd.lo);
     if (m.div) { const t = Math.max(0, Math.min(1, x)), a = t < zero ? (zero > 0 ? (zero - t) / zero : 0) : (zero < 1 ? (t - zero) / (1 - zero) : 0); return t < zero ? `hsl(220,80%,${96 - 50 * Math.min(1, a)}%)` : `hsl(0,80%,${96 - 50 * Math.min(1, a)}%)`; }
     return classOn && classScheme === "viridis" ? CL.viridis(x) : ramp(x);
@@ -417,6 +439,7 @@
     else if (m.bins) legend.innerHTML = legendItems([...m.bins.list, ...(m.bins.none ? [m.bins.none] : [])].map(([c, l], i) => ({ key: i === m.bins.list.length ? "none" : i, c, l }))) + (m.need && MOD[modelKey()] ? `<span class="nc-mnote">${escape(MOD[modelKey()].name)}</span>` : "");
     else if (classOn && m.v) legend.innerHTML = classLegend(m);
     else { const bd = bounds(m), numeric = !!m.v, lo = numeric ? rangeLabel(bd.lo) : m.range ? m.range[0] : m.rng ? m.rng[0] : m.lo, hi = numeric ? rangeLabel(bd.hi, true) : m.range ? m.range[1] : m.rng ? m.rng[1] : m.hi; legend.innerHTML = `<span>${lo}</span><span class="nc-ramp${m.div ? " nc-ramp-div" : ""}" style="background:${colourGradient(m)}"></span><span>${hi} ${m.u || ""}</span>` + (m.need ? `<span class="nc-mnote">${MOD[modelKey()] ? MOD[modelKey()].name : ""}</span>` : ""); }
+    if(m.precision&&!classOn)legend.innerHTML+=precisionSpecialItems().map(it=>`<span><i style="background:${it.c}"></i>${escape(it.l)}</span>`).join('');
     if(mode==='hl')legend.innerHTML+=`<span><i style="background:#111827"></i>${escape(T.stable)}</span><span><i style="background:#e2e8f0"></i>${escape(T.lg_nodata)}</span>`;
      drawStats();
   }
@@ -461,11 +484,27 @@
     if(!Number.isFinite(x))return '';
     return Number(x.toPrecision(4)).toString()+(unit?' '+unit:'');
   }
+  function decimalPlaces(v){
+    const [digits,exp='0']=String(v).toLowerCase().split('e');
+    return Math.max(0,(digits.split('.')[1]||'').length-Number(exp));
+  }
+  function formatMassCell(value,source=''){
+    if(!value||!Number.isFinite(value.v))return '';
+    const e=value.e,hasSigma=Number.isFinite(e)&&e>=0;
+    const d=Math.min(12,Math.max(decimalPlaces(value.v),hasSigma?decimalPlaces(e):0));
+    const mass=value.v.toFixed(d)+(value.est?'#':'');
+    const sigma=hasSigma?(e*10**d).toFixed(0)+(value.sigmaEst?'#':''):'?';
+    return mass+'('+sigma+') keV'+(source?' '+source:'');
+  }
   function cellProperty(r){
     const m=MODES[mode];
     if(mode==='decay')return r.mo?'':({'bm':'β⁻','bp':'β⁺/EC','a':'α','sf':'SF','p':'p','n':'n','it':'IT'})[decayClass(r)]||'';
     if(mode==='hl')return '';
-    if(mode==='dme')return Number.isFinite(r[4])?formatCellValue(r[4],'keV'):'';
+    if(['precb','dme','me'].includes(mode)){
+      // The reference annotation always uses the selected AME edition, even on a model-coloured map.
+      const ref=get(r[0],r[1]);
+      return formatMassCell(ref,ref?.source?.startsWith('NUBASE')?EDITION.nubase:'');
+    }
     if(mode==='mine')return ''; // imported quantity units must not be guessed
     if(m.v)return formatCellValue(m.v(r),m.rng?rngUnit(m):m.u||'',!!m.rng);
     if(mode==='iso')return r.mo?'':String(r[11].length)+' IT';
@@ -484,12 +523,14 @@
     const P = (Z, N) => [v.x + N * s, Hd - v.y - (Z + 1) * s];
     c.clearRect(0, 0, Wd, Hd);
     if (sc > 1) { c.fillStyle = "#ffffff"; c.fillRect(0, 0, Wd, Hd); }
-    const big = s >= 26 * sc, mid = s >= 14 * sc, iso = activeIso();
+    const mid = s >= 14 * sc, iso = activeIso(), dimExcluded=root.querySelector("[name=nc-dim-excluded]")?.checked===true;
     c.textAlign = "center"; c.textBaseline = "middle";
     for (const r of allRows()) {
       const [x, y] = P(r[0], r[1]);
       if (x < -s || y < -s || x > Wd || y > Hd) continue;
-      const ok = pass(r) && (!iso || iso.has(classOf(r))); c.globalAlpha = ok ? (r.mo && (src==="ame" || MODES[mode].f || ["hl","dme","year","rms","mu","qmom","e2p","be2","beta2e","mine"].includes(mode) || mode.startsWith("dame")) ? 0.5 : 1) : 0.1;
+      const ok = pass(r) && (!iso || iso.has(classOf(r)));
+      if(!ok&&!dimExcluded)continue;
+      c.globalAlpha = ok ? 1 : .18;
       const fill = r.mo && (mode === "decay" || MODES[mode].f) ? "#cbd5e1" : colour(r); c.fillStyle = fill; c.fillRect(x, y, s - (s > 3 ? sc : 0.3), s - (s > 3 ? sc : 0.3));
       if (isoMark && ok && r[11].length && s >= 5 * sc) { const t = Math.min(s * 0.38, 9 * sc), e = s > 3 ? sc : 0.3; c.fillStyle = "#7c3aed"; c.beginPath(); c.moveTo(x + s - e - t, y); c.lineTo(x + s - e, y); c.lineTo(x + s - e, y + t); c.closePath(); c.fill(); }
       if(ok&&s>=10*sc&&measured?.marked(r[0],r[1])){c.strokeStyle="#a71984";c.lineWidth=2*sc;c.strokeRect(x+sc,y+sc,s-3*sc,s-3*sc);}
@@ -543,11 +584,13 @@
     refreshClassState();
     const st = classState; if (!st) return `<span class="nc-mnote">${escape(T.cl_none)}</span>`;
     const f = v => String(Number((m.rng ? Math.pow(10, v) : v).toPrecision(4))), unit = rngUnit(m), labels = CL.classLabels(st.edges, f);
-    return legendItems(labels.map((l, i) => ({ key: i, c: colourOfValue(m, st.centres[i]), l: l + (unit ? " " + unit : "") })));
+    const items=labels.map((l,i)=>({key:i,c:colourOfValue(m,st.centres[i]),l:l+(unit?" "+unit:"")}));
+    return legendItems(m.precision?items.concat(precisionSpecialItems()):items);
   }
   const activeIso = () => isolateMode === mode && isolate.size ? isolate : null;
   function classOf(r) {
     const m = MODES[mode];
+    if(m.precision){const special=precisionStatus(r);if(special)return special;}
     if (m.bins) { const k = m.bins.of(r); return k == null ? "none" : k; }
     if (classOn && classState && classState.mode === mode && m.v) { const v = m.v(r); return v == null || !Number.isFinite(v) ? "none" : CL.classIndex(v, classState.edges); }
     return null;
@@ -555,10 +598,10 @@
   function decorateLegend() {
     const m = MODES[mode], counts = new Map(), iso = activeIso();
     if (m.bins || (classOn && classState)) for (const r of allRows()) { if (!pass(r)) continue; const k = classOf(r); counts.set(k, (counts.get(k) || 0) + 1); }
-    legend.querySelectorAll("[data-count]").forEach(el => { const k = el.dataset.count === "none" ? "none" : Number(el.dataset.count); el.textContent = "· " + (counts.get(k) || 0); });
+    legend.querySelectorAll("[data-count]").forEach(el => { const k = ["none","extrap"].includes(el.dataset.count) ? el.dataset.count : Number(el.dataset.count); el.textContent = "· " + (counts.get(k) || 0); });
     legend.querySelectorAll("[data-class]").forEach(b => {
       if (b.dataset.class === "all") { b.hidden = !iso; return; }
-      const on = !!iso && iso.has(b.dataset.class === "none" ? "none" : Number(b.dataset.class));
+      const on = !!iso && iso.has(["none","extrap"].includes(b.dataset.class) ? b.dataset.class : Number(b.dataset.class));
       b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("nc-lg-on", on);
     });
   }
@@ -1504,7 +1547,7 @@
     if(mode==='iso')return {items:['#e5e7eb','#a78bfa','#7c3aed','#4c1d95'].map((c,i)=>[c,i===3?'3+':String(i)])};
     if(mode==='eo')return {items:[['#0ea5e9',T.fl_ee],['#f59e0b',T.fl_eo],['#22c55e',T.fl_oe],['#ef4444',T.fl_oo]]};
     if(m.bins)return {items:[...m.bins.list,...(m.bins.none?[m.bins.none]:[])]};
-    const items=mode==='hl'?[['#111827',T.stable],['#e2e8f0',T.lg_nodata]]:[[emptyColour,T.lg_nodata]];
+    const items=m.precision?precisionSpecialItems().map(it=>[it.c,it.l]):mode==='hl'?[['#111827',T.stable],['#e2e8f0',T.lg_nodata]]:[[emptyColour,T.lg_nodata]];
     if(classOn&&m.v&&classState&&classState.mode===mode){
       const st=classState,f=v=>String(Number((m.rng?Math.pow(10,v):v).toPrecision(4))),unit=rngUnit(m);
       const classes=CL.classLabels(st.edges,f).map((label,i)=>[colourOfValue(m,st.centres[i]),label+(unit?' '+unit:'')]);
@@ -1615,6 +1658,7 @@
   },{passive:false});
   const zoomBy=f=>{if(!chartReady)return;cancelAnimationFrame(anim);chartFitted=false;view=chartZoomAt(view,view.s*f,W()/2,H()/2,H());draw();};
   root.querySelector('[name=nc-cell-labels]')?.addEventListener('change',()=>draw());
+  root.querySelector('[name=nc-dim-excluded]')?.addEventListener('change',()=>draw());
   root.querySelector('[name=nc-cell-zoom]')?.addEventListener('input',e=>{
     if(!chartReady)return;const scale=Number(e.target.value);
     cancelAnimationFrame(anim);chartFitted=false;
@@ -1629,7 +1673,19 @@
   sel.value=mode;
   function changeColourMode() {
     if(manualRange)rangeByQuantity.set(mode,{...manualRange});
-    mode=sel.value;
+    const next=sel.value;
+    // Keep precision-specific manual edges in keV separate from other physical quantities.
+    if(mode!==next&&(mode==='precb'||next==='precb')){
+      const read=()=>({on:classOn,n:classN,method:classMethod,text:classText,scheme:classScheme});
+      if(mode==='precb')changeColourMode.precision=read();else changeColourMode.other=read();
+      const p=next==='precb'?(changeColourMode.precision||{on:true,n:9,method:'manual',text:'0.1, 1, 5, 10, 50, 100, 500, 1000',scheme:'default'}):(changeColourMode.other||{on:true,n:9,method:'equal',text:'',scheme:'default'});
+      classOn=p.on;classN=p.n;classMethod=p.method;classText=p.text;classScheme=p.scheme;
+      for(const [name,value] of [['nc-class-n',p.n],['nc-class-method',p.method],['nc-class-edges',p.text],['nc-class-scheme',p.scheme]]){
+        const el=root.querySelector('[name="'+name+'"]');if(el)el.value=String(value);
+      }
+      const toggle=root.querySelector('[name="nc-classes"]');if(toggle)toggle.checked=p.on;
+    }
+    mode=next;
     manualRange=rangeByQuantity.has(mode)?{...rangeByQuantity.get(mode)}:null;
     isolate.clear();isolateMode="";
     const refresh = () => { memo.clear(); drawLegend(); draw(); syncColourControls(); };
@@ -1672,7 +1728,7 @@
       const sync = syncClassControls = () => {
         const m = MODES[mode], off = !!m.f || !m.v, on = cOn.checked && !off, manual = cM.value === "manual";
         cOn.disabled = off; cN.disabled = !on || manual; cM.disabled = !on; cE.hidden = !manual; cE.disabled = !on || !manual; cS.disabled = !on || !!m.div;
-        note.textContent = off ? T.cl_off_mode : on && m.div && !manual && classMethod === "equal" ? fill(T.cl_note_zero, { n: classState ? classState.edges.length + 1 : "" }) : "";
+        note.textContent = off ? T.cl_off_mode : m.precision ? (T.precision_help||"Precision: σ in keV; extrapolated and unavailable values are separate.") : on && m.div && !manual && classMethod === "equal" ? fill(T.cl_note_zero, { n: classState ? classState.edges.length + 1 : "" }) : "";
       };
       const checkManualEdges=()=>{
         if(!cOn.checked||cM.value!=='manual'||cOn.disabled){
@@ -1682,9 +1738,9 @@
         // importing old files. The interactive editor must NEVER silently
         // ignore invalid/unsorted boundaries or give a misleading legend.
         const tokens=cE.value.trim().split(/[\s,;]+/).filter(Boolean);
-        const nums=tokens.map(Number),positive=!!MODES[mode].rng;
+        const nums=tokens.map(Number),positive=!!MODES[mode].rng,nonnegative=!!MODES[mode].precision;
         const valid=tokens.length>=1&&tokens.length<=19&&nums.every((v,i)=>
-          Number.isFinite(v)&&(!positive||v>0)&&(i===0||v>nums[i-1]));
+          Number.isFinite(v)&&(!positive||v>0)&&(!nonnegative||v>=0)&&(i===0||v>nums[i-1]));
         if(!valid){
           const message=T.cl_invalid_edges||'Enter 1–19 strictly increasing finite class edges.';
           cE.setCustomValidity(message);cE.setAttribute('aria-invalid','true');
@@ -1698,13 +1754,14 @@
         if(!checkManualEdges())return; 
         classOn=cOn.checked;classN=Math.max(3,Math.min(20,Math.round(Number(cN.value))||9));
         classMethod=cM.value;classText=cE.value;classScheme=cS.value;
+        if(classMethod==="manual"&&classOn){classN=CL.parseEdges(classText).length+1;cN.value=String(classN);}
         isolate.clear();isolateMode='';memo.clear();drawLegend();draw();sync();
       };
       [cOn, cM, cS].forEach(e => { e.onchange = apply; }); cN.oninput = cE.oninput = apply;
       legend.addEventListener("click", e => {
         const b = e.target.closest("[data-class]"); if (!b) return;
         const k = b.dataset.class;
-        if (k === "all") isolate.clear(); else { const key = k === "none" ? "none" : Number(k); if (isolateMode !== mode) isolate.clear(); isolate.has(key) ? isolate.delete(key) : isolate.add(key); }
+        if (k === "all") isolate.clear(); else { const key = ["none","extrap"].includes(k) ? k : Number(k); if (isolateMode !== mode) isolate.clear(); isolate.has(key) ? isolate.delete(key) : isolate.add(key); }
         isolateMode = mode; draw(); drawStats();
       });
       cv.addEventListener("keydown", e => { if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "c" && !cOn.disabled) { cOn.checked = !cOn.checked; apply(); const h = root.querySelector(".nc-hotkey-status"); if (h) h.textContent = fill(T.hk_class, { v: cOn.checked ? T.hk_on : T.hk_off }); e.preventDefault(); } });
@@ -1750,7 +1807,7 @@
       if (chk.disabled || !chk.checked) return;
       minI.disabled = maxI.disabled = false;
       const lo = Number(minI.value), hi = Number(maxI.value);
-      if (minI.value === "" || maxI.value === "" || !Number.isFinite(lo) || !Number.isFinite(hi) || !(lo < hi)) { note.textContent = T.range_bad; [minI, maxI].forEach(e => { e.setCustomValidity(T.range_bad); e.setAttribute("aria-invalid", "true"); }); return; }
+      if (minI.value === "" || maxI.value === "" || !Number.isFinite(lo) || !Number.isFinite(hi) || !(lo < hi) || (MODES[mode].precision&&lo<0)) { note.textContent = MODES[mode].precision&&lo<0?(T.precision_help||"Precision range must be nonnegative"):T.range_bad; [minI, maxI].forEach(e => { e.setCustomValidity(T.range_bad); e.setAttribute("aria-invalid", "true"); }); return; }
       clearValidity(); manualRange={lo,hi};rangeByQuantity.set(mode,{lo,hi});
       syncRange();redraw();syncClassControls();
     }
@@ -1762,6 +1819,7 @@
       for (const r of allRows()) { if (!pass(r)) continue; const v = m.v(r); if (v != null && Number.isFinite(v)) vals.push(v); }
       const rr = full ? UD.range(vals) : UD.robustRange(vals); if (!rr) { note.textContent = T.mine_empty || "no values"; return; }
       let [lo, hi] = rr; if (hi === lo) { lo -= 0.5; hi += 0.5; }
+      if(m.precision)lo=Math.max(0,lo);
       if (m.div && !full) { const a = Math.max(Math.abs(lo), Math.abs(hi)); lo = -a; hi = a; }
       manualRange={lo,hi};rangeByQuantity.set(mode,{lo,hi});
       syncRange();redraw();syncClassControls();

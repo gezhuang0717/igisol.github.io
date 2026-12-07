@@ -71,17 +71,19 @@
     <small class="nc-range-note" role="status" aria-live="polite"></small>
   </div>
   <div class="nc-bar nc-classbar">
-    <label class="nc-chk"><input type="checkbox" name="nc-classes"> {{ $t.cl_use }}</label>
+    <label class="nc-chk"><input type="checkbox" name="nc-classes" checked> {{ $t.cl_use }}</label>
     <label>{{ $t.cl_n }} <input type="number" name="nc-class-n" min="3" max="20" step="1" value="9" disabled></label>
-    <label>{{ $t.cl_method }} <select name="nc-class-method" disabled><option value="equal">{{ $t.cl_equal }}</option><option value="quantile">{{ $t.cl_quantile }}</option><option value="manual">{{ $t.cl_manual }}</option></select></label>
-    <input type="text" name="nc-class-edges" placeholder="-1000, -500, 0, 500, 1000" aria-label="{{ $t.cl_edges }}" spellcheck="false" hidden disabled>
+    <label>{{ $t.cl_method }} <select name="nc-class-method" disabled><option value="equal">{{ $t.cl_equal }}</option><option value="quantile">{{ $t.cl_quantile }}</option><option value="manual" selected>{{ $t.cl_manual }}</option></select></label>
+    <label>{{ $t.cl_edges }} <input type="text" name="nc-class-edges" value="0.1, 1, 5, 10, 50, 100, 500, 1000" placeholder="0.1, 1, 5, 10, 50, 100, 500, 1000" aria-label="{{ $t.cl_edges }}" spellcheck="false"></label>
     <label>{{ $t.cl_scheme }} <select name="nc-class-scheme" disabled><option value="default">{{ $t.cl_scheme_default }}</option><option value="viridis">{{ $t.cl_scheme_viridis }}</option></select></label>
     <small class="nc-class-note" role="status"></small>
+    <small class="zg-muted" data-nc-label="mass_cell_note">{{ $t.mass_cell_note }}</small>
   </div>
   <details class="nc-explanation nc-class-help"><summary>💡 {{ $t.cl_help_t }}</summary><p class="zg-small">{{ $t.cl_help }}</p></details>
   <div class="nc-bar nc-viewbar">
     <label>{{ index (dict "en" "Cell labels" "zh" "核素格点标签" "fi" "Nuklidien tekstit" "de" "Zellbeschriftung" "ja" "核種ラベル" "fr" "Étiquettes des cellules") $k }} <select name="nc-cell-labels"><option value="adaptive">{{ index (dict "en" "Adaptive: selected property" "zh" "自适应：所选物理量" "fi" "Mukautuva: valittu suure" "de" "Adaptiv: gewählte Größe" "ja" "自動：選択した物理量" "fr" "Adaptatif : grandeur sélectionnée") $k }}</option><option value="standard">{{ index (dict "en" "Identity + half-life" "zh" "核素＋半衰期" "fi" "Nuklidi ja puoliintumisaika" "de" "Nuklid und Halbwertszeit" "ja" "核種と半減期" "fr" "Nucléide et demi-vie") $k }}</option><option value="identity">{{ index (dict "en" "Identity only" "zh" "仅核素名称" "fi" "Vain nuklidi" "de" "Nur Nuklid" "ja" "核種のみ" "fr" "Nucléide seul") $k }}</option></select></label>
     <label>{{ index (dict "en" "Chart zoom" "zh" "核素图缩放" "fi" "Kartan zoomaus" "de" "Kartenzoom" "ja" "核図表の拡大" "fr" "Zoom de la carte") $k }} <input type="range" name="nc-cell-zoom" min="0.15" max="80" step="any" value="4"></label>
+    <label class="nc-chk"><input type="checkbox" name="nc-dim-excluded"> {{ $t.dim_excluded }}</label>
     <label class="nc-chk"><input type="checkbox" name="nc-isomark"> {{ $t.opt_isomark }}</label>
     <label>{{ $t.opt_empty }} <input type="color" name="nc-empty" value="#e5e7eb"></label>
   </div>

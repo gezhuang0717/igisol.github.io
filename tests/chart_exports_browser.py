@@ -99,6 +99,28 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert chart.get_attribute("data-chart-ready")=="true", (chart.get_attribute("data-chart-error"),errors)
             page.wait_for_function("()=>document.querySelector('[data-nc-reaction-status]')?.dataset.ready==='ready'",timeout=90000)
             assert chart.get_attribute("data-active-evaluation")=="2026"
+            colour=chart.locator("[name=nc-colour]")
+            classes=chart.locator("[name=nc-classes]")
+            edges=chart.locator("[name=nc-class-edges]")
+            manual=chart.locator("[name=nc-range-manual]")
+            assert colour.input_value()=="precb" and classes.is_checked() and classes.is_enabled()
+            assert chart.locator("[name=nc-class-n]").input_value()=="9"
+            assert edges.is_enabled() and manual.is_enabled()
+            assert chart.locator("[name=nc-class-method]").input_value()=="manual"
+            precision_before=chart.locator("canvas.nc-canvas").evaluate("(c)=>c.toDataURL()")
+            edges.fill("0.01, 0.02, 0.05, 0.1, 1, 10, 50, 100")
+            assert chart.locator("canvas.nc-canvas").evaluate("(c)=>c.toDataURL()")!=precision_before,"Precision edges did not recolour cells"
+            manual.check()
+            chart.locator("[name=nc-range-max]").fill("1")
+            assert chart.locator(".nc-range-note").get_attribute("data-range-state")=="manual"
+            assert chart.locator(".nc-range-note").get_attribute("data-range-hi")=="1"
+            manual.uncheck()
+            edges.fill("0.1, 1, 5, 10, 50, 100, 500, 1000")
+            classes.uncheck()
+            assert chart.locator(".nc-legend .nc-ramp").count()==1
+            classes.check()
+            assert chart.locator(".nc-legend [data-class='8']").count()==1
+            print("PASS precision default, custom edges, manual range and class toggle",flush=True)
             overlays=chart.locator(".nc-ovl input[data-drip],.nc-ovl input[data-opt],.nc-ovl input[data-path]")
             assert overlays.count()==8 and not any(x.is_checked() for x in overlays.all())
             chart.locator("[data-nc=fit]").click()
