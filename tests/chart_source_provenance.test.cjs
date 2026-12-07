@@ -30,5 +30,8 @@ test('evaluated foreground never substitutes a theoretical mass for an evaluated
  assert.equal(c.chartLayerAlpha(true,true,true,.3),.3);
  assert.equal(c.chartLayerAlpha(false,true,true,.3),.18*.3);
  assert.equal(c.chartLayerAlpha(true,true,false,.3),1);
+ assert.equal(c.chartLayerAlpha(true,true,true,.75),.75);
+ assert.equal(c.chartLayerAlpha(true,false,true,.75),1);
+ assert.equal(c.chartLayerAlpha(true,true,true,1),1);
  assert.ok(code.indexOf('const paintRows=src')<code.indexOf('drawGeometryOverlays(c, v, Wd, Hd, sc);'));
 });
