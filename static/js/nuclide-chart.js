@@ -562,13 +562,16 @@
   function drawChartAxes(c,v,width,height,sc){
     if(!root.querySelector('[name=nc-axis-scale]')?.checked)return;
     const ticks=chartAxisTicks({s:v.s/sc,x:v.x/sc,y:v.y/sc},width/sc,height/sc);
-    c.save();c.globalAlpha=1;c.font=(11*sc)+'px system-ui';c.fillStyle=sc>1?'#222':ink;c.strokeStyle=c.fillStyle;
-    c.lineWidth=sc;c.textAlign='center';c.textBaseline='bottom';
-    for(const n of ticks.n){const x=v.x+(n+.5)*v.s;if(x<30*sc||x>width-36*sc)continue;
-      c.beginPath();c.moveTo(x,height);c.lineTo(x,height-5*sc);c.stroke();c.fillText(String(n),x,height-6*sc);}
-    c.textAlign='left';c.textBaseline='middle';
-    for(const z of ticks.z){const y=height-v.y-(z+.5)*v.s;if(y<24*sc||y>height-24*sc)continue;
-      c.beginPath();c.moveTo(0,y);c.lineTo(5*sc,y);c.stroke();c.fillText(String(z),7*sc,y);}
+    // Integers only: a short horizontal tick next to Z reads as a minus sign.
+    // Keep each number centred on the corresponding nuclide row/column.
+    // The left column is right-aligned for one-, two- and three-digit Z.
+    c.save();c.globalAlpha=1;c.font=(12*sc)+'px system-ui';c.fillStyle=sc>1?'#222':ink;
+    c.textAlign='center';c.textBaseline='bottom';
+    for(const n of ticks.n){const x=v.x+(n+.5)*v.s;if(x<42*sc||x>width-36*sc)continue;
+      c.fillText(String(n),x,height-5*sc);}
+    c.textAlign='right';c.textBaseline='middle';
+    for(const z of ticks.z){const y=height-v.y-(z+.5)*v.s;if(y<24*sc||y>height-28*sc)continue;
+      c.fillText(String(z),28*sc,y);}
     c.restore();
   }
   function draw(c = g, Wd = cv._cw, Hd = cv._ch, sc = 1) {
