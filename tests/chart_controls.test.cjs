@@ -296,3 +296,33 @@ test('state bibliography preserves raw cutoff and reference and does not invent 
  assert.equal(ctx.nuclearReferenceFields({ensdf_year:'19',reference:'24St06 TD'},'2026').reference,'24St06 TD');
  assert.equal(ctx.nuclearReferenceFields({},'2026').cutoff,null);
 });
+
+
+test('N/Z scale draws unsigned, aligned integers without dash-like tick strokes and can be hidden',()=>{
+  const enabled={checked:true};
+  const ctx={root:{querySelector:s=>s==='[name=nc-axis-scale]'?enabled:null},ink:'#222'};
+  vm.runInNewContext(cut('  function chartAxisTicks(','  function draw(c = g,')+'\nthis.axes=drawChartAxes;',ctx);
+  const calls=[],canvas={save(){},restore(){},fillText(value,x,y){calls.push({value,x,y,align:this.textAlign,baseline:this.textBaseline});},
+    beginPath(){assert.fail('Axis numbers must not draw dash-like ticks');}};
+  const v={s:4,x:10,y:10};
+  ctx.axes(canvas,v,500,500,1);
+  assert.ok(calls.some(p=>p.value==='100'&&p.align==='right'));
+  assert.ok(calls.some(p=>p.value==='100'&&p.align==='center'));
+  for(const p of calls){
+    assert.match(p.value,/^(0|[1-9]\d*)$/);
+    const n=Number(p.value);
+    if(p.align==='right'){
+      assert.equal(p.x,28);assert.equal(p.y,500-v.y-(n+.5)*v.s);assert.equal(p.baseline,'middle');
+    }else{
+      assert.equal(p.x,v.x+(n+.5)*v.s);assert.equal(p.y,495);assert.equal(p.baseline,'bottom');
+    }
+  }
+  const screen=calls.splice(0);
+  ctx.axes(canvas,{s:8,x:20,y:20},1000,1000,2);
+  assert.deepEqual(calls,screen.map(p=>({...p,x:p.x*2,y:p.y*2})));
+  calls.length=0;enabled.checked=false;ctx.axes(canvas,v,500,500,1);
+  assert.equal(calls.length,0);
+  const controls=[...template.matchAll(/<input\b[^>]*name="nc-axis-scale"[^>]*>/g)];
+  assert.equal(controls.length,1);assert.match(controls[0][0],/\schecked(?:\s|>)/);
+  assert.ok(template.indexOf('data-nc="fit"')<controls[0].index&&controls[0].index<template.indexOf('data-nc="random"'));
+});
