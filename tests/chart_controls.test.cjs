@@ -296,3 +296,28 @@ test('state bibliography preserves raw cutoff and reference and does not invent 
  assert.equal(ctx.nuclearReferenceFields({ensdf_year:'19',reference:'24St06 TD'},'2026').reference,'24St06 TD');
  assert.equal(ctx.nuclearReferenceFields({},'2026').cutoff,null);
 });
+
+
+test('fixed NUBASE2026 Figure 1 citation survives both data editions in all six languages',()=>{
+  const yaml=fs.readFileSync(path.join(__dirname,'../data/nuclide_chart_labels.yaml'),'utf8');
+  const sections=yaml.split(/^(en|zh|fi|de|ja|fr):\s*$/m);
+  const seen=[];
+  for(let i=1;i<sections.length;i+=2){
+    const lang=sections[i], block=sections[i+1];
+    const label=key=>{
+      const match=block.match(new RegExp('^  '+key+': (".*")$','m'));
+      assert.ok(match,lang+' '+key);
+      return JSON.parse(match[1]);
+    };
+    const fixed={precision_paper:label('precision_paper'),precision_paper_note:label('precision_paper_note'),m_dame20:label('m_dame20')};
+    for(const evaluationYear of ['2020','2026']){
+      const T={...fixed,active:'AME2020 / NUBASE2020'};
+      vm.runInNewContext(cut('  for(const key of Object.keys(T)){','  // Hugo renders'),{T,evaluationYear});
+      for(const [key,value] of Object.entries(fixed))assert.equal(T[key],value,lang+' '+evaluationYear+' '+key);
+      assert.match(T.precision_paper_note,/NUBASE2026/);
+      assert.equal(T.active,'AME'+evaluationYear+' / NUBASE'+evaluationYear);
+    }
+    seen.push(lang);
+  }
+  assert.deepEqual(seen,['en','zh','fi','de','ja','fr']);
+});
