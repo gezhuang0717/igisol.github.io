@@ -168,7 +168,8 @@
     return (ok?1:.18)*(modelOnly&&foreground?opacity:1);
   }
   const theoryForeground=()=>src!=='ame'&&root.querySelector('[name=nc-ame-foreground]')?.checked===true;
-  const theoryOpacity=()=>Math.min(.8,Math.max(.1,Number(root.querySelector('[name=nc-theory-opacity]')?.value)||.55));
+  // Keep theory-only cells legible without changing the evaluated mass surface.
+  const theoryOpacity=()=>{const v=Number(root.querySelector('[name=nc-theory-opacity]')?.value);return Number.isFinite(v)&&v>0?Math.min(1,Math.max(.1,v)):.75;};
   const chartMassSource=r=>chartMassSourceFor(r,src,theoryForeground());
   const D = r => derivedZN(r[0],r[1],chartMassSource(r)); /* all stencil terms from the indicated surface */
 
