@@ -99,6 +99,8 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert chart.get_attribute("data-chart-ready")=="true", (chart.get_attribute("data-chart-error"),errors)
             page.wait_for_function("()=>document.querySelector('[data-nc-reaction-status]')?.dataset.ready==='ready'",timeout=90000)
             assert chart.get_attribute("data-active-evaluation")=="2026"
+            assert chart.locator("[name=nc-search]").input_value()=="100Sn","Default search must be a real editable value"
+            assert chart.locator(".nc-card").is_hidden(),"Default text must not open the card automatically"
             colour=chart.locator("[name=nc-colour]")
             classes=chart.locator("[name=nc-classes]")
             edges=chart.locator("[name=nc-class-edges]")
@@ -181,6 +183,36 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
                 body=evidence.inner_text()
                 assert all(x in body for x in expected),(nuclide,body)
                 assert evidence.locator("a[href*='nndc.bnl.gov/nsr/nsrlink.jsp']").count()>0
+            # The exact reported 162Ta case: retain the same selected card and
+            # publication rows while opening a viewport-sized native dialog.
+            chart.locator("[name=nc-search]").fill("162Ta")
+            chart.locator("[data-nc=search-zoom]").click()
+            evidence=chart.locator(".nc-published-evidence[data-ref-state='73-89-0'][data-ref-ready='true']")
+            evidence.wait_for(state="visible",timeout=60000)
+            before_text=evidence.inner_text()
+            assert all(x in before_text for x in ["1986RU05","1992HA10","1978SC26","1982DE11","1984SC06","1992ME10"]),before_text
+            card=chart.locator(".nc-card")
+            compact_width=card.bounding_box()["width"]
+            card.evaluate("(e)=>e.dataset.expansionIdentity='same-card'")
+            evidence.locator("[data-nc-expand=references]").click()
+            modal=chart.locator("dialog.nc-expanded-dialog[open]")
+            modal.wait_for(state="visible")
+            box=modal.bounding_box()
+            assert box["width"]>=1000 and box["width"]>2*compact_width,box
+            assert modal.locator(".nc-card").get_attribute("data-expansion-identity")=="same-card"
+            assert evidence.inner_text().replace("↙ Return to compact view","").strip()==before_text.replace("↗ Expand publications and influences","").strip()
+            assert modal.locator(".nc-card").evaluate("(e)=>e.scrollHeight>e.clientHeight")
+            saved=json.loads(get_download(page,evidence.locator("[data-nc-evidence-save]"),temp,"expanded-162Ta",".json").read_text())
+            assert saved["state_id"]=="73-89-0" and saved["edition"]=="2026"
+            page.keyboard.press("Escape")
+            modal.wait_for(state="hidden")
+            assert chart.locator(".nc-stage > .nc-card").get_attribute("data-expansion-identity")=="same-card"
+            assert abs(card.bounding_box()["width"]-compact_width)<=2
+            card.locator("[data-nc-expand=details]").click()
+            modal.wait_for(state="visible")
+            modal.locator(".nc-collapse-button").click()
+            modal.wait_for(state="hidden")
+            print("PASS expanded 162Ta publication reader: width, exact state, same card, JSON, Escape and collapse",flush=True)
             chart.locator("[name=nc-search]").fill("100Sn")
             chart.locator("[data-nc=search-zoom]").click()
             chart.locator("[name=nc-cell-labels]").select_option("identity")
@@ -226,6 +258,23 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             chart.locator("[name=nc-search]").fill("133Xe[m]")
             chart.locator("[data-nc=search-zoom]").click()
             assert not chart.locator(".nc-card").is_hidden()
+            chart.locator("[name=nc-search]").fill("162Ta")
+            chart.locator("[data-nc=search-zoom]").click()
+            evidence=chart.locator(".nc-published-evidence[data-ref-state='73-89-0'][data-ref-ready='true']")
+            evidence.wait_for(state="visible",timeout=60000)
+            evidence.locator("[data-nc-expand=references]").click()
+            modal=chart.locator("dialog.nc-expanded-dialog[open]")
+            modal.wait_for(state="visible")
+            box=modal.bounding_box()
+            assert box["width"]>=370 and box["x"]>=0 and box["x"]+box["width"]<=392,box
+            assert box["y"]>=0 and box["y"]+box["height"]<=846,box
+            assert modal.locator(".nc-card").evaluate("(e)=>e.scrollWidth<=e.clientWidth+2")
+            assert evidence.locator(".nc-reference-scroll[data-nc-ref-columns='8']").evaluate("(e)=>e.scrollWidth>e.clientWidth")
+            assert evidence.get_attribute("data-ref-state")=="73-89-0"
+            modal.locator(".nc-collapse-button").click()
+            modal.wait_for(state="hidden")
+            assert chart.locator(".nc-stage > .nc-card").is_visible()
+            print("PASS mobile expanded publication reader: viewport and independent table scrolling",flush=True)
             if page.evaluate("()=>!!window.MediaRecorder && !!HTMLCanvasElement.prototype.captureStream"):
                 movie=get_download(page,chart.locator("[data-nc=video]"),temp,"chart-tour",(".mp4",".webm"),timeout=90000)
                 with movie.open("rb") as f: head=f.read(16)

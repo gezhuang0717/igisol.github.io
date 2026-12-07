@@ -41,7 +41,7 @@ function paperSummary(shard,rec){
 }
 function table(headers,rows,empty){
  if(!rows.length)return "<p>"+esc(empty)+"</p>";
- return '<div class="nc-reference-scroll" style="overflow-x:auto;max-width:100%"><table><thead><tr>'+headers.map(x=>'<th scope="col">'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>"<tr>"+r.map(x=>"<td>"+x+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>";
+ return '<div class="nc-reference-scroll" data-nc-ref-columns="'+headers.length+'" tabindex="0" role="region" aria-label="'+esc(headers.join(" · "))+'" style="overflow-x:auto;max-width:100%"><table><thead><tr>'+headers.map(x=>'<th scope="col">'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>"<tr>"+r.map(x=>"<td>"+x+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>";
 }
 function validateShard(shard,id,edition="2026"){
  if(edition!=="2026")return null;
@@ -89,8 +89,9 @@ function mount(node,indexUrl,stateId,edition,lang){
  load(indexUrl,id).then(shard=>{
   if(!node.isConnected||node.dataset.refState!==id)return;
   node.innerHTML=render(shard,id,lang,edition);node.dataset.refReady="true";
+  const expand=host.ZGNuclearCardExpansion?.button(lang,"references",!!node.closest("dialog[open]"));if(expand)node.prepend(expand);
   const evidence=selectedEvidence(shard,id);if(!evidence)return;
-  const b=document.createElement("button");b.type="button";b.className="zg-btn zg-btn-ghost";b.textContent=t[12];
+  const b=document.createElement("button");b.type="button";b.className="zg-btn zg-btn-ghost";b.textContent=t[12];b.dataset.ncEvidenceSave="";
   b.onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(evidence,null,2)+"\n"],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=id+"_AME2026_references.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
   node.appendChild(b);
  }).catch(e=>{if(node.isConnected&&node.dataset.refState===id){node.textContent=t[11]+" ("+e.message+")";node.dataset.refReady="false"}});
