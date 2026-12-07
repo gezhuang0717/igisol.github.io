@@ -154,6 +154,26 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             chart.locator("[name=nc-axis-scale]").check()
             assert canvas.evaluate("(c)=>c.toDataURL()")==year_image,"Re-enabling N/Z numbers did not restore the chart"
             chart.locator("[name=nc-colour]").select_option("me")
+            foreground=chart.locator("[name=nc-ame-foreground]")
+            assert foreground.is_checked()
+            chart.locator("[name=nc-model]").select_option("frdm2012")
+            page.wait_for_function("()=>document.querySelector('#nuclide-chart canvas.nc-canvas').dataset.chartLayerMode==='evaluated-foreground'",timeout=90000)
+            layered_image=canvas.evaluate("(c)=>c.toDataURL()")
+            assert "AME2026" in chart.locator("[data-nc-source-info]").inner_text()
+            assert "30%" in chart.locator("[data-nc-source-info]").inner_text()
+            foreground.uncheck()
+            assert canvas.get_attribute("data-chart-layer-mode")=="pure-model"
+            assert canvas.evaluate("(c)=>c.toDataURL()")!=layered_image
+            foreground.check()
+            assert canvas.get_attribute("data-chart-layer-mode")=="evaluated-foreground"
+            chart.locator("[name=nc-theory-opacity]").evaluate("(e)=>{e.value=.55;e.dispatchEvent(new Event('input',{bubbles:true}))}")
+            assert canvas.get_attribute("data-theory-opacity")=="0.55"
+            assert canvas.evaluate("(c)=>c.toDataURL()")!=layered_image
+            chart.locator("[name=nc-theory-opacity]").evaluate("(e)=>{e.value=.3;e.dispatchEvent(new Event('input',{bubbles:true}))}")
+            chart.locator("[name=nc-model]").select_option("ame")
+            page.wait_for_function("()=>document.querySelector('#nuclide-chart canvas.nc-canvas').dataset.chartLayerMode==='evaluated-only'")
+            chart.locator("[data-nc=fit]").click()
+            print("PASS model background, evaluated foreground, pure-model alternative and opacity",flush=True)
             chart.locator("[name=nc-export-colorbar]").check()
             withkey=png_size(get_download(page,chart.locator("[data-nc=png]"),temp,"chart-key",".png"))
             chart.locator("[name=nc-export-colorbar]").uncheck()
@@ -202,8 +222,13 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert modal.locator(".nc-card").get_attribute("data-expansion-identity")=="same-card"
             assert evidence.inner_text().replace("↙ Return to compact view","").strip()==before_text.replace("↗ Expand publications and influences","").strip()
             assert modal.locator(".nc-card").evaluate("(e)=>e.scrollHeight>e.clientHeight")
-            saved=json.loads(get_download(page,evidence.locator("[data-nc-evidence-save]"),temp,"expanded-162Ta",".json").read_text())
-            assert saved["state_id"]=="73-89-0" and saved["edition"]=="2026"
+            for fmt,delimiter in [("csv",","),("txt","\t")]:
+                saved=get_download(page,evidence.locator("[data-nc-evidence-save='"+fmt+"']"),temp,"expanded-162Ta-"+fmt,"."+fmt)
+                with saved.open(encoding="utf-8-sig",newline="") as stream:
+                    evidence_rows=list(csv.DictReader(stream,delimiter=delimiter))
+                assert evidence_rows and all(r["state_id"]=="73-89-0" and r["edition"]=="2026" for r in evidence_rows)
+                assert any(r["section"]=="input_equation_candidate" and "1986RU05" in r["reference_key"] for r in evidence_rows)
+                assert all(not r["published_influence_percent"] for r in evidence_rows if r["section"]=="input_equation_candidate")
             page.keyboard.press("Escape")
             modal.wait_for(state="hidden")
             assert chart.locator(".nc-stage > .nc-card").get_attribute("data-expansion-identity")=="same-card"
@@ -212,7 +237,7 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             modal.wait_for(state="visible")
             modal.locator(".nc-collapse-button").click()
             modal.wait_for(state="hidden")
-            print("PASS expanded 162Ta publication reader: width, exact state, same card, JSON, Escape and collapse",flush=True)
+            print("PASS expanded 162Ta publication reader: width, exact state, same card, CSV/TXT, Escape and collapse",flush=True)
             chart.locator("[name=nc-search]").fill("100Sn")
             chart.locator("[data-nc=search-zoom]").click()
             chart.locator("[name=nc-cell-labels]").select_option("identity")

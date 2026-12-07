@@ -66,6 +66,45 @@ function selectedEvidence(shard,id){
  for(const k of bkeys)if(shard.bibliography[k])bib[k]=shard.bibliography[k];
  return {schema:shard.schema,edition:"2026",review_status:"machine_extracted_pending_individual_review",state_id:id,state:r,published_equation_influences:r[6],candidate_publication_sums:paperSummary(shard,r),input_candidates:eq,bibliography:bib,sources};
 }
+// Spreadsheet-readable evidence: one row per distinct scientific record.
+// Influence is only on equation rows; publication sums have a separate column.
+// Missing numerical quantities are blank, not zero. Preserve the printed strings.
+const evidenceColumns=["section","edition","state_id","nuclide","equation","degree_status","input_printed","adjusted_printed","laboratory","property_codes","reference_field","reference_key","reference_role","join_resolution","published_influence_percent","candidate_publication_sum_percent","citation","nsr_url","doi_url","source_pdf_url","bibliography_pdf_url","related_equations","notes"];
+const exportLabels={
+ en:["Save evidence CSV","Save evidence TXT"],zh:["保存依据 CSV","保存依据 TXT"],
+ fi:["Tallenna tiedot CSV","Tallenna tiedot TXT"],de:["Belege als CSV speichern","Belege als TXT speichern"],
+ ja:["根拠をCSV保存","根拠をTXT保存"],fr:["Enregistrer les preuves CSV","Enregistrer les preuves TXT"]
+};
+function evidenceTable(shard,id){
+ const r=validateShard(shard,id);if(!r)return [];
+ const rows=[],common={edition:"2026",state_id:id,nuclide:r[0]};
+ const add=(section,fields)=>rows.push({...common,section,...fields});
+ const pub=keys=>{
+  keys=[...new Set(keys.filter(Boolean))];
+  const b=keys.map(k=>[k,shard.bibliography[k]]);
+  return {reference_key:keys.join(" | "),citation:b.map(([k,a])=>a?.[1]||k).join(" | "),
+   nsr_url:keys.map(nsr).filter(Boolean).join(" | "),
+   doi_url:b.map(([,a])=>a?.[2]&&/^10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+$/.test(a[2])?"https://doi.org/"+a[2]:"").filter(Boolean).join(" | "),
+   bibliography_pdf_url:b.filter(([,a])=>a).map(([,a])=>page("bibliography",a[0])).join(" | ")};
+ };
+ add("state",{reference_field:r[2],source_pdf_url:page("nubase",r[1]),notes:"Printed reference field; ENSDF year "+(r[3]||"unknown")+"; catalogue agreement "+r[4]+". Machine-extracted evidence; review original pages."});
+ for(const x of r[5])add("state_property_reference",{property_codes:x[1],reference_field:x[2],reference_role:x[0],join_resolution:x[6],...pub([x[3]]),source_pdf_url:page("nubase",x[5])});
+ for(const x of r[6])add("published_equation_influence",{equation:x[0],published_influence_percent:x[1],join_resolution:x[4],...pub([primaryKey(shard,x)]),source_pdf_url:page("ame2",x[2]),notes:"Equation-level published influence; candidate primary reference is not an independent paper weight."});
+ const summary=paperSummary(shard,r);
+ for(const x of summary.groups)add("candidate_publication_sum",{...pub([x.key]),candidate_publication_sum_percent:x.percent.toFixed(1),related_equations:x.equations.join(" | "),notes:"Sum of listed influences from uniquely matched primary candidate inputs; not a full publication weight."});
+ const keys=new Set([...r[7],...r[6].filter(x=>x[3]&&x[4]==="exact_text_candidate").map(x=>x[3])]);
+ for(const k of keys)for(const a of shard.equations[k]||[])add("input_equation_candidate",{equation:k,degree_status:a[1],input_printed:a[2],adjusted_printed:a[3],laboratory:a[6],reference_field:a[4],...pub(a[5]),source_pdf_url:page("ame1",a[0]),reference_role:r[7].includes(k)?"explicit_state_mention":"published_influence_join",join_resolution:"candidate",notes:"Printed input and adjusted strings; verify units and attribution in AME I. No percentage allocated to this row."});
+ if(!r[6].length)add("note",{notes:"No published influence listed for this state; not zero influence."});
+ add("note",{notes:"Unassigned published equation terms: "+summary.unassigned+". A blank field does not imply absence of measurements; do not infer missing weights or renormalize listed percentages."});
+ return rows;
+}
+function serializeEvidence(shard,id,format="csv"){
+ if(!["csv","txt"].includes(format))throw Error("Save evidence as CSV or TXT");
+ const sep=format==="csv"?",":"\t",rows=evidenceTable(shard,id);
+ const cell=value=>{const s=String(value??"");return s.includes(sep)||/["\r\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s};
+ return "\uFEFF"+[evidenceColumns,...rows.map(r=>evidenceColumns.map(k=>r[k]??""))].map(row=>row.map(cell).join(sep)).join("\r\n")+"\r\n";
+}
+
 const cache=new Map();
 function cached(url,load){if(!cache.has(url))cache.set(url,load().catch(e=>{cache.delete(url);throw e}));return cache.get(url)}
 async function digest(text){
@@ -91,11 +130,18 @@ function mount(node,indexUrl,stateId,edition,lang){
   node.innerHTML=render(shard,id,lang,edition);node.dataset.refReady="true";
   const expand=host.ZGNuclearCardExpansion?.button(lang,"references",!!node.closest("dialog[open]"));if(expand)node.prepend(expand);
   const evidence=selectedEvidence(shard,id);if(!evidence)return;
-  const b=document.createElement("button");b.type="button";b.className="zg-btn zg-btn-ghost";b.textContent=t[12];b.dataset.ncEvidenceSave="";
-  b.onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(evidence,null,2)+"\n"],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=id+"_AME2026_references.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
-  node.appendChild(b);
+  const actions=document.createElement("div");actions.className="nc-evidence-save-actions";
+  const captions=exportLabels[String(lang||"en").toLowerCase().split("-")[0]]||exportLabels.en;
+  for(const [i,format] of ["csv","txt"].entries()){
+   const b=document.createElement("button");b.type="button";b.className="zg-btn zg-btn-ghost";b.textContent=captions[i];b.dataset.ncEvidenceSave=format;
+   b.onclick=()=>{const text=serializeEvidence(shard,id,format),blob=new Blob([text],{type:format==="csv"?"text/csv;charset=utf-8":"text/plain;charset=utf-8"});
+    if(host.zgExport?.save){host.zgExport.save(blob,id+"_AME2026_references."+format);return}
+    const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=id+"_AME2026_references."+format;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+   };actions.appendChild(b);
+  }
+  node.appendChild(actions);
  }).catch(e=>{if(node.isConnected&&node.dataset.refState===id){node.textContent=t[11]+" ("+e.message+")";node.dataset.refReady="false"}});
 }
-const api={render,paperSummary,primaryKey,selectedEvidence,validateShard,nsr,mount};
+const api={render,paperSummary,primaryKey,selectedEvidence,validateShard,nsr,mount,evidenceTable,serializeEvidence,evidenceColumns};
 if(typeof module==="object"&&module.exports)module.exports=api;else host.ZGNuclearReferenceEvidence=api;
 })(typeof window==="undefined"?globalThis:window);

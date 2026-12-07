@@ -37,3 +37,22 @@ test("all six language renderings include the exact measurement and state",()=>{
  const j=find("43-59-0");
  for(const lang of ["en","zh","fi","de","ja","fr"])assert.match(E.render(j,"43-59-0",lang),/data-ref-state="43-59-0"/);
 });
+
+test("readable CSV/TXT evidence preserves scientific rows and never allocates weights to candidate inputs",()=>{
+ const tc=find("43-59-0"),rows=E.evidenceTable(tc,"43-59-0");
+ assert.deepEqual(rows.filter(r=>r.section==="published_equation_influence").map(r=>r.published_influence_percent),["79.8","20.2"]);
+ const group=rows.find(r=>r.section==="candidate_publication_sum");
+ assert.equal(group.candidate_publication_sum_percent,"100.0");assert.equal(group.reference_key,"1982DE03");
+ assert.ok(rows.some(r=>r.section==="input_equation_candidate"&&r.reference_key==="1969BL16"));
+ assert.ok(rows.filter(r=>r.section==="input_equation_candidate").every(r=>r.published_influence_percent===undefined));
+ const hf=E.evidenceTable(find("72-110-0"),"72-110-0");
+ assert.ok(hf.some(r=>r.section==="state_property_reference"&&r.reference_key==="2004VO16"));
+ assert.ok(!hf.some(r=>r.section==="published_equation_influence"));
+ assert.ok(hf.some(r=>r.section==="input_equation_candidate"&&r.input_printed==="3931 6"));
+ for(const format of ["csv","txt"]){
+  const text=E.serializeEvidence(tc,"43-59-0",format);
+  assert.ok(text.startsWith("\uFEFFsection"+(format==="csv"?",":"\t")+"edition"));
+  for(const value of ["7180 10","79.8","20.2","100.0","1982DE03","1969BL16","https://"])assert.ok(text.includes(value),value);
+ }
+ assert.throws(()=>E.serializeEvidence(tc,"43-59-0","json"));
+});

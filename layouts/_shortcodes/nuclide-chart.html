@@ -118,6 +118,8 @@
   </details>
   <div class="nc-bar nc-bar2">
     <label>{{ index (dict "en" "Mass source (and drip lines)" "zh" "质量来源（及滴线）" "fi" "Massalähde (ja tippurajat)" "de" "Massenquelle (und Abbruchlinien)" "ja" "質量データ源（およびドリップ線）" "fr" "Source des masses (et limites de liaison)") $k | default "Mass source (and drip lines)" }} <select name="nc-model"><option value="ame">AME2026 ({{ $t.mod_exp }})</option></select></label>
+    <label class="nc-chk"><input type="checkbox" name="nc-ame-foreground" checked> {{ index (dict "en" "Evaluated nuclei in foreground" "zh" "评价核素置于前景" "fi" "Arvioidut nuklidit etualalla" "de" "Evaluierte Nuklide im Vordergrund" "ja" "評価核種を前面に表示" "fr" "Noyaux évalués au premier plan") $k | default "Evaluated nuclei in foreground" }}</label>
+    <label>{{ index (dict "en" "Theory background opacity" "zh" "理论背景不透明度" "fi" "Teoriataustan peittävyys" "de" "Deckkraft des Theoriehintergrunds" "ja" "理論背景の不透明度" "fr" "Opacité du fond théorique") $k | default "Theory background opacity" }} <input type="range" name="nc-theory-opacity" min="0.10" max="0.80" step="0.05" value="0.30"></label>
     <span class="nc-ovl">{{ $t.ovl }}:
       <label class="nc-chk"><input type="checkbox" data-drip="sn"><i style="border-color:#2563eb;border-style:dashed"></i>Sₙ = 0</label>
       <label class="nc-chk"><input type="checkbox" data-drip="s2n"><i style="border-color:#1e3a8a"></i>S₂ₙ = 0</label>
