@@ -42,10 +42,60 @@
     return table.rows.map(r=>({Z:r.Z,N:r.N,state:'g',value:r.inputValue,uncertainty:r.inputSigma,uncertainty_status:r.uncertainty_status,unit:r.inputUnit,quantity:table.quantity,label:r.label||'My data',reference:r.reference,note:'Explicit typed chart input; ground state',input_origin:'typed-chart',use:true}));
   }
   function portable(text,options,checked={}){return {schema:'traps.typed-data.v1',text:String(text),options:{...options},series:{...checked}};}
+  // A three-column table preserves raw source text, settings and checked
+  // series. Standard quoted CSV/TSV cells preserve commas, tabs and newlines.
+  const tableHeader='typed_data_section';
+  const tableSchema='traps.typed-data.v2';
+  const optionKeys=['quantity','unit','customUnit','valueColumn','sigmaColumn','label','reference'];
+  function portableDelimited(text,options,checked={},format='csv'){
+    if(!['csv','txt'].includes(format))fail('settings');
+    const sep=format==='csv'?',':'\t';
+    const rows=[[tableHeader,'key','value'],['meta','schema',tableSchema],['data','text',String(text)],
+      ...optionKeys.filter(k=>Object.hasOwn(options,k)).map(k=>['option',k,String(options[k]??'')]),
+      ...Object.entries(checked).map(([k,v])=>{if(typeof v!=='boolean')fail('settings');return ['series',k,String(v)];})];
+    const cell=x=>{const s=String(x);return s.includes(sep)||/["\r\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;};
+    return '\uFEFF'+rows.map(row=>row.map(cell).join(sep)).join('\r\n')+'\r\n';
+  }
+  function isPortable(text){
+    const s=String(text).replace(/^\uFEFF/,'').trimStart();
+    if(s.startsWith(tableHeader+',key,value')||s.startsWith(tableHeader+'\tkey\tvalue'))return true;
+    if(s.startsWith('{'))try{return JSON.parse(s)?.schema==='traps.typed-data.v1';}catch{return false;}
+    return false;
+  }
+  function tableRows(text,sep){
+    const rows=[];let row=[],cell='',quoted=false,closed=false;
+    const endCell=()=>{row.push(cell);cell='';closed=false;},endRow=()=>{endCell();if(row.some(v=>v!==''))rows.push(row);row=[];};
+    for(let i=0;i<text.length;i++){
+      const c=text[i];
+      if(quoted){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else{quoted=false;closed=true;}}else cell+=c;continue;}
+      if(c===sep){endCell();continue;}
+      if(c==='\r'||c==='\n'){if(c==='\r'&&text[i+1]==='\n')i++;endRow();continue;}
+      if(closed)fail('settings');if(c==='"'){if(cell)fail('settings');quoted=true;}else cell+=c;
+    }
+    if(quoted)fail('settings');if(cell||row.length||closed)endRow();return rows;
+  }
+  function restoreTable(text){
+    const s=String(text).replace(/^\uFEFF/,'').trimStart(),sep=s.startsWith(tableHeader+',')?',':'\t';
+    const rows=tableRows(s,sep);
+    if(rows.shift()?.join('|')!==tableHeader+'|key|value')fail('settings');
+    const options=Object.create(null),series=Object.create(null),seen=new Set();let version=null,raw=null;
+    for(const row of rows){
+      if(row.length!==3)fail('settings');const [kind,key,value]=row,id=kind+'|'+key;
+      if(seen.has(id))fail('settings');seen.add(id);
+      if(kind==='meta'&&key==='schema')version=value;
+      else if(kind==='data'&&key==='text')raw=value;
+      else if(kind==='option'&&optionKeys.includes(key))options[key]=value;
+      else if(kind==='series'&&/^[A-Za-z0-9_:-]+$/.test(key)&&['true','false'].includes(value))series[key]=value==='true';
+      else fail('settings');
+    }
+    if(version!==tableSchema||raw===null)fail('settings');
+    return portable(raw,{...options},{...series});
+  }
   function restore(text){
+    if(/^typed_data_section[,\t]/.test(String(text).replace(/^\uFEFF/,'').trimStart()))return restoreTable(text);
     const data=JSON.parse(text);if(data?.schema!=='traps.typed-data.v1'||typeof data.text!=='string'||!data.options||typeof data.options!=='object'||Array.isArray(data.options)||data.series&&Object.values(data.series).some(x=>typeof x!=='boolean'))fail('settings');
     return data;
   }
-  const api={specs,units,adapt,massRows,portable,restore};host.ZGChartTypedData=api;
+  const api={specs,units,adapt,massRows,portable,portableDelimited,isPortable,restore};host.ZGChartTypedData=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

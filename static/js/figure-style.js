@@ -71,16 +71,16 @@
       const next=line?line+' '+word:word;if(line&&width(next)>maxWidth){lines.push(line);line=word;}else line=next;
     }if(line)lines.push(line);return lines.length?lines:[''];
   }
-  function controls(parent,{lang='en',prefix='figure',baseline=defaults,onChange=()=>{}}={}){
+  function controls(parent,{lang='en',prefix='figure',baseline=defaults,saveJSON=true,onChange=()=>{}}={}){
     const base=normalize({},baseline),doc=parent.ownerDocument||document,L=labels[lang]||labels.en,fields={};let revision=0,current=base;
     const make=(tag,text)=>{const n=doc.createElement(tag);if(text)n.textContent=text;return n;};
     const details=make('details'),summary=make('summary',L[0]),grid=make('div');details.className='zg-figure-style';grid.className='zg-figure-fields';details.append(summary,grid);parent.append(details);
     Object.keys(defaults).forEach((key,index)=>{const lab=make('label',L[index+1]),input=make('input');input.name=prefix+'-style-'+key;input.dataset.figureStyle=key;input.type=key==='filename'?'text':'number';input.value=String(base[key]);
       if(bounds[key]){input.min=String(bounds[key][0]);input.max=String(bounds[key][1]);input.step=key==='rasterWidth'?'1':key==='lineWidth'?'.1':'.5';}else{input.maxLength=80;input.placeholder='auto';}lab.append(input);grid.append(lab);fields[key]=input;});
     const H=helpTexts[lang]||helpTexts.en,help=make('details'),helpList=make('dl');help.className='zg-figure-help';helpList.className='zg-defs';help.append(make('summary',H.summary),helpList);
-    Object.keys(defaults).forEach((key,index)=>{fields[key].title=H.items[index];helpList.append(make('dt',L[index+1]),make('dd',H.items[index]));});helpList.append(make('dt',L[10]+' / '+textLabels[lang]?.[2]||L[10]),make('dd',H.items[8]));
+    Object.keys(defaults).forEach((key,index)=>{fields[key].title=H.items[index];helpList.append(make('dt',L[index+1]),make('dd',H.items[index]));});helpList.append(make('dt',saveJSON?L[10]+' / '+(textLabels[lang]||textLabels.en)[2]:(textLabels[lang]||textLabels.en).join(' / ')),make('dd',H.items[8]));
     const TL=textLabels[lang]||textLabels.en,actions=make('div');actions.className='zg-figure-actions';const reset=make('button',L[9]),save=make('button',L[10]),saveCSV=make('button',TL[0]),saveTXT=make('button',TL[1]),load=make('label',TL[2]),file=make('input'),status=make('p'),note=make('p',L[12]);
-    reset.type=save.type=saveCSV.type=saveTXT.type='button';file.type='file';file.accept='.csv,.txt,.json,text/csv,text/plain,application/json';load.append(file);status.setAttribute('role','status');status.className='zg-figure-status';note.className='zg-figure-note';actions.append(saveCSV,saveTXT,load,reset,save);details.append(actions,note,status,help);
+    reset.type=save.type=saveCSV.type=saveTXT.type='button';file.type='file';file.accept='.csv,.txt,.json,text/csv,text/plain,application/json';load.append(file);status.setAttribute('role','status');status.className='zg-figure-status';note.className='zg-figure-note';actions.append(saveCSV,saveTXT,load,reset);if(saveJSON)actions.append(save);details.append(actions,note,status,help);
     const read=()=>normalize(Object.fromEntries(Object.entries(fields).map(([key,f])=>[key,f.value])),base);
     const changed=()=>{revision++;try{const value=read();current=value;status.textContent='';onChange(value);}catch{status.textContent=L[13];}};
     for(const f of Object.values(fields))f.addEventListener('input',changed);

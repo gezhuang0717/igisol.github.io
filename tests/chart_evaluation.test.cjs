@@ -71,13 +71,22 @@ test('2026 CSV contains the new 155Eu evaluated value, evaluated error and editi
     root:{querySelector:()=>button},X:{csv:(...args)=>saved.push(args)}};
   const start=source.indexOf('  const csvRow ='),end=source.indexOf('  root.querySelector("[name=nc-line-width]")',start),
     click=source.split('\n').find(line=>line.includes('root.querySelector("[data-nc=csv]").onclick'));
-  vm.runInNewContext(source.slice(start,end)+'\n'+click,context);button.onclick();
+  const layerStart=source.indexOf('  function chartMassSourceFor('),layerEnd=source.indexOf('  const D =',layerStart);
+ assert.ok(layerStart>=0&&layerEnd>layerStart,'actual chart layer helpers must be present');
+ context.mode='me';
+ const foregroundControl={checked:false},opacityControl={value:'0.30'};
+ const exportButton=context.root.querySelector('[data-nc=csv]');
+ context.root.querySelector=selector=>selector==='[name=nc-ame-foreground]'?foregroundControl:selector==='[name=nc-theory-opacity]'?opacityControl:selector==='[data-nc=csv]'?exportButton:null;
+ vm.runInNewContext(source.slice(layerStart,layerEnd)+'\n'+source.slice(start,end)+'\n'+click,context);button.onclick();
   const [header,rows,filename]=saved[0],value=key=>rows[0][header.indexOf(key)];
   assert.equal(rows[0].length,header.length);assert.equal(new Set(header).size,header.length);
   assert.equal(Number(value('Qbeta-_MeV')),.251233);assert.ok(Math.abs(Number(value('dQbeta-_MeV'))-.000793)<1e-15);
   assert.equal(value('Qbeta-_source'),'AME2026 published table');
   assert.equal(value('Qbeta-_uncertainty_basis'),'AME2026 evaluated table; mass correlations retained');
   assert.equal(value('mass_evaluation'),'AME2026');assert.equal(value('state_evaluation'),'NUBASE2026');
+
+  assert.equal(value('chart_quantity'),'me');assert.equal(value('chart_mass_surface'),'AME2026');
+  assert.equal(value('chart_layer'),'catalogue');assert.equal(value('chart_theory_opacity'),1);
   assert.equal(value('state_id'),'63-92-0');assert.equal(value('state_label'),'g');
   assert.equal(filename,'ame2026-nubase2026');assert.ok(!JSON.stringify(rows).includes('AME2020'));
 });

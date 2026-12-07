@@ -18,3 +18,17 @@ test('drip source is independent of coloring; residual and missing model explici
  assert.equal(get('me').coverage,'label4');
  assert.equal(get('me','ame').coverage,'label3');
 });
+
+test('evaluated foreground never substitutes a theoretical mass for an evaluated stencil',()=>{
+ const source=code.slice(code.indexOf('  function chartMassSourceFor('),code.indexOf('  const theoryForeground='));
+ const c={};vm.runInNewContext(source,c);
+ assert.equal(c.chartMassSourceFor({mo:false},'frdm2012',true),'ame');
+ assert.equal(c.chartMassSourceFor({mo:true},'frdm2012',true),'frdm2012');
+ assert.equal(c.chartMassSourceFor({mo:false},'frdm2012',false),'frdm2012');
+ assert.equal(c.chartMassSourceFor({mo:false},'ame',false),'ame');
+ assert.equal(c.chartLayerAlpha(true,false,true,.3),1);
+ assert.equal(c.chartLayerAlpha(true,true,true,.3),.3);
+ assert.equal(c.chartLayerAlpha(false,true,true,.3),.18*.3);
+ assert.equal(c.chartLayerAlpha(true,true,false,.3),1);
+ assert.ok(code.indexOf('const paintRows=src')<code.indexOf('drawGeometryOverlays(c, v, Wd, Hd, sc);'));
+});

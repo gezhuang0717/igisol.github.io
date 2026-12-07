@@ -78,7 +78,13 @@ test('chart CSV exports the published 155Eu Qβ uncertainty and every newly avai
  const context={evaluationYear:'2020',EDITION:{ame:'AME2020',nubase:'NUBASE2020'},window:{ZGMassSurface:S},src:'ame',MOD:{},key:(z,n)=>z*1000+n,derived:r=>surface.derive(r[0],r[1]),allRows:()=>[eu],pass:()=>true,filt:'all',root:{querySelector:()=>button},X:{csv:(...args)=>saved.push(args)}};
  const start=source.indexOf('  const csvRow ='),end=source.indexOf('  root.querySelector("[name=nc-line-width]")',start);
  const line=source.split('\n').find(x=>x.includes('root.querySelector("[data-nc=csv]").onclick'));
- vm.runInNewContext(source.slice(start,end)+'\n'+line,context);button.onclick();
+ const layerStart=source.indexOf('  function chartMassSourceFor('),layerEnd=source.indexOf('  const D =',layerStart);
+ assert.ok(layerStart>=0&&layerEnd>layerStart,'actual chart layer helpers must be present');
+ context.mode='me';
+ const foregroundControl={checked:false},opacityControl={value:'0.30'};
+ const exportButton=context.root.querySelector('[data-nc=csv]');
+ context.root.querySelector=selector=>selector==='[name=nc-ame-foreground]'?foregroundControl:selector==='[name=nc-theory-opacity]'?opacityControl:selector==='[data-nc=csv]'?exportButton:null;
+ vm.runInNewContext(source.slice(layerStart,layerEnd)+'\n'+source.slice(start,end)+'\n'+line,context);button.onclick();
  const [header,rows]=saved[0];assert.equal(rows.length,1);assert.equal(rows[0].length,header.length);
  assert.equal(Number(rows[0][header.indexOf('Qbeta-_MeV')]),.2519612);
  assert.equal(Number(rows[0][header.indexOf('dQbeta-_MeV')]),.0008682);
@@ -98,7 +104,13 @@ test('actual chart CSV keeps asymmetric # flags, absent quantities and tabulated
  const context={evaluationYear:'2020',EDITION:{ame:'AME2020',nubase:'NUBASE2020'},window:{ZGMassSurface:S},src:'ame',MOD:{},key:(z,n)=>z*1000+n,derived:()=>d,allRows:()=>[row],pass:()=>true,filt:'all',root:{querySelector:()=>button},X:{csv:(...args)=>saved.push(args)}};
  const start=source.indexOf('  const csvRow ='),end=source.indexOf('  root.querySelector("[name=nc-line-width]")',start);
  const line=source.split('\n').find(x=>x.includes('root.querySelector("[data-nc=csv]").onclick'));
- vm.runInNewContext(source.slice(start,end)+'\n'+line,context);button.onclick();
+ const layerStart=source.indexOf('  function chartMassSourceFor('),layerEnd=source.indexOf('  const D =',layerStart);
+ assert.ok(layerStart>=0&&layerEnd>layerStart,'actual chart layer helpers must be present');
+ context.mode='me';
+ const foregroundControl={checked:false},opacityControl={value:'0.30'};
+ const exportButton=context.root.querySelector('[data-nc=csv]');
+ context.root.querySelector=selector=>selector==='[name=nc-ame-foreground]'?foregroundControl:selector==='[name=nc-theory-opacity]'?opacityControl:selector==='[data-nc=csv]'?exportButton:null;
+ vm.runInNewContext(source.slice(layerStart,layerEnd)+'\n'+source.slice(start,end)+'\n'+line,context);button.onclick();
  const [header,rows]=saved[0],get=k=>rows[0][header.indexOf(k)];
  assert.equal(rows[0].length,header.length);assert.equal(new Set(header).size,header.length);
  assert.equal(get('ME_flag'),'');assert.equal(get('ME_value_extrapolated'),false);assert.equal(get('ME_uncertainty_extrapolated'),true);
@@ -134,7 +146,8 @@ function domHarness(language,selected='50-66-1'){
  const group=catalogue.states.filter(s=>s.Z===50&&s.A===116),window={};window.parent=window;
  const T=new Proxy({state_kinds:{ground:'ground',isomer:'isomer'},state_bases:{},state_unknown:'?'},{get:(o,k)=>o[k]??String(k)});
  const ground={me:{v:-91525.979,e:.096},BEA:{v:8523.116587586206,e:.0008646403}};
- const h=helpers({card,T,unknown:'?',catalog:{groups:new Map([['sn116',group]]),states},selectedState:selected,evaluatedData:null,evaluatedWarning:false,
+ // This harness tests exact state rendering, not the native dialog DOM.
+ const h=helpers({card,cardExpansion:null,T,unknown:'?',catalog:{groups:new Map([['sn116',group]]),states},selectedState:selected,evaluatedData:null,evaluatedWarning:false,
   src:'ame',MOD:{},EL:[],derived:()=>ground,derivedZN:()=>ground,sup:n=>String(n),facts:()=>[],decayText:()=>'',measured:null,
   fv:(v,d=3,f=1000,u=' MeV')=>v?v.v/f+u:'—',channelItems:()=>'',document:{createElement:tag=>tag==='div'?panel:empty()},window,
   location:{href:'https://example.test/lab/?nuclide=116Sn'},URL,history:{pushState(){}}});

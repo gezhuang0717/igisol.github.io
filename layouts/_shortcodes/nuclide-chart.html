@@ -54,7 +54,7 @@
     <label>{{ $t.par_z }} <select name="nc-zpar"><option value="all">{{ $t.par_all }}</option><option value="odd">{{ $t.par_odd }}</option><option value="even">{{ $t.par_even }}</option></select></label>
     <label>{{ $t.par_n }} <select name="nc-npar"><option value="all">{{ $t.par_all }}</option><option value="odd">{{ $t.par_odd }}</option><option value="even">{{ $t.par_even }}</option></select></label>
   {{- $searchZoom := index (dict "en" "Search & zoom" "zh" "搜索并放大" "fi" "Hae ja lähennä" "de" "Suchen & zoomen" "ja" "検索して拡大" "fr" "Rechercher et zoomer") $k | default "Search & zoom" -}}
-    <input type="search" name="nc-search" enterkeyhint="search" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="{{ $t.search }} (100Sn)" aria-label="{{ $t.search }}">
+    <input type="search" name="nc-search" value="100Sn" enterkeyhint="search" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="{{ $t.search }} (100Sn)" aria-label="{{ $t.search }}">
     <button type="button" class="zg-btn" data-nc="search-zoom">{{ $searchZoom }}</button>
     <button type="button" class="zg-btn" data-nc="in" aria-label="{{ $t.in }}">＋ {{ $t.in }}</button>
     <button type="button" class="zg-btn" data-nc="out" aria-label="{{ $t.out }}">− {{ $t.out }}</button>
@@ -109,6 +109,7 @@
     </div>
     <div class="nc-bar">
       <button type="button" class="zg-btn zg-btn-ghost" data-nc="mine-save">{{ $t.mine_save }}</button>
+      <button type="button" class="zg-btn zg-btn-ghost" data-nc="mine-save-txt">{{ replace $t.mine_save "CSV" "TXT" }}</button>
       <button type="button" class="zg-btn zg-btn-ghost" data-nc="mine-append" disabled>{{ $t.mine_append }}</button>
       <button type="button" class="zg-btn zg-btn-ghost" data-nc="mine-replace" disabled>{{ $t.mine_replace }}</button>
     </div>
@@ -118,6 +119,8 @@
   </details>
   <div class="nc-bar nc-bar2">
     <label>{{ index (dict "en" "Mass source (and drip lines)" "zh" "质量来源（及滴线）" "fi" "Massalähde (ja tippurajat)" "de" "Massenquelle (und Abbruchlinien)" "ja" "質量データ源（およびドリップ線）" "fr" "Source des masses (et limites de liaison)") $k | default "Mass source (and drip lines)" }} <select name="nc-model"><option value="ame">AME2026 ({{ $t.mod_exp }})</option></select></label>
+    <label class="nc-chk"><input type="checkbox" name="nc-ame-foreground" checked> {{ index (dict "en" "Evaluated nuclei in foreground" "zh" "评价核素置于前景" "fi" "Arvioidut nuklidit etualalla" "de" "Evaluierte Nuklide im Vordergrund" "ja" "評価核種を前面に表示" "fr" "Noyaux évalués au premier plan") $k | default "Evaluated nuclei in foreground" }}</label>
+    <label>{{ index (dict "en" "Theory background opacity" "zh" "理论背景不透明度" "fi" "Teoriataustan peittävyys" "de" "Deckkraft des Theoriehintergrunds" "ja" "理論背景の不透明度" "fr" "Opacité du fond théorique") $k | default "Theory background opacity" }} <input type="range" name="nc-theory-opacity" min="0.10" max="0.80" step="0.05" value="0.30"></label>
     <span class="nc-ovl">{{ $t.ovl }}:
       <label class="nc-chk"><input type="checkbox" data-drip="sn"><i style="border-color:#2563eb;border-style:dashed"></i>Sₙ = 0</label>
       <label class="nc-chk"><input type="checkbox" data-drip="s2n"><i style="border-color:#1e3a8a"></i>S₂ₙ = 0</label>
@@ -235,6 +238,8 @@
 <script defer src="{{ "js/chart-classes.js" | relURL }}?v={{ readFile "static/js/chart-classes.js" | sha256 }}"></script>
 <script defer src="{{ "js/chart-stats.js" | relURL }}?v={{ readFile "static/js/chart-stats.js" | sha256 }}"></script>
 <script defer src="{{ "js/chart-export.js" | relURL }}?v={{ readFile "static/js/chart-export.js" | sha256 }}"></script>
+<link rel="stylesheet" href="{{ "css/nuclear-card-expansion.css" | relURL }}?v={{ readFile "static/css/nuclear-card-expansion.css" | sha256 }}">
+<script defer src="{{ "js/nuclear-card-expansion.js" | relURL }}?v={{ readFile "static/js/nuclear-card-expansion.js" | sha256 }}"></script>
 <script defer src="{{ "js/nuclear-reference-evidence.js" | relURL }}?v={{ readFile "static/js/nuclear-reference-evidence.js" | sha256 }}"></script>
 <script defer src="{{ "js/nuclide-chart.js" | relURL }}?v={{ readFile "static/js/nuclide-chart.js" | sha256 }}"></script>
 

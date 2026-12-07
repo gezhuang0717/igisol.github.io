@@ -1,0 +1,44 @@
+/* The compact chart card remains unchanged until the user expands it.
+   Use the native dialog top layer so Hugo theme width/overflow constraints
+   cannot clip the scientific evidence reader. */
+.nc-expand-button{max-width:100%;white-space:normal!important;text-align:start}
+.nc-expand-top{margin:.35rem 0 .65rem}
+.nc-published-evidence>.nc-expand-button{display:block;margin:.5rem 0}
+dialog.nc-expanded-dialog{
+ box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0;
+ width:min(1500px,calc(100vw - 24px));max-width:none;
+ height:min(1000px,calc(100vh - 24px));height:min(1000px,calc(100dvh - 24px));max-height:none;
+ border:1px solid #cbd5e1;border-radius:14px;overflow:hidden;
+ background:#fff;color:#111827;color-scheme:light;box-shadow:0 16px 70px #0005;
+}
+dialog.nc-expanded-dialog:not([open]){display:none!important}
+dialog.nc-expanded-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+dialog.nc-expanded-dialog::backdrop{background:rgba(15,23,42,.65)}
+.nc-expanded-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45rem 1rem;padding:.7rem 1rem;border-bottom:1px solid #dbe1e9;background:#f8fafc;color:#111827;line-height:1.35}
+.nc-expanded-header strong{font-size:1rem}
+.nc-expanded-header .nc-collapse-button{max-width:100%;white-space:normal!important;flex-shrink:0}
+dialog.nc-expanded-dialog>.nc-card{
+ box-sizing:border-box!important;position:relative!important;inset:auto!important;
+ width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;max-height:100%!important;
+ margin:0!important;padding:1rem 1.3rem!important;border:0!important;border-radius:0!important;
+ overflow:auto!important;overscroll-behavior:contain;box-shadow:none!important;
+ background:#fff!important;color:#111827!important;font-size:.95rem!important;line-height:1.5;
+}
+dialog.nc-expanded-dialog>.nc-card[hidden]{display:none!important}
+dialog.nc-expanded-dialog>.nc-card::before{display:none}
+dialog.nc-expanded-dialog .nc-card th{white-space:normal!important}
+dialog.nc-expanded-dialog .nc-reference-scroll{max-width:100%!important;overflow-x:auto!important;overscroll-behavior-inline:contain}
+dialog.nc-expanded-dialog .nc-reference-scroll table{width:100%;min-width:36rem;table-layout:auto;margin:.4rem 0}
+dialog.nc-expanded-dialog .nc-reference-scroll[data-nc-ref-columns="8"] table{min-width:56rem}
+dialog.nc-expanded-dialog .nc-reference-scroll th,dialog.nc-expanded-dialog .nc-reference-scroll td{
+ vertical-align:top;white-space:normal!important;overflow-wrap:anywhere;padding:.5rem .65rem!important;border-bottom:1px solid #e2e8f0;
+}
+dialog.nc-expanded-dialog .nc-reference-scroll th{background:#f1f5f9;color:#3b2540}
+dialog.nc-expanded-dialog .nc-reference-scroll tbody tr:nth-child(even){background:#f8fafc}
+dialog.nc-expanded-dialog a{color:#1d4ed8;text-decoration:underline;text-underline-offset:.12em}
+dialog.nc-expanded-dialog button:focus-visible,dialog.nc-expanded-dialog .nc-reference-scroll:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+@media(max-width:640px){
+ dialog.nc-expanded-dialog{width:calc(100vw - 12px);height:calc(100vh - 12px);height:calc(100dvh - 12px);border-radius:10px}
+ .nc-expanded-header{padding:.55rem .65rem}
+ dialog.nc-expanded-dialog>.nc-card{padding:.8rem!important;font-size:.9rem!important}
+}

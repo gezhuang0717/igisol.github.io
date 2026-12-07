@@ -64,7 +64,13 @@ test('model export retains missing deformation and every model-only chart nucleu
  const context={EDITION:{ame:'AME2020',nubase:'NUBASE2020'},src:'ktuy05',window:{ZGMassSurface:require('../static/js/mass-surface.js')},MOD:{ktuy05:{map:values}},key:(z,n)=>z*1000+n,
   derived:r=>r[3]==null?{}:{me:{v:r[3],e:r[4]}},rows:[reference],allRows:()=>[reference,modelOnly],pass:()=>true,filt:'all',
   root:{querySelector:()=>button},X:{csv:(...args)=>saved.push(args)}};
- vm.runInNewContext(source.slice(start,end)+'\n'+exportLine,context);
+ const layerStart=source.indexOf('  function chartMassSourceFor('),layerEnd=source.indexOf('  const D =',layerStart);
+ assert.ok(layerStart>=0&&layerEnd>layerStart,'actual chart layer helpers must be present');
+ context.mode='me';
+ const foregroundControl={checked:false},opacityControl={value:'0.30'};
+ const exportButton=context.root.querySelector('[data-nc=csv]');
+ context.root.querySelector=selector=>selector==='[name=nc-ame-foreground]'?foregroundControl:selector==='[name=nc-theory-opacity]'?opacityControl:selector==='[data-nc=csv]'?exportButton:null;
+ vm.runInNewContext(source.slice(layerStart,layerEnd)+'\n'+source.slice(start,end)+'\n'+exportLine,context);
  button.onclick();
  const [head,rows]=saved[0],b=head.indexOf('beta2_ktuy05'),m=head.indexOf('ME_keV_ktuy05');
  assert.equal(rows.length,2);assert.equal(rows[0][b],'');assert.equal(rows[1][b],'');
@@ -73,6 +79,20 @@ test('model export retains missing deformation and every model-only chart nucleu
  for(const row of rows){assert.equal(row[head.indexOf('ME_ktuy05_value_extrapolated')],false);assert.equal(row[head.indexOf('ME_ktuy05_uncertainty_extrapolated')],false);assert.equal(row[head.indexOf('ME_ktuy05_source')],'ktuy05');assert.equal(row[head.indexOf('ME_ktuy05_uncertainty_basis')],'model uncertainty unavailable');}
  for(const k of Object.keys(context.window.ZGMassSurface.filters))assert.ok(head.includes(k+'_MeV')&&head.includes(k+'_flag'));
  for(const k of ['BE','d2n','d2p','d5n','d5p','wig'])assert.ok(head.includes(k+'_MeV')&&head.includes(k+'_flag'));
+
+ const cell=(row,name)=>row[head.indexOf(name)];
+ assert.equal(cell(rows[0],'chart_mass_surface'),'ktuy05');
+ assert.equal(cell(rows[0],'chart_layer'),'catalogue');
+ assert.equal(cell(rows[1],'chart_layer'),'model_only');
+ assert.equal(cell(rows[1],'chart_theory_opacity'),1);
+ foregroundControl.checked=true;opacityControl.value='0.55';button.onclick();
+ const layered=saved.pop()[1];
+ assert.equal(cell(layered[0],'chart_mass_surface'),'AME2020');
+ assert.equal(cell(layered[0],'chart_layer'),'evaluated_foreground');
+ assert.equal(cell(layered[1],'chart_mass_surface'),'ktuy05');
+ assert.equal(cell(layered[1],'chart_layer'),'theory_only_background');
+ assert.equal(cell(layered[1],'chart_theory_opacity'),.55);
+ foregroundControl.checked=false;
  values.set(50066,[-91210,0]);button.onclick();assert.equal(saved[1][1][0][b],0);
  values.set(50066,[-91210,-120]);button.onclick();assert.equal(saved[2][1][0][b],-.12);
 });
