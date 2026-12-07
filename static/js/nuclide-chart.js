@@ -398,10 +398,14 @@
   function precisionSpecialItems(){
     return [{key:'extrap',c:'#d946ef',l:T.precision_extrap||T.extrap},{key:'none',c:emptyColour,l:T.lg_unknown}];
   }
-  function precisionClassColour(m,v){
+  function precisionClassColour(m,v,index){
     const bd=bounds(m),clipped=Math.max(bd.lo,Math.min(bd.hi,v));
     if(classOn&&classState&&classState.mode===mode&&classState.edges.length){
-      const i=CL.classIndex(clipped,classState.edges),t=i/classState.edges.length;
+      // Manual class edges define membership, including the open-ended last
+      // class. Only an explicitly enabled manual range may clip its colour.
+      const i=index??CL.classIndex(v,classState.edges);
+      const effective=manualRange?CL.classIndex(classState.centres[i],classState.edges):i;
+      const t=effective/classState.edges.length;
       return classScheme==='viridis'?CL.viridis(t):ramp(t);
     }
     const t=(clipped-bd.lo)/(bd.hi-bd.lo);
@@ -416,6 +420,7 @@
     if(m.precision){const status=precisionStatus(r);if(status)return status==='extrap'?'#d946ef':emptyColour;}
     if(m.f)return m.f(r);
     let v = m.v(r); if (v == null) return emptyColour;
+    if(m.precision)return precisionClassColour(m,v);
     if (classOn && classState && classState.mode === mode) v = classState.centres[CL.classIndex(v, classState.edges)];
     return colourOfValue(m, v);
   }
@@ -584,7 +589,7 @@
     refreshClassState();
     const st = classState; if (!st) return `<span class="nc-mnote">${escape(T.cl_none)}</span>`;
     const f = v => String(Number((m.rng ? Math.pow(10, v) : v).toPrecision(4))), unit = rngUnit(m), labels = CL.classLabels(st.edges, f);
-    const items=labels.map((l,i)=>({key:i,c:colourOfValue(m,st.centres[i]),l:l+(unit?" "+unit:"")}));
+    const items=labels.map((l,i)=>({key:i,c:m.precision?precisionClassColour(m,st.centres[i],i):colourOfValue(m,st.centres[i]),l:l+(unit?" "+unit:"")}));
     return legendItems(m.precision?items.concat(precisionSpecialItems()):items);
   }
   const activeIso = () => isolateMode === mode && isolate.size ? isolate : null;
@@ -1550,7 +1555,7 @@
     const items=m.precision?precisionSpecialItems().map(it=>[it.c,it.l]):mode==='hl'?[['#111827',T.stable],['#e2e8f0',T.lg_nodata]]:[[emptyColour,T.lg_nodata]];
     if(classOn&&m.v&&classState&&classState.mode===mode){
       const st=classState,f=v=>String(Number((m.rng?Math.pow(10,v):v).toPrecision(4))),unit=rngUnit(m);
-      const classes=CL.classLabels(st.edges,f).map((label,i)=>[colourOfValue(m,st.centres[i]),label+(unit?' '+unit:'')]);
+      const classes=CL.classLabels(st.edges,f).map((label,i)=>[m.precision?precisionClassColour(m,st.centres[i],i):colourOfValue(m,st.centres[i]),label+(unit?' '+unit:'')]);
       return {items:classes.concat(items)};
     }
     const bd=bounds(m),unit=m.rng?'log₁₀('+rngUnit(m)+')':m.u||'';

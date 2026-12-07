@@ -260,3 +260,15 @@ test('default precision classes are editable in keV, with nine classes and expli
  h.setMode('precb');assert.equal(h.get('nc-class-method').value,'manual');assert.equal(h.get('nc-class-edges').value,'0.01, 0.02, 0.05, 0.1, 1, 10, 50, 100');
  assert.equal(h.get('nc-range-max').value,'1');
 });
+
+test('all nine requested precision classes have distinct default colours, including >1000 keV',()=>{
+ const h=harness('precb');h.setMode('precb');
+ const values=[.05,.5,3,7,30,75,300,750,2000];
+ const colours=values.map(v=>h.ctx.colour([50,50,'Sn',-1,v]));
+ assert.equal(new Set(colours).size,9);
+ assert.equal(h.ctx.colour([50,50,'Sn',-1,1000]),colours[7]);
+ assert.notEqual(h.ctx.colour([50,50,'Sn',-1,1000.01]),colours[7]);
+ for(const c of colours)assert.ok(h.legend.innerHTML.includes(c));
+ vm.runInContext(cut('  function exportColorKey(){','  function exportOverlayKey(){'),h.ctx);
+ assert.deepEqual(Array.from(h.ctx.exportColorKey().items.slice(0,9),p=>p[0]),colours);
+});
