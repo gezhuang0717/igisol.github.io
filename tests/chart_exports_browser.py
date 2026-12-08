@@ -366,14 +366,14 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             page.wait_for_function("()=>{const s=document.querySelector('.nc-mine-status');return s.dataset.mineAllRows==='4'&&s.dataset.mineRows==='3'}",timeout=60000)
             assert quantity.locator("option:checked").inner_text()==chooser.locator("option:checked").inner_text()
             chart.locator("[name=nc-mine-state]").select_option("m")
-            assert status.get_attribute("data-mineRows".lower())=="1"
-            assert status.get_attribute("data-minestate")=="m"
+            assert status.get_attribute("data-mine-rows")=="1"
+            assert status.get_attribute("data-mine-state")=="m"
             assert chart.locator("[data-nc=mine-append]").is_disabled()
             raw=chart.locator("[name=nc-mine-text]").input_value()
             toggle.uncheck()
             assert chooser.is_disabled() and quantity.is_enabled() and manual_file.is_enabled()
             assert chart.locator("[name=nc-mine-text]").input_value()==raw
-            assert status.get_attribute("data-mineallrows")=="4"
+            assert status.get_attribute("data-mine-all-rows")=="4"
             assert chart.locator(".nc-mine").evaluate("(e)=>e.scrollWidth<=e.clientWidth+2")
             print("PASS opt-in NuDat selector, synced quantity/unit, state switch, and manual editing",flush=True)
             assert not errors,errors
