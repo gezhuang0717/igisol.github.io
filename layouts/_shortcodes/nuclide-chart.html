@@ -93,12 +93,21 @@
   </div>
   <p class="nc-hotkeys zg-small zg-muted"><b>{{ $t.hk_title }}:</b> {{ $t.hk_text }} <span class="nc-hotkey-status" role="status" aria-live="polite"></span></p>
   <details class="nc-mine"><summary>{{ $t.mine_title }}</summary>
+    <div class="nc-bar nc-mine-examples" data-nc-example-base="{{ "data/examples/nudat3/" | absURL }}">
+      <label>{{ index (dict "en" "Example dataset" "zh" "示例数据集" "fi" "Esimerkkiaineisto" "de" "Beispieldaten" "ja" "例示データ" "fr" "Jeu de données exemple") $k | default "Example dataset" }} <select name="nc-mine-example" disabled style="max-width:min(100%,25rem)"><option value="">{{ index (dict "en" "Choose an example…" "zh" "选择示例…" "fi" "Valitse esimerkki…" "de" "Beispiel wählen…" "ja" "例を選択…" "fr" "Choisir un exemple…") $k | default "Choose an example…" }}</option></select></label>
+      <button type="button" class="zg-btn" data-nc="mine-example-load" disabled>{{ index (dict "en" "Load and plot" "zh" "载入并绘图" "fi" "Lataa ja piirrä" "de" "Laden und zeichnen" "ja" "読み込み・描画" "fr" "Charger et tracer") $k | default "Load and plot" }}</button>
+      <a data-nc="mine-example-download" hidden download>{{ index (dict "en" "CSV download" "zh" "下载 CSV" "fi" "Lataa CSV" "de" "CSV herunterladen" "ja" "CSV ダウンロード" "fr" "Télécharger CSV") $k | default "CSV download" }}</a>
+    </div>
+    <p class="zg-small zg-muted" data-nc="mine-example-info" role="status"></p>
+    <p class="zg-small zg-muted">{{ index (dict "en" "NuDat examples retain their source units and uncertainties; they do not replace AME. Select a state to plot; the popup retains all imported states. ☆ marks an imported isomer, not proof of a new measurement." "zh" "NuDat 示例保留来源单位和误差，不替代 AME。选择核态绘图，弹窗保留全部导入态。☆ 表示导入异能态，不证明新测量。" "fi" "NuDat-arvot säilyttävät lähdeyksiköt ja epävarmuudet eivätkä korvaa AME:a. Valitse tila; ponnahdusikkuna säilyttää kaikki tilat. ☆ merkitsee tuotua isomeeria." "de" "NuDat behält Quelleneinheiten und Unsicherheiten bei und ersetzt AME nicht. Zustand zum Plotten wählen; Popup zeigt alle Zustände. ☆ kennzeichnet ein importiertes Isomer." "ja" "NuDat は元の単位と不確かさを保持し、AME を置換しません。状態を選び、ポップアップで全状態を確認できます。☆ は読込異性体です。" "fr" "NuDat conserve les unités et incertitudes sources et ne remplace pas AME. Choisir un état ; la fiche conserve tous les états. ☆ indique un isomère importé.") $k | default "NuDat examples retain their source units and uncertainties; they do not replace AME. Select a state to plot; the popup retains all imported states. ☆ marks an imported isomer, not proof of a new measurement." }} <a href="https://www.nndc.bnl.gov/nudat3/guide/" target="_blank" rel="noopener noreferrer">NNDC NuDat 3</a></p>
     <p class="zg-muted">{{ $t.mine_help }}</p>
     <p class="zg-small">{{ $t.mine_typed_help }}</p>
     <p class="zg-small"><strong>{{ $t.mine_global_assignment }}</strong></p>
     <textarea name="nc-mine-text" rows="6" spellcheck="false" aria-label="{{ $t.mine_title }}" placeholder="50,50,8"></textarea>
     <div class="nc-bar">
       <label>{{ $t.mine_file }} <input type="file" name="nc-mine-file" accept=".csv,.tsv,.txt,.json"></label>
+      <label hidden>{{ index (dict "en" "Imported state" "zh" "导入核态" "fi" "Tuotu tila" "de" "Importierter Zustand" "ja" "読込状態" "fr" "État importé") $k | default "Imported state" }} <select name="nc-mine-state"><option value="">—</option></select></label>
+      <label>{{ index (dict "en" "Chart colour scale" "zh" "核素图色标" "fi" "Kartan väriasteikko" "de" "Farbskala" "ja" "核図表の色尺度" "fr" "Échelle des couleurs") $k | default "Chart colour scale" }} <select name="nc-mine-scale"><option value="linear">{{ index (dict "en" "Linear" "zh" "线性" "fi" "Lineaarinen" "de" "Linear" "ja" "線形" "fr" "Linéaire") $k | default "Linear" }}</option><option value="log">{{ index (dict "en" "Logarithmic" "zh" "对数" "fi" "Logaritminen" "de" "Logarithmisch" "ja" "対数" "fr" "Logarithmique") $k | default "Logarithmic" }}</option><option value="diverging">{{ index (dict "en" "Zero-centred" "zh" "零中心" "fi" "Nollakeskinen" "de" "Nullzentriert" "ja" "ゼロ中心" "fr" "Centrée sur zéro") $k | default "Zero-centred" }}</option></select></label>
       <label>{{ $t.mine_column }} <select name="nc-mine-col"></select></label>
       <label>{{ $t.mine_quantity }} <select name="nc-mine-quantity"></select></label>
       <label>{{ $t.mine_unit }} <select name="nc-mine-unit"></select></label>
