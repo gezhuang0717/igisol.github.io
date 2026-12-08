@@ -231,7 +231,8 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             saved=get_download(page,evidence.locator("[data-nc-evidence-save='csv']"),temp,"expanded-162Ta-csv",".csv")
             with saved.open(encoding="utf-8-sig",newline="") as stream:
                 evidence_rows=list(csv.DictReader(stream))
-            assert evidence_rows and all(r["state_id"]=="73-89-0" and r["edition"]=="2026" and r["export_schema"]=="ame2026-scientific-evidence-v2" for r in evidence_rows)
+            assert evidence_rows and all(r["state_id"]=="73-89-0" and r["edition"]=="2026" and r["export_schema"]=="ame2026-scientific-evidence-v3" for r in evidence_rows)
+            assert {"associated_reference_role","associated_reference_keys","associated_doi_urls","associated_source_urls","related_resource_urls","doi_verification_sources"} <= set(evidence_rows[0])
             assert any(r["section"]=="input_equation_candidate" and "1986RU05" in r["reference_key"] for r in evidence_rows)
             assert all(not r["published_influence_percent"] for r in evidence_rows if r["section"]=="input_equation_candidate")
             report=get_download(page,evidence.locator("[data-nc-evidence-save='txt']"),temp,"expanded-162Ta-txt",".txt").read_text(encoding="utf-8-sig")
@@ -301,12 +302,16 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert box["width"]>=370 and box["x"]>=0 and box["x"]+box["width"]<=392,box
             assert box["y"]>=0 and box["y"]+box["height"]<=846,box
             assert modal.locator(".nc-card").evaluate("(e)=>e.scrollWidth<=e.clientWidth+2")
-            assert evidence.locator(".nc-reference-scroll[data-nc-ref-columns='8']").evaluate("(e)=>e.scrollWidth>e.clientWidth")
+            stacked=evidence.locator(".nc-reference-scroll[data-nc-ref-columns='8']")
+            assert stacked.evaluate("(e)=>e.scrollWidth<=e.clientWidth+2")
+            assert stacked.locator("tbody tr").first.evaluate("(e)=>getComputedStyle(e).display==='block'")
+            assert stacked.locator("tbody td").first.get_attribute("data-label")
+            assert stacked.locator("tbody td").first.evaluate("(e)=>getComputedStyle(e).display==='block'")
             assert evidence.get_attribute("data-ref-state")=="73-89-0"
             modal.locator(".nc-collapse-button").click()
             modal.wait_for(state="hidden")
             assert chart.locator(".nc-stage > .nc-card").is_visible()
-            print("PASS mobile expanded publication reader: viewport and independent table scrolling",flush=True)
+            print("PASS mobile expanded publication reader: viewport and labeled stacked rows",flush=True)
             if page.evaluate("()=>!!window.MediaRecorder && !!HTMLCanvasElement.prototype.captureStream"):
                 movie=get_download(page,chart.locator("[data-nc=video]"),temp,"chart-tour",(".mp4",".webm"),timeout=90000)
                 with movie.open("rb") as f: head=f.read(16)
