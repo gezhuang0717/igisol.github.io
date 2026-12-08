@@ -98,3 +98,21 @@ test("162Dy and 182W averaged inputs, equation sums, six languages and conservat
  assert.ok(E.serializeEvidence(find("66-96-0"),"66-96-0","txt").includes("10.1016/0375-9474(89)90280-7"));
  for(const j of shards)for(const [id,r] of Object.entries(j.states)){const rows=E.evidenceTable(j,id);assert.equal(rows.filter(x=>x.section==="published_equation_influence").length,r[6].length);assert.ok(rows.filter(x=>x.section==="input_equation_candidate").every(x=>x.published_influence_percent===undefined));}
 });
+
+test("all averaged primary rows are exported; unresolved short keys stay explicitly unverified",()=>{
+ let count=0;
+ for(const j of shards)for(const [id,r] of Object.entries(j.states)){
+  const rows=E.evidenceTable(j,id),sel=E.selectedEvidence(j,id);
+  for(const [i,t] of r[6].entries()){
+   const g=E.averagedGroup(j,t);if(!g)continue;count++;
+   if(j.equations[t[3]+"ave."]){
+    assert.ok(Object.hasOwn(sel.input_candidates,t[3]+"ave."));
+    assert.ok(rows.some(x=>x.section==="input_equation_candidate"&&x.equation===t[3]+"ave."&&x.reference_field==="average"));
+   }
+   const out=rows.filter(x=>x.section==="published_equation_influence")[i],unresolved=g.keys.filter(k=>!j.bibliography[k]);
+   assert.equal(out.average_member_unresolved_reference_tokens,unresolved.join(" | "));
+   assert.equal(out.reference_key,"");
+  }
+ }
+ assert.equal(count,918);
+});

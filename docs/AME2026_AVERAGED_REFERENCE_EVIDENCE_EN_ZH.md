@@ -9,3 +9,6 @@ Select exact Z-N-state in AME2026. A listed influence belongs to the measurement
 
 ## Verification
 Focused 162Dy and 182W, six-language render and export checks passed. All evaluated data and archived shards remain unchanged. Full audited extraction deployment, full DOI resolution, site CI and actual JYU installation remain separate gates.
+
+## Follow-up full-state audit
+All 6,151 state records and 3,421 terms checked on the actual committed renderer; 918 averaged-input candidate groups. The audit found 116 cases where the old token mention index did not include the separate ave. key, now explicitly selected. 27 average-member occurrences contain unresolved short tokens; exports retain these in separate fields and provide a clearly unverified NSR lookup only if syntactically valid. These are not verified citations. / 全核态检查发现并修复 116 例漏选平均一级输入；27 例未解析简称保留原始值，明确标记未核实查询，不伪造文献链接。
