@@ -78,7 +78,7 @@
       const edition=$('zg-u-edition')?.value||'2026',constants=conversionConstants(edition);
       const f=convert($('zg-u-v').value,$('zg-u-unit').value,$('zg-u-a').value,edition);
       const source=$('zg-u-constants');if(source)source.textContent='1 u = '+constants.uKeV.toFixed(5)+' keV/c² = '+constants.uKg.toExponential(11)+' kg ('+constants.version+'); σ = '+constants.uKeVSigma+' keV/c², '+constants.uKgSigma.toExponential(1)+' kg.';
-      const rows=[['u',fmt(f.u,12)],['keV/c²',fmt(f.keV,6)],['MeV/c²',fmt(f.MeV,9)],['kg',f.kg.toExponential(9)]];
+      const rows=[['u',fmt(f.u,12)],['keV/c²',fmt(f.keV,6)],['MeV/c²',fmt(f.MeV,9)],['kg',f.kg.toExponential(11)]];
       if(f.ME!==null)rows.push([L.me,fmt(f.ME,4)+' keV']);
       for(const [label,value]of rows){const tr=host.document.createElement('tr'),th=host.document.createElement('th'),td=host.document.createElement('td');th.textContent=label;td.textContent=value;tr.append(th,td);out.append(tr);}
     }catch(_){message.textContent=L.invalid_converter;}

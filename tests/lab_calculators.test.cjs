@@ -36,3 +36,5 @@ test('AME2026 is the default mass converter; historical CODATA2018 remains selec
  }
  assert.throws(()=>L.convert(1,'u',1,'2016'));
 });
+
+test('kg conversion retains source digits',()=>{assert.equal(L.convert(1,'u','').kg.toExponential(11),'1.66053906892e-27'); assert.equal(L.convert(1,'u','','2020').kg.toExponential(11),'1.66053906660e-27');assert.match(require('node:fs').readFileSync(require.resolve('../static/js/lab-calculators.js'),'utf8'),/f\.kg\.toExponential\(11\)/);});
