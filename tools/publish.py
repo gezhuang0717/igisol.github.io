@@ -219,6 +219,39 @@ def check_links(g, base_url):
     return g.record("link check (internal)", not missing, f"{len(missing)} broken, {len(external)} external links not fetched", missing)
 
 
+
+# Explicit route gate: these pages can be present in public/ while a bad
+# root-relative URL still points outside a subdirectory deployment.
+CONSTANTS_ROUTES = ("constants/index.html", "constants/physical_constants.csv",
+                    "constants/reference_masses.csv", "constants/calculation_conventions.txt")
+
+def check_required_routes(g, base_url, menu_pages=None):
+    if menu_pages is None:
+        import yaml
+        cfg = yaml.safe_load((ROOT / "site.yaml").read_text(encoding="utf-8"))
+        menu_pages = tuple(x["page"].strip("/") for x in cfg["menu"] if x.get("page"))
+    base_url = base_url.rstrip("/") + "/"
+    zh = "zh-hans/" if (PUBLIC / "zh-hans/index.html").is_file() else "zh/"
+    prefixes = ("", zh, "fi/", "de/", "ja/", "fr/")
+    required = set(CONSTANTS_ROUTES) | {"fr/index.html"} | {
+        "fr/" + p + "/index.html" for p in menu_pages}
+    required |= {p + "lab/index.html" for p in prefixes}
+    failures = [r for r in sorted(required) if not (PUBLIC / r).is_file()]
+    expected = {urllib.parse.urljoin(base_url, r) for r in CONSTANTS_ROUTES}
+    for prefix in prefixes:
+        rel = prefix + "lab/index.html"
+        file = PUBLIC / rel
+        if not file.is_file():
+            continue
+        links = Links()
+        links.feed(file.read_text(encoding="utf-8"))
+        actual = {urllib.parse.urljoin(urllib.parse.urljoin(base_url, prefix+"lab/"), u)
+                  for u in links.urls}
+        failures.extend(rel + " → " + url for url in sorted(expected-actual))
+    return g.record("French routes and constants links", not failures,
+                    f"{len(failures)} missing or wrong-base routes", failures)
+
+
 def inspect_public(g):
     bad, total = [], 0
     hits = []
@@ -250,6 +283,7 @@ def run_gate(base_url=SITE_URL) -> Gate:
     check_geo(g)
     if build(g, base_url):
         check_links(g, base_url)
+        check_required_routes(g, base_url)
         inspect_public(g)
     rev = run(["git", "rev-parse", "--short", "HEAD"]).stdout.strip()
     REPORT.write_text(json.dumps({"checked_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
@@ -323,6 +357,7 @@ def main():
         sys.exit(0 if run_gate(a.base_url).ok else 1)
     if a.cmd == "links":
         g = Gate(); check_links(g, a.base_url)
+        check_required_routes(g, a.base_url)
         sys.exit(0 if g.ok else 1)
     push(a)
 

@@ -23,3 +23,18 @@ test('mass conversion and ME are invariant to input unit, with optional integer 
  assert.equal(L.resolving(12,12).R,null);
  assert.equal(L.resolving(10,11).R,10.5);
 });
+
+test('AME2026 is the default mass converter; historical CODATA2018 remains selectable',()=>{
+ const a=L.convert(1,'u',1),b=L.convert(1,'u',1,'2020');
+ assert.equal(a.keV,931494.10372);assert.equal(a.kg,1.66053906892e-27);
+ assert.equal(b.keV,931494.10242);assert.equal(b.kg,1.66053906660e-27);
+ assert.equal(L.conversionConstants().uKeVSigma,.00029);
+ assert.equal(L.conversionConstants().uKgSigma,5.2e-37);
+ for(const year of ['2020','2026']) for(const unit of ['keV','MeV','kg']){
+   const x=L.convert(99.938649252,'u',100,year),y=L.convert(x[unit],unit,100,year);
+   assert.ok(Math.abs(x.ME-y.ME)<1e-7);
+ }
+ assert.throws(()=>L.convert(1,'u',1,'2016'));
+});
+
+test('kg conversion retains source digits',()=>{assert.equal(L.convert(1,'u','').kg.toExponential(11),'1.66053906892e-27'); assert.equal(L.convert(1,'u','','2020').kg.toExponential(11),'1.66053906660e-27');assert.match(require('node:fs').readFileSync(require.resolve('../static/js/lab-calculators.js'),'utf8'),/f\.kg\.toExponential\(11\)/);});
