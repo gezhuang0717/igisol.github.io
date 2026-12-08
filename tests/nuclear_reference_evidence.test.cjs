@@ -148,3 +148,10 @@ test("legacy average candidates cannot follow the primary average on a later PDF
  j.equations[t[3]].push(late);
  assert.ok(!E.association(j,t).rows.includes(late));
 });
+
+test("ambiguous primary candidate is not assigned a unique paper or average",()=>{
+ const j=structuredClone(find("74-108-0")),t=j.states["74-108-0"][6][0];
+ j.equations[t[3]].push(["291","1","1 1","1 1","97Pr02",["1997PR02"],""]);
+ assert.equal(E.primaryKey(j,t),null);
+ assert.notEqual(E.association(j,t).role,"averaged_input_contributor");
+});
