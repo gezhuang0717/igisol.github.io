@@ -128,3 +128,23 @@ test("verified Dy chapter and three W average-member DOI links preserve publishe
  for(const doi of ["10.1016/S0375-9474(96)00429-0","10.1016/j.nuclphysa.2010.12.008","10.1103/PhysRevC.89.014606"])assert.ok(b.associated_doi_urls.includes(doi),doi);
  assert.equal(b.associated_reference_role,"averaged_input_contributor");
 });
+
+test("legacy unresolved tokens never enter resolved bibliography keys",()=>{
+ for(const j of shards)for(const[id] of Object.entries(j.states)){
+  for(const r of E.evidenceTable(j,id)){
+   for(const f of ["reference_key","associated_reference_keys"])
+    if(r[f])assert.ok(r[f].split(" | ").every(k=>Object.hasOwn(j.bibliography,k)),id+" "+f);
+  }
+ }
+ const j=structuredClone(find("66-96-0")),t=j.states["66-96-0"][6][0],a=j.equations[t[3]][0];
+ a[5]=["75Ro01"];
+ const r=E.evidenceTable(j,"66-96-0").find(x=>x.published_influence_percent==="100.0");
+ assert.ok(r.associated_unresolved_reference_tokens.includes("75Ro01"));
+ assert.ok(!r.associated_reference_keys.includes("75Ro01"));
+ assert.ok(r.associated_nsr_candidate_urls.includes("1975RO01"));
+});
+test("legacy average candidates cannot follow the primary average on a later PDF page",()=>{
+ const j=structuredClone(find("66-96-0")),t=j.states["66-96-0"][6][0],late=["263","–","1 2","","99Ab01",["99Ab01"],""];
+ j.equations[t[3]].push(late);
+ assert.ok(!E.association(j,t).rows.includes(late));
+});

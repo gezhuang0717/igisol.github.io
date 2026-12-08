@@ -35,3 +35,9 @@ Run `node --test tests/nuclear_reference_evidence.test.cjs`. The candidate rende
 - CSV/TXT now separates original publication/chapter links, identification sources and related resources. 182W average has three independently verified DOI links (1997PR02, 2011BO09, 2014HU02); individual publication influences are not assigned.
 
 中文：补充 2011BO09 的 DOI 与 2006FI.A 的原书章节链接，后者依据 IAEA 官方目录、作者与页码匹配；未能直接核对 PDF 图像，保留原始引文及关联数据库，未编造 DOI。原始影响系数不改变。
+
+## Additional audit: unresolved reference tokens and average grouping
+
+The legacy source arrays lack PDF row coordinates. Candidate average members are limited to dash-coded inputs on or before the primary average page and, where a shared equation array permits it, preceding that primary record. Their membership is not independently verified. An exhaustive preflight on 6151 states and 3421 influence terms produced 918 candidate groups and 2288 member occurrences. 90 unresolved associated tokens are preserved separately in the CSV/TXT fields `associated_unresolved_reference_tokens` and `unresolved_reference_tokens`; they are not resolved bibliography keys. NSR lookup candidates are explicitly labeled. The separate audited December 8 release has coordinate-level grouping and remains the scientific reference dataset. All 85960 targeted assertions passed before committing; full native CI is required for deployment.
+
+中文：旧版分片没有 PDF 行坐标；平均输入候选仅保留平均一级记录所在页或之前的短横线输入，共用方程数组时还检查行顺序。未解析的参考记号在 CSV/TXT 中独立保存，不伪装成已匹配文献键。NSR 候选查询不等于已核实原始论文。完整审计数据仍以独立的 12 月 8 日版为准。
