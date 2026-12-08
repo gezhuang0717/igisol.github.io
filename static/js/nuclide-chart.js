@@ -1979,7 +1979,7 @@
     }
     syncUnits();
 
-    const stateS=q('nc-mine-state'),scaleS=q('nc-mine-scale'),exampleS=q('nc-mine-example'),exampleButton=root.querySelector('[data-nc=mine-example-load]'),exampleDownload=root.querySelector('[data-nc=mine-example-download]'),exampleInfo=root.querySelector('[data-nc=mine-example-info]');
+    const exampleToggle=q('nc-mine-use-examples'),stateS=q('nc-mine-state'),scaleS=q('nc-mine-scale'),exampleS=q('nc-mine-example'),exampleButton=root.querySelector('[data-nc=mine-example-load]'),exampleDownload=root.querySelector('[data-nc=mine-example-download]'),exampleInfo=root.querySelector('[data-nc=mine-example-info]');
     const lang=(document.documentElement.lang||'en').split('-')[0];
     const mineWords=({en:['Legacy / unspecified','Coordinate observable','Ground state','Isomer record','Multiple records: use the measurement table','Nonpositive values (log excluded)','Imported records','Source state (not necessarily an isomer)'],
       zh:['未指定核态','核素坐标物理量','基态','导入异能态','多记录：请查看测量表','非正值（不进入对数色标）','导入记录','源核态（未必为异能态）'],
@@ -1995,38 +1995,81 @@
       stateS.value=ids.includes(preferred)?preferred:ids[0]||'';
       stateS.parentElement.hidden=ids.length<=1;
     }
-    let presets=new Map(),cataloguePromise=null,exampleRequest=0;
+    let presets=new Map(),cataloguePromise=null,exampleRequest=0,loadedExample=null,loadingExample=false;
+    const applyB=root.querySelector('[data-nc=mine-apply]');
+    const exampleMode=()=>exampleToggle.checked;
+    const readyWord=({zh:'已载入',fr:'Chargé',fi:'Ladattu',de:'Geladen',ja:'読込済み'})[lang]||'Loaded';
     const baseURL=root.querySelector('[data-nc-example-base]')?.dataset.ncExampleBase;
     function presetURL(name){if(!/^[A-Za-z0-9_]+\.csv$/.test(name))throw Error('Invalid example filename');return new URL(name,new URL(baseURL,document.baseURI)).href;}
     async function readExample(url){const response=await fetch(url);if(!response.ok)throw Error('HTTP '+response.status);return response.text();}
-    function updateExampleInfo(){const p=presets.get(exampleS.value);exampleButton.disabled=!p;exampleDownload.hidden=!p;if(p){exampleDownload.href=presetURL(p.filename);exampleDownload.download=p.filename;exampleInfo.textContent=p.label+' · '+p.rows+' rows · '+p.unit+' · '+p.note;}else{exampleDownload.removeAttribute('href');exampleInfo.textContent='';}}
+    function syncExampleMode(){
+      const enabled=exampleMode(),p=presets.get(exampleS.value);
+      exampleS.disabled=!enabled||!presets.size;
+      exampleButton.disabled=!enabled||!p||loadingExample;
+      exampleDownload.hidden=!enabled||!p;
+      if(enabled&&p){exampleDownload.href=presetURL(p.filename);exampleDownload.download=p.filename;}else exampleDownload.removeAttribute('href');
+      // Keep the scientific meaning visible without changing the custom
+      // observable adapter into a mass-adoption or unit-conversion command.
+      const current=enabled&&loadedExample?loadedExample:null;
+      const custom=quantityS.querySelector('option[value=custom]');
+      if(custom)custom.textContent=current?current.label:T.mine_custom;
+      const unit=unitS.querySelector('option[value=custom]');
+      if(unit)unit.textContent=current?current.unit:T.mine_custom;
+      for(const field of [fileI,colS,quantityS,unitS,customUnit,sigmaS,labelI,referenceI,applyB])field.disabled=enabled;
+      ta.readOnly=enabled;
+      root.querySelector('.nc-mine').dataset.exampleMode=enabled?'true':'false';
+      if(!enabled)exampleInfo.textContent='';
+    }
+    function updateExampleInfo(){
+      syncExampleMode();
+      if(!exampleMode())return;
+      const p=presets.get(exampleS.value);
+      if(!p){exampleInfo.textContent='';return;}
+      exampleInfo.textContent=(loadedExample?.filename===p.filename&&!loadingExample?readyWord+' · ':'')+p.label+' · '+p.rows+' rows · '+p.unit+' · '+p.note;
+    }
     function loadCatalogue(){
       if(cataloguePromise)return cataloguePromise;
       cataloguePromise=readExample(presetURL('catalogue.csv')).then(text=>{
         const {header,rows}=UD.table(text);
         if(!header?.includes('filename')||!header.includes('unit'))throw Error('Invalid example catalogue');
-        const groups=new Map();
-        for(const row of rows){const p=Object.fromEntries(header.map((h,i)=>[h,row[i]??'']));presetURL(p.filename);if(presets.has(p.filename))throw Error('Duplicate example');presets.set(p.filename,p);
+        const groups=new Map(),next=new Map();
+        for(const row of rows){const p=Object.fromEntries(header.map((h,i)=>[h,row[i]??'']));presetURL(p.filename);if(next.has(p.filename))throw Error('Duplicate example');next.set(p.filename,p);
           if(!groups.has(p.group)){const g=document.createElement('optgroup');g.label=p.group;groups.set(p.group,g);}
           groups.get(p.group).append(option(p.filename,p.label));}
-        exampleS.append(...groups.values());exampleS.disabled=false;updateExampleInfo();
-      }).catch(e=>{cataloguePromise=null;presets.clear();exampleInfo.textContent=(T.error_prefix||'Check input: ')+e.message;});
+        if(!next.size)throw Error('Empty example catalogue');
+        presets=next;exampleS.append(...groups.values());updateExampleInfo();
+      }).catch(e=>{cataloguePromise=null;presets.clear();syncExampleMode();if(exampleMode())exampleInfo.textContent=(T.error_prefix||'Check input: ')+e.message;});
       return cataloguePromise;
     }
-    root.querySelector('.nc-mine').addEventListener('toggle',()=>{if(root.querySelector('.nc-mine').open)loadCatalogue();});
-    if(root.querySelector('.nc-mine').open)loadCatalogue();
-    exampleS.onchange=()=>{exampleRequest++;updateExampleInfo();};
-    exampleButton.onclick=async()=>{
-      const p=presets.get(exampleS.value);if(!p)return;
-      const request=++exampleRequest;exampleButton.disabled=true;
-      try{const text=await readExample(presetURL(p.filename));if(request!==exampleRequest)return;
+    async function loadSelectedExample(){
+      if(!exampleMode())return;
+      const p=presets.get(exampleS.value);
+      if(!p){exampleRequest++;loadingExample=false;updateExampleInfo();return;}
+      const request=++exampleRequest;loadingExample=true;updateExampleInfo();
+      try{
+        const text=await readExample(presetURL(p.filename));
+        if(request!==exampleRequest||!exampleMode())return;
         const parsed=UD.parse(text,{symbolToZ:symbolMap()});
         if(!parsed.rows.length)throw Error('No numeric example rows');
+        const sigma=parsed.valueColumns.includes('sigma')?'sigma':'',ids=UD.stateChoices(parsed);
+        const state=ids.includes('g')?'g':ids[0];
+        TD.adapt(parsed,{quantity:'custom',unit:'custom',customUnit:p.unit,valueColumn:'value',sigmaColumn:sigma,label:p.label,reference:p.source,state});
         quantityS.value='custom';syncUnits();customUnit.value=p.unit;labelI.value=p.label;referenceI.value=p.source;scaleS.value=p.scale;
-        columns(parsed,'value',parsed.valueColumns.includes('sigma')?'sigma':'');syncStates(parsed,'g');
-        ta.value=text;USER.parsed=parsed;build(true);
-      }catch(e){if(request===exampleRequest)inputError(e);}finally{if(request===exampleRequest)updateExampleInfo();}
+        columns(parsed,'value',sigma);syncStates(parsed,state);
+        ta.value=text;USER.parsed=parsed;loadedExample=p;
+        if(!build(true))throw Error('Example plot could not be built');
+        loadingExample=false;updateExampleInfo();
+      }catch(e){if(request===exampleRequest&&exampleMode()){loadingExample=false;syncExampleMode();exampleInfo.textContent=(T.error_prefix||'Check input: ')+e.message;inputError(e);}}
+    }
+    exampleToggle.onchange=()=>{
+      exampleRequest++;loadingExample=false;
+      if(!exampleMode()){exampleS.value='';loadedExample=null;syncExampleMode();return;}
+      syncExampleMode();loadCatalogue();
     };
+    exampleS.onchange=loadSelectedExample;
+    exampleButton.onclick=loadSelectedExample;
+    // Unchecked by default; no catalogue or example fetch before opt-in.
+    syncExampleMode();
 
     const options=()=>({quantity:quantityS.value,unit:unitS.value,customUnit:customUnit.value,valueColumn:colS.value,sigmaColumn:sigmaS.value,label:labelI.value,reference:referenceI.value,state:stateS.value,scale:scaleS.value});
     function inputError(e){status.textContent=(T.error_prefix||'Check input: ')+(T['mine_error_'+e.message]||e.message);appendB.disabled=replaceB.disabled=true;}
@@ -2070,7 +2113,8 @@
       }catch(e){inputError(e);return false;}
     }
     function apply(){
-      exampleRequest++;
+      if(exampleMode())return;
+      exampleRequest++;loadedExample=null;syncExampleMode();
       try{
         let text=ta.value,settings=null;
         if(TD.isPortable(text)){
@@ -2089,7 +2133,7 @@
       }catch(e){inputError(e);}
     }
     root.querySelector('[data-nc="mine-apply"]').onclick = apply;
-    root.querySelector('[data-nc="mine-clear"]').onclick = () => { exampleRequest++; USER.map = new Map(); USER.byCoordinate=new Map();USER.isomers=new Set();USER.parsed = USER.typed = null;USER.scale='linear';MODES.mine.div=false;MODES.mine.u='';stateS.replaceChildren();stateS.parentElement.hidden=true;scaleS.value='linear';delete status.dataset.mineReady;delete status.dataset.mineRows;delete status.dataset.mineAllRows;delete status.dataset.mineState;delete status.dataset.mineScale;delete status.dataset.mineUnit; autoCache.clear(); manualRange = null; rangeByQuantity.delete('mine'); ta.value = ""; colS.replaceChildren();sigmaS.replaceChildren(option('',T.mine_unknown));appendB.disabled=replaceB.disabled=true; status.textContent = "";root.querySelector('.nc-mine-preview').textContent=''; if (mode === "mine") { syncRange(); redraw(); }plotChain(); };
+    root.querySelector('[data-nc="mine-clear"]').onclick = () => { exampleRequest++;exampleToggle.checked=false;exampleS.value='';loadedExample=null;loadingExample=false;syncExampleMode(); USER.map = new Map(); USER.byCoordinate=new Map();USER.isomers=new Set();USER.parsed = USER.typed = null;USER.scale='linear';MODES.mine.div=false;MODES.mine.u='';stateS.replaceChildren();stateS.parentElement.hidden=true;scaleS.value='linear';delete status.dataset.mineReady;delete status.dataset.mineRows;delete status.dataset.mineAllRows;delete status.dataset.mineState;delete status.dataset.mineScale;delete status.dataset.mineUnit; autoCache.clear(); manualRange = null; rangeByQuantity.delete('mine'); ta.value = ""; colS.replaceChildren();sigmaS.replaceChildren(option('',T.mine_unknown));appendB.disabled=replaceB.disabled=true; status.textContent = "";root.querySelector('.nc-mine-preview').textContent=''; if (mode === "mine") { syncRange(); redraw(); }plotChain(); };
     stateS.onchange=scaleS.onchange=()=>build(true);
     colS.onchange=()=>{if(sigmaS.value===colS.value)sigmaS.value='';build();};sigmaS.onchange=unitS.onchange=()=>build();
     quantityS.onchange=()=>{syncUnits();build();};for(const input of [customUnit,labelI,referenceI])input.addEventListener('change',()=>build());
@@ -2101,7 +2145,7 @@
     }
     root.querySelector('[data-nc=mine-save]').onclick=()=>saveTyped('csv');
     const saveTXT=root.querySelector('[data-nc=mine-save-txt]');if(saveTXT)saveTXT.onclick=()=>saveTyped('txt');
-    fileI.onchange = async () => { exampleRequest++;const f = fileI.files[0]; if (!f) return; try { if (f.size > 5000000) throw Error("file larger than 5 MB"); ta.value = await f.text(); apply(); } catch (e) { status.textContent = (T.error_prefix || "Check input: ") + e.message; } finally { fileI.value = ""; } };
+    fileI.onchange = async () => { const request=++exampleRequest;const f = fileI.files[0]; if (!f) return; try { if (f.size > 5000000) throw Error("file larger than 5 MB"); const raw=await f.text();if(request!==exampleRequest||exampleMode())return;ta.value=raw;apply(); } catch (e) { status.textContent = (T.error_prefix || "Check input: ") + e.message; } finally { fileI.value = ""; } };
   }
   root.querySelector('[name=nc-ame-foreground]')?.addEventListener('change',()=>{
     autoCache.clear();drawLegend();draw();drawStats();syncColourControls();updateChartCount();

@@ -7,3 +7,7 @@ My data is one collapsible section: select an example, Load and plot, or choose 
 Chart supports linear, logarithmic and zero-centred colour scales. Log excludes nonpositive values from the colour range without changing raw values; these cells are marked grey. Chain plots retain the raw linear observable, units and uncertainties; non-ground/source state chains do not draw connecting lines. No automatic mass adoption for coordinate or isomer states. A future dedicated X-Y web workspace and fully state-resolved multi-series chart remain outside this candidate.
 
 中文：示例仅为公开 NNDC、已发表银同位素与评价 114Ag 数据；不公开私有综述。不同核态不再覆盖。选择核态后显示核素图，弹窗保留全部导入记录；☆ 为导入异能态标志，不是测量证明。对数色标不改变原始值，非正值单独标识。输出 CSV/TXT，保留旧 JSON 输入兼容。链图保留原始数值与误差。后续独立交叉变量网页及多核态同时绘图尚未完成。
+
+## Example opt-in / 示例开关
+Default unchecked; the selector is disabled and no catalogue is fetched. Checking enables the example list; selecting a dataset immediately loads it and synchronizes the visible input quantity option, source unit, label, reference, sigma column and recommended chart scale. Internally it remains a custom observable, never an automatically adopted mass. Manual data editing is locked while the example mode is on; state and colour scale remain adjustable. Unchecking unlocks manual editing and retains loaded data; clear removes it. Stale fetches are ignored after unchecking or another selection. Browser regression is part of the existing chart acceptance test.
+中文：默认关闭且不请求示例目录。勾选后启用下拉框，选择即载入并同步物理量名称、单位、误差、标签与色标；不自动替代质量表。关闭后保留数据并允许手动编辑。核态和色标可调整。
