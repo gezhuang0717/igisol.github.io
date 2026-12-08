@@ -1,0 +1,45 @@
+filename,group,label,unit,scale,source,rows,numeric_sigma,note
+NuDat3_binding_energy_per_nucleon.csv,Mass systematics,NuDat 3 · BE/A,keV/nucleon,linear,https://www.nndc.bnl.gov/nudat3/,3558,3558,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_binding_energy_LDM_fit_residual.csv,Mass systematics,NuDat 3 · (BE-LDM)/A,keV/nucleon,diverging,https://www.nndc.bnl.gov/nudat3/,3558,3558,Per nucleon per NuDat guide; not divided again.
+NuDat3_neutron_pairing_gap.csv,Mass systematics,NuDat 3 · Neutron pairing gap,keV,diverging,https://www.nndc.bnl.gov/nudat3/,3321,3321,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_quadrupole_deformation_beta2.csv,Nuclear structure,NuDat 3 · β₂,1,linear,https://www.nndc.bnl.gov/nudat3/,410,410,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_BE2_transition_ratio.csv,Nuclear structure,NuDat 3 · B(E2; 4→2) / B(E2; 2→0),1,linear,https://www.nndc.bnl.gov/nudat3/,241,241,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_Q_beta_minus.csv,Decay Q values,NuDat 3 · Q(β−),keV,diverging,https://www.nndc.bnl.gov/nudat3/,3263,3263,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_Q_electron_capture.csv,Decay Q values,NuDat 3 · Q(EC),keV,diverging,https://www.nndc.bnl.gov/nudat3/,3263,3263,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_Q_beta_plus.csv,Decay Q values,NuDat 3 · Q(β+),keV,diverging,https://www.nndc.bnl.gov/nudat3/,3263,3263,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_Q_alpha.csv,Decay Q values,NuDat 3 · Q(α),keV,diverging,https://www.nndc.bnl.gov/nudat3/,3414,3414,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_delta_Q_alpha.csv,Decay Q values,NuDat 3 · ΔQ(α),keV,diverging,https://www.nndc.bnl.gov/nudat3/,3270,3270,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_Q_double_beta_minus.csv,Decay Q values,NuDat 3 · Q(2β−),keV,diverging,https://www.nndc.bnl.gov/nudat3/,2970,2970,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_Q_double_EC.csv,Decay Q values,NuDat 3 · Q(2EC),keV,diverging,https://www.nndc.bnl.gov/nudat3/,2970,2970,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_Q_EC_proton.csv,Decay Q values,NuDat 3 · Q(ECp),keV,diverging,https://www.nndc.bnl.gov/nudat3/,3086,3086,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_Q_beta_minus_1n.csv,Decay Q values,NuDat 3 · Q(β−n),keV,diverging,https://www.nndc.bnl.gov/nudat3/,3145,3145,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_Q_beta_minus_2n.csv,Decay Q values,NuDat 3 · Q(β−2n),keV,diverging,https://www.nndc.bnl.gov/nudat3/,3025,3025,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_neutron_separation_energy.csv,Separation energies,NuDat 3 · Sₙ,keV,diverging,https://www.nndc.bnl.gov/nudat3/,3440,3440,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_proton_separation_energy.csv,Separation energies,NuDat 3 · Sₚ,keV,diverging,https://www.nndc.bnl.gov/nudat3/,3380,3380,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_two_neutron_separation_energy.csv,Separation energies,NuDat 3 · S₂ₙ,keV,diverging,https://www.nndc.bnl.gov/nudat3/,3321,3321,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_two_proton_separation_energy.csv,Separation energies,NuDat 3 · S₂ₚ,keV,diverging,https://www.nndc.bnl.gov/nudat3/,3203,3203,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_first_excited_state_energy.csv,Excited states,NuDat 3 · First excited state,keV,log,https://www.nndc.bnl.gov/nudat3/,2233,2113,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_E2plus_first.csv,Excited states,NuDat 3 · E(2₁⁺),keV,log,https://www.nndc.bnl.gov/nudat3/,666,642,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_E2plus_second.csv,Excited states,NuDat 3 · E(2₂⁺),keV,log,https://www.nndc.bnl.gov/nudat3/,434,429,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_E3minus_first.csv,Excited states,NuDat 3 · E(3₁⁻),keV,log,https://www.nndc.bnl.gov/nudat3/,328,321,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_E4plus_first.csv,Excited states,NuDat 3 · E(4₁⁺),keV,log,https://www.nndc.bnl.gov/nudat3/,611,594,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_E0plus_first.csv,Excited states,NuDat 3 · First excited 0⁺ (NuDat field),keV,log,https://www.nndc.bnl.gov/nudat3/,362,349,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_R42_energy_ratio.csv,Excited states,NuDat 3 · R₄₂,1,linear,https://www.nndc.bnl.gov/nudat3/,611,596,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_thermal_neutron_capture_cross_section.csv,Cross sections,"NuDat 3 · Thermal σ(n,γ)",b,log,https://www.nndc.bnl.gov/nudat3/,378,0,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_thermal_neutron_fission_cross_section.csv,Cross sections,"NuDat 3 · Thermal σ(n,F)",b,log,https://www.nndc.bnl.gov/nudat3/,55,0,NNDC source snapshot 2026-12-09; not AME2026.
+NuDat3_independent_fission_yield_U235.csv,Fission yields,NuDat 3 · U235 independent fission yield,fraction per fission,log,https://www.nndc.bnl.gov/nudat3/,1006,1006,Source fraction; zero retained; no renormalization.
+NuDat3_cumulative_fission_yield_U235.csv,Fission yields,NuDat 3 · U235 cumulative fission yield,fraction per fission,log,https://www.nndc.bnl.gov/nudat3/,1006,1006,Source fraction; zero retained; no renormalization.
+NuDat3_independent_fission_yield_U238.csv,Fission yields,NuDat 3 · U238 independent fission yield,fraction per fission,log,https://www.nndc.bnl.gov/nudat3/,1015,1015,Source fraction; zero retained; no renormalization.
+NuDat3_cumulative_fission_yield_U238.csv,Fission yields,NuDat 3 · U238 cumulative fission yield,fraction per fission,log,https://www.nndc.bnl.gov/nudat3/,1015,1015,Source fraction; zero retained; no renormalization.
+NuDat3_independent_fission_yield_Pu239.csv,Fission yields,NuDat 3 · Pu239 independent fission yield,fraction per fission,log,https://www.nndc.bnl.gov/nudat3/,995,995,Source fraction; zero retained; no renormalization.
+NuDat3_cumulative_fission_yield_Pu239.csv,Fission yields,NuDat 3 · Pu239 cumulative fission yield,fraction per fission,log,https://www.nndc.bnl.gov/nudat3/,995,995,Source fraction; zero retained; no renormalization.
+NuDat3_independent_fission_yield_Pu241.csv,Fission yields,NuDat 3 · Pu241 independent fission yield,fraction per fission,log,https://www.nndc.bnl.gov/nudat3/,1008,1008,Source fraction; zero retained; no renormalization.
+NuDat3_cumulative_fission_yield_Pu241.csv,Fission yields,NuDat 3 · Pu241 cumulative fission yield,fraction per fission,log,https://www.nndc.bnl.gov/nudat3/,1008,1008,Source fraction; zero retained; no renormalization.
+NuDat3_independent_fission_yield_Cf252.csv,Fission yields,NuDat 3 · Cf252 independent fission yield,fraction per fission,log,https://www.nndc.bnl.gov/nudat3/,1001,1001,Source fraction; zero retained; no renormalization.
+NuDat3_cumulative_fission_yield_Cf252.csv,Fission yields,NuDat 3 · Cf252 cumulative fission yield,fraction per fission,log,https://www.nndc.bnl.gov/nudat3/,1001,1001,Source fraction; zero retained; no renormalization.
+NuDat3_ground_state_mass_excess.csv,Mass systematics,NuDat 3 · Ground-state ME,keV,diverging,https://www.nndc.bnl.gov/nudat3/,3265,3265,Unique zero-energy level only; do not adopt as AME2026 automatically.
+NuDat3_ground_state_half_life.csv,Decay properties,NuDat 3 · Ground-state half-life,s,log,https://www.nndc.bnl.gov/nudat3/,3056,2764,"Non-numeric half-lives (e.g. stable) remain raw, numeric field blank."
+NuDat3_source_excited_levels.csv,Excited states,NuDat 3 · Listed excited levels,keV,log,https://www.nndc.bnl.gov/nudat3/,651,0,Source-level index is not NUBASE isomer identity.
+JYFLTRAP_Ag95_96_96m_97_mass_excess_2024.csv,Published JYFLTRAP examples,JYFLTRAP · Ag mass excess,keV,linear,https://doi.org/10.1103/PhysRevLett.133.132503,4,4,"Table I, June 18 2024 preprint; distinct states."
+JYFLTRAP_96mAg_excitation_energy_2024.csv,Published JYFLTRAP examples,JYFLTRAP · 96mAg excitation,keV,linear,https://doi.org/10.1103/PhysRevLett.133.132503,1,1,Source-reported uncertainty; not an independent subtraction.
+NUBASE2026_114Ag_known_states.csv,Evaluated state examples,NUBASE2026 · 114Ag evaluated ME,keV,linear,https://doi.org/10.1088/1674-1137/aebced,2,2,"Known evaluated isomer; NOT measured in the cited 2025 JYFLTRAP experiment. Ex=198.9(10) keV, T1/2=1.50(5) ms."
