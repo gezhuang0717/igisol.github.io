@@ -136,7 +136,176 @@
       "published": "2026-12-07",
       "collected_at": "2026-12-08",
       "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "preprint",
+      "title": "Investigation of a proposed isomeric state in ${}^{158}$Pm",
+      "summary": "S. Waniganeththi et al. — Isomeric states in nuclei along the $r$-process nucleosynthesis path are important as they can influence final isotopic abundances. Specifically, for the odd-odd nucleus ${}^{158}\\mathrm{Pm}$, there are discrepancies between recent experiments and…",
+      "url": "https://arxiv.org/abs/2612.11481v1",
+      "source": "arXiv — nuclear masses, Q-values & astrophysics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-07",
+      "arxiv": "2612.11481v1",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "preprint",
+      "title": "The inelastic scattering of dark matter massive particles on the 178m2-Hf isomer followed by the population of 8- band excited states",
+      "summary": "Vladimir Kirischuk et al. — New results of the experimental search for dark matter using the 178m2-Hf isomer are presented. This time, to measure the gamma-spectra of the 178m2-Hf isomer target, an anti-Compton spectrometer was used in the gamma-gamma coincidence mode. The…",
+      "url": "https://arxiv.org/abs/2612.11235v1",
+      "source": "arXiv — nuclear masses, Q-values & astrophysics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-07",
+      "arxiv": "2612.11235v1",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "job",
+      "title": "AI Trainer (Engineering Sciences), remote AI training contract — micro1",
+      "summary": "North America · deadline 2027-01-31 · POSTDOC/OTHER. micro1 hires computational engineers who have already done paid AI training or model evaluation work to design demanding engineering problems for advanced AI models and to grade the calculations, simulations and designs that…",
+      "url": "https://inspirehep.net/jobs/3239399",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-08",
+      "deadline": "2027-01-31",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "job",
+      "title": "Postdoctoral position — IRFU, Saclay",
+      "summary": "Europe · deadline 2027-01-03 · POSTDOC. The theory and phenomenology group of the Department of Nuclear Physics (DPhN) at CEA/Irfu - Université Paris-Saclay invites applications for a two-year post-doctoral position funded by the French National Research Agency (ANR) through…",
+      "url": "https://inspirehep.net/jobs/3239311",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-08",
+      "deadline": "2027-01-03",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "news",
+      "title": "Tiny Detector Has Triple Vision",
+      "summary": "Author(s): Ryan Wilkinson A single microscopic detector, combined with machine learning, can determine the brightness, color, and polarization of incoming light. [Physics 19, s148] Published Tue Dec 08, 2026",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.s148",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-08",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "news",
+      "title": "Hidden quantum state identified in 2D materials could offer another way to store information",
+      "summary": "A research team led by physicists at the University of California, Riverside, has observed the first clear evidence of a 2p orbital state in an excitonic system in a two-dimensional material. The finding demonstrates a new quantum property of these systems that could advance…",
+      "url": "https://phys.org/news/2026-12-hidden-quantum-state-2d-materials.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-08",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "news",
+      "title": "Improved measurement of rare kaon decay at CERN",
+      "summary": "Kaons are particles made of a quark and an antiquark. They belong to a family called mesons and are produced in high-energy collisions, such as those at CERN. Because their behavior can be precisely predicted by the Standard Model, rare kaon decays offer a powerful probe of the…",
+      "url": "https://phys.org/news/2026-12-rare-kaon-decay-cern.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-08",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "news",
+      "title": "Shooting space junk with lasers from high-altitude balloons",
+      "summary": "We've talked plenty of times about the dangers of space debris, and that problem is continuing to get worse as we launch more and more payloads into orbit. But the details matter, and while there are plenty of plans for dealing with the larger pieces of junk, like spent rocket…",
+      "url": "https://phys.org/news/2026-12-space-junk-lasers-high-altitude.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-08",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "news",
+      "title": "Low-dose radiation helps drug-carrying nanoparticles take advantage of tumor inflammation",
+      "summary": "A major challenge in cancer treatment is ensuring the intended drugs reach the tumors, which are often hidden behind blood vessel walls. Researchers at the University at Buffalo have discovered a potential solution: pairing tumors' natural inflammation with drug-carrying…",
+      "url": "https://phys.org/news/2026-12-dose-drug-nanoparticles-advantage-tumor.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-08",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "news",
+      "title": "From Germany to the Atacama Desert: First medium-sized telescope structures set to embark on their journey to CTAO-South",
+      "summary": "On Dec. 10, the structures of two medium-sized telescopes (MSTs), developed under the leadership of DESY, will begin their journey from the Port of Hamburg (Germany) to Chile, where they will become part of the Cherenkov Telescope Array Observatory's (CTAO's) southern array,…",
+      "url": "https://phys.org/news/2026-12-germany-atacama-medium-sized-telescope.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-08",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "paper",
+      "title": "Hybridization-brightened interlayer 2p exciton state in bilayer MoS 2",
+      "summary": "Nature Physics, Published online: 08 December 2026; doi:10.1038/s41567-026-03536-5 Interlayer excitons have been widely studied in transition metal dichalcogenide heterostructures, but their excited states, such as the 2p state, have not been demonstrated. Now the 2p state is…",
+      "url": "https://www.nature.com/articles/s41567-026-03536-5",
+      "source": "Nature Physics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-08",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
     }
   ],
-  "fetched": "2026-12-08T06:59:59+00:00"
+  "fetched": "2026-12-08T23:09:34+00:00"
 }
