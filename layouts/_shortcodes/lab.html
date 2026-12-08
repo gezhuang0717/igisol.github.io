@@ -92,6 +92,7 @@
   <h2>{{ i18n "zg_lab_conv" | default "Mass unit converter" }}</h2>
   {{ partial "zg/control-help.html" "converter" }}
   <div class="zg-form">
+    <label>AME / CODATA <select id="zg-u-edition"><option value="2026" selected>AME2026 / CODATA2022</option><option value="2020">AME2020 / CODATA2018</option></select></label>
     <label>{{ i18n "zg_lab_value" | default "Value" }} <input type="number" id="zg-u-v" value="1" step="any"></label>
     <label>{{ i18n "zg_lab_unit" | default "Unit" }}
       <select id="zg-u-unit"><option value="u">u</option><option value="keV">keV/c²</option><option value="MeV">MeV/c²</option><option value="kg">kg</option></select></label>
@@ -99,7 +100,8 @@
   </div>
   <table class="zg-table" id="zg-u-out"></table>
   <p id="zg-u-status" role="status"></p>
-  <p class="zg-muted zg-small">1 u = 931 494.102 42 keV/c² = 1.660 539 066 60 × 10⁻²⁷ kg (CODATA 2018). {{ i18n "zg_lab_me_note" | default "Mass excess = (m − A)·u." }}</p>
+  <p class="zg-muted zg-small" id="zg-u-constants" aria-live="polite">1 u = 931494.10372 keV/c² = 1.66053906892 × 10⁻²⁷ kg (CODATA2022).</p>
+  <p class="zg-muted zg-small">{{ i18n "zg_lab_me_note" | default "Mass excess = (m − A)·u." }} · <a href="{{ "constants/index.html" | absURL }}">AME2026 Table A · CODATA</a></p>
 </section>
 
 </div>

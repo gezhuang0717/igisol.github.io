@@ -1,6 +1,14 @@
 (function(host){
   'use strict';
   const C={uKeV:931494.10242,uKg:1.66053906660e-27,electronU:5.48579909065e-4,e:1.602176634e-19};
+  // Edition-specific conversion constants; no mutation of the evaluated mass table.
+  const CONVERSION=Object.freeze({
+    '2020':Object.freeze({...C,version:'CODATA2018',uKeVSigma:0.00028,uKgSigma:5.0e-37}),
+    '2026':Object.freeze({uKeV:931494.10372,uKg:1.66053906892e-27,electronU:0.0005485799090441,e:1.602176634e-19,version:'CODATA2022',uKeVSigma:0.00029,uKgSigma:5.2e-37})
+  });
+  function conversionConstants(edition='2026'){
+    const c=CONVERSION[String(edition)];if(!c)throw new Error('evaluation');return c;
+  }
   function number(value){
     if(value==null||typeof value==='boolean'||String(value).trim()==='')throw new Error('missing');
     const n=Number(value);if(!Number.isFinite(n))throw new Error('finite');return n;
@@ -20,16 +28,17 @@
     if((R!==null&&!Number.isFinite(R))||!Number.isFinite(differenceKeV))throw new Error('finite');
     return {differenceU:difference,differenceKeV,R};
   }
-  function convert(value,unit,massNumber){
-    const v=number(value),factors={u:1,keV:C.uKeV,MeV:C.uKeV/1000,kg:C.uKg};
+  function convert(value,unit,massNumber,edition='2026'){
+    const constants=conversionConstants(edition);
+    const v=number(value),factors={u:1,keV:constants.uKeV,MeV:constants.uKeV/1000,kg:constants.uKg};
     if(!Object.prototype.hasOwnProperty.call(factors,unit))throw new Error('unit');
     const u=v/factors[unit],A=massNumber==null||String(massNumber).trim()===''?null:number(massNumber);
     if(A!==null&&(!Number.isInteger(A)||A<1))throw new Error('mass-number');
-    const result={u,keV:u*C.uKeV,MeV:u*C.uKeV/1000,kg:u*C.uKg,ME:A===null?null:(u-A)*C.uKeV};
+    const result={u,keV:u*constants.uKeV,MeV:u*constants.uKeV/1000,kg:u*constants.uKg,ME:A===null?null:(u-A)*constants.uKeV};
     if(Object.values(result).some(x=>x!==null&&!Number.isFinite(x)))throw new Error('finite');
     return result;
   }
-  const api={number,cyclotron,resolving,convert};
+  const api={number,cyclotron,resolving,convert,conversionConstants};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(!host.document)return;
   const $=id=>host.document.getElementById(id),root=$('zg-c-out');if(!root)return;
@@ -66,11 +75,13 @@
   function conv(){
     const out=$('zg-u-out'),message=$('zg-u-status');out.replaceChildren();message.textContent='';
     try{
-      const f=convert($('zg-u-v').value,$('zg-u-unit').value,$('zg-u-a').value);
+      const edition=$('zg-u-edition')?.value||'2026',constants=conversionConstants(edition);
+      const f=convert($('zg-u-v').value,$('zg-u-unit').value,$('zg-u-a').value,edition);
+      const source=$('zg-u-constants');if(source)source.textContent='1 u = '+constants.uKeV.toFixed(5)+' keV/c² = '+constants.uKg.toExponential(11)+' kg ('+constants.version+'); σ = '+constants.uKeVSigma+' keV/c², '+constants.uKgSigma.toExponential(1)+' kg.';
       const rows=[['u',fmt(f.u,12)],['keV/c²',fmt(f.keV,6)],['MeV/c²',fmt(f.MeV,9)],['kg',f.kg.toExponential(9)]];
       if(f.ME!==null)rows.push([L.me,fmt(f.ME,4)+' keV']);
       for(const [label,value]of rows){const tr=host.document.createElement('tr'),th=host.document.createElement('th'),td=host.document.createElement('td');th.textContent=label;td.textContent=value;tr.append(th,td);out.append(tr);}
     }catch(_){message.textContent=L.invalid_converter;}
   }
-  ['zg-u-v','zg-u-unit','zg-u-a'].forEach(id=>$(id).addEventListener('input',conv));conv();
+  ['zg-u-v','zg-u-unit','zg-u-a','zg-u-edition'].forEach(id=>$(id)?.addEventListener('input',conv));conv();
 })(typeof globalThis!=='undefined'?globalThis:window);

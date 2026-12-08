@@ -43,3 +43,19 @@ def test_real_hugo_resolved_markdown_links_preserve_query_and_fragment_in_six_la
         prefix='' if lang=='en' else lang+'/'
         links=publish.Links();links.feed((tmp_path/'public'/prefix/'from/index.html').read_text())
         assert links.urls==[f'https://example.test/traps.github.io/{prefix}lab/?nuclide=116Sn&state=1#details']
+
+def test_required_french_and_constants_routes_reject_wrong_base(tmp_path,monkeypatch):
+    monkeypatch.setattr(publish,'PUBLIC',tmp_path)
+    base='https://example.test/~zgexy/'
+    for rel in publish.CONSTANTS_ROUTES:
+        path=tmp_path/rel;path.parent.mkdir(parents=True,exist_ok=True);path.write_text('fixture')
+    (tmp_path/'fr').mkdir();(tmp_path/'fr/index.html').write_text('fr')
+    for prefix in ('','zh-hans/','fi/','de/','ja/','fr/'):
+        path=tmp_path/prefix/'lab/index.html';path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_text(''.join(f'<a href="{base}{r}">link</a>' for r in publish.CONSTANTS_ROUTES))
+    (tmp_path/'zh-hans/index.html').write_text('zh')
+    assert publish.check_required_routes(publish.Gate(),base,())
+    path=tmp_path/'fr/lab/index.html'
+    path.write_text(path.read_text().replace(base+'constants/index.html','/constants/index.html'))
+    assert not publish.check_required_routes(publish.Gate(),base,())
+    assert not publish.check_required_routes(publish.Gate(),base,('research',))
