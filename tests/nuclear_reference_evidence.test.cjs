@@ -87,3 +87,34 @@ test("strict source pair parsing, flags and conservative equation classification
  assert.equal(E.equationUnit("204Hg(d,t)203Hg").unit,"keV");
  assert.equal(E.equationUnit("202Hg(d,p)203Hg−204Hg()205Hg").unit,"keV");
 });
+
+test("162Dy average constituents, DOI and mobile rendering; no duplicated paper weight",()=>{
+ const j=find("66-96-0"),rows=E.evidenceTable(j,"66-96-0"),inf=rows.filter(r=>r.section==="published_equation_influence");
+ assert.deepEqual(inf.map(r=>r.published_influence_percent),["100.0","18.3"]);
+ assert.equal(rows[0].listed_influence_percent,"118.3");
+ assert.equal(inf[0].reference_key,"");
+ assert.equal(inf[0].associated_reference_role,"averaged_input_contributor");
+ for(const k of ["1982IS05","1989SC31","2006FI.A"])assert.ok(inf[0].associated_reference_keys.includes(k),k);
+ assert.ok(inf[0].associated_doi_urls.includes("10.1016/0375-9474(89)90280-7"));
+ assert.equal(inf[1].reference_key,"1982IS05");
+ assert.ok(inf[1].doi_url.includes("10.1103/PhysRevC.25.3184"));
+ for(const lang of ["en","zh","fi","de","ja","fr"]){
+  const h=E.render(j,"66-96-0",lang);for(const v of ["118.3%","1989SC31","data-label=","@media(max-width:720px)"])assert.ok(h.includes(v),v);
+ }
+ for(const fmt of ["csv","txt"]){const t=E.serializeEvidence(j,"66-96-0",fmt);for(const v of ["1989SC31","118.3","10.1103/PhysRevC.25.3184"])assert.ok(t.includes(v),v);}
+ assert.ok(rows.filter(r=>r.section==="input_equation_candidate").every(r=>r.published_influence_percent===undefined));
+});
+test("182W average excludes low-weight and superseded rows from average constituent attribution",()=>{
+ const rows=E.evidenceTable(find("74-108-0"),"74-108-0"),r=rows.find(x=>x.published_influence_percent==="100.0");
+ assert.equal(rows[0].listed_influence_percent,"103.3");
+ assert.equal(r.associated_reference_role,"averaged_input_contributor");
+ assert.ok(r.associated_reference_keys.includes("2014HU02"));
+ assert.ok(!r.associated_reference_keys.includes("1967SP03"));
+});
+test("all exact states preserve the published equation influence values and never allocate them to input candidates",()=>{
+ for(const j of shards)for(const[id,r]of Object.entries(j.states)){
+  const rows=E.evidenceTable(j,id);
+  assert.deepEqual(rows.filter(x=>x.section==="published_equation_influence").map(x=>x.published_influence_percent),r[6].map(x=>x[1]),id);
+  assert.ok(rows.filter(x=>x.section==="input_equation_candidate").every(x=>x.published_influence_percent===undefined),id);
+ }
+});
