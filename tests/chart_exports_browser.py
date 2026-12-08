@@ -231,7 +231,7 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             saved=get_download(page,evidence.locator("[data-nc-evidence-save='csv']"),temp,"expanded-162Ta-csv",".csv")
             with saved.open(encoding="utf-8-sig",newline="") as stream:
                 evidence_rows=list(csv.DictReader(stream))
-            assert evidence_rows and all(r["state_id"]=="73-89-0" and r["edition"]=="2026" and r["export_schema"]=="ame2026-scientific-evidence-v2" for r in evidence_rows)
+            assert evidence_rows and all(r["state_id"]=="73-89-0" and r["edition"]=="2026" and r["export_schema"]=="ame2026-scientific-evidence-v3" for r in evidence_rows)
             assert any(r["section"]=="input_equation_candidate" and "1986RU05" in r["reference_key"] for r in evidence_rows)
             assert all(not r["published_influence_percent"] for r in evidence_rows if r["section"]=="input_equation_candidate")
             report=get_download(page,evidence.locator("[data-nc-evidence-save='txt']"),temp,"expanded-162Ta-txt",".txt").read_text(encoding="utf-8-sig")
@@ -301,12 +301,39 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert box["width"]>=370 and box["x"]>=0 and box["x"]+box["width"]<=392,box
             assert box["y"]>=0 and box["y"]+box["height"]<=846,box
             assert modal.locator(".nc-card").evaluate("(e)=>e.scrollWidth<=e.clientWidth+2")
-            assert evidence.locator(".nc-reference-scroll[data-nc-ref-columns='8']").evaluate("(e)=>e.scrollWidth>e.clientWidth")
+            cells=evidence.locator(".nc-reference-scroll[data-nc-ref-columns='8'] td")
+            assert cells.count()>0
+            assert cells.first.evaluate("(e)=>getComputedStyle(e).display==='block'")
+            assert cells.first.locator(".nc-reference-mobile-label").is_visible()
+            assert evidence.locator(".nc-reference-scroll[data-nc-ref-columns='8']").evaluate("(e)=>e.scrollWidth<=e.clientWidth+2")
             assert evidence.get_attribute("data-ref-state")=="73-89-0"
             modal.locator(".nc-collapse-button").click()
             modal.wait_for(state="hidden")
             assert chart.locator(".nc-stage > .nc-card").is_visible()
-            print("PASS mobile expanded publication reader: viewport and independent table scrolling",flush=True)
+            print("PASS mobile expanded publication reader: viewport and stacked reference cells",flush=True)
+            chart.locator("[name=nc-search]").fill("162Dy")
+            chart.locator("[data-nc=search-zoom]").click()
+            evidence=chart.locator(".nc-published-evidence[data-ref-state='66-96-0'][data-ref-ready='true']")
+            evidence.wait_for(state="visible",timeout=60000)
+            evidence.locator("[data-nc-expand=references]").click()
+            modal=chart.locator("dialog.nc-expanded-dialog[open]")
+            modal.wait_for(state="visible")
+            for token in ["118.3%","100.0%","18.3%","1982IS05","1989SC31","2006FI.A"]:
+                assert token in evidence.inner_text(),token
+            for doi in ["10.1103/PhysRevC.25.3184","10.1016/0375-9474(89)90280-7"]:
+                assert evidence.locator("a[href='https://doi.org/"+doi+"']").count()>0,doi
+            saved=get_download(page,evidence.locator("[data-nc-evidence-save='csv']"),temp,"mobile-162Dy-averages",".csv")
+            with saved.open(encoding="utf-8-sig",newline="") as stream:
+                dy_rows=list(csv.DictReader(stream))
+            terms=[r for r in dy_rows if r["section"]=="published_equation_influence"]
+            assert [r["published_influence_percent"] for r in terms]==["100.0","18.3"]
+            assert terms[0]["average_member_count"]=="3" and not terms[0]["reference_key"]
+            assert set(terms[0]["average_member_reference_keys"].split(" | "))=={"1982IS05","1989SC31","2006FI.A"}
+            assert all(not r["published_influence_percent"] for r in dy_rows if r["section"]=="input_equation_candidate")
+            assert modal.locator(".nc-card").evaluate("(e)=>e.scrollWidth<=e.clientWidth+2")
+            modal.locator(".nc-collapse-button").click()
+            modal.wait_for(state="hidden")
+            print("PASS mobile 162Dy: original 118.3 percent, three average members, DOI links and exact CSV",flush=True)
             if page.evaluate("()=>!!window.MediaRecorder && !!HTMLCanvasElement.prototype.captureStream"):
                 movie=get_download(page,chart.locator("[data-nc=video]"),temp,"chart-tour",(".mp4",".webm"),timeout=90000)
                 with movie.open("rb") as f: head=f.read(16)

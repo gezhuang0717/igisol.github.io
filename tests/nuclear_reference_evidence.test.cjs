@@ -116,3 +116,13 @@ test("all averaged primary rows are exported; unresolved short keys stay explici
  }
  assert.equal(count,918);
 });
+
+test("schema v3 preserves six verified DOI additions and never attributes an ambiguous primary average",()=>{
+ const j=find("74-108-0"),r=j.states["74-108-0"],rows=E.evidenceTable(j,"74-108-0");
+ assert.equal(rows[0].export_schema,"ame2026-scientific-evidence-v3");
+ for(const [k,d] of [["1967SP03","10.1103/PhysRev.155.1368"],["1997PR02","10.1016/S0375-9474(96)00429-0"],["2011BO09","10.1016/j.nuclphysa.2010.12.008"],["2014HU02","10.1103/PhysRevC.89.014606"]])assert.equal(E.doiFor(j,k),d);
+ const t=r[6][0],mixed=structuredClone(j);
+ mixed.equations[t[3]].push(["291","1","1 1","1 1","97Pr02",["1997PR02"],""]);
+ assert.equal(E.primaryKey(mixed,t),null);
+ assert.equal(E.averagedGroup(mixed,t),null);
+});

@@ -12,3 +12,7 @@ Focused 162Dy and 182W, six-language render and export checks passed. All evalua
 
 ## Follow-up full-state audit
 All 6,151 state records and 3,421 terms checked on the actual committed renderer; 918 averaged-input candidate groups. The audit found 116 cases where the old token mention index did not include the separate ave. key, now explicitly selected. 27 average-member occurrences contain unresolved short tokens; exports retain these in separate fields and provide a clearly unverified NSR lookup only if syntactically valid. These are not verified citations. / 全核态检查发现并修复 116 例漏选平均一级输入；27 例未解析简称保留原始值，明确标记未核实查询，不伪造文献链接。
+
+## Browser acceptance and export revision v3 / 浏览器验收及导出版本 v3
+The previous test expected the obsolete v2 marker and horizontally scrolling mobile tables. The corrected test requires v3, stacked labeled cells, no overflow, original Dy percentages, all three associated input references, two confirmed DOI links, and a real CSV download with no duplicated paper weights. Additional independently checked DOI links: 1967SP03 (10.1103/PhysRev.155.1368), 1997PR02 (10.1016/S0375-9474(96)00429-0), 2011BO09 (10.1016/j.nuclphysa.2010.12.008). These links are metadata overlays only. CI must pass before publishing.
+旧版测试要求 v2 标记与手机横向滚动，现改为核验 v3、带标签的分行单元格、不溢出、Dy 原始百分比、三条平均输入参考文献、两个已确认的 DOI 及实际 CSV 下载。所有新增链接仅为元数据，不改变评价值。正式发布前必须通过 CI。

@@ -20,6 +20,9 @@ const page=(kind,p)=>/^[1-9]\d*$/.test(String(p))?sources[kind]+"#page="+p:sourc
 const nsr=k=>/^(?:19|20)\d{2}[A-Z]{2}\d{2}$/.test(String(k))?"https://www.nndc.bnl.gov/nsr/nsrlink.jsp?"+k+",H":null;
 // Independently reviewed paper links; original bibliography rows are immutable.
 const reviewedLinks={
+ "1967SP03":{doi:"10.1103/PhysRev.155.1368",source:"https://journals.aps.org/pr/abstract/10.1103/PhysRev.155.1368"},
+ "1997PR02":{doi:"10.1016/S0375-9474(96)00429-0",source:"https://www.nndc.bnl.gov/ensdf/getrefs.jsp?dsid=182W%28N%2CG%29+E%3DTHERMAL&recid=183074005"},
+ "2011BO09":{doi:"10.1016/j.nuclphysa.2010.12.008",source:"https://portal.fis.tum.de/en/publications/nuclear-levels-of-sup183supw-studied-with-nsup%CE%B3sup-and-dp-reactio/"},
  "1982IS05":{doi:"10.1103/PhysRevC.25.3184",source:"https://journals.aps.org/prc/abstract/10.1103/PhysRevC.25.3184"},
  "1989SC31":{doi:"10.1016/0375-9474(89)90280-7",source:"https://www.nndc.bnl.gov/ensdf/DSfromRefServlet?kn=1989SC31&searchType=references"},
  "2014HU02":{doi:"10.1103/PhysRevC.89.014606",source:"https://www.nndc.bnl.gov/ensdf/getrefs.jsp?dsid=182W%28N%2CG%29+E%3DTHERMAL&recid=183074005"},
@@ -63,11 +66,11 @@ function selectedEquationKeys(shard,r){
 function averageHTML(shard,t,lang){
  const g=averagedGroup(shard,t),a=AL(lang);
  if(!g)return esc(a[3]);
- return "<b>"+esc(a[0])+"</b><ul>"+g.members.map(r=>"<li>"+(r[5].length?r[5].map(k=>publication(shard,k,lang)).join(" · "):esc(r[4]))+" · "+esc(r[2])+" · "+anchor(page("ame1",r[0]),"AME I p. "+r[0])+"</li>").join("")+"</ul>"+anchor(page("ame1",g.primary[0]),"AME I p. "+g.primary[0]);
+ return "<b>"+esc(a[0])+"</b><ul>"+g.members.map(r=>"<li>"+(r[5].length?r[5].map(k=>publication(shard,k,lang)).join(" · "):esc(r[4])+(lookupCandidate(r[4])?" · "+anchor(lookupNsr(lookupCandidate(r[4])),a[6]):""))+" · "+esc(r[2])+" · "+anchor(page("ame1",r[0]),"AME I p. "+r[0])+"</li>").join("")+"</ul>"+anchor(page("ame1",g.primary[0]),"AME I p. "+g.primary[0]);
 }
 function primaryKey(shard,t){
  if(t[4]!=="exact_text_candidate"||!t[3])return null;
- const rows=(shard.equations[t[3]]||[]).filter(a=>a[1]==="1");
+ const rows=[...(shard.equations[t[3]]||[]),...(shard.equations[t[3]+"ave."]||[])].filter(a=>a[1]==="1");
  if(rows.length!==1||rows[0][5].length!==1)return null;
  const key=rows[0][5][0],raw=String(rows[0][4]).trim().toUpperCase();
  return nsr(key)&&shard.bibliography[key]&&(raw===key||raw===key.slice(2))?key:null;
@@ -125,7 +128,7 @@ const exportLabels={
  ja:["根拠をCSV保存","根拠をTXT保存"],fr:["Enregistrer les preuves CSV","Enregistrer les preuves TXT"]
 };
 // Export presentation v2. No change to source rows, weights or the AME fit.
-const exportSchema="ame2026-scientific-evidence-v2";
+const exportSchema="ame2026-scientific-evidence-v3";
 const tableGuide=sources.ame1+"#page=32";
 const nsrGuide="https://www-nds.iaea.org/public/documents/ensdf/NSRManual.pdf#page=8";
 const degrees={"1":"Primary adjustment datum","B":"Well-documented conflicting data","C":"Incomplete conflicting report","o":"Included in or superseded by later work of the same group","D":"Unverified discrepant datum; replaced by estimate","F":"Validity questioned after assessment","R":"Replaced by equivalent item for computation","U":"Low weight relative to other data","–":"Input to be averaged","-":"Input to be averaged"};
