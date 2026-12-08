@@ -118,3 +118,13 @@ test("all exact states preserve the published equation influence values and neve
   assert.ok(rows.filter(x=>x.section==="input_equation_candidate").every(x=>x.published_influence_percent===undefined),id);
  }
 });
+
+test("verified Dy chapter and three W average-member DOI links preserve published terms",()=>{
+ const dy=find("66-96-0"),d=E.evidenceTable(dy,"66-96-0"),a=d.find(r=>r.published_influence_percent==="100.0");
+ assert.ok(a.associated_publication_urls.includes("Pub1263_web.pdf#page=56"));assert.ok(a.publication_verification_sources.includes("sti-pub-1263.pdf#page=9"));
+ for(const lang of ["en","zh","fi","de","fr","ja"])assert.ok(E.render(dy,"66-96-0",lang).includes("Pub1263_web.pdf#page=56"));
+ for(const fmt of ["csv","txt"])assert.ok(E.serializeEvidence(dy,"66-96-0",fmt).includes("Pub1263_web.pdf#page=56"));
+ const w=find("74-108-0"),b=E.evidenceTable(w,"74-108-0").find(r=>r.published_influence_percent==="100.0");
+ for(const doi of ["10.1016/S0375-9474(96)00429-0","10.1016/j.nuclphysa.2010.12.008","10.1103/PhysRevC.89.014606"])assert.ok(b.associated_doi_urls.includes(doi),doi);
+ assert.equal(b.associated_reference_role,"averaged_input_contributor");
+});

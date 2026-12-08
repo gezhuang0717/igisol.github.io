@@ -2,7 +2,7 @@
 
 ## Scope and scientific conventions
 
-This compatibility patch operates on the six existing checksum-verified machine-extracted shards. It does **not** replace them with the larger audited December 8 atlas. No evaluated mass, excitation energy, half-life, uncertainty or published influence is changed. Standard NSR-format keys link to NSR; unresolved or letter-ended lookup candidates are explicitly labeled. DOI links are supplied only for archived verified associations and the five new checks listed below. A missing DOI is not a nonexistent paper. Bibliography PDF pages are always retained when available. The related IAEA PGAA database is not represented as the exact 2006 chapter.
+This compatibility patch operates on the six existing checksum-verified machine-extracted shards. It does **not** replace them with the larger audited December 8 atlas. No evaluated mass, excitation energy, half-life, uncertainty or published influence is changed. Standard NSR-format keys link to NSR; unresolved or letter-ended lookup candidates are explicitly labeled. DOI links are supplied only for archived verified associations and the six new checks listed below. A missing DOI is not a nonexistent paper. Bibliography PDF pages are always retained when available. The related IAEA PGAA database is separate from the matched original IAEA chapter.
 
 ### 162Dy benchmark
 
@@ -24,6 +24,14 @@ Run `node --test tests/nuclear_reference_evidence.test.cjs`. The candidate rende
 
 ## 中文说明
 
-此兼容补丁仅更新现有六个数据分片的展示和导出，不代表完整的 2026-12-08 审计数据库已部署。保留所有原始评估质量、能量、半衰期、不确定度、PDF 页码和影响系数。标准 NSR 键提供查询链接，待核验的键明确标记；仅为已核对的 DOI 增加直达链接。IAEA 相关数据库不是精确的章节引用。
+此兼容补丁仅更新现有六个数据分片的展示和导出，不代表完整的 2026-12-08 审计数据库已部署。保留所有原始评估质量、能量、半衰期、不确定度、PDF 页码和影响系数。标准 NSR 键提供查询链接，待核验的键明确标记；仅为已核对的 DOI 增加直达链接。IAEA 相关数据库与已匹配的原书章节分别链接。
 
 162Dy 的 100.0% 对应 AME I 第262页的平均输入，不是每篇文献各占100%。三个参与平均的参考键分别为 1982IS05、1989SC31、2006FI.A；另一项18.3%来自161Dy俘获方程。已列总和118.3%不归一化，也不能据此认定质量错误。手机界面改为带列标题的纵向记录，CSV/TXT 区分原始影响系数、候选文献与平均输入关联字段。请运行上述测试并检查 390px 手机预览；GitHub 提交不等于 JYU 服务器安装。完整 DOI 核验与逐条科学审核仍待完成。
+
+## Verified publication-link supplement / 文献链接补充
+
+- 2011BO09: Bondarenko et al., Nucl. Phys. A856, 1 (2011), DOI https://doi.org/10.1016/j.nuclphysa.2010.12.008 ; NNDC key https://www.nndc.bnl.gov/ensdf/getrefs.jsp?dsid=COMMENTS&recid=183000001 .
+- 2006FI.A: Firestone, Mughabghab and Molnar, *Thermal neutron capture cross-sections and neutron separation energies*, IAEA STI/PUB/1263, printed p.45 / PDF p.56: https://www-pub.iaea.org/MTCD/Publications/PDF/Pub1263_web.pdf#page=56 . Official contents: https://www-nds.iaea.org/publications/tecdocs/sti-pub-1263.pdf#page=9 . Indexed title/author/page match; direct visual PDF access was blocked. No DOI invented.
+- CSV/TXT now separates original publication/chapter links, identification sources and related resources. 182W average has three independently verified DOI links (1997PR02, 2011BO09, 2014HU02); individual publication influences are not assigned.
+
+中文：补充 2011BO09 的 DOI 与 2006FI.A 的原书章节链接，后者依据 IAEA 官方目录、作者与页码匹配；未能直接核对 PDF 图像，保留原始引文及关联数据库，未编造 DOI。原始影响系数不改变。
