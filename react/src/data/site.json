@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-07T23:15:41+00:00",
+  "generated": "2026-12-08T07:00:01+00:00",
   "config": {
     "live_theme": "congo",
     "base_url": "https://gezhuang0717.github.io/igisol.github.io/",
@@ -5920,6 +5920,143 @@
     }
   ],
   "daily": [
+    {
+      "date": "2026-12-08",
+      "type": "preprint",
+      "title": "PhyTS: A Benchmark for Weak-Signal Recovery in Physics Time Series",
+      "summary": "PhyTS Collaboration et al. — We introduce PhyTS, a benchmark suite of precision physics time series datasets for machine learning, spanning experiments in gravitational-wave detection, dark matter searches, neutrino mass determination, and stellar variability detection. Despite…",
+      "url": "https://arxiv.org/abs/2612.10394v1",
+      "source": "arXiv — nuclear masses, Q-values & astrophysics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-07",
+      "arxiv": "2612.10394v1",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "job",
+      "title": "Postdoctoral Research Fellow, Applied AI in Healthcare Operations — Sloan-Kettering Inst.",
+      "summary": "North America · deadline 2027-01-17 · POSTDOC. Warren Alpert Center for Digital and Computational Pathology Department of Pathology and Laboratory Medicine | Memorial Sloan Kettering Cancer Center The Warren Alpert Center for Digital and Computational Pathology at Memorial…",
+      "url": "https://inspirehep.net/jobs/3237264",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-04",
+      "deadline": "2027-01-17",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "news",
+      "title": "Magnetars in Milliseconds",
+      "summary": "Author(s): Ricard Aguilera Miret High-resolution simulations of merging neutron stars show that these collisions can generate incredibly strong magnetic fields almost immediately. [Physics 19, 167] Published Mon Dec 07, 2026",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.167",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-07",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "news",
+      "title": "Making the Quantum World Accessible: Quantum Tunneling Explained",
+      "summary": "Jorge Cham, creator of PHD Comics, illustrates how the quantum weirdness of the microscopic world can sneak into a circuit you can hold your hand. [Physics 19, 169] Published Mon Dec 07, 2026",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.169",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-07",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "news",
+      "title": "Team builds ultrafast 'stopwatch' for particle detectors",
+      "summary": "Knowing the when and where of subatomic particle interactions inside a detector is essential for physicists to understand exactly what happened and what kind of particles were involved, and to tell one signal from another. Future high-energy physics experiments will require…",
+      "url": "https://phys.org/news/2026-12-team-ultrafast-stopwatch-particle-detectors.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-07",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "news",
+      "title": "Unraveling the iridescence of peacock feathers: How genetics influence nanostructures",
+      "summary": "The vibrant colors of birds are due to nanostructures in the feathers themselves—that much is known. But how do genetic changes affect the formation of these nanostructures and produce such colorful splendor? A team of researchers at Friedrich-Alexander-Universität…",
+      "url": "https://phys.org/news/2026-12-unraveling-iridescence-peacock-feathers-genetics.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-07",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "news",
+      "title": "Fluid physics offers a new explanation for how fibers linked to Parkinson's form",
+      "summary": "Scientists from Tokyo Metropolitan University have shown how fluid flow can speed up the formation of fibers of a protein called alpha-synuclein. In the brain, these fibers are known to be associated with Parkinson's disease and Lewy body dementia. The scientists discovered in…",
+      "url": "https://phys.org/news/2026-12-fluid-physics-explanation-fibers-linked.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-07",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "news",
+      "title": "Very few bowlers can get frighteningly fast—a biomechanist explains how they do it",
+      "summary": "Nothing in cricket is as dangerous and exhilarating as a fast bowler letting the ball fly at speeds that international batters struggle to cope with.",
+      "url": "https://phys.org/news/2026-12-bowlers-fast-biomechanist.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-07",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "news",
+      "title": "Portable Flamingo microscope captures living tissue in 3D at a fraction of commercial systems' cost",
+      "summary": "Being able to see the intricacies of living tissue in real time is a core pursuit of biological microscopy. Now, as reported in a new study in the journal Nature, a team of microscopy developers and users has developed a portable, modular, cutting-edge yet affordable microscope…",
+      "url": "https://phys.org/news/2026-12-portable-flamingo-microscope-captures-tissue.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-07",
+      "collected_at": "2026-12-08",
+      "verification_status": "feed-collected"
+    },
     {
       "date": "2026-12-07",
       "type": "preprint",

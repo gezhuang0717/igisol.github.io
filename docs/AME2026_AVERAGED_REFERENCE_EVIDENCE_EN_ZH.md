@@ -16,3 +16,8 @@ All 6,151 state records and 3,421 terms checked on the actual committed renderer
 ## Browser acceptance and export revision v3 / 浏览器验收及导出版本 v3
 The previous test expected the obsolete v2 marker and horizontally scrolling mobile tables. The corrected test requires v3, stacked labeled cells, no overflow, original Dy percentages, all three associated input references, two confirmed DOI links, and a real CSV download with no duplicated paper weights. Additional independently checked DOI links: 1967SP03 (10.1103/PhysRev.155.1368), 1997PR02 (10.1016/S0375-9474(96)00429-0), 2011BO09 (10.1016/j.nuclphysa.2010.12.008). These links are metadata overlays only. CI must pass before publishing.
 旧版测试要求 v2 标记与手机横向滚动，现改为核验 v3、带标签的分行单元格、不溢出、Dy 原始百分比、三条平均输入参考文献、两个已确认的 DOI 及实际 CSV 下载。所有新增链接仅为元数据，不改变评价值。正式发布前必须通过 CI。
+
+
+## Conflict reconciliation / 冲突协调 (2026-12-08)
+Historical sections above describe the original PR. Current main's newer implementation takes precedence: signed percentages, stricter candidate membership, separate verified original IAEA chapter and database, associated_* export schema, and current mobile data-label layout are preserved. The older average_member_* schema and 918-group historical count are not current acceptance criteria. The real-browser Dy CSV acceptance and ambiguous-primary regression are adapted to the current implementation. CI is required; no new execution or deployment claimed here.
+中文：上述为原始 PR 历史说明。本次以当前 main 较新的实现为准，保留带符号影响值、严格的平均输入候选归属、IAEA 原始章节与数据库区分、associated_* 导出字段及移动端 data-label 布局。旧字段及 918 组历史计数不作为当前验收指标。新增适配的 Dy 浏览器导出与歧义一级输入测试，须通过 CI。

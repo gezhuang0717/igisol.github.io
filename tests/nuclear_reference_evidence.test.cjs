@@ -88,41 +88,70 @@ test("strict source pair parsing, flags and conservative equation classification
  assert.equal(E.equationUnit("202Hg(d,p)203Hg−204Hg()205Hg").unit,"keV");
 });
 
-test("162Dy and 182W averaged inputs, equation sums, six languages and conservative exports",()=>{
- for(const [id,keys,sum] of [["66-96-0",["1982IS05","1989SC31","2006FI.A"],"118.3"],["74-108-0",["1997PR02","2011BO09","2014HU02"],"103.3"]]){
-  const j=find(id),r=j.states[id],g=E.averagedGroup(j,r[6][0]);
-  assert.deepEqual(g.keys,keys);assert.equal(E.primaryKey(j,r[6][0]),null);assert.equal(E.influenceCoverage(j,r).listed_influence_percent,sum);
-  for(const lang of ["en","zh","fi","de","ja","fr"]){const h=E.render(j,id,lang);for(const v of [...keys,sum+"%","nc-reference-mobile-label"])assert.ok(h.includes(v),lang+":"+v)}
-  const row=E.evidenceTable(j,id).find(x=>x.published_influence_percent==="100.0");assert.equal(row.reference_key,"");assert.equal(row.average_member_count,3);assert.equal(row.publication_attribution_status,"averaged_input_members_no_individual_weight");
+test("162Dy average constituents, DOI and mobile rendering; no duplicated paper weight",()=>{
+ const j=find("66-96-0"),rows=E.evidenceTable(j,"66-96-0"),inf=rows.filter(r=>r.section==="published_equation_influence");
+ assert.deepEqual(inf.map(r=>r.published_influence_percent),["100.0","18.3"]);
+ assert.equal(rows[0].listed_influence_percent,"118.3");
+ assert.equal(inf[0].reference_key,"");
+ assert.equal(inf[0].associated_reference_role,"averaged_input_contributor");
+ for(const k of ["1982IS05","1989SC31","2006FI.A"])assert.ok(inf[0].associated_reference_keys.includes(k),k);
+ assert.ok(inf[0].associated_doi_urls.includes("10.1016/0375-9474(89)90280-7"));
+ assert.equal(inf[1].reference_key,"1982IS05");
+ assert.ok(inf[1].doi_url.includes("10.1103/PhysRevC.25.3184"));
+ for(const lang of ["en","zh","fi","de","ja","fr"]){
+  const h=E.render(j,"66-96-0",lang);for(const v of ["118.3%","1989SC31","data-label=","@media(max-width:720px)"])assert.ok(h.includes(v),v);
  }
- assert.ok(E.serializeEvidence(find("66-96-0"),"66-96-0","txt").includes("10.1016/0375-9474(89)90280-7"));
- for(const j of shards)for(const [id,r] of Object.entries(j.states)){const rows=E.evidenceTable(j,id);assert.equal(rows.filter(x=>x.section==="published_equation_influence").length,r[6].length);assert.ok(rows.filter(x=>x.section==="input_equation_candidate").every(x=>x.published_influence_percent===undefined));}
+ for(const fmt of ["csv","txt"]){const t=E.serializeEvidence(j,"66-96-0",fmt);for(const v of ["1989SC31","118.3","10.1103/PhysRevC.25.3184"])assert.ok(t.includes(v),v);}
+ assert.ok(rows.filter(r=>r.section==="input_equation_candidate").every(r=>r.published_influence_percent===undefined));
+});
+test("182W average excludes low-weight and superseded rows from average constituent attribution",()=>{
+ const rows=E.evidenceTable(find("74-108-0"),"74-108-0"),r=rows.find(x=>x.published_influence_percent==="100.0");
+ assert.equal(rows[0].listed_influence_percent,"103.3");
+ assert.equal(r.associated_reference_role,"averaged_input_contributor");
+ assert.ok(r.associated_reference_keys.includes("2014HU02"));
+ assert.ok(!r.associated_reference_keys.includes("1967SP03"));
+});
+test("all exact states preserve the published equation influence values and never allocate them to input candidates",()=>{
+ for(const j of shards)for(const[id,r]of Object.entries(j.states)){
+  const rows=E.evidenceTable(j,id);
+  assert.deepEqual(rows.filter(x=>x.section==="published_equation_influence").map(x=>x.published_influence_percent),r[6].map(x=>x[1]),id);
+  assert.ok(rows.filter(x=>x.section==="input_equation_candidate").every(x=>x.published_influence_percent===undefined),id);
+ }
 });
 
-test("all averaged primary rows are exported; unresolved short keys stay explicitly unverified",()=>{
- let count=0;
- for(const j of shards)for(const [id,r] of Object.entries(j.states)){
-  const rows=E.evidenceTable(j,id),sel=E.selectedEvidence(j,id);
-  for(const [i,t] of r[6].entries()){
-   const g=E.averagedGroup(j,t);if(!g)continue;count++;
-   if(j.equations[t[3]+"ave."]){
-    assert.ok(Object.hasOwn(sel.input_candidates,t[3]+"ave."));
-    assert.ok(rows.some(x=>x.section==="input_equation_candidate"&&x.equation===t[3]+"ave."&&x.reference_field==="average"));
-   }
-   const out=rows.filter(x=>x.section==="published_equation_influence")[i],unresolved=g.keys.filter(k=>!j.bibliography[k]);
-   assert.equal(out.average_member_unresolved_reference_tokens,unresolved.join(" | "));
-   assert.equal(out.reference_key,"");
+test("verified Dy chapter and three W average-member DOI links preserve published terms",()=>{
+ const dy=find("66-96-0"),d=E.evidenceTable(dy,"66-96-0"),a=d.find(r=>r.published_influence_percent==="100.0");
+ assert.ok(a.associated_publication_urls.includes("Pub1263_web.pdf#page=56"));assert.ok(a.publication_verification_sources.includes("sti-pub-1263.pdf#page=9"));
+ for(const lang of ["en","zh","fi","de","fr","ja"])assert.ok(E.render(dy,"66-96-0",lang).includes("Pub1263_web.pdf#page=56"));
+ for(const fmt of ["csv","txt"])assert.ok(E.serializeEvidence(dy,"66-96-0",fmt).includes("Pub1263_web.pdf#page=56"));
+ const w=find("74-108-0"),b=E.evidenceTable(w,"74-108-0").find(r=>r.published_influence_percent==="100.0");
+ for(const doi of ["10.1016/S0375-9474(96)00429-0","10.1016/j.nuclphysa.2010.12.008","10.1103/PhysRevC.89.014606"])assert.ok(b.associated_doi_urls.includes(doi),doi);
+ assert.equal(b.associated_reference_role,"averaged_input_contributor");
+});
+
+test("legacy unresolved tokens never enter resolved bibliography keys",()=>{
+ for(const j of shards)for(const[id] of Object.entries(j.states)){
+  for(const r of E.evidenceTable(j,id)){
+   for(const f of ["reference_key","associated_reference_keys"])
+    if(r[f])assert.ok(r[f].split(" | ").every(k=>Object.hasOwn(j.bibliography,k)),id+" "+f);
   }
  }
- assert.equal(count,918);
+ const j=structuredClone(find("66-96-0")),t=j.states["66-96-0"][6][0],a=j.equations[t[3]][0];
+ a[5]=["75Ro01"];
+ const r=E.evidenceTable(j,"66-96-0").find(x=>x.published_influence_percent==="100.0");
+ assert.ok(r.associated_unresolved_reference_tokens.includes("75Ro01"));
+ assert.ok(!r.associated_reference_keys.includes("75Ro01"));
+ assert.ok(r.associated_nsr_candidate_urls.includes("1975RO01"));
+});
+test("legacy average candidates cannot follow the primary average on a later PDF page",()=>{
+ const j=structuredClone(find("66-96-0")),t=j.states["66-96-0"][6][0],late=["263","–","1 2","","99Ab01",["99Ab01"],""];
+ j.equations[t[3]].push(late);
+ assert.ok(!E.association(j,t).rows.includes(late));
 });
 
-test("schema v3 preserves six verified DOI additions and never attributes an ambiguous primary average",()=>{
- const j=find("74-108-0"),r=j.states["74-108-0"],rows=E.evidenceTable(j,"74-108-0");
- assert.equal(rows[0].export_schema,"ame2026-scientific-evidence-v3");
- for(const [k,d] of [["1967SP03","10.1103/PhysRev.155.1368"],["1997PR02","10.1016/S0375-9474(96)00429-0"],["2011BO09","10.1016/j.nuclphysa.2010.12.008"],["2014HU02","10.1103/PhysRevC.89.014606"]])assert.equal(E.doiFor(j,k),d);
- const t=r[6][0],mixed=structuredClone(j);
- mixed.equations[t[3]].push(["291","1","1 1","1 1","97Pr02",["1997PR02"],""]);
- assert.equal(E.primaryKey(mixed,t),null);
- assert.equal(E.averagedGroup(mixed,t),null);
+test("ambiguous primary candidate is not assigned a unique paper or average",()=>{
+ const j=structuredClone(find("74-108-0")),t=j.states["74-108-0"][6][0];
+ j.equations[t[3]].push(["291","1","1 1","1 1","97Pr02",["1997PR02"],""]);
+ assert.equal(E.primaryKey(j,t),null);
+ assert.notEqual(E.association(j,t).role,"averaged_input_contributor");
 });
