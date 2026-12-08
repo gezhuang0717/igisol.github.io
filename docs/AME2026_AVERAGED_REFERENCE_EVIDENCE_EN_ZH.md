@@ -1,0 +1,11 @@
+# AME2026 average inputs and mobile reader / 平均输入及移动端阅读
+2026-12-08. Presentation correction over December 7 six-shard archive, not installation of the independently audited 9,408-key extraction. Evaluated data unchanged.
+
+## English
+Select exact Z-N-state in AME2026. A listed influence belongs to the measurement equation. A primary average has member rows marked with a dash; display the candidate references, not individual paper weights. Other low-weight and superseded rows remain in the AME I input table. For 162Dy, 100.0% + 18.3% = 118.3%; the 100% average has member references 1982IS05, 1989SC31, 2006FI.A (AME I p.262; AME II p.97). For 182W, 100.0% + 3.3% = 103.3%, with 1997PR02, 2011BO09, 2014HU02 as averaging members. Preserve printed percentages, do not renormalize; missing is not zero. Six-language explanations and stacked mobile fields. Save CSV or human-readable TXT: average-member keys, links, input pairs and source page occupy separate columns, not repeated influence rows. DOI overrides are verified via APS or NNDC; IAEA PGAA is a related resource, not a DOI. Run node --test tests/nuclear_reference_evidence.test.cjs, then full Hugo CI and real mobile browser checks before release.
+
+## 中文
+本补丁仅修复已有六个分片的展示及导出；不替换核质量评价数据，也不代表已安装独立审核的 9408 条文献数据。影响系数属于测量方程，不是每篇文献的独立权重。平均一级输入显示参与平均的候选文献，不分配权重。162Dy 已列影响之和 118.3%，182W 为 103.3%。保留原始数值、不归一化，缺失不等于零。六种语言说明，窄屏分行字段布局；CSV 与 TXT 单独保存平均成员文献和原始数值。IAEA 数据库链接是相关资料而非 DOI。完整网站 CI、真实浏览器和正式部署须另外验证。
+
+## Verification
+Focused 162Dy and 182W, six-language render and export checks passed. All evaluated data and archived shards remain unchanged. Full audited extraction deployment, full DOI resolution, site CI and actual JYU installation remain separate gates.

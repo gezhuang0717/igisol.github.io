@@ -18,9 +18,44 @@ const esc=x=>String(x==null||x===""?"—":x).replace(/[&<>"']/g,c=>({"&":"&amp;"
 const anchor=(url,label)=>url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>':esc(label);
 const page=(kind,p)=>/^[1-9]\d*$/.test(String(p))?sources[kind]+"#page="+p:sources[kind];
 const nsr=k=>/^(?:19|20)\d{2}[A-Z]{2}\d{2}$/.test(String(k))?"https://www.nndc.bnl.gov/nsr/nsrlink.jsp?"+k+",H":null;
-function publication(shard,key){
- const b=shard.bibliography[key];
- return anchor(nsr(key),key||"—")+(b?" · "+esc(b[1])+" · "+anchor(page("bibliography",b[0]),"Bibliography p. "+b[0])+(b[2]&&/^10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+$/.test(b[2])?" · "+anchor("https://doi.org/"+b[2],"DOI"):""):"");
+// Independently reviewed paper links; original bibliography rows are immutable.
+const reviewedLinks={
+ "1982IS05":{doi:"10.1103/PhysRevC.25.3184",source:"https://journals.aps.org/prc/abstract/10.1103/PhysRevC.25.3184"},
+ "1989SC31":{doi:"10.1016/0375-9474(89)90280-7",source:"https://www.nndc.bnl.gov/ensdf/DSfromRefServlet?kn=1989SC31&searchType=references"},
+ "2014HU02":{doi:"10.1103/PhysRevC.89.014606",source:"https://www.nndc.bnl.gov/ensdf/getrefs.jsp?dsid=182W%28N%2CG%29+E%3DTHERMAL&recid=183074005"},
+ "2006FI.A":{resource:"https://nucleus.iaea.org/Pages/pgaa-iaea.aspx"}
+};
+const doiFor=(shard,key)=>reviewedLinks[key]?.doi||shard.bibliography[key]?.[2]||"";
+const resourceFor=key=>reviewedLinks[key]?.resource||"";
+const averageLabels={
+ en:["Averaged primary input: candidate contributing references (no individual influence assigned)","Sum of listed equation influences","Listed terms need not sum to 100%; the complete signed influence column is not supplied here. No renormalization.","No uniquely attributable publication","Bibliography","Related resource","NSR lookup candidate (unverified)"],
+ zh:["平均一级输入：参与平均的候选文献（不分配单篇影响系数）","已列方程影响系数之和","所列项不一定合计为 100%；此处未提供完整带符号影响列。不进行归一化。","无唯一可归属文献","文献出处","相关资料","NSR 查询候选（未核实）"],
+ fi:["Keskiarvoistettu ensisijainen syöte: lähde-ehdokkaat (ei yksittäisiä vaikutusosuuksia)","Listattujen yhtälövaikutusten summa","Listatut termit eivät välttämättä summaudu 100 prosenttiin. Täydellistä etumerkillistä saraketta ei ole tässä; ei normalisointia.","Ei yksikäsitteistä julkaisua","Lähdeviite","Aiheeseen liittyvä aineisto","NSR-hakuehdokas (vahvistamaton)"],
+ de:["Gemittelter Primäreingang: mögliche beitragende Referenzen (keine Einzelgewichte)","Summe der aufgeführten Gleichungseinflüsse","Die aufgeführten Terme müssen nicht 100 % ergeben. Die vollständige vorzeichenbehaftete Spalte fehlt; keine Renormierung.","Keine eindeutig zuordenbare Publikation","Bibliografie","Verwandte Ressource","NSR-Suchkandidat (ungeprüft)"],
+ ja:["平均化された一次入力：寄与文献候補（個別影響度は割り当てない）","掲載された方程式影響度の合計","掲載項の合計は必ずしも100%ではありません。符号付き全影響度はここにはなく、再正規化しません。","一意に帰属できる文献なし","文献出典","関連資料","NSR検索候補（未確認）"],
+ fr:["Entrée primaire moyennée : références contributrices candidates (sans poids individuel)","Somme des influences d’équations publiées","Les termes listés ne totalisent pas nécessairement 100 %. La colonne signée complète n’est pas fournie ici ; aucune renormalisation.","Aucune publication attribuable de façon unique","Bibliographie","Ressource associée","Candidat de recherche NSR (non vérifié)"]
+};
+const AL=lang=>averageLabels[String(lang||"en").toLowerCase().split("-")[0]]||averageLabels.en;
+function publication(shard,key,lang="en"){
+ const b=shard.bibliography[key],d=doiFor(shard,key),resource=resourceFor(key),a=AL(lang);
+ const candidate=!nsr(key)&&lookupNsr(key);
+ return anchor(nsr(key),key||"—")+(candidate?" · "+anchor(candidate,a[6]):"")+(b?" · "+esc(b[1])+" · "+anchor(page("bibliography",b[0]),a[4]+" p. "+b[0]):"")+(d&&/^10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+$/.test(d)?" · "+anchor("https://doi.org/"+d,"DOI"):"")+(resource?" · "+anchor(resource,a[5]):"");
+}
+// Match only one primary average with explicit averaging-member rows.
+// "ave." was a separate key in the legacy extraction. Never allocate its weight.
+function averagedGroup(shard,t){
+ if(t[4]!=="exact_text_candidate"||!t[3])return null;
+ const k=t[3],base=shard.equations[k]||[],legacy=shard.equations[k+"ave."]||[];
+ const prim=[...base,...legacy].filter(r=>r[1]==="1");
+ if(prim.length!==1||!/^average$/i.test(String(prim[0][4]).trim()))return null;
+ const members=base.filter(r=>["–","−","-"].includes(r[1]));
+ if(!members.length)return null;
+ return {primary:prim[0],members,keys:[...new Set(members.flatMap(r=>r[5]).filter(Boolean))]};
+}
+function averageHTML(shard,t,lang){
+ const g=averagedGroup(shard,t),a=AL(lang);
+ if(!g)return esc(a[3]);
+ return "<b>"+esc(a[0])+"</b><ul>"+g.members.map(r=>"<li>"+(r[5].length?r[5].map(k=>publication(shard,k,lang)).join(" · "):esc(r[4]))+" · "+esc(r[2])+" · "+anchor(page("ame1",r[0]),"AME I p. "+r[0])+"</li>").join("")+"</ul>"+anchor(page("ame1",g.primary[0]),"AME I p. "+g.primary[0]);
 }
 function primaryKey(shard,t){
  if(t[4]!=="exact_text_candidate"||!t[3])return null;
@@ -41,7 +76,12 @@ function paperSummary(shard,rec){
 }
 function table(headers,rows,empty){
  if(!rows.length)return "<p>"+esc(empty)+"</p>";
- return '<div class="nc-reference-scroll" data-nc-ref-columns="'+headers.length+'" tabindex="0" role="region" aria-label="'+esc(headers.join(" · "))+'" style="overflow-x:auto;max-width:100%"><table><thead><tr>'+headers.map(x=>'<th scope="col">'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>"<tr>"+r.map(x=>"<td>"+x+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>";
+ return '<div class="nc-reference-scroll nc-reference-readable" data-nc-ref-columns="'+headers.length+'" tabindex="0" role="region" aria-label="'+esc(headers.join(" · "))+'"><table><thead><tr>'+headers.map(x=>'<th scope="col">'+esc(x)+'</th>').join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr>"+r.map((x,i)=>'<td><span class="nc-reference-mobile-label">'+esc(headers[i])+'</span><span class="nc-reference-cell">'+x+"</span></td>").join("")+"</tr>").join("")+"</tbody></table></div>";
+}
+const readableStyle='<style>.nc-reference-readable{overflow-x:auto;max-width:100%}.nc-reference-readable table{width:100%;table-layout:auto!important;min-width:36rem}.nc-reference-readable td,.nc-reference-readable th{word-break:normal!important;overflow-wrap:normal!important;vertical-align:top}.nc-reference-readable td:nth-child(1){min-width:9rem}.nc-reference-readable td:nth-child(2){min-width:5rem}.nc-reference-mobile-label{display:none}.nc-reference-cell{overflow-wrap:anywhere}.nc-reference-readable ul{padding-inline-start:1.2em;margin:.4em 0}.nc-reference-readable li{margin:.5em 0}.nc-reference-sum{margin:.6em 0;padding:.6em;border-inline-start:3px solid currentColor}@media(max-width:700px){.nc-reference-readable{overflow-x:visible!important}.nc-reference-readable table,.nc-reference-readable tbody,.nc-reference-readable tr,.nc-reference-readable td{display:block!important;min-width:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box}.nc-reference-readable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.nc-reference-readable tr{margin:.65rem 0;padding:.45rem;border:1px solid #8794a450;border-radius:.45rem}.nc-reference-readable td{border:0!important;padding:.3rem .4rem!important;white-space:normal!important}.nc-reference-mobile-label{display:block;font-size:.78em;font-weight:650;opacity:.8}.nc-reference-cell{display:block;white-space:normal;overflow-wrap:anywhere}.nc-reference-readable td:nth-child(1) .nc-reference-cell{font-weight:600}.nc-reference-readable td:nth-child(2) .nc-reference-cell{font-variant-numeric:tabular-nums}}</style>';
+function listedSumHTML(shard,r,lang){
+ const a=AL(lang),c=influenceCoverage(shard,r);
+ return '<p class="nc-reference-sum"><b>'+esc(a[1])+': '+(c.listed_influence_percent===""?"—":esc(c.listed_influence_percent)+"%")+'</b><br>'+esc(a[2])+'</p>';
 }
 function validateShard(shard,id,edition="2026"){
  if(edition!=="2026")return null;
@@ -53,11 +93,11 @@ function render(shard,id,lang="en",edition="2026"){
  const t=L(lang),r=validateShard(shard,id,edition);
  if(!r)return '<p data-ref-state="'+esc(id)+'">'+esc(t[24])+"</p>";
  const refrows=r[5].map(x=>[esc(x[0]+" / "+x[1]),esc(x[2]),publication(shard,x[3]),esc(x[6]),anchor(page("nubase",x[5]),"NUBASE p. "+x[5])]);
- const infrows=r[6].map(x=>[esc(x[0]),esc(x[1])+"%",primaryKey(shard,x)?publication(shard,primaryKey(shard,x)):"—",esc(x[4]),anchor(page("ame2",x[2]),"AME II p. "+x[2])]);
+ const infrows=r[6].map(x=>[esc(x[0]),esc(x[1])+"%",primaryKey(shard,x)?publication(shard,primaryKey(shard,x),lang):averageHTML(shard,x,lang),esc(x[4]),anchor(page("ame2",x[2]),"AME II p. "+x[2])]);
  const summary=paperSummary(shard,r),groups=summary.groups.map(x=>[publication(shard,x.key),esc(x.percent.toFixed(1))+"%",esc(x.equations.join(" · "))]);
  const keys=new Set([...r[7],...r[6].filter(x=>x[3]&&x[4]==="exact_text_candidate").map(x=>x[3])]),inputrows=[];
  for(const k of keys)for(const a of shard.equations[k]||[])inputrows.push([esc(k),esc(a[1]),esc(a[2]),esc(a[3]),esc(a[6]),esc(a[4]),a[5].map(x=>publication(shard,x)).join("<br>")||"—",anchor(page("ame1",a[0]),"AME I p. "+a[0])]);
- return '<details class="nc-explanation nc-full-reference-evidence" open data-ref-state="'+esc(id)+'"><summary>'+esc(t[0])+'</summary><p class="zg-small">'+esc(t[1])+'</p><p><b>'+esc(r[0])+' · '+esc(id)+'</b><br>'+esc(t[2])+': '+esc(r[2])+' · '+anchor(page("nubase",r[1]),"NUBASE p. "+r[1])+'</p><h4>'+esc(t[3])+'</h4>'+table([t[23],t[21],t[15],t[22],t[16]],refrows,t[8])+'<h4>'+esc(t[4])+'</h4>'+table([t[13],t[14],t[15],t[22],t[16]],infrows,t[7])+'<h4>'+esc(t[5])+'</h4>'+table([t[15],t[14],t[13]],groups,t[8])+'<p>'+esc(t[9])+': '+summary.unassigned+'</p><h4>'+esc(t[6])+'</h4>'+table([t[13],t[17],t[18],t[19],t[20],t[21],t[15],t[16]],inputrows,t[8])+'</details>';
+ return readableStyle+'<details class="nc-explanation nc-full-reference-evidence" open data-ref-state="'+esc(id)+'"><summary>'+esc(t[0])+'</summary><p class="zg-small">'+esc(t[1])+'</p><p><b>'+esc(r[0])+' · '+esc(id)+'</b><br>'+esc(t[2])+': '+esc(r[2])+' · '+anchor(page("nubase",r[1]),"NUBASE p. "+r[1])+'</p><h4>'+esc(t[3])+'</h4>'+table([t[23],t[21],t[15],t[22],t[16]],refrows,t[8])+'<h4>'+esc(t[4])+'</h4>'+table([t[13],t[14],t[15],t[22],t[16]],infrows,t[7])+listedSumHTML(shard,r,lang)+'<h4>'+esc(t[5])+'</h4>'+table([t[15],t[14],t[13]],groups,t[8])+'<p>'+esc(t[9])+': '+summary.unassigned+'</p><h4>'+esc(t[6])+'</h4>'+table([t[13],t[17],t[18],t[19],t[20],t[21],t[15],t[16]],inputrows,t[8])+'</details>';
 }
 function selectedEvidence(shard,id){
  const r=validateShard(shard,id);if(!r)return null;
@@ -70,7 +110,7 @@ function selectedEvidence(shard,id){
 // Influence is only on equation rows; publication sums have a separate column.
 // Missing numerical quantities are blank, not zero. Preserve the printed strings.
 const evidenceColumns=["section","edition","state_id","nuclide","equation","degree_status","input_printed","adjusted_printed","laboratory","property_codes","reference_field","reference_key","reference_role","join_resolution","published_influence_percent","candidate_publication_sum_percent","citation","nsr_url","doi_url","source_pdf_url","bibliography_pdf_url","related_equations","notes",
- "export_schema","record_id","Z","N","A","state_index","state_label","source_table","source_pdf_page","equation_match_key","ame1_candidate_equation","degree_explanation","input_value","input_sigma_1s","input_value_tms_flag","input_sigma_tms_flag","input_parse_status","adjusted_value","adjusted_sigma_1s","adjusted_value_tms_flag","adjusted_sigma_tms_flag","adjusted_parse_status","adjusted_availability","value_unit","unit_basis","reference_status","nsr_lookup_candidate_key","nsr_lookup_candidate_url","publication_attribution_status","listed_equation_count","listed_influence_percent","candidate_attributed_percent","unassigned_influence_percent","unassigned_equation_count","unknown_percentage_count","ensdf_year_printed","ensdf_cutoff_year","catalogue_agreement"];
+ "export_schema","record_id","Z","N","A","state_index","state_label","source_table","source_pdf_page","equation_match_key","ame1_candidate_equation","degree_explanation","input_value","input_sigma_1s","input_value_tms_flag","input_sigma_tms_flag","input_parse_status","adjusted_value","adjusted_sigma_1s","adjusted_value_tms_flag","adjusted_sigma_tms_flag","adjusted_parse_status","adjusted_availability","value_unit","unit_basis","reference_status","nsr_lookup_candidate_key","nsr_lookup_candidate_url","publication_attribution_status","listed_equation_count","listed_influence_percent","candidate_attributed_percent","unassigned_influence_percent","unassigned_equation_count","unknown_percentage_count","ensdf_year_printed","ensdf_cutoff_year","catalogue_agreement","average_member_count","average_member_reference_keys","average_member_nsr_urls","average_member_doi_urls","average_member_resource_urls","average_member_bibliography_urls","average_primary_ame1_page","average_member_input_printed","average_member_reference_fields","related_resource_url","doi_verification_source"];
 const exportLabels={
  en:["Save evidence CSV","Save evidence TXT"],zh:["保存依据 CSV","保存依据 TXT"],
  fi:["Tallenna tiedot CSV","Tallenna tiedot TXT"],de:["Belege als CSV speichern","Belege als TXT speichern"],
@@ -147,7 +187,7 @@ function presentationRow(row,r,coverage,index){
  else if(/^average$/i.test(raw)){out.reference_status="averaged_input_not_a_publication"}
  else if(raw){const k=lookupCandidate(raw);out.reference_status=k?"unverified_nsr_lookup_candidate":"unresolved_printed_reference_or_evaluator_code";if(k){out.nsr_lookup_candidate_key=k;out.nsr_lookup_candidate_url=lookupNsr(k)}}
  else out.reference_status=["state","state_property_reference","input_equation_candidate"].includes(row.section)?"not_printed":"not_applicable";
- if(row.section==="published_equation_influence")out.publication_attribution_status=row.reference_key?"unique_primary_input_candidate":"unassigned_no_unique_primary_publication";
+ if(row.section==="published_equation_influence")out.publication_attribution_status=row.reference_key?"unique_primary_input_candidate":row.average_member_count?"averaged_input_members_no_individual_weight":"unassigned_no_unique_primary_publication";
  if(row.section==="candidate_publication_sum")out.publication_attribution_status="candidate_sum_not_independent_paper_weight";
  return out;
 }
@@ -162,13 +202,15 @@ function reportText(rows){
   if(x.reference_key)lines.push("  Archive candidate NSR key: "+x.reference_key);
   if(x.nsr_lookup_candidate_key)lines.push("  Unverified lookup candidate: "+x.nsr_lookup_candidate_key);
   if(x.citation)lines.push("  Bibliography excerpt (may be truncated): "+x.citation);
-  for(const [k,l] of [["nsr_url","NSR"],["nsr_lookup_candidate_url","Candidate NSR lookup"],["doi_url","DOI"],["bibliography_pdf_url","Bibliography PDF"],["source_pdf_url","Source PDF"]])if(x[k])lines.push("  "+l+": "+x[k]);};
+  for(const [k,l] of [["nsr_url","NSR"],["nsr_lookup_candidate_url","Candidate NSR lookup"],["doi_url","DOI"],["related_resource_url","Related resource"],["doi_verification_source","Link verification source"],["bibliography_pdf_url","Bibliography PDF"],["source_pdf_url","Source PDF"]])if(x[k])lines.push("  "+l+": "+x[k]);};
  const section=(title,kind,fn)=>{lines.push(title);const items=rows.filter(x=>x.section===kind);
   if(!items.length)lines.push("  No extracted records; not proof of no measurements or zero influence.");
   for(const [i,x] of items.entries()){lines.push("");fn(x,i+1)}lines.push("")};
  section("2. NUBASE PROPERTY / COMMENT REFERENCES","state_property_reference",(x,i)=>{lines.push(i+". Property codes: "+show(x.property_codes)+"; role: "+show(x.reference_role)+"; match: "+show(x.join_resolution));refs(x)});
  section("3. AME II — PUBLISHED EQUATION INFLUENCES","published_equation_influence",(x,i)=>{lines.push(i+". "+x.equation+"  |  published influence: "+show(x.published_influence_percent,"unknown")+" %","  Attribution: "+x.publication_attribution_status+"; match: "+x.join_resolution);
-  if(x.ame1_candidate_equation)lines.push("  AME I candidate equation: "+x.ame1_candidate_equation);refs(x)});
+  if(x.ame1_candidate_equation)lines.push("  AME I candidate equation: "+x.ame1_candidate_equation);
+ if(x.average_member_count){lines.push("  Average: "+x.average_member_count+" candidate member rows; no individual influence assigned.","  Member reference keys: "+x.average_member_reference_keys,"  Printed reference fields: "+x.average_member_reference_fields,"  Printed input pairs: "+x.average_member_input_printed,"  Primary average AME I: "+page("ame1",x.average_primary_ame1_page));for(const k of ["average_member_nsr_urls","average_member_doi_urls","average_member_resource_urls","average_member_bibliography_urls"])if(x[k])lines.push("  "+k+": "+x[k]);}
+ refs(x)});
  section("4. CANDIDATE PUBLICATION SUMS (NOT INDEPENDENT PAPER WEIGHTS)","candidate_publication_sum",(x,i)=>{lines.push(i+". Candidate sum: "+x.candidate_publication_sum_percent+" %","  Related equations: "+show(x.related_equations));refs(x)});
  const pair=(x,p)=>{const status=x[p+"_parse_status"],raw=x[p+"_printed"];if(status!=="parsed_pair")return show(raw,"not printed")+" ["+status+"]";return x[p+"_value"]+(x[p+"_value_tms_flag"]||"")+" ± "+x[p+"_sigma_1s"]+(x[p+"_sigma_tms_flag"]||"")+" "+show(x.value_unit,"[unit unclassified]")+" (printed: "+raw+")"};
  section("5. AME I — INPUT EQUATION CANDIDATES","input_equation_candidate",(x,i)=>{lines.push(i+". "+x.equation,"  Input: "+pair(x,"input"),"  Adjusted: "+pair(x,"adjusted"),"  Adjusted availability: "+x.adjusted_availability,"  Unit basis: "+x.unit_basis,"  Degree/status: "+show(x.degree_status)+" — "+x.degree_explanation,"  Laboratory: "+show(x.laboratory)+"; selection role: "+show(x.reference_role),"  Match: "+show(x.join_resolution)+"; no allocated publication influence on this row");refs(x)});
@@ -193,12 +235,17 @@ function evidenceTable(shard,id){
   const b=keys.map(k=>[k,shard.bibliography[k]]);
   return {reference_key:keys.join(" | "),citation:b.map(([k,a])=>a?.[1]||k).join(" | "),
    nsr_url:keys.map(nsr).filter(Boolean).join(" | "),
-   doi_url:b.map(([,a])=>a?.[2]&&/^10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+$/.test(a[2])?"https://doi.org/"+a[2]:"").filter(Boolean).join(" | "),
+   doi_url:keys.map(k=>doiFor(shard,k)).filter(d=>/^10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+$/.test(d)).map(d=>"https://doi.org/"+d).join(" | "),
+   related_resource_url:keys.map(resourceFor).filter(Boolean).join(" | "),
+   doi_verification_source:keys.map(k=>reviewedLinks[k]?.source).filter(Boolean).join(" | "),
    bibliography_pdf_url:b.filter(([,a])=>a).map(([,a])=>page("bibliography",a[0])).join(" | ")};
  };
  add("state",{reference_field:r[2],source_pdf_url:page("nubase",r[1]),notes:"Printed reference field; ENSDF year "+(r[3]||"unknown")+"; catalogue agreement "+r[4]+". Machine-extracted evidence; review original pages."});
  for(const x of r[5])add("state_property_reference",{property_codes:x[1],reference_field:x[2],reference_role:x[0],join_resolution:x[6],...pub([x[3]]),source_pdf_url:page("nubase",x[5])});
- for(const x of r[6])add("published_equation_influence",{equation:x[0],published_influence_percent:x[1],join_resolution:x[4],ame1_candidate_equation:x[4]==="exact_text_candidate"?x[3]||"":"",...pub([primaryKey(shard,x)]),source_pdf_url:page("ame2",x[2]),notes:"Equation-level published influence; candidate primary reference is not an independent paper weight."});
+ for(const x of r[6]){
+  const g=averagedGroup(shard,x),gp=g?pub(g.keys):{};
+  add("published_equation_influence",{equation:x[0],published_influence_percent:x[1],join_resolution:x[4],ame1_candidate_equation:x[4]==="exact_text_candidate"?x[3]||"":"",...pub([primaryKey(shard,x)]),source_pdf_url:page("ame2",x[2]),notes:"Equation-level published influence; candidate primary reference is not an independent paper weight.",...(g?{average_member_count:g.members.length,average_member_reference_keys:gp.reference_key,average_member_nsr_urls:gp.nsr_url,average_member_doi_urls:gp.doi_url,average_member_resource_urls:gp.related_resource_url,average_member_bibliography_urls:gp.bibliography_pdf_url,average_primary_ame1_page:g.primary[0],average_member_input_printed:g.members.map(r=>r[2]).join(" | "),average_member_reference_fields:g.members.map(r=>r[4]).join(" | ")}:{})});
+ }
  const summary=paperSummary(shard,r);
  for(const x of summary.groups)add("candidate_publication_sum",{...pub([x.key]),candidate_publication_sum_percent:x.percent.toFixed(1),related_equations:x.equations.join(" | "),notes:"Sum of listed influences from uniquely matched primary candidate inputs; not a full publication weight."});
  const joined=new Set(r[6].filter(x=>x[3]&&x[4]==="exact_text_candidate").map(x=>x[3])),keys=new Set([...r[7],...joined]);
@@ -254,6 +301,6 @@ function mount(node,indexUrl,stateId,edition,lang){
   node.appendChild(actions);
  }).catch(e=>{if(node.isConnected&&node.dataset.refState===id){node.textContent=t[11]+" ("+e.message+")";node.dataset.refReady="false"}});
 }
-const api={render,paperSummary,primaryKey,selectedEvidence,validateShard,nsr,mount,evidenceTable,serializeEvidence,evidenceColumns,evidenceFilename,parsePrinted,equationUnit,normalizedEquation,degreeExplanation,influenceCoverage};
+const api={render,paperSummary,primaryKey,averagedGroup,doiFor,resourceFor,selectedEvidence,validateShard,nsr,mount,evidenceTable,serializeEvidence,evidenceColumns,evidenceFilename,parsePrinted,equationUnit,normalizedEquation,degreeExplanation,influenceCoverage};
 if(typeof module==="object"&&module.exports)module.exports=api;else host.ZGNuclearReferenceEvidence=api;
 })(typeof window==="undefined"?globalThis:window);
