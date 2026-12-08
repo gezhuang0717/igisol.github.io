@@ -1,0 +1,9 @@
+quantity,symbol,unit,AME2020_value,AME2020_standard_uncertainty,AME2026_value,AME2026_standard_uncertainty,source_2020,source_2026
+Atomic mass unit,u,kg,1.66053906660e-27,5.0e-37,1.66053906892e-27,5.2e-37,AME2020 I Table A,AME2026 I Table A
+Mass-energy conversion,uc2,keV/u,931494.10242,0.00028,931494.10372,0.00029,AME2020 I Table A,AME2026 I Table A
+Electron mass,me,u,0.000548579909065,1.6e-14,0.0005485799090441,9.7e-15,AME2020 I Table A,AME2026 I Table A
+Electron rest energy,mec2,keV,510.99895000,0.00000015,510.99895069,0.00000016,AME2020 I Table A,AME2026 I Table A
+Proton mass,mp,u,1.007276466588,1.4e-11,1.007276466597,8e-12,AME2020 I Table A,AME2026 I Table A
+Alpha particle mass,malpha,u,4.00150617913,1.6e-10,4.00150617966,4e-11,AME2020 I Table A,AME2026 I Table A
+Neutron–hydrogen mass difference,mn-mH,u,0.00083988401,4.7e-10,0.00083988400,4.7e-10,AME2020 I Table A,AME2026 I Table A
+Neutron–hydrogen energy difference,(mn-mH)c2,keV,782.34700,0.00044,782.34699,0.00044,AME2020 I Table A,AME2026 I Table A
