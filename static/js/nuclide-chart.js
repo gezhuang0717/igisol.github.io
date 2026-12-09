@@ -1490,6 +1490,7 @@
     plotDomain=CP.chainExtent(plotPts,modPts,{xMode:chainInput('xscale').value,yMode:chainInput('yscale').value,fullX,errors:chainInput('axis-errors').checked,manual:Object.fromEntries(['x0','x1','y0','y1'].map(k=>[k,axisNumber('axis-'+k)]))});
     root.querySelector('.nc-axis-note').textContent=(plotDomain.warnings.length?T.axis_invalid+' · ':'')+T.axis_offscale;
     root.querySelector('.nc-manual-x').hidden=chainInput('xscale').value!=='manual';root.querySelector('.nc-manual-y').hidden=chainInput('yscale').value!=='manual';
+    pc.dataset.amePoints=String(plotPts.filter(p=>p.series==='ame').length);pc.dataset.modelPoints=String(modPts.length);pc.dataset.selectedNuclide=String(Z+N)+chain[2];pc.dataset.selectedAmePoint=String(plotPts.some(p=>p.series==='ame'&&p.r[0]===Z&&p.r[1]===N));
     pc.setAttribute('aria-label',label+'; '+q[0]+'; x '+plotDomain.x0+'–'+plotDomain.x1+'; '+(plotPts.length+modPts.length)+' '+T.points);
     pointTable();resize();drawPlot();drawResidual();
   }
@@ -2300,7 +2301,10 @@
       const state=lookupDisplayState(catalog,search.value);
       const r=state&&M.get(key(state.Z,state.N));if(!r)throw new Error(T.notfound);
       selectedState=state.id;pin=r;
-      search.blur();zoomTo(r,Math.max(34,view.s),undefined,true);showCard(r);plotChain(r);
+      search.blur();zoomTo(r,Math.max(34,view.s),undefined,true);showCard(r);
+      // Explicit nuclide search must select its chain rather than retain an unrelated manual range.
+      chainInput('range').checked=false;root.querySelector('.nc-prange-in').hidden=true;
+      plotChain(r);
       revealChart();
       return true;
     } catch(error) {search.setCustomValidity(error.message);search.reportValidity();return false;}
