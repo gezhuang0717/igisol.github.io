@@ -138,10 +138,10 @@ jobs:
       - name: Add independent six-language CoN_PT sharing page (no data duplication)
         run: |
           mkdir -p "$RUNNER_TEMP/conpt-common"
-          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/2b0832d2477d910e6b121d680612cf46cc6d6d5b/tools/CoN_PT_install.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_install.py"
-          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/2b0832d2477d910e6b121d680612cf46cc6d6d5b/tests/CoN_PT_browser.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py"
-          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_install.py")" = 'f2745aca41622bc84a373ac08bd48df7245c4a59'
-          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py")" = '9b22b4a23e7df548ed05e3bc41ef207fb75fb97f'
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/355980da216dbc0f8381c993442b4a11b7b5963b/tools/CoN_PT_install.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_install.py"
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/355980da216dbc0f8381c993442b4a11b7b5963b/tests/CoN_PT_browser.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py"
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_install.py")" = '4d7d81abd3ad18978c8ed1a84f8a3284e28979c2'
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py")" = 'a430928941c2b7a0adcb49dd64c4ae56f3ef9b52'
           python "$RUNNER_TEMP/conpt-common/CoN_PT_install.py" --build-tree --root public --base-url "$SITE_BASE_URL"
       - name: Final internal HTML, CSS and image links
         run: python tools/publish.py links --base-url "$SITE_BASE_URL"
@@ -204,10 +204,10 @@ jobs:
       - name: Verify the deployed six-language mirror against real public assets
         run: |
           mkdir -p "$RUNNER_TEMP/conpt-common"
-          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/2b0832d2477d910e6b121d680612cf46cc6d6d5b/tools/CoN_PT_install.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_install.py"
-          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/2b0832d2477d910e6b121d680612cf46cc6d6d5b/tests/CoN_PT_browser.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py"
-          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_install.py")" = 'f2745aca41622bc84a373ac08bd48df7245c4a59'
-          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py")" = '9b22b4a23e7df548ed05e3bc41ef207fb75fb97f'
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/355980da216dbc0f8381c993442b4a11b7b5963b/tools/CoN_PT_install.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_install.py"
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/355980da216dbc0f8381c993442b4a11b7b5963b/tests/CoN_PT_browser.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py"
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_install.py")" = '4d7d81abd3ad18978c8ed1a84f8a3284e28979c2'
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py")" = 'a430928941c2b7a0adcb49dd64c4ae56f3ef9b52'
           owner=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
           repo="${GITHUB_REPOSITORY#*/}"
           base="https://${owner}.github.io/"
