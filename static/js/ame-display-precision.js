@@ -1,0 +1,86 @@
+/* AME official display-only precision selection. No mass calculation imports this module. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.ZGAMEPrecision = api;
+})(typeof window !== 'undefined' ? window : null, function () {
+  'use strict';
+  const numeric = token => /^[-+]?\d+(?:[.#]\d*)?$/.test(token);
+  const allowed = token => token === '' || token === '*' || token === 'a' || numeric(token);
+  function parse2026(text, rounded) {
+    const filename = rounded ? 'massround.mas26' : 'mass.mas26';
+    if (!text.includes('file : ' + filename) || !text.includes('24 Oct 2026'))
+      throw Error('Wrong AME2026 precision source: ' + filename);
+    const records = new Map();
+    text.split(/\r?\n/).forEach((line, i) => {
+      const n = line.slice(4, 9).trim(), z = line.slice(9, 14).trim(),
+        a = line.slice(14, 19).trim(), element = line.slice(20, 23).trim();
+      // Printed rounded table suppresses repeated A entries; A=N+Z is exact.
+      if (!/^\d+$/.test(n) || !/^\d+$/.test(z) || !/^[A-Za-z]{1,3}$/.test(element) ||
+          (!rounded && !/^\d+$/.test(a))) return;
+      const A = Number(n) + Number(z), key = z + ',' + n;
+      if (A < 1 || (a && Number(a) !== A) || records.has(key))
+        throw Error('Invalid/duplicate AME identity at line ' + (i + 1));
+      const field = (start, end) => line.slice(start, end).trim();
+      const me = [field(28, 42), field(42, 54)], bea = [field(54, 65), field(65, 72)],
+        beta = [field(75, 86), field(86, 96)], direction = field(72, 75),
+        atom = line.slice(96).trim().split(/\s+/);
+      if (![...me, ...bea, ...beta, ...atom].every(allowed) || atom.length !== 3 || !/^\d+$/.test(atom[0]))
+        throw Error('Unexpected AME data token at line ' + (i + 1));
+      records.set(key, {Z:Number(z), N:Number(n), A, element, line:i+1, me, bea, beta, direction, atom});
+    });
+    if (records.size !== 3723) throw Error(filename + ': expected 3723, got ' + records.size);
+    return records;
+  }
+  function paired(fullText, roundedText) {
+    const full = parse2026(fullText, false), rounded = parse2026(roundedText, true);
+    for (const [id, r] of full) {
+      const q = rounded.get(id);
+      if (!q || q.element !== r.element || q.A !== r.A) throw Error('Mismatched official AME state ' + id);
+    }
+    return {full, rounded};
+  }
+  // Decimal-string unit conversion; no binary floating point rounding, no lost trailing zeroes.
+  function shift(token, exponent) {
+    if (!numeric(token)) return token;
+    if (!exponent) return token;
+    const estimated = token.includes('#'), raw = token.replace('#', '.'), sign = raw.startsWith('-') ? '-' : '',
+      unsigned = raw.replace(/^[-+]/, ''), [whole, fraction=''] = unsigned.split('.'),
+      digits = whole + fraction, point = whole.length + exponent;
+    let left, right;
+    if (point <= 0) { left='0'; right='0'.repeat(-point)+digits; }
+    else if (point >= digits.length) {left=digits+'0'.repeat(point-digits.length);right='';}
+    else {left=digits.slice(0,point);right=digits.slice(point);}
+    left=left.replace(/^0+(?=\d)/,'');
+    return sign+left+(right?'.'+right:'')+(estimated?'#':'');
+  }
+  function atomic(record) {
+    const [whole, fractional, sigma] = record.atom;
+    const f = shift(fractional, -6);
+    if (!f.startsWith('0.')) return null;  // never infer from malformed/missing fields
+    return [whole+f.slice(1), shift(sigma,-6)];
+  }
+  function pair(record, quantity, exponent=0) {
+    if (!record) return null;
+    let values;
+    if (quantity==='me') values=record.me;
+    else if (quantity==='bea' || quantity==='BEA') values=record.bea;
+    else if (quantity==='atomic') return atomic(record);
+    else if (quantity==='dme') return [shift(record.me[1],exponent)];
+    else if (quantity==='qbm' && record.direction==='B-') values=record.beta;
+    else if (quantity==='qec' && record.direction==='B+') values=record.beta;
+    else return null; // not tabulated here, or wrong beta channel: do not substitute
+    return values.map(x=>shift(x,exponent));
+  }
+  function format(values, unknown='?') {
+    if (!values || !values[0] || values[0]==='*') return '—';
+    return values.length===1 ? values[0] : values[0]+' ± '+(values[1] || unknown);
+  }
+  function matches(record, row) {
+    if (!record || !row || !Number.isFinite(row[3])) return false;
+    const n = s=>numeric(s)?Number(s.replace('#','.')):null;
+    return n(record.me[0])===row[3] && n(record.me[1])===row[4] &&
+      record.me[0].includes('#')===!!row[5] && record.me[1].includes('#')===!!row[13];
+  }
+  return Object.freeze({parse2026, paired, shift, pair, format, matches});
+});
