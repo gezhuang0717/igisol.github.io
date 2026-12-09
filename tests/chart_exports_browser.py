@@ -376,6 +376,48 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert status.get_attribute("data-mine-all-rows")=="4"
             assert chart.locator(".nc-mine").evaluate("(e)=>e.scrollWidth<=e.clientWidth+2")
             print("PASS opt-in NuDat selector, synced quantity/unit, state switch, and manual editing",flush=True)
+
+            # Save, clear and reload the actual downloaded session three times per format.
+            series=chart.locator("[data-series=mine]")
+            series.evaluate("(e)=>{e.checked=false;e.dispatchEvent(new Event('change',{bubbles:true}))}")
+            source_text=chart.locator("[name=nc-mine-text]").input_value()
+            settings_names=["nc-mine-quantity","nc-mine-unit","nc-mine-custom-unit","nc-mine-col","nc-mine-sigma","nc-mine-label","nc-mine-reference","nc-mine-state","nc-mine-scale"]
+            snapshot=lambda:{n:chart.locator("[name="+n+"]").input_value() for n in settings_names}
+            expected=snapshot()
+            for iteration in range(3):
+                for fmt,selector in [("csv","[data-nc=mine-save]"),("txt","[data-nc=mine-save-txt]")]:
+                    saved=get_download(page,chart.locator(selector),temp,f"mine-session-{iteration}-{fmt}","."+fmt)
+                    assert not series.is_checked(),"Saving must not re-enable an unchecked series"
+                    chart.locator("[data-nc=mine-clear]").click()
+                    assert not status.get_attribute("data-mine-ready")
+                    manual_file.set_input_files(str(saved))
+                    page.wait_for_function("()=>document.querySelector('.nc-mine-status').dataset.mineReady==='true'",timeout=60000)
+                    assert snapshot()==expected,(fmt,snapshot(),expected)
+                    assert chart.locator("[name=nc-mine-text]").input_value()==source_text
+                    assert status.get_attribute("data-mine-rows")=="1" and status.get_attribute("data-mine-all-rows")=="4"
+                    assert not series.is_checked(),"Restore must honor saved false"
+            records=[{"Z":47,"N":49,"state":"g","value":-64656.69,"sigma":0.95,"unit":"keV"},{"Z":47,"N":49,"state":"m","value":-64541.7,"sigma":0,"unit":"keV"},{"Z":47,"N":50,"state":"g","value":-70935.3,"sigma":None,"unit":"keV"}]
+            for fmt,sep in [("csv",","),("tsv","\t"),("txt","\t"),("json",None)]:
+                path=temp/("manual."+fmt)
+                if sep is None:path.write_text(json.dumps(records),encoding="utf-8")
+                else:
+                    with path.open("w",encoding="utf-8",newline="") as stream:
+                        writer=csv.DictWriter(stream,fieldnames=list(records[0]),delimiter=sep)
+                        writer.writeheader();writer.writerows(records)
+                chart.locator("[data-nc=mine-clear]").click()
+                manual_file.set_input_files(str(path))
+                page.wait_for_function("()=>document.querySelector('.nc-mine-status').dataset.mineReady==='true'",timeout=60000)
+                assert status.get_attribute("data-mine-all-rows")=="3",fmt
+                assert status.get_attribute("data-mine-rows")=="2",fmt
+                assert chart.locator("[name=nc-mine-custom-unit]").input_value()=="keV"
+                chart.locator("[name=nc-mine-state]").select_option("m")
+                assert status.get_attribute("data-mine-rows")=="1"
+            chart.locator("[name=nc-mine-text]").fill("not a valid nuclide table")
+            chart.locator("[data-nc=mine-save]").click()
+            assert status.get_attribute("data-mine-ready")=="false"
+            assert "Apply" in status.inner_text(),status.inner_text()
+            print("PASS 3 x CSV/TXT browser session round trips, manual CSV/TSV/TXT/JSON and unapplied edit guard",flush=True)
+
             assert not errors,errors
             browser.close()
             print("PASS real browser: line controls, colorbar on/off, chart and chain PNG/PDF/CSV, style files, mobile search, supported video",flush=True)
