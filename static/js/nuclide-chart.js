@@ -382,7 +382,38 @@
   };
   const pass = r => (r.mo ? filt === "all" : FILTERS[filt][1](r)) && CL.parityOk(r[0], zpar) && CL.parityOk(r[1], npar);
   const allRows = () => src === "ame" ? rows : rows.concat(extraRows);
-  function updateChartCount(){const count=allRows().filter(pass).length;const el=root.querySelector(".nc-fcount");if(el)el.textContent=`${count} / ${allRows().length} ${T.nuclides}`;}
+  function updateChartCount(list=allRows().filter(pass)){
+    const el=root.querySelector(".nc-fcount");if(!el)return;
+    const m=MODES[mode],iso=activeIso();
+    const classify=r=>{
+      // Match the actual chart renderer: model-only cells in discrete modes are placeholders.
+      if(r.mo&&(mode==='decay'||m.f))return 'missing';
+      if(m.precision){const v=precisionStatus(r);return v==='extrap'?'special':v?'missing':Number.isFinite(r[4])?'available':'missing';}
+      if(mode==='hl'&&r[6]===99)return 'special';
+      if(mode==='mine'&&USER.scale==='log'&&USER.map.has(key(r[0],r[1]))&&USER.map.get(key(r[0],r[1]))<=0)return 'special';
+      if(m.v)return Number.isFinite(m.v(r))?'available':'missing';
+      if(m.bins){const i=m.bins.of(r);return i==null||!m.bins.list[i]?'missing':'available';}
+      if(mode==='est')return Number.isFinite(r[3])?'available':'missing';
+      if(mode==='decay')return decayClass(r)==='other'?'missing':'available';
+      return m.f&&m.f(r)?'available':'missing';
+    };
+    const c=window.ZGChartStats.colourCoverage(list,classify,r=>!iso||iso.has(classOf(r)));
+    const lang=(document.documentElement?.lang||'en').split('-')[0];
+    const w=({
+      en:['Colour (z)','nuclides with colour data','selected','special / outside scale','no data','Full filtered selection; independent of viewport zoom.'],
+      zh:['颜色变量 (z)','个核素有颜色数据','已选','特殊类别／色标之外','无数据','统计整个筛选集合，不随视图缩放改变。'],
+      fi:['Värisuure (z)','nuklidia, joilla on väriarvo','valittu','erikoisluokat / asteikon ulkopuolella','ei tietoa','Koko suodatettu valinta, riippumatta zoomauksesta.'],
+      de:['Farbgröße (z)','Nuklide mit Farbwert','ausgewählt','Sonderklassen / außerhalb der Skala','keine Daten','Gesamte gefilterte Auswahl, unabhängig vom Zoom.'],
+      ja:['色変数 (z)','核種に色データあり','選択済み','特殊区分／色尺度外','データなし','ズームに依存しないフィルタ済み全体の集計。'],
+      fr:['Grandeur de couleur (z)','nucléides avec une valeur de couleur','sélectionnés','classes spéciales / hors échelle','sans données','Sélection filtrée entière, indépendante du zoom.']
+    })[lang]||['Colour (z)','nuclides with colour data','selected','special / outside scale','no data','Full filtered selection; independent of viewport zoom.'];
+    const name=mode==='mine'&&USER.typed?USER.typed.label||T.m_mine:m.label;
+    const unit=m.rng?'log₁₀ ('+rngUnit(m)+')':m.u||'';
+    const fmt=n=>n.toLocaleString(lang);
+    const line=w[0]+': '+name+(unit?' ['+unit+']':'')+' · '+fmt(c.available)+' '+w[1]+' / '+fmt(c.selected)+' '+w[2]+(c.special?' · '+fmt(c.special)+' '+w[3]:'')+(c.missing?' · '+fmt(c.missing)+' '+w[4]:'');
+    if(el.textContent!==line)el.textContent=line;
+    el.title=w[5];el.dataset.colourQuantity=mode;el.dataset.colourAvailable=String(c.available);el.dataset.colourSelected=String(c.selected);el.dataset.colourSpecial=String(c.special);el.dataset.colourMissing=String(c.missing);
+  }
   const sourceLabelsByLang={"en":["Mass source (and drip lines)","Color data","Cell coverage","Reference nuclide catalogue","Reference + selected model (model-only cells marked *)","Drip boundaries","Geometry only (N = Z / magic numbers)","r-process: fixed ETFSI literature path","rp-process: illustrative fixed path","crossing segments","no confirmed crossing","model loading / unavailable","Reference data (not a theoretical prediction)","External nuclear-property data","Evaluation comparison","User-supplied values","Residual (reference − model)","Theoretical mass table","Evaluated masses / derived energies","Reference metadata / filters remain tied to the evaluated catalogue. Missing values are not filled from another mass source. Drip lines require a positive-to-nonpositive separation-energy crossing; a table edge is not a drip line."],"zh":["质量来源（及滴线）","颜色数据来源","核素格点范围","评价核素目录","评价目录 + 所选模型（仅模型核素标 *）","滴线来源","仅几何参考（N = Z／幻数）","r 过程：ETFSI 文献固定路径","rp 过程：示意固定路径","交叉线段","无确认零交叉","模型加载中／不可用","评价参考数据（非理论预测）","外部核性质数据","评价版本比较","用户输入值","残差（评价 − 模型）","理论质量表","评价质量／导出能量","参考核性质及筛选仍基于评价目录。缺失值不以其他质量源填充。滴线要求分离能从正变为非正；表格边界不等于滴线。"],"fi":["Massalähde (ja tippurajat)","Värityksen tietolähde","Nuklidien kattavuus","Arvioitu nuklidiluettelo","Viite + valittu malli (vain mallin nuklidit *)","Tippurajat","Vain geometria (N = Z / maagiset luvut)","r-prosessi: kiinteä ETFSI-kirjallisuuspolku","rp-prosessi: havainnollistava kiinteä polku","ylityssegmenttiä","ei vahvistettua nollanylitystä","malli latautuu / ei saatavilla","Viitetiedot (ei teoriaennuste)","Ulkoiset ydinominaisuustiedot","Arviointien vertailu","Käyttäjän arvot","Erotus (viite − malli)","Teoreettinen massataulukko","Arvioidut massat / johdetut energiat","Viitetiedot ja suodattimet perustuvat arvioituun luetteloon. Puuttuvia arvoja ei täytetä toisesta massalähteestä. Tippuraja edellyttää positiivisen erotusenergian muuttumista ei-positiiviseksi."],"de":["Massenquelle (und Abbruchlinien)","Farbdaten","Nuklidabdeckung","Evaluierter Nuklidkatalog","Referenz + gewähltes Modell (reine Modellnuklide *)","Abbruchlinien","Nur Geometrie (N = Z / magische Zahlen)","r-Prozess: fester ETFSI-Literaturpfad","rp-Prozess: illustrativer fester Pfad","Übergangssegmente","kein bestätigter Nulldurchgang","Modell lädt / nicht verfügbar","Referenzdaten (keine Theorievorhersage)","Externe Kerneigenschaftsdaten","Evaluationsvergleich","Benutzerwerte","Residuum (Referenz − Modell)","Theoretische Massentabelle","Evaluierte Massen / abgeleitete Energien","Referenzdaten und Filter bleiben am evaluierten Katalog orientiert. Fehlende Werte werden nicht aus anderen Massenquellen ergänzt. Abbruchlinien erfordern einen Übergang der Separationsenergie von positiv zu nichtpositiv."],"ja":["質量データ源（およびドリップ線）","色のデータ源","核種の範囲","評価済み核種カタログ","評価カタログ＋選択モデル（モデルのみの核種は *）","ドリップ線","幾何学的基準のみ（N = Z／魔法数）","r 過程：ETFSI 文献の固定経路","rp 過程：例示的な固定経路","交差区間","確認されたゼロ交差なし","モデル読込中／利用不可","評価データ（理論予測ではない）","外部核特性データ","評価版の比較","ユーザー入力値","残差（評価 − モデル）","理論質量表","評価質量／導出エネルギー","参照核特性とフィルタは評価カタログに基づきます。欠損値を別の質量源で補完しません。ドリップ線には分離エネルギーの正から非正への交差が必要です。"],"fr":["Source des masses (et limites de liaison)","Source des couleurs","Couverture des nucléides","Catalogue évalué","Référence + modèle sélectionné (nucléides du modèle seul : *)","Limites de liaison","Géométrie uniquement (N = Z / nombres magiques)","Processus r : trajet ETFSI fixe de la littérature","Processus rp : trajet fixe illustratif","segments de croisement","aucun passage par zéro confirmé","modèle en cours de chargement / indisponible","Données de référence (pas une prédiction théorique)","Données externes de propriétés nucléaires","Comparaison des évaluations","Valeurs fournies par l’utilisateur","Résidu (référence − modèle)","Table de masses théoriques","Masses évaluées / énergies dérivées","Les métadonnées et filtres de référence restent liés au catalogue évalué. Les valeurs manquantes ne sont pas complétées par une autre source. Une limite exige un passage de l’énergie de séparation de positive à non positive."]};
   const sourceLabels=sourceLabelsByLang[(document.documentElement.lang||"en").split("-")[0]]||sourceLabelsByLang.en;
   function chartSourceInfo(mode,src,edition,modelName,modelReady,labels){
@@ -724,6 +755,7 @@
       }
     }
     statBox.innerHTML = html;
+    if(typeof updateChartCount==='function')updateChartCount(list);
     decorateLegend(); drawEdHint(); renderEditions();
   }
   function drawEdHint() {
@@ -1995,9 +2027,9 @@
       stateS.value=ids.includes(preferred)?preferred:ids[0]||'';
       stateS.parentElement.hidden=ids.length<=1;
     }
-    let presets=new Map(),cataloguePromise=null,exampleRequest=0,loadedExample=null,loadingExample=false;
-    let parsedText=null,appliedInput=null;
-    const applyFirst=({en:'Apply valid data before saving or changing its settings.',zh:'请先应用有效数据，再保存或更改设置。',fi:'Käytä kelvollisia tietoja ennen tallentamista tai asetusten muuttamista.',de:'Gültige Daten zuerst anwenden, dann speichern oder Einstellungen ändern.',ja:'有効なデータを適用してから保存・設定変更してください。',fr:'Appliquer des données valides avant de sauvegarder ou de modifier les réglages.'})[lang]||'Apply valid data before saving or changing its settings.';
+    let presets=new Map(),cataloguePromise=null,exampleRequest=0,loadedExample=null,loadingExample=false,appliedText=null;
+    const sessionLimit=10065536,rawLimit=5000000;
+    const applyFirst=({zh:'请先应用已编辑的数据，再保存。',fr:'Appliquer les données modifiées avant de les enregistrer.',fi:'Ota muokatut tiedot käyttöön ennen tallentamista.',de:'Geänderte Daten vor dem Speichern anwenden.',ja:'保存する前に編集したデータを適用してください。'})[lang]||'Apply the edited data before saving.';
     const applyB=root.querySelector('[data-nc=mine-apply]');
     const exampleMode=()=>exampleToggle.checked;
     const readyWord=({zh:'已载入',fr:'Chargé',fi:'Ladattu',de:'Geladen',ja:'読込済み'})[lang]||'Loaded';
@@ -2058,7 +2090,7 @@
         TD.adapt(parsed,{quantity:'custom',unit:'custom',customUnit:p.unit,valueColumn:'value',sigmaColumn:sigma,label:p.label,reference:p.source,state});
         quantityS.value='custom';syncUnits();customUnit.value=p.unit;labelI.value=p.label;referenceI.value=p.source;scaleS.value=p.scale;
         columns(parsed,'value',sigma);syncStates(parsed,state);
-        ta.value=text;USER.parsed=parsed;parsedText=ta.value;loadedExample=p;
+        ta.value=text;USER.parsed=parsed;appliedText=ta.value;loadedExample=p;
         if(!build(true))throw Error('Example plot could not be built');
         loadingExample=false;updateExampleInfo();
       }catch(e){if(request===exampleRequest&&exampleMode()){loadingExample=false;syncExampleMode();exampleInfo.textContent=(T.error_prefix||'Check input: ')+e.message;inputError(e);}}
@@ -2074,15 +2106,15 @@
     syncExampleMode();
 
     const options=()=>({quantity:quantityS.value,unit:unitS.value,customUnit:customUnit.value,valueColumn:colS.value,sigmaColumn:sigmaS.value,label:labelI.value,reference:referenceI.value,state:stateS.value,scale:scaleS.value});
-    function inputError(e){appliedInput=null;status.dataset.mineReady='false';status.textContent=(T.error_prefix||'Check input: ')+(T['mine_error_'+e.message]||e.message);appendB.disabled=replaceB.disabled=true;}
+    function inputError(e){delete status.dataset.mineReady;status.textContent=(T.error_prefix||'Check input: ')+(T['mine_error_'+e.message]||e.message);appendB.disabled=replaceB.disabled=true;}
     function columns(parsed,value=colS.value,sigma=sigmaS.value){
       colS.replaceChildren(...parsed.valueColumns.map(c=>option(c,c)));if(parsed.valueColumns.includes(value))colS.value=value;
       sigmaS.replaceChildren(option('',T.mine_unknown),...parsed.valueColumns.map(c=>option(c,c)));if(parsed.valueColumns.includes(sigma)&&sigma!==colS.value)sigmaS.value=sigma;
     }
     function build(focus=false){
       if(!USER.parsed)return false;
+      if(appliedText!==ta.value){inputError(Error(applyFirst));return false;}
       try{
-        if(ta.value!==parsedText)throw Error(applyFirst);
         const opt=options(),typed=TD.adapt(USER.parsed,opt),all=TD.adapt(USER.parsed,{...opt,state:undefined});
         const grouped=new Map(),map=new Map(),selectedGroups=new Map();
         for(const r of all.rows){const k=key(r.Z,r.N);if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(r);}
@@ -2112,7 +2144,7 @@
         pq.value=typed.quantity==='custom'?'mine':typed.quantity;
         if(focus){const u=typed.rows[0];chainInput('range').checked=false;root.querySelector('.nc-prange-in').hidden=true;chainInput('xscale').value='data';chainInput('yscale').value='data';chain=M.get(key(u.Z,u.N))||[u.Z,u.N,(EL.find(e=>e[0]===u.Z)||[u.Z,'Z'+u.Z])[1]];}
         if(mode!=='mine'){sel.value='mine';sel.onchange();}else{syncRange();redraw();}
-        pq.onchange();if(pin)showCard(pin);appliedInput={text:parsedText,options:options()};return true;
+        pq.onchange();if(pin)showCard(pin);return true;
       }catch(e){inputError(e);return false;}
     }
     function apply(){
@@ -2128,15 +2160,21 @@
         if(settings){
           const o=settings.options;quantityS.value=o.quantity||'custom';syncUnits(o.unit);customUnit.value=o.customUnit||'';labelI.value=o.label||'';referenceI.value=o.reference||'';ta.value=text;
           columns(parsed,o.valueColumn,o.sigmaColumn);syncStates(parsed,o.state);scaleS.value=['linear','log','diverging'].includes(o.scale)?o.scale:'linear';
+          for(const control of root.querySelectorAll('[data-series],[data-model-series]')){const id=control.dataset.series||'model:'+control.dataset.modelSeries;if(typeof settings.series?.[id]==='boolean')control.checked=settings.series[id];}
         }else{const inferred=UD.infer(parsed);columns(parsed,inferred.valueColumn,inferred.sigmaColumn);syncStates(parsed,'g');
           if(inferred.unit){quantityS.value='custom';syncUnits();customUnit.value=inferred.unit;labelI.value=inferred.label;scaleS.value=inferred.scale;}
         }
-        USER.parsed=parsed;parsedText=ta.value;if(!build(true))return;
-        if(settings){for(const control of root.querySelectorAll('[data-series],[data-model-series]')){const id=control.dataset.series||'model:'+control.dataset.modelSeries;if(typeof settings.series?.[id]==='boolean')control.checked=settings.series[id];}plotChain();Promise.allSettled(selectedModels().map(k=>loadModels(k))).then(()=>plotChain());}
+        USER.parsed=parsed;appliedText=ta.value;const built=build(true);
+        if(settings&&built){
+          // A restored session retains its saved series choices after the new data have been built.
+          for(const control of root.querySelectorAll('[data-series],[data-model-series]')){const id=control.dataset.series||'model:'+control.dataset.modelSeries;if(typeof settings.series?.[id]==='boolean')control.checked=settings.series[id];}
+          plotChain();Promise.allSettled(selectedModels().map(k=>loadModels(k))).then(()=>plotChain());
+        }
       }catch(e){inputError(e);}
     }
+    ta.addEventListener("input",()=>{if(USER.parsed&&ta.value!==appliedText)inputError(Error(applyFirst));});
     root.querySelector('[data-nc="mine-apply"]').onclick = apply;
-    root.querySelector('[data-nc="mine-clear"]').onclick = () => { exampleRequest++;exampleToggle.checked=false;exampleS.value='';loadedExample=null;loadingExample=false;syncExampleMode(); USER.map = new Map(); USER.byCoordinate=new Map();USER.isomers=new Set();USER.parsed = USER.typed = null;parsedText=appliedInput=null;USER.scale='linear';MODES.mine.div=false;MODES.mine.u='';stateS.replaceChildren();stateS.parentElement.hidden=true;scaleS.value='linear';delete status.dataset.mineReady;delete status.dataset.mineRows;delete status.dataset.mineAllRows;delete status.dataset.mineState;delete status.dataset.mineScale;delete status.dataset.mineUnit; autoCache.clear(); manualRange = null; rangeByQuantity.delete('mine'); ta.value = ""; colS.replaceChildren();sigmaS.replaceChildren(option('',T.mine_unknown));appendB.disabled=replaceB.disabled=true; status.textContent = "";root.querySelector('.nc-mine-preview').textContent=''; if (mode === "mine") { syncRange(); redraw(); }plotChain();if(pin)showCard(pin); };
+    root.querySelector('[data-nc="mine-clear"]').onclick = () => { exampleRequest++;exampleToggle.checked=false;exampleS.value='';loadedExample=null;loadingExample=false;syncExampleMode(); USER.map = new Map(); USER.byCoordinate=new Map();USER.isomers=new Set();USER.parsed = USER.typed = null;appliedText=null;USER.scale='linear';MODES.mine.div=false;MODES.mine.u='';stateS.replaceChildren();stateS.parentElement.hidden=true;scaleS.value='linear';delete status.dataset.mineReady;delete status.dataset.mineRows;delete status.dataset.mineAllRows;delete status.dataset.mineState;delete status.dataset.mineScale;delete status.dataset.mineUnit; autoCache.clear(); manualRange = null; rangeByQuantity.delete('mine'); ta.value = ""; colS.replaceChildren();sigmaS.replaceChildren(option('',T.mine_unknown));appendB.disabled=replaceB.disabled=true; status.textContent = "";root.querySelector('.nc-mine-preview').textContent=''; if (mode === "mine") { syncRange(); redraw(); }root.querySelector('[data-series=mine]').checked=false;plotChain();if(pin)showCard(pin); };
     stateS.onchange=scaleS.onchange=()=>build(true);
     colS.onchange=()=>{if(sigmaS.value===colS.value)sigmaS.value='';build();};sigmaS.onchange=unitS.onchange=()=>build();
     quantityS.onchange=()=>{syncUnits();build();};for(const input of [customUnit,labelI,referenceI])input.addEventListener('change',()=>build());
@@ -2144,11 +2182,19 @@
       try{if(!build())return;const table=measured[method](TD.massRows(USER.typed));status.textContent+=' · '+T.mine_adopted.replace('{n}',USER.typed.rows.length)+(table.errors.some(e=>e.code==='weighted_sigma')?' · '+T.mine_weighted_sigma:'');}catch(e){inputError(e);}
     };
     function saveTyped(format){
-      try{if(loadingExample||!appliedInput||appliedInput.text!==ta.value||JSON.stringify(appliedInput.options)!==JSON.stringify(options()))throw Error(applyFirst);const checked={};for(const control of root.querySelectorAll('[data-series],[data-model-series]'))checked[control.dataset.series||'model:'+control.dataset.modelSeries]=control.checked;X.save(new Blob([TD.portableDelimited(appliedInput.text,appliedInput.options,checked,format)],{type:format==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8'}),'typed-chart-input-'+X.stamp()+'.'+format);}catch(e){inputError(e);}
+      try{
+        if(loadingExample||!USER.parsed||appliedText!==ta.value||status.dataset.mineReady!=='true')throw Error(applyFirst);
+        const opt=options();TD.adapt(USER.parsed,opt);
+        // Saving is read-only: do not rebuild, reset ranges, or re-enable a disabled series.
+        const checked={};for(const control of root.querySelectorAll('[data-series],[data-model-series]'))checked[control.dataset.series||'model:'+control.dataset.modelSeries]=control.checked;
+        const blob=new Blob([TD.portableDelimited(ta.value,opt,checked,format)],{type:format==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8'});
+        if(blob.size>sessionLimit)throw Error('Saved session exceeds the supported file size');
+        X.save(blob,'typed-chart-input-'+X.stamp()+'.'+format);
+      }catch(e){inputError(e);}
     }
     root.querySelector('[data-nc=mine-save]').onclick=()=>saveTyped('csv');
     const saveTXT=root.querySelector('[data-nc=mine-save-txt]');if(saveTXT)saveTXT.onclick=()=>saveTyped('txt');
-    fileI.onchange = async () => { const request=++exampleRequest;const f = fileI.files[0]; if (!f) return; try { if (f.size > 5000000) throw Error("file larger than 5 MB"); const raw=await f.text();if(request!==exampleRequest||exampleMode())return;ta.value=raw;apply(); } catch (e) { status.textContent = (T.error_prefix || "Check input: ") + e.message; } finally { fileI.value = ""; } };
+    fileI.onchange = async () => { const request=++exampleRequest;const f = fileI.files[0]; if (!f) return; try { if(f.size>sessionLimit)throw Error("session file too large"); const raw=await f.text();if(request!==exampleRequest||exampleMode())return;if(f.size>rawLimit&&!TD.isPortable(raw))throw Error("raw data file larger than 5 MB");ta.value=raw;apply(); } catch (e) { status.textContent = (T.error_prefix || "Check input: ") + e.message; } finally { fileI.value = ""; } };
   }
   root.querySelector('[name=nc-ame-foreground]')?.addEventListener('change',()=>{
     autoCache.clear();drawLegend();draw();drawStats();syncColourControls();updateChartCount();
