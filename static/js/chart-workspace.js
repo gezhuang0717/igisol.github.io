@@ -133,7 +133,8 @@ const actions={
 for(const [id,value] of Object.entries(quantity))actions[id]=()=>change(named("nc-colour"),value);
 const dialog=mk("dialog",null,"nc-workspace-dialog"),head=mk("header"),title=mk("h3",t("palette")),field=mk("input"),list=mk("div",null,"nc-workspace-results");
 field.type="search";field.placeholder=aux[0];field.setAttribute("aria-label",aux[0]);
-const close=btn(aux[1],()=>dialog.close());head.append(title,close);dialog.append(head,field,list);root.append(dialog);
+const closeDialog=()=>{if(dialog.open&&typeof dialog.close==="function")dialog.close();else dialog.removeAttribute("open");};
+const close=btn(aux[1],closeDialog);head.append(title,close);dialog.append(head,field,list);root.append(dialog);
 let previous=null;
 function run(id){status.textContent="";return actions[id]?actions[id]():unavailable();}
 const pretty=k=>k.split("+").map(v=>({shift:"Shift",arrowleft:"←",arrowright:"→",arrowup:"↑",arrowdown:"↓",home:"Home"}[v]||v.toUpperCase())).join("+");
@@ -142,7 +143,7 @@ function render(){
  for(const [id,label] of Object.entries(T.commands)){
    const shortcuts=keys.filter(k=>k[1]===id).map(k=>pretty(k[0])).join(" / ");
    if(term&&!`${label} ${shortcuts} ${id}`.toLowerCase().includes(term))continue;
-   const b=btn("",()=>{dialog.close();run(id);});b.classList.add("nc-workspace-command");
+   const b=btn("",()=>{closeDialog();run(id);});b.classList.add("nc-workspace-command");
    b.append(mk("span",label),mk("kbd",shortcuts));list.append(b);
  }
 }
@@ -154,6 +155,8 @@ function palette(help=false){
 actions.palette=()=>palette(false);actions.help=()=>palette(true);
 field.addEventListener("input",render);
 field.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();list.querySelector("button")?.click();}});
+dialog.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.isComposing){e.preventDefault();e.stopPropagation();closeDialog();}},true);
+dialog.addEventListener("cancel",e=>{e.preventDefault();closeDialog();});
 dialog.addEventListener("close",()=>{if(previous?.isConnected)previous.focus({preventScroll:true});});
 bar.append(btn(t("popout"),()=>popup("chart")),btn(t("plot"),()=>popup("plot")),btn(t("fullscreen"),full),btn(t("palette"),()=>palette()),btn(t("help"),()=>palette(true)),status,fallback,popupNotice);
 if(hotkeys){const extra=mk("p","A · L · B · V · 0–9 · + / − · ↑ ↓ ← → · F · W · X · Y · Shift+X · / · ?","nc-workspace-keys zg-small");extra.setAttribute("aria-label",aux[6]);bar.after(extra);}

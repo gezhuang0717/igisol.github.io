@@ -1347,6 +1347,8 @@
     const d=e.detail,r=M.get(key(d.Z,d.N));if(!chartReady||!r)return;
     chainInput('range').checked=false;root.querySelector('.nc-prange-in').hidden=true;
     pchain.value='Z';pq.value='me';chainInput('xscale').value='data';chainInput('yscale').value='data';
+    // A previous restrictive filter or manual sigma cap must not hide a teaching example.
+    chainInput('exp-filter').value='all';chainInput('max-sigma').value='';
     root.querySelector('[data-series=ame]').checked=true;
     root.querySelector('[data-series=loaded]').checked=true;
     root.querySelector('[data-series=hybrid]').checked=true;
@@ -1359,7 +1361,7 @@
     const act=e.target.closest('[data-impact]')?.dataset.impact;if(act==='close')impact.close();
     if(act==='csv'){
       const models=impactModels(),out=[];
-      for(const r of impactFiltered())for(const k of (models.length?models:[''])){const v=k&&!r.state?derivedZN(r.r[0],r.r[1],k)[r.quantity]:null;out.push([r.r[0]+r.r[1]+r.r[2],r.state||'g',r.r[0],r.r[1],r.quantity,r.unit,r.before?.v??'',r.before?.e??'',r.after.v,r.after.e??'',r.delta?.v??'',r.delta?.e??'',k,MOD[k]?.name||'',v?.v??'',v?r.after.v-v.v:'','unknown model uncertainty; independent experimental inputs, shared terms cancelled',JSON.stringify(MM.provenance(r.after,inputTable)),measured.hash()]);}
+      for(const r of impactFiltered())for(const k of (models.length?models:[''])){const v=k&&!r.state?derivedZN(r.r[0],r.r[1],k)[r.quantity]:null;out.push([r.r[0]+r.r[1]+r.r[2],r.state||'g',r.r[0],r.r[1],r.quantity,r.unit,r.before?.v??'',r.before?.e??'',r.after.v,r.after.e??'',r.delta?.v??'',r.delta?.e??'',k,MOD[k]?.name||'',v?.v??'',v?r.after.v-v.v:'','unknown model uncertainty; diagonal approximation (covariance not supplied), shared terms cancelled',JSON.stringify(MM.provenance(r.after,inputTable)),measured.hash()]);}
       X.csv(['nuclide','state','Z','N','quantity','unit','reference_value','reference_sigma','recalculated','recalculated_sigma','new_minus_reference','delta_sigma','model','model_name','model_value','new_minus_model','uncertainty_basis','input_provenance','input_table_sha256'],out,'affected-mass-quantities');
     }
   });

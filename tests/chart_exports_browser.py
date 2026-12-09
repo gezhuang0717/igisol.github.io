@@ -179,6 +179,8 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert not opt.is_checked() and choice.is_disabled() and load.is_disabled()
             opt.check()
             choice.select_option("ag95-97")
+            chart.locator("[name=nc-exp-filter]").select_option("affected")
+            chart.locator("[name=nc-max-sigma]").fill("0.001")
             load.click()
             page.wait_for_function("()=>document.querySelector('.nc-mass-published-status').dataset.loadedRows==='4'",timeout=60000)
             inputs=measured_panel.locator("tbody [data-field=nuclide]")
@@ -187,10 +189,22 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert chart.locator("[name=nc-pchain]").input_value()=="Z"
             assert chart.locator("[name=nc-pq]").input_value()=="me"
             assert chart.locator("[data-series=loaded]").is_checked()
+            assert chart.locator("[name=nc-exp-filter]").input_value()=="all"
+            assert chart.locator("[name=nc-max-sigma]").input_value()==""
+            assert "Published Eₓ" in measured_panel.locator("tbody").inner_text()
+            assert "covariance unavailable" in measured_panel.locator("tbody").inner_text()
+            assert published.locator("[data-mass-published-source]").get_attribute("href")=="https://doi.org/10.1103/PhysRevLett.133.132503"
+            assert published.locator("[data-mass-published-plot]").is_visible()
             load.click()
             page.wait_for_function("()=>document.querySelector('.nc-mass-published-status').textContent.includes('overlaps')",timeout=60000)
             assert inputs.count()==4
             measured_panel.locator("[data-mass=clear]").click()
+            for dataset,expected_count in [("cu76",2),("br84",2),("tc104-106",3),("pd115",2)]:
+                choice.select_option(dataset)
+                load.click()
+                page.wait_for_function("(x)=>{const s=document.querySelector('.nc-mass-published-status');return s.dataset.loadedExample===x[0]&&s.dataset.loadedRows===String(x[1])}",arg=[dataset,expected_count],timeout=60000)
+                assert inputs.count()==expected_count
+                measured_panel.locator("[data-mass=clear]").click()
             opt.uncheck()
             measured_panel.locator("summary").first.click()
             print("PASS opt-in published Ag mass example, exact four states, chain focus and duplicate protection",flush=True)
