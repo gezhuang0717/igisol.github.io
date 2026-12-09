@@ -11,4 +11,4 @@ The existing Lab, Games, JavaScript, CSS, AME/NUBASE and model data are not repl
 
 Author: Zhuang Ge opens this hosting website's own original homepage: https://gezhuang0717.github.io/igisol.github.io/. The JYU mirror keeps its own JYU homepage. All six language versions are checked for the correct destination.
 
-The Blog includes one localized direct CoN_PT link entry on each of its six language indexes. Existing articles are preserved. The shared Blog builder is pinned to af0c503d9a21286a1e896d046b52526c13c20bd6, Git blob 89cee5629d92703e631463a75276e37613df3700, in the canonical repository. Both the build and live workflows verify it, including the correct local site and language destinations.
+The Blog includes one localized direct CoN_PT link entry on each of its six language indexes. Existing articles are preserved. The shared Blog builder is pinned to 8928a778f5432a64f504fd13d69a5aea4efd8cec, Git blob d6ac96a987181cadd741e799c85a2d6d1e9c3638, in the canonical repository. Both the build and live workflows verify it, including the correct local site and language destinations.

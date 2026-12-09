@@ -143,8 +143,8 @@ jobs:
           test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_install.py")" = '4d7d81abd3ad18978c8ed1a84f8a3284e28979c2'
           test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py")" = 'a430928941c2b7a0adcb49dd64c4ae56f3ef9b52'
           python "$RUNNER_TEMP/conpt-common/CoN_PT_install.py" --build-tree --root public --base-url "$SITE_BASE_URL"
-          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/af0c503d9a21286a1e896d046b52526c13c20bd6/tools/CoN_PT_blog_install.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py"
-          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py")" = '89cee5629d92703e631463a75276e37613df3700'
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/8928a778f5432a64f504fd13d69a5aea4efd8cec/tools/CoN_PT_blog_install.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py"
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py")" = 'd6ac96a987181cadd741e799c85a2d6d1e9c3638'
           python "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py" --self-test
           python "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py" --build-tree --root public --base-url "$SITE_BASE_URL"
       - name: Final internal HTML, CSS and image links
@@ -222,8 +222,8 @@ jobs:
             sleep 10
           done
           python "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py" --live --base-url "$base"
-          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/af0c503d9a21286a1e896d046b52526c13c20bd6/tools/CoN_PT_blog_install.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py"
-          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py")" = '89cee5629d92703e631463a75276e37613df3700'
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/8928a778f5432a64f504fd13d69a5aea4efd8cec/tools/CoN_PT_blog_install.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py"
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py")" = 'd6ac96a987181cadd741e799c85a2d6d1e9c3638'
           python "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py" --live-check --base-url "$base"
       - uses: actions/upload-artifact@v4
         if: always()
