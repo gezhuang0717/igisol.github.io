@@ -246,7 +246,7 @@
     return { v: r[3] - m[0], e:null, est: !!(r[5] || m[2]),
       uncertainty_model:'Cross-edition covariance unavailable; do not infer significance' };
   };
-  const USER = { map: new Map(), column: "", rows: [], parsed: null, typed: null };  /* independent typed observable; mass adoption is explicit */
+  const USER = { map: new Map(), column: "", rows: [], parsed: null, typed: null, byCoordinate:new Map(), isomers:new Set(), scale:"linear", words:[] };  /* independent typed observable; mass adoption is explicit */
   let manualRange = null;  /* {lo, hi} set by the visitor; null = default */
   const rangeByQuantity=new Map();  /* restore user-defined bounds on returning to a quantity */
   /* Default scalar colour range: every finite available value, including extrema. The 2–98% window is an explicit opt-in button.
@@ -262,6 +262,7 @@
     }
     if (!(hi >= lo)) return null;
     if (hi === lo) { lo -= 0.5; hi += 0.5; }
+    if(m.user&&m.div){const a=Math.max(Math.abs(lo),Math.abs(hi),1e-12);lo=-a;hi=a;}
     const b = { lo, hi }; autoCache.set(id, b); return b;
   }
   const bounds = m => manualRange || (!m.staticRange && m.v && autoBounds(m)) || { lo: m.lo, hi: m.hi };
@@ -355,7 +356,7 @@
       aux:'ed',v:r=>{const d=edDiff('ame2020',r);return d?d.v:null;},
       lo:-30,hi:30,u:'keV',div:true,auto:true}} : {}),
     dame12: { label: T.m_dame12, aux: "ed", v: r => { const d = edDiff("ame2012", r); return d ? d.v : null; }, lo: -30, hi: 30, u: "keV", div: true, auto: true },
-    mine: { label: T.m_mine, user: true, v: r => { const x = USER.map.get(key(r[0], r[1])); return x === undefined ? null : x; }, lo: 0, hi: 1 },
+    mine: { label: T.m_mine, user: true, v: r => { const x = USER.map.get(key(r[0], r[1])); return x === undefined ? null : USER.scale==='log'?(x>0?Math.log10(x):null):x; }, lo: 0, hi: 1 },
     dame03: { label: T.m_dame03, aux: "ed", v: r => { const d = edDiff("ame2003", r); return d ? d.v : null; }, lo: -30, hi: 30, u: "keV", div: true, auto: true },
     dame95: { label: T.m_dame95, aux: "ed", v: r => { const d = edDiff("ame1995", r); return d ? d.v : null; }, lo: -30, hi: 30, u: "keV", div: true, auto: true },
     spinb: binMode(T.m_spinb, r => CL.spinClass(r[8]), CL.SPIN_LABELS.map((l, i) => [CL.SPIN_COLOURS[i], l]), [WHITE, T.lg_uncertain]),
@@ -471,6 +472,7 @@
     }
     if(m.precision){const status=precisionStatus(r);if(status)return status==='extrap'?(officialPrecision()?'#ff0000':'#d946ef'):emptyColour;}
     if(m.f)return m.f(r);
+    if(mode==='mine'&&USER.scale==='log'&&USER.map.has(key(r[0],r[1]))&&USER.map.get(key(r[0],r[1]))<=0)return '#9ca3af';
     let v = m.v(r); if (!Number.isFinite(v)) return emptyColour;
     if(m.precision)return precisionClassColour(m,v);
     if (classOn && classState && classState.mode === mode) v = classState.centres[CL.classIndex(v, classState.edges)];
@@ -495,9 +497,10 @@
     else if (mode === "eo") legend.innerHTML = [["#0ea5e9", T.fl_ee], ["#f59e0b", T.fl_eo], ["#22c55e", T.fl_oe], ["#ef4444", T.fl_oo]].map(([c, l]) => `<span><i style="background:${c}"></i>${escape(l)}</span>`).join("");
     else if (m.bins) legend.innerHTML = legendItems([...m.bins.list, ...(m.bins.none ? [m.bins.none] : [])].map(([c, l], i) => ({ key: i === m.bins.list.length ? "none" : i, c, l }))) + (m.need && MOD[modelKey()] ? `<span class="nc-mnote">${escape(MOD[modelKey()].name)}</span>` : "");
     else if (classOn && m.v) legend.innerHTML = classLegend(m);
-    else { const bd = bounds(m), numeric = !!m.v, lo = numeric ? rangeLabel(bd.lo) : m.range ? m.range[0] : m.rng ? m.rng[0] : m.lo, hi = numeric ? rangeLabel(bd.hi, true) : m.range ? m.range[1] : m.rng ? m.rng[1] : m.hi; legend.innerHTML = `<span>${lo}</span><span class="nc-ramp${m.div ? " nc-ramp-div" : ""}" style="background:${colourGradient(m)}"></span><span>${hi} ${m.u || ""}</span>` + (m.need ? `<span class="nc-mnote">${MOD[modelKey()] ? MOD[modelKey()].name : ""}</span>` : ""); }
+    else { const bd = bounds(m), numeric = !!m.v, lo = numeric ? rangeLabel(bd.lo) : m.range ? m.range[0] : m.rng ? m.rng[0] : m.lo, hi = numeric ? rangeLabel(bd.hi, true) : m.range ? m.range[1] : m.rng ? m.rng[1] : m.hi; legend.innerHTML = `<span>${lo}</span><span class="nc-ramp${m.div ? " nc-ramp-div" : ""}" style="background:${colourGradient(m)}"></span><span>${hi} ${escape(m.u || "")}</span>` + (m.need ? `<span class="nc-mnote">${MOD[modelKey()] ? MOD[modelKey()].name : ""}</span>` : ""); }
     if(m.precision&&!classOn)legend.innerHTML+=precisionSpecialItems().map(it=>`<span><i style="background:${it.c}"></i>${escape(it.l)}</span>`).join('');
     if(mode==='hl')legend.innerHTML+=`<span><i style="background:#111827"></i>${escape(T.stable)}</span><span><i style="background:#e2e8f0"></i>${escape(T.lg_nodata)}</span>`;
+    if(mode==='mine'&&USER.typed){if(USER.scale==='log')legend.innerHTML+='<span><i style="background:#9ca3af"></i>'+escape(USER.words[5]||'Nonpositive (log excluded)')+'</span>';if(USER.isomers.size)legend.innerHTML+='<span>☆ '+escape(USER.words[3]||'Imported isomer record')+'</span>';}
      drawStats();
   }
 
@@ -563,7 +566,7 @@
       const ref=surfaceName==='ame'?get(r[0],r[1]):getM(surfaceName,r[0],r[1]);
       return formatMassCell(ref,surfaceName==='ame'?(ref?.source?.startsWith('NUBASE')?EDITION.nubase:''):(MOD[surfaceName]?.name||surfaceName));
     }
-    if(mode==='mine')return ''; // imported quantity units must not be guessed
+    if(mode==='mine'){const v=USER.map.get(key(r[0],r[1]));return Number.isFinite(v)?formatCellValue(v,USER.typed?.unit||'',false):'';}
     if(m.v)return formatCellValue(m.v(r),m.rng?rngUnit(m):m.u||'',!!m.rng);
     if(mode==='iso')return r.mo?'':String(r[11].length)+' IT';
     if(mode==='spinb')return r.mo?'':r[8]||'';
@@ -618,6 +621,7 @@
       c.globalAlpha = chartLayerAlpha(ok,!!r.mo,foreground,opacity);
       const fill = r.mo && (mode === "decay" || MODES[mode].f) ? "#cbd5e1" : colour(r); c.fillStyle = fill; c.fillRect(x, y, s - (s > 3 ? sc : 0.3), s - (s > 3 ? sc : 0.3));
       if (isoMark && ok && r[11].length && s >= 5 * sc) { const t = Math.min(s * 0.38, 9 * sc), e = s > 3 ? sc : 0.3; c.fillStyle = "#7c3aed"; c.beginPath(); c.moveTo(x + s - e - t, y); c.lineTo(x + s - e, y); c.lineTo(x + s - e, y + t); c.closePath(); c.fill(); }
+      if(mode==='mine'&&ok&&s>=6*sc&&USER.isomers.has(key(r[0],r[1]))){c.save();c.font='bold '+Math.min(11*sc,s*.45)+'px system-ui';c.fillStyle='#111827';c.strokeStyle='#ffffff';c.lineWidth=1.3*sc;c.textAlign='right';c.textBaseline='top';c.strokeText('☆',x+s-sc,y+sc);c.fillText('☆',x+s-sc,y+sc);c.restore();}
       if(ok&&s>=10*sc&&measured?.marked(r[0],r[1])){c.strokeStyle="#a71984";c.lineWidth=2*sc;c.strokeRect(x+sc,y+sc,s-3*sc,s-3*sc);}
       if (mid && ok) {
         const dark = darkHex(fill)||(/^hsl\(/.test(fill)&&Number(fill.match(/,([\d.]+)%\)$/)?.[1])<48);
@@ -1037,6 +1041,9 @@
       <div class="nc-cbtn"><button type="button" class="zg-btn" data-ch="Z">${T.p_iso}</button><button type="button" class="zg-btn" data-ch="N">${T.p_isot}</button><button type="button" class="zg-btn" data-ch="A">${T.p_isob}</button></div>
       <ul class="nc-facts">${facts(r, d).map(x => "<li>" + x + "</li>").join("")}</ul>
       <p class="nc-src"># ${T.hashnote} · ${T.errnote}<br>${EDITION.ame} · ${EDITION.nubase} (Chin. Phys. C ${evaluationYear==='2026'?'50, 120001–120003, 2026':'45, 030001–030003, 2021'})</p>`;
+    const ownRows=USER.byCoordinate.get(key(r[0],r[1]))||[];
+    if(ownRows.length){const body=ownRows.map(u=>'<tr><th>'+escape(u.state||'—')+(window.ZGChartUserData.isIsomerState(u.state)?' ☆':'')+'</th><td>'+escape(String(u.inputValue)+' ± '+(u.inputSigma??unknown)+' '+u.inputUnit)+(u.estimated?' #':'')+'</td></tr>').join('');
+      card.insertAdjacentHTML('beforeend','<details class="nc-explanation nc-imported-records" open><summary>'+escape(USER.words[6]||'Imported records')+' · '+ownRows.length+'</summary><p class="zg-small">'+escape(USER.typed?.label||T.m_mine)+' · '+escape(USER.typed?.reference||'')+'</p><table>'+body+'</table></details>');}
     card.insertAdjacentHTML("beforeend",measured?.annotation(r[0],r[1])||"");
     showStates(r);
     cardExpansion?.sync();
@@ -1236,7 +1243,7 @@
   const figureStyleHost=root.querySelector('[data-chain-figure-style]');
   chainFigureStyle=figureStyleHost?FS.controls(figureStyleHost,{lang:(document.documentElement.lang||'en').split('-')[0],prefix:'chain',baseline:chainStyleBase,saveJSON:false,onChange:()=>{resize();drawPlot();drawResidual();}}):{get:()=>({...chainStyleBase}),valid:()=>true};
   function humanInputs(p){
-    if(p.typed_provenance){const r=p.typed_provenance;return r.inputValue+' ± '+(r.inputSigma??T.mine_unknown)+' '+r.inputUnit+' · '+r.quantity+(r.reference?' · '+r.reference:'');}
+    if(p.typed_provenance){const r=p.typed_provenance;return r.inputValue+' ± '+(r.inputSigma??T.mine_unknown)+' '+r.inputUnit+' · '+r.quantity+' · state '+(r.state||'unspecified')+(r.measurementId?' · '+r.measurementId:'')+(r.reference?' · '+r.reference:'');}
     return MM.provenance(p.dependencyValue||p.valueObj,inputTable).map(x=>{
       const loaded=x.id.startsWith('loaded:')?inputTable.active.get(x.id.split(':')[1]):null;
       const r=M.get(Number(x.id.split(':').pop()));
@@ -1370,7 +1377,7 @@
     if(ownMatches&&ownControl.checked)for(const u of USER.typed.rows){
       if(!belongs(u.Z,u.N)||!inX(u.Z,u.N))continue;
       const r=centres.get(key(u.Z,u.N)),style=seriesMeta('mine');
-      plotPts.push({r,x:xv(u.Z,u.N),y:u.value,e:u.sigma,est:false,g:group(u.Z,u.N),series:'mine',styleKey:style.key,labels:[u.label||T.m_mine],source:style.name,typed_provenance:u,valueObj:{v:u.value*1000,e:u.sigma===null?null:u.sigma*1000,est:false,uncertainty_model:'user-reported standard uncertainty; unknown stays unknown; no covariance supplied'}});
+      plotPts.push({r,x:xv(u.Z,u.N),y:u.value,e:u.sigma,est:u.estimated,g:group(u.Z,u.N),series:'mine',styleKey:style.key,labels:[u.label||T.m_mine],source:style.name,typed_provenance:u,valueObj:{v:u.value*1000,e:u.sigma===null?null:u.sigma*1000,est:false,uncertainty_model:'user-reported standard uncertainty; unknown stays unknown; no covariance supplied'}});
     }
     const modelKeys=selectedModels();
     const modelReason=modelKeys.length&&!advanced?T.loaded_cap:modelKeys.length&&['dme','hl','dmod',...EXPQ].includes(pq.value)?T.model_quantity:modelKeys.some(k=>modelErrors.has(k))?T.loaded_model_error:modelKeys.some(k=>!MOD[k])?T.loaded_model_loading:'';
@@ -1500,7 +1507,7 @@
       c.strokeStyle=col;c.lineWidth=(s.shape==='model'?1:1.2)*lw*sc;c.setLineDash(s.shape==='model'?[6*sc,4*sc]:s.id==='hybrid'?[2*sc,3*sc]:[]);
       const hybridSets=visibleSeries.filter(v=>v.id==='hybrid').length,lineMode=modeSetting==='revised'&&hybridSets>1?'changed':modeSetting,revisedLine=showLine&&s.id==='hybrid'&&(lineMode==='revised'||lineMode==='changed');   /* several input sets: each colours only its own changed segments */
       if(revisedLine){c.setLineDash([]);c.lineWidth=1.7*lw*sc;drawRevised(c,px,py,group,ps,lineMode);}
-      else if(showLine&&(s.id!=='loaded'||chainInput('import-lines')?.checked)){drawChainConnections(c,ps,px,py,sc);}c.setLineDash([]);
+      else if(showLine&&(s.id!=='loaded'||chainInput('import-lines')?.checked)&&(s.id!=='mine'||USER.typed?.rows.every(r=>!r.state||r.state==='g'||r.state==='coordinate'))){drawChainConnections(c,ps,px,py,sc);}c.setLineDash([]);
       for(const p of ps){
         if(p.x<x0||p.x>x1)continue;
         const xx=px(p.x+shiftOf(p.series)),yy=py(p.y),color=col;c.strokeStyle=color;c.fillStyle=color;
@@ -1555,7 +1562,7 @@
     drawBands(c,residualPts,px,py);
     for(const s of visibleSeries.filter(s=>s.id!=='ame'))for(const group of plotPts.groups||[]){
       const ps=residualPts.filter(p=>inSeries(p,s)&&p.g===group);c.strokeStyle=s.color;c.fillStyle=s.color;c.setLineDash(s.shape==='model'?[5,3]:s.id==='hybrid'?[2,3]:[]);
-      if(showLine&&(s.id!=='loaded'||chainInput('import-lines')?.checked)){drawChainConnections(c,ps,px,py,sc);}c.setLineDash([]);
+      if(showLine&&(s.id!=='loaded'||chainInput('import-lines')?.checked)&&(s.id!=='mine'||USER.typed?.rows.every(r=>!r.state||r.state==='g'||r.state==='coordinate'))){drawChainConnections(c,ps,px,py,sc);}c.setLineDash([]);
       ps.forEach(p=>{const x=px(p.x+shiftOf(p.series)),y=py(p.y),background=exporting?'#fff':getComputedStyle(document.documentElement).getPropertyValue('--zg-card').trim()||'#fff';CP.paintMarker(c,s.shape,x,y,2.5*mark,s.color,p.est||s.open,background);if(showErr&&p.e>0){c.beginPath();c.moveTo(x,py(p.y-p.e));c.lineTo(x,py(p.y+p.e));c.stroke();}});
     }
     c.restore();if(c===rg)rc.setAttribute('aria-label','Δ = series − '+EDITION.ame+', keV; shared x '+domain.x0+'–'+domain.x1+'; '+residualPts.length+' points');
@@ -1971,7 +1978,100 @@
       root.querySelector('.nc-mine-custom-unit').hidden=quantityS.value!=='custom';
     }
     syncUnits();
-    const options=()=>({quantity:quantityS.value,unit:unitS.value,customUnit:customUnit.value,valueColumn:colS.value,sigmaColumn:sigmaS.value,label:labelI.value,reference:referenceI.value});
+
+    const exampleToggle=q('nc-mine-use-examples'),stateS=q('nc-mine-state'),scaleS=q('nc-mine-scale'),exampleS=q('nc-mine-example'),exampleButton=root.querySelector('[data-nc=mine-example-load]'),exampleDownload=root.querySelector('[data-nc=mine-example-download]'),exampleInfo=root.querySelector('[data-nc=mine-example-info]');
+    const lang=(document.documentElement.lang||'en').split('-')[0];
+    const mineWords=({en:['Legacy / unspecified','Coordinate observable','Ground state','Isomer record','Multiple records: use the measurement table','Nonpositive values (log excluded)','Imported records','Source state (not necessarily an isomer)'],
+      zh:['未指定核态','核素坐标物理量','基态','导入异能态','多记录：请查看测量表','非正值（不进入对数色标）','导入记录','源核态（未必为异能态）'],
+      fr:['État non précisé','Observable du noyau','État fondamental','Isomère importé','Plusieurs mesures : consulter le tableau','Valeurs non positives (hors logarithme)','Données importées','État source (pas nécessairement isomère)'],
+      fi:['Tila määrittelemätön','Nuklidisuure','Perustila','Tuotu isomeeri','Useita mittauksia: katso taulukkoa','Ei-positiiviset (ei logaritmia)','Tuodut tiedot','Lähdetila (ei välttämättä isomeeri)'],
+      de:['Zustand nicht angegeben','Nuklidgröße','Grundzustand','Importiertes Isomer','Mehrere Messungen: siehe Tabelle','Nichtpositive Werte (ohne Logarithmus)','Importierte Daten','Quellzustand (nicht unbedingt Isomer)'],
+      ja:['状態未指定','核種の物理量','基底状態','読込異性体','複数測定：表を参照','非正値（対数対象外）','読み込みデータ','出典の状態（異性体とは限らない）']})[lang]||['Legacy / unspecified','Coordinate observable','Ground state','Isomer record','Multiple records: use the measurement table','Nonpositive values (log excluded)','Imported records','Source state (not necessarily an isomer)'];
+    USER.words=mineWords;
+    const stateLabel=s=>s===''?mineWords[0]:s==='coordinate'?mineWords[1]:s==='g'?mineWords[2]:UD.isIsomerState(s)?mineWords[3]+' ['+s+']':mineWords[7]+' ['+s+']';
+    function syncStates(parsed,preferred){
+      const ids=UD.stateChoices(parsed);
+      stateS.replaceChildren(...ids.map(s=>option(s,stateLabel(s))));
+      stateS.value=ids.includes(preferred)?preferred:ids[0]||'';
+      stateS.parentElement.hidden=ids.length<=1;
+    }
+    let presets=new Map(),cataloguePromise=null,exampleRequest=0,loadedExample=null,loadingExample=false;
+    const applyB=root.querySelector('[data-nc=mine-apply]');
+    const exampleMode=()=>exampleToggle.checked;
+    const readyWord=({zh:'已载入',fr:'Chargé',fi:'Ladattu',de:'Geladen',ja:'読込済み'})[lang]||'Loaded';
+    const baseURL=root.querySelector('[data-nc-example-base]')?.dataset.ncExampleBase;
+    function presetURL(name){if(!/^[A-Za-z0-9_]+\.csv$/.test(name))throw Error('Invalid example filename');return new URL(name,new URL(baseURL,document.baseURI)).href;}
+    async function readExample(url){const response=await fetch(url);if(!response.ok)throw Error('HTTP '+response.status);return response.text();}
+    function syncExampleMode(){
+      const enabled=exampleMode(),p=presets.get(exampleS.value);
+      exampleS.disabled=!enabled||!presets.size;
+      exampleButton.disabled=!enabled||!p||loadingExample;
+      exampleDownload.hidden=!enabled||!p;
+      if(enabled&&p){exampleDownload.href=presetURL(p.filename);exampleDownload.download=p.filename;}else exampleDownload.removeAttribute('href');
+      // Keep the scientific meaning visible without changing the custom
+      // observable adapter into a mass-adoption or unit-conversion command.
+      const current=enabled&&loadedExample?loadedExample:null;
+      const custom=quantityS.querySelector('option[value=custom]');
+      if(custom)custom.textContent=current?current.label:T.mine_custom;
+      const unit=unitS.querySelector('option[value=custom]');
+      if(unit)unit.textContent=current?current.unit:T.mine_custom;
+      for(const field of [fileI,colS,quantityS,unitS,customUnit,sigmaS,labelI,referenceI,applyB])field.disabled=enabled;
+      ta.readOnly=enabled;
+      root.querySelector('.nc-mine').dataset.exampleMode=enabled?'true':'false';
+      if(!enabled)exampleInfo.textContent='';
+    }
+    function updateExampleInfo(){
+      syncExampleMode();
+      if(!exampleMode())return;
+      const p=presets.get(exampleS.value);
+      if(!p){exampleInfo.textContent='';return;}
+      exampleInfo.textContent=(loadedExample?.filename===p.filename&&!loadingExample?readyWord+' · ':'')+p.label+' · '+p.rows+' rows · '+p.unit+' · '+p.note;
+    }
+    function loadCatalogue(){
+      if(cataloguePromise)return cataloguePromise;
+      cataloguePromise=readExample(presetURL('catalogue.csv')).then(text=>{
+        const {header,rows}=UD.table(text);
+        if(!header?.includes('filename')||!header.includes('unit'))throw Error('Invalid example catalogue');
+        const groups=new Map(),next=new Map();
+        for(const row of rows){const p=Object.fromEntries(header.map((h,i)=>[h,row[i]??'']));presetURL(p.filename);if(next.has(p.filename))throw Error('Duplicate example');next.set(p.filename,p);
+          if(!groups.has(p.group)){const g=document.createElement('optgroup');g.label=p.group;groups.set(p.group,g);}
+          groups.get(p.group).append(option(p.filename,p.label));}
+        if(!next.size)throw Error('Empty example catalogue');
+        presets=next;exampleS.append(...groups.values());updateExampleInfo();
+      }).catch(e=>{cataloguePromise=null;presets.clear();syncExampleMode();if(exampleMode())exampleInfo.textContent=(T.error_prefix||'Check input: ')+e.message;});
+      return cataloguePromise;
+    }
+    async function loadSelectedExample(){
+      if(!exampleMode())return;
+      const p=presets.get(exampleS.value);
+      if(!p){exampleRequest++;loadingExample=false;updateExampleInfo();return;}
+      const request=++exampleRequest;loadingExample=true;updateExampleInfo();
+      try{
+        const text=await readExample(presetURL(p.filename));
+        if(request!==exampleRequest||!exampleMode())return;
+        const parsed=UD.parse(text,{symbolToZ:symbolMap()});
+        if(!parsed.rows.length)throw Error('No numeric example rows');
+        const sigma=parsed.valueColumns.includes('sigma')?'sigma':'',ids=UD.stateChoices(parsed);
+        const state=ids.includes('g')?'g':ids[0];
+        TD.adapt(parsed,{quantity:'custom',unit:'custom',customUnit:p.unit,valueColumn:'value',sigmaColumn:sigma,label:p.label,reference:p.source,state});
+        quantityS.value='custom';syncUnits();customUnit.value=p.unit;labelI.value=p.label;referenceI.value=p.source;scaleS.value=p.scale;
+        columns(parsed,'value',sigma);syncStates(parsed,state);
+        ta.value=text;USER.parsed=parsed;loadedExample=p;
+        if(!build(true))throw Error('Example plot could not be built');
+        loadingExample=false;updateExampleInfo();
+      }catch(e){if(request===exampleRequest&&exampleMode()){loadingExample=false;syncExampleMode();exampleInfo.textContent=(T.error_prefix||'Check input: ')+e.message;inputError(e);}}
+    }
+    exampleToggle.onchange=()=>{
+      exampleRequest++;loadingExample=false;
+      if(!exampleMode()){exampleS.value='';loadedExample=null;syncExampleMode();return;}
+      syncExampleMode();loadCatalogue();
+    };
+    exampleS.onchange=loadSelectedExample;
+    exampleButton.onclick=loadSelectedExample;
+    // Unchecked by default; no catalogue or example fetch before opt-in.
+    syncExampleMode();
+
+    const options=()=>({quantity:quantityS.value,unit:unitS.value,customUnit:customUnit.value,valueColumn:colS.value,sigmaColumn:sigmaS.value,label:labelI.value,reference:referenceI.value,state:stateS.value,scale:scaleS.value});
     function inputError(e){status.textContent=(T.error_prefix||'Check input: ')+(T['mine_error_'+e.message]||e.message);appendB.disabled=replaceB.disabled=true;}
     function columns(parsed,value=colS.value,sigma=sigmaS.value){
       colS.replaceChildren(...parsed.valueColumns.map(c=>option(c,c)));if(parsed.valueColumns.includes(value))colS.value=value;
@@ -1980,11 +2080,18 @@
     function build(focus=false){
       if(!USER.parsed)return false;
       try{
-        const typed=TD.adapt(USER.parsed,options()),map=new Map(typed.rows.map(r=>[key(r.Z,r.N),r.value]));
-        USER.typed=typed;USER.map=map;USER.column=colS.value;autoCache.clear();
-        const matched=typed.rows.filter(r=>M.has(key(r.Z,r.N))).length,rg=UD.range([...map.values()]);
+        const opt=options(),typed=TD.adapt(USER.parsed,opt),all=TD.adapt(USER.parsed,{...opt,state:undefined});
+        const grouped=new Map(),map=new Map(),selectedGroups=new Map();
+        for(const r of all.rows){const k=key(r.Z,r.N);if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(r);}
+        for(const r of typed.rows){const k=key(r.Z,r.N);if(!selectedGroups.has(k))selectedGroups.set(k,[]);selectedGroups.get(k).push(r);}
+        // Never silently choose one of several measurements at one coordinate.
+        for(const [k,rr] of selectedGroups)if(rr.length===1)map.set(k,rr[0].value);
+        const scale=opt.scale==='log'&&!Array.from(map.values()).some(v=>v>0)?'linear':opt.scale;
+        scaleS.value=scale;USER.scale=scale;MODES.mine.div=scale==='diverging';MODES.mine.u=scale==='log'?'log₁₀ ('+typed.unit+')':typed.unit;
+        USER.typed=typed;USER.map=map;USER.byCoordinate=grouped;USER.isomers=new Set([...grouped].filter(([,rr])=>rr.some(r=>UD.isIsomerState(r.state))).map(([k])=>k));USER.column=colS.value;autoCache.clear();
+        const matched=[...map.keys()].filter(k=>M.has(k)).length,rg=UD.range([...map.values()].filter(v=>scale!=='log'||v>0).map(v=>scale==='log'?Math.log10(v):v));
         if(rg){MODES.mine.lo=rg[0];MODES.mine.hi=rg[1]>rg[0]?rg[1]:rg[0]+1;}
-        MODES.mine.label=T.m_mine+' ('+typed.unit+')';
+        MODES.mine.label=(typed.label||T.m_mine)+' ('+MODES.mine.u+')';
         const colourOption=sel.querySelector('option[value=mine]');if(colourOption)colourOption.textContent=MODES.mine.label;
         PQ.mine[0]=typed.label||T.m_mine;PQ.mine[2]=typed.unit;
         appendB.disabled=replaceB.disabled=!typed.massAdoptable;
@@ -1993,16 +2100,21 @@
           try{preview.textContent=T.mine_conversion_preview+' '+TD.massRows(typed).slice(0,3).map((r,i)=>{const normalized=MM.normalize(r,i,catalog);return (r.Z+r.N)+(EL.find(e=>e[0]===r.Z)||[r.Z,'Z'+r.Z])[1]+': '+r.quantity+' = '+r.value+' ± '+(r.uncertainty??T.mine_unknown)+' '+r.unit+(r.quantity==='bea'?' · BE = '+Number((r.value*(r.Z+r.N)).toPrecision(10))+' '+r.unit.replace('/nucleon',''):'')+' → ME = '+Number(normalized.me.toPrecision(10))+' ± '+(normalized.e===null?T.mine_unknown:Number(normalized.e.toPrecision(8)))+' keV';}).join('; ');}catch(e){preview.textContent=T.mine_conversion_preview+' '+(T.loaded_errors[e.message]||e.message);appendB.disabled=replaceB.disabled=true;}
         }
         status.textContent=T.mine_status.replace('{m}',matched).replace('{n}',map.size).replace('{e}',USER.parsed.errors.length+typed.errors.length)+' · '+(typed.label||T.m_mine)+' · '+(typed.quantity==='custom'?T.mine_custom:PQ[typed.quantity][0])+' ('+typed.unit+') · '+T.mine_unknown_count.replace('{n}',typed.rows.filter(r=>r.sigma===null).length)+(USER.parsed.duplicates?' · '+T.mine_duplicates.replace('{n}',USER.parsed.duplicates):'');
+        status.dataset.mineReady='true';status.dataset.mineRows=String(typed.rows.length);status.dataset.mineAllRows=String(all.rows.length);status.dataset.mineState=stateS.value;status.dataset.mineScale=scale;status.dataset.mineUnit=typed.unit;
+        status.textContent+=' · '+stateLabel(stateS.value)+' · '+scale+(typed.rows.length>map.size?' · '+mineWords[4]:'')+(scale==='log'?' · '+mineWords[5]+': '+[...map.values()].filter(v=>v<=0).length:'');
+        root.querySelector('[data-series=mine]').checked=true;
         // A replacement user table invalidates any remembered colour limits
         // for the old table; other published-quantity preferences are retained.
         manualRange=null;rangeByQuantity.delete('mine');
         pq.value=typed.quantity==='custom'?'mine':typed.quantity;
         if(focus){const u=typed.rows[0];chainInput('range').checked=false;root.querySelector('.nc-prange-in').hidden=true;chainInput('xscale').value='data';chainInput('yscale').value='data';chain=M.get(key(u.Z,u.N))||[u.Z,u.N,(EL.find(e=>e[0]===u.Z)||[u.Z,'Z'+u.Z])[1]];}
         if(mode!=='mine'){sel.value='mine';sel.onchange();}else{syncRange();redraw();}
-        pq.onchange();return true;
+        pq.onchange();if(pin)showCard(pin);return true;
       }catch(e){inputError(e);return false;}
     }
     function apply(){
+      if(exampleMode())return;
+      exampleRequest++;loadedExample=null;syncExampleMode();
       try{
         let text=ta.value,settings=null;
         if(TD.isPortable(text)){
@@ -2012,14 +2124,17 @@
         const parsed=UD.parse(text,{symbolToZ:symbolMap()});if(!parsed.rows.length)throw Error('rows');
         if(settings){
           const o=settings.options;quantityS.value=o.quantity||'custom';syncUnits(o.unit);customUnit.value=o.customUnit||'';labelI.value=o.label||'';referenceI.value=o.reference||'';ta.value=text;
-          columns(parsed,o.valueColumn,o.sigmaColumn);
+          columns(parsed,o.valueColumn,o.sigmaColumn);syncStates(parsed,o.state);scaleS.value=['linear','log','diverging'].includes(o.scale)?o.scale:'linear';
           for(const control of root.querySelectorAll('[data-series],[data-model-series]')){const id=control.dataset.series||'model:'+control.dataset.modelSeries;if(typeof settings.series?.[id]==='boolean')control.checked=settings.series[id];}
-        }else columns(parsed);
+        }else{const inferred=UD.infer(parsed);columns(parsed,inferred.valueColumn,inferred.sigmaColumn);syncStates(parsed,'g');
+          if(inferred.unit){quantityS.value='custom';syncUnits();customUnit.value=inferred.unit;labelI.value=inferred.label;scaleS.value=inferred.scale;}
+        }
         USER.parsed=parsed;build(true);if(settings)Promise.allSettled(selectedModels().map(k=>loadModels(k))).then(()=>plotChain());
       }catch(e){inputError(e);}
     }
     root.querySelector('[data-nc="mine-apply"]').onclick = apply;
-    root.querySelector('[data-nc="mine-clear"]').onclick = () => { USER.map = new Map(); USER.parsed = USER.typed = null; autoCache.clear(); manualRange = null; rangeByQuantity.delete('mine'); ta.value = ""; colS.replaceChildren();sigmaS.replaceChildren(option('',T.mine_unknown));appendB.disabled=replaceB.disabled=true; status.textContent = "";root.querySelector('.nc-mine-preview').textContent=''; if (mode === "mine") { syncRange(); redraw(); }plotChain(); };
+    root.querySelector('[data-nc="mine-clear"]').onclick = () => { exampleRequest++;exampleToggle.checked=false;exampleS.value='';loadedExample=null;loadingExample=false;syncExampleMode(); USER.map = new Map(); USER.byCoordinate=new Map();USER.isomers=new Set();USER.parsed = USER.typed = null;USER.scale='linear';MODES.mine.div=false;MODES.mine.u='';stateS.replaceChildren();stateS.parentElement.hidden=true;scaleS.value='linear';delete status.dataset.mineReady;delete status.dataset.mineRows;delete status.dataset.mineAllRows;delete status.dataset.mineState;delete status.dataset.mineScale;delete status.dataset.mineUnit; autoCache.clear(); manualRange = null; rangeByQuantity.delete('mine'); ta.value = ""; colS.replaceChildren();sigmaS.replaceChildren(option('',T.mine_unknown));appendB.disabled=replaceB.disabled=true; status.textContent = "";root.querySelector('.nc-mine-preview').textContent=''; if (mode === "mine") { syncRange(); redraw(); }plotChain(); };
+    stateS.onchange=scaleS.onchange=()=>build(true);
     colS.onchange=()=>{if(sigmaS.value===colS.value)sigmaS.value='';build();};sigmaS.onchange=unitS.onchange=()=>build();
     quantityS.onchange=()=>{syncUnits();build();};for(const input of [customUnit,labelI,referenceI])input.addEventListener('change',()=>build());
     for(const [button,method]of [[appendB,'append'],[replaceB,'replace']])button.onclick=()=>{
@@ -2030,7 +2145,7 @@
     }
     root.querySelector('[data-nc=mine-save]').onclick=()=>saveTyped('csv');
     const saveTXT=root.querySelector('[data-nc=mine-save-txt]');if(saveTXT)saveTXT.onclick=()=>saveTyped('txt');
-    fileI.onchange = async () => { const f = fileI.files[0]; if (!f) return; try { if (f.size > 5000000) throw Error("file larger than 5 MB"); ta.value = await f.text(); apply(); } catch (e) { status.textContent = (T.error_prefix || "Check input: ") + e.message; } finally { fileI.value = ""; } };
+    fileI.onchange = async () => { const request=++exampleRequest;const f = fileI.files[0]; if (!f) return; try { if (f.size > 5000000) throw Error("file larger than 5 MB"); const raw=await f.text();if(request!==exampleRequest||exampleMode())return;ta.value=raw;apply(); } catch (e) { status.textContent = (T.error_prefix || "Check input: ") + e.message; } finally { fileI.value = ""; } };
   }
   root.querySelector('[name=nc-ame-foreground]')?.addEventListener('change',()=>{
     autoCache.clear();drawLegend();draw();drawStats();syncColourControls();updateChartCount();

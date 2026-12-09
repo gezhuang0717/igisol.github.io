@@ -1,0 +1,45 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const U=require('../static/js/chart-user-data.js'),T=require('../static/js/chart-typed-data.js');
+const root=path.join(__dirname,'../static/data/examples/nudat3');
+const options={quantity:'custom',unit:'custom',customUnit:'keV',valueColumn:'value',sigmaColumn:'sigma',label:'Example'};
+test('quoted CSV, independent states, missing and zero sigma, exact names and duplicate diagnostics',()=>{
+ const raw='Z,N,A,nuclide,state,value,sigma,unit,comment\n47,49,96,96Ag,g,-64656.69,0.95,keV,"comma, quoted"\n47,49,96,96mAg,m,-64541.7,1.5,keV,"line 1\nline 2"\n47,49,96,96mAg,m,-64500,2,keV,duplicate\n47,50,97,97Ag,g,0,,keV,missing\n47,51,98,98Ag,g,1,0,keV,zero';
+ const p=U.parse(raw);assert.equal(p.rows.length,4);assert.equal(p.duplicates,1);assert.equal(p.errors.length,1);assert.deepEqual(U.stateChoices(p),['g','m']);
+ assert.equal(p.rows[0].raw.comment,'comma, quoted');assert.equal(p.rows[1].raw.comment,'line 1\nline 2');
+ const g=T.adapt(p,{...options,state:'g'}),m=T.adapt(p,{...options,state:'m'});assert.deepEqual(g.rows.map(x=>x.sigma),[.95,null,0]);assert.equal(m.rows.length,1);assert.equal(m.rows[0].inputValue,-64541.7);
+ assert.equal(T.adapt(p,{...options,quantity:'me',unit:'keV'}).massAdoptable,false);
+ assert.equal(T.adapt(p,{...options,quantity:'me',unit:'keV',state:'m'}).massAdoptable,false);
+ assert.equal(T.adapt(p,{...options,quantity:'me',unit:'keV',state:'g'}).massAdoptable,true);
+ assert.equal(U.isIsomerState('m'),true);assert.equal(U.isIsomerState('source_level_1'),false);
+});
+test('original NuDat single-column headers infer units without assigning mass semantics',()=>{
+ const p=U.parse('z,n,firstTwoPlusEnergy(keV)\n20,28,3831.72');
+ assert.equal(U.infer(p).unit,'keV');assert.equal(U.infer(p).scale,'log');
+ assert.equal(U.infer(U.parse('z,n,FY235U\n47,67,0')).unit,'fraction per fission');
+ assert.equal(U.infer(U.parse('z,n,bindingEnergyLDMFit(keV)\n20,28,1')).unit,'keV/nucleon');
+});
+test('all public example CSVs match catalogue and can be adapted state by state',()=>{
+ const c=U.table(fs.readFileSync(path.join(root,'catalogue.csv'),'utf8'));
+ assert.equal(c.rows.length,44);
+ for(const a of c.rows){
+  const m=Object.fromEntries(c.header.map((h,i)=>[h,a[i]]));
+  assert.match(m.filename,/^[A-Za-z0-9_]+\.csv$/);const raw=fs.readFileSync(path.join(root,m.filename),'utf8');
+  assert.equal(U.table(raw).rows.length,Number(m.rows),m.filename);
+  const p=U.parse(raw);assert.ok(p.rows.length,m.filename);assert.equal(p.duplicates,0,m.filename);
+  let usable=0;
+  for(const state of U.stateChoices(p)){
+    if(!p.rows.some(r=>r.state===state&&Number.isFinite(r.values.value)))continue;
+    const t=T.adapt(p,{...options,customUnit:m.unit,sigmaColumn:p.valueColumns.includes('sigma')?'sigma':'',state});
+    assert.ok(t.rows.every(r=>Number.isFinite(r.value)&&r.unit===m.unit&&(r.sigma===null||r.sigma>=0)),m.filename);usable+=t.rows.length;
+  }
+  assert.ok(usable>0,m.filename);
+ }
+ const p=U.parse(fs.readFileSync(path.join(root,'NUBASE2026_114Ag_known_states.csv'),'utf8'));
+ assert.deepEqual(p.rows.map(r=>[r.state,r.values.value]),[['g',-84923.4],['m',-84724.5]]);
+ assert.ok(c.rows.every(r=>!r[0].includes('review_')), 'private review data must never ship in public examples');
+});
+test('CSV and TXT session retain selected state and colour scale',()=>{
+ const raw='Z,N,state,value\n47,49,m,1',o={...options,sigmaColumn:'',state:'m',scale:'log'};
+ for(const fmt of ['csv','txt']){const result=T.restore(T.portableDelimited(raw,o,{},fmt));assert.equal(result.text,raw);assert.deepEqual(result.options,o);}
+});

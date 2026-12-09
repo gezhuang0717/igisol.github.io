@@ -26,16 +26,17 @@
     const factor=custom?1:spec.units[unit],rows=[],errors=[];
     for(const [i,r]of parsed.rows.entries()){
       if(!Number.isInteger(r.Z)||!Number.isInteger(r.N)||r.Z<0||r.N<0||r.Z+r.N<1)fail('identity');
+      if(options.state!==undefined&&String(options.state)!==String(r.state||''))continue;
       const inputValue=r.values[valueColumn];if(!finite(inputValue)){errors.push({row:i+1,code:'value'});continue;}
       const rawSigma=sigmaColumn?r.values[sigmaColumn]:null;
       // A missing cell is unknown, not zero. A selected negative sigma rejects its row.
       if(rawSigma!==null&&rawSigma!==undefined&&(!finite(rawSigma)||Number(rawSigma)<0)){errors.push({row:i+1,code:'sigma'});continue;}
       const inputSigma=rawSigma===null||rawSigma===undefined?null:Number(rawSigma),value=Number(inputValue)*factor,sigma=inputSigma===null?null:inputSigma*factor;
       if(!Number.isFinite(value)||sigma!==null&&!Number.isFinite(sigma)){errors.push({row:i+1,code:'value'});continue;}
-      rows.push({Z:r.Z,N:r.N,value,sigma,inputValue:Number(inputValue),inputSigma,inputUnit:custom?displayUnit:unit,quantity,unit:displayUnit,label:String(options.label||'').trim(),reference:String(options.reference||'').trim(),uncertainty_status:sigma===null?'unknown':'reported'});
+      rows.push({Z:r.Z,N:r.N,state:r.state||'',measurementId:r.measurementId||'',estimated:/^(true|#|1)$/i.test(r.raw?.systematics_raw||r.raw?.extrapolated||''),value,sigma,inputValue:Number(inputValue),inputSigma,inputUnit:custom?displayUnit:unit,quantity,unit:displayUnit,label:String(options.label||'').trim(),reference:String(options.reference||'').trim(),uncertainty_status:sigma===null?'unknown':'reported'});
     }
     if(!rows.length)fail(errors[0]?.code||'rows');
-    return {quantity,unit:displayUnit,inputUnit:custom?displayUnit:unit,valueColumn,sigmaColumn,label:String(options.label||'').trim(),reference:String(options.reference||'').trim(),rows,errors,massAdoptable:massTypes.includes(quantity)};
+    return {quantity,unit:displayUnit,inputUnit:custom?displayUnit:unit,valueColumn,sigmaColumn,label:String(options.label||'').trim(),reference:String(options.reference||'').trim(),rows,errors,massAdoptable:massTypes.includes(quantity)&&rows.every(r=>!r.state||r.state==='g')&&new Set(rows.map(r=>r.Z+','+r.N)).size===rows.length};
   }
   function massRows(table){
     if(!table?.massAdoptable||!massTypes.includes(table.quantity))fail('mass_quantity');
@@ -46,7 +47,7 @@
   // series. Standard quoted CSV/TSV cells preserve commas, tabs and newlines.
   const tableHeader='typed_data_section';
   const tableSchema='traps.typed-data.v2';
-  const optionKeys=['quantity','unit','customUnit','valueColumn','sigmaColumn','label','reference'];
+  const optionKeys=['quantity','unit','customUnit','valueColumn','sigmaColumn','label','reference','state','scale'];
   function portableDelimited(text,options,checked={},format='csv'){
     if(!['csv','txt'].includes(format))fail('settings');
     const sep=format==='csv'?',':'\t';

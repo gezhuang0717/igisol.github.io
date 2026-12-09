@@ -142,13 +142,13 @@ function domHarness(language,selected='50-66-1'){
  box.querySelectorAll=()=>buttons;
  const slots={'select':select,'input':input,'.nc-state-data':info,'.nc-state-buttons':box,'.nc-state-status':empty(),'.nc-state-reset':empty()};
  const panel={...empty(),querySelector:q=>slots[q],querySelectorAll:()=>buttons};
- const card={...empty(),querySelector:q=>q==='.nc-ground-context'?note:empty(),querySelectorAll:()=>[],appendChild:p=>{card.panel=p;},insertAdjacentHTML(){}};
- const group=catalogue.states.filter(s=>s.Z===50&&s.A===116),window={};window.parent=window;
+ const card={...empty(),querySelector:q=>q==='.nc-ground-context'?note:empty(),querySelectorAll:()=>[],appendChild:p=>{card.panel=p;},insertAdjacentHTML(position,html){assert.equal(position.toLowerCase(),'beforeend');this.innerHTML+=html;}};
+ const group=catalogue.states.filter(s=>s.Z===50&&s.A===116),window={ZGChartUserData:require('../static/js/chart-user-data.js')};window.parent=window;
  const T=new Proxy({state_kinds:{ground:'ground',isomer:'isomer'},state_bases:{},state_unknown:'?'},{get:(o,k)=>o[k]??String(k)});
  const ground={me:{v:-91525.979,e:.096},BEA:{v:8523.116587586206,e:.0008646403}};
  // This harness tests exact state rendering, not the native dialog DOM.
  const h=helpers({card,cardExpansion:null,T,unknown:'?',catalog:{groups:new Map([['sn116',group]]),states},selectedState:selected,evaluatedData:null,evaluatedWarning:false,
-  src:'ame',MOD:{},EL:[],derived:()=>ground,derivedZN:()=>ground,sup:n=>String(n),facts:()=>[],decayText:()=>'',measured:null,
+  src:'ame',MOD:{},EL:[],key:(z,n)=>z*1000+n,USER:{byCoordinate:new Map(),words:[],typed:null},derived:()=>ground,derivedZN:()=>ground,sup:n=>String(n),facts:()=>[],decayText:()=>'',measured:null,
   fv:(v,d=3,f=1000,u=' MeV')=>v?v.v/f+u:'—',channelItems:()=>'',document:{createElement:tag=>tag==='div'?panel:empty()},window,
   location:{href:'https://example.test/lab/?nuclide=116Sn'},URL,history:{pushState(){}}});
  h.cardT=h.cardLabels(language);
@@ -169,4 +169,19 @@ for(const language of ['en','zh'])test(language+': selecting an isomer labels th
  assert.match(t.card.innerHTML,/-91525\.979 ± 0\.096 keV/);
  t.buttons().find(b=>b.dataset.state==='50-66-2').onclick();
  assert.match(t.info.innerHTML,/-87978\.82 ± 0\.20/);assert.match(t.note.textContent,/116Sn \[n\]/);
+});
+
+
+test('imported ground and isomer records appear separately without replacing the AME ground mass',()=>{
+ const t=domHarness('en'),row=chart.rows.find(r=>r[0]===50&&r[1]===66);
+ t.h.USER.typed={label:'Independent test measurement',reference:'Synthetic regression fixture'};
+ t.h.USER.byCoordinate.set(50066,[{state:'g',inputValue:-91500,inputSigma:0.2,inputUnit:'keV'},{state:'m',inputValue:-89100,inputSigma:0,inputUnit:'keV'},{state:'m2',inputValue:-88000,inputSigma:null,inputUnit:'keV'}]);
+ t.h.showCard(row);
+ assert.match(t.card.innerHTML,/-91525\.979 ± 0\.096 keV/);
+ assert.match(t.card.innerHTML,/-91500 ± 0\.2 keV/);
+ assert.match(t.card.innerHTML,/-89100 ± 0 keV/);
+ assert.match(t.card.innerHTML,/-88000 ± \? keV/);
+ assert.match(t.card.innerHTML,/Imported records · 3/);
+ assert.match(t.card.innerHTML,/m ☆/);
+ assert.match(t.card.innerHTML,/m2 ☆/);
 });

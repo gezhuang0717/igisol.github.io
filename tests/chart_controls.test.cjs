@@ -11,32 +11,33 @@ const source = fs.readFileSync(path.join(__dirname, '../static/js/nuclide-chart.
 const template = fs.readFileSync(path.join(__dirname, '../layouts/_shortcodes/nuclide-chart.html'), 'utf8');
 const cut = (a,b) => { const i=source.indexOf(a), j=source.indexOf(b,i); assert.ok(i>=0&&j>i,a); return source.slice(i,j); };
 class Control {
-  constructor(value='',checked=false) { this.value=value;this.checked=checked;this.disabled=false;this.hidden=false;this.attrs={};this.listeners={};this.dataset={};this.files=[]; }
+  constructor(value='',checked=false) { this.value=value;this.checked=checked;this.disabled=false;this.hidden=false;this.attrs={};this.listeners={};this.dataset={};this.files=[];this.parentElement={hidden:false}; }
   addEventListener(type,fn) { (this.listeners[type] ||= []).push(fn); }
   fire(type) { const event={target:this,key:'',preventDefault(){}};this['on'+type]?.(event);for(const fn of this.listeners[type]||[])fn(event); }
   setCustomValidity(text) { this.validationMessage=text; }
   setAttribute(key,v) { this.attrs[key]=v; }
   removeAttribute(key) { delete this.attrs[key]; }
   replaceChildren(...options) { this.options=options;this.value=options[0]?.value||''; }
-  querySelector() { return null; }
+  append(...options) { this.options=(this.options||[]).concat(options); }
+  querySelector(selector) { const m=/^option\[value=([^\]]+)\]$/.exec(selector);return m?(this.options||[]).find(o=>o.value===m[1])||null:null; }
 }
 function harness(initial='decay') {
-  const controls=new Map(), get=name=>{if(!controls.has(name))controls.set(name,new Control());return controls.get(name);};
-  for(const [name,value] of Object.entries({'nc-colour':initial,'nc-class-n':'9','nc-class-method':'equal','nc-class-scheme':'default','nc-class-edges':'','nc-mine-text':'','nc-mine-custom-unit':'counts'}))get(name).value=value;
+  const controls=new Map(), get=name=>{name=name.replace(/\[data-nc="([^"\]]+)"\]/g,'[data-nc=$1]');if(!controls.has(name))controls.set(name,new Control());return controls.get(name);};
+  for(const [name,value] of Object.entries({'nc-colour':initial,'nc-class-n':'9','nc-class-method':'equal','nc-class-scheme':'default','nc-class-edges':'','nc-mine-text':'','nc-mine-custom-unit':'counts','nc-mine-scale':'linear'}))get(name).value=value;
   const legend=new Control(), canvas=new Control();
-  const root={querySelector(selector){const m=/^\[name="?([^\]"]+)"?\]$/.exec(selector);return m?get(m[1]):selector==='.nc-legend'?legend:get(selector);}};
+  const root={dataset:{},querySelectorAll(){return [];},querySelector(selector){selector=selector.replace(/\[data-nc="([^"\]]+)"\]/g,'[data-nc=$1]');const m=/^\[name="?([^\]"]+)"?\]$/.exec(selector);return m?get(m[1]):selector==='.nc-legend'?legend:get(selector);}};
   const ctx={root,sel:get('nc-colour'),legend,cv:canvas,mode:initial,manualRange:null,rangeByQuantity:new Map(),filt:'all',zpar:'all',npar:'all',classOn:false,classN:9,classMethod:'equal',classText:'',classScheme:'default',classState:null,isolate:new Set(),isolateMode:'',
     emptyColour:'#e5e7eb',src:'ame',MOD:{frdm:{name:'FRDM'}},AUX:{ed:null},rows:[{value:-10},{value:0},{value:10},{value:90}],extraRows:[],USER:{map:new Map(),parsed:null},EL:[],M:new Map(),CL:C,RNG_UNIT:{dme:'keV'},DC:{},
     T:{cl_off_mode:'Fixed colours',cl_invalid_edges:'Enter 1-19 ascending valid class edges',range_active:'Manual range applied',range_auto_info:'Automatic range',range_clip:'out-of-range values clipped',range_off_mode:'Choose a numerical quantity',range_bad:'min must be smaller than max',range_log:'log10',cl_note_zero:'{n} classes',mine_status:'{m}/{n}/{e}',mine_unknown_count:'{n} unknown sigma',mine_custom:'Custom',mine_duplicates:'{n} duplicate identities',mine_unknown:'unknown',cl_none:'no edges'},
     fill:(t,o)=>String(t||'').replace(/\{(\w+)\}/g,(_,k)=>o[k]??''),escape:s=>String(s),ramp:x=>'hsl('+270*(1-Math.max(0,Math.min(1,x)))+',85%,52%)',modelKey:()=> 'frdm',pass:()=>true,memo:{clear(){}},drawStats(){},modelFailure(){},
-    window:{ZGChartUserData:UD,ZGChartTypedData:TD,ZGChartExport:E},document:{createElement:()=>({})},key:(z,n)=>z*1000+n,chain:null,chainInput:n=>get('nc-'+n),pq:{value:'mine',onchange(){}},PQ:{mine:['My data',()=>null,'counts']},plotChain(){},loads:[],allRows(){return ctx.rows.concat(ctx.src==='ame'?[]:ctx.extraRows);},loadModels:()=>Promise.resolve(),loadAux:name=>{ctx.loads.push(name);return Promise.resolve().then(()=>{ctx.AUX[name]=true;ctx.rows=[{value:-800},{value:0},{value:1450}];});}
+    window:{ZGChartUserData:UD,ZGChartTypedData:TD,ZGChartExport:E},document:{documentElement:{lang:'en'},baseURI:'https://example.test/lab/',createElement:()=>new Control()},URL,fetch:async()=>{throw Error('Unexpected example fetch before opt-in');},key:(z,n)=>z*1000+n,chain:null,pin:null,chainInput:n=>get('nc-'+n),pq:{value:'mine',onchange(){}},PQ:{mine:['My data',()=>null,'counts']},plotChain(){},loads:[],allRows(){return ctx.rows.concat(ctx.src==='ame'?[]:ctx.extraRows);},loadModels:()=>Promise.resolve(),loadAux:name=>{ctx.loads.push(name);return Promise.resolve().then(()=>{ctx.AUX[name]=true;ctx.rows=[{value:-800},{value:0},{value:1450}];});}
   };
   const numerical={label:'ME',v:r=>r.value,lo:-30,hi:30};
   ctx.MODES={decay:{label:'decay',f:()=> '#111'},precb:{label:'precision',precision:true,v:r=>ctx.precisionStatus(r)===null?r[4]:null,lo:0,hi:1000,u:'keV',staticRange:true},me:numerical,
     hl:{label:'Half-life',v:r=>r.value,lo:-9,hi:20,u:'log₁₀(s)',staticRange:true},
     dme:{...numerical,label:'precision',rng:['0.001 keV','1 MeV'],lo:-3,hi:3},dame16:{...numerical,label:'edition',v:r=>ctx.AUX.ed?r.value:null,auto:true,div:true,aux:'ed'},beta2:{...numerical,label:'model',div:true,lo:-.3,hi:.4},mine:{...numerical,label:'mine',user:true,lo:0,hi:1}};
   if(initial==='precb'){ctx.classOn=true;ctx.classMethod='manual';ctx.classText='0.1, 1, 2, 5, 10, 50, 100, 200';get('nc-classes').checked=true;get('nc-class-method').value='manual';get('nc-class-edges').value=ctx.classText;ctx.rows=[[50,50,'Sn',-1,.03],[50,51,'Sn',-2,.3],[50,52,'Sn',-3,3],[50,53,'Sn',-4,30],[50,54,'Sn',-5,300],[50,55,'Sn',-6,30,1],[50,56,'Sn',null,null]];}
-  ctx.draw=()=>{ctx.painted=ctx.rows.map(r=>ctx.colour(r));};
+  ctx.draw=()=>{ctx.painted=ctx.rows.map(r=>ctx.colour(r));};ctx.redraw=ctx.draw;
   vm.createContext(ctx);
   vm.runInContext(cut('  const autoCache = new Map();','  const pick =')+'\n'+cut('  function officialPrecision(){','  /* ---------- drawing')+'\n'+cut('  const rngUnit =','  const darkHex =')+'\n'+cut('  function changeColourMode()','  /* ---- parity filters')+'\n'+cut('  /* ---- divided colour bar (default off:','  if (msel) msel.onchange')+'\nthis.colour=colour;this.bounds=bounds;this.colourGradient=colourGradient;this.syncColourControls=syncColourControls;',vm.createContext(Object.assign(ctx,{syncClassControls:()=>{},syncRangeControls:()=>{},syncColourControls:()=>{ctx.syncClassControls();ctx.syncRangeControls();}})));
   return {ctx,get,legend,canvas,setMode(name,direct=false){ctx.sel.value=name;if(direct)ctx.sel.onchange();else ctx.sel.fire('change');}};
@@ -350,4 +351,14 @@ test('fixed NUBASE2026 Figure 1 citation survives both data editions in all six 
     seen.push(lang);
   }
   assert.deepEqual(seen,['en','zh','fi','de','ja','fr']);
+});
+
+
+test('unchecked example selector starts disabled and manual import remains available',()=>{
+ const h=harness();
+ assert.equal(h.get('nc-mine-use-examples').checked,false);
+ assert.equal(h.get('nc-mine-example').disabled,true);
+ assert.equal(h.get('[data-nc=mine-example-load]').disabled,true);
+ assert.equal(h.get('nc-mine-file').disabled,false);
+ assert.equal(h.get('nc-mine-text').readOnly,false);
 });

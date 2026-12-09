@@ -343,6 +343,39 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
                 assert head[:4]==b"\x1a\x45\xdf\xa3" or head[4:8]==b"ftyp",head
             else:
                 print("SKIP video: browser recording API unavailable",flush=True)
+            # Test the actual opt-in example workflow on a clean mobile page.
+            page.goto(url+"lab/#nuclide-chart",wait_until="domcontentloaded",timeout=60000)
+            chart=page.locator("#nuclide-chart")
+            page.wait_for_function("()=>document.querySelector('#nuclide-chart')?.dataset.chartReady==='true'",timeout=90000)
+            chart.locator(".nc-mine > summary").click()
+            toggle=chart.locator("[name=nc-mine-use-examples]")
+            chooser=chart.locator("[name=nc-mine-example]")
+            quantity=chart.locator("[name=nc-mine-quantity]")
+            manual_file=chart.locator("[name=nc-mine-file]")
+            status=chart.locator(".nc-mine-status")
+            assert not toggle.is_checked() and chooser.is_disabled() and quantity.is_enabled() and manual_file.is_enabled()
+            toggle.check()
+            page.wait_for_function("()=>{const s=document.querySelector('[name=nc-mine-example]');return !s.disabled&&s.options.length===45}",timeout=60000)
+            assert quantity.is_disabled() and manual_file.is_disabled()
+            chooser.select_option("NuDat3_E2plus_first.csv")
+            page.wait_for_function("()=>{const s=document.querySelector('.nc-mine-status');return s.dataset.mineReady==='true'&&s.dataset.mineRows==='666'}",timeout=60000)
+            assert quantity.locator("option:checked").inner_text()==chooser.locator("option:checked").inner_text()
+            assert chart.locator("[name=nc-mine-custom-unit]").input_value()=="keV"
+            assert chart.locator("[name=nc-mine-scale]").input_value()=="log"
+            chooser.select_option("JYFLTRAP_Ag95_96_96m_97_mass_excess_2024.csv")
+            page.wait_for_function("()=>{const s=document.querySelector('.nc-mine-status');return s.dataset.mineAllRows==='4'&&s.dataset.mineRows==='3'}",timeout=60000)
+            assert quantity.locator("option:checked").inner_text()==chooser.locator("option:checked").inner_text()
+            chart.locator("[name=nc-mine-state]").select_option("m")
+            assert status.get_attribute("data-mine-rows")=="1"
+            assert status.get_attribute("data-mine-state")=="m"
+            assert chart.locator("[data-nc=mine-append]").is_disabled()
+            raw=chart.locator("[name=nc-mine-text]").input_value()
+            toggle.uncheck()
+            assert chooser.is_disabled() and quantity.is_enabled() and manual_file.is_enabled()
+            assert chart.locator("[name=nc-mine-text]").input_value()==raw
+            assert status.get_attribute("data-mine-all-rows")=="4"
+            assert chart.locator(".nc-mine").evaluate("(e)=>e.scrollWidth<=e.clientWidth+2")
+            print("PASS opt-in NuDat selector, synced quantity/unit, state switch, and manual editing",flush=True)
             assert not errors,errors
             browser.close()
             print("PASS real browser: line controls, colorbar on/off, chart and chain PNG/PDF/CSV, style files, mobile search, supported video",flush=True)
