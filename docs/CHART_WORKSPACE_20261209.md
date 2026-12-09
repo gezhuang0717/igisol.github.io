@@ -15,3 +15,9 @@ Draft, additive UI only. Reuses the existing localized lab-panel route and the e
 - Imported values default to parentheses; a display-only checkbox and ± selector apply to own data and examples. Imported error bars follow the checkbox; evaluated error bars and numeric exports retain their previous behavior. The CSV/TXT session preserves the display preference. Tables with numeric σ remain numeric. Long units (over eight characters, e.g. fraction per fission) are omitted inside imported chart cells; the full unit is in the legend, chart footer, cards, and numerical data. No changes to palettes or physical calculations.
 - The mobile compact card had position:static while its close button was absolute to the chart stage. The button now lives in its own header, with a 44 × 44 CSS-pixel minimum target. Browser tests include 320/390/430 px.
 - 中文：支持数值与 σ 分列、末位括号表示及正负号表示；未知与零严格区分。显示复选框及表示方式仅影响导入数据的显示，不改变数据或配色。过长的单位移至图例。关闭按钮随核素卡片标题排列，触控目标至少 44 × 44 像素。
+
+## Explicit navigation on desktop and mobile
+
+Search & zoom, Enter, zoom in/out and whole-chart actions reveal the canvas at all viewport widths. Previously search scrolled only for canvases <=640 px, and the zoom controls did not scroll. Successful user navigation focuses the chart for hotkeys and scrolls immediately below the header; invalid searches do not scroll or change selection. Existing zoom geometry and colours are unchanged. Unit tests cover five widths, and real-browser acceptance covers 1200 and 390 px. The desktop/mobile regression must pass before deployment.
+
+中文：搜索并放大、回车、放大、缩小与全图按钮统一定位至核素图画布，桌面端与手机端一致。有效操作后聚焦画布并避开页眉；无效搜索不移动画布、不改变所选核素。保留原缩放几何、物理量和配色。

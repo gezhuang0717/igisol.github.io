@@ -148,6 +148,28 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             print("PASS command palette, focused shortcuts and independent chart route",flush=True)
             assert chart.locator("[name=nc-search]").input_value()=="100Sn","Default search must be a real editable value"
             assert chart.locator(".nc-card").is_hidden(),"Default text must not open the card automatically"
+            # The actual page must scroll to the chart, not just redraw an off-screen canvas.
+            search=chart.locator("[name=nc-search]")
+            chart_visible="""()=>{const r=document.querySelector('#nuclide-chart canvas.nc-canvas').getBoundingClientRect();return r.top>=-2&&r.top<innerHeight*.35&&r.bottom<=innerHeight+3}"""
+            for viewport in [{"width":1200,"height":900},{"width":390,"height":844}]:
+                page.set_viewport_size(viewport)
+                search.fill("100Sn")
+                search.press("Enter")
+                page.wait_for_function(chart_visible,timeout=10000)
+                assert chart.locator(".nc-card").is_visible()
+                assert wc.evaluate("(c)=>document.activeElement===c")
+                search.fill("96Ag")
+                chart.locator("[data-nc=search-zoom]").click()
+                page.wait_for_function(chart_visible,timeout=10000)
+                assert chart.locator(".nc-card").is_visible()
+                for command in ["in","out","fit"]:
+                    chart.locator("[data-nc="+command+"]").click()
+                    page.wait_for_function(chart_visible,timeout=10000)
+                    assert wc.evaluate("(c)=>document.activeElement===c"),command
+                assert chart.locator(".nc-card").is_hidden()
+            page.set_viewport_size({"width":1200,"height":900})
+            search.fill("100Sn")
+            print("PASS search button/Enter and zoom in/out/whole chart reveal canvas on desktop and phone",flush=True)
             colour=chart.locator("[name=nc-colour]")
             classes=chart.locator("[name=nc-classes]")
             edges=chart.locator("[name=nc-class-edges]")

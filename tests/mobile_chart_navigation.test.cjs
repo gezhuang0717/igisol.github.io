@@ -20,8 +20,24 @@ test('solid drip boundaries precede dashed boundaries so coincident lines remain
 test('search button and Enter execute the same handler; invalid input never changes selection',()=>{
  const begin=source.indexOf('  function searchAndZoom()'),end=source.indexOf('  /* canvases follow',begin);
  const listeners={},btn={},r=[50,50,'Sn'],search={value:'100Sn',setCustomValidity(v){this.error=v},reportValidity(){this.reported=true},blur(){this.blurred=true},focus(){},addEventListener(k,f){listeners[k]=f}};
- const ctx={chartReady:true,catalog:{resolve(q){if(q==='bad')throw Error('not found');return {atoms:[{count:1,state:{id:'sn',Z:50,N:50}}]}}},lookupDisplayState(c,q){if(q==='bad')throw Error('not found');return {id:'sn',Z:50,N:50};},search,root:{querySelector(){return {addEventListener(k,f){btn[k]=f}}}},M:new Map([[50050,r]]),key:(z,n)=>z*1000+n,T:{notfound:'not found'},view:{s:1},pin:null,selectedState:null,zoomTo(...a){ctx.zoom=a},showCard(){},plotChain(){},cv:{getBoundingClientRect(){return {width:360}},scrollIntoView(){ctx.scrolled=true}}};
- vm.runInNewContext(source.slice(begin,end),ctx);assert.equal(btn.click(),true);assert.equal(ctx.pin,r);assert.equal(ctx.zoom[3],true);assert.ok(search.blurred&&ctx.scrolled);
- search.value='bad';assert.equal(btn.click(),false);assert.equal(ctx.pin,r);assert.ok(search.reported);
- search.value='100Sn';let prevented=false;listeners.keydown({key:'Enter',preventDefault(){prevented=true}});assert.ok(prevented);assert.equal(ctx.pin,r);
+ const ctx={chartReady:true,catalog:{resolve(q){if(q==='bad')throw Error('not found');return {atoms:[{count:1,state:{id:'sn',Z:50,N:50}}]}}},lookupDisplayState(c,q){if(q==='bad')throw Error('not found');return {id:'sn',Z:50,N:50};},search,root:{querySelector(){return {addEventListener(k,f){btn[k]=f}}}},M:new Map([[50050,r]]),key:(z,n)=>z*1000+n,T:{notfound:'not found'},view:{s:1},pin:null,selectedState:null,zoomTo(...a){ctx.zoom=a},showCard(){},plotChain(){},cv:{getBoundingClientRect(){return {width:ctx.width}},focus(options){ctx.focused=options},scrollIntoView(options){ctx.scrolled=true;ctx.scrollOptions=options}}};
+ vm.runInNewContext(source.slice(begin,end),ctx);
+ for(const width of [320,390,800,1200,1600]){
+  ctx.width=width;ctx.scrolled=false;search.value='100Sn';assert.equal(btn.click(),true);assert.equal(ctx.pin,r);assert.equal(ctx.zoom[3],true);assert.ok(search.blurred&&ctx.scrolled);assert.equal(ctx.scrollOptions.block,'start');assert.equal(ctx.focused.preventScroll,true);
+  ctx.scrolled=false;let prevented=false;listeners.keydown({key:'Enter',preventDefault(){prevented=true}});assert.ok(prevented&&ctx.scrolled);assert.equal(ctx.pin,r);
+ }
+ ctx.scrolled=false;search.value='bad';assert.equal(btn.click(),false);assert.equal(ctx.pin,r);assert.ok(search.reported);assert.equal(ctx.scrolled,false);
+ ctx.scrolled=false;search.value='';assert.equal(btn.click(),true);assert.ok(ctx.scrolled);
+});
+
+test('zoom controls and whole chart reveal canvas without changing zoom factor; do nothing before ready',()=>{
+ const zoom=source.split('\n').find(l=>l.trim().startsWith('const zoomBy='));
+ const handlers=source.split('\n').filter(l=>/root\.querySelector\("\[data-nc=(in|out|fit)\]"\)\.onclick/.test(l));
+ assert.ok(zoom);assert.equal(handlers.length,3);
+ const btn={},calls=[];const ctx={chartReady:true,anim:0,chartFitted:true,view:{s:10},pin:{id:1},W:()=>1000,H:()=>600,cancelAnimationFrame(){},chartZoomAt(v,s,x,y,h){calls.push(['zoom',s,x,y,h]);return {s};},draw(){calls.push(['draw'])},revealChart(){calls.push(['reveal'])},showCard(r){calls.push(['card',r])},fit(){calls.push(['fit'])},root:{querySelector(s){return btn[s]||=( {} )}}};
+ vm.runInNewContext([zoom,...handlers].join('\n'),ctx);
+ btn['[data-nc=in]'].onclick();assert.deepEqual(calls.splice(0),[['zoom',14,500,300,600],['draw'],['reveal']]);
+ btn['[data-nc=out]'].onclick();assert.ok(Math.abs(ctx.view.s-10)<1e-12);assert.equal(calls.at(-1)[0],'reveal');calls.length=0;
+ btn['[data-nc=fit]'].onclick();assert.equal(ctx.pin,null);assert.deepEqual(calls.splice(0),[['card',null],['fit'],['reveal']]);
+ ctx.chartReady=false;for(const b of Object.values(btn))b.onclick();assert.equal(calls.length,0);
 });
