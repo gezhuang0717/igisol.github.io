@@ -1,0 +1,45 @@
+name: Live chain fit acceptance (four websites)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/live_chain_fit.py'
+      - '.github/workflows/live-chain-fit.yml'
+  workflow_run:
+    workflows: ["Validate and deploy website"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  real-browser:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: Main
+            url: https://gezhuang0717.github.io/
+          - site: Traps
+            url: https://gezhuang0717.github.io/traps.github.io/
+          - site: IGISOL
+            url: https://gezhuang0717.github.io/igisol.github.io/
+          - site: JYU
+            url: https://users.jyu.fi/~zgexy/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.58.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/live_chain_fit.py "${{ matrix.url }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chain-fit-${{ matrix.site }}
+          path: live-chain-fit-evidence/
+          if-no-files-found: warn
