@@ -43,3 +43,39 @@ test('CSV and TXT session retain selected state and colour scale',()=>{
  const raw='Z,N,state,value\n47,49,m,1',o={...options,sigmaColumn:'',state:'m',scale:'log'};
  for(const fmt of ['csv','txt']){const result=T.restore(T.portableDelimited(raw,o,{},fmt));assert.equal(result.text,raw);assert.deepEqual(result.options,o);}
 });
+
+test('all 44 example files survive three CSV and TXT session round trips for each usable source state',()=>{
+ const c=U.table(fs.readFileSync(path.join(root,'catalogue.csv'),'utf8'));
+ assert.equal(c.rows.length,44);
+ let cycles=0;
+ for(const a of c.rows){
+  const m=Object.fromEntries(c.header.map((h,i)=>[h,a[i]]));
+  const raw=fs.readFileSync(path.join(root,m.filename),'utf8'),p=U.parse(raw);
+  for(const state of U.stateChoices(p)){
+   if(!p.rows.some(r=>r.state===state&&Number.isFinite(r.values.value)))continue;
+   const o={quantity:'custom',unit:'custom',customUnit:m.unit,valueColumn:'value',sigmaColumn:p.valueColumns.includes('sigma')?'sigma':'',state,label:m.label,reference:m.source,scale:m.scale};
+   const series={ame:true,mine:false,'model:frdm2012':false};
+   const first=T.adapt(p,o);
+   for(const format of ['csv','txt']){
+    let text=raw,opt=o,checked=series;
+    for(let i=0;i<3;i++){
+     const saved=T.portableDelimited(text,opt,checked,format);assert.ok(T.isPortable(saved),m.filename);
+     const restored=T.restore(saved);
+     assert.equal(restored.text,raw,m.filename);assert.deepEqual(restored.options,o);assert.deepEqual(restored.series,series);
+     assert.deepEqual(T.adapt(U.parse(restored.text),restored.options),first,m.filename+' '+state+' '+format+' '+i);
+     text=restored.text;opt=restored.options;checked=restored.series;cycles++;
+    }
+   }
+  }
+ }
+ assert.ok(cycles>=44*6,cycles);
+ console.log('Verified example-state session round trips:',cycles);
+});
+test('equivalent CSV, TSV, whitespace TXT and legacy JSON preserve state identities and zero versus missing sigma',()=>{
+ const csv='Z,N,A,state,value,sigma,unit\n47,49,96,g,-64656.69,0.95,keV\n47,49,96,m,-64541.7,0,keV\n47,50,97,g,-70935.3,,keV';
+ const tsv=csv.replaceAll(',', '\t');
+ const txt='Z N A state value sigma unit\n47 49 96 g -64656.69 0.95 keV\n47 49 96 m -64541.7 0 keV\n47 50 97 g -70935.3 NaN keV';
+ const json=JSON.stringify([{Z:47,N:49,A:96,state:'g',value:-64656.69,sigma:.95,unit:'keV'},{Z:47,N:49,A:96,state:'m',value:-64541.7,sigma:0,unit:'keV'},{Z:47,N:50,A:97,state:'g',value:-70935.3,sigma:null,unit:'keV'}]);
+ const opt={...options,state:undefined};const expected=T.adapt(U.parse(csv),opt);
+ for(let pass=0;pass<3;pass++)for(const raw of [csv,tsv,txt,json])assert.deepEqual(T.adapt(U.parse(raw),opt),expected);
+});

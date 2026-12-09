@@ -1995,7 +1995,9 @@
       stateS.value=ids.includes(preferred)?preferred:ids[0]||'';
       stateS.parentElement.hidden=ids.length<=1;
     }
-    let presets=new Map(),cataloguePromise=null,exampleRequest=0,loadedExample=null,loadingExample=false;
+    let presets=new Map(),cataloguePromise=null,exampleRequest=0,loadedExample=null,loadingExample=false,appliedText=null;
+    const sessionLimit=10065536,rawLimit=5000000;
+    const applyFirst=({zh:'请先应用已编辑的数据，再保存。',fr:'Appliquer les données modifiées avant de les enregistrer.',fi:'Ota muokatut tiedot käyttöön ennen tallentamista.',de:'Geänderte Daten vor dem Speichern anwenden.',ja:'保存する前に編集したデータを適用してください。'})[lang]||'Apply the edited data before saving.';
     const applyB=root.querySelector('[data-nc=mine-apply]');
     const exampleMode=()=>exampleToggle.checked;
     const readyWord=({zh:'已载入',fr:'Chargé',fi:'Ladattu',de:'Geladen',ja:'読込済み'})[lang]||'Loaded';
@@ -2056,7 +2058,7 @@
         TD.adapt(parsed,{quantity:'custom',unit:'custom',customUnit:p.unit,valueColumn:'value',sigmaColumn:sigma,label:p.label,reference:p.source,state});
         quantityS.value='custom';syncUnits();customUnit.value=p.unit;labelI.value=p.label;referenceI.value=p.source;scaleS.value=p.scale;
         columns(parsed,'value',sigma);syncStates(parsed,state);
-        ta.value=text;USER.parsed=parsed;loadedExample=p;
+        ta.value=text;USER.parsed=parsed;appliedText=ta.value;loadedExample=p;
         if(!build(true))throw Error('Example plot could not be built');
         loadingExample=false;updateExampleInfo();
       }catch(e){if(request===exampleRequest&&exampleMode()){loadingExample=false;syncExampleMode();exampleInfo.textContent=(T.error_prefix||'Check input: ')+e.message;inputError(e);}}
@@ -2072,13 +2074,14 @@
     syncExampleMode();
 
     const options=()=>({quantity:quantityS.value,unit:unitS.value,customUnit:customUnit.value,valueColumn:colS.value,sigmaColumn:sigmaS.value,label:labelI.value,reference:referenceI.value,state:stateS.value,scale:scaleS.value});
-    function inputError(e){status.textContent=(T.error_prefix||'Check input: ')+(T['mine_error_'+e.message]||e.message);appendB.disabled=replaceB.disabled=true;}
+    function inputError(e){delete status.dataset.mineReady;status.textContent=(T.error_prefix||'Check input: ')+(T['mine_error_'+e.message]||e.message);appendB.disabled=replaceB.disabled=true;}
     function columns(parsed,value=colS.value,sigma=sigmaS.value){
       colS.replaceChildren(...parsed.valueColumns.map(c=>option(c,c)));if(parsed.valueColumns.includes(value))colS.value=value;
       sigmaS.replaceChildren(option('',T.mine_unknown),...parsed.valueColumns.map(c=>option(c,c)));if(parsed.valueColumns.includes(sigma)&&sigma!==colS.value)sigmaS.value=sigma;
     }
     function build(focus=false){
       if(!USER.parsed)return false;
+      if(appliedText!==ta.value){inputError(Error(applyFirst));return false;}
       try{
         const opt=options(),typed=TD.adapt(USER.parsed,opt),all=TD.adapt(USER.parsed,{...opt,state:undefined});
         const grouped=new Map(),map=new Map(),selectedGroups=new Map();
@@ -2129,11 +2132,17 @@
         }else{const inferred=UD.infer(parsed);columns(parsed,inferred.valueColumn,inferred.sigmaColumn);syncStates(parsed,'g');
           if(inferred.unit){quantityS.value='custom';syncUnits();customUnit.value=inferred.unit;labelI.value=inferred.label;scaleS.value=inferred.scale;}
         }
-        USER.parsed=parsed;build(true);if(settings)Promise.allSettled(selectedModels().map(k=>loadModels(k))).then(()=>plotChain());
+        USER.parsed=parsed;appliedText=ta.value;const built=build(true);
+        if(settings&&built){
+          // A restored session retains its saved series choices after the new data have been built.
+          for(const control of root.querySelectorAll('[data-series],[data-model-series]')){const id=control.dataset.series||'model:'+control.dataset.modelSeries;if(typeof settings.series?.[id]==='boolean')control.checked=settings.series[id];}
+          plotChain();Promise.allSettled(selectedModels().map(k=>loadModels(k))).then(()=>plotChain());
+        }
       }catch(e){inputError(e);}
     }
+    ta.addEventListener("input",()=>{if(USER.parsed&&ta.value!==appliedText)inputError(Error(applyFirst));});
     root.querySelector('[data-nc="mine-apply"]').onclick = apply;
-    root.querySelector('[data-nc="mine-clear"]').onclick = () => { exampleRequest++;exampleToggle.checked=false;exampleS.value='';loadedExample=null;loadingExample=false;syncExampleMode(); USER.map = new Map(); USER.byCoordinate=new Map();USER.isomers=new Set();USER.parsed = USER.typed = null;USER.scale='linear';MODES.mine.div=false;MODES.mine.u='';stateS.replaceChildren();stateS.parentElement.hidden=true;scaleS.value='linear';delete status.dataset.mineReady;delete status.dataset.mineRows;delete status.dataset.mineAllRows;delete status.dataset.mineState;delete status.dataset.mineScale;delete status.dataset.mineUnit; autoCache.clear(); manualRange = null; rangeByQuantity.delete('mine'); ta.value = ""; colS.replaceChildren();sigmaS.replaceChildren(option('',T.mine_unknown));appendB.disabled=replaceB.disabled=true; status.textContent = "";root.querySelector('.nc-mine-preview').textContent=''; if (mode === "mine") { syncRange(); redraw(); }plotChain(); };
+    root.querySelector('[data-nc="mine-clear"]').onclick = () => { exampleRequest++;exampleToggle.checked=false;exampleS.value='';loadedExample=null;loadingExample=false;syncExampleMode(); USER.map = new Map(); USER.byCoordinate=new Map();USER.isomers=new Set();USER.parsed = USER.typed = null;appliedText=null;USER.scale='linear';MODES.mine.div=false;MODES.mine.u='';stateS.replaceChildren();stateS.parentElement.hidden=true;scaleS.value='linear';delete status.dataset.mineReady;delete status.dataset.mineRows;delete status.dataset.mineAllRows;delete status.dataset.mineState;delete status.dataset.mineScale;delete status.dataset.mineUnit; autoCache.clear(); manualRange = null; rangeByQuantity.delete('mine'); ta.value = ""; colS.replaceChildren();sigmaS.replaceChildren(option('',T.mine_unknown));appendB.disabled=replaceB.disabled=true; status.textContent = "";root.querySelector('.nc-mine-preview').textContent=''; if (mode === "mine") { syncRange(); redraw(); }root.querySelector('[data-series=mine]').checked=false;plotChain();if(pin)showCard(pin); };
     stateS.onchange=scaleS.onchange=()=>build(true);
     colS.onchange=()=>{if(sigmaS.value===colS.value)sigmaS.value='';build();};sigmaS.onchange=unitS.onchange=()=>build();
     quantityS.onchange=()=>{syncUnits();build();};for(const input of [customUnit,labelI,referenceI])input.addEventListener('change',()=>build());
@@ -2141,11 +2150,19 @@
       try{if(!build())return;const table=measured[method](TD.massRows(USER.typed));status.textContent+=' · '+T.mine_adopted.replace('{n}',USER.typed.rows.length)+(table.errors.some(e=>e.code==='weighted_sigma')?' · '+T.mine_weighted_sigma:'');}catch(e){inputError(e);}
     };
     function saveTyped(format){
-      try{if(!build())return;const checked={};for(const control of root.querySelectorAll('[data-series],[data-model-series]'))checked[control.dataset.series||'model:'+control.dataset.modelSeries]=control.checked;X.save(new Blob([TD.portableDelimited(ta.value,options(),checked,format)],{type:format==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8'}),'typed-chart-input-'+X.stamp()+'.'+format);}catch(e){inputError(e);}
+      try{
+        if(loadingExample||!USER.parsed||appliedText!==ta.value||status.dataset.mineReady!=='true')throw Error(applyFirst);
+        const opt=options();TD.adapt(USER.parsed,opt);
+        // Saving is read-only: do not rebuild, reset ranges, or re-enable a disabled series.
+        const checked={};for(const control of root.querySelectorAll('[data-series],[data-model-series]'))checked[control.dataset.series||'model:'+control.dataset.modelSeries]=control.checked;
+        const blob=new Blob([TD.portableDelimited(ta.value,opt,checked,format)],{type:format==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8'});
+        if(blob.size>sessionLimit)throw Error('Saved session exceeds the supported file size');
+        X.save(blob,'typed-chart-input-'+X.stamp()+'.'+format);
+      }catch(e){inputError(e);}
     }
     root.querySelector('[data-nc=mine-save]').onclick=()=>saveTyped('csv');
     const saveTXT=root.querySelector('[data-nc=mine-save-txt]');if(saveTXT)saveTXT.onclick=()=>saveTyped('txt');
-    fileI.onchange = async () => { const request=++exampleRequest;const f = fileI.files[0]; if (!f) return; try { if (f.size > 5000000) throw Error("file larger than 5 MB"); const raw=await f.text();if(request!==exampleRequest||exampleMode())return;ta.value=raw;apply(); } catch (e) { status.textContent = (T.error_prefix || "Check input: ") + e.message; } finally { fileI.value = ""; } };
+    fileI.onchange = async () => { const request=++exampleRequest;const f = fileI.files[0]; if (!f) return; try { if(f.size>sessionLimit)throw Error("session file too large"); const raw=await f.text();if(request!==exampleRequest||exampleMode())return;if(f.size>rawLimit&&!TD.isPortable(raw))throw Error("raw data file larger than 5 MB");ta.value=raw;apply(); } catch (e) { status.textContent = (T.error_prefix || "Check input: ") + e.message; } finally { fileI.value = ""; } };
   }
   root.querySelector('[name=nc-ame-foreground]')?.addEventListener('change',()=>{
     autoCache.clear();drawLegend();draw();drawStats();syncColourControls();updateChartCount();

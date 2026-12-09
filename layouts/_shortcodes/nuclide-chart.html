@@ -246,6 +246,7 @@
 <script defer src="{{ "js/measured-masses.js" | relURL }}?v={{ readFile "static/js/measured-masses.js" | sha256 }}"></script>
 {{ if .Page.Params.independentPanel }}<script defer src="{{ "js/independent-panels.js" | relURL }}?v={{ readFile "static/js/independent-panels.js" | sha256 }}"></script>{{ end }}
 <script defer src="{{ "js/measured-masses-ui.js" | relURL }}?v={{ readFile "static/js/measured-masses-ui.js" | sha256 }}"></script>
+<link rel="stylesheet" href="{{ "css/chart-user-data.css" | relURL }}?v={{ readFile "static/css/chart-user-data.css" | sha256 }}">
 <script defer src="{{ "js/chart-user-data.js" | relURL }}?v={{ readFile "static/js/chart-user-data.js" | sha256 }}"></script>
 <script defer src="{{ "js/chart-typed-data.js" | relURL }}?v={{ readFile "static/js/chart-typed-data.js" | sha256 }}"></script>
 <script defer src="{{ "js/chart-classes.js" | relURL }}?v={{ readFile "static/js/chart-classes.js" | sha256 }}"></script>

@@ -1,0 +1,17 @@
+/* Imported-data controls: preserve native selectors and wrap rather than clip. */
+.nc .nc-mine { min-width:0; max-width:100%; box-sizing:border-box; overflow-wrap:anywhere; }
+.nc .nc-mine .nc-chk { white-space:normal; max-width:100%; align-items:flex-start; }
+.nc .nc-mine .nc-chk input { flex:0 0 auto; margin-top:.25em; }
+.nc .nc-mine .nc-bar { min-width:0; max-width:100%; }
+.nc .nc-mine .nc-bar label { min-width:0; max-width:100%; white-space:normal; }
+.nc .nc-mine .nc-bar label[hidden],.nc .nc-mine [hidden] { display:none !important; }
+.nc .nc-mine select,.nc .nc-mine input:not([type=checkbox]),.nc .nc-mine textarea { min-width:0; max-width:100%; box-sizing:border-box; }
+.nc .nc-mine textarea { width:100%; resize:vertical; }
+.nc .nc-mine button,.nc .nc-mine a { white-space:normal; overflow-wrap:anywhere; max-width:100%; }
+.nc .nc-mine-status,.nc .nc-mine-preview,.nc .nc-mine [data-nc=mine-example-info] { overflow-wrap:anywhere; }
+@media(max-width:640px) {
+  .nc .nc-mine .nc-bar label { display:grid; grid-template-columns:minmax(0,1fr); gap:.25rem; flex:1 1 100%; }
+  .nc .nc-mine .nc-bar label select,.nc .nc-mine .nc-bar label input:not([type=checkbox]) { width:100%; }
+  .nc .nc-mine .nc-bar button { flex:0 1 auto; }
+  .nc .nc-mine .nc-chk { min-width:0; }
+}
