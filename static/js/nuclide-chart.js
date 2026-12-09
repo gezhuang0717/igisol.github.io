@@ -1996,6 +1996,8 @@
       stateS.parentElement.hidden=ids.length<=1;
     }
     let presets=new Map(),cataloguePromise=null,exampleRequest=0,loadedExample=null,loadingExample=false;
+    let parsedText=null,appliedInput=null;
+    const applyFirst=({en:'Apply valid data before saving or changing its settings.',zh:'请先应用有效数据，再保存或更改设置。',fi:'Käytä kelvollisia tietoja ennen tallentamista tai asetusten muuttamista.',de:'Gültige Daten zuerst anwenden, dann speichern oder Einstellungen ändern.',ja:'有効なデータを適用してから保存・設定変更してください。',fr:'Appliquer des données valides avant de sauvegarder ou de modifier les réglages.'})[lang]||'Apply valid data before saving or changing its settings.';
     const applyB=root.querySelector('[data-nc=mine-apply]');
     const exampleMode=()=>exampleToggle.checked;
     const readyWord=({zh:'已载入',fr:'Chargé',fi:'Ladattu',de:'Geladen',ja:'読込済み'})[lang]||'Loaded';
@@ -2056,7 +2058,7 @@
         TD.adapt(parsed,{quantity:'custom',unit:'custom',customUnit:p.unit,valueColumn:'value',sigmaColumn:sigma,label:p.label,reference:p.source,state});
         quantityS.value='custom';syncUnits();customUnit.value=p.unit;labelI.value=p.label;referenceI.value=p.source;scaleS.value=p.scale;
         columns(parsed,'value',sigma);syncStates(parsed,state);
-        ta.value=text;USER.parsed=parsed;loadedExample=p;
+        ta.value=text;USER.parsed=parsed;parsedText=ta.value;loadedExample=p;
         if(!build(true))throw Error('Example plot could not be built');
         loadingExample=false;updateExampleInfo();
       }catch(e){if(request===exampleRequest&&exampleMode()){loadingExample=false;syncExampleMode();exampleInfo.textContent=(T.error_prefix||'Check input: ')+e.message;inputError(e);}}
@@ -2072,7 +2074,7 @@
     syncExampleMode();
 
     const options=()=>({quantity:quantityS.value,unit:unitS.value,customUnit:customUnit.value,valueColumn:colS.value,sigmaColumn:sigmaS.value,label:labelI.value,reference:referenceI.value,state:stateS.value,scale:scaleS.value});
-    function inputError(e){status.textContent=(T.error_prefix||'Check input: ')+(T['mine_error_'+e.message]||e.message);appendB.disabled=replaceB.disabled=true;}
+    function inputError(e){appliedInput=null;status.dataset.mineReady='false';status.textContent=(T.error_prefix||'Check input: ')+(T['mine_error_'+e.message]||e.message);appendB.disabled=replaceB.disabled=true;}
     function columns(parsed,value=colS.value,sigma=sigmaS.value){
       colS.replaceChildren(...parsed.valueColumns.map(c=>option(c,c)));if(parsed.valueColumns.includes(value))colS.value=value;
       sigmaS.replaceChildren(option('',T.mine_unknown),...parsed.valueColumns.map(c=>option(c,c)));if(parsed.valueColumns.includes(sigma)&&sigma!==colS.value)sigmaS.value=sigma;
@@ -2080,6 +2082,7 @@
     function build(focus=false){
       if(!USER.parsed)return false;
       try{
+        if(ta.value!==parsedText)throw Error(applyFirst);
         const opt=options(),typed=TD.adapt(USER.parsed,opt),all=TD.adapt(USER.parsed,{...opt,state:undefined});
         const grouped=new Map(),map=new Map(),selectedGroups=new Map();
         for(const r of all.rows){const k=key(r.Z,r.N);if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(r);}
@@ -2109,7 +2112,7 @@
         pq.value=typed.quantity==='custom'?'mine':typed.quantity;
         if(focus){const u=typed.rows[0];chainInput('range').checked=false;root.querySelector('.nc-prange-in').hidden=true;chainInput('xscale').value='data';chainInput('yscale').value='data';chain=M.get(key(u.Z,u.N))||[u.Z,u.N,(EL.find(e=>e[0]===u.Z)||[u.Z,'Z'+u.Z])[1]];}
         if(mode!=='mine'){sel.value='mine';sel.onchange();}else{syncRange();redraw();}
-        pq.onchange();if(pin)showCard(pin);return true;
+        pq.onchange();if(pin)showCard(pin);appliedInput={text:parsedText,options:options()};return true;
       }catch(e){inputError(e);return false;}
     }
     function apply(){
@@ -2125,15 +2128,15 @@
         if(settings){
           const o=settings.options;quantityS.value=o.quantity||'custom';syncUnits(o.unit);customUnit.value=o.customUnit||'';labelI.value=o.label||'';referenceI.value=o.reference||'';ta.value=text;
           columns(parsed,o.valueColumn,o.sigmaColumn);syncStates(parsed,o.state);scaleS.value=['linear','log','diverging'].includes(o.scale)?o.scale:'linear';
-          for(const control of root.querySelectorAll('[data-series],[data-model-series]')){const id=control.dataset.series||'model:'+control.dataset.modelSeries;if(typeof settings.series?.[id]==='boolean')control.checked=settings.series[id];}
         }else{const inferred=UD.infer(parsed);columns(parsed,inferred.valueColumn,inferred.sigmaColumn);syncStates(parsed,'g');
           if(inferred.unit){quantityS.value='custom';syncUnits();customUnit.value=inferred.unit;labelI.value=inferred.label;scaleS.value=inferred.scale;}
         }
-        USER.parsed=parsed;build(true);if(settings)Promise.allSettled(selectedModels().map(k=>loadModels(k))).then(()=>plotChain());
+        USER.parsed=parsed;parsedText=ta.value;if(!build(true))return;
+        if(settings){for(const control of root.querySelectorAll('[data-series],[data-model-series]')){const id=control.dataset.series||'model:'+control.dataset.modelSeries;if(typeof settings.series?.[id]==='boolean')control.checked=settings.series[id];}plotChain();Promise.allSettled(selectedModels().map(k=>loadModels(k))).then(()=>plotChain());}
       }catch(e){inputError(e);}
     }
     root.querySelector('[data-nc="mine-apply"]').onclick = apply;
-    root.querySelector('[data-nc="mine-clear"]').onclick = () => { exampleRequest++;exampleToggle.checked=false;exampleS.value='';loadedExample=null;loadingExample=false;syncExampleMode(); USER.map = new Map(); USER.byCoordinate=new Map();USER.isomers=new Set();USER.parsed = USER.typed = null;USER.scale='linear';MODES.mine.div=false;MODES.mine.u='';stateS.replaceChildren();stateS.parentElement.hidden=true;scaleS.value='linear';delete status.dataset.mineReady;delete status.dataset.mineRows;delete status.dataset.mineAllRows;delete status.dataset.mineState;delete status.dataset.mineScale;delete status.dataset.mineUnit; autoCache.clear(); manualRange = null; rangeByQuantity.delete('mine'); ta.value = ""; colS.replaceChildren();sigmaS.replaceChildren(option('',T.mine_unknown));appendB.disabled=replaceB.disabled=true; status.textContent = "";root.querySelector('.nc-mine-preview').textContent=''; if (mode === "mine") { syncRange(); redraw(); }plotChain(); };
+    root.querySelector('[data-nc="mine-clear"]').onclick = () => { exampleRequest++;exampleToggle.checked=false;exampleS.value='';loadedExample=null;loadingExample=false;syncExampleMode(); USER.map = new Map(); USER.byCoordinate=new Map();USER.isomers=new Set();USER.parsed = USER.typed = null;parsedText=appliedInput=null;USER.scale='linear';MODES.mine.div=false;MODES.mine.u='';stateS.replaceChildren();stateS.parentElement.hidden=true;scaleS.value='linear';delete status.dataset.mineReady;delete status.dataset.mineRows;delete status.dataset.mineAllRows;delete status.dataset.mineState;delete status.dataset.mineScale;delete status.dataset.mineUnit; autoCache.clear(); manualRange = null; rangeByQuantity.delete('mine'); ta.value = ""; colS.replaceChildren();sigmaS.replaceChildren(option('',T.mine_unknown));appendB.disabled=replaceB.disabled=true; status.textContent = "";root.querySelector('.nc-mine-preview').textContent=''; if (mode === "mine") { syncRange(); redraw(); }plotChain();if(pin)showCard(pin); };
     stateS.onchange=scaleS.onchange=()=>build(true);
     colS.onchange=()=>{if(sigmaS.value===colS.value)sigmaS.value='';build();};sigmaS.onchange=unitS.onchange=()=>build();
     quantityS.onchange=()=>{syncUnits();build();};for(const input of [customUnit,labelI,referenceI])input.addEventListener('change',()=>build());
@@ -2141,7 +2144,7 @@
       try{if(!build())return;const table=measured[method](TD.massRows(USER.typed));status.textContent+=' · '+T.mine_adopted.replace('{n}',USER.typed.rows.length)+(table.errors.some(e=>e.code==='weighted_sigma')?' · '+T.mine_weighted_sigma:'');}catch(e){inputError(e);}
     };
     function saveTyped(format){
-      try{if(!build())return;const checked={};for(const control of root.querySelectorAll('[data-series],[data-model-series]'))checked[control.dataset.series||'model:'+control.dataset.modelSeries]=control.checked;X.save(new Blob([TD.portableDelimited(ta.value,options(),checked,format)],{type:format==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8'}),'typed-chart-input-'+X.stamp()+'.'+format);}catch(e){inputError(e);}
+      try{if(loadingExample||!appliedInput||appliedInput.text!==ta.value||JSON.stringify(appliedInput.options)!==JSON.stringify(options()))throw Error(applyFirst);const checked={};for(const control of root.querySelectorAll('[data-series],[data-model-series]'))checked[control.dataset.series||'model:'+control.dataset.modelSeries]=control.checked;X.save(new Blob([TD.portableDelimited(appliedInput.text,appliedInput.options,checked,format)],{type:format==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8'}),'typed-chart-input-'+X.stamp()+'.'+format);}catch(e){inputError(e);}
     }
     root.querySelector('[data-nc=mine-save]').onclick=()=>saveTyped('csv');
     const saveTXT=root.querySelector('[data-nc=mine-save-txt]');if(saveTXT)saveTXT.onclick=()=>saveTyped('txt');

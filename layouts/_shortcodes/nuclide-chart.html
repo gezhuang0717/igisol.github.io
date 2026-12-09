@@ -237,6 +237,7 @@
 {{ end }}
 <script defer src="{{ "js/chain-plot.js" | relURL }}?v={{ readFile "static/js/chain-plot.js" | sha256 }}"></script>
 {{ if not (.Page.Store.Get "zg-figure-style-loaded") }}{{ .Page.Store.Set "zg-figure-style-loaded" true }}
+<link rel="stylesheet" href="{{ "css/chart-import.css" | relURL }}?v={{ readFile "static/css/chart-import.css" | sha256 }}">
 <link rel="stylesheet" href="{{ "css/figure-style.css" | relURL }}?v={{ readFile "static/css/figure-style.css" | sha256 }}">
 <script defer src="{{ "js/figure-style.js" | relURL }}?v={{ readFile "static/js/figure-style.js" | sha256 }}"></script>
 {{ end }}

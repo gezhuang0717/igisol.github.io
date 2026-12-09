@@ -1,0 +1,13 @@
+/* My data only: wrap controls, never clip data or controls. */
+.nc .nc-mine { min-width:0; max-width:100%; box-sizing:border-box; overflow-wrap:anywhere; }
+.nc .nc-mine > .nc-chk { max-width:100%; white-space:normal; align-items:flex-start; }
+.nc .nc-mine > .nc-chk input { flex:0 0 auto; }
+.nc .nc-mine .nc-bar > label { min-width:0; max-width:100%; white-space:normal; }
+.nc .nc-mine .nc-bar > button, .nc .nc-mine .nc-bar > a { max-width:100%; min-width:0; white-space:normal; overflow-wrap:anywhere; box-sizing:border-box; }
+.nc .nc-mine input:not([type=checkbox]):not([type=radio]), .nc .nc-mine select, .nc .nc-mine textarea { min-width:0; max-width:100%; box-sizing:border-box; }
+.nc .nc-mine [hidden] { display:none !important; }
+@media (max-width:640px) {
+  .nc .nc-mine .nc-bar { min-width:0; max-width:100%; }
+  .nc .nc-mine .nc-bar > label:not([hidden]) { flex:1 1 100%; width:100%; display:grid; grid-template-columns:minmax(0,1fr); gap:.25rem; }
+  .nc .nc-mine .nc-bar > label > input:not([type=checkbox]):not([type=radio]), .nc .nc-mine .nc-bar > label > select { width:100%; max-width:100%; min-width:0; }
+}
