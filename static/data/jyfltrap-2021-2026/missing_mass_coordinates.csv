@@ -1,0 +1,47 @@
+Z,N,A,nuclide,state,value,unit,state_or_isomer_resolved,mass_record_count,measurement_role,publication_years,publication_dois,source_nuclides,mass_status
+32,40,72,72Ge,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1103/PhysRevC.103.065502,72Ge,mass values not extracted; check source paper
+32,43,75,75Ge,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1103/PhysRevC.106.015501,75Ge,mass values not extracted; check source paper
+33,39,72,72As,coordinate,1,coverage flag,0,0,mass/state measurement,2021,10.1103/PhysRevC.103.065502,72As,mass values not extracted; check source paper
+33,42,75,75As,coordinate,1,coverage flag,0,0,mass/state measurement,2022,10.1103/PhysRevC.106.015501,75As,mass values not extracted; check source paper
+33,43,76,76As,coordinate,1,coverage flag,0,0,mass/state measurement,2022,10.1103/PhysRevC.106.015502,76As,mass values not extracted; check source paper
+33,44,77,77As,coordinate,1,coverage flag,0,0,mass/state measurement,2024,10.1140/epja/s10050-024-01317-3,77As,mass values not extracted; check source paper
+34,41,75,75Se,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1103/PhysRevC.106.015501,75Se,mass values not extracted; check source paper
+34,42,76,76Se,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1103/PhysRevC.106.015502,76Se,mass values not extracted; check source paper
+34,43,77,77Se,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1140/epja/s10050-024-01317-3,77Se,mass values not extracted; check source paper
+36,48,84,84Kr,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1140/epja/s10050-024-01359-7,84Kr,mass values not extracted; check source paper
+38,46,84,84Sr,coordinate,1,coverage flag,0,0,mass/state measurement,2024,10.1140/epja/s10050-024-01359-7,84Sr,mass values not extracted; check source paper
+38,57,95,95Sr,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1140/epja/s10050-024-01248-z,95Sr,mass values not extracted; check source paper
+39,59,98,98Y,coordinate,1,coverage flag,1,0,mass/state measurement,2025,10.1016/j.physletb.2025.140012,98Y,mass values not extracted; check source paper
+39,61,100,100Y,coordinate,1,coverage flag,1,0,mass/state measurement,2025,10.1016/j.physletb.2025.140012,100Y,mass values not extracted; check source paper
+41,59,100,100Nb,coordinate,1,coverage flag,1,0,mass/state measurement,2025,10.1016/j.physletb.2025.140012,100Nb,mass values not extracted; check source paper
+41,61,102,102Nb,coordinate,1,coverage flag,1,0,mass/state measurement,2025,10.1016/j.physletb.2025.140012,102Nb,mass values not extracted; check source paper
+42,53,95,95Mo,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1016/j.physletb.2024.139094,95Mo,mass values not extracted; check source paper
+42,55,97,97Mo,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1103/g393-xx1w,97Mo,mass values not extracted; check source paper
+42,56,98,98Mo,coordinate,1,coverage flag,0,0,mass/state measurement,2022,10.1140/epja/s10050-022-00695-w,98Mo,mass values not extracted; check source paper
+43,52,95,95Tc,coordinate,1,coverage flag,1,0,mass/state measurement,2024,10.1016/j.physletb.2024.139094,95Tc,mass values not extracted; check source paper
+43,54,97,97Tc,coordinate,1,coverage flag,0,0,mass/state measurement,2025,10.1103/g393-xx1w,97Tc,mass values not extracted; check source paper
+44,52,96,96Ru,coordinate,1,coverage flag,0,0,mass/state measurement,2022,10.1140/epja/s10050-022-00695-w,96Ru,mass values not extracted; check source paper
+44,54,98,98Ru,coordinate,1,coverage flag,0,0,mass excess improved from the directly measured 98Mo/98Ru Q value,2022,10.1140/epja/s10050-022-00695-w,98Ru,mass values not extracted; check source paper
+44,58,102,102Ru,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1140/epja/s10050-024-01481-6,102Ru,mass values not extracted; check source paper
+44,60,104,104Ru,coordinate,1,coverage flag,0,0,mass/state measurement,2025,10.1140/epja/s10050-024-01481-6,104Ru,mass values not extracted; check source paper
+46,56,102,102Pd,coordinate,1,coverage flag,0,0,mass/state measurement,2025,10.1140/epja/s10050-024-01481-6,102Pd,mass values not extracted; check source paper
+46,58,104,104Pd,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1140/epja/s10050-024-01481-6,104Pd,mass values not extracted; check source paper
+47,62,109,109Ag,coordinate,1,coverage flag,0,0,mass/state measurement,2025,10.1103/PhysRevLett.134.172501,109Ag,mass values not extracted; check source paper
+49,62,111,111In,coordinate,1,coverage flag,0,0,mass/state measurement,2022,10.1016/j.physletb.2022.137226,111In,mass values not extracted; check source paper
+49,64,113,113In,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1103/bgj9-mzcq / arXiv:2604.03410,113In,mass values not extracted; check source paper
+50,63,113,113Sn,coordinate,1,coverage flag,1,0,mass/state measurement,2026,10.1103/bgj9-mzcq,113Sn,mass values not extracted; check source paper
+50,72,122,122Sn,coordinate,1,coverage flag,0,0,mass/state measurement,2025,10.1140/epja/s10050-025-01744-w,122Sn,mass values not extracted; check source paper
+50,74,124,124Sn,coordinate,1,coverage flag,0,0,mass/state measurement,2025,10.1140/epja/s10050-025-01744-w,124Sn,mass values not extracted; check source paper
+50,81,131,131Sn,coordinate,1,coverage flag,1,0,mass/state measurement,2024,10.1103/PhysRevC.110.014328,131Sn,mass values not extracted; check source paper
+51,78,129,129Sb,coordinate,1,coverage flag,1,0,mass/state measurement,2026,10.1140/epja/s10050-026-01883-8,129Sb,mass values not extracted; check source paper
+52,70,122,122Te,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1140/epja/s10050-025-01744-w,122Te,mass values not extracted; check source paper
+52,72,124,124Te,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1140/epja/s10050-025-01744-w,124Te,mass values not extracted; check source paper
+52,77,129,129Te,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1140/epja/s10050-026-01883-8,129Te,mass values not extracted; check source paper
+53,78,131,131I,coordinate,1,coverage flag,0,0,mass/state measurement,2022,10.1016/j.physletb.2022.137135,131I,mass values not extracted; check source paper
+55,81,136,136Cs,coordinate,1,coverage flag,1,0,mass/state measurement,2023,10.1103/PhysRevC.108.045502,136Cs,mass values not extracted; check source paper
+56,80,136,136Ba,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1103/PhysRevC.108.045502,136Ba,mass values not extracted; check source paper
+64,91,155,155Gd,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1103/PhysRevC.106.015502,155Gd,mass values not extracted; check source paper
+65,90,155,155Tb,coordinate,1,coverage flag,0,0,mass/state measurement,2022,10.1103/PhysRevC.106.015502,155Tb,mass values not extracted; check source paper
+66,93,159,159Dy,coordinate,1,coverage flag,0,0,mass/state measurement,2021,10.1103/PhysRevLett.127.272301,159Dy,mass values not extracted; check source paper
+71,102,173,173Lu,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1140/epja/s10050-023-01176-4,173Lu,mass values not extracted; check source paper
+73,107,180,180Ta,coordinate,1,coverage flag,1,0,mass/state measurement,2022,10.1103/PhysRevC.106.024310,180Ta; 180mTa,mass values not extracted; check source paper

@@ -21,7 +21,7 @@ test('original NuDat single-column headers infer units without assigning mass se
 });
 test('all public example CSVs match catalogue and can be adapted state by state',()=>{
  const c=U.table(fs.readFileSync(path.join(root,'catalogue.csv'),'utf8'));
- assert.equal(c.rows.length,44);
+ assert.equal(c.rows.length,46);
  for(const a of c.rows){
   const m=Object.fromEntries(c.header.map((h,i)=>[h,a[i]]));
   assert.match(m.filename,/^[A-Za-z0-9_]+\.csv$/);const raw=fs.readFileSync(path.join(root,m.filename),'utf8');
@@ -44,9 +44,9 @@ test('CSV and TXT session retain selected state and colour scale',()=>{
  for(const fmt of ['csv','txt']){const result=T.restore(T.portableDelimited(raw,o,{},fmt));assert.equal(result.text,raw);assert.deepEqual(result.options,o);}
 });
 
-test('all 44 example files survive three CSV and TXT session round trips for each usable source state',()=>{
+test('all 46 example files survive three CSV and TXT session round trips for each usable source state',()=>{
  const c=U.table(fs.readFileSync(path.join(root,'catalogue.csv'),'utf8'));
- assert.equal(c.rows.length,44);
+ assert.equal(c.rows.length,46);
  let cycles=0;
  for(const a of c.rows){
   const m=Object.fromEntries(c.header.map((h,i)=>[h,a[i]]));
@@ -68,7 +68,7 @@ test('all 44 example files survive three CSV and TXT session round trips for eac
    }
   }
  }
- assert.ok(cycles>=44*6,cycles);
+ assert.ok(cycles>=46*6,cycles);
  console.log('Verified example-state session round trips:',cycles);
 });
 test('equivalent CSV, TSV, whitespace TXT and legacy JSON preserve state identities and zero versus missing sigma',()=>{
@@ -78,4 +78,20 @@ test('equivalent CSV, TSV, whitespace TXT and legacy JSON preserve state identit
  const json=JSON.stringify([{Z:47,N:49,A:96,state:'g',value:-64656.69,sigma:.95,unit:'keV'},{Z:47,N:49,A:96,state:'m',value:-64541.7,sigma:0,unit:'keV'},{Z:47,N:50,A:97,state:'g',value:-70935.3,sigma:null,unit:'keV'}]);
  const opt={...options,state:undefined};const expected=T.adapt(U.parse(csv),opt);
  for(let pass=0;pass<3;pass++)for(const raw of [csv,tsv,txt,json])assert.deepEqual(T.adapt(U.parse(raw),opt),expected);
+});
+
+test('JYFLTRAP 2021–2026: complete coverage and distinct measured states',()=>{
+ const sc=U.parse(fs.readFileSync(path.join(root,'JYFLTRAP_2021_2026_scope.csv'),'utf8'));
+ const me=U.parse(fs.readFileSync(path.join(root,'JYFLTRAP_2021_2026_mass_excess.csv'),'utf8'));
+ assert.equal(sc.rows.length,133);assert.equal(sc.errors.length,0);assert.equal(sc.duplicates,0);
+ assert.equal(sc.rows.filter(r=>r.values.state_or_isomer_resolved===1).length,48);
+ assert.equal(me.rows.length,129);assert.equal(me.errors.length,0);assert.equal(me.duplicates,0);
+ assert.equal(new Set(me.rows.map(r=>[r.Z,r.N,r.state].join(','))).size,129);
+ assert.equal(new Set(me.rows.map(r=>[r.Z,r.N].join(','))).size,87);
+ assert.equal(sc.rows.find(r=>r.Z===47&&r.N===67).values.state_or_isomer_resolved,0);
+ assert.deepEqual(me.rows.filter(r=>r.Z===47&&r.N===67).map(r=>r.state),['g']);
+ assert.deepEqual(me.rows.filter(r=>r.Z===47&&r.N===49).map(r=>r.state),['g','m']);
+ assert.equal(me.rows.find(r=>r.Z===57&&r.N===92).state,'unassigned');
+ assert.equal(me.rows.find(r=>r.Z===47&&r.N===71&&r.state!=='g').state,'unresolved_mix');
+ assert.ok(me.rows.every(r=>Number.isFinite(r.values.value)&&r.values.sigma>0&&/^10\./.test(r.raw.doi)));
 });

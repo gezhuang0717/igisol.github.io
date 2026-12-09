@@ -65,13 +65,13 @@
     const hybrids = points.filter(p => p.series === 'hybrid');
     return points.filter(p => {
       if (p.series !== 'loaded') return true;
-      if (composition(p.dependencyValue || p.valueObj).mixed) return false;   // the formula needs an AME2020 mass: its place is "New + AME2020"
+      // Keep input-centre points when their mixed-series counterpart is not displayed.
       const labels = JSON.stringify(p.labels || []);
       return !hybrids.some(h => h.g === p.g && h.x === p.x && JSON.stringify(h.labels || []) === labels && same(h.y, p.y) && same(h.e ?? 0, p.e ?? 0));
     });
   }
   /* Horizontal marker offset (in N) of a series, so that markers with the same value do not hide each other. */
-  const seriesShift = (series, dodge) => series === 'loaded' ? -dodge : series === 'hybrid' ? dodge : series === 'mine' ? -2 * dodge : 0;
+  const seriesShift = (series, dodge) => series === 'loaded' ? -dodge : series === 'hybrid' ? dodge : series === 'mine' ? -2 * dodge : series === 'loaded-isomer' ? 2 * dodge : 0;
   function rangeFor(memory, type, own) {
     return memory[type] || { c0: String(own), c1: String(own), x0: '', x1: '' };
   }

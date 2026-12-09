@@ -4,7 +4,7 @@
   const P=host.ZGPhysics || (typeof require==='function'?require('./physics.js'):null);
   const MAX_ROWS=2000, MAX_TEXT=2*1024*1024;
   const fail=code=>{throw new Error(code);};
-  const fields=['use','nuclide','Z','N','state','value','uncertainty','unit','quantity','label','facility','method','year','reference','note','mixture','uncertainty_status','input_origin'];
+  const fields=['use','nuclide','Z','N','state','value','uncertainty','unit','quantity','label','facility','method','year','reference','note','mixture','uncertainty_status','input_origin','source_url','source_table','published_ex_kev','published_ex_sigma_kev'];
   const flag=x=>x===true||x===1||/^(true|yes|1)$/i.test(String(x));
   function stateFor(row,catalog){
     let text=String(row.nuclide||'').trim().replace(/\s/g,'');
@@ -30,6 +30,9 @@
   }
   function normalize(row,i,catalog){
     const state=stateFor(row,catalog), text=String(row.value??'').trim(), sig=String(row.uncertainty??row.sigma??'').trim();
+    // The 2024 experiment revised the 76Cu ground/isomer assignment; AME/NUBASE2020
+    // state IDs do not identify those same physical states. Fail closed, even on CSV re-import.
+    if(/^(?:edited-)?published-example$/.test(String(row.input_origin||''))&&state.Z===29&&state.A===76&&catalog.metadata?.mass_edition!=='AME2026')fail('historical_cu76');
     if(!text||!Number.isFinite(Number(text.replace(/#$/,''))))fail('value');
     const unknown=row.uncertainty_status==='unknown'&&sig==='';
     if(!unknown&&(!sig||!Number.isFinite(Number(sig))||(row.uncertainty_status==='reported'?Number(sig)<0:Number(sig)<=0)))fail('sigma');
@@ -80,7 +83,7 @@
       const loaded=id.startsWith('loaded:')?table.active.get(id.split(':')[1]):null;
       return {id,coefficient:t.c,value_keV:t.v,uncertainty_keV:t.e,source:loaded?'loaded':'AME/model',rows:loaded?.rows||[],
         references:loaded?[...new Set(loaded.rows.map(i=>String(table.raw[i-1].reference||'')))]:[],labels:loaded?[...new Set(loaded.rows.map(i=>String(table.raw[i-1].label||'New')))]:[],
-        inputs:loaded?loaded.rows.map(i=>{const r=table.raw[i-1];return {row:i,quantity:r.quantity||'me',value:r.value,uncertainty:r.uncertainty??r.sigma??null,unit:r.unit||'keV',uncertainty_status:r.uncertainty_status||'reported',input_origin:r.input_origin||'mass-table',label:r.label||'New',reference:r.reference||''};}):[]};
+        inputs:loaded?loaded.rows.map(i=>{const r=table.raw[i-1];return {row:i,quantity:r.quantity||'me',value:r.value,uncertainty:r.uncertainty??r.sigma??null,unit:r.unit||'keV',uncertainty_status:r.uncertainty_status||'reported',input_origin:r.input_origin||'mass-table',label:r.label||'New',reference:r.reference||'',source_url:r.source_url||'',source_table:r.source_table||'',published_ex_kev:r.published_ex_kev??'',published_ex_sigma_kev:r.published_ex_sigma_kev??''};}):[]};
     });
   }
   function parseDelimited(text,sep){
