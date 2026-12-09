@@ -10,6 +10,7 @@ function ui(){
  const nodes=new Map(),saved={'traps.measured-masses.v1':'preserve existing browser save'},writes=[];
  const node=key=>{if(!nodes.has(key))nodes.set(key,{value:'',checked:false,hidden:false,textContent:'',innerHTML:'',listeners:{},dataset:{},classList:{add(){},remove(){}},addEventListener(k,fn){(this.listeners[k]??=[]).push(fn);},querySelector(q){return node(key+' '+q);},querySelectorAll(){return [];},after(){},focus(){},select(){},setAttribute(){}});return nodes.get(key);};
  const root=node('root'),panel=node('panel'),body=node('body'),policy=node('policy');policy.value='last';
+ const focusReceipts=[];root.zgFocusMassExample=detail=>{focusReceipts.push(detail);return {ground:1,renderedGround:1};};
  root.querySelector=q=>q==='.nc-measured'?panel:node('root '+q);
  const pselect={'tbody':body,'[name=nc-mass-policy]':policy,'[name=nc-mass-example]':node('kind')};pselect['[name=nc-mass-example]'].value='me';
  panel.querySelector=q=>pselect[q]||node('panel '+q);body.parentElement={parentElement:{after(){}}};
@@ -23,7 +24,7 @@ function ui(){
  const click=action=>{for(const cb of panel.listeners.click||[])cb({target:{closest:()=>({dataset:{mass:action}})}});};
  const paste=text=>{panel.querySelector('[name=nc-mass-paste]').value=text;click('import');};
  const file=async text=>{const target=panel.querySelector('[name=nc-mass-file]');target.files=[{size:text.length,text:async()=>text}];for(const cb of target.listeners.change||[])await cb({target});assert.equal(target.value,'');};
- return {adapter,policy,panel,click,paste,file,writes,saved,error:()=>panel.querySelector('.nc-mass-error').textContent};
+ return {adapter,policy,panel,click,paste,file,writes,saved,focusReceipts,error:()=>panel.querySelector('.nc-mass-error').textContent};
 }
 const value=fixture=>fixture.adapter.table().active.get(state.id);
 function portable(policy){const source=ui();source.policy.value=policy;source.paste(JSON.stringify(rows));source.click('json');return source.panel.querySelector('[name=nc-mass-json]').value;}
@@ -60,4 +61,10 @@ test('unknown imported policy or schema is rejected before changing working tabl
    assert.equal(destination.error(),'Invalid JSON');assert.equal(destination.policy.value,'weighted');assert.equal(value(destination).me,102);noSave(destination);
   }
  }
+});
+
+test('synthetic tin demo and single tin import invoke the plot adapter with the exact ground state',()=>{
+ const fixture=ui();fixture.click('demo');assert.equal(value(fixture).me,-89990);assert.equal(value(fixture).e,1);
+ assert.equal(fixture.focusReceipts.length,1);assert.equal(fixture.focusReceipts[0].Z,50);assert.equal(fixture.focusReceipts[0].N,66);assert.equal(fixture.focusReceipts[0].stateIds[0],state.id);
+ fixture.paste('nuclide,value,uncertainty\n116Sn,-91515.969,1');assert.equal(value(fixture).me,-91515.969);assert.equal(fixture.focusReceipts.length,2);assert.equal(fixture.error(),'');
 });
