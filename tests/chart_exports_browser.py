@@ -99,6 +99,47 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert chart.get_attribute("data-chart-ready")=="true", (chart.get_attribute("data-chart-error"),errors)
             page.wait_for_function("()=>document.querySelector('[data-nc-reaction-status]')?.dataset.ready==='ready'",timeout=90000)
             assert chart.get_attribute("data-active-evaluation")=="2026"
+            wc=chart.locator("canvas.nc-canvas")
+            wc.focus()
+            axes=chart.locator("[name=nc-axis-scale]")
+            initial_axes=axes.is_checked()
+            page.keyboard.press("a")
+            assert axes.is_checked()!=initial_axes
+            page.keyboard.press("a")
+            assert axes.is_checked()==initial_axes
+            page.keyboard.press("Shift+/")
+            palette=chart.locator("dialog.nc-workspace-dialog[open]")
+            palette.wait_for(state="visible")
+            palette.locator("input").fill("mass excess")
+            assert palette.locator("button.nc-workspace-command").count()>=1
+            page.keyboard.press("Escape")
+            palette.wait_for(state="hidden")
+            wc.focus()
+            # Simulate the browser blocking a popup; the fallback URL must remain usable.
+            page.evaluate("()=>{window.__testOpen=window.open;window.open=()=>null}")
+            page.keyboard.press("w")
+            page.evaluate("()=>{window.open=window.__testOpen;delete window.__testOpen}")
+            # Verify popup route and independent identity via the persistent fallback link.
+            fallback=chart.locator(".nc-workspace-tools a")
+            assert fallback.is_visible()
+            from urllib.parse import parse_qs
+            target=urlsplit(fallback.get_attribute("href"))
+            query=parse_qs(target.query)
+            assert target.path.endswith("/lab-panel/") and query["workspace"]==["chart"]
+            assert query["evaluation"]==["2026"] and query["panelId"][0]
+            # Test the actual independent page using the same offline origin fixture.
+            child=page.context.new_page()
+            child.route("**/*",local_asset)
+            child.goto(fallback.get_attribute("href"),wait_until="domcontentloaded",timeout=60000)
+            child.wait_for_function("()=>document.querySelector('#nuclide-chart')?.dataset.chartReady==='true'",timeout=90000)
+            assert child.locator("[name=nc-colour]").input_value()=="precb"
+            assert child.locator("[name=nc-class-edges]").input_value()=="0.1, 1, 2, 5, 10, 50, 100, 200"
+            assert child.locator(".nc-workspace-tools").is_visible()
+            child.close()
+            for other in page.context.pages:
+                if other!=page:
+                    other.close()
+            print("PASS command palette, focused shortcuts and independent chart route",flush=True)
             assert chart.locator("[name=nc-search]").input_value()=="100Sn","Default search must be a real editable value"
             assert chart.locator(".nc-card").is_hidden(),"Default text must not open the card automatically"
             colour=chart.locator("[name=nc-colour]")
@@ -291,6 +332,19 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             chart.locator("[name=nc-search]").fill("133Xe[m]")
             chart.locator("[data-nc=search-zoom]").click()
             assert not chart.locator(".nc-card").is_hidden()
+            for width in [320,390,430]:
+                page.set_viewport_size({"width":width,"height":844})
+                close=chart.locator(".nc-card .nc-close")
+                close.scroll_into_view_if_needed()
+                cb=close.bounding_box(); cardbox=chart.locator(".nc-card").bounding_box()
+                assert cb["width"]>=44 and cb["height"]>=44,(width,cb)
+                assert cb["x"]>=cardbox["x"]-1 and cb["x"]+cb["width"]<=cardbox["x"]+cardbox["width"]+1,(width,cb,cardbox)
+                assert cb["y"]>=cardbox["y"]-1 and cb["y"]+cb["height"]<=cardbox["y"]+cardbox["height"]+1,(width,cb,cardbox)
+                assert cb["x"]>=0 and cb["x"]+cb["width"]<=width+1,(width,cb)
+            close.click()
+            assert chart.locator(".nc-card").is_hidden()
+            page.set_viewport_size({"width":390,"height":844})
+            print("PASS mobile close button inside card at 320/390/430 px",flush=True)
             chart.locator("[name=nc-search]").fill("162Ta")
             chart.locator("[data-nc=search-zoom]").click()
             evidence=chart.locator(".nc-published-evidence[data-ref-state='73-89-0'][data-ref-ready='true']")
@@ -362,6 +416,19 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert quantity.locator("option:checked").inner_text()==chooser.locator("option:checked").inner_text()
             assert chart.locator("[name=nc-mine-custom-unit]").input_value()=="keV"
             assert chart.locator("[name=nc-mine-scale]").input_value()=="log"
+            show_sigma=chart.locator("[name=nc-mine-show-uncertainty]")
+            notation=chart.locator("[name=nc-mine-uncertainty-notation]")
+            assert show_sigma.is_checked() and notation.input_value()=="parentheses"
+            example_raw=chart.locator("[name=nc-mine-text]").input_value()
+            show_sigma.uncheck()
+            assert notation.is_disabled() and status.get_attribute("data-mine-uncertainty-visible")=="false"
+            assert status.get_attribute("data-mine-rows")=="666"
+            assert chart.locator("[name=nc-mine-text]").input_value()==example_raw
+            show_sigma.check()
+            notation.select_option("plusminus")
+            assert status.get_attribute("data-mine-uncertainty-notation")=="plusminus"
+            notation.select_option("parentheses")
+            print("PASS example uncertainty display independent of imported values",flush=True)
             colour_footer=chart.locator(".nc-fcount")
             assert colour_footer.is_visible()
             assert colour_footer.evaluate("(e)=>!!(e.parentElement.querySelector('.nc-canvas').compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING)")
@@ -438,6 +505,27 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
                 chart.locator("[name=nc-mine-state]").select_option("m")
                 assert status.get_attribute("data-mine-rows")=="1",ext
             print("PASS browser file loading: CSV, TSV, TXT and legacy JSON",flush=True)
+            # Inline uncertainty and a long physical unit use the same numeric data.
+            clear.click()
+            text_area.fill("Z,N,value\n47,49,0.284(12)\n47,50,0.300 ± 0.020")
+            chart.locator("[name=nc-mine-quantity]").select_option("custom")
+            chart.locator("[name=nc-mine-custom-unit]").fill("fraction per fission")
+            chart.locator("[data-nc=mine-apply]").click()
+            page.wait_for_function("()=>document.querySelector('.nc-mine-status').dataset.mineReady==='true'",timeout=60000)
+            chart.locator("[name=nc-search]").fill("96Ag")
+            chart.locator("[data-nc=search-zoom]").click()
+            own=chart.locator(".nc-card .nc-imported-records")
+            assert "0.284(12) fraction per fission" in own.inner_text()
+            assert "fraction per fission" in chart.locator(".nc-mine-unit-legend").inner_text()
+            notation.select_option("plusminus")
+            assert "0.284 ± 0.012 fraction per fission" in own.inner_text()
+            show_sigma.uncheck()
+            assert "0.284 fraction per fission" in own.inner_text()
+            assert "0.012" not in own.inner_text()
+            show_sigma.check()
+            notation.select_option("parentheses")
+            assert "0.284(12) fraction per fission" in own.inner_text()
+            print("PASS inline uncertainty, mobile popup, display checkbox and long legend unit",flush=True)
             assert chart.locator(".nc-mine").evaluate("(e)=>e.scrollWidth<=e.clientWidth+2")
 
             assert not errors,errors

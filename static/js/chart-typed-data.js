@@ -15,6 +15,35 @@
   const finite=x=>x!==null&&x!==undefined&&String(x).trim()!==''&&Number.isFinite(Number(x));
   const fail=code=>{throw new Error(code);};
   function units(quantity){if(quantity==='custom')return ['custom'];if(!specs[quantity])fail('quantity');return Object.keys(specs[quantity].units);}
+  function formatMeasurement(value,sigma,options={}){
+ if(typeof value!=="number"||!Number.isFinite(value))return "—";
+ const known=typeof sigma==="number"&&Number.isFinite(sigma)&&sigma>=0;
+ const v=options.compact?Number(value.toPrecision(12)):value;
+ const s=known?(options.compact?Number(sigma.toPrecision(12)):sigma):null;
+ const flagged=options.estimated?" #":"";
+ const unit=String(options.unit??"").trim();
+ const suffix=flagged+(unit&&(!options.cell||unit.length<=8&&unit!=="1")?" "+unit:"");
+ if(options.show===false)return String(v)+suffix;
+ const pm=()=>String(v)+" ± "+(known?String(s):"?")+suffix;
+ if(options.notation==="plusminus")return pm();
+ function parts(x){
+  const [m,e="0"]=String(Math.abs(x)).toLowerCase().split("e");
+  const [a,b=""]=m.split(".");
+  return {digits:(a+b).replace(/^0+/,"")||"0",exp:Number(e)-b.length};
+ }
+ const vp=parts(v),sp=known?parts(s):null;
+ const magnitude=Math.abs(v)||s||1;
+ const order=Math.floor(Math.log10(magnitude));
+ const exp=order<=-4||order>=7?order:0;
+ const decimals=Math.max(0,vp.digits==="0"?0:exp-vp.exp,sp&&sp.digits!=="0"?exp-sp.exp:0);
+ if(decimals>28)return pm();
+ const digits=p=>p.digits==="0"?"0":p.digits+"0".repeat(Math.max(0,p.exp-exp+decimals));
+ const vd=digits(vp).padStart(decimals+1,"0");
+ const sd=sp?digits(sp):"?";
+ if(vd.length>42||sd.length>42)return pm();
+ const fixed=(v<0?"-":"")+(decimals?vd.slice(0,-decimals)+"."+vd.slice(-decimals):vd);
+ return fixed+"("+sd+")"+(exp?"e"+exp:"")+suffix;
+}
   function adapt(parsed,options){
     if(!parsed||!Array.isArray(parsed.rows)||!Array.isArray(parsed.valueColumns))fail('rows');
     const quantity=options.quantity||'custom',custom=quantity==='custom',spec=specs[quantity];
@@ -28,10 +57,13 @@
       if(!Number.isInteger(r.Z)||!Number.isInteger(r.N)||r.Z<0||r.N<0||r.Z+r.N<1)fail('identity');
       if(options.state!==undefined&&String(options.state)!==String(r.state||''))continue;
       const inputValue=r.values[valueColumn];if(!finite(inputValue)){errors.push({row:i+1,code:'value'});continue;}
-      const rawSigma=sigmaColumn?r.values[sigmaColumn]:null;
-      // A missing cell is unknown, not zero. A selected negative sigma rejects its row.
-      if(rawSigma!==null&&rawSigma!==undefined&&(!finite(rawSigma)||Number(rawSigma)<0)){errors.push({row:i+1,code:'sigma'});continue;}
-      const inputSigma=rawSigma===null||rawSigma===undefined?null:Number(rawSigma),value=Number(inputValue)*factor,sigma=inputSigma===null?null:inputSigma*factor;
+      const separate=sigmaColumn?r.values[sigmaColumn]:null,inline=r.inlineSigmas?.[valueColumn]??null;
+      const sigmaText=sigmaColumn?String(r.raw?.[sigmaColumn]??'').trim():'';
+      const missing=/^(?:|nan|n\/a|na|null|none|unknown|[?—–-])$/i.test(sigmaText);
+      const hasSeparate=separate!==null&&separate!==undefined;
+      if(sigmaColumn&&(Object.hasOwn(r.inlineSigmas||{},sigmaColumn)||hasSeparate&&(!finite(separate)||Number(separate)<0)||!hasSeparate&&!missing)){errors.push({row:i+1,code:'sigma'});continue;}
+      if(hasSeparate&&inline!==null&&Math.abs(Number(separate)-inline)>1e-12*Math.max(Math.abs(Number(separate)),Math.abs(inline))){errors.push({row:i+1,code:'sigma_conflict'});continue;}
+      const inputSigma=hasSeparate?Number(separate):inline,value=Number(inputValue)*factor,sigma=inputSigma===null?null:inputSigma*factor;
       if(!Number.isFinite(value)||sigma!==null&&!Number.isFinite(sigma)){errors.push({row:i+1,code:'value'});continue;}
       rows.push({Z:r.Z,N:r.N,state:r.state||'',measurementId:r.measurementId||'',estimated:/^(true|#|1)$/i.test(r.raw?.systematics_raw||r.raw?.extrapolated||''),value,sigma,inputValue:Number(inputValue),inputSigma,inputUnit:custom?displayUnit:unit,quantity,unit:displayUnit,label:String(options.label||'').trim(),reference:String(options.reference||'').trim(),uncertainty_status:sigma===null?'unknown':'reported'});
     }
@@ -47,7 +79,7 @@
   // series. Standard quoted CSV/TSV cells preserve commas, tabs and newlines.
   const tableHeader='typed_data_section';
   const tableSchema='traps.typed-data.v2';
-  const optionKeys=['quantity','unit','customUnit','valueColumn','sigmaColumn','label','reference','state','scale'];
+  const optionKeys=['quantity','unit','customUnit','valueColumn','sigmaColumn','label','reference','state','scale','showUncertainty','uncertaintyNotation'];
   function portableDelimited(text,options,checked={},format='csv'){
     if(!['csv','txt'].includes(format))fail('settings');
     const sep=format==='csv'?',':'\t';
@@ -97,6 +129,6 @@
     const data=JSON.parse(text);if(data?.schema!=='traps.typed-data.v1'||typeof data.text!=='string'||!data.options||typeof data.options!=='object'||Array.isArray(data.options)||data.series&&Object.values(data.series).some(x=>typeof x!=='boolean'))fail('settings');
     return data;
   }
-  const api={specs,units,adapt,massRows,portable,portableDelimited,isPortable,restore};host.ZGChartTypedData=api;
+  const api={specs,units,adapt,massRows,portable,portableDelimited,isPortable,restore,formatMeasurement};host.ZGChartTypedData=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
