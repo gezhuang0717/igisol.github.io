@@ -171,19 +171,81 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             page.set_viewport_size({"width":1200,"height":900})
             search.fill("100Sn")
             print("PASS search button/Enter and zoom in/out/whole chart reveal canvas on desktop and phone",flush=True)
-            # Independent scientific chain acceptance for the reported missing 116Sn.
-            search.fill("116Sn")
-            search.press("Enter")
-            chart.locator("[name=nc-pchain]").select_option("Z")
-            chart.locator("[name=nc-pq]").select_option("me")
-            chart.locator("[data-series=ame]").check()
+            # Three independent scientific cases, desktop and mobile, verifying actual canvas
+            # drawing AND the exported numerical data against the archived source tables.
+            page.evaluate("""()=>{
+              const canvas=document.querySelector('canvas.nc-plot'),ctx=canvas.getContext('2d'),cp=window.ZGChainPlot;
+              const a=window.__chainAudit={markers:[],segments:[],last:null,geom:null};
+              const geometry=cp.geometry, marker=cp.paintMarker, clear=ctx.clearRect, move=ctx.moveTo, line=ctx.lineTo;
+              cp.geometry=function(...args){const g=geometry.apply(this,args);if(args[1]===canvas._cw&&args[2]===canvas._ch)a.geom=g;return g;};
+              cp.paintMarker=function(c,shape,x,y,...args){if(c===ctx)a.markers.push({shape,x,y});return marker.call(this,c,shape,x,y,...args);};
+              ctx.clearRect=function(...args){a.markers=[];a.segments=[];a.last=null;return clear.apply(this,args);};
+              ctx.moveTo=function(x,y){a.last=[x,y];return move.call(this,x,y);};
+              ctx.lineTo=function(x,y){if(a.last)a.segments.push([a.last[0],a.last[1],x,y]);a.last=[x,y];return line.call(this,x,y);};
+              a.marker=({n,y,shape})=>!!a.geom&&a.markers.some(m=>m.shape===shape&&Math.abs(m.x-a.geom.px(n))<0.05&&Math.abs(m.y-a.geom.py(y))<0.05&&m.x>=a.geom.L&&m.x<=a.geom.right&&m.y>=a.geom.T&&m.y<=a.geom.bottom);
+              a.error=({n,y,e})=>!!a.geom&&a.segments.some(s=>Math.abs(s[0]-a.geom.px(n))<0.05&&Math.abs(s[2]-a.geom.px(n))<0.05&&Math.abs(s[1]-a.geom.py(y-e))<0.00001&&Math.abs(s[3]-a.geom.py(y+e))<0.00001);
+              a.restore=()=>{cp.geometry=geometry;cp.paintMarker=marker;ctx.clearRect=clear;ctx.moveTo=move;ctx.lineTo=line;delete window.__chainAudit;};
+            }""")
+            ame_rows=json.loads((PUBLIC/"data/ame2026.json").read_text())["rows"]
+            model_index=json.loads((PUBLIC/"data/massmodels-index.json").read_text())["models"]
             plot=chart.locator("canvas.nc-plot")
-            page.wait_for_function("()=>{const p=document.querySelector('canvas.nc-plot');return p.dataset.selectedNuclide==='116Sn'&&p.dataset.selectedAmePoint==='true'&&Number(p.dataset.amePoints)>0}",timeout=30000)
-            model=chart.locator("[data-model-series=frdm2012]")
-            model.check()
-            page.wait_for_function("()=>Number(document.querySelector('canvas.nc-plot').dataset.modelPoints)>0",timeout=60000)
-            model.uncheck()
-            print("PASS 116Sn AME reference and FRDM2012 chain points",flush=True)
+            reference=chart.locator("[data-series=ame]")
+            chart.locator(".nc-model-series").evaluate("(e)=>e.closest('details').open=true")
+            chart.locator("[name=nc-dodge]").evaluate("(e)=>{e.value=0;e.dispatchEvent(new Event('input',{bubbles:true}))}")
+            chart.locator("[name=nc-exp-filter]").select_option("all")
+            chart.locator("[name=nc-max-sigma]").fill("")
+            chart.locator("[name=nc-xscale]").select_option("data")
+            chart.locator("[name=nc-yscale]").select_option("all")
+            chart.locator("[name=nc-err]").check()
+            for iteration,(name,z,n,model_key,viewport) in enumerate([
+                ("116Sn",50,66,"frdm2012",{"width":1200,"height":900}),
+                ("96Ag",47,49,"ws4",{"width":390,"height":844}),
+                ("208Pb",82,126,"frdm2012",{"width":1024,"height":768})
+            ],1):
+                page.set_viewport_size(viewport)
+                search.fill(name)
+                search.press("Enter")
+                chart.locator("[name=nc-pchain]").select_option("Z")
+                chart.locator("[name=nc-pq]").select_option("me")
+                reference.check()
+                ar=next(r for r in ame_rows if r[0]==z and r[1]==z+n)
+                assert ar[3] is not None and ar[4]>0 and not ar[5], ar
+                expected={"n":n,"y":ar[3]/1000,"e":ar[4]/1000,"shape":"circle"}
+                page.wait_for_function("a=>document.querySelector('canvas.nc-plot').dataset.selectedAmePoint==='true'&&window.__chainAudit.marker(a)&&window.__chainAudit.error(a)",arg=expected,timeout=30000)
+                assert plot.get_attribute("data-selected-nuclide")==name
+                assert int(plot.get_attribute("data-ame-points"))>0
+                ame_image=plot.evaluate("(c)=>c.toDataURL()")
+                model_rows=json.loads((PUBLIC/"data"/model_index[model_key]["data_url"]).read_text())["rows"]
+                mr=next(r for r in model_rows if r[0]==z and r[1]==n)
+                model=chart.locator("[data-model-series="+model_key+"]")
+                model.check()
+                prediction={"n":n,"y":mr[2]/1000,"shape":"model"}
+                page.wait_for_function("a=>window.__chainAudit.marker(a)&&Number(document.querySelector('canvas.nc-plot').dataset.modelPoints)>0",arg=prediction,timeout=60000)
+                assert plot.evaluate("(c)=>c.toDataURL()")!=ame_image
+                assert page.evaluate("a=>window.__chainAudit.marker(a)&&window.__chainAudit.error(a)",expected)
+                out=get_download(page,chart.locator("[data-nc=pcsv]"),temp,"chain-scientific-"+name,".csv")
+                with out.open(encoding="utf-8-sig",newline="") as f:
+                    data=list(csv.DictReader(f))
+                selected={r["series"]:r for r in data if r["panel"]=="value" and int(r["Z"])==z and int(r["N"])==n}
+                assert {"ame",model_key}<=selected.keys(),selected
+                av,mv=selected["ame"],selected[model_key]
+                assert av["AME_version"].startswith("AME2026/") and av["unit"]=="MeV" and int(av["A"])==z+n
+                assert abs(float(av["value"])-expected["y"])<1e-10
+                assert abs(float(av["uncertainty"])-expected["e"])<1e-12
+                assert abs(float(mv["value"])-prediction["y"])<1e-10 and mv["uncertainty"]==""
+                reference.uncheck()
+                page.wait_for_function("a=>Number(document.querySelector('canvas.nc-plot').dataset.amePoints)===0&&window.__chainAudit.marker(a)",arg=prediction,timeout=30000)
+                reference.check()
+                model.uncheck()
+                page.wait_for_function("a=>Number(document.querySelector('canvas.nc-plot').dataset.modelPoints)===0&&window.__chainAudit.marker(a)&&window.__chainAudit.error(a)",arg=expected,timeout=30000)
+                print("PASS scientific iteration",iteration,name,model_key,"AME keV",ar[3],"+/-",ar[4],"model keV",mr[2],"canvas markers, error-bar geometry, model-only and combined CSV",flush=True)
+            page.evaluate("()=>window.__chainAudit.restore()")
+            chart.locator(".nc-model-series").evaluate("(e)=>e.closest('details').open=false")
+            page.set_viewport_size({"width":1200,"height":900})
+            search.fill("100Sn")
+            search.press("Enter")
+            chart.locator("[name=nc-pq]").select_option("s2n")
+            chart.locator("[data-nc=fit]").click()
             measured_panel=chart.locator(".nc-measured")
             measured_panel.locator("summary").first.click()
             published=measured_panel.locator(".nc-published-mass-examples")
