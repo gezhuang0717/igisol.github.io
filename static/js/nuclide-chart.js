@@ -588,7 +588,7 @@
     return mass+'('+sigma+') keV'+(source?' '+source:'');
   }
   function importedText(row,cell=false,sourceUnits=false){
-    return window.ZGChartTypedData.formatMeasurement(sourceUnits?row.inputValue:row.value,sourceUnits?row.inputSigma:row.sigma,{show:USER.showUncertainty!==false,notation:USER.uncertaintyNotation,compact:cell||!sourceUnits,estimated:row.estimated,unit:sourceUnits?row.inputUnit:row.unit,cell});
+    return window.ZGChartTypedData.formatMeasurement(sourceUnits?row.inputValue:row.value,sourceUnits?row.inputSigma:row.sigma,{show:USER.showUncertainty!==false,notation:USER.uncertaintyNotation,compact:false,estimated:row.estimated,unit:sourceUnits?row.inputUnit:row.unit,cell});
   }
   function cellProperty(r){
     const m=MODES[mode];
@@ -1491,6 +1491,8 @@
     const seriesFeedback=root.querySelector('[data-nc-series-feedback]');
     if(seriesFeedback){
       const zh=document.documentElement.lang.startsWith('zh'),messages=[];
+      if(pq.value==='mine')messages.push(zh?'自定义物理量无 AME 或质量模型参比；选择质量过剩等物理量恢复比较。':'Custom observable: no AME or mass-model reference. Select mass excess or another supported quantity to restore comparison.');
+      if(!plotPts.length&&!modPts.length)messages.push(zh?'无绘图点：请检查核素链、范围、筛选和数据系列。':'No plot points: check chain selection, ranges, filters and enabled series.');
       const activeModels=selectedModels();
       if(chainInput('band').checked){
         messages.push((zh?'实验/导入不确定度带':'Imported/experimental uncertainty bands')+': '+bands.length+
@@ -1526,6 +1528,7 @@
     plotDomain=CP.chainExtent(plotPts,modPts,{xMode:chainInput('xscale').value,yMode:chainInput('yscale').value,fullX,errors:chainInput('axis-errors').checked,manual:Object.fromEntries(['x0','x1','y0','y1'].map(k=>[k,axisNumber('axis-'+k)]))});
     root.querySelector('.nc-axis-note').textContent=(plotDomain.warnings.length?T.axis_invalid+' · ':'')+T.axis_offscale;
     root.querySelector('.nc-manual-x').hidden=chainInput('xscale').value!=='manual';root.querySelector('.nc-manual-y').hidden=chainInput('yscale').value!=='manual';
+    pc.dataset.amePoints=String(plotPts.filter(p=>p.series==='ame').length);pc.dataset.modelPoints=String(modPts.length);pc.dataset.selectedNuclide=String(Z+N)+chain[2];pc.dataset.selectedAmePoint=String(plotPts.some(p=>p.series==='ame'&&p.r[0]===Z&&p.r[1]===N));
     pc.dataset.computedLoadedCount=String(plotPts.filter(p=>p.series==='loaded').length);
     pc.dataset.computedIsomerCount=String(plotPts.filter(p=>p.series==='loaded-isomer').length);
     pc.setAttribute('aria-label',label+'; '+q[0]+'; x '+plotDomain.x0+'–'+plotDomain.x1+'; '+(plotPts.length+modPts.length)+' '+T.points);
@@ -2215,7 +2218,9 @@
         // A replacement user table invalidates any remembered colour limits
         // for the old table; other published-quantity preferences are retained.
         manualRange=null;rangeByQuantity.delete('mine');
-        pq.value=typed.quantity==='custom'?'mine':typed.quantity;
+        // Custom observables remain on the chart; keep the scientific chain comparison independent.
+        if(typed.quantity!=='custom')pq.value=typed.quantity;
+        else if(pq.value==='mine'&&!USER.typed?.rows.length)pq.value='me';
         if(focus){const u=typed.rows[0];chainInput('range').checked=false;root.querySelector('.nc-prange-in').hidden=true;chainInput('xscale').value='data';chainInput('yscale').value='data';chain=M.get(key(u.Z,u.N))||[u.Z,u.N,(EL.find(e=>e[0]===u.Z)||[u.Z,'Z'+u.Z])[1]];}
         if(mode!=='mine'){sel.value='mine';sel.onchange();}else{syncRange();redraw();}
         pq.onchange();if(pin)showCard(pin);return true;
@@ -2340,7 +2345,10 @@
       const state=lookupDisplayState(catalog,search.value);
       const r=state&&M.get(key(state.Z,state.N));if(!r)throw new Error(T.notfound);
       selectedState=state.id;pin=r;
-      search.blur();zoomTo(r,Math.max(34,view.s),undefined,true);showCard(r);plotChain(r);
+      search.blur();zoomTo(r,Math.max(34,view.s),undefined,true);showCard(r);
+      // Explicit nuclide search must select its chain rather than retain an unrelated manual range.
+      chainInput('range').checked=false;root.querySelector('.nc-prange-in').hidden=true;
+      plotChain(r);
       revealChart();
       return true;
     } catch(error) {search.setCustomValidity(error.message);search.reportValidity();return false;}
