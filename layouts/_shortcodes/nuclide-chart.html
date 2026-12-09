@@ -52,7 +52,7 @@
     <label>{{ if hasPrefix site.Language.Lang "zh" }}核质量评价版本{{ else }}Mass / nuclear-state evaluation{{ end }} <select name="nc-edition" aria-label="AME and NUBASE evaluation edition"><option value="2026" selected>AME2026 + NUBASE2026 (default)</option><option value="2020">AME2020 + NUBASE2020 (historical)</option></select></label>
     <span class="nc-evaluation-provenance zg-muted" role="status">© AMDC · <a href="https://amdc.impcas.ac.cn/masstables/Ame2026/filel.html" target="_blank" rel="noopener">AME2026 · official masses, reaction energies, NUBASE states</a></span>
     <label>{{ $t.colour }} <select name="nc-colour"></select></label>
-    <label>{{ $t.filter }} <select name="nc-filter"></select></label> <small class="nc-fcount"></small>
+    <label>{{ $t.filter }} <select name="nc-filter"></select></label>
     <label>{{ $t.par_z }} <select name="nc-zpar"><option value="all">{{ $t.par_all }}</option><option value="odd">{{ $t.par_odd }}</option><option value="even">{{ $t.par_even }}</option></select></label>
     <label>{{ $t.par_n }} <select name="nc-npar"><option value="all">{{ $t.par_all }}</option><option value="odd">{{ $t.par_odd }}</option><option value="even">{{ $t.par_even }}</option></select></label>
   {{- $searchZoom := index (dict "en" "Search & zoom" "zh" "搜索并放大" "fi" "Hae ja lähennä" "de" "Suchen & zoomen" "ja" "検索して拡大" "fr" "Rechercher et zoomer") $k | default "Search & zoom" -}}
@@ -156,6 +156,7 @@
     <canvas class="nc-canvas" width="960" height="600" data-nc-aria-label="title" aria-label="{{ $t.title }}"></canvas>
     <aside class="nc-card" hidden></aside>
   </div>
+  <p class="nc-fcount zg-small" role="status" aria-live="polite" style="overflow-wrap:anywhere;margin:.45rem 0"></p>
   <p class="nc-legend"></p>
   <p class="nc-statbox zg-small" role="status" aria-live="polite"></p>
   <div class="nc-edhint zg-small" role="status" aria-live="polite" hidden></div>

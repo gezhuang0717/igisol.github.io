@@ -362,12 +362,19 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert quantity.locator("option:checked").inner_text()==chooser.locator("option:checked").inner_text()
             assert chart.locator("[name=nc-mine-custom-unit]").input_value()=="keV"
             assert chart.locator("[name=nc-mine-scale]").input_value()=="log"
+            colour_footer=chart.locator(".nc-fcount")
+            assert colour_footer.is_visible()
+            assert colour_footer.evaluate("(e)=>!!(e.parentElement.querySelector('.nc-canvas').compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING)")
+            assert colour_footer.get_attribute("data-colour-quantity")=="mine"
+            assert 0<int(colour_footer.get_attribute("data-colour-available"))<=666
+            assert chooser.locator("option:checked").inner_text() in colour_footer.inner_text()
             chooser.select_option("JYFLTRAP_Ag95_96_96m_97_mass_excess_2024.csv")
             page.wait_for_function("()=>{const s=document.querySelector('.nc-mine-status');return s.dataset.mineAllRows==='4'&&s.dataset.mineRows==='3'}",timeout=60000)
             assert quantity.locator("option:checked").inner_text()==chooser.locator("option:checked").inner_text()
             chart.locator("[name=nc-mine-state]").select_option("m")
             assert status.get_attribute("data-mine-rows")=="1"
             assert status.get_attribute("data-mine-state")=="m"
+            assert colour_footer.get_attribute("data-colour-available")=="1"
             assert chart.locator("[data-nc=mine-append]").is_disabled()
             raw=chart.locator("[name=nc-mine-text]").input_value()
             toggle.uncheck()

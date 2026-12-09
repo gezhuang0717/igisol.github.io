@@ -382,7 +382,38 @@
   };
   const pass = r => (r.mo ? filt === "all" : FILTERS[filt][1](r)) && CL.parityOk(r[0], zpar) && CL.parityOk(r[1], npar);
   const allRows = () => src === "ame" ? rows : rows.concat(extraRows);
-  function updateChartCount(){const count=allRows().filter(pass).length;const el=root.querySelector(".nc-fcount");if(el)el.textContent=`${count} / ${allRows().length} ${T.nuclides}`;}
+  function updateChartCount(list=allRows().filter(pass)){
+    const el=root.querySelector(".nc-fcount");if(!el)return;
+    const m=MODES[mode],iso=activeIso();
+    const classify=r=>{
+      // Match the actual chart renderer: model-only cells in discrete modes are placeholders.
+      if(r.mo&&(mode==='decay'||m.f))return 'missing';
+      if(m.precision){const v=precisionStatus(r);return v==='extrap'?'special':v?'missing':Number.isFinite(r[4])?'available':'missing';}
+      if(mode==='hl'&&r[6]===99)return 'special';
+      if(mode==='mine'&&USER.scale==='log'&&USER.map.has(key(r[0],r[1]))&&USER.map.get(key(r[0],r[1]))<=0)return 'special';
+      if(m.v)return Number.isFinite(m.v(r))?'available':'missing';
+      if(m.bins){const i=m.bins.of(r);return i==null||!m.bins.list[i]?'missing':'available';}
+      if(mode==='est')return Number.isFinite(r[3])?'available':'missing';
+      if(mode==='decay')return decayClass(r)==='other'?'missing':'available';
+      return m.f&&m.f(r)?'available':'missing';
+    };
+    const c=window.ZGChartStats.colourCoverage(list,classify,r=>!iso||iso.has(classOf(r)));
+    const lang=(document.documentElement?.lang||'en').split('-')[0];
+    const w=({
+      en:['Colour (z)','nuclides with colour data','selected','special / outside scale','no data','Full filtered selection; independent of viewport zoom.'],
+      zh:['颜色变量 (z)','个核素有颜色数据','已选','特殊类别／色标之外','无数据','统计整个筛选集合，不随视图缩放改变。'],
+      fi:['Värisuure (z)','nuklidia, joilla on väriarvo','valittu','erikoisluokat / asteikon ulkopuolella','ei tietoa','Koko suodatettu valinta, riippumatta zoomauksesta.'],
+      de:['Farbgröße (z)','Nuklide mit Farbwert','ausgewählt','Sonderklassen / außerhalb der Skala','keine Daten','Gesamte gefilterte Auswahl, unabhängig vom Zoom.'],
+      ja:['色変数 (z)','核種に色データあり','選択済み','特殊区分／色尺度外','データなし','ズームに依存しないフィルタ済み全体の集計。'],
+      fr:['Grandeur de couleur (z)','nucléides avec une valeur de couleur','sélectionnés','classes spéciales / hors échelle','sans données','Sélection filtrée entière, indépendante du zoom.']
+    })[lang]||['Colour (z)','nuclides with colour data','selected','special / outside scale','no data','Full filtered selection; independent of viewport zoom.'];
+    const name=mode==='mine'&&USER.typed?USER.typed.label||T.m_mine:m.label;
+    const unit=m.rng?'log₁₀ ('+rngUnit(m)+')':m.u||'';
+    const fmt=n=>n.toLocaleString(lang);
+    const line=w[0]+': '+name+(unit?' ['+unit+']':'')+' · '+fmt(c.available)+' '+w[1]+' / '+fmt(c.selected)+' '+w[2]+(c.special?' · '+fmt(c.special)+' '+w[3]:'')+(c.missing?' · '+fmt(c.missing)+' '+w[4]:'');
+    if(el.textContent!==line)el.textContent=line;
+    el.title=w[5];el.dataset.colourQuantity=mode;el.dataset.colourAvailable=String(c.available);el.dataset.colourSelected=String(c.selected);el.dataset.colourSpecial=String(c.special);el.dataset.colourMissing=String(c.missing);
+  }
   const sourceLabelsByLang={"en":["Mass source (and drip lines)","Color data","Cell coverage","Reference nuclide catalogue","Reference + selected model (model-only cells marked *)","Drip boundaries","Geometry only (N = Z / magic numbers)","r-process: fixed ETFSI literature path","rp-process: illustrative fixed path","crossing segments","no confirmed crossing","model loading / unavailable","Reference data (not a theoretical prediction)","External nuclear-property data","Evaluation comparison","User-supplied values","Residual (reference − model)","Theoretical mass table","Evaluated masses / derived energies","Reference metadata / filters remain tied to the evaluated catalogue. Missing values are not filled from another mass source. Drip lines require a positive-to-nonpositive separation-energy crossing; a table edge is not a drip line."],"zh":["质量来源（及滴线）","颜色数据来源","核素格点范围","评价核素目录","评价目录 + 所选模型（仅模型核素标 *）","滴线来源","仅几何参考（N = Z／幻数）","r 过程：ETFSI 文献固定路径","rp 过程：示意固定路径","交叉线段","无确认零交叉","模型加载中／不可用","评价参考数据（非理论预测）","外部核性质数据","评价版本比较","用户输入值","残差（评价 − 模型）","理论质量表","评价质量／导出能量","参考核性质及筛选仍基于评价目录。缺失值不以其他质量源填充。滴线要求分离能从正变为非正；表格边界不等于滴线。"],"fi":["Massalähde (ja tippurajat)","Värityksen tietolähde","Nuklidien kattavuus","Arvioitu nuklidiluettelo","Viite + valittu malli (vain mallin nuklidit *)","Tippurajat","Vain geometria (N = Z / maagiset luvut)","r-prosessi: kiinteä ETFSI-kirjallisuuspolku","rp-prosessi: havainnollistava kiinteä polku","ylityssegmenttiä","ei vahvistettua nollanylitystä","malli latautuu / ei saatavilla","Viitetiedot (ei teoriaennuste)","Ulkoiset ydinominaisuustiedot","Arviointien vertailu","Käyttäjän arvot","Erotus (viite − malli)","Teoreettinen massataulukko","Arvioidut massat / johdetut energiat","Viitetiedot ja suodattimet perustuvat arvioituun luetteloon. Puuttuvia arvoja ei täytetä toisesta massalähteestä. Tippuraja edellyttää positiivisen erotusenergian muuttumista ei-positiiviseksi."],"de":["Massenquelle (und Abbruchlinien)","Farbdaten","Nuklidabdeckung","Evaluierter Nuklidkatalog","Referenz + gewähltes Modell (reine Modellnuklide *)","Abbruchlinien","Nur Geometrie (N = Z / magische Zahlen)","r-Prozess: fester ETFSI-Literaturpfad","rp-Prozess: illustrativer fester Pfad","Übergangssegmente","kein bestätigter Nulldurchgang","Modell lädt / nicht verfügbar","Referenzdaten (keine Theorievorhersage)","Externe Kerneigenschaftsdaten","Evaluationsvergleich","Benutzerwerte","Residuum (Referenz − Modell)","Theoretische Massentabelle","Evaluierte Massen / abgeleitete Energien","Referenzdaten und Filter bleiben am evaluierten Katalog orientiert. Fehlende Werte werden nicht aus anderen Massenquellen ergänzt. Abbruchlinien erfordern einen Übergang der Separationsenergie von positiv zu nichtpositiv."],"ja":["質量データ源（およびドリップ線）","色のデータ源","核種の範囲","評価済み核種カタログ","評価カタログ＋選択モデル（モデルのみの核種は *）","ドリップ線","幾何学的基準のみ（N = Z／魔法数）","r 過程：ETFSI 文献の固定経路","rp 過程：例示的な固定経路","交差区間","確認されたゼロ交差なし","モデル読込中／利用不可","評価データ（理論予測ではない）","外部核特性データ","評価版の比較","ユーザー入力値","残差（評価 − モデル）","理論質量表","評価質量／導出エネルギー","参照核特性とフィルタは評価カタログに基づきます。欠損値を別の質量源で補完しません。ドリップ線には分離エネルギーの正から非正への交差が必要です。"],"fr":["Source des masses (et limites de liaison)","Source des couleurs","Couverture des nucléides","Catalogue évalué","Référence + modèle sélectionné (nucléides du modèle seul : *)","Limites de liaison","Géométrie uniquement (N = Z / nombres magiques)","Processus r : trajet ETFSI fixe de la littérature","Processus rp : trajet fixe illustratif","segments de croisement","aucun passage par zéro confirmé","modèle en cours de chargement / indisponible","Données de référence (pas une prédiction théorique)","Données externes de propriétés nucléaires","Comparaison des évaluations","Valeurs fournies par l’utilisateur","Résidu (référence − modèle)","Table de masses théoriques","Masses évaluées / énergies dérivées","Les métadonnées et filtres de référence restent liés au catalogue évalué. Les valeurs manquantes ne sont pas complétées par une autre source. Une limite exige un passage de l’énergie de séparation de positive à non positive."]};
   const sourceLabels=sourceLabelsByLang[(document.documentElement.lang||"en").split("-")[0]]||sourceLabelsByLang.en;
   function chartSourceInfo(mode,src,edition,modelName,modelReady,labels){
@@ -724,6 +755,7 @@
       }
     }
     statBox.innerHTML = html;
+    if(typeof updateChartCount==='function')updateChartCount(list);
     decorateLegend(); drawEdHint(); renderEditions();
   }
   function drawEdHint() {

@@ -71,3 +71,18 @@ test('half-lives are written as mantissa x 10^integer seconds', () => {
   assert.equal(S.scientificSeconds(NaN), '');
   assert.ok(!/10\^/.test(fs.readFileSync(path.join(__dirname, '../static/js/nuclide-chart.js'), 'utf8').split('\n').filter(l => l.includes('scientificSeconds')).join('')));
 });
+
+test('colour coverage counts unique selected nuclides, separates special classes and missing values',()=>{
+ const rows=[[47,49,1],[47,50,0],[47,51,null],[47,52,-1],[47,49,2]];
+ const classify=r=>r[2]===null?'missing':r[2]<=0?'special':'available';
+ for(let pass=0;pass<3;pass++){
+  assert.deepEqual(S.colourCoverage(rows,classify),{selected:4,available:1,special:2,missing:1});
+  assert.deepEqual(S.colourCoverage(rows,classify,r=>r[1]===49),{selected:1,available:1,special:0,missing:0});
+  assert.deepEqual(S.colourCoverage([],classify),{selected:0,available:0,special:0,missing:0});
+ }
+});
+test('colour summary is directly below the chart, not in the filter toolbar',()=>{
+ const h=fs.readFileSync(path.join(__dirname,'../layouts/_shortcodes/nuclide-chart.html'),'utf8');
+ const count=h.indexOf('class="nc-fcount '),canvas=h.indexOf('class="nc-canvas"'),legend=h.indexOf('class="nc-legend"');
+ assert.ok(canvas>=0&&canvas<count&&count<legend);assert.equal((h.match(/class="nc-fcount\b/g)||[]).length,1);
+});

@@ -57,7 +57,20 @@
     return `${m.toFixed(decimals)}×10${sup} s`;
   }
 
-  const api = Object.freeze({ summarize, compareEditions, editionRows, scientificSeconds, ORDER });
+  // Count each N,Z coordinate once. Special display classes are separate from usable colour values.
+  function colourCoverage(rows,classify,include=()=>true){
+ const seen=new Set(),result={selected:0,available:0,special:0,missing:0};
+ for(const row of rows){
+   if(!include(row))continue;
+   const id=row[0]+','+row[1];
+   if(seen.has(id))continue;
+   seen.add(id);result.selected++;
+   const kind=classify(row);
+   result[kind==='available'?'available':kind==='special'?'special':'missing']++;
+ }
+ return result;
+}
+  const api = Object.freeze({ summarize, compareEditions, editionRows, scientificSeconds, colourCoverage, ORDER });
   if (typeof window !== 'undefined') window.ZGChartStats = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
