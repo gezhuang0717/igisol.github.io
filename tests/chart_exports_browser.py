@@ -78,7 +78,8 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
     try:
         with sync_playwright() as pw:
             browser=pw.chromium.launch(headless=True,args=["--no-sandbox"])
-            page=browser.new_page(viewport={"width":1200,"height":900},accept_downloads=True,service_workers="block")
+            context=browser.new_context(viewport={"width":1200,"height":900},accept_downloads=True,service_workers="block")
+            page=context.new_page()
             page.route("**/*",local_asset)
             errors=[];page.on("pageerror",lambda e:(errors.append(str(e)),print("PAGEERROR",str(e),flush=True)))
             page.on("console",lambda msg:print("BROWSER",msg.type,msg.text,flush=True) if msg.type=="error" else None)
