@@ -78,7 +78,8 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
     try:
         with sync_playwright() as pw:
             browser=pw.chromium.launch(headless=True,args=["--no-sandbox"])
-            page=browser.new_page(viewport={"width":1200,"height":900},accept_downloads=True,service_workers="block")
+            context=browser.new_context(viewport={"width":1200,"height":900},accept_downloads=True,service_workers="block")
+            page=context.new_page()
             page.route("**/*",local_asset)
             errors=[];page.on("pageerror",lambda e:(errors.append(str(e)),print("PAGEERROR",str(e),flush=True)))
             page.on("console",lambda msg:print("BROWSER",msg.type,msg.text,flush=True) if msg.type=="error" else None)
@@ -99,8 +100,176 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert chart.get_attribute("data-chart-ready")=="true", (chart.get_attribute("data-chart-error"),errors)
             page.wait_for_function("()=>document.querySelector('[data-nc-reaction-status]')?.dataset.ready==='ready'",timeout=90000)
             assert chart.get_attribute("data-active-evaluation")=="2026"
+            wc=chart.locator("canvas.nc-canvas")
+            wc.focus()
+            axes=chart.locator("[name=nc-axis-scale]")
+            initial_axes=axes.is_checked()
+            page.keyboard.press("a")
+            assert axes.is_checked()!=initial_axes
+            page.keyboard.press("a")
+            assert axes.is_checked()==initial_axes
+            wc.focus()
+            page.keyboard.press("Shift+/")
+            palette=chart.locator("dialog.nc-workspace-dialog[open]")
+            palette.wait_for(state="visible")
+            palette.locator("input").fill("mass excess")
+            assert palette.locator("button.nc-workspace-command").count()>=1
+            page.keyboard.press("Escape")
+            palette.wait_for(state="hidden")
+            wc.focus()
+            page.keyboard.press("/")
+            palette.wait_for(state="visible")
+            page.keyboard.press("Escape")
+            palette.wait_for(state="hidden")
+            wc.focus()
+            # Simulate the browser blocking a popup; the fallback URL must remain usable.
+            page.evaluate("()=>{window.__testOpen=window.open;window.open=()=>null}")
+            page.keyboard.press("w")
+            page.evaluate("()=>{window.open=window.__testOpen;delete window.__testOpen}")
+            # Verify popup route and independent identity via the persistent fallback link.
+            fallback=chart.locator(".nc-workspace-tools a")
+            assert fallback.is_visible()
+            from urllib.parse import parse_qs
+            target=urlsplit(fallback.get_attribute("href"))
+            query=parse_qs(target.query)
+            assert target.path.endswith("/lab-panel/") and query["workspace"]==["chart"]
+            assert query["evaluation"]==["2026"] and query["panelId"][0]
+            # Test the actual independent page using the same offline origin fixture.
+            child=page.context.new_page()
+            child.route("**/*",local_asset)
+            child.goto(fallback.get_attribute("href"),wait_until="domcontentloaded",timeout=60000)
+            child.wait_for_function("()=>document.querySelector('#nuclide-chart')?.dataset.chartReady==='true'",timeout=90000)
+            assert child.locator("[name=nc-colour]").input_value()=="precb"
+            assert child.locator("[name=nc-class-edges]").input_value()=="0.1, 1, 2, 5, 10, 50, 100, 200"
+            assert child.locator(".nc-workspace-tools").is_visible()
+            child.close()
+            for other in page.context.pages:
+                if other!=page:
+                    other.close()
+            print("PASS command palette, focused shortcuts and independent chart route",flush=True)
             assert chart.locator("[name=nc-search]").input_value()=="100Sn","Default search must be a real editable value"
             assert chart.locator(".nc-card").is_hidden(),"Default text must not open the card automatically"
+            # The actual page must scroll to the chart, not just redraw an off-screen canvas.
+            search=chart.locator("[name=nc-search]")
+            chart_visible="""()=>{const r=document.querySelector('#nuclide-chart canvas.nc-canvas').getBoundingClientRect();return r.top>=-2&&r.top<innerHeight*.35&&r.bottom<=innerHeight+3}"""
+            for viewport in [{"width":1200,"height":900},{"width":390,"height":844}]:
+                page.set_viewport_size(viewport)
+                search.fill("100Sn")
+                search.press("Enter")
+                page.wait_for_function(chart_visible,timeout=10000)
+                assert chart.locator(".nc-card").is_visible()
+                assert wc.evaluate("(c)=>document.activeElement===c")
+                search.fill("96Ag")
+                chart.locator("[data-nc=search-zoom]").click()
+                page.wait_for_function(chart_visible,timeout=10000)
+                assert chart.locator(".nc-card").is_visible()
+                for command in ["in","out","fit"]:
+                    chart.locator("[data-nc="+command+"]").click()
+                    page.wait_for_function(chart_visible,timeout=10000)
+                    assert wc.evaluate("(c)=>document.activeElement===c"),command
+                assert chart.locator(".nc-card").is_hidden()
+            page.set_viewport_size({"width":1200,"height":900})
+            search.fill("100Sn")
+            print("PASS search button/Enter and zoom in/out/whole chart reveal canvas on desktop and phone",flush=True)
+            # Three independent scientific cases, desktop and mobile, verifying actual canvas
+            # drawing AND the exported numerical data against the archived source tables.
+            page.evaluate("""()=>{
+              const canvas=document.querySelector('canvas.nc-plot'),ctx=canvas.getContext('2d'),cp=window.ZGChainPlot;
+              const a=window.__chainAudit={markers:[],segments:[],last:null,geom:null};
+              const geometry=cp.geometry, marker=cp.paintMarker, clear=ctx.clearRect, move=ctx.moveTo, line=ctx.lineTo;
+              cp.geometry=function(...args){const g=geometry.apply(this,args);if(args[1]===canvas._cw&&args[2]===canvas._ch)a.geom=g;return g;};
+              cp.paintMarker=function(c,shape,x,y,...args){if(c===ctx)a.markers.push({shape,x,y});return marker.call(this,c,shape,x,y,...args);};
+              ctx.clearRect=function(...args){a.markers=[];a.segments=[];a.last=null;return clear.apply(this,args);};
+              ctx.moveTo=function(x,y){a.last=[x,y];return move.call(this,x,y);};
+              ctx.lineTo=function(x,y){if(a.last)a.segments.push([a.last[0],a.last[1],x,y]);a.last=[x,y];return line.call(this,x,y);};
+              a.marker=({n,y,shape})=>!!a.geom&&a.markers.some(m=>m.shape===shape&&Math.abs(m.x-a.geom.px(n))<0.05&&Math.abs(m.y-a.geom.py(y))<0.05&&m.x>=a.geom.L&&m.x<=a.geom.right&&m.y>=a.geom.T&&m.y<=a.geom.bottom);
+              a.error=({n,y,e})=>!!a.geom&&a.segments.some(s=>Math.abs(s[0]-a.geom.px(n))<0.05&&Math.abs(s[2]-a.geom.px(n))<0.05&&Math.abs(s[1]-a.geom.py(y-e))<0.00001&&Math.abs(s[3]-a.geom.py(y+e))<0.00001);
+              a.restore=()=>{cp.geometry=geometry;cp.paintMarker=marker;ctx.clearRect=clear;ctx.moveTo=move;ctx.lineTo=line;delete window.__chainAudit;};
+            }""")
+            ame_rows=json.loads((PUBLIC/"data/ame2026.json").read_text())["rows"]
+            model_index=json.loads((PUBLIC/"data/massmodels-index.json").read_text())["models"]
+            plot=chart.locator("canvas.nc-plot")
+            reference=chart.locator("[data-series=ame]")
+            chart.locator(".nc-model-series").evaluate("(e)=>e.closest('details').open=true")
+            chart.locator("[name=nc-dodge]").evaluate("(e)=>{e.value=0;e.dispatchEvent(new Event('input',{bubbles:true}))}")
+            chart.locator("[name=nc-exp-filter]").select_option("all")
+            chart.locator("[name=nc-max-sigma]").fill("")
+            chart.locator("[name=nc-xscale]").select_option("data")
+            chart.locator("[name=nc-yscale]").select_option("all")
+            chart.locator("[name=nc-err]").check()
+            for iteration,(name,z,n,model_key,viewport) in enumerate([
+                ("116Sn",50,66,"frdm2012",{"width":1200,"height":900}),
+                ("96Ag",47,49,"ws4",{"width":390,"height":844}),
+                ("208Pb",82,126,"frdm2012",{"width":1024,"height":768})
+            ],1):
+                page.set_viewport_size(viewport)
+                search.fill(name)
+                search.press("Enter")
+                chart.locator("[name=nc-pchain]").select_option("Z")
+                chart.locator("[name=nc-pq]").select_option("me")
+                reference.check()
+                ar=next(r for r in ame_rows if r[0]==z and r[1]==z+n)
+                assert ar[3] is not None and ar[4]>0 and not ar[5], ar
+                expected={"n":n,"y":ar[3]/1000,"e":ar[4]/1000,"shape":"circle"}
+                page.wait_for_function("a=>document.querySelector('canvas.nc-plot').dataset.selectedAmePoint==='true'&&window.__chainAudit.marker(a)&&window.__chainAudit.error(a)",arg=expected,timeout=30000)
+                assert plot.get_attribute("data-selected-nuclide")==name
+                assert int(plot.get_attribute("data-ame-points"))>0
+                ame_image=plot.evaluate("(c)=>c.toDataURL()")
+                model_rows=json.loads((PUBLIC/"data"/model_index[model_key]["data_url"]).read_text())["rows"]
+                mr=next(r for r in model_rows if r[0]==z and r[1]==n)
+                model=chart.locator("[data-model-series="+model_key+"]")
+                model.check()
+                prediction={"n":n,"y":mr[2]/1000,"shape":"model"}
+                page.wait_for_function("a=>window.__chainAudit.marker(a)&&Number(document.querySelector('canvas.nc-plot').dataset.modelPoints)>0",arg=prediction,timeout=60000)
+                assert plot.evaluate("(c)=>c.toDataURL()")!=ame_image
+                assert page.evaluate("a=>window.__chainAudit.marker(a)&&window.__chainAudit.error(a)",expected)
+                out=get_download(page,chart.locator("[data-nc=pcsv]"),temp,"chain-scientific-"+name,".csv")
+                with out.open(encoding="utf-8-sig",newline="") as f:
+                    data=list(csv.DictReader(f))
+                selected={r["series"]:r for r in data if r["panel"]=="value" and int(r["Z"])==z and int(r["N"])==n}
+                assert {"ame",model_key}<=selected.keys(),selected
+                av,mv=selected["ame"],selected[model_key]
+                assert av["AME_version"].startswith("AME2026/") and av["unit"]=="MeV" and int(av["A"])==z+n
+                assert abs(float(av["value"])-expected["y"])<1e-10
+                assert abs(float(av["uncertainty"])-expected["e"])<1e-12
+                assert abs(float(mv["value"])-prediction["y"])<1e-10 and mv["uncertainty"]==""
+                reference.uncheck()
+                page.wait_for_function("a=>Number(document.querySelector('canvas.nc-plot').dataset.amePoints)===0&&window.__chainAudit.marker(a)",arg=prediction,timeout=30000)
+                reference.check()
+                model.uncheck()
+                page.wait_for_function("a=>Number(document.querySelector('canvas.nc-plot').dataset.modelPoints)===0&&window.__chainAudit.marker(a)&&window.__chainAudit.error(a)",arg=expected,timeout=30000)
+                print("PASS scientific iteration",iteration,name,model_key,"AME keV",ar[3],"+/-",ar[4],"model keV",mr[2],"canvas markers, error-bar geometry, model-only and combined CSV",flush=True)
+            page.evaluate("()=>window.__chainAudit.restore()")
+            chart.locator(".nc-model-series").evaluate("(e)=>e.closest('details').open=false")
+            page.set_viewport_size({"width":1200,"height":900})
+            search.fill("100Sn")
+            search.press("Enter")
+            chart.locator("[name=nc-pq]").select_option("s2n")
+            chart.locator("[data-nc=fit]").click()
+            measured_panel=chart.locator(".nc-measured")
+            measured_panel.locator("summary").first.click()
+            published=measured_panel.locator(".nc-published-mass-examples")
+            opt=published.locator("[name=nc-mass-published-enable]")
+            choice=published.locator("[name=nc-mass-published-set]")
+            load=published.locator("[data-mass=published-example]")
+            assert not opt.is_checked() and choice.is_disabled() and load.is_disabled()
+            opt.check()
+            choice.select_option("ag95-97")
+            load.click()
+            page.wait_for_function("()=>document.querySelector('.nc-mass-published-status').dataset.loadedRows==='4'",timeout=60000)
+            inputs=measured_panel.locator("tbody [data-field=nuclide]")
+            assert inputs.count()==4
+            assert set(inputs.evaluate_all("(els)=>els.map(e=>e.value)"))=={"95Ag[g]","96Ag[g]","96Ag[m]","97Ag[g]"}
+            assert chart.locator("[name=nc-pchain]").input_value()=="Z"
+            assert chart.locator("[name=nc-pq]").input_value()=="me"
+            assert chart.locator("[data-series=loaded]").is_checked()
+            load.click()
+            page.wait_for_function("()=>document.querySelector('.nc-mass-published-status').textContent.includes('overlaps')",timeout=60000)
+            assert inputs.count()==4
+            measured_panel.locator("[data-mass=clear]").click()
+            opt.uncheck()
+            measured_panel.locator("summary").first.click()
+            print("PASS opt-in published Ag mass example, exact four states, chain focus and duplicate protection",flush=True)
             colour=chart.locator("[name=nc-colour]")
             classes=chart.locator("[name=nc-classes]")
             edges=chart.locator("[name=nc-class-edges]")
@@ -291,6 +460,19 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             chart.locator("[name=nc-search]").fill("133Xe[m]")
             chart.locator("[data-nc=search-zoom]").click()
             assert not chart.locator(".nc-card").is_hidden()
+            for width in [320,390,430]:
+                page.set_viewport_size({"width":width,"height":844})
+                close=chart.locator(".nc-card .nc-close")
+                close.scroll_into_view_if_needed()
+                cb=close.bounding_box(); cardbox=chart.locator(".nc-card").bounding_box()
+                assert cb["width"]>=44 and cb["height"]>=44,(width,cb)
+                assert cb["x"]>=cardbox["x"]-1 and cb["x"]+cb["width"]<=cardbox["x"]+cardbox["width"]+1,(width,cb,cardbox)
+                assert cb["y"]>=cardbox["y"]-1 and cb["y"]+cb["height"]<=cardbox["y"]+cardbox["height"]+1,(width,cb,cardbox)
+                assert cb["x"]>=0 and cb["x"]+cb["width"]<=width+1,(width,cb)
+            close.click()
+            assert chart.locator(".nc-card").is_hidden()
+            page.set_viewport_size({"width":390,"height":844})
+            print("PASS mobile close button inside card at 320/390/430 px",flush=True)
             chart.locator("[name=nc-search]").fill("162Ta")
             chart.locator("[data-nc=search-zoom]").click()
             evidence=chart.locator(".nc-published-evidence[data-ref-state='73-89-0'][data-ref-ready='true']")
@@ -366,6 +548,19 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert quantity.locator("option:checked").inner_text()==chooser.locator("option:checked").inner_text()
             assert chart.locator("[name=nc-mine-custom-unit]").input_value()=="keV"
             assert chart.locator("[name=nc-mine-scale]").input_value()=="log"
+            show_sigma=chart.locator("[name=nc-mine-show-uncertainty]")
+            notation=chart.locator("[name=nc-mine-uncertainty-notation]")
+            assert show_sigma.is_checked() and notation.input_value()=="parentheses"
+            example_raw=chart.locator("[name=nc-mine-text]").input_value()
+            show_sigma.uncheck()
+            assert notation.is_disabled() and status.get_attribute("data-mine-uncertainty-visible")=="false"
+            assert status.get_attribute("data-mine-rows")=="666"
+            assert chart.locator("[name=nc-mine-text]").input_value()==example_raw
+            show_sigma.check()
+            notation.select_option("plusminus")
+            assert status.get_attribute("data-mine-uncertainty-notation")=="plusminus"
+            notation.select_option("parentheses")
+            print("PASS example uncertainty display independent of imported values",flush=True)
             colour_footer=chart.locator(".nc-fcount")
             assert colour_footer.is_visible()
             assert colour_footer.evaluate("(e)=>!!(e.parentElement.querySelector('.nc-canvas').compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING)")
@@ -442,6 +637,27 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
                 chart.locator("[name=nc-mine-state]").select_option("m")
                 assert status.get_attribute("data-mine-rows")=="1",ext
             print("PASS browser file loading: CSV, TSV, TXT and legacy JSON",flush=True)
+            # Inline uncertainty and a long physical unit use the same numeric data.
+            clear.click()
+            text_area.fill("Z,N,value\n47,49,0.284(12)\n47,50,0.300 ± 0.020")
+            chart.locator("[name=nc-mine-quantity]").select_option("custom")
+            chart.locator("[name=nc-mine-custom-unit]").fill("fraction per fission")
+            chart.locator("[data-nc=mine-apply]").click()
+            page.wait_for_function("()=>document.querySelector('.nc-mine-status').dataset.mineReady==='true'",timeout=60000)
+            chart.locator("[name=nc-search]").fill("96Ag")
+            chart.locator("[data-nc=search-zoom]").click()
+            own=chart.locator(".nc-card .nc-imported-records")
+            assert "0.284(12) fraction per fission" in own.inner_text()
+            assert "fraction per fission" in chart.locator(".nc-mine-unit-legend").inner_text()
+            notation.select_option("plusminus")
+            assert "0.284 ± 0.012 fraction per fission" in own.inner_text()
+            show_sigma.uncheck()
+            assert "0.284 fraction per fission" in own.inner_text()
+            assert "0.012" not in own.inner_text()
+            show_sigma.check()
+            notation.select_option("parentheses")
+            assert "0.284(12) fraction per fission" in own.inner_text()
+            print("PASS inline uncertainty, mobile popup, display checkbox and long legend unit",flush=True)
             assert chart.locator(".nc-mine").evaluate("(e)=>e.scrollWidth<=e.clientWidth+2")
 
             assert not errors,errors

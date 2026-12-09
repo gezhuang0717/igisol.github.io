@@ -3,6 +3,25 @@
   <p>{{ .loaded_intro }}</p>
   <ol class="nc-mass-steps">{{ range .loaded_steps }}<li>{{ . }}</li>{{ end }}</ol>
   <p class="nc-mass-expected">{{ .loaded_expected }}</p>
+  {{- $lang := index (split site.Language.Lang "-") 0 -}}
+  {{- $pub := index (dict "en" (slice "Use published JYFLTRAP examples" "Published measurement set" "Load selected example" "Download CSV" "Examples append only after an explicit click. Existing records are not overwritten; overlapping states must be removed manually before loading. Isomers remain separate from ground-state mass calculations. Published inputs may already contribute to the selected AME evaluation; do not interpret differences as independent significance." "Example loaded; isotopic chain selected." "Example overlaps an existing state. Remove the existing row before loading." "Loading published example…" "Could not load the published example.") "zh" (slice "使用 JYFLTRAP 已发表测量示例" "已发表测量数据组" "载入所选示例" "下载 CSV" "仅在明确点击后追加示例，不覆盖已有记录；重复核态须先移除已有行。异能态与基态质量计算严格区分。已发表数据可能已纳入所选 AME 评价，差值不代表独立统计显著性。" "示例已载入，已选择同位素链。" "示例与已有核态重复，请先移除已有行。" "正在载入已发表示例…" "无法载入已发表示例。") "fi" (slice "Käytä julkaistuja JYFLTRAP-esimerkkejä" "Julkaistu mittaussarja" "Lataa valittu esimerkki" "Lataa CSV" "Lisätään vain painikkeella. Olemassa olevia rivejä ei korvata; poista päällekkäiset tilat ensin. Isomeerit eivät korvaa perustilan massaa. Julkaistut tulokset voivat sisältyä AME-arviointiin." "Esimerkki ladattu; isotooppiketju valittu." "Poista päällekkäinen tila ennen lataamista." "Ladataan julkaistua esimerkkiä…" "Esimerkin lataus epäonnistui.") "de" (slice "Publizierte JYFLTRAP-Beispiele verwenden" "Publizierter Messdatensatz" "Ausgewähltes Beispiel laden" "CSV herunterladen" "Nur nach Klick anhängen. Bestehende Zeilen werden nicht überschrieben; überlappende Zustände zuerst entfernen. Isomere bleiben von Grundzustandsmassen getrennt. Publizierte Daten können bereits in AME enthalten sein." "Beispiel geladen; Isotopenkette gewählt." "Überlappenden Zustand zuerst entfernen." "Publiziertes Beispiel wird geladen…" "Beispiel konnte nicht geladen werden.") "ja" (slice "JYFLTRAP 公表測定例を使用" "公表測定データセット" "選択した例を読み込む" "CSV をダウンロード" "明示的なクリックで追加します。既存の行は上書きしません。重複状態は先に削除してください。異性体と基底状態質量は区別します。公表値は AME に含まれる場合があります。" "例を読み込み、同位体鎖を選択しました。" "重複状態を先に削除してください。" "公表例を読み込み中…" "公表例を読み込めません。") "fr" (slice "Utiliser les exemples JYFLTRAP publiés" "Jeu de mesures publié" "Charger l’exemple choisi" "Télécharger CSV" "Ajout uniquement après un clic. Les lignes existantes ne sont pas écrasées ; supprimer les états en double. Les isomères restent distincts des masses fondamentales. Les mesures peuvent déjà contribuer à AME." "Exemple chargé ; chaîne isotopique sélectionnée." "Supprimer d’abord l’état en double." "Chargement de l’exemple publié…" "Impossible de charger l’exemple publié.")) $lang -}}
+  {{- if not $pub }}{{ $pub = slice "Use published JYFLTRAP examples" "Published measurement set" "Load selected example" "Download CSV" "Examples append only after an explicit click. Existing records are not overwritten; overlapping states must be removed or disabled manually before loading. Isomers remain separate from ground-state mass calculations. Published inputs may already contribute to the selected AME evaluation; do not interpret differences as independent significance." "Example loaded; isotopic chain selected." "Example overlaps an existing state. Remove the existing row before loading." "Loading published example…" "Could not load the published example." }}{{ end -}}
+  <div class="nc-published-mass-examples" data-published-mass-base="{{ "data/examples/published-mass-inputs/" | relURL }}" data-published-mass-labels="{{ $pub | jsonify }}">
+    <label class="nc-chk"><input type="checkbox" name="nc-mass-published-enable"> {{ index $pub 0 }}</label>
+    <div class="nc-bar">
+      <label>{{ index $pub 1 }} <select name="nc-mass-published-set" disabled>
+        <option value="ag95-97">95–97Ag + 96mAg · 2024 · 4</option>
+        <option value="cu76">76Cu + 76mCu · 2024 · 2</option>
+        <option value="br84">84Br + 84mBr · 2024 · 2</option>
+        <option value="tc104-106">104–106Tc · 2025 · 3</option>
+        <option value="pd115">115Pd + 115mPd · 2024 · 2</option>
+      </select></label>
+      <button type="button" class="zg-btn" data-mass="published-example" disabled>{{ index $pub 2 }}</button>
+      <a data-mass-published-download hidden>{{ index $pub 3 }}</a>
+    </div>
+    <p class="zg-small zg-muted">{{ index $pub 4 }}</p>
+    <p class="nc-mass-published-status" role="status" aria-live="polite"></p>
+  </div>
   <details class="nc-mass-examples"><summary>{{ .loaded_examples }}</summary>
     <p>{{ .loaded_example_note }}</p>
     <label>{{ .loaded_example_kind }} <select name="nc-mass-example"><option value="me">ME · keV · CSV</option><option value="be">BE · MeV · CSV</option><option value="atomic">mass · u · CSV</option><option value="tsv">ME · keV · TSV / TXT</option><option value="json">ME · keV · JSON</option></select></label>
