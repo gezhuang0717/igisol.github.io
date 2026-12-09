@@ -1864,7 +1864,7 @@
     if (emC) emC.oninput = () => { emptyColour = emC.value; memo.clear(); draw(); };
     cv.tabIndex = 0; cv.addEventListener("pointerdown", () => cv.focus({ preventScroll: true }));
     cv.addEventListener("keydown", e => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.shiftKey) return;
       const k = e.key.toLowerCase(); let used = true;
       if (k === "m") { const b = ovl && ovl.querySelector("[data-opt=magic]"); if (b) { b.checked = !b.checked; draw(); say("hk_magic", onoff(b.checked)); } }
       else if (k === "p") { zpar = CL.nextParity(zpar); if (zS) zS.value = zpar; refresh(); say("hk_zpar", T["par_" + zpar]); }
@@ -1935,7 +1935,7 @@
         if (k === "all") isolate.clear(); else { const key = ["none","extrap"].includes(k) ? k : Number(k); if (isolateMode !== mode) isolate.clear(); isolate.has(key) ? isolate.delete(key) : isolate.add(key); }
         isolateMode = mode; draw(); drawStats();
       });
-      cv.addEventListener("keydown", e => { if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "c" && !cOn.disabled) { cOn.checked = !cOn.checked; apply(); const h = root.querySelector(".nc-hotkey-status"); if (h) h.textContent = fill(T.hk_class, { v: cOn.checked ? T.hk_on : T.hk_off }); e.preventDefault(); } });
+      cv.addEventListener("keydown", e => { if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing && !e.shiftKey && e.key.toLowerCase() === "c" && !cOn.disabled) { cOn.checked = !cOn.checked; apply(); const h = root.querySelector(".nc-hotkey-status"); if (h) h.textContent = fill(T.hk_class, { v: cOn.checked ? T.hk_on : T.hk_off }); e.preventDefault(); } });
       sync();
     }
   }
@@ -2273,6 +2273,18 @@
   search.addEventListener("input",()=>search.setCustomValidity(""));
   search.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();searchAndZoom();}});
   root.querySelector("[data-nc=search-zoom]")?.addEventListener("click",searchAndZoom);
+  // Workspace adapter: read only selected identity and navigate existing nuclei.
+  root.zgWorkspaceSnapshot=()=>{
+    const r=pin||chain;if(!r||!catalog)return {};
+    const name=(r[0]+r[1])+r[2], group=catalog.groups.get(r[2].toLowerCase()+(r[0]+r[1]));
+    const state=pin&&group?.find(s=>s.id===selectedState);
+    return {nuclide:name,state:state?.source_state_index??0,style:mode==="mine"?null:{on:classOn,count:classN,method:classMethod,edges:classText,scheme:classScheme,range:manualRange?{...manualRange}:null,empty:emptyColour}};
+  };
+  root.zgWorkspaceStep=(dz,dn)=>{
+    if(!chartReady||!Number.isInteger(dz)||!Number.isInteger(dn)||Math.abs(dz)+Math.abs(dn)!==1)return false;
+    const r=pin||chain;if(!r)return false;const next=M.get(key(r[0]+dz,r[1]+dn));if(!next)return false;
+    selectedState=null;pin=next;zoomTo(next,Math.max(34,view.s),undefined,true);showCard(next);plotChain(next);return true;
+  };
   /* canvases follow the browser window: width of the card, height limited to ~78 % of the window */
   const resize = () => {
     const w = Math.round(cv.getBoundingClientRect().width), h = Math.round(Math.min(w * 0.62, innerHeight * 0.78, 1100));
