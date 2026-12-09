@@ -1,0 +1,4 @@
+"use","nuclide","value","uncertainty","unit","quantity","label","facility","year","reference","note","uncertainty_status","input_origin"
+"true","104Tc[g]","-82578.3","2.2","keV","me","JYFLTRAP 104–106Tc","JYFLTRAP","2025","https://doi.org/10.1103/kksz-prtb","arXiv:2505.15625v2 Table I; published example, not independent of AME2026; no cross-input covariance supplied.","reported","published-example"
+"true","105Tc[g]","-82196.1","8.6","keV","me","JYFLTRAP 104–106Tc","JYFLTRAP","2025","https://doi.org/10.1103/kksz-prtb","arXiv:2505.15625v2 Table I; published example, not independent of AME2026; no cross-input covariance supplied.","reported","published-example"
+"true","106Tc[g]","-79736.1","1.8","keV","me","JYFLTRAP 104–106Tc","JYFLTRAP","2025","https://doi.org/10.1103/kksz-prtb","arXiv:2505.15625v2 Table I; published example, not independent of AME2026; no cross-input covariance supplied.","reported","published-example"

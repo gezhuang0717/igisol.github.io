@@ -107,11 +107,17 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert axes.is_checked()!=initial_axes
             page.keyboard.press("a")
             assert axes.is_checked()==initial_axes
+            wc.focus()
             page.keyboard.press("Shift+/")
             palette=chart.locator("dialog.nc-workspace-dialog[open]")
             palette.wait_for(state="visible")
             palette.locator("input").fill("mass excess")
             assert palette.locator("button.nc-workspace-command").count()>=1
+            page.keyboard.press("Escape")
+            palette.wait_for(state="hidden")
+            wc.focus()
+            page.keyboard.press("/")
+            palette.wait_for(state="visible")
             page.keyboard.press("Escape")
             palette.wait_for(state="hidden")
             wc.focus()
@@ -142,6 +148,52 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             print("PASS command palette, focused shortcuts and independent chart route",flush=True)
             assert chart.locator("[name=nc-search]").input_value()=="100Sn","Default search must be a real editable value"
             assert chart.locator(".nc-card").is_hidden(),"Default text must not open the card automatically"
+            # The actual page must scroll to the chart, not just redraw an off-screen canvas.
+            search=chart.locator("[name=nc-search]")
+            chart_visible="""()=>{const r=document.querySelector('#nuclide-chart canvas.nc-canvas').getBoundingClientRect();return r.top>=-2&&r.top<innerHeight*.35&&r.bottom<=innerHeight+3}"""
+            for viewport in [{"width":1200,"height":900},{"width":390,"height":844}]:
+                page.set_viewport_size(viewport)
+                search.fill("100Sn")
+                search.press("Enter")
+                page.wait_for_function(chart_visible,timeout=10000)
+                assert chart.locator(".nc-card").is_visible()
+                assert wc.evaluate("(c)=>document.activeElement===c")
+                search.fill("96Ag")
+                chart.locator("[data-nc=search-zoom]").click()
+                page.wait_for_function(chart_visible,timeout=10000)
+                assert chart.locator(".nc-card").is_visible()
+                for command in ["in","out","fit"]:
+                    chart.locator("[data-nc="+command+"]").click()
+                    page.wait_for_function(chart_visible,timeout=10000)
+                    assert wc.evaluate("(c)=>document.activeElement===c"),command
+                assert chart.locator(".nc-card").is_hidden()
+            page.set_viewport_size({"width":1200,"height":900})
+            search.fill("100Sn")
+            print("PASS search button/Enter and zoom in/out/whole chart reveal canvas on desktop and phone",flush=True)
+            measured_panel=chart.locator(".nc-measured")
+            measured_panel.locator("summary").first.click()
+            published=measured_panel.locator(".nc-published-mass-examples")
+            opt=published.locator("[name=nc-mass-published-enable]")
+            choice=published.locator("[name=nc-mass-published-set]")
+            load=published.locator("[data-mass=published-example]")
+            assert not opt.is_checked() and choice.is_disabled() and load.is_disabled()
+            opt.check()
+            choice.select_option("ag95-97")
+            load.click()
+            page.wait_for_function("()=>document.querySelector('.nc-mass-published-status').dataset.loadedRows==='4'",timeout=60000)
+            inputs=measured_panel.locator("tbody [data-field=nuclide]")
+            assert inputs.count()==4
+            assert set(inputs.evaluate_all("(els)=>els.map(e=>e.value)"))=={"95Ag[g]","96Ag[g]","96Ag[m]","97Ag[g]"}
+            assert chart.locator("[name=nc-pchain]").input_value()=="Z"
+            assert chart.locator("[name=nc-pq]").input_value()=="me"
+            assert chart.locator("[data-series=loaded]").is_checked()
+            load.click()
+            page.wait_for_function("()=>document.querySelector('.nc-mass-published-status').textContent.includes('overlaps')",timeout=60000)
+            assert inputs.count()==4
+            measured_panel.locator("[data-mass=clear]").click()
+            opt.uncheck()
+            measured_panel.locator("summary").first.click()
+            print("PASS opt-in published Ag mass example, exact four states, chain focus and duplicate protection",flush=True)
             colour=chart.locator("[name=nc-colour]")
             classes=chart.locator("[name=nc-classes]")
             edges=chart.locator("[name=nc-class-edges]")

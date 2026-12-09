@@ -1343,6 +1343,15 @@
   function openImpact(id='all'){if(!inputTable)return;measured?.flush();impactPage=0;impactQ.value='all';impactInputs();impactInput.value=inputTable.active.has(id)?id:'all';if(!impact.open)impact.showModal();impactLoad();}
   root.querySelector('[data-mass=impact]').onclick=()=>openImpact();
   root.addEventListener('zg-mass-impact',e=>openImpact(e.detail.id));
+  root.addEventListener('zg-mass-published-example',e=>{
+    const d=e.detail,r=M.get(key(d.Z,d.N));if(!chartReady||!r)return;
+    chainInput('range').checked=false;root.querySelector('.nc-prange-in').hidden=true;
+    pchain.value='Z';pq.value='me';chainInput('xscale').value='data';chainInput('yscale').value='data';
+    root.querySelector('[data-series=ame]').checked=true;
+    root.querySelector('[data-series=loaded]').checked=true;
+    root.querySelector('[data-series=hybrid]').checked=true;
+    chainInput('err').checked=true;plotChain(r);
+  });
   impactInput.onchange=()=>{impactPage=0;impactRender();};
   impactQ.onchange=()=>{impactPage=0;impactRender();};impactM.onchange=()=>{impactPage=0;impactLoad();};
   impact.addEventListener('click',e=>{
@@ -1813,7 +1822,7 @@
     if(!chartReady)return;e.preventDefault();cancelAnimationFrame(anim);
     const p=chartPoint(e);chartFitted=false;view=chartZoomAt(view,view.s*(e.deltaY<0?1.15:1/1.15),p.x,p.y,H());draw();
   },{passive:false});
-  const zoomBy=f=>{if(!chartReady)return;cancelAnimationFrame(anim);chartFitted=false;view=chartZoomAt(view,view.s*f,W()/2,H()/2,H());draw();};
+  const zoomBy=f=>{if(!chartReady)return;cancelAnimationFrame(anim);chartFitted=false;view=chartZoomAt(view,view.s*f,W()/2,H()/2,H());draw();revealChart();};
   root.querySelector('[name=nc-cell-labels]')?.addEventListener('change',()=>draw());
   root.querySelector('[name=nc-dim-excluded]')?.addEventListener('change',()=>draw());
   root.querySelector('[name=nc-axis-scale]')?.addEventListener('change',()=>draw());
@@ -1825,7 +1834,7 @@
   });
   root.querySelector("[data-nc=in]").onclick=()=>zoomBy(1.4);
   root.querySelector("[data-nc=out]").onclick=()=>zoomBy(1/1.4);
-  root.querySelector("[data-nc=fit]").onclick = () => { pin = null; showCard(null); fit(); };
+  root.querySelector("[data-nc=fit]").onclick = () => { if(!chartReady)return;pin = null; showCard(null); fit(); revealChart(); };
   root.querySelector("[data-nc=random]").onclick = () => { const p = rows.filter(pass), r = p[Math.floor(Math.random() * p.length)]; if (!r) return; pin = r; zoomTo(r); showCard(r); plotChain(r); };
   sel.innerHTML = window.ZGMassQuantityMenu.html(Object.fromEntries(Object.entries(MODES).map(([k,m])=>[k,m.label])),T);
   sel.value=mode;
@@ -1873,7 +1882,7 @@
       else if (k === "n") { npar = CL.nextParity(npar); if (nS) nS.value = npar; refresh(); say("hk_npar", T["par_" + npar]); }
       else if (k === "i") { isoMark = !isoMark; if (isoC) isoC.checked = isoMark; draw(); say("hk_iso", onoff(isoMark)); }
       else if (k === "d") { let i = sel.selectedIndex, n = sel.options.length; do { i = (i + 1) % n; } while (sel.options[i].value === "mine" && !USER.map.size && n > 1); sel.selectedIndex = i; sel.onchange(); say("hk_mode", sel.options[i].text); }
-      else if (k === "g") { pin = null; showCard(null); fit(); }
+      else if (k === "g") { if(chartReady){pin = null; showCard(null); fit(); revealChart();} }
       else if (k === "s") search.focus();
       else used = false;
       if (used) e.preventDefault();
@@ -2282,15 +2291,21 @@
   function searchAndZoom(){
     if(!chartReady||!catalog)return false;
     search.setCustomValidity("");
-    if(!search.value.trim()){if(pin){zoomTo(pin,Math.max(34,view.s),undefined,true);return true;}search.focus();return false;}
+    if(!search.value.trim()){if(pin){search.blur();zoomTo(pin,Math.max(34,view.s),undefined,true);revealChart();return true;}search.focus();return false;}
     try {
       const state=lookupDisplayState(catalog,search.value);
       const r=state&&M.get(key(state.Z,state.N));if(!r)throw new Error(T.notfound);
       selectedState=state.id;pin=r;
       search.blur();zoomTo(r,Math.max(34,view.s),undefined,true);showCard(r);plotChain(r);
-      if(cv.getBoundingClientRect().width<=640)cv.scrollIntoView({block:"start",behavior:"auto"});
+      revealChart();
       return true;
     } catch(error) {search.setCustomValidity(error.message);search.reportValidity();return false;}
+  }
+  // Explicit chart navigation must reveal the actual canvas at every viewport width.
+  // Focus the chart for subsequent hotkeys without a competing browser scroll.
+  function revealChart(){
+    cv.focus?.({preventScroll:true});
+    cv.scrollIntoView({block:"start",inline:"nearest",behavior:"instant"});
   }
   search.addEventListener("input",()=>search.setCustomValidity(""));
   search.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();searchAndZoom();}});

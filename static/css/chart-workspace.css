@@ -2,3 +2,6 @@
 
 /* Close belongs to the card header, not its chart-stage containing block. */
 .nc .nc-card .nc-head{display:flex;align-items:flex-start;gap:.45rem;min-width:0;flex-wrap:nowrap}.nc .nc-card .nc-head-text{flex:1;min-width:0;overflow-wrap:anywhere}.nc .nc-card .nc-close{position:static;inset:auto;flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;box-sizing:border-box;margin:0 0 0 auto;padding:0;display:grid;place-items:center;line-height:1;font-size:1.55rem;touch-action:manipulation}.nc .nc-card .nc-close:focus-visible{outline:2px solid currentColor;outline-offset:-3px}.nc-mine-unit-legend{overflow-wrap:anywhere;max-width:100%}
+
+/* Keep explicit search/zoom navigation below the fixed site header. */
+.nc .nc-canvas{scroll-margin-block-start:5rem}
