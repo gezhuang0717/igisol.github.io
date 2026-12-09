@@ -135,6 +135,14 @@ jobs:
           theme=$(python -c "import yaml;print(yaml.safe_load(open('site.yaml'))['live_theme'])")
           rm -rf public && mv "builds/$theme" public
           cp -R builds/react public/react
+      - name: Add independent six-language CoN_PT sharing page (no data duplication)
+        run: |
+          mkdir -p "$RUNNER_TEMP/conpt-common"
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/2b0832d2477d910e6b121d680612cf46cc6d6d5b/tools/CoN_PT_install.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_install.py"
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/2b0832d2477d910e6b121d680612cf46cc6d6d5b/tests/CoN_PT_browser.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py"
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_install.py")" = 'f2745aca41622bc84a373ac08bd48df7245c4a59'
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py")" = '9b22b4a23e7df548ed05e3bc41ef207fb75fb97f'
+          python "$RUNNER_TEMP/conpt-common/CoN_PT_install.py" --build-tree --root public --base-url "$SITE_BASE_URL"
       - name: Final internal HTML, CSS and image links
         run: python tools/publish.py links --base-url "$SITE_BASE_URL"
       - name: Real browser chart export acceptance
@@ -143,6 +151,7 @@ jobs:
           python -m pip install playwright==1.58.0
           python -m playwright install --with-deps chromium
           python tests/chart_exports_browser.py public "$SITE_BASE_URL"
+          python "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py" --built public --base-url "$SITE_BASE_URL"
       - uses: actions/upload-artifact@v4
         with:
           name: validated-website
@@ -177,3 +186,41 @@ jobs:
       - id: retry
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
+
+  conpt-live:
+    needs: deploy
+    if: always() && needs.deploy.result == 'success' && github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.58.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Verify the deployed six-language mirror against real public assets
+        run: |
+          mkdir -p "$RUNNER_TEMP/conpt-common"
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/2b0832d2477d910e6b121d680612cf46cc6d6d5b/tools/CoN_PT_install.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_install.py"
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/2b0832d2477d910e6b121d680612cf46cc6d6d5b/tests/CoN_PT_browser.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py"
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_install.py")" = 'f2745aca41622bc84a373ac08bd48df7245c4a59'
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py")" = '9b22b4a23e7df548ed05e3bc41ef207fb75fb97f'
+          owner=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          repo="${GITHUB_REPOSITORY#*/}"
+          base="https://${owner}.github.io/"
+          [ "$repo" = "${owner}.github.io" ] || base="${base}${repo}/"
+          # Pages can briefly serve the previous build. Check the actual route before the browser suite.
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsSL --max-time 25 "${base}CoN_PT/?check=$attempt" | grep -q 'conpt-language'; then break; fi
+            sleep 10
+          done
+          python "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py" --live --base-url "$base"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CoN_PT-live-evidence
+          path: conpt-evidence/
+          if-no-files-found: warn
