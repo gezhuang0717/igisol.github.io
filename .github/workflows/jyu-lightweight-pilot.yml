@@ -39,6 +39,12 @@ jobs:
           python tools/site.py facilities-build
           python tools/site.py export-react
           python tools/jyu_sync.py --self-test
+      - name: Real Apache encoding repair and rollback (mixed plaintext and gzip)
+        run: |
+          mkdir -p pilot-evidence
+          sudo apt-get update -q
+          sudo apt-get install -y apache2
+          sudo "$(command -v python)" tools/test_JYU_fix_encoding.py | tee pilot-evidence/apache-encoding.log
       - name: Build full reference with JYU base
         run: |
           python tools/publish.py check --base-url "$SITE_BASE_URL"
@@ -73,7 +79,7 @@ jobs:
           mkdir -p pilot-package
           python tools/jyu_sync.py --package light pilot-package/site.zip
           cp pilot-evidence/storage-report.json pilot-package/
-          cp tools/JYU_LIGHTWEIGHT_PILOT.md pilot-package/
+          cp tools/JYU_LIGHTWEIGHT_PILOT.md tools/JYU_fix_encoding.py pilot-package/
           (cd pilot-package && sha256sum site.zip > site.sha256)
       - uses: actions/upload-artifact@v4
         if: always()

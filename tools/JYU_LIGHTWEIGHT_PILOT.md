@@ -21,3 +21,19 @@ Do not apply the pilot ZIP to the personal JYU site. Promotion to the canonical
 personal repository and a verified migration plan for existing files are required.
 The existing installer never deletes paths missing from a new manifest. Do not
 remove react/, facilities/, data/, or any user research data by prefix.
+
+## Existing JYU MIME repair (independent of candidate installation)
+Download JYU_fix_encoding.py to your Mac and run via SSH stdin. It defaults to
+HTML-only; --include-json also audits and repairs the legacy root JSON mapping.
+
+```bash
+ssh zgexy@jalava.cc.jyu.fi 'python3 -I -u - --preview --include-json' < ~/Downloads/JYU_fix_encoding.py
+ssh zgexy@jalava.cc.jyu.fi 'python3 -I -u - --apply --include-json' < ~/Downloads/JYU_fix_encoding.py
+ssh zgexy@jalava.cc.jyu.fi 'python3 -I -u - --verify' < ~/Downloads/JYU_fix_encoding.py
+```
+
+The local Apache integration test verified 156/156 routes, including mixed genuine
+compressed and plaintext files, both URL forms, exact preservation and rollback.
+The script does not authenticate itself to JYU. A fresh audit of managed rules is
+required after any future content-format change; this pilot does not authorize
+production deployment or obsolete file deletion.
