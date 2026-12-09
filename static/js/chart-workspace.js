@@ -154,6 +154,8 @@ function palette(help=false){
 actions.palette=()=>palette(false);actions.help=()=>palette(true);
 field.addEventListener("input",render);
 field.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();list.querySelector("button")?.click();}});
+// Explicit Escape handling: search inputs may consume the native dialog cancel.
+dialog.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.isComposing&&dialog.open){e.preventDefault();e.stopPropagation();dialog.close();}},true);
 dialog.addEventListener("close",()=>{if(previous?.isConnected)previous.focus({preventScroll:true});});
 bar.append(btn(t("popout"),()=>popup("chart")),btn(t("plot"),()=>popup("plot")),btn(t("fullscreen"),full),btn(t("palette"),()=>palette()),btn(t("help"),()=>palette(true)),status,fallback,popupNotice);
 if(hotkeys){const extra=mk("p","A · L · B · V · 0–9 · + / − · ↑ ↓ ← → · F · W · X · Y · Shift+X · / · ?","nc-workspace-keys zg-small");extra.setAttribute("aria-label",aux[6]);bar.after(extra);}
