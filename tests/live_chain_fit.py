@@ -4,6 +4,21 @@ import csv, io, json, math, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 base=sys.argv[1].rstrip("/")+"/"
+
+# Candidate mode changes the browser response only, not the public webroot.
+candidate="--candidate" in sys.argv[2:]
+def candidate_route(context):
+    if not candidate:return
+    assets={name:(Path(__file__).resolve().parents[1]/"static/js"/name).read_bytes() for name in ("nuclide-chart.js","measured-masses-ui.js","chart-workspace.js")}
+    import re
+    from urllib.parse import urlsplit
+    def serve(route):
+        path=urlsplit(route.request.url).path
+        name=path.rsplit("/",1)[-1]
+        if urlsplit(route.request.url).netloc!=urlsplit(base).netloc or name not in assets:return route.continue_()
+        route.fulfill(status=200,content_type="application/javascript",body=assets[name])
+    context.route(re.compile(r"/js/(?:nuclide-chart|measured-masses-ui|chart-workspace)\.js(?:\?.*)?$"),serve)
+
 out=Path("live-chain-fit-evidence");out.mkdir(exist_ok=True)
 cases=[("116Sn","Z",50,60,70,"frdm2012","frdm",1200,900),
        ("96Ag","N",49,43,51,"ws4","ws4",390,844),
@@ -15,6 +30,7 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(headless=True)
     for name,ch,coord,lo,hi,model,label,width,height in cases:
         ctx=browser.new_context(viewport={"width":width,"height":height},accept_downloads=True,service_workers="block")
+        candidate_route(ctx)
         page=ctx.new_page()
         errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
@@ -73,5 +89,5 @@ with sync_playwright() as pw:
     browser.close()
 (out/"results.json").write_text(json.dumps(records,indent=2))
 passed=sum(c["pass"] for r in records for c in r["checks"])
-print("LIVE FIT ACCEPTANCE",base,passed,"/ 9",flush=True)
+print("CANDIDATE FIT ACCEPTANCE" if candidate else "LIVE FIT ACCEPTANCE",base,passed,"/ 9",flush=True)
 sys.exit(0 if passed==9 and all(not r["page_errors"] for r in records) else 1)

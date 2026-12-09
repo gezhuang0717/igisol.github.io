@@ -1,0 +1,47 @@
+name: Candidate Lab browser acceptance against public pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/candidate-lab-check.yml'
+      - 'tests/live_chain_fit.py'
+      - 'tests/live_lab_check.py'
+permissions:
+  contents: read
+jobs:
+  browser-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: Main
+            url: https://gezhuang0717.github.io/
+          - site: Traps
+            url: https://gezhuang0717.github.io/traps.github.io/
+          - site: IGISOL
+            url: https://gezhuang0717.github.io/igisol.github.io/
+          - site: JYU
+            url: https://users.jyu.fi/~zgexy/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.58.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Validate selected-range fit with common corrected scripts in browser only
+        run: python tests/live_chain_fit.py "${{ matrix.url }}" --candidate
+      - name: Verify Clear, tin and popup with corrected scripts
+        if: always() && (matrix.site == 'IGISOL' || matrix.site == 'JYU')
+        run: python tests/live_lab_check.py "${{ matrix.url }}" --candidate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-lab-${{ matrix.site }}
+          path: |
+            live-chain-fit-evidence/
+            live-lab-evidence/
+          if-no-files-found: warn

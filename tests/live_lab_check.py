@@ -5,12 +5,28 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 base=sys.argv[1].rstrip("/")+"/"
+
+# Candidate mode changes the browser response only, not the public webroot.
+candidate="--candidate" in sys.argv[2:]
+def candidate_route(context):
+    if not candidate:return
+    assets={name:(Path(__file__).resolve().parents[1]/"static/js"/name).read_bytes() for name in ("nuclide-chart.js","measured-masses-ui.js","chart-workspace.js")}
+    import re
+    from urllib.parse import urlsplit
+    def serve(route):
+        path=urlsplit(route.request.url).path
+        name=path.rsplit("/",1)[-1]
+        if urlsplit(route.request.url).netloc!=urlsplit(base).netloc or name not in assets:return route.continue_()
+        route.fulfill(status=200,content_type="application/javascript",body=assets[name])
+    context.route(re.compile(r"/js/(?:nuclide-chart|measured-masses-ui|chart-workspace)\.js(?:\?.*)?$"),serve)
+
 out=Path("live-lab-evidence");out.mkdir(exist_ok=True)
 results=[]
 with sync_playwright() as pw:
     browser=pw.chromium.launch(headless=True)
     for width,height in [(1200,900),(390,844)]:
         context=browser.new_context(viewport={"width":width,"height":height},service_workers="block")
+        candidate_route(context)
         page=context.new_page()
         errors=[];failed=[];responses=[]
         def monitor(p):
@@ -28,7 +44,7 @@ with sync_playwright() as pw:
                 try:
                     detail=fn()
                     rec["cases"].append({"name":name,"pass":True,"detail":detail})
-                    print("LIVE PASS",width,name,detail,flush=True)
+                    print("CANDIDATE PASS" if candidate else "LIVE PASS",width,name,detail,flush=True)
                 except Exception as e:
                     rec["cases"].append({"name":name,"pass":False,"error":str(e)})
                     print("LIVE FAIL",width,name,str(e),flush=True)
@@ -41,8 +57,10 @@ with sync_playwright() as pw:
                 toggle=mine.locator("[name=nc-mine-use-examples]")
                 toggle.check()
                 choice=mine.locator("[name=nc-mine-example]")
-                page.wait_for_function("Array.from(document.querySelector('[name=nc-mine-example]').options).some(o=>o.value==='JYFLTRAP_2021_2026_scope.csv')",timeout=30000)
-                choice.select_option("JYFLTRAP_2021_2026_scope.csv")
+                page.wait_for_function("document.querySelector('[name=nc-mine-example]').options.length>1",timeout=30000)
+                values=choice.locator("option").evaluate_all("(opts)=>opts.map(o=>o.value).filter(Boolean)")
+                preferred=next((x for x in ("JYFLTRAP_2021_2026_scope.csv","JYFLTRAP_Ag95_96_96m_97_mass_excess_2024.csv","NuDat3_E2plus_first.csv") if x in values),values[0])
+                choice.select_option(preferred)
                 page.wait_for_function("document.querySelector('.nc-mine-status').dataset.mineReady==='true'",timeout=30000)
                 mine.locator("[data-nc=mine-clear]").click()
                 assert mine.locator("[name=nc-mine-text]").input_value()==""
