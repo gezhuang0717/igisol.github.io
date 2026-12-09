@@ -52,7 +52,7 @@
       button.addEventListener('click',async()=>{
         if(!enable.checked||busy||button.disabled)return;
         if(timer)update();
-        const token=++request,before=revision,chosen=choice.value;busy=true;delete info.dataset.loadedRows;delete info.dataset.loadedExample;info.textContent=labels[7];sync();
+        const token=++request,before=revision,chosen=choice.value;busy=true;delete info.dataset.loadedRows;delete info.dataset.loadedExample;delete info.dataset.plotReady;delete info.dataset.plottedGround;delete info.dataset.plottedIsomer;info.textContent=labels[7];sync();
         try{
           const response=await fetch(url());if(!response.ok)throw Error('HTTP '+response.status);
           const input=MM.parse(await response.text());
@@ -63,10 +63,15 @@
           if(normalized.some(r=>existing.has(r.id))||new Set(normalized.map(r=>r.id)).size!==normalized.length){info.textContent=labels[6];return;}
           acceptRows(input,true);
           root.querySelector('[data-series=loaded]').checked=true;root.querySelector('[data-series=hybrid]').checked=true;
-          onchange(table);
           const first=normalized.find(r=>r.state.source_state_index===0)||normalized[0];
-          root.dispatchEvent(new CustomEvent('zg-mass-published-example',{detail:{Z:first.state.Z,N:first.state.N,nuclide:first.state.A+first.state.element,rows:input.length}}));
-          info.textContent=labels[5]+' '+input.length+' · '+auditLabels[4];info.dataset.loadedExample=chosen;info.dataset.loadedRows=String(input.length);
+          const detail={Z:first.state.Z,N:first.state.N,Ns:normalized.map(r=>r.state.N),stateIds:normalized.map(r=>r.id),nuclide:first.state.A+first.state.element,rows:input.length};
+          const receipt=root.zgFocusMassExample?.(detail);
+          info.dataset.loadedExample=chosen;info.dataset.loadedRows=String(input.length);
+          info.dataset.plottedGround=String(receipt?.ground||0);info.dataset.plottedIsomer=String(receipt?.isomer||0);
+          const expectedGround=normalized.filter(r=>!r.state.source_state_index).length,expectedIsomer=normalized.length-expectedGround;
+          const complete=receipt&&receipt.ground===expectedGround&&receipt.isomer===expectedIsomer&&receipt.renderedGround>=expectedGround&&receipt.renderedIsomer>=expectedIsomer;
+          info.dataset.plotReady=String(!!complete);
+          info.textContent=complete?labels[5]+' '+input.length+' · '+(T.loaded_plot_counts||'Plotted input ground states: {g}; isomers: {m}.').replace('{g}',receipt.ground).replace('{m}',receipt.isomer):(T.loaded_plot_empty||'Inputs loaded; plot not verified. Check quantity and filters.');
         }catch(e){if(token===request)info.textContent=labels[8]+' '+message(e);}
         finally{if(token===request){busy=false;sync();}}
       });
@@ -158,7 +163,7 @@
           case 'csv':host.zgExport.save(new Blob(['\uFEFF'+MM.csv(raw)],{type:'text/csv;charset=utf-8'}),'measured-mass-inputs-'+host.zgExport.stamp()+'.csv');break;
           case 'add':if(raw.length>=MM.MAX_ROWS)throw new Error('limit');raw.push({nuclide:'',value:'',uncertainty:'',unit:'keV',quantity:'me',label:'New',use:true});page=Math.floor((raw.length-1)/50);update();render();break;
           case 'demo':{if(raw.length>=MM.MAX_ROWS)throw new Error('limit');const a=base(50,66);if(!a)throw new Error('identity');raw.push({nuclide:'116Sn[g]',value:String(a.v+10),uncertainty:'1',unit:'keV',quantity:'me',reference:'SYNTHETIC +10 keV test; not a measurement',use:true});page=Math.floor((raw.length-1)/50);root.querySelector('[data-series=loaded]').checked=true;root.querySelector('[data-series=hybrid]').checked=true;update();render();break;}
-          case 'clear':replace([]);if(published?.dataset.publishedMassBase){const inf=published.querySelector('.nc-mass-published-status');inf.textContent='';delete inf.dataset.loadedRows;delete inf.dataset.loadedExample;published.querySelector('[data-mass-published-plot]').hidden=true;}break;
+          case 'clear':replace([]);if(published?.dataset.publishedMassBase){const inf=published.querySelector('.nc-mass-published-status');inf.textContent='';delete inf.dataset.loadedRows;delete inf.dataset.loadedExample;delete inf.dataset.plotReady;delete inf.dataset.plottedGround;delete inf.dataset.plottedIsomer;published.querySelector('[data-mass-published-plot]').hidden=true;}break;
           case 'save':localStorage.setItem(storageKey,JSON.stringify({schema:1,rows:raw,policy:policy.value}));error.textContent=T.loaded_saved;break;
           case 'restore':{const data=JSON.parse(localStorage.getItem(storageKey)||'null');if(data?.schema!==1)throw new Error('storage');const rows=MM.parse(JSON.stringify(data.rows));policy.value=data.policy==='weighted'?'weighted':'last';replace(rows);break;}
           case 'forget':localStorage.removeItem(storageKey);error.textContent=T.loaded_forgot;break;

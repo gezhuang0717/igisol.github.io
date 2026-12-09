@@ -72,13 +72,80 @@ def csv_check(path, fields):
     assert all(len(r)==len(rows[0]) for r in rows[1:]), path
     return rows
 
+
+def measured_plot_acceptance(page, temp):
+    """Test actual numerical points and rendered markers, not merely loaded rows."""
+    chart=page.locator("#nuclide-chart")
+    panel=chart.locator(".nc-measured")
+    if panel.get_attribute("open") is None: panel.locator("summary").first.click()
+    pub=panel.locator(".nc-published-mass-examples")
+    opt=pub.locator("[name=nc-mass-published-enable]")
+    choice=pub.locator("[name=nc-mass-published-set]")
+    load=pub.locator("[data-mass=published-example]")
+    info=pub.locator(".nc-mass-published-status")
+    canvas=chart.locator("canvas.nc-plot").first
+    expected={
+      "ag95-97":{(47,48,"g"):(-59743.3,1.4),(47,49,"g"):(-64656.69,.95),(47,49,"m"):(-64541.7,1.5),(47,50,"g"):(-70935.3,1.4)},
+      "cu76":{(29,47,"g"):(-51011.4,2),(29,47,"m"):(-50946.6,1.4)},
+      "br84":{(35,49,"g"):(-77767.1,1.6),(35,49,"m"):(-77573.5,2.2)},
+      "tc104-106":{(43,61,"g"):(-82578.3,2.2),(43,62,"g"):(-82196.1,8.6),(43,63,"g"):(-79736.1,1.8)},
+      "pd115":{(46,69,"g"):(-80420.5,1.8),(46,69,"m"):(-80333.7,2.3)}
+    }
+    for width in [1200,390]:
+        page.set_viewport_size({"width":width,"height":900 if width==1200 else 844})
+        for name,values in expected.items():
+            panel.locator("[data-mass=clear]").click()
+            opt.check()
+            choice.select_option(name)
+            # Deliberately leave stale filters and sigma caps from previous use.
+            chart.locator("[name=nc-exp-filter]").select_option("affected")
+            chart.locator("[name=nc-max-sigma]").fill("0.001")
+            load.click()
+            page.wait_for_function("(x)=>{const s=document.querySelector('.nc-mass-published-status');return s.dataset.loadedExample===x[0]&&s.dataset.loadedRows===String(x[1])}",arg=[name,len(values)],timeout=60000)
+            assert info.get_attribute("data-plot-ready")=="true",(width,name,info.inner_text())
+            g=sum(s=="g" for _,_,s in values)
+            m=len(values)-g
+            assert int(canvas.get_attribute("data-rendered-loaded-count"))==g,(width,name,canvas.get_attribute("data-rendered-loaded-count"))
+            assert int(canvas.get_attribute("data-rendered-isomer-count"))==m,(width,name)
+            rect=json.loads(canvas.get_attribute("data-plot-rect"))
+            assert rect["width"]>60 and rect["height"]>100,(width,name,rect)
+            export=get_download(page,chart.locator("[data-nc=pcsv]"),temp,"mass-plot-"+str(width)+"-"+name,".csv")
+            with export.open(encoding="utf-8-sig",newline="") as stream: points=list(csv.DictReader(stream))
+            own=[r for r in points if r["panel"]=="value" and r["series"] in ("loaded","loaded-isomer")]
+            assert len(own)==len(values),(width,name,own)
+            for r in own:
+                key=(int(r["Z"]),int(r["N"]),r["state"])
+                v,e=values[key]
+                assert r["unit"]=="MeV" and abs(float(r["value"])*1000-v)<1e-7 and abs(float(r["uncertainty"])*1000-e)<1e-8,(width,name,r)
+                assert r["state_id"]==f"{key[0]}-{key[1]}-{0 if key[2]=='g' else 1}",r
+                assert r["visible_in_axis"].lower()=="true",r
+            assert any(r["panel"]=="residual" and r["series"]=="loaded" for r in points),(width,name,"missing comparison")
+            assert not any(r["panel"]=="residual" and r["series"]=="loaded-isomer" for r in points),"isomer compared with ground state"
+            if m:
+                chart.locator("[name=nc-show-isomer-me]").uncheck()
+                assert int(canvas.get_attribute("data-rendered-isomer-count"))==0,(width,name)
+                chart.locator("[name=nc-show-isomer-me]").check()
+                assert int(canvas.get_attribute("data-rendered-isomer-count"))==m,(width,name)
+            # A real derived plot must still contain points if the hybrid series
+            # is disabled while the duplicate-merge option remains enabled.
+            if name=="ag95-97":
+                chart.locator("[name=nc-pq]").select_option("sn")
+                chart.locator("[data-series=hybrid]").uncheck()
+                assert int(canvas.get_attribute("data-rendered-loaded-count"))>0,(width,name,"Sn new-only series empty")
+                assert int(canvas.get_attribute("data-rendered-isomer-count"))==0
+            print("PASS measured actual plotted/exported points",width,name,g,m,flush=True)
+        panel.locator("[data-mass=clear]").click()
+        opt.uncheck()
+    page.set_viewport_size({"width":1200,"height":900})
+
 with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
     temp=Path(tmp)
     url=BASE
     try:
         with sync_playwright() as pw:
             browser=pw.chromium.launch(headless=True,args=["--no-sandbox"])
-            page=browser.new_page(viewport={"width":1200,"height":900},accept_downloads=True,service_workers="block")
+            context=browser.new_context(viewport={"width":1200,"height":900},accept_downloads=True,service_workers="block")
+            page=context.new_page()
             page.route("**/*",local_asset)
             errors=[];page.on("pageerror",lambda e:(errors.append(str(e)),print("PAGEERROR",str(e),flush=True)))
             page.on("console",lambda msg:print("BROWSER",msg.type,msg.text,flush=True) if msg.type=="error" else None)
@@ -99,6 +166,16 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert chart.get_attribute("data-chart-ready")=="true", (chart.get_attribute("data-chart-error"),errors)
             page.wait_for_function("()=>document.querySelector('[data-nc-reaction-status]')?.dataset.ready==='ready'",timeout=90000)
             assert chart.get_attribute("data-active-evaluation")=="2026"
+            # Run measured-mass acceptance in an isolated page BEFORE unrelated palette/navigation tests.
+            audit=page.context.new_page()
+            audit.route("**/*",local_asset)
+            audit_errors=[]
+            audit.on("pageerror",lambda e:audit_errors.append(str(e)))
+            audit.goto(url+"lab/#nuclide-chart",wait_until="domcontentloaded",timeout=60000)
+            audit.wait_for_function("()=>document.querySelector('#nuclide-chart')?.dataset.chartReady==='true'",timeout=90000)
+            measured_plot_acceptance(audit,temp)
+            assert not audit_errors,audit_errors
+            audit.close()
             wc=chart.locator("canvas.nc-canvas")
             wc.focus()
             axes=chart.locator("[name=nc-axis-scale]")
@@ -195,6 +272,7 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert "covariance unavailable" in measured_panel.locator("tbody").inner_text()
             assert published.locator("[data-mass-published-source]").get_attribute("href")=="https://doi.org/10.1103/PhysRevLett.133.132503"
             assert published.locator("[data-mass-published-plot]").is_visible()
+            assert published.locator(".nc-mass-published-status").get_attribute("data-plot-ready")=="true"
             load.click()
             page.wait_for_function("()=>document.querySelector('.nc-mass-published-status').textContent.includes('overlaps')",timeout=60000)
             assert inputs.count()==4

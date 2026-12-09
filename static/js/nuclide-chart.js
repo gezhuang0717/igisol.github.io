@@ -1212,6 +1212,10 @@
   const referenceName=()=>['rms','mu','qmom'].includes(pq.value)?'IAEA LiveChart':['e2p','be2','beta2e'].includes(pq.value)?'NNDC B(E2)':pq.value==='mine'?T.mine_no_reference:EDITION.ame;
   const seriesMeta=(k,labels)=>{
     if(k==='mine')return {id:k,key:k,name:USER.typed?.label||T.m_mine,short:USER.typed?.label||T.m_mine,color:'#b41c81',shape:'diamond'};
+    if(k==='loaded-isomer'){
+      const style=labelStyle(labels),name=style.labels.join(' / ')+' · '+(T.loaded_isomer_series||'Measured isomer ME');
+      return {id:k,key:k+':'+style.key,labelKey:style.key,name,short:name,color:style.color,shape:'star',open:false};
+    }
     if(['loaded','hybrid'].includes(k)){
       const style=labelStyle(labels),name=style.labels.join(' / ')+(k==='hybrid'?' + '+EDITION.ame:'');
       return {id:k,key:k+':'+style.key,labelKey:style.key,name,short:name,color:style.color,shape:style[k],open:false};
@@ -1290,7 +1294,7 @@
     const box=root.querySelector('.nc-point-detail');
     if(!p){box.textContent='';return;}
     const inputs=humanInputs(p);
-    box.textContent=p.r[0]+p.r[1]+p.r[2]+' · '+p.source+' · '+(p.series==='mine'&&p.typed_provenance?importedText(p.typed_provenance):p.y+' ± '+(p.e??'—')+' '+(p.unit||PQ[pq.value][2]))+' · '+inputs+(p.referenceEstimated?' · '+T.model_reference_extrapolated:'');
+    box.textContent=p.r[0]+p.r[1]+p.r[2]+(p.nuclearState?'['+p.nuclearState+']':'')+' · '+p.source+' · '+(p.series==='mine'&&p.typed_provenance?importedText(p.typed_provenance):p.y+' ± '+(p.e??'—')+' '+(p.unit||PQ[pq.value][2]))+' · '+inputs+(p.referenceEstimated?' · '+T.model_reference_extrapolated:'');
   }
   function pointTable(){
     const d=root.querySelector('.nc-point-table');if(!d.open||!plotDomain)return;
@@ -1298,7 +1302,7 @@
     const limitBox=d.querySelector('[name=nc-pt-limit]'),allBox=d.querySelector('[name=nc-pt-all]');
     const wanted=allBox.checked?every.length:Math.max(1,Math.floor(Number(limitBox.value))||300),ps=every.slice(0,wanted);
     limitBox.disabled=allBox.checked;d.querySelector('.nc-pt-count').textContent=T.pt_count.replace('{n}',ps.length).replace('{total}',every.length);
-    d.querySelector('.nc-table-scroll').innerHTML='<table><thead><tr><th>Z,N</th><th>x</th><th>'+escape(PQ[pq.value][0])+'</th><th>σ</th><th>'+escape(T.point_source_inputs)+'</th></tr></thead><tbody>'+ps.map(p=>'<tr><td>'+p.r[0]+','+p.r[1]+'</td><td>'+p.x+'</td><td>'+p.y+(p.est?' #':'')+'</td><td>'+(p.e??'—')+'</td><td>'+escape(p.source)+'<br>'+escape(humanInputs(p))+'</td></tr>').join('')+'</tbody></table>';
+    d.querySelector('.nc-table-scroll').innerHTML='<table><thead><tr><th>Z,N</th><th>x</th><th>'+escape(PQ[pq.value][0])+'</th><th>σ</th><th>'+escape(T.point_source_inputs)+'</th></tr></thead><tbody>'+ps.map(p=>'<tr><td>'+p.r[0]+','+p.r[1]+(p.nuclearState?' ['+escape(p.nuclearState)+']':'')+'</td><td>'+p.x+'</td><td>'+p.y+(p.est?' #':'')+'</td><td>'+(p.e??'—')+'</td><td>'+escape(p.source)+'<br>'+escape(humanInputs(p))+'</td></tr>').join('')+'</tbody></table>';
   }
   root.querySelector('.nc-point-table').addEventListener('toggle',pointTable);
   root.querySelectorAll('.nc-point-table [name=nc-pt-limit], .nc-point-table [name=nc-pt-all]').forEach(el=>el.addEventListener('input',pointTable));
@@ -1343,17 +1347,31 @@
   function openImpact(id='all'){if(!inputTable)return;measured?.flush();impactPage=0;impactQ.value='all';impactInputs();impactInput.value=inputTable.active.has(id)?id:'all';if(!impact.open)impact.showModal();impactLoad();}
   root.querySelector('[data-mass=impact]').onclick=()=>openImpact();
   root.addEventListener('zg-mass-impact',e=>openImpact(e.detail.id));
-  root.addEventListener('zg-mass-published-example',e=>{
-    const d=e.detail,r=M.get(key(d.Z,d.N));if(!chartReady||!r)return;
+  // A loaded-table receipt is not a plotted-point receipt.
+  root.zgFocusMassExample=d=>{
+    const r=M.get(key(d.Z,d.N));if(!chartReady||!r)return {ground:0,isomer:0};
     chainInput('range').checked=false;root.querySelector('.nc-prange-in').hidden=true;
     pchain.value='Z';pq.value='me';chainInput('xscale').value='data';chainInput('yscale').value='data';
-    // A previous restrictive filter or manual sigma cap must not hide a teaching example.
     chainInput('exp-filter').value='all';chainInput('max-sigma').value='';
     root.querySelector('[data-series=ame]').checked=true;
     root.querySelector('[data-series=loaded]').checked=true;
     root.querySelector('[data-series=hybrid]').checked=true;
-    chainInput('err').checked=true;plotChain(r);
-  });
+    chainInput('err').checked=true;chainInput('residual').checked=true;
+    chainInput('show-isomer-me').checked=true;
+    if(Number(chainInput('dodge').value)===0)chainInput('dodge').value='0.12';
+    plotChain(r);
+    const ns=(d.Ns||[d.N]).filter(Number.isInteger);
+    chainInput('range').checked=true;root.querySelector('.nc-prange-in').hidden=false;
+    chainInput('c0').value=String(d.Z);chainInput('c1').value=String(d.Z);
+    chainInput('x0').value=String(Math.max(0,Math.min(...ns)-1));
+    chainInput('x1').value=String(Math.max(...ns)+1);
+    plotChain(r);
+    const selected=new Set(d.stateIds||[]);
+    const relevant=p=>!selected.size||selected.has(p.nuclearStateId||p.r[0]+'-'+p.r[1]+'-0');
+    const onAxis=p=>p.x>=plotDomain.x0&&p.x<=plotDomain.x1&&p.y>=plotDomain.y0&&p.y<=plotDomain.y1;
+    return {ground:plotPts.filter(p=>p.series==='loaded'&&relevant(p)&&onAxis(p)).length,isomer:plotPts.filter(p=>p.series==='loaded-isomer'&&relevant(p)&&onAxis(p)).length,renderedGround:Number(pc.dataset.renderedLoadedCount||0),renderedIsomer:Number(pc.dataset.renderedIsomerCount||0)};
+  };
+  root.addEventListener('zg-mass-published-example',e=>root.zgFocusMassExample(e.detail));
   impactInput.onchange=()=>{impactPage=0;impactRender();};
   impactQ.onchange=()=>{impactPage=0;impactRender();};impactM.onchange=()=>{impactPage=0;impactLoad();};
   impact.addEventListener('click',e=>{
@@ -1386,6 +1404,9 @@
     root.querySelector('[data-series-reference-label]').textContent='● ○# '+referenceName();
     root.querySelector('[data-series=ame]').disabled=pq.value==='mine';
     const hasNewGround=!!inputTable&&[...inputTable.active.values()].some(r=>!r.state.source_state_index);
+    const hasNewIsomer=!!inputTable&&[...inputTable.active.values()].some(r=>r.state.source_state_index>0);
+    const isomerControl=chainInput('show-isomer-me');
+    if(isomerControl)isomerControl.disabled=!hasNewIsomer||pq.value!=='me';
     [...inputTable?.active.values()||[]].filter(r=>!r.state.source_state_index).map(r=>MM.labels(r.value,inputTable)).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))).forEach(labels=>labelStyle(labels));
     for(const s of ['loaded','hybrid']){
       const control=root.querySelector('[data-series='+s+']');
@@ -1424,6 +1445,16 @@
       const r=centres.get(key(u.Z,u.N)),style=seriesMeta('mine');
       plotPts.push({r,x:xv(u.Z,u.N),y:u.value,e:u.sigma,est:u.estimated,g:group(u.Z,u.N),series:'mine',styleKey:style.key,labels:[u.label||T.m_mine],source:style.name,typed_provenance:u,valueObj:{v:u.value*1000,e:u.sigma===null?null:u.sigma*1000,est:false,uncertainty_model:'user-reported standard uncertainty; unknown stays unknown; no covariance supplied'}});
     }
+    // Direct isomer mass excess, separate from ground-state derived stencils.
+    if(advanced&&pq.value==='me'&&isomerControl?.checked&&hasNewIsomer){
+      for(const u of inputTable.active.values()){
+        if(!u.state.source_state_index||!belongs(u.state.Z,u.state.N)||!inX(u.state.Z,u.state.N))continue;
+        if(filter==='measured'&&u.est||maxSigma!=null&&(!Number.isFinite(u.e)||u.e>maxSigma))continue;
+        const r=centres.get(key(u.state.Z,u.state.N))||[u.state.Z,u.state.N,u.state.element,null,null,0,-97,'—','',null,'',[]];
+        const labels=MM.labels(u.value,inputTable),style=seriesMeta('loaded-isomer',labels);
+        plotPts.push({r,x:xv(u.state.Z,u.state.N),y:u.me/1000,e:u.e==null?null:u.e/1000,est:!!u.est,g:group(u.state.Z,u.state.N),series:'loaded-isomer',styleKey:style.key,labels,source:style.name,valueObj:u.value,dependencyValue:u.value,nuclearState:u.state.label,nuclearStateId:u.id});
+      }
+    }
     const modelKeys=selectedModels();
     const modelReason=modelKeys.length&&!advanced?T.loaded_cap:modelKeys.length&&['dme','hl','dmod',...EXPQ].includes(pq.value)?T.model_quantity:modelKeys.some(k=>modelErrors.has(k))?T.loaded_model_error:modelKeys.some(k=>!MOD[k])?T.loaded_model_loading:'';
     const modelNuclei=[];
@@ -1443,13 +1474,13 @@
     const seriesRank=s=>s.id==='ame'?0:s.id==='loaded'?1:s.id==='hybrid'?2:3;
     visibleSeries=[...new Map(plotPts.concat(modPts).map(p=>[p.styleKey,seriesMeta(p.series,p.labels)])).values()].sort((a,b)=>seriesRank(a)-seriesRank(b)||a.name.localeCompare(b.name));
     markerControls();
-    inputLegend=measured?measured.legend().filter(x=>plotPts.some(p=>['loaded','hybrid'].includes(p.series)&&Object.keys((p.dependencyValue||p.valueObj).terms||{}).some(id=>id.startsWith('loaded:'+x.id+':')))):[];
+    inputLegend=measured?measured.legend().filter(x=>plotPts.some(p=>['loaded','hybrid','loaded-isomer'].includes(p.series)&&Object.keys((p.dependencyValue||p.valueObj).terms||{}).some(id=>id.startsWith('loaded:'+x.id+':')))):[];
     root.querySelector('.nc-input-legend').textContent=inputLegend.map(x=>x.text).join(' · ');
     if(chainInput('band').checked){
       bands=CP.experimentalBands(plotPts);
     }
     if(chainInput('residual').checked&&!['hl','dme','dmod','beta2','atomic',...EXPQ].includes(pq.value)){
-      for(const p of plotPts.concat(modPts).filter(p=>!['ame','mine'].includes(p.series))){
+      for(const p of plotPts.concat(modPts).filter(p=>!['ame','mine','loaded-isomer'].includes(p.series))){
         const a=q[1](derived(p.r),p.r);if(!a)continue;
         const d=P.combine([1,p.valueObj],[-1,a]),model=!['loaded','hybrid'].includes(p.series);
         if(filter==='measured'&&d.est)continue;
@@ -1479,6 +1510,11 @@
         messages.push(zh?'模型比较需要少于或等于 6 条同时选择的核素链。':
           'Model comparison requires at most six simultaneously selected nuclide chains.');
       }
+      if(hasNewGround||hasNewIsomer){
+        const ground=plotPts.filter(p=>p.series==='loaded').length,isomer=plotPts.filter(p=>p.series==='loaded-isomer').length;
+        messages.push((T.loaded_plot_counts||'Plotted input ground-state points: {g}; isomers: {m}.').replace('{g}',ground).replace('{m}',isomer));
+        if(!ground&&!isomer&&!plotPts.some(p=>p.series==='hybrid'))messages.push(T.loaded_plot_empty||'No measured points in the selected quantity/filters.');
+      }
       seriesFeedback.textContent=messages.join(' · ');
       seriesFeedback.dataset.bandCount=String(bands.length);
       seriesFeedback.dataset.residualCount=String(residualPts.length);
@@ -1490,6 +1526,8 @@
     plotDomain=CP.chainExtent(plotPts,modPts,{xMode:chainInput('xscale').value,yMode:chainInput('yscale').value,fullX,errors:chainInput('axis-errors').checked,manual:Object.fromEntries(['x0','x1','y0','y1'].map(k=>[k,axisNumber('axis-'+k)]))});
     root.querySelector('.nc-axis-note').textContent=(plotDomain.warnings.length?T.axis_invalid+' · ':'')+T.axis_offscale;
     root.querySelector('.nc-manual-x').hidden=chainInput('xscale').value!=='manual';root.querySelector('.nc-manual-y').hidden=chainInput('yscale').value!=='manual';
+    pc.dataset.computedLoadedCount=String(plotPts.filter(p=>p.series==='loaded').length);
+    pc.dataset.computedIsomerCount=String(plotPts.filter(p=>p.series==='loaded-isomer').length);
     pc.setAttribute('aria-label',label+'; '+q[0]+'; x '+plotDomain.x0+'–'+plotDomain.x1+'; '+(plotPts.length+modPts.length)+' '+T.points);
     pointTable();resize();drawPlot();drawResidual();
   }
@@ -1523,6 +1561,8 @@
   }
   function drawPlot(c = pg, Wd = pc._cw, Hd = pc._ch, sc = 1) {
     const st=chainStyle(),lw=lineWidth()*st.lineWidth,mark=st.markerDiameter/7.2;
+    let renderedGround=0,renderedIsomer=0,renderedTotal=0;
+    if(c===pg){pc.dataset.renderedLoadedCount='0';pc.dataset.renderedIsomerCount='0';pc.dataset.renderedPointCount='0';}
     if (c === pg) pg.setTransform(pc.width / pc._cw, 0, 0, pc.height / pc._ch, 0, 0);
     c.clearRect(0, 0, Wd, Hd); c.fillStyle = sc > 1 ? "#fff" : "transparent"; if (sc > 1) c.fillRect(0, 0, Wd, Hd);
     if (!plotPts.length && !modPts.length) { c.fillStyle = "#888"; c.font = `${st.axisSize * sc}px system-ui`; c.fillText(chain ? T.loaded_no_points : T.p_hint, 20 * sc, 30 * sc); return; }
@@ -1545,14 +1585,14 @@
     const modeSetting=chainInput('linemode').value||'series',dodge=Math.max(0,Math.min(.4,Number(chainInput('dodge').value)||0)),shiftOf=series=>CP.seriesShift(series,dodge);   /* publication options: line mode and marker offset */
     drawBands(c,plotPts,px,py,sc);
     // Mixed calculations first, then the reference and new input centres.
-    const paintOrder=visibleSeries.slice().sort((a,b)=>(a.id==='loaded'?2:a.id==='ame'?1:0)-(b.id==='loaded'?2:b.id==='ame'?1:0));
+    const paintOrder=visibleSeries.slice().sort((a,b)=>(a.id==='loaded-isomer'?3:a.id==='loaded'?2:a.id==='ame'?1:0)-(b.id==='loaded-isomer'?3:b.id==='loaded'?2:b.id==='ame'?1:0));
     for(const s of paintOrder)for(const group of groups){
       const ps=plotPts.concat(modPts).filter(p=>inSeries(p,s)&&p.g===group);if(!ps.length)continue;
       const col=pointColor(ps[0],s);
       c.strokeStyle=col;c.lineWidth=(s.shape==='model'?1:1.2)*lw*sc;c.setLineDash(s.shape==='model'?[6*sc,4*sc]:s.id==='hybrid'?[2*sc,3*sc]:[]);
       const hybridSets=visibleSeries.filter(v=>v.id==='hybrid').length,lineMode=modeSetting==='revised'&&hybridSets>1?'changed':modeSetting,revisedLine=showLine&&s.id==='hybrid'&&(lineMode==='revised'||lineMode==='changed');   /* several input sets: each colours only its own changed segments */
       if(revisedLine){c.setLineDash([]);c.lineWidth=1.7*lw*sc;drawRevised(c,px,py,group,ps,lineMode);}
-      else if(showLine&&(s.id!=='loaded'||chainInput('import-lines')?.checked)&&(s.id!=='mine'||USER.typed?.rows.every(r=>!r.state||r.state==='g'||r.state==='coordinate'))){drawChainConnections(c,ps,px,py,sc);}c.setLineDash([]);
+      else if(showLine&&s.id!=='loaded-isomer'&&(s.id!=='loaded'||chainInput('import-lines')?.checked)&&(s.id!=='mine'||USER.typed?.rows.every(r=>!r.state||r.state==='g'||r.state==='coordinate'))){drawChainConnections(c,ps,px,py,sc);}c.setLineDash([]);
       for(const p of ps){
         if(p.x<x0||p.x>x1)continue;
         const xx=px(p.x+shiftOf(p.series)),yy=py(p.y),color=col;c.strokeStyle=color;c.fillStyle=color;
@@ -1561,6 +1601,7 @@
         const radius=(s.shape==='model'?1.8:multi?2.8:3.6)*mark*sc;
         const background=sc>1?'#fff':getComputedStyle(document.documentElement).getPropertyValue('--zg-card').trim()||'#fff';
         CP.paintMarker(c,s.shape,xx,yy,radius,color,p.est||s.open,background);
+        if(Number.isFinite(xx)&&Number.isFinite(yy)&&xx>=L&&xx<=Wd-R&&yy>=Tp&&yy<=Hd-B){renderedTotal++;if(p.series==='loaded')renderedGround++;if(p.series==='loaded-isomer')renderedIsomer++;}
         if(chainInput('reference-ring').checked&&chain&&p.r[0]===chain[0]&&p.r[1]===chain[1]){c.strokeStyle='#e5484d';c.lineWidth=1.5*sc;c.beginPath();c.arc(xx,yy,7*sc,0,6.283);c.stroke();}
       }
     }
@@ -1571,6 +1612,7 @@
     const legendLines=seriesLegendLines(Wd/sc);
     legendLines.forEach((line,i)=>{const y=(titleHeight(Wd/sc)+12+i*legendRow())*sc;if(line.first){c.fillStyle=legendColor(line.style);c.fillText(line.glyph||legendGlyph(line.style),L,y);}c.fillStyle=sc>1?'#222':ink;c.fillText(line.text,L+40*sc,y);});
     c.fillStyle=sc>1?'#222':ink;inputLegendLines(Wd/sc).forEach((text,i)=>c.fillText(text,L,(titleHeight(Wd/sc)+12+legendRow()*(legendLines.length+i))*sc));
+    if(c===pg){pc.dataset.renderedLoadedCount=String(renderedGround);pc.dataset.renderedIsomerCount=String(renderedIsomer);pc.dataset.renderedPointCount=String(renderedTotal);pc.dataset.plotRect=JSON.stringify({left:L,top:Tp,width:Wd-L-R,height:Hd-B-Tp});}
     if (plotHover && sc === 1 && plotHover.r) {
       const p = plotHover, value = p.series==='mine'&&p.typed_provenance?importedText(p.typed_provenance):p.e == null ? Number(p.y.toPrecision(7)).toString() : (([a,b])=>p.e>0?a+(p.est?'#':'')+' ± '+b:a)(fmtU(p.y,p.e));
       c.fillStyle=ink;c.textAlign='left';c.font=st.tickSize*12/11+'px system-ui';
@@ -1657,7 +1699,7 @@
     else if(e.key.startsWith('Arrow'))applyPlotView(CP.panExtent(plotDomain,e.key==='ArrowLeft'?-dx:e.key==='ArrowRight'?dx:0,e.key==='ArrowDown'?-dy:e.key==='ArrowUp'?dy:0));
   });
   pq.onchange = () => { if (["beta2", "dmod"].includes(pq.value) && !Object.keys(MOD).length) loadModels().then(() => plotChain()); const au = EXPQ.includes(pq.value) && MODES[pq.value].aux; if (au && !AUX[au]) loadAux(au).then(() => plotChain()).catch(() => plotChain()); plotChain(); };
-  root.querySelectorAll(".nc-prange input, [name=nc-lines], [name=nc-gap-lines], [name=nc-import-lines], [name=nc-err], [name=nc-reference-ring], [name=nc-linemode], [name=nc-dodge], [name=nc-muteame], [name=nc-merge], [name=nc-legendsplit]").forEach(el => el.addEventListener("input", () => plotChain()));
+  root.querySelectorAll(".nc-prange input, [name=nc-lines], [name=nc-gap-lines], [name=nc-import-lines], [name=nc-err], [name=nc-reference-ring], [name=nc-linemode], [name=nc-dodge], [name=nc-muteame], [name=nc-merge], [name=nc-legendsplit], [name=nc-show-isomer-me]").forEach(el => el.addEventListener("input", () => plotChain()));
   /* One choice that sets the options together: "publication" = revised curve in colour over a grey AME2020 line, markers offset, error bars, no reference ring. */
   chainInput('pubpreset')?.addEventListener('change',e=>{
     const v=e.target.value;if(!v)return;
@@ -1782,8 +1824,8 @@
   root.querySelector("[data-nc=pcsv]").onclick = () => {
     if(!plotDomain||!chainFigureStyle.valid())return;
     const points=plotPts.concat(modPts).map(p=>({...p,panel:'value',unit:PQ[pq.value][2]})).concat(residualPts);
-    X.csv(['panel','chain_type','chain','x','Z','N','A','element','quantity','unit','value','uncertainty','uncertainty_basis','flag','series','source','input_provenance','loaded_table_sha256','AME_version','model_source_url','model_raw_sha256','axis_x0','axis_x1','axis_y0','axis_y1','input_labels','marker','marker_open','color','AME_reference_extrapolated','experimental_band_lower','experimental_band_upper','value_extrapolated','uncertainty_extrapolated','figure_style_json','line_mode','marker_offset_N','AME_grey','gap_guides','connect_imported_points'],
-      points.map(p=>{const s=seriesMeta(p.series,p.labels);return [p.panel,pchain.value,p.g,p.x,p.r[0],p.r[1],p.r[0]+p.r[1],p.r[2],pq.value,p.unit,p.y,p.e??'',MOD[p.series]?(p.panel==='residual'?'AME only; model uncertainty unavailable':'unavailable model uncertainty'):(p.valueObj?.uncertainty_model||'independent primitives; shared terms cancelled'),p.est?'#':'',p.series,p.valueObj?.source||p.source,JSON.stringify(p.typed_provenance?[p.typed_provenance]:MM.provenance(p.dependencyValue||p.valueObj,inputTable)),measured.hash(),EDITION.ame+'/'+EDITION.nubase,MOD[p.series]?.url||'',MOD[p.series]?.source?.raw_sha256||MOD[p.series]?.source?.sha256||'',plotDomain.x0,plotDomain.x1,p.panel==='value'?plotDomain.y0:residualDomain?.y0??'',p.panel==='value'?plotDomain.y1:residualDomain?.y1??'',JSON.stringify(p.labels||[]),s.shape,!!(p.est||s.open),pointColor(p,s),!!p.referenceEstimated,chainInput('band').checked&&['ame','loaded','hybrid'].includes(p.series)&&!p.est&&p.e>0?p.y-p.e:'',chainInput('band').checked&&['ame','loaded','hybrid'].includes(p.series)&&!p.est&&p.e>0?p.y+p.e:'',!!p.est,!!p.valueObj?.sigmaEst,JSON.stringify(chainStyle()),chainInput('lines').checked?(chainInput('linemode').value||'series'):'none',Number(chainInput('dodge').value)||0,!!chainInput('muteame').checked,!!chainInput('gap-lines')?.checked,!!chainInput('import-lines')?.checked];}),FS.exportName(chainStyle(),'chain-'+pq.value));
+    X.csv(['panel','chain_type','chain','x','Z','N','A','element','quantity','unit','value','uncertainty','uncertainty_basis','flag','series','source','input_provenance','loaded_table_sha256','AME_version','model_source_url','model_raw_sha256','axis_x0','axis_x1','axis_y0','axis_y1','input_labels','marker','marker_open','color','AME_reference_extrapolated','experimental_band_lower','experimental_band_upper','value_extrapolated','uncertainty_extrapolated','figure_style_json','line_mode','marker_offset_N','AME_grey','gap_guides','connect_imported_points','state','state_id','visible_in_axis'],
+      points.map(p=>{const s=seriesMeta(p.series,p.labels);return [p.panel,pchain.value,p.g,p.x,p.r[0],p.r[1],p.r[0]+p.r[1],p.r[2],pq.value,p.unit,p.y,p.e??'',MOD[p.series]?(p.panel==='residual'?'AME only; model uncertainty unavailable':'unavailable model uncertainty'):(p.valueObj?.uncertainty_model||'independent primitives; shared terms cancelled'),p.est?'#':'',p.series,p.valueObj?.source||p.source,JSON.stringify(p.typed_provenance?[p.typed_provenance]:MM.provenance(p.dependencyValue||p.valueObj,inputTable)),measured.hash(),EDITION.ame+'/'+EDITION.nubase,MOD[p.series]?.url||'',MOD[p.series]?.source?.raw_sha256||MOD[p.series]?.source?.sha256||'',plotDomain.x0,plotDomain.x1,p.panel==='value'?plotDomain.y0:residualDomain?.y0??'',p.panel==='value'?plotDomain.y1:residualDomain?.y1??'',JSON.stringify(p.labels||[]),s.shape,!!(p.est||s.open),pointColor(p,s),!!p.referenceEstimated,chainInput('band').checked&&['ame','loaded','hybrid'].includes(p.series)&&!p.est&&p.e>0?p.y-p.e:'',chainInput('band').checked&&['ame','loaded','hybrid'].includes(p.series)&&!p.est&&p.e>0?p.y+p.e:'',!!p.est,!!p.valueObj?.sigmaEst,JSON.stringify(chainStyle()),chainInput('lines').checked?(chainInput('linemode').value||'series'):'none',Number(chainInput('dodge').value)||0,!!chainInput('muteame').checked,!!chainInput('gap-lines')?.checked,!!chainInput('import-lines')?.checked,p.nuclearState||(p.series==='mine'?(p.typed_provenance?.state||'unspecified'):'g'),p.nuclearStateId||(['ame','loaded','hybrid'].includes(p.series)?p.r[0]+'-'+p.r[1]+'-0':''),p.x>=plotDomain.x0&&p.x<=plotDomain.x1&&p.y>=(p.panel==='residual'?residualDomain?.y0:plotDomain.y0)&&p.y<=(p.panel==='residual'?residualDomain?.y1:plotDomain.y1)];}),FS.exportName(chainStyle(),'chain-'+pq.value));
   };
 
   /* ---------- events ---------- */
