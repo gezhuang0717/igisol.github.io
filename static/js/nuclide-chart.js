@@ -588,7 +588,7 @@
     return mass+'('+sigma+') keV'+(source?' '+source:'');
   }
   function importedText(row,cell=false,sourceUnits=false){
-    return window.ZGChartTypedData.formatMeasurement(sourceUnits?row.inputValue:row.value,sourceUnits?row.inputSigma:row.sigma,{show:USER.showUncertainty!==false,notation:USER.uncertaintyNotation,compact:cell||!sourceUnits,estimated:row.estimated,unit:sourceUnits?row.inputUnit:row.unit,cell});
+    return window.ZGChartTypedData.formatMeasurement(sourceUnits?row.inputValue:row.value,sourceUnits?row.inputSigma:row.sigma,{show:USER.showUncertainty!==false,notation:USER.uncertaintyNotation,compact:false,estimated:row.estimated,unit:sourceUnits?row.inputUnit:row.unit,cell});
   }
   function cellProperty(r){
     const m=MODES[mode];
