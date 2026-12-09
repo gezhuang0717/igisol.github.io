@@ -108,6 +108,160 @@
       "verification_status": "feed-collected"
     },
     {
+      "date": "2026-12-09",
+      "type": "news",
+      "title": "Coffee Droplets Form Rings, Dunes, and Disks",
+      "summary": "Author(s): David Ehrenstein Air blowing across an evaporating colloid droplet alters evaporation rates and internal fluid flows, which changes the resulting residue pattern. [Physics 19, s163] Published Wed Dec 09, 2026",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.s163",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-09",
+      "collected_at": "2026-12-09",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-09",
+      "type": "news",
+      "title": "Oxide fragments that weaken impact-bonded metal can also strengthen it",
+      "summary": "Cornell researchers have taken a long-standing challenge in cold-spray and solid-state metal manufacturing and turned it into an advantage. The team devised a way to strengthen impact-bonded aluminum: crystallizing the structure of the oxide film that naturally forms on a…",
+      "url": "https://phys.org/news/2026-12-oxide-fragments-weaken-impact-bonded.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-09",
+      "collected_at": "2026-12-09",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-09",
+      "type": "news",
+      "title": "Lipid tail shape determines how fats affect cellular stress",
+      "summary": "The dietary fats we consume can have a large effect on our health, providing essential energy and support for various functions, while also contributing to obesity, cardiovascular disease and metabolic conditions. But not all fats—a type of lipid—are created equal: Saturated…",
+      "url": "https://phys.org/news/2026-12-lipid-tail-fats-affect-cellular.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-09",
+      "collected_at": "2026-12-09",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-09",
+      "type": "news",
+      "title": "Unlocking a decade of data from fusion energy experiments with machine learning",
+      "summary": "A new machine learning system for fusion energy research significantly speeds up the analysis of important plasma measurements that could hold the key to moving fusion from an experimental stage to devices that can generate electricity for the power grid. The machine learning…",
+      "url": "https://phys.org/news/2026-12-decade-fusion-energy-machine.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-09",
+      "collected_at": "2026-12-09",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-09",
+      "type": "news",
+      "title": "Virtually shaped light pulses let researchers peer into tissue or through fog",
+      "summary": "Capturing fast-moving action invisible to the eye—the wings of a hummingbird hovering at a flower or a rifle bullet tearing through an apple—wasn't possible until the advent of high-speed photography, which can freeze fast-moving objects in still images. But what does it take…",
+      "url": "https://phys.org/news/2026-12-virtually-pulses-peer-tissue-fog.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-09",
+      "collected_at": "2026-12-09",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-09",
+      "type": "news",
+      "title": "X-rays reveal alternating electron patterns in an altermagnet for the first time",
+      "summary": "Magnets are traditionally classified into two categories based on how their magnetic moments align: ferromagnets and antiferromagnets. However, a newer class of materials, altermagnets, is challenging this conventional picture. Altermagnets combine features of both types of…",
+      "url": "https://phys.org/news/2026-12-rays-reveal-alternating-electron-patterns.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-09",
+      "collected_at": "2026-12-09",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-09",
+      "type": "paper",
+      "title": "Bayesian analysis of proton-proton fusion in chiral effective field theory",
+      "summary": "Author(s): V. Barlucchi, A. Gnech, S. Degl'Innocenti, and L. E. Marcucci Proton-proton fusion is the fundamental reaction powering the Sun and other low-mass stars, yet its cross section at stellar energies cannot be measured directly and must be determined theoretically. In…",
+      "url": "http://link.aps.org/doi/10.1103/c92w-4s4k",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-09",
+      "collected_at": "2026-12-09",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-09",
+      "type": "paper",
+      "title": "Observation of quantum entanglement between free electrons and photons",
+      "summary": "Nature Physics, Published online: 09 December 2026; doi:10.1038/s41567-026-03508-9 Unlike other combinations of particles and excitations, electrons and photons have never been observed in an entangled state. Now, quantum entanglement between a free electron and the photon it…",
+      "url": "https://www.nature.com/articles/s41567-026-03508-9",
+      "source": "Nature Physics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-09",
+      "collected_at": "2026-12-09",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-09",
+      "type": "paper",
+      "title": "Experimental demonstration of electron–photon entanglement",
+      "summary": "Nature Physics, Published online: 09 December 2026; doi:10.1038/s41567-026-03506-x Entanglement has been observed in various photonic systems but has yet to be realized in free-electron optics. Now, electron–photon entanglement is realized using an entanglement witness in a…",
+      "url": "https://www.nature.com/articles/s41567-026-03506-x",
+      "source": "Nature Physics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-09",
+      "collected_at": "2026-12-09",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-09",
+      "type": "news",
+      "title": "Le GANIL inaugure le bâtiment DESIR, son nouveau hall expérimental",
+      "summary": "Mardi 8 décembre 2026, le GANIL a inauguré le bâtiment de la nouvelle salle expérimentale DESIR (Décroissance, Excitation et Stockage d’Ions Radioactifs). Ce hall d’expériences pour les noyaux à très basse énergie fera le lien entre les deux ensembles accélérateurs du GANIL,…",
+      "url": "https://www.ganil-spiral2.eu/2026/12/09/le-ganil-inaugure-le-batiment-desir-son-nouveau-hall-experimental/",
+      "source": "GANIL news",
+      "tags": [
+        "facility"
+      ],
+      "lang": "en",
+      "published": "2026-12-09",
+      "collected_at": "2026-12-09",
+      "verification_status": "feed-collected",
+      "facility_ids": [
+        "ganil-spiral2"
+      ]
+    },
+    {
       "date": "2026-12-08",
       "type": "preprint",
       "title": "PhyTS: A Benchmark for Weak-Signal Recovery in Physics Time Series",
@@ -13528,7 +13682,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-09T06:28:57+00:00",
+    "checked_at": "2026-12-09T23:07:34+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
@@ -13546,13 +13700,13 @@
         "source": "INSPIRE-HEP Jobs — nuclear physics",
         "status": "PASS",
         "matched": 4,
-        "new": 1
+        "new": 0
       },
       {
         "source": "APS Physics — news",
         "status": "PASS",
         "matched": 25,
-        "new": 0
+        "new": 1
       },
       {
         "source": "Phys.org — nuclear physics",
@@ -13575,14 +13729,14 @@
       {
         "source": "Physical Review C",
         "status": "PASS",
-        "matched": 10,
+        "matched": 11,
         "new": 1
       },
       {
         "source": "Nature Physics",
         "status": "PASS",
         "matched": 5,
-        "new": 0
+        "new": 2
       },
       {
         "source": "TRIUMF news",
@@ -13594,7 +13748,7 @@
         "source": "GANIL news",
         "status": "PASS",
         "matched": 10,
-        "new": 0
+        "new": 1
       },
       {
         "source": "ECT* news & workshops",
