@@ -1,0 +1,134 @@
+Z,N,A,nuclide,state,value,unit,state_or_isomer_resolved,mass_record_count,measurement_role,publication_years,publication_dois,source_nuclides,mass_status
+28,46,74,74Ni,coordinate,1,coverage flag,0,1,mass/state measurement,2022,10.1016/j.physletb.2022.137309,74Ni,numerical records available
+28,47,75,75Ni,coordinate,1,coverage flag,0,1,mass/state measurement,2022,10.1016/j.physletb.2022.137309,75Ni,numerical records available
+29,47,76,76Cu,coordinate,1,coverage flag,1,3,mass/state measurement,2022; 2024,10.1016/j.physletb.2022.137309; 10.1016/j.physletb.2024.138663,76Cu,numerical records available
+29,48,77,77Cu,coordinate,1,coverage flag,0,1,mass/state measurement,2022,10.1016/j.physletb.2022.137309,77Cu,numerical records available
+29,49,78,78Cu,coordinate,1,coverage flag,0,1,mass/state measurement,2022,10.1016/j.physletb.2022.137309,78Cu,numerical records available
+30,49,79,79Zn,coordinate,1,coverage flag,1,2,mass/state measurement,2022; 2023,10.1016/j.physletb.2022.137309; 10.1103/PhysRevLett.131.222503,79Zn,numerical records available
+32,40,72,72Ge,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1103/PhysRevC.103.065502,72Ge,mass values not extracted; check source paper
+32,43,75,75Ge,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1103/PhysRevC.106.015501,75Ge,mass values not extracted; check source paper
+33,39,72,72As,coordinate,1,coverage flag,0,0,mass/state measurement,2021,10.1103/PhysRevC.103.065502,72As,mass values not extracted; check source paper
+33,42,75,75As,coordinate,1,coverage flag,0,0,mass/state measurement,2022,10.1103/PhysRevC.106.015501,75As,mass values not extracted; check source paper
+33,43,76,76As,coordinate,1,coverage flag,0,0,mass/state measurement,2022,10.1103/PhysRevC.106.015502,76As,mass values not extracted; check source paper
+33,44,77,77As,coordinate,1,coverage flag,0,0,mass/state measurement,2024,10.1140/epja/s10050-024-01317-3,77As,mass values not extracted; check source paper
+34,41,75,75Se,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1103/PhysRevC.106.015501,75Se,mass values not extracted; check source paper
+34,42,76,76Se,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1103/PhysRevC.106.015502,76Se,mass values not extracted; check source paper
+34,43,77,77Se,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1140/epja/s10050-024-01317-3,77Se,mass values not extracted; check source paper
+35,49,84,84Br,coordinate,1,coverage flag,1,2,mass/state measurement,2024,10.1103/PhysRevC.110.034326,84Br,numerical records available
+36,48,84,84Kr,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1140/epja/s10050-024-01359-7,84Kr,mass values not extracted; check source paper
+38,46,84,84Sr,coordinate,1,coverage flag,0,0,mass/state measurement,2024,10.1140/epja/s10050-024-01359-7,84Sr,mass values not extracted; check source paper
+38,53,91,91Sr,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1140/epja/s10050-024-01248-z,91Sr,numerical records available
+38,57,95,95Sr,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1140/epja/s10050-024-01248-z,95Sr,mass values not extracted; check source paper
+39,56,95,95Y,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1140/epja/s10050-024-01248-z,95Y,numerical records available
+39,59,98,98Y,coordinate,1,coverage flag,1,0,mass/state measurement,2025,10.1016/j.physletb.2025.140012,98Y,mass values not extracted; check source paper
+39,61,100,100Y,coordinate,1,coverage flag,1,0,mass/state measurement,2025,10.1016/j.physletb.2025.140012,100Y,mass values not extracted; check source paper
+39,65,104,104Y,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1016/j.physletb.2024.138916,104Y,numerical records available
+40,66,106,106Zr,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1016/j.physletb.2024.138916,106Zr,numerical records available
+41,59,100,100Nb,coordinate,1,coverage flag,1,0,mass/state measurement,2025,10.1016/j.physletb.2025.140012,100Nb,mass values not extracted; check source paper
+41,61,102,102Nb,coordinate,1,coverage flag,1,0,mass/state measurement,2025,10.1016/j.physletb.2025.140012,102Nb,mass values not extracted; check source paper
+41,63,104,104Nb,coordinate,1,coverage flag,1,2,mass/state measurement,2024,10.1016/j.physletb.2024.138916,104Nb; 104mNb,numerical records available
+41,68,109,109Nb,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1016/j.physletb.2024.138916,109Nb,numerical records available
+42,53,95,95Mo,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1016/j.physletb.2024.139094,95Mo,mass values not extracted; check source paper
+42,55,97,97Mo,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1103/g393-xx1w,97Mo,mass values not extracted; check source paper
+42,56,98,98Mo,coordinate,1,coverage flag,0,0,mass/state measurement,2022,10.1140/epja/s10050-022-00695-w,98Mo,mass values not extracted; check source paper
+42,63,105,105Mo,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevC.110.034326,105Mo,numerical records available
+42,69,111,111Mo,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1016/j.physletb.2024.138916,111Mo,numerical records available
+42,70,112,112Mo,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1016/j.physletb.2024.138916,112Mo,numerical records available
+43,52,95,95Tc,coordinate,1,coverage flag,1,0,mass/state measurement,2024,10.1016/j.physletb.2024.139094,95Tc,mass values not extracted; check source paper
+43,54,97,97Tc,coordinate,1,coverage flag,0,0,mass/state measurement,2025,10.1103/g393-xx1w,97Tc,mass values not extracted; check source paper
+43,61,104,104Tc,coordinate,1,coverage flag,0,1,mass/state measurement,2025,10.1103/kksz-prtb,104Tc,numerical records available
+43,62,105,105Tc,coordinate,1,coverage flag,0,1,mass/state measurement,2025,10.1103/kksz-prtb,105Tc,numerical records available
+43,63,106,106Tc,coordinate,1,coverage flag,0,1,mass/state measurement,2025,10.1103/kksz-prtb,106Tc,numerical records available
+44,52,96,96Ru,coordinate,1,coverage flag,0,0,mass/state measurement,2022,10.1140/epja/s10050-022-00695-w,96Ru,mass values not extracted; check source paper
+44,54,98,98Ru,coordinate,1,coverage flag,0,0,mass excess improved from the directly measured 98Mo/98Ru Q value,2022,10.1140/epja/s10050-022-00695-w,98Ru,mass values not extracted; check source paper
+44,58,102,102Ru,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1140/epja/s10050-024-01481-6,102Ru,mass values not extracted; check source paper
+44,60,104,104Ru,coordinate,1,coverage flag,0,0,mass/state measurement,2025,10.1140/epja/s10050-024-01481-6,104Ru,mass values not extracted; check source paper
+44,69,113,113Ru,coordinate,1,coverage flag,1,2,mass/state measurement,2023,10.1103/PhysRevC.108.064315,113Ru,numerical records available
+44,71,115,115Ru,coordinate,1,coverage flag,1,2,mass/state measurement,2023,10.1103/PhysRevC.108.064315,115Ru,numerical records available
+44,73,117,117Ru,coordinate,1,coverage flag,0,1,mass/state measurement,2023,10.1103/PhysRevC.108.064315,117Ru,numerical records available
+45,65,110,110Rh,coordinate,1,coverage flag,1,2,mass/state measurement,2023,10.1103/PhysRevC.107.014306,110Rh,numerical records available
+45,67,112,112Rh,coordinate,1,coverage flag,1,2,mass/state measurement,2023,10.1103/PhysRevC.107.014306,112Rh,numerical records available
+45,69,114,114Rh,coordinate,1,coverage flag,1,2,mass/state measurement,2023; 2025,10.1103/PhysRevC.107.014306; 10.1016/j.physletb.2025.139359,114Rh,numerical records available
+45,71,116,116Rh,coordinate,1,coverage flag,1,2,mass/state measurement,2023,10.1103/PhysRevC.107.014306,116Rh,numerical records available
+45,73,118,118Rh,coordinate,1,coverage flag,1,2,mass/state measurement,2023,10.1103/PhysRevC.107.014306,118Rh,numerical records available
+45,75,120,120Rh,coordinate,1,coverage flag,0,1,mass/state measurement,2023,10.1103/PhysRevC.107.014306,120Rh,numerical records available
+46,56,102,102Pd,coordinate,1,coverage flag,0,0,mass/state measurement,2025,10.1140/epja/s10050-024-01481-6,102Pd,mass values not extracted; check source paper
+46,58,104,104Pd,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1140/epja/s10050-024-01481-6,104Pd,mass values not extracted; check source paper
+46,69,115,115Pd,coordinate,1,coverage flag,1,2,mass/state measurement,2024,10.1103/PhysRevC.110.034326,115Pd; 115mPd,numerical records available
+46,73,119,119Pd,coordinate,1,coverage flag,1,2,mass/state measurement,2024,10.1103/PhysRevC.110.034326,119Pd; 119mPd,numerical records available
+46,75,121,121Pd,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevC.110.034326,121Pd,numerical records available
+47,48,95,95Ag,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevLett.133.132503,95Ag,numerical records available
+47,49,96,96Ag,coordinate,1,coverage flag,1,2,mass/state measurement,2024,10.1103/PhysRevLett.133.132503,96Ag; 96mAg,numerical records available
+47,50,97,97Ag,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevLett.133.132503,97Ag,numerical records available
+47,62,109,109Ag,coordinate,1,coverage flag,0,0,mass/state measurement,2025,10.1103/PhysRevLett.134.172501,109Ag,mass values not extracted; check source paper
+47,66,113,113Ag,coordinate,1,coverage flag,1,2,mass/state measurement,2024,10.1016/j.physletb.2023.138352,113Ag,numerical records available
+47,67,114,114Ag,coordinate,1,coverage flag,0,1,mass/state measurement,2025,10.1103/PhysRevC.111.014329,114Ag,numerical records available
+47,68,115,115Ag,coordinate,1,coverage flag,1,2,mass/state measurement,2024,10.1016/j.physletb.2023.138352,115Ag,numerical records available
+47,69,116,116Ag,coordinate,1,coverage flag,1,3,mass/state measurement,2025,10.1103/PhysRevC.111.014329,116Ag,numerical records available
+47,70,117,117Ag,coordinate,1,coverage flag,1,2,mass/state measurement,2024,10.1016/j.physletb.2023.138352,117Ag,numerical records available
+47,71,118,118Ag,coordinate,1,coverage flag,1,2,mass/state measurement,2025,10.1103/PhysRevC.111.014329,118Ag,numerical records available
+47,72,119,119Ag,coordinate,1,coverage flag,1,2,mass/state measurement,2024,10.1016/j.physletb.2023.138352,119Ag,numerical records available
+47,73,120,120Ag,coordinate,1,coverage flag,1,3,mass/state measurement,2025,10.1103/PhysRevC.111.014329,120Ag,numerical records available
+47,74,121,121Ag,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1016/j.physletb.2023.138352,121Ag,numerical records available
+47,75,122,122Ag,coordinate,1,coverage flag,1,2,mass/state measurement,2024,10.1103/PhysRevC.110.034326,122Ag,numerical records available
+47,76,123,123Ag,coordinate,1,coverage flag,1,2,mass/state measurement,2024,10.1016/j.physletb.2023.138352,123Ag,numerical records available
+47,77,124,124Ag,coordinate,1,coverage flag,1,2,mass/state measurement,2025,10.1103/PhysRevC.111.044314,124Ag,numerical records available
+47,78,125,125Ag,coordinate,1,coverage flag,1,2,mass/state measurement,2025,10.1103/PhysRevC.111.044314,125Ag,numerical records available
+48,70,118,118Cd,coordinate,1,coverage flag,0,1,mass/state measurement,2023,10.1103/PhysRevC.108.064302,118Cd,numerical records available
+48,71,119,119Cd,coordinate,1,coverage flag,1,2,mass/state measurement,2023,10.1103/PhysRevC.108.064302,119Cd,numerical records available
+49,62,111,111In,coordinate,1,coverage flag,0,0,mass/state measurement,2022,10.1016/j.physletb.2022.137226,111In,mass values not extracted; check source paper
+49,64,113,113In,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1103/bgj9-mzcq / arXiv:2604.03410,113In,mass values not extracted; check source paper
+49,68,117,117In,coordinate,1,coverage flag,0,1,mass/state measurement,2023,10.1103/PhysRevC.108.064302,117In,numerical records available
+49,69,118,118In,coordinate,1,coverage flag,1,3,mass/state measurement,2023,10.1103/PhysRevC.108.064302,118In,numerical records available
+49,70,119,119In,coordinate,1,coverage flag,1,2,mass/state measurement,2023,10.1103/PhysRevC.108.064302,119In,numerical records available
+49,71,120,120In,coordinate,1,coverage flag,1,2,mass/state measurement,2023,10.1103/PhysRevC.108.054301,120In,numerical records available
+49,72,121,121In,coordinate,1,coverage flag,1,2,mass/state measurement,2023,10.1103/PhysRevC.108.054301,121In,numerical records available
+49,73,122,122In,coordinate,1,coverage flag,1,2,mass/state measurement,2023,10.1103/PhysRevC.108.054301,122In,numerical records available
+49,74,123,123In,coordinate,1,coverage flag,1,2,mass/state measurement,2023,10.1103/PhysRevC.108.054301,123In,numerical records available
+49,75,124,124In,coordinate,1,coverage flag,1,2,mass/state measurement,2023,10.1103/PhysRevC.108.054301,124In,numerical records available
+49,78,127,127In,coordinate,1,coverage flag,1,3,mass/state measurement,2024,10.1103/PhysRevC.110.034326,127In,numerical records available
+49,80,129,129In,coordinate,1,coverage flag,1,2,mass/state measurement,2024,10.1103/PhysRevC.110.034326,129In,numerical records available
+50,63,113,113Sn,coordinate,1,coverage flag,1,0,mass/state measurement,2026,10.1103/bgj9-mzcq,113Sn,mass values not extracted; check source paper
+50,72,122,122Sn,coordinate,1,coverage flag,0,0,mass/state measurement,2025,10.1140/epja/s10050-025-01744-w,122Sn,mass values not extracted; check source paper
+50,74,124,124Sn,coordinate,1,coverage flag,0,0,mass/state measurement,2025,10.1140/epja/s10050-025-01744-w,124Sn,mass values not extracted; check source paper
+50,81,131,131Sn,coordinate,1,coverage flag,1,0,mass/state measurement,2024,10.1103/PhysRevC.110.014328,131Sn,mass values not extracted; check source paper
+51,78,129,129Sb,coordinate,1,coverage flag,1,0,mass/state measurement,2026,10.1140/epja/s10050-026-01883-8,129Sb,mass values not extracted; check source paper
+51,81,132,132Sb,coordinate,1,coverage flag,1,2,mass/state measurement,2024,10.1103/PhysRevC.110.034326,132Sb,numerical records available
+51,86,137,137Sb,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevC.110.034325,137Sb,numerical records available
+52,70,122,122Te,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1140/epja/s10050-025-01744-w,122Te,mass values not extracted; check source paper
+52,72,124,124Te,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1140/epja/s10050-025-01744-w,124Te,mass values not extracted; check source paper
+52,77,129,129Te,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1140/epja/s10050-026-01883-8,129Te,mass values not extracted; check source paper
+53,78,131,131I,coordinate,1,coverage flag,0,0,mass/state measurement,2022,10.1016/j.physletb.2022.137135,131I,mass values not extracted; check source paper
+53,83,136,136I,coordinate,1,coverage flag,1,2,mass/state measurement,2024,10.1103/PhysRevC.110.034325,136I,numerical records available
+53,84,137,137I,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevC.110.034325,137I,numerical records available
+53,85,138,138I,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevC.110.034325,138I,numerical records available
+53,86,139,139I,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevC.110.034325,139I,numerical records available
+53,87,140,140I,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevC.110.034325,140I,numerical records available
+53,88,141,141I,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevC.110.034325,141I,numerical records available
+53,89,142,142I,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevC.110.034325,142I,numerical records available
+55,81,136,136Cs,coordinate,1,coverage flag,1,0,mass/state measurement,2023,10.1103/PhysRevC.108.045502,136Cs,mass values not extracted; check source paper
+56,80,136,136Ba,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1103/PhysRevC.108.045502,136Ba,mass values not extracted; check source paper
+57,91,148,148La,coordinate,1,coverage flag,0,1,mass/state measurement,2025,10.1103/PhysRevLett.134.042501,148La,numerical records available
+57,92,149,149La,coordinate,1,coverage flag,0,1,mass/state measurement,2025,10.1103/PhysRevLett.134.042501,149La,numerical records available
+57,93,150,150La,coordinate,1,coverage flag,0,1,mass/state measurement,2025,10.1103/PhysRevLett.134.042501,150La,numerical records available
+57,94,151,151La,coordinate,1,coverage flag,0,1,mass/state measurement,2025,10.1103/PhysRevLett.134.042501,151La,numerical records available
+57,95,152,152La,coordinate,1,coverage flag,0,1,mass/state measurement,2025,10.1103/PhysRevLett.134.042501,152La,numerical records available
+57,96,153,153La,coordinate,1,coverage flag,0,1,mass/state measurement,2025,10.1103/PhysRevLett.134.042501,153La,numerical records available
+58,93,151,151Ce,coordinate,1,coverage flag,0,1,mass/state measurement,2025,10.1103/PhysRevLett.134.042501,151Ce,numerical records available
+64,91,155,155Gd,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1103/PhysRevC.106.015502,155Gd,mass values not extracted; check source paper
+65,90,155,155Tb,coordinate,1,coverage flag,0,0,mass/state measurement,2022,10.1103/PhysRevC.106.015502,155Tb,mass values not extracted; check source paper
+65,102,167,167Tb,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevC.110.045809,167Tb,numerical records available
+65,103,168,168Tb,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevC.110.045809,168Tb,numerical records available
+65,104,169,169Tb,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevC.110.045809,169Tb,numerical records available
+66,93,159,159Dy,coordinate,1,coverage flag,0,0,mass/state measurement,2021,10.1103/PhysRevLett.127.272301,159Dy,mass values not extracted; check source paper
+66,101,167,167Dy,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevC.110.045809,167Dy,numerical records available
+66,102,168,168Dy,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevC.110.045809,168Dy,numerical records available
+66,103,169,169Dy,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevC.110.045809,169Dy,numerical records available
+66,104,170,170Dy,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevC.110.045809,170Dy,numerical records available
+66,105,171,171Dy,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevC.110.045809,171Dy,numerical records available
+67,102,169,169Ho,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevC.110.045809,169Ho,numerical records available
+67,103,170,170Ho,coordinate,1,coverage flag,1,2,mass/state measurement,2024,10.1103/PhysRevC.110.045809,170Ho,numerical records available
+67,104,171,171Ho,coordinate,1,coverage flag,0,1,mass/state measurement,2024,10.1103/PhysRevC.110.045809,171Ho,numerical records available
+71,102,173,173Lu,coordinate,1,coverage flag,0,0,directly measured frequency-ratio partner/reference,see paired publication,10.1140/epja/s10050-023-01176-4,173Lu,mass values not extracted; check source paper
+72,101,173,173Hf,coordinate,1,coverage flag,0,1,mass/state measurement,2023,10.1140/epja/s10050-023-01176-4,173Hf,numerical records available
+73,107,180,180Ta,coordinate,1,coverage flag,1,0,mass/state measurement,2022,10.1103/PhysRevC.106.024310,180Ta; 180mTa,mass values not extracted; check source paper

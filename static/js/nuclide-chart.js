@@ -246,7 +246,7 @@
     return { v: r[3] - m[0], e:null, est: !!(r[5] || m[2]),
       uncertainty_model:'Cross-edition covariance unavailable; do not infer significance' };
   };
-  const USER = { map: new Map(), column: "", rows: [], parsed: null, typed: null, byCoordinate:new Map(), selectedByCoordinate:new Map(), isomers:new Set(), scale:"linear", showUncertainty:true, uncertaintyNotation:"parentheses", words:[] };  /* independent typed observable; mass adoption is explicit */
+  const USER = { map: new Map(), column: "", rows: [], parsed: null, typed: null, byCoordinate:new Map(), selectedByCoordinate:new Map(), isomers:new Set(), resolved:new Set(), scale:"linear", showUncertainty:true, uncertaintyNotation:"parentheses", words:[] };  /* independent typed observable; mass adoption is explicit */
   let manualRange = null;  /* {lo, hi} set by the visitor; null = default */
   const rangeByQuantity=new Map();  /* restore user-defined bounds on returning to a quantity */
   /* Default scalar colour range: every finite available value, including extrema. The 2–98% window is an explicit opt-in button.
@@ -531,7 +531,7 @@
     else { const bd = bounds(m), numeric = !!m.v, lo = numeric ? rangeLabel(bd.lo) : m.range ? m.range[0] : m.rng ? m.rng[0] : m.lo, hi = numeric ? rangeLabel(bd.hi, true) : m.range ? m.range[1] : m.rng ? m.rng[1] : m.hi; legend.innerHTML = `<span>${lo}</span><span class="nc-ramp${m.div ? " nc-ramp-div" : ""}" style="background:${colourGradient(m)}"></span><span>${hi} ${escape(m.u || "")}</span>` + (m.need ? `<span class="nc-mnote">${MOD[modelKey()] ? MOD[modelKey()].name : ""}</span>` : ""); }
     if(m.precision&&!classOn)legend.innerHTML+=precisionSpecialItems().map(it=>`<span><i style="background:${it.c}"></i>${escape(it.l)}</span>`).join('');
     if(mode==='hl')legend.innerHTML+=`<span><i style="background:#111827"></i>${escape(T.stable)}</span><span><i style="background:#e2e8f0"></i>${escape(T.lg_nodata)}</span>`;
-    if(mode==='mine'&&USER.typed){legend.innerHTML+='<span class="nc-mine-unit-legend">'+escape(T.mine_unit||'Unit')+': '+escape(USER.typed.unit)+'</span>';if(USER.scale==='log')legend.innerHTML+='<span><i style="background:#9ca3af"></i>'+escape(USER.words[5]||'Nonpositive (log excluded)')+'</span>';if(USER.isomers.size)legend.innerHTML+='<span>☆ '+escape(USER.words[3]||'Imported isomer record')+'</span>';}
+    if(mode==='mine'&&USER.typed){legend.innerHTML+='<span class="nc-mine-unit-legend">'+escape(T.mine_unit||'Unit')+': '+escape(USER.typed.unit)+'</span>';if(USER.scale==='log')legend.innerHTML+='<span><i style="background:#9ca3af"></i>'+escape(USER.words[5]||'Nonpositive (log excluded)')+'</span>';if(USER.isomers.size)legend.innerHTML+='<span>☆ '+escape(USER.words[3]||'Imported isomer record')+'</span>';if(USER.resolved?.size){const l=(document.documentElement?.lang||'en').split('-')[0];const w=({zh:'综述中报告的长寿命态/同核异能态分辨',fr:'État de longue durée ou isomère résolu (couverture)',fi:'Pitkäikäinen tila tai isomeeri erotettu (kattavuus)',de:'Aufgelöster langlebiger Zustand/Isomer (Abdeckung)',ja:'長寿命状態・異性体の分離（測定範囲）'})[l]||'Reported long-lived state / isomer resolved (coverage)';legend.innerHTML+='<span>☆ '+escape(w)+'</span>';}}
      drawStats();
   }
 
@@ -655,7 +655,7 @@
       c.globalAlpha = chartLayerAlpha(ok,!!r.mo,foreground,opacity);
       const fill = r.mo && (mode === "decay" || MODES[mode].f) ? "#cbd5e1" : colour(r); c.fillStyle = fill; c.fillRect(x, y, s - (s > 3 ? sc : 0.3), s - (s > 3 ? sc : 0.3));
       if (isoMark && ok && r[11].length && s >= 5 * sc) { const t = Math.min(s * 0.38, 9 * sc), e = s > 3 ? sc : 0.3; c.fillStyle = "#7c3aed"; c.beginPath(); c.moveTo(x + s - e - t, y); c.lineTo(x + s - e, y); c.lineTo(x + s - e, y + t); c.closePath(); c.fill(); }
-      if(mode==='mine'&&ok&&s>=6*sc&&USER.isomers.has(key(r[0],r[1]))){c.save();c.font='bold '+Math.min(11*sc,s*.45)+'px system-ui';c.fillStyle='#111827';c.strokeStyle='#ffffff';c.lineWidth=1.3*sc;c.textAlign='right';c.textBaseline='top';c.strokeText('☆',x+s-sc,y+sc);c.fillText('☆',x+s-sc,y+sc);c.restore();}
+      if(mode==='mine'&&ok&&s>=6*sc&&(USER.isomers.has(key(r[0],r[1]))||USER.resolved?.has(key(r[0],r[1])))){c.save();c.font='bold '+Math.min(11*sc,s*.45)+'px system-ui';c.fillStyle='#111827';c.strokeStyle='#ffffff';c.lineWidth=1.3*sc;c.textAlign='right';c.textBaseline='top';c.strokeText('☆',x+s-sc,y+sc);c.fillText('☆',x+s-sc,y+sc);c.restore();}
       if(ok&&s>=10*sc&&measured?.marked(r[0],r[1])){c.strokeStyle="#a71984";c.lineWidth=2*sc;c.strokeRect(x+sc,y+sc,s-3*sc,s-3*sc);}
       if (mid && ok) {
         const dark = darkHex(fill)||(/^hsl\(/.test(fill)&&Number(fill.match(/,([\d.]+)%\)$/)?.[1])<48);
@@ -2202,7 +2202,7 @@
         for(const [k,rr] of selectedGroups)if(rr.length===1)map.set(k,rr[0].value);
         const scale=opt.scale==='log'&&!Array.from(map.values()).some(v=>v>0)?'linear':opt.scale;
         scaleS.value=scale;USER.scale=scale;MODES.mine.div=scale==='diverging';MODES.mine.u=scale==='log'?'log₁₀ ('+typed.unit+')':typed.unit;
-        USER.typed=typed;USER.map=map;USER.byCoordinate=grouped;USER.selectedByCoordinate=new Map([...selectedGroups].filter(([,rr])=>rr.length===1).map(([k,rr])=>[k,rr[0]]));USER.isomers=new Set([...grouped].filter(([,rr])=>rr.some(r=>UD.isIsomerState(r.state))).map(([k])=>k));USER.column=colS.value;autoCache.clear();
+        USER.typed=typed;USER.map=map;USER.byCoordinate=grouped;USER.selectedByCoordinate=new Map([...selectedGroups].filter(([,rr])=>rr.length===1).map(([k,rr])=>[k,rr[0]]));USER.isomers=new Set([...grouped].filter(([,rr])=>rr.some(r=>UD.isIsomerState(r.state))).map(([k])=>k));USER.resolved=new Set(USER.parsed.rows.filter(r=>r.state==='coordinate'&&r.values.state_or_isomer_resolved===1).map(r=>key(r.Z,r.N)));USER.column=colS.value;autoCache.clear();
         const matched=[...map.keys()].filter(k=>M.has(k)).length,rg=UD.range([...map.values()].filter(v=>scale!=='log'||v>0).map(v=>scale==='log'?Math.log10(v):v));
         if(rg){MODES.mine.lo=rg[0];MODES.mine.hi=rg[1]>rg[0]?rg[1]:rg[0]+1;}
         MODES.mine.label=(typed.label||T.m_mine)+' ('+MODES.mine.u+')';
@@ -2254,7 +2254,7 @@
     }
     ta.addEventListener("input",()=>{if(USER.parsed&&ta.value!==appliedText)inputError(Error(applyFirst));});
     root.querySelector('[data-nc="mine-apply"]').onclick = apply;
-    root.querySelector('[data-nc="mine-clear"]').onclick = () => { exampleRequest++;exampleToggle.checked=false;exampleS.value='';loadedExample=null;loadingExample=false;syncExampleMode(); USER.map = new Map(); USER.byCoordinate=new Map();USER.selectedByCoordinate=new Map();USER.isomers=new Set();USER.parsed = USER.typed = null;appliedText=null;USER.scale='linear';MODES.mine.div=false;MODES.mine.u='';stateS.replaceChildren();stateS.parentElement.hidden=true;scaleS.value='linear';delete status.dataset.mineReady;delete status.dataset.mineRows;delete status.dataset.mineAllRows;delete status.dataset.mineState;delete status.dataset.mineScale;delete status.dataset.mineUnit; autoCache.clear(); manualRange = null; rangeByQuantity.delete('mine'); ta.value = ""; colS.replaceChildren();sigmaS.replaceChildren(option('',T.mine_inline_sigma||T.mine_unknown));appendB.disabled=replaceB.disabled=true; status.textContent = "";root.querySelector('.nc-mine-preview').textContent=''; if (mode === "mine") { syncRange(); redraw(); }root.querySelector('[data-series=mine]').checked=false;plotChain();if(pin)showCard(pin); };
+    root.querySelector('[data-nc="mine-clear"]').onclick = () => { exampleRequest++;exampleToggle.checked=false;exampleS.value='';loadedExample=null;loadingExample=false;syncExampleMode(); USER.map = new Map(); USER.byCoordinate=new Map();USER.selectedByCoordinate=new Map();USER.isomers=new Set();USER.resolved=new Set();USER.parsed = USER.typed = null;appliedText=null;USER.scale='linear';MODES.mine.div=false;MODES.mine.u='';stateS.replaceChildren();stateS.parentElement.hidden=true;scaleS.value='linear';delete status.dataset.mineReady;delete status.dataset.mineRows;delete status.dataset.mineAllRows;delete status.dataset.mineState;delete status.dataset.mineScale;delete status.dataset.mineUnit; autoCache.clear(); manualRange = null; rangeByQuantity.delete('mine'); ta.value = ""; colS.replaceChildren();sigmaS.replaceChildren(option('',T.mine_inline_sigma||T.mine_unknown));appendB.disabled=replaceB.disabled=true; status.textContent = "";root.querySelector('.nc-mine-preview').textContent=''; if (mode === "mine") { syncRange(); redraw(); }root.querySelector('[data-series=mine]').checked=false;plotChain();if(pin)showCard(pin); };
     stateS.onchange=scaleS.onchange=()=>build(true);
     colS.onchange=()=>{if(sigmaS.value===colS.value)sigmaS.value='';build();};sigmaS.onchange=unitS.onchange=()=>build();
     quantityS.onchange=()=>{syncUnits();build();};for(const input of [customUnit,labelI,referenceI])input.addEventListener('change',()=>build());
