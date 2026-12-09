@@ -83,7 +83,7 @@ def measured_plot_acceptance(page, temp):
     choice=pub.locator("[name=nc-mass-published-set]")
     load=pub.locator("[data-mass=published-example]")
     info=pub.locator(".nc-mass-published-status")
-    canvas=chart.locator("canvas.nc-plot").first
+    canvas=chart.locator("canvas.nc-plot:not(.nc-residual)")
     expected={
       "ag95-97":{(47,48,"g"):(-59743.3,1.4),(47,49,"g"):(-64656.69,.95),(47,49,"m"):(-64541.7,1.5),(47,50,"g"):(-70935.3,1.4)},
       "cu76":{(29,47,"g"):(-51011.4,2),(29,47,"m"):(-50946.6,1.4)},
@@ -250,7 +250,7 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             # Three independent scientific cases, desktop and mobile, verifying actual canvas
             # drawing AND the exported numerical data against the archived source tables.
             page.evaluate("""()=>{
-              const canvas=document.querySelector('canvas.nc-plot'),ctx=canvas.getContext('2d'),cp=window.ZGChainPlot;
+              const canvas=document.querySelector('canvas.nc-plot:not(.nc-residual)'),ctx=canvas.getContext('2d'),cp=window.ZGChainPlot;
               const a=window.__chainAudit={markers:[],segments:[],last:null,geom:null};
               const geometry=cp.geometry, marker=cp.paintMarker, clear=ctx.clearRect, move=ctx.moveTo, line=ctx.lineTo;
               cp.geometry=function(...args){const g=geometry.apply(this,args);if(args[1]===canvas._cw&&args[2]===canvas._ch)a.geom=g;return g;};
@@ -264,7 +264,7 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             }""")
             ame_rows=json.loads((PUBLIC/"data/ame2026.json").read_text())["rows"]
             model_index=json.loads((PUBLIC/"data/massmodels-index.json").read_text())["models"]
-            plot=chart.locator("canvas.nc-plot")
+            plot=chart.locator("canvas.nc-plot:not(.nc-residual)")
             reference=chart.locator("[data-series=ame]")
             chart.locator(".nc-model-series").evaluate("(e)=>e.closest('details').open=true")
             chart.locator("[name=nc-dodge]").evaluate("(e)=>{e.value=0;e.dispatchEvent(new Event('input',{bubbles:true}))}")
@@ -287,7 +287,7 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
                 ar=next(r for r in ame_rows if r[0]==z and r[1]==z+n)
                 assert ar[3] is not None and ar[4]>0 and not ar[5], ar
                 expected={"n":n,"y":ar[3]/1000,"e":ar[4]/1000,"shape":"circle"}
-                page.wait_for_function("a=>document.querySelector('canvas.nc-plot').dataset.selectedAmePoint==='true'&&window.__chainAudit.marker(a)&&window.__chainAudit.error(a)",arg=expected,timeout=30000)
+                page.wait_for_function("a=>document.querySelector('canvas.nc-plot:not(.nc-residual)').dataset.selectedAmePoint==='true'&&window.__chainAudit.marker(a)&&window.__chainAudit.error(a)",arg=expected,timeout=30000)
                 assert plot.get_attribute("data-selected-nuclide")==name
                 assert int(plot.get_attribute("data-ame-points"))>0
                 ame_image=plot.evaluate("(c)=>c.toDataURL()")
@@ -296,7 +296,7 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
                 model=chart.locator("[data-model-series="+model_key+"]")
                 model.check()
                 prediction={"n":n,"y":mr[2]/1000,"shape":"model"}
-                page.wait_for_function("a=>window.__chainAudit.marker(a)&&Number(document.querySelector('canvas.nc-plot').dataset.modelPoints)>0",arg=prediction,timeout=60000)
+                page.wait_for_function("a=>window.__chainAudit.marker(a)&&Number(document.querySelector('canvas.nc-plot:not(.nc-residual)').dataset.modelPoints)>0",arg=prediction,timeout=60000)
                 assert plot.evaluate("(c)=>c.toDataURL()")!=ame_image
                 assert page.evaluate("a=>window.__chainAudit.marker(a)&&window.__chainAudit.error(a)",expected)
                 out=get_download(page,chart.locator("[data-nc=pcsv]"),temp,"chain-scientific-"+name,".csv")
@@ -310,10 +310,10 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
                 assert abs(float(av["uncertainty"])-expected["e"])<1e-12
                 assert abs(float(mv["value"])-prediction["y"])<1e-10 and mv["uncertainty"]==""
                 reference.uncheck()
-                page.wait_for_function("a=>Number(document.querySelector('canvas.nc-plot').dataset.amePoints)===0&&window.__chainAudit.marker(a)",arg=prediction,timeout=30000)
+                page.wait_for_function("a=>Number(document.querySelector('canvas.nc-plot:not(.nc-residual)').dataset.amePoints)===0&&window.__chainAudit.marker(a)",arg=prediction,timeout=30000)
                 reference.check()
                 model.uncheck()
-                page.wait_for_function("a=>Number(document.querySelector('canvas.nc-plot').dataset.modelPoints)===0&&window.__chainAudit.marker(a)&&window.__chainAudit.error(a)",arg=expected,timeout=30000)
+                page.wait_for_function("a=>Number(document.querySelector('canvas.nc-plot:not(.nc-residual)').dataset.modelPoints)===0&&window.__chainAudit.marker(a)&&window.__chainAudit.error(a)",arg=expected,timeout=30000)
                 print("PASS scientific iteration",iteration,name,model_key,"AME keV",ar[3],"+/-",ar[4],"model keV",mr[2],"canvas markers, error-bar geometry, model-only and combined CSV",flush=True)
             page.evaluate("()=>window.__chainAudit.restore()")
             chart.locator(".nc-model-series").evaluate("(e)=>e.closest('details').open=false")

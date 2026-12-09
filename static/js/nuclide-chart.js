@@ -1652,7 +1652,7 @@
     drawBands(c,residualPts,px,py);
     for(const s of visibleSeries.filter(s=>s.id!=='ame'))for(const group of plotPts.groups||[]){
       const ps=residualPts.filter(p=>inSeries(p,s)&&p.g===group);c.strokeStyle=s.color;c.fillStyle=s.color;c.setLineDash(s.shape==='model'?[5,3]:s.id==='hybrid'?[2,3]:[]);
-      if(showLine&&(s.id!=='loaded'||chainInput('import-lines')?.checked)&&(s.id!=='mine'||USER.typed?.rows.every(r=>!r.state||r.state==='g'||r.state==='coordinate'))){drawChainConnections(c,ps,px,py,sc);}c.setLineDash([]);
+      if(showLine&&(s.id!=='loaded'||chainInput('import-lines')?.checked)&&(s.id!=='mine'||USER.typed?.rows.every(r=>!r.state||r.state==='g'||r.state==='coordinate'))){drawChainConnections(c,ps,px,py,1);}c.setLineDash([]);
       ps.forEach(p=>{const x=px(p.x+shiftOf(p.series)),y=py(p.y),background=exporting?'#fff':getComputedStyle(document.documentElement).getPropertyValue('--zg-card').trim()||'#fff';CP.paintMarker(c,s.shape,x,y,2.5*mark,s.color,p.est||s.open,background);if(showErr&&p.e>0){c.beginPath();c.moveTo(x,py(p.y-p.e));c.lineTo(x,py(p.y+p.e));c.stroke();}});
     }
     c.restore();if(c===rg)rc.setAttribute('aria-label','Δ = series − '+EDITION.ame+', keV; shared x '+domain.x0+'–'+domain.x1+'; '+residualPts.length+' points');
