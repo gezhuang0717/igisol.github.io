@@ -14,7 +14,28 @@
   const norm = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const role = name => { const n = norm(name); for (const [k, list] of Object.entries(ALIAS)) if (list.includes(n)) return k; return null; };
   const isNum = t => t !== '' && Number.isFinite(Number(t)) && !/^0x/i.test(t);
-  const split = line => line.includes('\t') ? line.split('\t') : line.includes(';') ? line.split(';') : line.includes(',') ? line.split(',') : line.trim().split(/\s+/);
+  function parseMeasurement(raw){
+ const s=String(raw??"").trim().replace(/\u2212/g,"-");
+ const number="[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?";
+ const mantissa="[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)";
+ const plain=new RegExp("^"+number+"$");
+ if(plain.test(s)){const value=Number(s);return Number.isFinite(value)?{value,sigma:null,inline:false}:null;}
+ const p=s.match(new RegExp("^("+mantissa+")([eE][+-]?\\d+)?\\((\\d+|\\?)\\)([eE][+-]?\\d+)?$"));
+ if(p){
+  if(p[2]&&p[4])return null;
+  const e=Number((p[2]||p[4]||"e0").slice(1)),d=(p[1].split(".")[1]||"").length;
+  const value=Number(p[1]+"e"+e),sigma=p[3]==="?"?null:Number(p[3]+"e"+(e-d));
+  if(!Number.isFinite(value)||sigma!==null&&(!Number.isFinite(sigma)||sigma<0||sigma===0&&/[1-9]/.test(p[3])))return null;
+  return {value,sigma,inline:true};
+ }
+ const m=s.match(new RegExp("^("+number+")\\s*(?:±|\\+\\s*\\/\\s*-)\\s*("+number+"|\\?)$"));
+ if(m){
+  const value=Number(m[1]),sigma=m[2]==="?"?null:Number(m[2]);
+  return Number.isFinite(value)&&(sigma===null||Number.isFinite(sigma)&&sigma>=0)?{value,sigma,inline:true}:null;
+ }
+ return null;
+}
+  const split = line => line.includes('\t') ? line.split('\t') : line.includes(';') ? line.split(';') : line.includes(',') ? line.split(',') : line.trim().replace(/\s*(±|\+\s*\/\s*-)\s*/g,'$1').split(/\s+/);
 
   // Standard CSV/TSV quoting, including embedded separators and newlines.
   function delimited(text,sep){
@@ -50,7 +71,7 @@
   function infer(parsed){
     const cols=parsed.valueColumns,normal=x=>String(x).toLowerCase().replace(/[\s_-]/g,'');
     const chosen=cols.find(x=>normal(x)==='value')||cols.find(x=>!/(sigma|uncertainty|_raw$)/i.test(x))||cols[0]||'';
-    const sigma=cols.find(x=>normal(x)==='sigma')||cols.find(x=>normal(x)===normal(chosen.replace(/\([^)]*\)$/,''))+'uncertainty')||'';
+    const sigma=cols.find(x=>['sigma','uncertainty','standarduncertainty','uncert','error'].includes(normal(x)))||cols.find(x=>['uncertainty','sigma','error'].some(s=>normal(x)===normal(chosen.replace(/\([^)]*\)$/,''))+s))||'';
     const units=[...new Set(parsed.rows.map(r=>r.raw?.unit||r.raw?.Unit||'').filter(Boolean))];
     const head=chosen.replace(/\([^)]*\)$/,'');
     const h=head.toLowerCase();
@@ -76,7 +97,7 @@
     const firstLine=clean.split(/\r?\n/,1)[0],sep=firstLine.includes('\t')?'\t':firstLine.includes(',')?',':firstLine.includes(';')?';':null;
     const records=sep?delimited(clean,sep):clean.split(/\r?\n/).filter(l=>l.trim()&&!l.trim().startsWith('#')).map(split);
     if(!records.length)return {header:[],rows:[]};
-    const first=records[0].map(s=>s.trim()),hasHeader=first.some(s=>!isNum(s));
+    const first=records[0].map(s=>s.trim()),hasHeader=first.some(s=>!isNum(s)&&!parseMeasurement(s));
     const rows=(hasHeader?records.slice(1):records).map(l=>l.map(s=>s.trim()));
     return {header:hasHeader?first:null,rows};
   }
@@ -97,7 +118,7 @@
     const ok = (ids.Z !== undefined && ids.N !== undefined) || (ids.Z !== undefined && ids.A !== undefined) || (ids.N !== undefined && ids.A !== undefined) || ids.S !== undefined;  // a symbol alone works when it carries the mass number (48Ca)
     if (!ok) return { rows: [], valueColumns: [], errors: [{ line: 0, message: 'need two of Z, N, A or element symbol with A or N' }], columns: names, duplicates: 0 };
     const used = new Set(Object.values(ids));
-    const valueColumns = names.map((n, i) => ({ name: n || 'col' + (i + 1), index: i })).filter(c => !used.has(c.index) && raw.some(r => isNum(String(r[c.index] ?? '').trim())));
+    const valueColumns = names.map((n, i) => ({ name: n || 'col' + (i + 1), index: i })).filter(c => !used.has(c.index) && raw.some(r => parseMeasurement(r[c.index])!==null));
     const rows = [], seen = new Map(); let duplicates = 0;
     const int = (s, lo, hi) => { const x = Number(s); return Number.isInteger(x) && x >= lo && x <= hi ? x : null; };
     raw.forEach((r, i) => {
@@ -114,11 +135,11 @@
       if(named&&symbolToZ.has(named.symbol)&&symbolToZ.get(named.symbol)!==Z){errors.push({line,message:'Nuclide name element mismatch'});return;}
       let state;try{state=canonicalState(get('T'));if(named?.state&&state&&state!==named.state){throw Error('State/name conflict');}if(!state&&named?.state)state=named.state;}catch(e){errors.push({line,message:e.message});return;}
       const measurementId=String(get('I')??'').trim(),rawRecord=Object.fromEntries(names.map((n,j)=>[n,String(r[j]??'')]));
-      const values = {};
-      for (const c of valueColumns) { const s = String(r[c.index] ?? '').trim(); if (isNum(s)) values[c.name] = Number(s); }
+      const values = {}, inlineSigmas = {};
+      for (const c of valueColumns) { const p=parseMeasurement(r[c.index]);if(p){values[c.name]=p.value;if(p.inline)inlineSigmas[c.name]=p.sigma;} }
       if (!Object.keys(values).length) { errors.push({ line, message: 'no numeric value' }); return; }
       const key=[Z,N,state,measurementId].join(',');
-      const item={Z,N,state,measurementId,values,raw:rawRecord};
+      const item={Z,N,state,measurementId,values,inlineSigmas,raw:rawRecord};
       if(seen.has(key)){duplicates++;if(state||measurementId){errors.push({line,message:'Duplicate state/measurement identity; original row retained'});return;}rows[seen.get(key)]=item;}
       else {seen.set(key,rows.length);rows.push(item);} // legacy unlabelled rows retain the documented last-row behaviour
     });
@@ -133,7 +154,7 @@
     const lo = at(p), hi = at(100 - p); return lo === hi ? range(s) : [lo, hi];
   }
 
-  const api = Object.freeze({ parse, table, range, robustRange, role, canonicalState, isIsomerState, stateChoices, infer });
+  const api = Object.freeze({ parse, table, range, robustRange, role, canonicalState, isIsomerState, stateChoices, infer, parseMeasurement });
   if (typeof window !== 'undefined') window.ZGChartUserData = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

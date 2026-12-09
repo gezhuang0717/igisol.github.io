@@ -114,7 +114,9 @@
       <label>{{ $t.mine_quantity }} <select name="nc-mine-quantity"></select></label>
       <label>{{ $t.mine_unit }} <select name="nc-mine-unit"></select></label>
       <label class="nc-mine-custom-unit">{{ $t.mine_unit_label }} <input name="nc-mine-custom-unit" value="{{ $t.mine_arbitrary_unit }}" maxlength="80"></label>
-      <label>{{ $t.mine_sigma }} <select name="nc-mine-sigma"><option value="">{{ $t.mine_unknown }}</option></select></label>
+      <label>{{ $t.mine_sigma }} <select name="nc-mine-sigma"><option value="">{{ $t.mine_inline_sigma }}</option></select></label>
+      <label class="nc-chk"><input type="checkbox" name="nc-mine-show-uncertainty" checked> {{ $t.mine_show_uncertainty }}</label>
+      <label>{{ $t.mine_uncertainty_notation }} <select name="nc-mine-uncertainty-notation"><option value="parentheses">{{ $t.mine_parentheses }}</option><option value="plusminus">{{ $t.mine_plusminus }}</option></select></label>
       <label>{{ $t.mine_label }} <input name="nc-mine-label" value="{{ $t.m_mine }}" maxlength="120"></label>
       <label>{{ $t.mine_reference }} <input name="nc-mine-reference" maxlength="500"></label>
       <button type="button" class="zg-btn" data-nc="mine-apply">{{ $t.mine_apply }}</button>
@@ -126,6 +128,7 @@
       <button type="button" class="zg-btn zg-btn-ghost" data-nc="mine-append" disabled>{{ $t.mine_append }}</button>
       <button type="button" class="zg-btn zg-btn-ghost" data-nc="mine-replace" disabled>{{ $t.mine_replace }}</button>
     </div>
+    <p class="zg-small">{{ $t.mine_uncertainty_help }}</p>
     <p class="zg-small">{{ $t.mine_adopt_help }}</p>
     <p class="nc-mine-status" role="status"></p>
     <p class="nc-mine-preview zg-small"></p>

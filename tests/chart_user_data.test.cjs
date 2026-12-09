@@ -39,3 +39,5 @@ test('percentile range ignores outliers and degenerate data falls back to min-ma
   const [lo, hi] = U.robustRange(v); assert.ok(lo > 0 && lo < 5 && hi > 95 && hi < 120);
   assert.deepEqual(U.robustRange([2, 2, 2]), [2, 2]); assert.equal(U.robustRange([]), null); assert.deepEqual(U.range([3, -1, 7]), [-1, 7]);
 });
+
+ test('inline uncertainties: parentheses, plus/minus, exponent, unknown and zero',()=>{for(const [s,v,e] of [['-64656.69(95)',-64656.69,.95],['8.123 ± 0.045',8.123,.045],['1.23(4)e-5',.0000123,.0000004],['1.23e-5(4)',.0000123,.0000004],['8.123(?)',8.123,null],['8.123(0)',8.123,0]]){assert.deepEqual(U.parseMeasurement(s),{value:v,sigma:e,inline:true});}for(const s of ['8.12(0.03)','1 ± -2','1e999','1.2(3)e-999'])assert.equal(U.parseMeasurement(s),null);const p=U.parse('Z,N,value\n50,50,8.123(45)\n50,51,8.2 +/- 0.2');assert.deepEqual(p.valueColumns,['value']);assert.equal(p.rows[0].inlineSigmas.value,.045);assert.equal(p.rows[1].inlineSigmas.value,.2);assert.equal(U.parse('50 50 8.123 ± 0.045').rows[0].inlineSigmas.value1,.045);assert.equal(U.infer(U.parse('Z,N,value,uncertainty\n50,50,1,0.1')).sigmaColumn,'uncertainty');});
