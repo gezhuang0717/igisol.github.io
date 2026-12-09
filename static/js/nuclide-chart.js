@@ -1343,6 +1343,15 @@
   function openImpact(id='all'){if(!inputTable)return;measured?.flush();impactPage=0;impactQ.value='all';impactInputs();impactInput.value=inputTable.active.has(id)?id:'all';if(!impact.open)impact.showModal();impactLoad();}
   root.querySelector('[data-mass=impact]').onclick=()=>openImpact();
   root.addEventListener('zg-mass-impact',e=>openImpact(e.detail.id));
+  root.addEventListener('zg-mass-published-example',e=>{
+    const d=e.detail,r=M.get(key(d.Z,d.N));if(!chartReady||!r)return;
+    chainInput('range').checked=false;root.querySelector('.nc-prange-in').hidden=true;
+    pchain.value='Z';pq.value='me';chainInput('xscale').value='data';chainInput('yscale').value='data';
+    root.querySelector('[data-series=ame]').checked=true;
+    root.querySelector('[data-series=loaded]').checked=true;
+    root.querySelector('[data-series=hybrid]').checked=true;
+    chainInput('err').checked=true;plotChain(r);
+  });
   impactInput.onchange=()=>{impactPage=0;impactRender();};
   impactQ.onchange=()=>{impactPage=0;impactRender();};impactM.onchange=()=>{impactPage=0;impactLoad();};
   impact.addEventListener('click',e=>{

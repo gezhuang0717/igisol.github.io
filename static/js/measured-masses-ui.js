@@ -21,6 +21,39 @@
       exampleText.value=kind==='json'?JSON.stringify([row],null,2):Object.keys(row).join(sep)+'\n'+Object.values(row).join(sep);
     }
     exampleKind.addEventListener('change',example);example();
+    // Published examples are opt-in, append-only and never overwrite a visitor's input.
+    const published=panel.querySelector('[data-published-mass-base]');
+    if(published?.dataset.publishedMassBase){
+      const enable=published.querySelector('[name=nc-mass-published-enable]'),choice=published.querySelector('[name=nc-mass-published-set]'),button=published.querySelector('[data-mass=published-example]'),download=published.querySelector('[data-mass-published-download]'),info=published.querySelector('.nc-mass-published-status');
+      const labels=JSON.parse(published.dataset.publishedMassLabels),allowed=new Set(["ag95-97","cu76","br84","tc104-106","pd115"]);let request=0,busy=false;
+      const url=()=>{if(!allowed.has(choice.value))throw Error('identity');return new URL(choice.value+'.csv',new URL(published.dataset.publishedMassBase,document.baseURI)).href;};
+      function sync(){choice.disabled=!enable.checked||busy;button.disabled=!enable.checked||busy;download.hidden=!enable.checked;if(enable.checked)download.href=url();else download.removeAttribute('href');}
+      enable.addEventListener('change',()=>{request++;busy=false;info.textContent='';sync();});
+      choice.addEventListener('change',()=>{request++;busy=false;info.textContent='';sync();});
+      button.addEventListener('click',async()=>{
+        if(!enable.checked||busy)return;
+        if(timer)update();
+        const token=++request,before=revision,chosen=choice.value;busy=true;delete info.dataset.loadedRows;delete info.dataset.loadedExample;info.textContent=labels[7];sync();
+        try{
+          const response=await fetch(url());if(!response.ok)throw Error('HTTP '+response.status);
+          const input=MM.parse(await response.text());
+          if(token!==request||!enable.checked||choice.value!==chosen)return;
+          if(timer||revision!==before)throw Error('Table changed during example loading');
+          if(!input.length||input.some(r=>r.input_origin!=='published-example'||r.quantity!=='me'||r.unit!=='keV'||!r.reference||!(Number(r.uncertainty)>0)))throw Error('Invalid published example');
+          const normalized=input.map((r,i)=>MM.normalize(r,i,catalog)),existing=new Set(table.valid.map(r=>r.id));
+          if(normalized.some(r=>existing.has(r.id))||new Set(normalized.map(r=>r.id)).size!==normalized.length){info.textContent=labels[6];return;}
+          acceptRows(input,true);
+          root.querySelector('[data-series=loaded]').checked=true;root.querySelector('[data-series=hybrid]').checked=true;
+          onchange(table);
+          const first=normalized.find(r=>r.state.source_state_index===0)||normalized[0];
+          root.dispatchEvent(new CustomEvent('zg-mass-published-example',{detail:{Z:first.state.Z,N:first.state.N,nuclide:first.state.A+first.state.element,rows:input.length}}));
+          info.textContent=labels[5]+' '+input.length;info.dataset.loadedExample=chosen;info.dataset.loadedRows=String(input.length);
+        }catch(e){if(token===request)info.textContent=labels[8]+' '+message(e);}
+        finally{if(token===request){busy=false;sync();}}
+      });
+      sync();
+    }
+
     const pager=document.createElement('div');pager.className='nc-bar';body.parentElement.parentElement.after(pager);
     const fmt=x=>Number.isFinite(x)?Number(x.toPrecision(9)).toString():'—';
     const message=e=>T.loaded_errors?.[e.message]||String(e.message);

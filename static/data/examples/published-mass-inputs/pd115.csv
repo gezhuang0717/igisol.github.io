@@ -1,0 +1,3 @@
+"use","nuclide","value","uncertainty","unit","quantity","label","facility","year","reference","note","uncertainty_status","input_origin"
+"true","115Pd[g]","-80420.5","1.8","keV","me","JYFLTRAP 115Pd + 115mPd","JYFLTRAP","2024","https://doi.org/10.1103/PhysRevC.110.034326","arXiv:2403.04710 Table I; published example, not independent of AME2026; no cross-input covariance supplied.","reported","published-example"
+"true","115Pd[m]","-80333.7","2.3","keV","me","JYFLTRAP 115Pd + 115mPd","JYFLTRAP","2024","https://doi.org/10.1103/PhysRevC.110.034326","arXiv:2403.04710 Table I; published example, not independent of AME2026; no cross-input covariance supplied.","reported","published-example"

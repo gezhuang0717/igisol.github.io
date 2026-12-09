@@ -170,6 +170,30 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             page.set_viewport_size({"width":1200,"height":900})
             search.fill("100Sn")
             print("PASS search button/Enter and zoom in/out/whole chart reveal canvas on desktop and phone",flush=True)
+            measured_panel=chart.locator(".nc-measured")
+            measured_panel.locator("summary").first.click()
+            published=measured_panel.locator(".nc-published-mass-examples")
+            opt=published.locator("[name=nc-mass-published-enable]")
+            choice=published.locator("[name=nc-mass-published-set]")
+            load=published.locator("[data-mass=published-example]")
+            assert not opt.is_checked() and choice.is_disabled() and load.is_disabled()
+            opt.check()
+            choice.select_option("ag95-97")
+            load.click()
+            page.wait_for_function("()=>document.querySelector('.nc-mass-published-status').dataset.loadedRows==='4'",timeout=60000)
+            inputs=measured_panel.locator("tbody [data-field=nuclide]")
+            assert inputs.count()==4
+            assert set(inputs.evaluate_all("(els)=>els.map(e=>e.value)"))=={"95Ag[g]","96Ag[g]","96Ag[m]","97Ag[g]"}
+            assert chart.locator("[name=nc-pchain]").input_value()=="Z"
+            assert chart.locator("[name=nc-pq]").input_value()=="me"
+            assert chart.locator("[data-series=loaded]").is_checked()
+            load.click()
+            page.wait_for_function("()=>document.querySelector('.nc-mass-published-status').textContent.includes('overlaps')",timeout=60000)
+            assert inputs.count()==4
+            measured_panel.locator("[data-mass=clear]").click()
+            opt.uncheck()
+            measured_panel.locator("summary").first.click()
+            print("PASS opt-in published Ag mass example, exact four states, chain focus and duplicate protection",flush=True)
             colour=chart.locator("[name=nc-colour]")
             classes=chart.locator("[name=nc-classes]")
             edges=chart.locator("[name=nc-class-edges]")
