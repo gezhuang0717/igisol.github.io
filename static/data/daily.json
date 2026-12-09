@@ -1,6 +1,113 @@
 {
   "entries": [
     {
+      "date": "2026-12-09",
+      "type": "job",
+      "title": "PhD Positions at Nanjing University — Nanjing U. (main)",
+      "summary": "Asia · deadline 2026-12-15 · PHD. The School of Physics of Nanjing University, through the newly established Samuel C. C. Ting Institute (丁肇中研究所), is inviting applications for fully funded PhD positions starting in September 2027 in experimental and theoretical particle…",
+      "url": "https://inspirehep.net/jobs/3239307",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-08",
+      "deadline": "2026-12-15",
+      "collected_at": "2026-12-09",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-09",
+      "type": "news",
+      "title": "Using computer science to help predict the perfect pitch",
+      "summary": "Computer science graduate student Sreeya Batta's willingness to explore new fields took her, unexpectedly, onto the baseball field.",
+      "url": "https://phys.org/news/2026-12-science-pitch.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-08",
+      "collected_at": "2026-12-09",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-09",
+      "type": "news",
+      "title": "Second law of thermodynamics links fluid flow, Newtonian gravity and the Schrödinger equation",
+      "summary": "In a paper published in Physics of Fluids, Mátyás Szücs (BME, HUN-REN Wigner RCP) and Péter Ván (HUN-REN Wigner RCP, BME) show that the equations of ordinary fluids and of self-gravitating gas clouds, as well as the fundamental equation of quantum mechanics, the Schrödinger…",
+      "url": "https://phys.org/news/2026-12-law-thermodynamics-links-fluid-newtonian.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-08",
+      "collected_at": "2026-12-09",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-09",
+      "type": "news",
+      "title": "Paper-based bottle stores water for 28 days without a plastic lining",
+      "summary": "Researchers at UCL have developed a paper-based bottle that can store water for one month and could transform sustainable packaging.",
+      "url": "https://phys.org/news/2026-12-paper-based-bottle-days-plastic.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-08",
+      "collected_at": "2026-12-09",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-09",
+      "type": "news",
+      "title": "High-speed cameras can reveal how litter sinks, rises and drifts in rivers",
+      "summary": "Until now, it has been difficult to accurately determine how different types of litter move in rivers. Researchers from the Karlsruhe Institute of Technology (KIT) and Imperial College London have investigated the behavior of common litter items in water by filming more than…",
+      "url": "https://phys.org/news/2026-12-high-cameras-reveal-litter-drifts.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-08",
+      "collected_at": "2026-12-09",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-09",
+      "type": "news",
+      "title": "Large uniaxial strain enables control of transport properties in layered antiferromagnets",
+      "summary": "Two-dimensional (2D) materials have attracted growing attention as a promising platform for exploring novel physical phenomena and developing next-generation electronic devices. Among them, van der Waals layered materials are particularly appealing because they can be…",
+      "url": "https://phys.org/news/2026-12-large-uniaxial-strain-enables-properties.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-08",
+      "collected_at": "2026-12-09",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-09",
+      "type": "paper",
+      "title": "Structural evolution and isotopic sensitivity in $^{16}\\mathrm{O}$-induced compound systems",
+      "summary": "Author(s): Amandeep Kaur, Gudveen Sawhney, BirBikram Singh, and S. Sihotra The fragmentation structure and decay dynamics of $^{16}\\mathrm{O}$-induced compound systems are investigated within the framework of the dynamical cluster-decay model (DCM) over the center-of-mass…",
+      "url": "http://link.aps.org/doi/10.1103/jt2m-yxrc",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-08",
+      "collected_at": "2026-12-09",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-12-08",
       "type": "preprint",
       "title": "PhyTS: A Benchmark for Weak-Signal Recovery in Physics Time Series",
@@ -13421,31 +13528,31 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-08T23:09:34+00:00",
+    "checked_at": "2026-12-09T06:28:57+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
         "status": "PASS",
-        "matched": 1,
+        "matched": 0,
         "new": 0
       },
       {
         "source": "arXiv — nuclear masses, Q-values & astrophysics",
         "status": "PASS",
-        "matched": 4,
-        "new": 2
+        "matched": 3,
+        "new": 0
       },
       {
         "source": "INSPIRE-HEP Jobs — nuclear physics",
         "status": "PASS",
         "matched": 4,
-        "new": 2
+        "new": 1
       },
       {
         "source": "APS Physics — news",
         "status": "PASS",
         "matched": 25,
-        "new": 1
+        "new": 0
       },
       {
         "source": "Phys.org — nuclear physics",
@@ -13468,14 +13575,14 @@
       {
         "source": "Physical Review C",
         "status": "PASS",
-        "matched": 9,
-        "new": 0
+        "matched": 10,
+        "new": 1
       },
       {
         "source": "Nature Physics",
         "status": "PASS",
         "matched": 5,
-        "new": 1
+        "new": 0
       },
       {
         "source": "TRIUMF news",
