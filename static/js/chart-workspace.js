@@ -29,8 +29,9 @@ function keyOf(e){
  if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return null;
  const k=String(e.key||"").toLowerCase();
  if(k==="="||k==="+")return "+";
- if(k==="?")return "?";
- if(k==="/"&&!e.shiftKey)return "/";
+ // Browsers/test drivers may report Shift+/ as "/" with shiftKey rather than "?".
+ if(k==="?"||k==="/"&&e.shiftKey)return "?";
+ if(k==="/")return "/";
  return (e.shiftKey?"shift+":"")+k;
 }
 function labels(lang){const l=String(lang||"en").toLowerCase().split("-")[0];return {commands:Object.fromEntries(names.map((n,i)=>[n,(words[l]||words.en)[i]])),aux:auxiliary[l]||auxiliary.en};}

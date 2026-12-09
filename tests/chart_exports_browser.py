@@ -107,11 +107,17 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert axes.is_checked()!=initial_axes
             page.keyboard.press("a")
             assert axes.is_checked()==initial_axes
+            wc.focus()
             page.keyboard.press("Shift+/")
             palette=chart.locator("dialog.nc-workspace-dialog[open]")
             palette.wait_for(state="visible")
             palette.locator("input").fill("mass excess")
             assert palette.locator("button.nc-workspace-command").count()>=1
+            page.keyboard.press("Escape")
+            palette.wait_for(state="hidden")
+            wc.focus()
+            page.keyboard.press("/")
+            palette.wait_for(state="visible")
             page.keyboard.press("Escape")
             palette.wait_for(state="hidden")
             wc.focus()
