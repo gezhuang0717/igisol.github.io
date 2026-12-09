@@ -22,7 +22,7 @@ class Control {
   querySelector(selector) { const m=/^option\[value=([^\]]+)\]$/.exec(selector);return m?(this.options||[]).find(o=>o.value===m[1])||null:null; }
 }
 function harness(initial='decay') {
-  const controls=new Map(), get=name=>{if(!controls.has(name))controls.set(name,new Control());return controls.get(name);};
+  const controls=new Map(), get=name=>{name=name.replace(/\[data-nc="([^"\]]+)"\]/g,'[data-nc=$1]');if(!controls.has(name))controls.set(name,new Control());return controls.get(name);};
   for(const [name,value] of Object.entries({'nc-colour':initial,'nc-class-n':'9','nc-class-method':'equal','nc-class-scheme':'default','nc-class-edges':'','nc-mine-text':'','nc-mine-custom-unit':'counts','nc-mine-scale':'linear'}))get(name).value=value;
   const legend=new Control(), canvas=new Control();
   const root={dataset:{},querySelectorAll(){return [];},querySelector(selector){selector=selector.replace(/\[data-nc="([^"\]]+)"\]/g,'[data-nc=$1]');const m=/^\[name="?([^\]"]+)"?\]$/.exec(selector);return m?get(m[1]):selector==='.nc-legend'?legend:get(selector);}};
