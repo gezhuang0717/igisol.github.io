@@ -68,6 +68,9 @@ function windowURL(route,base,id,snapshot={},kind="chart",chainOverride){
  }
  for(const k of ["axes","isomer","classes","precision"])if(typeof snapshot[k]==="boolean")u.searchParams.set("ws-"+k,snapshot[k]?"1":"0");
  if(snapshot.colour&&snapshot.colour!=="mine"){const style=validStyle(snapshot.style);if(style)u.searchParams.set("ws-style",JSON.stringify(style));}
+ const models=Array.isArray(snapshot.models)?[...new Set(snapshot.models.filter(k=>typeof k==='string'&&/^[a-zA-Z0-9_-]{1,32}$/.test(k)))].slice(0,20):[];
+ if(models.length)u.searchParams.set('ws-models',models.join(','));
+ if(typeof snapshot.ame==='boolean'&&(snapshot.ame||models.length))u.searchParams.set('ws-ame',snapshot.ame?'1':'0');
  u.hash="nuclide-chart";
  return u.href;
 }
@@ -86,7 +89,8 @@ const q=s=>root.querySelector(s),named=n=>q('[name="'+n+'"]');
 const mk=(tag,txt,cls)=>{const n=doc.createElement(tag);if(txt)n.textContent=txt;if(cls)n.className=cls;return n;};
 const bar=mk("div",null,"nc-bar nc-workspace-tools"),status=mk("span",null,"zg-small");
 status.setAttribute("role","status");
-const fallback=mk("a",aux[2],"zg-btn");fallback.target="_blank";fallback.rel="noopener noreferrer";fallback.hidden=true;
+const fallback=mk("a",aux[2],"zg-btn");fallback.target="_blank";fallback.rel="noopener noreferrer";fallback.hidden=true;fallback.dataset.workspaceFallback='true';
+const here=mk('a',({zh:'在当前页面打开',fi:'Avaa tässä',de:'Hier öffnen',ja:'このタブで開く',fr:'Ouvrir ici'})[(doc.documentElement.lang||'en').split('-')[0]]||'Open here','zg-btn');here.hidden=true;here.dataset.workspaceHere='true';
 const btn=(label,fn)=>{const b=mk("button",label,"zg-btn zg-btn-ghost");b.type="button";b.addEventListener("click",fn);return b;};
 const popupNotice=mk("small",aux[3],"zg-muted");popupNotice.hidden=true;
 const hotkeys=q(".nc-hotkeys");if(hotkeys)hotkeys.before(bar);else root.prepend(bar);
@@ -101,19 +105,29 @@ const cycle=(el,d=1,skipMine=false)=>{
 const toggle=s=>click(s);
 const scroll=s=>{const el=q(s);if(!el)return unavailable();if(el.tagName==="DETAILS")el.open=true;el.scrollIntoView({block:"start"});return true;};
 const synthetic=k=>{canvas.dispatchEvent(new KeyboardEvent("keydown",{key:k,bubbles:true,cancelable:true}));return true;};
-function snapshot(){
- const s={evaluation:root.dataset.activeEvaluation||"2026",...(root.zgWorkspaceSnapshot?.()||{})};
+function snapshot(kind){
+ const s={evaluation:root.dataset.activeEvaluation||"2026",...(root.zgWorkspaceSnapshot?.(kind)||{}),models:[...root.querySelectorAll('[data-model-series]:checked')].map(e=>e.dataset.modelSeries),ame:!!q('[data-series=ame]')?.checked};
  for(const [k,n] of Object.entries(valueParams))s[k]=named(n)?.value;
  for(const [k,selector] of Object.entries({axes:"[name=nc-axis-scale]",isomer:"[name=nc-isomark]",classes:"[name=nc-classes]",precision:"[data-nc-precision-toggle]"})){const el=q(selector);if(el&&!el.disabled)s[k]=el.checked;}
  return s;
 }
+// SHARED_LAB_NATIVE_POPUP_20261209: native target=_blank links avoid script-only popup failures.
+function prepareWindow(kind,chain){
+ if(root.dataset.chartReady!=="true"){unavailable();return null;}
+ try{
+   const id=host.crypto?.randomUUID?.()||("ws-"+Date.now()+"-"+Math.random().toString(36).slice(2,10));
+   const url=windowURL(route,host.location.href,id,snapshot(kind),kind,chain);
+   fallback.href=url;fallback.hidden=false;here.href=url;here.hidden=false;popupNotice.hidden=false;status.textContent=aux[3];return url;
+ }catch(e){status.textContent=String(e.message||e);return null;}
+}
+function workspaceLink(label,kind){
+ const a=mk('a',label,'zg-btn zg-btn-ghost nc-workspace-link');a.target='_blank';a.rel='noopener noreferrer';a.href=route;a.dataset.workspaceOpen=kind;
+ a.addEventListener('click',e=>{const url=prepareWindow(kind);if(!url)e.preventDefault();else a.href=url;});return a;
+}
 function popup(kind,chain){
- if(root.dataset.chartReady!=="true")return unavailable();
- const id=host.crypto?.randomUUID?.()||("ws-"+Date.now()+"-"+Math.random().toString(36).slice(2,10));
- const url=windowURL(route,host.location.href,id,snapshot(),kind,chain);
- fallback.href=url;fallback.hidden=false;popupNotice.hidden=false;
+ const url=prepareWindow(kind,chain);if(!url)return false;
  let win=null;try{win=host.open(url,"_blank","popup=yes,width=1250,height=900,resizable=yes,scrollbars=yes");if(win)win.opener=null;}catch(_){}
- status.textContent=win?aux[3]:aux[5];return !!win;
+ if(!win)status.textContent=aux[5];return !!win;
 }
 async function full(){
  try{if(doc.fullscreenElement){await doc.exitFullscreen();return;}if(root.requestFullscreen){await root.requestFullscreen();return;}}catch(_){}
@@ -158,7 +172,7 @@ field.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preve
 dialog.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.isComposing){e.preventDefault();e.stopPropagation();closeDialog();}},true);
 dialog.addEventListener("cancel",e=>{e.preventDefault();closeDialog();});
 dialog.addEventListener("close",()=>{if(previous?.isConnected)previous.focus({preventScroll:true});});
-bar.append(btn(t("popout"),()=>popup("chart")),btn(t("plot"),()=>popup("plot")),btn(t("fullscreen"),full),btn(t("palette"),()=>palette()),btn(t("help"),()=>palette(true)),status,fallback,popupNotice);
+bar.append(workspaceLink(t('popout'),'chart'),workspaceLink(t('plot'),'plot'),btn(t("fullscreen"),full),btn(t("palette"),()=>palette()),btn(t("help"),()=>palette(true)),status,fallback,here,popupNotice);
 if(hotkeys){const extra=mk("p","A · L · B · V · 0–9 · + / − · ↑ ↓ ← → · F · W · X · Y · Shift+X · / · ?","nc-workspace-keys zg-small");extra.setAttribute("aria-label",aux[6]);bar.after(extra);}
 canvas.addEventListener("keydown",e=>{
  const k=keyOf(e);if(!k||old.has(k))return;
@@ -211,6 +225,11 @@ if(["chart","plot"].includes(params.get("workspace"))){
    }
    if(params.get("ws-colour")===named("nc-colour")?.value){try{restoreStyle(validStyle(JSON.parse(params.get("ws-style")||"null")));}catch(_){}}
    restorePrecision(params.get("ws-precision"));
+   const models=(params.get('ws-models')||'').split(',').filter(k=>/^[a-zA-Z0-9_-]{1,32}$/.test(k)).slice(0,20);
+   const modelRoot=q('.nc-model-series');
+   const restoreModels=()=>{if(!modelRoot||!modelRoot.querySelector('[data-model-series]'))return false;for(const el of modelRoot.querySelectorAll('[data-model-series]'))if(models.includes(el.dataset.modelSeries)&&!el.checked)el.click();return true;};
+   if(models.length&&modelRoot&&!restoreModels()){const obs=new MutationObserver(()=>{if(restoreModels())obs.disconnect();});obs.observe(modelRoot,{childList:true,subtree:true});}
+   const ame=q('[data-series=ame]'),want=params.get('ws-ame');if(ame&&!ame.disabled&&(want==='0'||want==='1')&&ame.checked!==(want==='1'))ame.click();
    status.textContent="";
    if(params.get("workspace")==="plot")host.requestAnimationFrame(()=>q(".nc-plot-toolbar")?.scrollIntoView({block:"start"}));
    return true;

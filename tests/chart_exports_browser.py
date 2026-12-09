@@ -73,6 +73,75 @@ def csv_check(path, fields):
     return rows
 
 
+def shared_lab_acceptance(page,temp):
+    """Actual upper-selector Clear, synthetic tin plot, and genuine new windows."""
+    page.context.route("**/*",local_asset)
+    chart=page.locator("#nuclide-chart")
+    mine=chart.locator(".nc-mine")
+    mine.evaluate("(e)=>e.open=true")
+    chart.locator("[name=nc-colour]").select_option("me")
+    for width,name in [(1200,"JYFLTRAP_2021_2026_scope.csv"),(390,"JYFLTRAP_Ag95_96_96m_97_mass_excess_2024.csv"),(1024,"NUBASE2026_114Ag_known_states.csv")]:
+        page.set_viewport_size({"width":width,"height":900})
+        toggle=mine.locator("[name=nc-mine-use-examples]")
+        toggle.check()
+        chooser=mine.locator("[name=nc-mine-example]")
+        page.wait_for_function("(name)=>Array.from(document.querySelector('[name=nc-mine-example]').options).some(o=>o.value===name)",arg=name,timeout=60000)
+        chooser.select_option(name)
+        page.wait_for_function("document.querySelector('.nc-mine-status').dataset.mineReady==='true'",timeout=60000)
+        assert chart.locator("[name=nc-colour]").input_value()=="mine"
+        mine.locator("[data-nc=mine-clear]").click()
+        assert mine.locator("[name=nc-mine-text]").input_value()==""
+        assert not toggle.is_checked() and chooser.is_disabled()
+        assert chart.locator("[name=nc-colour]").input_value()=="me"
+        assert chart.locator("[name=nc-pq]").input_value()!="mine"
+        assert not chart.locator("[data-series=mine]").is_checked()
+        assert mine.locator(".nc-mine-status").get_attribute("data-mine-ready") is None
+        assert mine.locator(".nc-mine-status").get_attribute("data-mine-cleared")=="true"
+        assert chart.locator(".nc-fcount").get_attribute("data-colour-quantity")=="me"
+        print("PASS real upper selector load/clear and restored evaluated chart",width,name,flush=True)
+    page.set_viewport_size({"width":1200,"height":900})
+    measured=chart.locator(".nc-measured")
+    if measured.get_attribute("open") is None: measured.locator("summary").first.click()
+    measured.locator("[data-mass=clear]").click()
+    chart.locator("[name=nc-pchain]").select_option("N")
+    chart.locator("[name=nc-pq]").select_option("s2n")
+    chart.locator("[name=nc-exp-filter]").select_option("affected")
+    chart.locator("[name=nc-max-sigma]").fill("0.001")
+    measured.locator("[data-mass=demo]").click()
+    plot=chart.locator("canvas.nc-plot:not(.nc-residual)")
+    page.wait_for_function("()=>{const p=document.querySelector('canvas.nc-plot:not(.nc-residual)');return p.dataset.selectedNuclide==='116Sn'&&p.dataset.selectedAmePoint==='true'&&Number(p.dataset.renderedLoadedCount)>0}",timeout=30000)
+    assert chart.locator("[name=nc-pq]").input_value()=="me"
+    assert chart.locator("[name=nc-pchain]").input_value()=="Z"
+    assert chart.locator("[name=nc-exp-filter]").input_value()=="all"
+    ref=next(r for r in json.loads((PUBLIC/"data/ame2026.json").read_text())["rows"] if r[0]==50 and r[1]==116)
+    out=get_download(page,chart.locator("[data-nc=pcsv]"),temp,"shared-tin-demo",".csv")
+    with out.open(encoding="utf-8-sig",newline="") as f: rows=list(csv.DictReader(f))
+    own=next(r for r in rows if r["panel"]=="value" and r["series"]=="loaded" and r["Z"]=="50" and r["N"]=="66")
+    assert abs(float(own["value"])*1000-(ref[3]+10))<1e-7 and abs(float(own["uncertainty"])*1000-1)<1e-9 and own["visible_in_axis"].lower()=="true",own
+    print("PASS synthetic 116Sn actual visible mass point",own["value"],own["uncertainty"],flush=True)
+    chart.locator(".nc-model-series").evaluate("(e)=>e.closest('details').open=true")
+    chart.locator("[data-model-series=frdm2012]").check()
+    page.wait_for_function("Number(document.querySelector('canvas.nc-plot:not(.nc-residual)').dataset.modelPoints)>0",timeout=60000)
+    for width,kind in [(1200,"plot"),(390,"chart")]:
+        page.set_viewport_size({"width":width,"height":900})
+        if kind=="chart":
+            chart.locator("[name=nc-search]").fill("116Sn")
+            chart.locator("[name=nc-search]").press("Enter")
+        with page.context.expect_page(timeout=15000) as opened:
+            chart.locator("[data-workspace-open="+kind+"]").click()
+        child=opened.value
+        try:
+            child.wait_for_load_state("domcontentloaded",timeout=60000)
+            child.wait_for_function("()=>document.querySelector('#nuclide-chart')?.dataset.chartReady==='true'",timeout=90000)
+            child.wait_for_function("()=>{const p=document.querySelector('canvas.nc-plot:not(.nc-residual)');return p.dataset.selectedNuclide==='116Sn'&&p.dataset.selectedAmePoint==='true'&&Number(p.dataset.modelPoints)>0}",timeout=60000)
+            assert child.locator("[data-model-series=frdm2012]").is_checked()
+            assert "workspace="+kind in child.url
+            print("PASS real independent native window",width,kind,child.url,flush=True)
+        finally: child.close()
+    page.set_viewport_size({"width":1200,"height":900})
+    measured.locator("[data-mass=clear]").click()
+
+
 def measured_plot_acceptance(page, temp):
     """Test actual numerical points and rendered markers, not merely loaded rows."""
     chart=page.locator("#nuclide-chart")
@@ -174,6 +243,7 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             audit.goto(url+"lab/#nuclide-chart",wait_until="domcontentloaded",timeout=60000)
             audit.wait_for_function("()=>document.querySelector('#nuclide-chart')?.dataset.chartReady==='true'",timeout=90000)
             measured_plot_acceptance(audit,temp)
+            shared_lab_acceptance(audit,temp)
             assert not audit_errors,audit_errors
             audit.close()
             wc=chart.locator("canvas.nc-canvas")
@@ -203,7 +273,7 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             page.keyboard.press("w")
             page.evaluate("()=>{window.open=window.__testOpen;delete window.__testOpen}")
             # Verify popup route and independent identity via the persistent fallback link.
-            fallback=chart.locator(".nc-workspace-tools a")
+            fallback=chart.locator("[data-workspace-fallback]")
             assert fallback.is_visible()
             from urllib.parse import parse_qs
             target=urlsplit(fallback.get_attribute("href"))

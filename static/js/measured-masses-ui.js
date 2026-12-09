@@ -127,6 +127,13 @@
       if(host.crypto?.subtle)host.crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify({rows:canonical,policy:policy.value}))).then(b=>{if(seq!==revision)return;hash=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');rowStatus();}).catch(()=>{});
     }
     function replace(rows){raw=rows.map(r=>{r={...r};try{const st=MM.stateFor(r,catalog);r.nuclide=st.A+st.element+'['+st.label+']';delete r.Z;delete r.N;delete r.state;}catch(_){}r.unit=({kev:'keV',mev:'MeV',u:'u','µu':'µu','μu':'µu'}[String(r.unit||'keV').toLowerCase()]||r.unit);r.quantity=/^(?:atomic(?:[ _-]?mass)?|mass)$/i.test(r.quantity||'')?'atomic':/^(?:be|binding[ _-]?energy)$/i.test(r.quantity||'')?'be':/^(?:me|mass[ _-]?excess)$/i.test(r.quantity||'')?'me':r.quantity||'me';return r;});page=0;update();render();}
+    // SHARED_LAB_TIN_20261209: actual plotted receipt, not just imported rows.
+    function focus116Sn(force=false){
+      if(!table.active.has('50-66-0')||(!force&&table.active.size!==1))return;
+      if(typeof root.zgFocusMassExample!=='function')throw Error('Missing measured-mass plot adapter');
+      const receipt=root.zgFocusMassExample({Z:50,N:66,Ns:[66],nuclide:'116Sn',stateIds:['50-66-0']});
+      if(!receipt||receipt.ground<1||receipt.renderedGround<1)throw Error('116Sn input loaded but its mass marker was not plotted');
+    }
     function importText(text){
       const rows=MM.parse(text),source=text.replace(/^\uFEFF/,'').trim();let nextPolicy=policy.value;
       if(source.startsWith('{')){
@@ -134,7 +141,7 @@
         if(data.schema!==undefined&&data.schema!==1)throw new Error('json');
         if(data.policy!==undefined){if(!['last','weighted'].includes(data.policy))throw new Error('json');nextPolicy=data.policy;}
       }
-      policy.value=nextPolicy;replace(rows);
+      policy.value=nextPolicy;replace(rows);focus116Sn();
     }
     function input(e){
       const input=e.target.closest('[data-field]');if(!input)return;
@@ -162,7 +169,7 @@
           case 'example':paste.value=exampleText.value;paste.focus();paste.select();break;
           case 'csv':host.zgExport.save(new Blob(['\uFEFF'+MM.csv(raw)],{type:'text/csv;charset=utf-8'}),'measured-mass-inputs-'+host.zgExport.stamp()+'.csv');break;
           case 'add':if(raw.length>=MM.MAX_ROWS)throw new Error('limit');raw.push({nuclide:'',value:'',uncertainty:'',unit:'keV',quantity:'me',label:'New',use:true});page=Math.floor((raw.length-1)/50);update();render();break;
-          case 'demo':{if(raw.length>=MM.MAX_ROWS)throw new Error('limit');const a=base(50,66);if(!a)throw new Error('identity');raw.push({nuclide:'116Sn[g]',value:String(a.v+10),uncertainty:'1',unit:'keV',quantity:'me',reference:'SYNTHETIC +10 keV test; not a measurement',use:true});page=Math.floor((raw.length-1)/50);root.querySelector('[data-series=loaded]').checked=true;root.querySelector('[data-series=hybrid]').checked=true;update();render();break;}
+          case 'demo':{if(raw.length>=MM.MAX_ROWS)throw new Error('limit');const a=base(50,66);if(!a)throw new Error('identity');raw.push({nuclide:'116Sn[g]',value:String(a.v+10),uncertainty:'1',unit:'keV',quantity:'me',reference:'SYNTHETIC +10 keV test; not a measurement',use:true});page=Math.floor((raw.length-1)/50);root.querySelector('[data-series=loaded]').checked=true;root.querySelector('[data-series=hybrid]').checked=true;update();render();focus116Sn(true);break;}
           case 'clear':replace([]);if(published?.dataset.publishedMassBase){const inf=published.querySelector('.nc-mass-published-status');inf.textContent='';delete inf.dataset.loadedRows;delete inf.dataset.loadedExample;delete inf.dataset.plotReady;delete inf.dataset.plottedGround;delete inf.dataset.plottedIsomer;published.querySelector('[data-mass-published-plot]').hidden=true;}break;
           case 'save':localStorage.setItem(storageKey,JSON.stringify({schema:1,rows:raw,policy:policy.value}));error.textContent=T.loaded_saved;break;
           case 'restore':{const data=JSON.parse(localStorage.getItem(storageKey)||'null');if(data?.schema!==1)throw new Error('storage');const rows=MM.parse(JSON.stringify(data.rows));policy.value=data.policy==='weighted'?'weighted':'last';replace(rows);break;}

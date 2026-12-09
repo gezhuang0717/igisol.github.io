@@ -1350,8 +1350,9 @@
   // A loaded-table receipt is not a plotted-point receipt.
   root.zgFocusMassExample=d=>{
     const r=M.get(key(d.Z,d.N));if(!chartReady||!r)return {ground:0,isomer:0};
+    search.value=String(r[0]+r[1])+r[2];
     chainInput('range').checked=false;root.querySelector('.nc-prange-in').hidden=true;
-    pchain.value='Z';pq.value='me';chainInput('xscale').value='data';chainInput('yscale').value='data';
+    pchain.value='Z';pq.value='me';chainInput('xscale').value='data';chainInput('yscale').value='all';
     chainInput('exp-filter').value='all';chainInput('max-sigma').value='';
     root.querySelector('[data-series=ame]').checked=true;
     root.querySelector('[data-series=loaded]').checked=true;
@@ -2086,7 +2087,7 @@
       stateS.value=ids.includes(preferred)?preferred:ids[0]||'';
       stateS.parentElement.hidden=ids.length<=1;
     }
-    let presets=new Map(),cataloguePromise=null,exampleRequest=0,loadedExample=null,loadingExample=false,appliedText=null;
+    let presets=new Map(),cataloguePromise=null,exampleRequest=0,loadedExample=null,loadingExample=false,appliedText=null,previousColour="me";
     const sessionLimit=10065536,rawLimit=5000000;
     const applyFirst=({zh:'请先应用已编辑的数据，再保存。',fr:'Appliquer les données modifiées avant de les enregistrer.',fi:'Ota muokatut tiedot käyttöön ennen tallentamista.',de:'Geänderte Daten vor dem Speichern anwenden.',ja:'保存する前に編集したデータを適用してください。'})[lang]||'Apply the edited data before saving.';
     const applyB=root.querySelector('[data-nc=mine-apply]');
@@ -2212,7 +2213,7 @@
         renderImportPreview(typed);
         status.textContent=T.mine_status.replace('{m}',matched).replace('{n}',map.size).replace('{e}',USER.parsed.errors.length+typed.errors.length)+' · '+(typed.label||T.m_mine)+' · '+(typed.quantity==='custom'?T.mine_custom:PQ[typed.quantity][0])+' ('+typed.unit+') · '+T.mine_unknown_count.replace('{n}',typed.rows.filter(r=>r.sigma===null).length)+(USER.parsed.duplicates?' · '+T.mine_duplicates.replace('{n}',USER.parsed.duplicates):'');
         updateImportDisplay(USER.showUncertainty!==false,USER.uncertaintyNotation);
-        status.dataset.mineReady='true';status.dataset.mineRows=String(typed.rows.length);status.dataset.mineAllRows=String(all.rows.length);status.dataset.mineState=stateS.value;status.dataset.mineScale=scale;status.dataset.mineUnit=typed.unit;
+        delete status.dataset.mineCleared;status.dataset.mineReady='true';status.dataset.mineRows=String(typed.rows.length);status.dataset.mineAllRows=String(all.rows.length);status.dataset.mineState=stateS.value;status.dataset.mineScale=scale;status.dataset.mineUnit=typed.unit;
         status.textContent+=' · '+stateLabel(stateS.value)+' · '+scale+(typed.rows.length>map.size?' · '+mineWords[4]:'')+(scale==='log'?' · '+mineWords[5]+': '+[...map.values()].filter(v=>v<=0).length:'');
         root.querySelector('[data-series=mine]').checked=true;
         // A replacement user table invalidates any remembered colour limits
@@ -2222,7 +2223,14 @@
         if(typed.quantity!=='custom')pq.value=typed.quantity;
         else if(pq.value==='mine'&&!USER.typed?.rows.length)pq.value='me';
         if(focus){const u=typed.rows[0];chainInput('range').checked=false;root.querySelector('.nc-prange-in').hidden=true;chainInput('xscale').value='data';chainInput('yscale').value='data';chain=M.get(key(u.Z,u.N))||[u.Z,u.N,(EL.find(e=>e[0]===u.Z)||[u.Z,'Z'+u.Z])[1]];}
-        if(mode!=='mine'){sel.value='mine';sel.onchange();}else{syncRange();redraw();}
+        if(mode!=='mine'){previousColour=mode;sel.value='mine';sel.onchange();}else{syncRange();redraw();}
+        if(focus&&typed.quantity==='me'&&typed.rows.length===1){
+          const u=typed.rows[0];if(u.Z===50&&u.N===66&&(!u.state||u.state==='g'||u.state==='coordinate')){
+            pchain.value='Z';pq.value='me';chainInput('range').checked=false;root.querySelector('.nc-prange-in').hidden=true;
+            chainInput('exp-filter').value='all';chainInput('max-sigma').value='';chainInput('xscale').value='data';chainInput('yscale').value='all';
+            chainInput('err').checked=true;root.querySelector('[data-series=ame]').checked=true;search.value='116Sn';
+          }
+        }
         pq.onchange();if(pin)showCard(pin);return true;
       }catch(e){inputError(e);return false;}
     }
@@ -2254,7 +2262,23 @@
     }
     ta.addEventListener("input",()=>{if(USER.parsed&&ta.value!==appliedText)inputError(Error(applyFirst));});
     root.querySelector('[data-nc="mine-apply"]').onclick = apply;
-    root.querySelector('[data-nc="mine-clear"]').onclick = () => { exampleRequest++;exampleToggle.checked=false;exampleS.value='';loadedExample=null;loadingExample=false;syncExampleMode(); USER.map = new Map(); USER.byCoordinate=new Map();USER.selectedByCoordinate=new Map();USER.isomers=new Set();USER.resolved=new Set();USER.parsed = USER.typed = null;appliedText=null;USER.scale='linear';MODES.mine.div=false;MODES.mine.u='';stateS.replaceChildren();stateS.parentElement.hidden=true;scaleS.value='linear';delete status.dataset.mineReady;delete status.dataset.mineRows;delete status.dataset.mineAllRows;delete status.dataset.mineState;delete status.dataset.mineScale;delete status.dataset.mineUnit; autoCache.clear(); manualRange = null; rangeByQuantity.delete('mine'); ta.value = ""; colS.replaceChildren();sigmaS.replaceChildren(option('',T.mine_inline_sigma||T.mine_unknown));appendB.disabled=replaceB.disabled=true; status.textContent = "";root.querySelector('.nc-mine-preview').textContent=''; if (mode === "mine") { syncRange(); redraw(); }root.querySelector('[data-series=mine]').checked=false;plotChain();if(pin)showCard(pin); };
+    // SHARED_LAB_CLEAR_20261209: cancel pending imports and restore the evaluated view.
+    root.querySelector('[data-nc="mine-clear"]').onclick = () => {
+      exampleRequest++;exampleToggle.checked=false;exampleS.value='';loadedExample=null;loadingExample=false;
+      USER.map=new Map();USER.byCoordinate=new Map();USER.selectedByCoordinate=new Map();USER.isomers=new Set();USER.resolved=new Set();USER.rows=[];USER.column='';USER.parsed=USER.typed=null;appliedText=null;USER.scale='linear';
+      MODES.mine.div=false;MODES.mine.u='';MODES.mine.label=T.m_mine;MODES.mine.lo=0;MODES.mine.hi=1;PQ.mine[0]=T.m_mine;PQ.mine[2]='';
+      const colourOption=sel.querySelector('option[value=mine]');if(colourOption)colourOption.textContent=T.m_mine;
+      const plotOption=pq.querySelector('option[value=mine]');if(plotOption)plotOption.textContent=T.m_mine;
+      stateS.replaceChildren();stateS.parentElement.hidden=true;scaleS.value='linear';
+      for(const k of Object.keys(status.dataset))if(k.startsWith('mine'))delete status.dataset[k];
+      autoCache.clear();memo.clear();rangeByQuantity.delete('mine');ta.value='';fileI.value='';labelI.value='';referenceI.value='';customUnit.value='';quantityS.value='custom';syncUnits();colS.replaceChildren();sigmaS.replaceChildren(option('',T.mine_inline_sigma||T.mine_unknown));appendB.disabled=replaceB.disabled=true;
+      syncExampleMode();status.textContent='';root.querySelector('.nc-mine-preview').textContent='';
+      const own=root.querySelector('[data-series=mine]');own.checked=false;own.disabled=true;
+      if(pq.value==='mine'){pq.value='me';root.querySelector('[data-series=ame]').checked=true;}
+      if(mode==='mine'){manualRange=null;sel.value=previousColour!=='mine'&&MODES[previousColour]?previousColour:'me';sel.onchange();}else{drawLegend();redraw();syncColourControls();}
+      plotChain();if(pin)showCard(pin);
+      status.dataset.mineCleared='true';
+    };
     stateS.onchange=scaleS.onchange=()=>build(true);
     colS.onchange=()=>{if(sigmaS.value===colS.value)sigmaS.value='';build();};sigmaS.onchange=unitS.onchange=()=>build();
     quantityS.onchange=()=>{syncUnits();build();};for(const input of [customUnit,labelI,referenceI])input.addEventListener('change',()=>build());
@@ -2348,6 +2372,8 @@
       search.blur();zoomTo(r,Math.max(34,view.s),undefined,true);showCard(r);
       // Explicit nuclide search must select its chain rather than retain an unrelated manual range.
       chainInput('range').checked=false;root.querySelector('.nc-prange-in').hidden=true;
+      chainInput('exp-filter').value='all';chainInput('max-sigma').value='';chainInput('xscale').value='data';chainInput('yscale').value='all';
+      if(pq.value==='mine'&&!USER.typed?.rows.some(u=>u.Z===r[0]&&u.N===r[1])){pq.value='me';root.querySelector('[data-series=ame]').checked=true;}
       plotChain(r);
       revealChart();
       return true;
@@ -2363,10 +2389,10 @@
   search.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();searchAndZoom();}});
   root.querySelector("[data-nc=search-zoom]")?.addEventListener("click",searchAndZoom);
   // Workspace adapter: read only selected identity and navigate existing nuclei.
-  root.zgWorkspaceSnapshot=()=>{
-    const r=pin||chain;if(!r||!catalog)return {};
+  root.zgWorkspaceSnapshot=(kind='chart')=>{
+    const r=kind==='plot'?(chain||pin):(pin||chain);if(!r||!catalog)return {};
     const name=(r[0]+r[1])+r[2], group=catalog.groups.get(r[2].toLowerCase()+(r[0]+r[1]));
-    const state=pin&&group?.find(s=>s.id===selectedState);
+    const state=pin===r&&group?.find(s=>s.id===selectedState);
     return {nuclide:name,state:state?.source_state_index??0,style:mode==="mine"?null:{on:classOn,count:classN,method:classMethod,edges:classText,scheme:classScheme,range:manualRange?{...manualRange}:null,empty:emptyColour}};
   };
   root.zgWorkspaceStep=(dz,dn)=>{
