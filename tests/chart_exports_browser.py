@@ -6,6 +6,7 @@ Run: python tests/chart_exports_browser.py public https://example.test/base/
 import csv
 import mimetypes
 import json
+import os
 from pathlib import Path
 import struct
 import sys
@@ -23,6 +24,18 @@ def local_asset(route):
     # Never fetch a deployed or stale asset from the real website.
     u=urlsplit(route.request.url)
     if (u.scheme,u.netloc)!=(ORIGIN.scheme,ORIGIN.netloc):
+        # Only the explicitly pinned NuDat source is served from the full
+        # artifact in deterministic lightweight browser tests. A separate
+        # acceptance test verifies the real network bytes and CORS.
+        remote=os.environ.get("JYU_LIGHT_RAW_BASE","")
+        full=os.environ.get("JYU_LIGHT_FULL","")
+        if remote and full and route.request.url.startswith(remote):
+            name=route.request.url[len(remote):]
+            if name.startswith("NuDat3_") and name.endswith(".csv") and "/" not in name:
+                path=Path(full)/"data/examples/nudat3"/name
+                if path.is_file():
+                    route.fulfill(status=200,path=str(path),content_type="text/csv",headers={"Access-Control-Allow-Origin":"*"})
+                    return
         route.abort()
         return
     if not u.path.startswith(PREFIX):

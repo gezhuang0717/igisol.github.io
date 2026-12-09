@@ -1,0 +1,90 @@
+name: JYU lightweight pilot (IGISOL only)
+on:
+  push:
+    branches: [jyu-lightweight-pilot-20261209]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  HUGO_VERSION: 0.166.0
+  SITE_BASE_URL: https://users.jyu.fi/~zgexy/
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt playwright==1.58.0
+      - name: Pinned Hugo
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/hugo.deb" "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+          sudo dpkg -i "$RUNNER_TEMP/hugo.deb"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: corepack enable
+      - run: corepack pnpm --dir tools/react-toolchain install --frozen-lockfile
+      - name: Source and existing regression gates
+        run: |
+          python tools/site.py check
+          python -m pytest tests -q
+          node --test tests/*.test.cjs
+          python tools/site.py config
+          python tools/site.py facilities-build
+          python tools/site.py export-react
+          python tools/jyu_sync.py --self-test
+      - name: Build full reference with JYU base
+        run: |
+          python tools/publish.py check --base-url "$SITE_BASE_URL"
+          python tools/build_react.py --node "$(command -v node)" --toolchain tools/react-toolchain --output builds/react
+          cp -R builds/react public/react
+          python tools/publish.py links --base-url "$SITE_BASE_URL"
+      - name: Create quota-gated lightweight candidate (never modifies the full build)
+        run: |
+          mkdir -p pilot-evidence
+          RAW="https://raw.githubusercontent.com/gezhuang0717/igisol.github.io/$(git rev-parse HEAD)/static/data/examples/nudat3/"
+          echo "JYU_LIGHT_RAW_BASE=$RAW" >> "$GITHUB_ENV"
+          echo "JYU_LIGHT_FULL=$PWD/public" >> "$GITHUB_ENV"
+          python tools/jyu_lightweight.py public light --full-url https://gezhuang0717.github.io/igisol.github.io/ --raw-base "$RAW" --report pilot-evidence/storage-report.json
+          python - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"tools")
+          import publish
+          publish.PUBLIC=Path("light").resolve()
+          g=publish.Gate()
+          publish.check_links(g,"https://users.jyu.fi/~zgexy/")
+          publish.check_required_routes(g,"https://users.jyu.fi/~zgexy/")
+          if not g.ok: raise SystemExit(1)
+          PY
+      - run: python -m playwright install --with-deps chromium
+      - name: Full existing scientific browser acceptance on lightweight candidate
+        run: python tests/chart_exports_browser.py light "$SITE_BASE_URL"
+      - name: Real remote examples in three browser viewports and all remote CSV hashes
+        run: python tests/jyu_lightweight_browser.py public light pilot-evidence/storage-report.json
+      - name: Package only after all gates pass
+        run: |
+          mkdir -p pilot-package
+          python tools/jyu_sync.py --package light pilot-package/site.zip
+          cp pilot-evidence/storage-report.json pilot-package/
+          cp tools/JYU_LIGHTWEIGHT_PILOT.md pilot-package/
+          (cd pilot-package && sha256sum site.zip > site.sha256)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: JYU-lightweight-pilot-evidence
+          path: pilot-evidence/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: JYU-lightweight-IGISOL-candidate
+          path: pilot-package/
+          if-no-files-found: error
+          retention-days: 30

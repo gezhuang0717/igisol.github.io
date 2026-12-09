@@ -2235,8 +2235,19 @@
     const applyB=root.querySelector('[data-nc=mine-apply]');
     const exampleMode=()=>exampleToggle.checked;
     const readyWord=({zh:'已载入',fr:'Chargé',fi:'Ladattu',de:'Geladen',ja:'読込済み'})[lang]||'Loaded';
-    const baseURL=root.querySelector('[data-nc-example-base]')?.dataset.ncExampleBase;
-    function presetURL(name){if(!/^[A-Za-z0-9_]+\.csv$/.test(name))throw Error('Invalid example filename');return new URL(name,new URL(baseURL,document.baseURI)).href;}
+    const exampleBaseNode=root.querySelector('[data-nc-example-base]');
+    const baseURL=exampleBaseNode?.dataset.ncExampleBase;
+    const remoteExampleBase=exampleBaseNode?.dataset.ncExampleRemoteBase;
+    function presetURL(name){if(!/^[A-Za-z0-9_]+\.csv$/.test(name))throw Error('Invalid example filename');const base=remoteExampleBase&&name.startsWith('NuDat3_')?remoteExampleBase:baseURL;return new URL(name,new URL(base,document.baseURI)).href;}
+    // Browser download attributes are ignored on cross-origin links. Fetch and
+    // save the identical CSV bytes; local examples retain their original path.
+    exampleDownload.addEventListener('click',async e=>{
+      if(!remoteExampleBase||new URL(exampleDownload.href,document.baseURI).origin===location.origin)return;
+      e.preventDefault();
+      const p=presets.get(exampleS.value);if(!p)return;
+      try{const response=await fetch(presetURL(p.filename));if(!response.ok)throw Error('HTTP '+response.status);const url=URL.createObjectURL(await response.blob());const a=document.createElement('a');a.href=url;a.download=p.filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+      catch(error){exampleInfo.textContent=(T.error_prefix||'Check input: ')+error.message;}
+    });
     async function readExample(url){const response=await fetch(url);if(!response.ok)throw Error('HTTP '+response.status);return response.text();}
     function syncExampleMode(){
       const enabled=exampleMode(),p=presets.get(exampleS.value);
