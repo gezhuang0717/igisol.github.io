@@ -115,7 +115,10 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             page.keyboard.press("Escape")
             palette.wait_for(state="hidden")
             wc.focus()
+            # Simulate the browser blocking a popup; the fallback URL must remain usable.
+            page.evaluate("()=>{window.__testOpen=window.open;window.open=()=>null}")
             page.keyboard.press("w")
+            page.evaluate("()=>{window.open=window.__testOpen;delete window.__testOpen}")
             # Verify popup route and independent identity via the persistent fallback link.
             fallback=chart.locator(".nc-workspace-tools a")
             assert fallback.is_visible()

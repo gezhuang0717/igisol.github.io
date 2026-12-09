@@ -143,7 +143,7 @@ function domHarness(language,selected='50-66-1'){
  const slots={'select':select,'input':input,'.nc-state-data':info,'.nc-state-buttons':box,'.nc-state-status':empty(),'.nc-state-reset':empty()};
  const panel={...empty(),querySelector:q=>slots[q],querySelectorAll:()=>buttons};
  const card={...empty(),querySelector:q=>q==='.nc-ground-context'?note:empty(),querySelectorAll:()=>[],appendChild:p=>{card.panel=p;},insertAdjacentHTML(position,html){assert.equal(position.toLowerCase(),'beforeend');this.innerHTML+=html;}};
- const group=catalogue.states.filter(s=>s.Z===50&&s.A===116),window={ZGChartUserData:require('../static/js/chart-user-data.js')};window.parent=window;
+ const group=catalogue.states.filter(s=>s.Z===50&&s.A===116),window={ZGChartUserData:require('../static/js/chart-user-data.js'),ZGChartTypedData:require('../static/js/chart-typed-data.js')};window.parent=window;
  const T=new Proxy({state_kinds:{ground:'ground',isomer:'isomer'},state_bases:{},state_unknown:'?'},{get:(o,k)=>o[k]??String(k)});
  const ground={me:{v:-91525.979,e:.096},BEA:{v:8523.116587586206,e:.0008646403}};
  // This harness tests exact state rendering, not the native dialog DOM.
@@ -153,7 +153,8 @@ function domHarness(language,selected='50-66-1'){
   location:{href:'https://example.test/lab/?nuclide=116Sn'},URL,history:{pushState(){}}});
  h.cardT=h.cardLabels(language);
  const start=source.indexOf('  function showCard(r)'),end=source.indexOf('  /* ---------- chain plot',start);
- vm.runInContext(source.slice(start,end),h);
+ const formatter=source.slice(source.indexOf('  function importedText('),source.indexOf('  function cellProperty('));assert.ok(formatter.includes('formatMeasurement'));
+ vm.runInContext(formatter+'\n'+source.slice(start,end),h);
  return {h,card,info,note,buttons:()=>buttons};
 }
 for(const language of ['en','zh'])test(language+': selecting an isomer labels the main card ground-state and changes only the separate NUBASE panel',()=>{
@@ -178,10 +179,14 @@ test('imported ground and isomer records appear separately without replacing the
  t.h.USER.byCoordinate.set(50066,[{state:'g',inputValue:-91500,inputSigma:0.2,inputUnit:'keV'},{state:'m',inputValue:-89100,inputSigma:0,inputUnit:'keV'},{state:'m2',inputValue:-88000,inputSigma:null,inputUnit:'keV'}]);
  t.h.showCard(row);
  assert.match(t.card.innerHTML,/-91525\.979 ± 0\.096 keV/);
- assert.match(t.card.innerHTML,/-91500 ± 0\.2 keV/);
- assert.match(t.card.innerHTML,/-89100 ± 0 keV/);
- assert.match(t.card.innerHTML,/-88000 ± \? keV/);
+ assert.match(t.card.innerHTML,/-91500\.0\(2\) keV/);
+ assert.match(t.card.innerHTML,/-89100\(0\) keV/);
+ assert.match(t.card.innerHTML,/-88000\(\?\) keV/);
  assert.match(t.card.innerHTML,/Imported records · 3/);
  assert.match(t.card.innerHTML,/m ☆/);
  assert.match(t.card.innerHTML,/m2 ☆/);
+ t.h.USER.uncertaintyNotation='plusminus';t.h.showCard(row);
+ assert.match(t.card.innerHTML,/-91500 ± 0\.2 keV/);assert.match(t.card.innerHTML,/-89100 ± 0 keV/);assert.match(t.card.innerHTML,/-88000 ± \? keV/);
+ t.h.USER.showUncertainty=false;t.h.showCard(row);
+ assert.match(t.card.innerHTML,/-91500 keV/);assert.match(t.card.innerHTML,/-89100 keV/);assert.match(t.card.innerHTML,/-88000 keV/);assert.match(t.card.innerHTML,/-91525\.979 ± 0\.096 keV/);
 });
