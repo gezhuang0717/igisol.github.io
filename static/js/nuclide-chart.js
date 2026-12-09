@@ -1674,7 +1674,13 @@
     for(const axis of ['x','y']){chainInput(axis+'scale').value='manual';for(const end of [0,1])chainInput('axis-'+axis+end).value=Number(d[axis+end].toPrecision(14));}plotChain();
   }
   function zoomPlot(f,x=.5,y=.5){if(plotDomain)applyPlotView(CP.zoomExtent(plotDomain,f,x,y));}
-  function fitPlot(){chainInput('xscale').value='full';chainInput('yscale').value='all';plotChain();}
+  function fitPlot(){
+    // Fit the plotted data, not the unfiltered catalogue or the full model surface.
+    // The explicit Full chain selector remains available for a broader view.
+    chainInput('xscale').value='data';chainInput('yscale').value='all';
+    for(const k of ['x0','x1','y0','y1'])chainInput('axis-'+k).value='';
+    plotChain();
+  }
   root.querySelector('[data-plot=in]').onclick=()=>zoomPlot(1/1.5);
   root.querySelector('[data-plot=out]').onclick=()=>zoomPlot(1.5);
   root.querySelector('[data-plot=fit]').onclick=fitPlot;

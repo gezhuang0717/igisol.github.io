@@ -113,3 +113,25 @@ test('finite mass-table cutoffs never become drip lines; missing neighbours leav
   if(dn)assert.equal(boundary(groups.get(130)),null,q+' at positive N=200 cutoff');
  }
 });
+
+test('Rescale to whole fits actual selected points and leaves chain selection intact',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync('static/js/nuclide-chart.js','utf8');
+ const start=source.indexOf('  function fitPlot(){'),end=source.indexOf("  root.querySelector('[data-plot=in]')",start);
+ assert.ok(start>=0&&end>start,'fitPlot handler must exist');
+ const cases=[
+  {ch:'Z',c:50,lo:60,hi:70,data:[{x:60,y:-90,e:.2},{x:70,y:-84,e:.4}],models:[{x:61,y:-110},{x:69,y:-65}]},
+  {ch:'N',c:49,lo:43,hi:51,data:[{x:44,y:6,e:.1},{x:49,y:10,e:.2}],models:[{x:43,y:4},{x:51,y:12}]},
+  {ch:'A',c:208,lo:80,hi:85,data:[],models:[{x:81,y:-30},{x:84,y:-21}]}
+ ];
+ for(const a of cases){
+  const values={xscale:{value:'manual'},yscale:{value:'manual'},'axis-x0':{value:'100'},'axis-x1':{value:'200'},'axis-y0':{value:'-2'},'axis-y1':{value:'2'},range:{checked:true},c0:{value:String(a.c)},c1:{value:String(a.c)},x0:{value:String(a.lo)},x1:{value:String(a.hi)}};
+  let domain,calls=0;
+  const ctx={chainInput:k=>{assert.ok(values[k],k);return values[k];},plotChain(){calls++;domain=C.chainExtent(a.data,a.models,{xMode:values.xscale.value,yMode:values.yscale.value,fullX:[0,200],errors:true});}};
+  vm.runInNewContext(source.slice(start,end),ctx);ctx.fitPlot();
+  assert.equal(calls,1);assert.equal(values.xscale.value,'data');assert.equal(values.yscale.value,'all');
+  for(const k of ['x0','x1','y0','y1'])assert.equal(values['axis-'+k].value,'');
+  assert.equal(values.range.checked,true);assert.equal(values.c0.value,String(a.c));assert.equal(values.c1.value,String(a.c));assert.equal(values.x0.value,String(a.lo));assert.equal(values.x1.value,String(a.hi));
+  const points=[...a.data,...a.models];assert.equal(domain.x0,Math.min(...points.map(p=>p.x))-1);assert.equal(domain.x1,Math.max(...points.map(p=>p.x))+1);
+  assert.ok(points.every(p=>p.y-(p.e||0)>=domain.y0&&p.y+(p.e||0)<=domain.y1));
+ }
+});

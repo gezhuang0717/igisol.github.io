@@ -142,6 +142,59 @@ def shared_lab_acceptance(page,temp):
     measured.locator("[data-mass=clear]").click()
 
 
+
+def selected_range_fit_acceptance(page,temp):
+    """Check actual CSV domain and the displayed selection after each of three reset gestures."""
+    import math
+    chart=page.locator("#nuclide-chart")
+    control=lambda name:chart.locator("[name=nc-"+name+"]")
+    canvas=chart.locator("canvas.nc-plot:not(.nc-residual)")
+    chart.locator(".nc-model-series").evaluate("(e)=>e.closest('details').open=true")
+    chart.locator("[data-series=ame]").check()
+    control("exp-filter").select_option("all")
+    control("max-sigma").fill("")
+    control("axis-errors").check()
+    for name,ch,coord,lo,hi,model,width in [
+        ("116Sn","Z",50,60,70,"frdm2012",1200),
+        ("96Ag","N",49,43,51,"ws4",390),
+        ("208Pb","A",208,80,85,"frdm2012",1024),
+    ]:
+        page.set_viewport_size({"width":width,"height":900})
+        control("search").fill(name);control("search").press("Enter")
+        control("pchain").select_option(ch);control("pq").select_option("me")
+        control("range").check()
+        for key,v in [("c0",coord),("c1",coord),("x0",lo),("x1",hi)]:control(key).fill(str(v))
+        model_check=chart.locator("[data-model-series="+model+"]")
+        model_check.check()
+        page.wait_for_function("Number(document.querySelector('canvas.nc-plot:not(.nc-residual)').dataset.modelPoints)>0",timeout=60000)
+        control("xscale").select_option("data");control("yscale").select_option("all")
+        def read_points(tag):
+            out=get_download(page,chart.locator("[data-nc=pcsv]"),temp,tag,".csv")
+            with out.open(encoding="utf-8-sig",newline="") as f:return [r for r in csv.DictReader(f) if r["panel"]=="value"]
+        def extent(rows):return tuple(float(rows[0][k]) for k in ("axis_x0","axis_x1","axis_y0","axis_y1"))
+        before=read_points("fit-initial-"+name)
+        assert before and {"ame",model}<=set(r["series"] for r in before)
+        x=[float(r["x"]) for r in before]
+        assert min(x)>=lo and max(x)<=hi,(name,x)
+        expected=extent(before)
+        assert math.isclose(expected[0],min(x)-1) and math.isclose(expected[1],max(x)+1),(name,expected)
+        for action in ("button","Home","double-click"):
+            chart.locator("[data-plot=in]").click()
+            assert control("xscale").input_value()=="manual"
+            if action=="button":chart.locator("[data-plot=fit]").click()
+            elif action=="Home":canvas.focus();page.keyboard.press("Home")
+            else:canvas.dblclick(position={"x":120,"y":100})
+            after=read_points("fit-"+name+"-"+action)
+            actual=extent(after)
+            assert all(math.isclose(a,b,abs_tol=1e-10) for a,b in zip(expected,actual)),(name,action,expected,actual)
+            assert control("range").is_checked() and [control(k).input_value() for k in ("c0","c1","x0","x1")]==list(map(str,[coord,coord,lo,hi]))
+            assert model_check.is_checked() and control("xscale").input_value()=="data" and control("yscale").input_value()=="all"
+            assert len(before)==len(after) and all(r["visible_in_axis"].lower()=="true" for r in after),(name,action)
+            print("PASS selected range fit",name,ch,action,len(after),actual,flush=True)
+        model_check.uncheck()
+    control("range").uncheck()
+    page.set_viewport_size({"width":1200,"height":900})
+
 def measured_plot_acceptance(page, temp):
     """Test actual numerical points and rendered markers, not merely loaded rows."""
     chart=page.locator("#nuclide-chart")
@@ -243,6 +296,7 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             audit.goto(url+"lab/#nuclide-chart",wait_until="domcontentloaded",timeout=60000)
             audit.wait_for_function("()=>document.querySelector('#nuclide-chart')?.dataset.chartReady==='true'",timeout=90000)
             measured_plot_acceptance(audit,temp)
+            selected_range_fit_acceptance(audit,temp)
             shared_lab_acceptance(audit,temp)
             assert not audit_errors,audit_errors
             audit.close()
