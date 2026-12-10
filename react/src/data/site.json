@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-10T09:15:03+00:00",
+  "generated": "2026-12-10T22:03:45+00:00",
   "config": {
     "live_theme": "congo",
     "base_url": "https://gezhuang0717.github.io/igisol.github.io/",
@@ -5992,6 +5992,194 @@
       ],
       "lang": "en",
       "published": "2026-12-09",
+      "collected_at": "2026-12-10",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "news",
+      "title": "A common chemical mechanism helps explain why all living things give off heat",
+      "summary": "All living things—whether humans, other animals, plants or bacteria—use a surprisingly large portion of their food to generate heat. In biophysical terms, that may seem inefficient at first glance: Heat is \"wasted\" energy that one does not get back. And unlike human beings,…",
+      "url": "https://phys.org/news/2026-12-common-chemical-mechanism.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-10",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "news",
+      "title": "Silicon-related semiconductor shows unusual quantum effects",
+      "summary": "Silicon is the foundation of modern chip manufacturing. But other Group-IV elements of the periodic table can also be integrated relatively easily into CMOS processes because of their similar chemical properties and crystal structures. Germanium, for example, has a long history…",
+      "url": "https://phys.org/news/2026-12-silicon-semiconductor-unusual-quantum-effects.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-10",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "news",
+      "title": "Mosaic nanoparticle vaccines show broad protection against coronaviruses",
+      "summary": "A research team has designed mosaic protein nanoparticle (NP) vaccines to elicit plasma antibody responses to coronaviruses. A vigorous immune response was seen in laboratory testing of these vaccines designed to guard against strains of the virus that causes COVID and also…",
+      "url": "https://phys.org/news/2026-12-mosaic-nanoparticle-vaccines-broad-coronaviruses.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-10",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "news",
+      "title": "New drone-based electromagnetic system detects hidden landslide hazards",
+      "summary": "A research team led by Professor Huang Ling at the Aerospace Information Research Institute of the Chinese Academy of Sciences (AIRCAS) has developed a fully airborne, UAV-based transient electromagnetic (TEM) system, with both the transmitter and receiver carried on board. The…",
+      "url": "https://phys.org/news/2026-12-drone-based-electromagnetic-hidden-landslide.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-10",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "news",
+      "title": "Electron microscope produces images of an object the electrons have never seen using trick of quantum entanglement",
+      "summary": "It sounds almost logically impossible: Electrons travel through an electron microscope and are used to create an image of an object that they have never come into contact with. At TU Wien, this feat has now been achieved with the help of a quantum physics trick.",
+      "url": "https://phys.org/news/2026-12-electron-microscope-images-electrons-quantum.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-10",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "paper",
+      "title": "Lepton Double Charge Exchange Reactions as Probes for Lepton Number Violation",
+      "summary": "Author(s): H. Lenske, F. Cappuzzello, and A. Spatafora (NUMEN Collaboration) Lepton number violating (LNV) $A({e}^{−},{e}^{+})X$ double charge exchange (LDCE) reactions on nuclei at accelerator facilities with multi-GeV beams are proposed as a probe for physics beyond the…",
+      "url": "http://link.aps.org/doi/10.1103/fyv5-zmx4",
+      "source": "Physical Review Letters — Nuclear Physics",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-10",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "paper",
+      "title": "Direct Measurement of the $^{59}\\mathrm{Cu}(p,\\text{ }α)^{56}\\mathrm{Ni}$ Excitation Function to Constrain the NiCu Cycle Strength and Its Impact on Explosive Nucleosynthesis",
+      "summary": "Author(s): E. Lopez-Saavedra, M. L. Avila, W.-J. Ong, P. Mohr, A. Psaltis, S. Ahn, H. Arora, L. Balliet, K. Bhatt, S. M. Cha, K. A. Chipps, J. Dopfer, I. A. Tolstukhin, R. Jain, M. J. Kim, K. Kolos, F. Montes, D. Neto, S. D. Pain, J. Pereira, J. S. Randhawa, L. J. Sun, C.…",
+      "url": "http://link.aps.org/doi/10.1103/3rxj-2hpp",
+      "source": "Physical Review Letters — Nuclear Physics",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-10",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "paper",
+      "title": "Detailed study of the $^{59}\\mathrm{Cu}(p,α)^{56}\\mathrm{Ni}$ reaction and constraints on its astrophysical reaction rate",
+      "summary": "Author(s): E. Lopez-Saavedra, M. L. Avila, W.-J. Ong, P. Mohr, S. Ahn, H. Arora, L. Balliet, K. Bhatt, S. M. Cha, K. A. Chipps, J. Dopfer, I. A. Tolstukhin, R. Jain, M. J. Kim, K. Kolos, F. Montes, D. Neto, S. D. Pain, J. Pereira, J. S. Randhawa, L. J. Sun, C. Ugalde, and L.…",
+      "url": "http://link.aps.org/doi/10.1103/j4tb-gb3x",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-10",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "paper",
+      "title": "Investigation of $α$-induced reactions on $^{92,94}\\mathrm{Mo}$ using the thick-target technique",
+      "summary": "Author(s): T. N. Szegedi, G. G. Kiss, P. Mohr, T. Szücs, and Gy. Gyürky Background : Nucleosynthesis simulations are needed to describe the element genesis in different astrophysical environments. Optical potentials are essential components in statistical model calculations for…",
+      "url": "http://link.aps.org/doi/10.1103/h466-d7pk",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-10",
+      "verification_status": "feed-collected",
+      "facility_ids": [
+        "riken-ribf"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "type": "paper",
+      "title": "Emergence of collectivity in the ${0}_{2}^{+}$ band of $^{92}\\mathrm{Zr}$",
+      "summary": "Author(s): E. J. Williams, P. E. Garrett, A. A. Avaa, A. B. Garnsworthy, G. Hackman, L. Mantle, S. Murillo Morales, J. R. Murias, C. E. Svensson, R. Umashankar, and Y. Zhu The ${2}_{2}^{+}→{0}_{2}^{+}$ transition in $^{92}\\mathrm{Zr}$ was observed for the first time in a…",
+      "url": "http://link.aps.org/doi/10.1103/x86k-fxfq",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-09",
+      "collected_at": "2026-12-10",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "paper",
+      "title": "Early-career researchers have a place in peer review",
+      "summary": "Nature Physics, Published online: 10 December 2026; doi:10.1038/s41567-026-03568-x As 2026 comes to an end, we highlight a Nature Portfolio initiative for early-career researcher recognition in peer review.",
+      "url": "https://www.nature.com/articles/s41567-026-03568-x",
+      "source": "Nature Physics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-10",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "paper",
+      "title": "Quantum materials in a different light",
+      "summary": "Nature Physics, Published online: 10 December 2026; doi:10.1038/s41567-026-03569-w This month we publish a Review that highlights recent progress in the control of quantum materials through vacuum fluctuations and outlines a set of tools that can aid in the design of bespoke…",
+      "url": "https://www.nature.com/articles/s41567-026-03569-w",
+      "source": "Nature Physics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
       "collected_at": "2026-12-10",
       "verification_status": "feed-collected"
     },
