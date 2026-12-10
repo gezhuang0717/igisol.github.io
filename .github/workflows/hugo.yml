@@ -147,6 +147,15 @@ jobs:
           test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py")" = 'd6ac96a987181cadd741e799c85a2d6d1e9c3638'
           python "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py" --self-test
           python "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py" --build-tree --root public --base-url "$SITE_BASE_URL"
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/5847ef001ce71e327569711f25ff9579082821e9/tools/trap_funs_install.py' -o "$RUNNER_TEMP/conpt-common/trap_funs_install.py"
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/trap_funs_install.py")" = '0cb98649f4c8791b551bb2776681df8bde220cf9'
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/5847ef001ce71e327569711f25ff9579082821e9/tools/trap_funs_blog_install.py' -o "$RUNNER_TEMP/conpt-common/trap_funs_blog_install.py"
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/trap_funs_blog_install.py")" = '4c9d9ec6d293574b05e0d01873f1af1ec82fe8ba'
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/5847ef001ce71e327569711f25ff9579082821e9/tests/trap_funs_browser.py' -o "$RUNNER_TEMP/conpt-common/trap_funs_browser.py"
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/trap_funs_browser.py")" = '9a69a1dae7302255cb3c6743c95ef6befb4438bc'
+          python "$RUNNER_TEMP/conpt-common/trap_funs_install.py" --build-tree --root public --base-url "$SITE_BASE_URL"
+          python "$RUNNER_TEMP/conpt-common/trap_funs_blog_install.py" --self-test
+          python "$RUNNER_TEMP/conpt-common/trap_funs_blog_install.py" --build-tree --root public --base-url "$SITE_BASE_URL"
       - name: Final internal HTML, CSS and image links
         run: python tools/publish.py links --base-url "$SITE_BASE_URL"
       - name: Real browser chart export acceptance
@@ -156,6 +165,7 @@ jobs:
           python -m playwright install --with-deps chromium
           python tests/chart_exports_browser.py public "$SITE_BASE_URL"
           python "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py" --built public --base-url "$SITE_BASE_URL"
+          python "$RUNNER_TEMP/conpt-common/trap_funs_browser.py" --built public --base-url "$SITE_BASE_URL"
       - uses: actions/upload-artifact@v4
         with:
           name: validated-website
@@ -225,9 +235,19 @@ jobs:
           curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/8928a778f5432a64f504fd13d69a5aea4efd8cec/tools/CoN_PT_blog_install.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py"
           test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py")" = 'd6ac96a987181cadd741e799c85a2d6d1e9c3638'
           python "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py" --live-check --base-url "$base"
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/5847ef001ce71e327569711f25ff9579082821e9/tools/trap_funs_install.py' -o "$RUNNER_TEMP/conpt-common/trap_funs_install.py"
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/trap_funs_install.py")" = '0cb98649f4c8791b551bb2776681df8bde220cf9'
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/5847ef001ce71e327569711f25ff9579082821e9/tools/trap_funs_blog_install.py' -o "$RUNNER_TEMP/conpt-common/trap_funs_blog_install.py"
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/trap_funs_blog_install.py")" = '4c9d9ec6d293574b05e0d01873f1af1ec82fe8ba'
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/5847ef001ce71e327569711f25ff9579082821e9/tests/trap_funs_browser.py' -o "$RUNNER_TEMP/conpt-common/trap_funs_browser.py"
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/trap_funs_browser.py")" = '9a69a1dae7302255cb3c6743c95ef6befb4438bc'
+          python "$RUNNER_TEMP/conpt-common/trap_funs_browser.py" --live --base-url "$base"
+          python "$RUNNER_TEMP/conpt-common/trap_funs_blog_install.py" --live-check --base-url "$base"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: CoN_PT-live-evidence
-          path: conpt-evidence/
+          path: |
+            conpt-evidence/
+            trap-funs-evidence/
           if-no-files-found: warn

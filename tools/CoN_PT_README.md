@@ -12,3 +12,7 @@ The existing Lab, Games, JavaScript, CSS, AME/NUBASE and model data are not repl
 Author: Zhuang Ge opens this hosting website's own original homepage: https://gezhuang0717.github.io/igisol.github.io/. The JYU mirror keeps its own JYU homepage. All six language versions are checked for the correct destination.
 
 The Blog includes one localized direct CoN_PT link entry on each of its six language indexes. Existing articles are preserved. The shared Blog builder is pinned to 8928a778f5432a64f504fd13d69a5aea4efd8cec, Git blob d6ac96a987181cadd741e799c85a2d6d1e9c3638, in the canonical repository. Both the build and live workflows verify it, including the correct local site and language destinations.
+
+## trap_funs
+
+A second independent six-language sharing site uses this repository's own trap simulations and shared assets. Its Blog entry follows CoN_PT. Laser cooling is intentionally absent; it remains exclusive to Traps. The canonical builder, Blog installer and browser tests are pinned to 5847ef001ce71e327569711f25ff9579082821e9. Existing Lab/Games pages and scientific assets are not replaced.
