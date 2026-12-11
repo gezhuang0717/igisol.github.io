@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-11T07:47:29+00:00",
+  "generated": "2026-12-11T22:57:50+00:00",
   "config": {
     "live_theme": "congo",
     "base_url": "https://gezhuang0717.github.io/igisol.github.io/",
@@ -6008,6 +6008,113 @@
       ],
       "lang": "en",
       "published": "2026-12-10",
+      "collected_at": "2026-12-11",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "job",
+      "title": "Systems Engineer — Barcelona, IFAE",
+      "summary": "Europe · deadline 2027-01-31 · OTHER. Systems Engineer Institut de Física d’Altes Energies (IFAE) , Barcelona About IFAE IFAE is a leading research centre in experimental and theoretical particle physics, astroparticle physics, cosmology and gravitational-wave science, located…",
+      "url": "https://inspirehep.net/jobs/3241206",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-11",
+      "deadline": "2027-01-31",
+      "collected_at": "2026-12-11",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "job",
+      "title": "Academy Scientist (f/m/x) in the CMS Group - CMS Tracking and AI-Assisted Detector Design — Marietta Blau Inst., Vienna",
+      "summary": "Europe · deadline 2027-01-31 · JUNIOR/SENIOR. The CMS group at the Marietta Blau Institute for Particle Physics in Vienna invites applications for an academy scientist position in silicon tracking detectors, reconstruction and detector performance. The successful candidate will…",
+      "url": "https://inspirehep.net/jobs/3241191",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-11",
+      "deadline": "2027-01-31",
+      "collected_at": "2026-12-11",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "news",
+      "title": "Next-generation ALMA Band 6 receiver achieves first light",
+      "summary": "The state-of-the-art Band 6 Version 2 receiver for the Atacama Large Millimeter/submillimeter Array (ALMA) has achieved first light. For the first time, the prototype detected radio signals from the sky on an ALMA antenna. The successful test marks a milestone for ALMA's…",
+      "url": "https://phys.org/news/2026-12-generation-alma-band.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-11",
+      "collected_at": "2026-12-11",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "news",
+      "title": "Antiferromagnetic orders show distinct ultrafast spin dynamics under laser excitation",
+      "summary": "Researchers have found that two distinct types of antiferromagnetic order in YVO3 thin films exhibit markedly different spin dynamics under the same ultrafast laser excitation conditions.",
+      "url": "https://phys.org/news/2026-12-antiferromagnetic-distinct-ultrafast-dynamics-laser.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-11",
+      "collected_at": "2026-12-11",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "news",
+      "title": "Electrons gain a speed limit as simulated graphene cools below 10 kelvin",
+      "summary": "Solid-state physicist Lukas Janssen and his postdoctoral researcher Zi Hong Liu explore how electrons behave in solids. They simulated bilayer graphene: two stacked layers of carbon, each just one atom thick. When the simulated material is cooled below 10 kelvin, its electrons…",
+      "url": "https://phys.org/news/2026-12-electrons-gain-limit-simulated-graphene.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-11",
+      "collected_at": "2026-12-11",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "news",
+      "title": "Chaotic quantum systems could make the most precise stopwatches",
+      "summary": "When many particles in a quantum system are interacting with one another, information that starts out in one area can spread through the rest of the system. Before long, it becomes extremely difficult to recover the information from any one part—a hallmark of quantum chaos.…",
+      "url": "https://phys.org/news/2026-12-chaotic-quantum-precise-stopwatches.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-11",
+      "collected_at": "2026-12-11",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "news",
+      "title": "Pressure pushes nickelate superconductivity close to liquid nitrogen's boiling point",
+      "summary": "Nickel oxide, or nickelate, works very well under pressure. A team including researchers from Stanford and SLAC National Accelerator Laboratory applied a huge amount of pressure to an ultrathin film of nickelate to enhance its superconductivity. They used two diamonds to…",
+      "url": "https://phys.org/news/2026-12-pressure-nickelate-superconductivity-liquid-nitrogen.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-11",
       "collected_at": "2026-12-11",
       "verification_status": "feed-collected"
     },
