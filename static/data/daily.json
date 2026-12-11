@@ -1,6 +1,97 @@
 {
   "entries": [
     {
+      "date": "2026-12-11",
+      "type": "job",
+      "title": "Postdoctoral Fellow – Quantum Sensing for Experimental Nuclear and Neutrino Physics — Queen's U., Kingston, McDonald Inst., Canada",
+      "summary": "North America · deadline 2027-01-15 · POSTDOC. Postdoctoral Fellow – Quantum Sensing for Experimental Nuclear and Neutrino Physics The Department of Physics, Engineering Physics &amp; Astronomy at Queen’s University and the Arthur B. McDonald Canadian Astroparticle Physics…",
+      "url": "https://inspirehep.net/jobs/3240535",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "deadline": "2027-01-15",
+      "collected_at": "2026-12-11",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "news",
+      "title": "Electron microscopy reveals how spiral grooves emerge on chiral gold nanoparticles",
+      "summary": "Chirality is a property found throughout nature. Our hands are the best-known example: They are mirror images of each other but cannot be perfectly superimposed. In chemistry and biology, chirality is especially important because two mirror-image versions of the same molecule…",
+      "url": "https://phys.org/news/2026-12-electron-microscopy-reveals-spiral-grooves.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-11",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "news",
+      "title": "X-rays reveal how a protein senses light by slowly unfolding",
+      "summary": "In an international collaboration, scientists from National Taiwan University and the European Synchrotron Radiation Facility have followed, in fine time steps, how a cryptochrome, a type of light-sensitive protein, responds to illumination by unfolding. The results, published…",
+      "url": "https://phys.org/news/2026-12-rays-reveal-protein-slowly-unfolding.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-11",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "news",
+      "title": "The surface qubit: New quantum sensor gets closer to its targets",
+      "summary": "Quantum sensors can detect tiny magnetic fields, individual molecules and the spins of atoms and electrons. To work best, though, they need to get close to what they're measuring, and most of today's sensors are stuck inside the crystals that make them work.",
+      "url": "https://phys.org/news/2026-12-surface-qubit-quantum-sensor-closer.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-11",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "news",
+      "title": "Event cameras capture fast biological processes with less data",
+      "summary": "Understanding how blood moves through vessels is essential for studying vascular health, disease progression and tissue function. Yet conventional optical imaging methods typically rely on high-speed cameras or rapid scanning approaches that continuously capture complete image…",
+      "url": "https://phys.org/news/2026-12-event-cameras-capture-fast-biological.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-11",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "news",
+      "title": "A new protocol 'purifies' qubits to preserve their fragile states",
+      "summary": "Quantum computers store information in quantum bits, or qubits. Whereas today's classical bits represent information as one of two values, a single qubit, under the weird laws of quantum mechanics, can exist in superpositions of 0 and 1. An array of qubits, then, can be in a…",
+      "url": "https://phys.org/news/2026-12-protocol-purifies-qubits-fragile-states.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-11",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-12-10",
       "type": "news",
       "title": "New absorber unlocks high-performance mid-infrared lasers",
@@ -13945,7 +14036,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-10T22:03:44+00:00",
+    "checked_at": "2026-12-11T07:47:28+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
@@ -13962,8 +14053,8 @@
       {
         "source": "INSPIRE-HEP Jobs — nuclear physics",
         "status": "PASS",
-        "matched": 4,
-        "new": 0
+        "matched": 5,
+        "new": 1
       },
       {
         "source": "APS Physics — news",
@@ -13981,7 +14072,7 @@
         "source": "Physical Review Letters — Nuclear Physics",
         "status": "PASS",
         "matched": 30,
-        "new": 2
+        "new": 0
       },
       {
         "source": "Physical Review Letters — traps, masses & astrophysics",
@@ -13993,13 +14084,13 @@
         "source": "Physical Review C",
         "status": "PASS",
         "matched": 14,
-        "new": 3
+        "new": 0
       },
       {
         "source": "Nature Physics",
         "status": "PASS",
         "matched": 5,
-        "new": 2
+        "new": 0
       },
       {
         "source": "TRIUMF news",
