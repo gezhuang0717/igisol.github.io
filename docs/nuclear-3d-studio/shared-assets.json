@@ -1,15 +1,15 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "74a0ef28bfc4e8311416d1d4819694179302367f",
-  "release": "20261212-r12.3-mass-filter-atlas",
+  "canonical_source_commit": "5ceefb9295333d78d836d2fb3f9a60f551e92985",
+  "release": "20261213-r12.4-chain-legend-integration",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "ef14131f8307a4462d8b91d39c29c381a58a90ed",
     "data/nuclide_chart_labels.yaml": "a61f104b47c86c0a35ffc0c37647a6f7e2784f30",
-    "static/js/nuclide-chart.js": "fc7518f84cef6dadc1ebd7195394244e50c30c53",
+    "static/js/nuclide-chart.js": "db855e3c7331dbda0aade7864db214671be09792",
     "static/js/ame-display-precision.js": "f0e17c7dc4287be241fd38380f5670cefc0c804e",
     "static/js/chart-workspace.js": "21f418722121e47532e005ee851df5c917d47a78",
-    "static/js/chain-plot.js": "9e1ad4f404fee4a22e850a6564dd86c77f338cf0",
+    "static/js/chain-plot.js": "d3977765231d5269da41b49754f3f8ca44312861",
     "static/js/measured-masses-ui.js": "ee5655ff07805193441abc0f7479e8e24de9d907",
     "static/js/chart-typed-data.js": "4ecbeca8221574a9f0401e6aae7241d8039f764c",
     "static/js/nuclear-3d-core.js": "cd92707f31231210958f46fa920e354126360b5a",
@@ -79,7 +79,7 @@
     "docs/nuclear-3d-studio/user_scenario_comparison.csv": "63d76fbebcdf9eb7a2626b75838749f099c342bf",
     "docs/nuclear-3d-studio/user_scenario_comparison.txt": "e26b43f94267f792cb6fe680f39d177ce727fe43",
     "static/js/measured-masses.js": "4f2d035176e02b8028769e8e846a1549ae478b49",
-    ".github/workflows/studio-scenario-check.yml": "3d01861fcc9425f4c311f9c8e47c0fec620c7921",
+    ".github/workflows/studio-scenario-check.yml": "624688abe232170fbd7410ec5d52c472355f9808",
     "static/data/examples/nudat3/AME2026_dVpn_94Ag_region.csv": "f76b3748dcd05717c6317a17c289a16bdc2c5e54",
     "static/data/examples/nudat3/AME2026_dVpn_94Ag_region.txt": "eabfb364768f3a0e71354404000e856c40b229e6",
     "static/data/examples/nudat3/Literature_94Ag_dVpn_ft_2026.csv": "86b01389941e09d2d10cda529ee6a36d183f248f",
@@ -187,6 +187,9 @@
     "static/data/examples/nudat3/mass-filter-recipes.json": "2d7ad3e65af2be77a9ef4651b26118df0b95a99a",
     "tests/nuclear_3d_mass_filter_examples.test.cjs": "80f4a1f5029cc3ec01cf201e27ef46b85a7bcfb9",
     "tests/test_studio_mass_filters.py": "e501229609979394183301f95d881d2feed13966",
-    "tools/build_studio_mass_filters.py": "cfdea597a1a3f8ffee45b05a04ff6cbc6d4631b3"
+    "tools/build_studio_mass_filters.py": "cfdea597a1a3f8ffee45b05a04ff6cbc6d4631b3",
+    "docs/nuclear-3d-studio/CHAIN_LEGEND_VISIBILITY_EN_ZH.md": "64768a3d11e3c9acf7feef0464f3dfa87b68074a",
+    "tests/chain_legend_visibility.test.cjs": "2903dad607da0660d83f1b42a33d393bec43d929",
+    "tests/chart_exports_browser.py": "859f65ee7bd29583f851a2d43c5a18a162b57478"
   }
 }

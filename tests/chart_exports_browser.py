@@ -157,6 +157,33 @@ def shared_lab_acceptance(page,temp):
     own=next(r for r in rows if r["panel"]=="value" and r["series"]=="loaded" and r["Z"]=="50" and r["N"]=="66")
     assert abs(float(own["value"])*1000-(ref[3]+10))<1e-7 and abs(float(own["uncertainty"])*1000-1)<1e-9 and own["visible_in_axis"].lower()=="true",own
     print("PASS synthetic 116Sn actual visible mass point",own["value"],own["uncertainty"],flush=True)
+    # R12.4: visibility is not an analysis selection; verify downloaded scientific rows.
+    legend=chart.locator(".nc-series-legend")
+    legend.locator("input[data-chain-series-visibility]").first.wait_for()
+    assert len({r["series"] for r in rows})>=2
+    assert all(r["series_visible"].lower()=="true" for r in rows)
+    def scientific_rows(rr):
+        return [{k:v for k,v in r.items() if k!="series_visible"} for r in rr]
+    for width in (1200,390):
+        page.set_viewport_size({"width":width,"height":900})
+        legend.locator("[data-chain-legend-action=hide]").click()
+        assert plot.get_attribute("data-visible-series-count")=="0"
+        assert plot.get_attribute("data-visible-selected-points")=="0"
+        hidden_path=get_download(page,chart.locator("[data-nc=pcsv]"),temp,"legend-hidden-"+str(width),".csv")
+        with hidden_path.open(encoding="utf-8-sig",newline="") as f: hidden=list(csv.DictReader(f))
+        assert scientific_rows(hidden)==scientific_rows(rows)
+        assert all(r["series_visible"].lower()=="false" for r in hidden)
+        first=legend.locator("input[data-chain-series-visibility]").first
+        first.check()
+        assert plot.get_attribute("data-visible-series-count")=="1"
+        assert int(plot.get_attribute("data-visible-selected-points"))>0
+        legend.locator("[data-chain-legend-action=show]").click()
+        restored_path=get_download(page,chart.locator("[data-nc=pcsv]"),temp,"legend-restored-"+str(width),".csv")
+        with restored_path.open(encoding="utf-8-sig",newline="") as f: restored=list(csv.DictReader(f))
+        assert scientific_rows(restored)==scientific_rows(rows)
+        assert all(r["series_visible"].lower()=="true" for r in restored)
+        print("PASS display-only chain legend and CSV recovery",width,flush=True)
+    page.set_viewport_size({"width":1200,"height":900})
     chart.locator(".nc-model-series").evaluate("(e)=>e.closest('details').open=true")
     chart.locator("[data-model-series=frdm2012]").check()
     page.wait_for_function("Number(document.querySelector('canvas.nc-plot:not(.nc-residual)').dataset.modelPoints)>0",timeout=60000)

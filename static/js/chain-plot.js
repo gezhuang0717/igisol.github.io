@@ -201,7 +201,14 @@
     return out;
   }
 
-  const api = { importedOnlyRows, emptyLattice, coordinateGate, inCoordinateGate, coordinateGateFit, coordinateGateClip, chartCellVisible, chainExtent, geometry, nearest, connects, lineSegments, revisedSegments, seriesShift, mergeDuplicateInputs, rangeFor, zoomExtent, panExtent, chartFit, composition, experimentalFilter, experimentalBands, residualStyle, markers, markerPath, paintMarker };
+  // Independent display state; scientific rows and analysis filters remain unchanged.
+  function createSeriesVisibility(){
+    const hidden=new Set();
+    const shown=key=>!hidden.has(key);
+    const set=(key,visible)=>{if(visible)hidden.delete(key);else hidden.add(key);};
+    return {shown,set,all:(series,visible)=>series.forEach(s=>set(s.key,visible)),points:rows=>rows.filter(p=>shown(p.styleKey)),series:rows=>rows.filter(s=>shown(s.key))};
+  }
+  const api = { createSeriesVisibility, importedOnlyRows, emptyLattice, coordinateGate, inCoordinateGate, coordinateGateFit, coordinateGateClip, chartCellVisible, chainExtent, geometry, nearest, connects, lineSegments, revisedSegments, seriesShift, mergeDuplicateInputs, rangeFor, zoomExtent, panExtent, chartFit, composition, experimentalFilter, experimentalBands, residualStyle, markers, markerPath, paintMarker };
   host.ZGChainPlot = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
