@@ -50,6 +50,7 @@ def ready(page, count=None, panels=None, *, source=None, mode=None, plane=None, 
         if data.get("studioState")=="error":
             raise AssertionError(last)
         if (data.get("studioState")=="ready"
+            and data.get("studioPhase")=="complete"
             and int(data.get("studioPoints") or 0)>0
             and int(data.get("studioRendered") or 0)>0
             and int(data.get("studioPanels") or 0)>0
@@ -519,9 +520,22 @@ with sync_playwright() as pw:
             saved_labels=receipt(page,action("save-settings"))
             assert b"labelNames" in saved_labels and b"labelUncertainty" in saved_labels
             loc("labelNames").check();old=revision(studio);loc("labelUncertainty").check();ready(page,144,source=example_id,after=old)
+            # Wait for the applied control state rather than a potentially unrelated render revision.
+            xy=studio.locator("[data-studio-projection='0-xy']")
+            baseline_marks=xy.get_attribute("data-highlight-marks")
             old=revision(studio);loc("labels-xy").uncheck();ready(page,144,source=example_id,after=old)
-            assert studio.locator("[data-studio-projection='0-xy']").get_attribute("data-point-labels")=="0"
+            page.wait_for_function("""()=>{const h=document.querySelector('[data-nc-studio]'),e=h?.querySelector("[data-studio-projection='0-xy']"),s=JSON.parse(e?.dataset.labelState||'{}');return h?.dataset.studioPhase==='complete'&&s.ordinary===false&&s.highlight===false&&s.selected===false&&e.dataset.pointLabels==='0'&&e.dataset.pointValueLabels==='0';}""",timeout=30000)
+            assert not loc("labels-xy").is_checked()
+            assert xy.get_attribute("data-point-labels")=="0"
+            assert xy.get_attribute("data-point-value-labels")=="0"
+            assert xy.get_attribute("data-highlight-marks")==baseline_marks
             assert int(studio.locator("[data-studio-projection='0-xz']").get_attribute("data-point-labels"))>0
+            assert int(studio.locator("[data-studio-projection='0-yz']").get_attribute("data-point-labels"))>0
+            old=revision(studio);loc("labels-xy").check();ready(page,144,source=example_id,after=old)
+            page.wait_for_function("""()=>{const h=document.querySelector('[data-nc-studio]'),e=h?.querySelector("[data-studio-projection='0-xy']"),s=JSON.parse(e?.dataset.labelState||'{}');return h?.dataset.studioPhase==='complete'&&s.ordinary===true&&s.highlight===true&&s.selected===true&&Number(e.dataset.pointLabels)>0;}""",timeout=30000)
+            assert loc("labels-xy").is_checked()
+            assert xy.get_attribute("data-highlight-marks")==baseline_marks
+            assert studio.get_attribute("data-studio-points")==baseline_n
             old=revision(studio);loc("mark-xz").uncheck();ready(page,144,source=example_id,after=old)
             assert studio.locator("[data-studio-projection='0-xz']").get_attribute("data-magic-marks")=="0"
             assert int(studio.locator("[data-studio-projection='0-yz']").get_attribute("data-magic-marks"))>0

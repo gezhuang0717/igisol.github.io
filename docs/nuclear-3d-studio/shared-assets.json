@@ -1,8 +1,8 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "74a0ef28bfc4e8311416d1d4819694179302367f",
-  "release": "20261212-r12.3-mass-filter-atlas",
+  "canonical_source_commit": "aec98662bd4ea2ac4955cf467483aa406d5ecdbf",
+  "release": "20261213-r12.4-label-render-sync",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "ef14131f8307a4462d8b91d39c29c381a58a90ed",
     "data/nuclide_chart_labels.yaml": "a61f104b47c86c0a35ffc0c37647a6f7e2784f30",
@@ -14,15 +14,15 @@
     "static/js/chart-typed-data.js": "4ecbeca8221574a9f0401e6aae7241d8039f764c",
     "static/js/nuclear-3d-core.js": "cd92707f31231210958f46fa920e354126360b5a",
     "static/js/nuclear-3d-render.js": "7d8a5cb1cd6c765dbedbc8769ca7a83a1caf9b22",
-    "static/js/nuclear-3d-ui.js": "261896b8d5430c72cbedf739229354368a191506",
+    "static/js/nuclear-3d-ui.js": "a8884551db68c202c635ee240bf9eb06f4e70080",
     "static/css/nuclear-3d-studio.css": "1eb45698d14cf7ff4b0e6da85d9610f45d03ac27",
     "static/data/ame2026-mass-full.txt": "599310803ed9103db03ebd3c133d8b5320ded417",
     "static/data/ame2026-mass-rounded.txt": "7014a722b8fd379c80cc8a2ab2a9bd8fade7ab29",
     "static/data/nuclear-references2026-reviewed.json": "67e723ac4e92fe3d6b9307a5cb17016cd19ee9e8",
     "tools/CoN_PT_install.py": "7e9f5c0c2ffff4ba712e9a26140474913610654e",
-    "tests/nuclear_3d_browser.py": "f54ea8a13ac79abdbdfbff15779f2186b0d991e6",
+    "tests/nuclear_3d_browser.py": "c6b357899f88c207bfc4aab13da4122e2d0b4bd8",
     "tests/nuclear_3d_core.test.cjs": "86f2f6d92b183fefa6099a8d1feca0011687129c",
-    "tests/nuclear_3d_render.test.cjs": "089c20cde48a190bb335940eb8ce20d98e9add43",
+    "tests/nuclear_3d_render.test.cjs": "9f58fc7afb57d0526d8a18d0a3a07ca45e8f4564",
     "tests/nuclear_3d_weighted.test.cjs": "74ef317a90a3182f3f40e92db1cb05885fefabe1",
     "tests/nuclear_3d_comparison.test.cjs": "3385692cea2d419c8dc3a3dcb0818c741303d36a",
     "tests/chart_coordinate_gate.test.cjs": "71e2effce141de9eb0d7cdb34b49bf08025d7542",
@@ -139,7 +139,7 @@
     "static/data/examples/nudat3/Li6_11_AMe2026_halo_charge_radii.txt": "7a826ab401c9a720177d19a15546bbc00b80f7fc",
     "tests/nuclear_3d_lithium_halo.test.cjs": "6277ad2b19441e8ac540fd735a902fee05d96d27",
     "tests/nuclear_3d_lithium_visual.py": "647ce96632f2fdef2a4b87a6872a70042694cea4",
-    "docs/nuclear-3d-studio/FEATURE_ACCEPTANCE.md": "9545682e0a4c207803b9189e3e4edb8f92066b9b",
+    "docs/nuclear-3d-studio/FEATURE_ACCEPTANCE.md": "e601797c042c4b1d4621c49e6de4db650bff0eef",
     "tests/nuclear_3d_label_switches.test.cjs": "9219826b19a6e5efe0cac169dd2116596a4f801f",
     "docs/nuclear-3d-studio/MASS_FILTER_ATLAS_EN_ZH.md": "1738c7bdfa5e897533a3395cba764282d3d6ed06",
     "static/data/examples/nudat3/AME2026_derived_BE.csv": "b9ed47a96a7013240601603302d1554e7deb27e1",
@@ -187,6 +187,7 @@
     "static/data/examples/nudat3/mass-filter-recipes.json": "2d7ad3e65af2be77a9ef4651b26118df0b95a99a",
     "tests/nuclear_3d_mass_filter_examples.test.cjs": "80f4a1f5029cc3ec01cf201e27ef46b85a7bcfb9",
     "tests/test_studio_mass_filters.py": "e501229609979394183301f95d881d2feed13966",
-    "tools/build_studio_mass_filters.py": "cfdea597a1a3f8ffee45b05a04ff6cbc6d4631b3"
+    "tools/build_studio_mass_filters.py": "cfdea597a1a3f8ffee45b05a04ff6cbc6d4631b3",
+    "docs/nuclear-3d-studio/R12_4_LABEL_RENDER_VALIDATION.json": "4491b8f9b4be83a41dbf32678e279da3eb9bbc73"
   }
 }

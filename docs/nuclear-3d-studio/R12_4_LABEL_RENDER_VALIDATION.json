@@ -1,0 +1,58 @@
+{
+  "release": "20261213-r12.4-label-render-sync",
+  "prior_release": "20261212-r12.3-mass-filter-atlas",
+  "prior_candidate_heads": {
+    "gezhuang0717.github.io": "3726ad1530ecc6e0697833b3d07c41ec3d2d5330",
+    "igisol.github.io": "83947bb5fe4adef0f4cc47ae7bcb1d7a3e6c8f4e",
+    "traps.github.io": "add04610af85740b242e6154dd6dff826a0b854b"
+  },
+  "failure": {
+    "step": "Real browser chart export acceptance",
+    "file": "tests/nuclear_3d_browser.py",
+    "line": 523,
+    "assertion": "data-point-labels must be zero after unchecking labels-xy",
+    "actions_runs": [
+      49034131499,
+      49036018670,
+      49036028014
+    ],
+    "diagnosis": "Pure renderer passes with all three per-view label options false. Asynchronous render completion is a plausible contributor; root cause not independently reproduced in a real browser."
+  },
+  "change": [
+    "Mark eligible pending render as queued; only complete scene publishes revision",
+    "Cancel superseded queued frame on direct render",
+    "Expose applied per-projection label-state flags from exact renderer options",
+    "Wait for applied render state and assert off/on, unaffected projections, highlight marks and cohort",
+    "Update Studio version marker; preserve source and derived data"
+  ],
+  "offline_validation": {
+    "actual_source_blob_v8_replays": 3,
+    "render_test_functions_per_pass": 4,
+    "render_test_functions_total": 12,
+    "exact_78Ni_cohort": 144,
+    "independent_projection_cases_per_pass": 18,
+    "total_projection_cases": 54,
+    "widths_px": [
+      320,
+      850,
+      1200
+    ],
+    "modes": [
+      "scatter",
+      "heat-value"
+    ],
+    "physical_projections": [
+      "N-Z",
+      "N-A",
+      "Z-A"
+    ],
+    "assertions": "Off zero point/value labels; on restoration identical SVG; marker and cohort invariance",
+    "ui_syntax": "V8 function parse passed"
+  },
+  "limitations": [
+    "Browser test patch requires actual Playwright CI; no live deployment claim",
+    "Python browser source not executed in this replay",
+    "No changes to scientific source data, derived formulas, covariance assumptions or archived figure outputs"
+  ],
+  "deployment": "candidate only"
+}
