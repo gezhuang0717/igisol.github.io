@@ -827,7 +827,7 @@ function showDetail(){
  if(selected){
   detail.append(mk('p',{text:selected.row.label+(selected.row.state?' ['+selected.row.state+']':'')+' · '+selected.row.source+(selected.row.reference?' · '+selected.row.reference:'')}));
   if(selected.row.publication_status)detail.append(mk('p',{text:selected.row.publication_status==='provisional_compilation'?words('Provisional compilation; consult the cited publication.','暂定汇编值；请查阅原文。'):words('Published table','已发表表格')}));
-  if(selected.row.sourceKind?.startsWith('User-defined hypothetical')){detail.append(mk('p',{text:words('User-defined hypothetical input — not a measurement; original evaluation unchanged.','用户假设输入，非实测；原始评价值保持不变。')}));if(selected.row.evaluatedValueRaw)detail.append(mk('p',{text:words('Evaluated baseline: ','原始评价值：')+selected.row.evaluatedValueRaw+' ± '+selected.row.evaluatedSigmaRaw+' keV · Δ = '+selected.row.scenarioShift+' keV'}));}
+  if(selected.row.sourceKind?.startsWith('User-defined hypothetical')){detail.append(mk('p',{text:words('User-defined hypothetical input — not a measurement; original evaluation unchanged.','用户假设输入，非实测；原始评价值保持不变。')}));if(selected.row.evaluatedValueRaw)detail.append(mk('p',{text:words('Evaluated baseline: ','原始评价值：')+formatD(C.measurement(selected.row.evaluatedValueRaw,selected.row.evaluatedSigmaRaw))+' keV · Δ = '+selected.row.scenarioShift+' keV'}));}
   if(selected.row.assignment_status)detail.append(mk('p',{text:words('State assignment: ','核态归属：')+selected.row.assignment_status}));
   const p=prepared[active];if(p){const d=plotViewData(p,selectedView);const hit=d.prep.points.find(q=>q.row===selected.row)||selected;for(let i=0;i<3;i++){const value=hit.ds[i];detail.append(mk('p',{text:d.labels[i]+(d.units[i]?' ('+d.units[i]+')':'')+': '+formatD(value)+(value?.basis?' · '+value.basis:'')}));}}
   openCard.disabled=!Number.isInteger(selected.row.Z)||!Number.isInteger(selected.row.N);
@@ -1010,7 +1010,7 @@ async function init(){
 
 host.addEventListener('toggle',()=>{if(host.open){if(!ready)init();else if(!prepared.length&&!loading)changeSource(false);else scheduleRender();}});
 new MutationObserver(()=>{if(host.open&&!ready)init();}).observe(root,{attributes:true,attributeFilter:['data-chart-ready']});
-host.dataset.studioVersion='20261212-r11.8-user-scenario-guards';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
+host.dataset.studioVersion='20261212-r11.8.1-user-scenario-guards';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
 if(host.open)init();
 }
 function start(){try{mountStudio();}catch(e){const h=document.querySelector('[data-nc-studio]');if(h){h.dataset.studioState='error';h.dataset.studioPhase='mount';h.dataset.studioError=String(e?.message||e);const p=h.querySelector('[data-studio-content]');if(p)p.textContent='Nuclear Studio initialization failed: '+h.dataset.studioError;}console.error('Nuclear Studio mount:',e);}}

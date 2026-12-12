@@ -223,3 +223,18 @@ test('imported ground and isomer records appear separately without replacing the
  t.h.USER.showUncertainty=false;t.h.showCard(row);
  assert.match(t.card.innerHTML,/-91500 keV/);assert.match(t.card.innerHTML,/-89100 keV/);assert.match(t.card.innerHTML,/-88000 keV/);assert.match(t.card.innerHTML,/-91525\.979 ± 0\.096 keV/);
 });
+
+test('hypothetical popup labels are safe without a DOM language element and keep the evaluated baseline separate',()=>{
+ const t=domHarness('en'),row=chart.rows.find(r=>r[0]===50&&r[1]===66);
+ t.h.USER.typed={label:'Synthetic hypothetical fixture',reference:'Not a measurement'};
+ t.h.USER.uncertaintyNotation='plusminus';
+ t.h.USER.byCoordinate.set(50066,[{state:'g',inputValue:32100,inputSigma:32,inputUnit:'keV',hypothetical:true,evaluatedValueRaw:'32291#',evaluatedSigmaRaw:'557#'}]);
+ t.h.showCard(row);
+ assert.match(t.card.innerHTML,/32100 ± 32 keV · User-defined \(not measured\)/);
+ assert.match(t.card.innerHTML,/32291# ± 557# keV/);
+ assert.match(t.card.innerHTML,/-91525\.979 ± 0\.096 keV/);
+ t.h.USER.showUncertainty=false;t.h.showCard(row);
+ assert.match(t.card.innerHTML,/32100 keV · User-defined/);
+ assert.match(t.card.innerHTML,/32291# keV/);
+ assert.doesNotMatch(t.card.innerHTML,/32291# ± 557#/);
+});

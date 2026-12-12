@@ -32,7 +32,7 @@ jobs:
             {
               python tools/build_studio_user_scenarios.py --check
               python -c 'import runpy; runpy.run_path("tests/test_studio_scientific_examples.py")["test_scientific_source_tables"](); runpy.run_path("tests/test_studio_user_scenarios.py")["test_user_scenarios"]()'
-              node --test tests/chart_examples.test.cjs tests/chart_typed_data.test.cjs tests/nuclear_3d*.test.cjs
+              node --test tests/chart_examples.test.cjs tests/chart_typed_data.test.cjs tests/nuclide_card.test.cjs tests/nuclear_3d*.test.cjs
             } 2>&1 | tee "scenario-evidence/pass-$i.txt"
           done
       - uses: actions/upload-artifact@v4

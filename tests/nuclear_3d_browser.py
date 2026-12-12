@@ -560,8 +560,8 @@ with sync_playwright() as pw:
             main_canvas.screenshot(path=str(evdir/(stem+"_walls_only.png")),animations="disabled")
             print("PASS R11.4 combined one-canvas layers, controls, vector export, session and walls",path,width,flush=True)
             # R11.6: optional scientific selector, verified target values and no-op empty option.
-            page.wait_for_function("()=>document.querySelector('[data-studio=scientificExample]').options.length>=14",timeout=60000)
             scientific=json.loads((Path(__file__).resolve().parents[1]/"static/data/examples/nudat3/scientific-presets.json").read_text(encoding="utf-8"))["presets"]
+            page.wait_for_function("(n)=>document.querySelector('[data-studio=scientificExample]').options.length===n",arg=len(scientific)+1,timeout=60000)
             for preset in scientific[:5]+[p for p in scientific if p.get("scenario")]:
                 old=revision(studio);loc("scientificExample").select_option(preset["id"])
                 ready(page,source="example:"+preset["file"],mode=preset["mode"],plane="3d",after=old)
@@ -625,7 +625,16 @@ with sync_playwright() as pw:
             assert studio.locator("[data-studio=sideLegend]").is_checked()
             assert studio.locator("[data-studio=equalNuclear]").is_checked()
             assert not page.locator("[name=nc-nz-gate]").is_checked()
+            # Verify actual localized scenario options, not only the generic labels.
+            if not studio.evaluate("(e)=>e.open"):studio.locator("summary").first.click()
+            ready(page,source="ame")
+            localized_presets=json.loads((Path(__file__).resolve().parents[1]/"static/data/examples/nudat3/scientific-presets.json").read_text(encoding="utf-8"))["presets"]
+            page.wait_for_function("(n)=>document.querySelector('[data-studio=scientificExample]').options.length===n",arg=len(localized_presets)+1,timeout=60000)
+            selection=studio.locator("[data-studio=scientificExample]")
+            assert selection.input_value()==""
+            for p in (q for q in localized_presets if q.get("scenario")):
+                assert selection.locator("option[value='"+p["id"]+"']").text_content()==p["labels"][language]
             assert not errors,errors
-            print("PASS Studio language controls",language,width,flush=True)
+            print("PASS Studio language controls and scenario labels",language,width,flush=True)
         finally:context.close()
     browser.close()

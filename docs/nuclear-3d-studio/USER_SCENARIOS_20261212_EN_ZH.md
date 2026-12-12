@@ -34,3 +34,9 @@ Reproduce: python3 tools/build_studio_user_scenarios.py --check; python3 -m pyte
 All rows now carry explicit observable `quantity` (s2n or ex) and `scenario_id`. My Data retains both raw # flags and user provenance; the measured-mass importer refuses all scenario rows, including unchanged neighbors, even after re-export. Studio point exports include the scenario ID, raw evaluated value/uncertainty and central shift; the shared N/Z gate remains in effect, while named presets reset local filters. Neither observable may be adopted as a mass-excess input. The original source tables are unchanged.
 
 全部场景数据行新增明确的物理量和场景编号；My Data 保留原始外推标志与假设来源，实测质量导入器拒绝全部场景行（含相邻核素及再次导出的数据）。Studio 导出新增原始评价值、误差和中心差值；保留全局 N/Z 门控，仅重置示例的局部筛选。不得将分离能或激发能作为质量过剩导入。原评价表不变。
+
+## R11.8.1 third-pass correction / 第三轮检查修正
+
+The full Traps Node suite caught a missing document language property in its existing popup harness. Use a safe English fallback and add an actual card regression for hypothetical inputs and global uncertainty visibility. Studio detail uses the normal uncertainty formatter; the six-language browser smoke gate checks both scenario option labels and the exact 15+1 option count. The scientific numbers and source data are unchanged.
+
+完整 Traps Node 回归发现旧弹窗测试环境缺少文档语言属性。新增安全回退及真实弹窗测试，假设值与原评价值分别显示，隐藏误差时遵循全局设置。六语浏览器检查两个新增示例标签及准确的 15+1 个选项。科学数据不变。

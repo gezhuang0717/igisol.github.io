@@ -687,8 +687,8 @@
     return mass+'('+sigma+') keV'+(source?' '+source:'');
   }
   function importedText(row,cell=false,sourceUnits=false){
-    const userScenarioLabel=({zh:'用户假设（非实测）',fi:'Hypoteesi (ei mitattu)',de:'Hypothese (nicht gemessen)',ja:'仮定値（未測定）',fr:'Hypothèse (non mesurée)'})[document.documentElement.lang.split('-')[0]]||'User-defined (not measured)';
-    return window.ZGChartTypedData.formatMeasurement(sourceUnits?row.inputValue:row.value,sourceUnits?row.inputSigma:row.sigma,{show:USER.showUncertainty!==false,notation:USER.uncertaintyNotation,compact:false,estimated:row.estimated,sigmaEstimated:row.sigmaEstimated,unit:sourceUnits?row.inputUnit:row.unit,cell})+(row.hypothetical?(cell?' [U]':' · '+userScenarioLabel+(row.evaluatedValueRaw?' · 2026 baseline: '+row.evaluatedValueRaw+' ± '+row.evaluatedSigmaRaw+' '+row.inputUnit:'')):'');
+    const userScenarioLabel=({zh:'用户假设（非实测）',fi:'Hypoteesi (ei mitattu)',de:'Hypothese (nicht gemessen)',ja:'仮定値（未測定）',fr:'Hypothèse (non mesurée)'})[String(document.documentElement?.lang||'en').split('-')[0]]||'User-defined (not measured)';
+    return window.ZGChartTypedData.formatMeasurement(sourceUnits?row.inputValue:row.value,sourceUnits?row.inputSigma:row.sigma,{show:USER.showUncertainty!==false,notation:USER.uncertaintyNotation,compact:false,estimated:row.estimated,sigmaEstimated:row.sigmaEstimated,unit:sourceUnits?row.inputUnit:row.unit,cell})+(row.hypothetical?(cell?' [U]':' · '+userScenarioLabel+(row.evaluatedValueRaw?' · 2026 baseline: '+row.evaluatedValueRaw+(USER.showUncertainty!==false?' ± '+row.evaluatedSigmaRaw:'')+' '+row.inputUnit:'')):'');
   }
   function cellProperty(r){
     const m=MODES[mode];
