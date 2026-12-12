@@ -21,7 +21,7 @@ test('original NuDat single-column headers infer units without assigning mass se
 });
 test('all public example CSVs match catalogue and can be adapted state by state',()=>{
  const c=U.table(fs.readFileSync(path.join(root,'catalogue.csv'),'utf8'));
- assert.equal(c.rows.length,46);
+ assert.equal(c.rows.length,47);
  for(const a of c.rows){
   const m=Object.fromEntries(c.header.map((h,i)=>[h,a[i]]));
   assert.match(m.filename,/^[A-Za-z0-9_]+\.csv$/);const raw=fs.readFileSync(path.join(root,m.filename),'utf8');
@@ -44,9 +44,9 @@ test('CSV and TXT session retain selected state and colour scale',()=>{
  for(const fmt of ['csv','txt']){const result=T.restore(T.portableDelimited(raw,o,{},fmt));assert.equal(result.text,raw);assert.deepEqual(result.options,o);}
 });
 
-test('all 46 example files survive three CSV and TXT session round trips for each usable source state',()=>{
+test('all 47 example files survive three CSV and TXT session round trips for each usable source state',()=>{
  const c=U.table(fs.readFileSync(path.join(root,'catalogue.csv'),'utf8'));
- assert.equal(c.rows.length,46);
+ assert.equal(c.rows.length,47);
  let cycles=0;
  for(const a of c.rows){
   const m=Object.fromEntries(c.header.map((h,i)=>[h,a[i]]));
@@ -68,7 +68,7 @@ test('all 46 example files survive three CSV and TXT session round trips for eac
    }
   }
  }
- assert.ok(cycles>=46*6,cycles);
+ assert.ok(cycles>=47*6,cycles);
  console.log('Verified example-state session round trips:',cycles);
 });
 test('equivalent CSV, TSV, whitespace TXT and legacy JSON preserve state identities and zero versus missing sigma',()=>{
