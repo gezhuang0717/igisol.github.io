@@ -76,11 +76,42 @@
     if (!values || !values[0] || values[0]==='*') return '—';
     return values.length===1 ? values[0] : values[0]+' ± '+(values[1] || unknown);
   }
+  /* Exact decimal presentation, independent of stored numerical values. */
+  function formatDisplayPair(values, unknown='?', options={}) {
+    if (!values || values[0] == null || ['', '*', '—'].includes(String(values[0]).trim())) return '—';
+    const text = x => String(x ?? '').trim().replace(/\s*#\s*$/, '#');
+    const parse = token => {
+      const raw = text(token), flagged = raw.includes('#');
+      const t = raw.endsWith('#') ? raw.slice(0,-1) : raw.replace('#','.');
+      const m = /^([+-]?)(\d+)(?:\.(\d*))?(?:e([+-]?\d+))?$/i.exec(t);
+      if (!m) return null;
+      const exp = Number(m[4] || 0), frac = m[3] || '';
+      if (!Number.isSafeInteger(exp) || Math.abs(exp) > 40 || m[2].length + frac.length > 80) return null;
+      const digits = m[2]+frac, pos = m[2].length+exp;
+      const whole = (pos<=0?'0':digits.slice(0,pos).padEnd(pos,'0')).replace(/^0+(?=\d)/,'');
+      const rest = pos<=0?'0'.repeat(-pos)+digits:digits.slice(pos);
+      return {sign:m[1],whole,frac:rest,flag:flagged?'#':''};
+    };
+    const rawValue=text(values[0]), v=parse(rawValue);
+    const rawSigma=text(values[1]), s=parse(rawSigma);
+    const known=s && s.sign!=='-';
+    const lexical=rawSigma.endsWith('#')?rawSigma.slice(0,-1):rawSigma.replace('#','.');
+    const wideSigma=!s&&/^[+]?\d+(?:\.\d*)?(?:e[+-]?\d+)?$/i.test(lexical)&&Number.isFinite(Number(lexical));
+    const normalized=(p,d=p.frac.length)=>p.sign+p.whole+(d?'.'+p.frac.padEnd(d,'0'):'')+p.flag;
+    const vText=v?normalized(v):rawValue;
+    if (options.show===false || values.length===1) return vText;
+    const sText=known?normalized(s):wideSigma?rawSigma:unknown;
+    if (options.notation==='plusminus' || !v || wideSigma) return vText+' ± '+sText;
+    if (!known) return vText+'('+unknown+')';
+    const d=Math.max(v.frac.length,s.frac.length);
+    const digits=(s.whole+s.frac.padEnd(d,'0')).replace(/^0+(?=\d)/,'');
+    return normalized(v,d)+'('+digits+s.flag+')';
+  }
   function matches(record, row) {
     if (!record || !row || !Number.isFinite(row[3])) return false;
     const n = s=>numeric(s)?Number(s.replace('#','.')):null;
     return n(record.me[0])===row[3] && n(record.me[1])===row[4] &&
       record.me[0].includes('#')===!!row[5] && record.me[1].includes('#')===!!row[13];
   }
-  return Object.freeze({parse2026, paired, shift, pair, format, matches});
+  return Object.freeze({parse2026, paired, shift, pair, format, formatDisplayPair, matches});
 });

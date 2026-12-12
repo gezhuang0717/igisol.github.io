@@ -136,9 +136,16 @@
     if(q==='qbm')return precisionAPI.pair(full,q,exponent);
     return null;
   }
+  // One presentation policy for every chart/plot source. Legacy USER settings
+  // remain accessors only so older saved import sessions still restore.
+  function formatGlobalPair(values,missing=unknown){
+    if(precisionAPI?.formatDisplayPair)return precisionAPI.formatDisplayPair(values,missing,DISPLAY);
+    if(!values||!values[0])return '—';
+    return DISPLAY.show===false||values.length===1?String(values[0]):String(values[0])+' ± '+(values[1]||missing);
+  }
   function displayCardValue(r,q,fallback,exponent=0,unit=''){
     const p=officialDisplayPair(r,q,exponent);
-    return p?escape(precisionAPI.format(p,unknown))+unit:fallback;
+    return p?escape(formatGlobalPair(p))+unit:fallback;
   }
   function displayPlotPoint(p){
     const q=pq.value;
@@ -146,13 +153,17 @@
       const v=officialDisplayPair(p.r,q,['me','bea','qbm','qec'].includes(q)?-3:0);
       if(v)return {v:v[0],e:v.length===1?'':v[1]||unknown,official:true};
     }
-    return {v:String(p.y)+(p.est?' #':''),e:p.e==null?'—':String(p.e)+(p.valueObj?.sigmaEst?' #':''),official:false};
+    return {v:String(p.y)+(p.est?'#':''),e:p.e==null?(q==='dme'?'':'?'):String(p.e)+(p.valueObj?.sigmaEst?'#':''),official:false};
+  }
+  function formatPlotMeasurement(p){
+    const d=displayPlotPoint(p);
+    return formatGlobalPair(d.e===''?[d.v]:[d.v,d.e]);
   }
   function refreshPrecisionDisplays(){
     syncPrecisionControls();
     if(!chartReady)return;
     draw();drawPlot();pointTable();
-    if(plotHover)pointDetail(plotHover);
+    if(lastDetailPoint)pointDetail(lastDetailPoint);
     if(pin)showCard(pin);
   }
   root.addEventListener?.('change',event=>{
@@ -313,7 +324,8 @@
     return { v: r[3] - m[0], e:null, est: !!(r[5] || m[2]),
       uncertainty_model:'Cross-edition covariance unavailable; do not infer significance' };
   };
-  const USER = { map: new Map(), column: "", rows: [], parsed: null, typed: null, byCoordinate:new Map(), selectedByCoordinate:new Map(), isomers:new Set(), resolved:new Set(), scale:"linear", showUncertainty:true, uncertaintyNotation:"parentheses", words:[] };  /* independent typed observable; mass adoption is explicit */
+  const DISPLAY={show:true,notation:'parentheses'};
+  const USER = { map: new Map(), column: "", rows: [], parsed: null, typed: null, byCoordinate:new Map(), selectedByCoordinate:new Map(), isomers:new Set(), resolved:new Set(), scale:"linear", get showUncertainty(){return DISPLAY.show;},set showUncertainty(v){DISPLAY.show=v!==false;},get uncertaintyNotation(){return DISPLAY.notation;},set uncertaintyNotation(v){DISPLAY.notation=v==='plusminus'?'plusminus':'parentheses';}, words:[] };  /* independent typed observable; mass adoption is explicit */
   let manualRange = null;  /* {lo, hi} set by the visitor; null = default */
   const rangeByQuantity=new Map();  /* restore user-defined bounds on returning to a quantity */
   /* Default scalar colour range: every finite available value, including extrema. The 2–98% window is an explicit opt-in button.
@@ -524,7 +536,7 @@
     if(officialPrecision())parts.push('NUBASE2026 Fig. 1 · DOI 10.1088/1674-1137/aebced');
     const overlayText=parts.join(' · ');
     if(node){const coverage=info.coverage+' ('+rows.length+(src==='ame'?'':' + '+extraRows.length+' *')+')';const next=labels[1]+': '+info.color+' | '+labels[2]+': '+coverage+' | '+labels[5]+': '+info.drip+(overlayText?' | '+overlayText:'')+layerNote;if(node.textContent!==next)node.textContent=next;}
-    const massNote=['precb','dme','me'].includes(mode)?' | '+EDITION.ame+' · ME(σ) keV · '+(T.mass_cell_note||'parentheses: last digits; NUBASE fallback marked'):'';
+    const massNote=['precb','dme','me'].includes(mode)?' | '+EDITION.ame+' · ME keV · '+(DISPLAY.show?(DISPLAY.notation==='parentheses'?T.mine_parentheses:T.mine_plusminus):T.mine_show_uncertainty+' = off')+' · # = extrapolated':'';
     return labels[1]+': '+info.color+' | '+labels[5]+': '+info.drip+(overlayText?' | '+overlayText:'')+massNote+layerNote;
   }
 
@@ -651,6 +663,7 @@
     const e=value.e,hasSigma=Number.isFinite(e)&&e>=0;
     const d=Math.min(12,Math.max(decimalPlaces(value.v),hasSigma?decimalPlaces(e):0));
     const mass=value.v.toFixed(d)+(value.est?'#':'');
+    if(typeof formatGlobalPair==='function')return formatGlobalPair([String(value.v)+(value.est?'#':''),hasSigma?String(e)+(value.sigmaEst?'#':''):'?'])+' keV'+(source?' '+source:'');
     const sigma=hasSigma?(e*10**d).toFixed(0)+(value.sigmaEst?'#':''):'?';
     return mass+'('+sigma+') keV'+(source?' '+source:'');
   }
@@ -666,11 +679,11 @@
       const surfaceName=mode==='me'?chartMassSource(r):'ame';
       const ref=surfaceName==='ame'?get(r[0],r[1]):getM(surfaceName,r[0],r[1]);
       const official=surfaceName==='ame'&&typeof officialDisplayPair==='function'?officialDisplayPair(r,'me'):null;
-      if(official)return precisionAPI.format(official,unknown)+' keV';
+      if(official)return formatGlobalPair(official)+' keV';
       return formatMassCell(ref,surfaceName==='ame'?(ref?.source?.startsWith('NUBASE')?EDITION.nubase:''):(MOD[surfaceName]?.name||surfaceName));
     }
     if(typeof officialDisplayPair==='function'&&src==='ame'&&['bea','qbm','qec'].includes(mode)){
-      const p=officialDisplayPair(r,mode,-3);if(p)return precisionAPI.format(p,unknown)+' '+m.u;
+      const p=officialDisplayPair(r,mode,-3);if(p)return formatGlobalPair(p)+' '+m.u;
     }
     if(mode==='mine'){const u=USER.selectedByCoordinate?.get(key(r[0],r[1]));return u?importedText(u,true):'';}
     if(m.v)return formatCellValue(m.v(r),m.rng?rngUnit(m):m.u||'',!!m.rng);
@@ -1052,7 +1065,7 @@
     if(!value||!Number.isFinite(value.v))return '—';
     const mass=String(value.v)+(value.est?'#':'');
     const sigma=Number.isFinite(value.e)?String(value.e)+(value.sigmaEst?'#':''):unknown;
-    return mass+' ± '+sigma;
+    return typeof formatGlobalPair==='function'?formatGlobalPair([mass,sigma],unknown):mass+' ± '+sigma;
   }
   function sourceQuantityText(quantity,unknown='?') {
     if(!quantity)return '—';
@@ -1061,7 +1074,7 @@
     if(!value)return '—';
     if(!rawSigma&&!Number.isFinite(quantity.uncertainty)&&(!Number.isFinite(quantity.value)||quantity.qualifier))return value;
     const sigma=rawSigma||(Number.isFinite(quantity.uncertainty)?String(quantity.uncertainty)+(quantity.uncertainty_extrapolated?'#':''):unknown);
-    return value+' ± '+sigma;
+    return typeof formatGlobalPair==='function'&&Number.isFinite(quantity.value)&&!quantity.qualifier?formatGlobalPair([value,sigma],unknown):value+' ± '+sigma;
   }
   function isomerExcitationText(row,state,unknown='?') {
     return sourceQuantityText(state?.excitation||{value:row[1],uncertainty:row[4],value_extrapolated:!!row[5],uncertainty_extrapolated:!!row[6]},unknown);
@@ -1077,7 +1090,7 @@
     const body=(data.quantities||Object.keys(record.values)).map(key=>{
       const cell=record.values[key],chartRow=typeof M!=='undefined'?M.get(Z*1000+N):null;
       const display=typeof officialDisplayPair==='function'?officialDisplayPair(chartRow,key):null;
-      const value=display?precisionAPI.format(display,unknown):cell&&Number.isFinite(cell.value)?sourceQuantityText(cell,unknown):'—';
+      const value=display?formatGlobalPair(display):cell&&Number.isFinite(cell.value)?sourceQuantityText(cell,unknown):'—';
       const unit=data.metadata?.quantity_units?.[key]||(key==='BEA'?'keV/nucleon':'keV');
       return '<tr><th>'+escape(names[key]||key)+'</th><td>'+escape(value)+' '+escape(unit)+'</td></tr>';
     }).join('');
@@ -1099,6 +1112,10 @@
     return [v.toFixed(dec), e.toFixed(dec)];
   }
   const fv = (o, d = 3, f = 1000, u = " MeV") => { if (o == null) return "—"; const h = o.est ? "#" : "",sigmaHash=o.sigmaEst?'#':'';
+    if (typeof formatGlobalPair==='function'){
+      const a=o.e>0?fmtU(o.v/f,o.e/f):[(o.v/f).toFixed(d),o.e===0?'0':unknown];
+      return formatGlobalPair([a[0]+h,a[1]+(o.e!=null?sigmaHash:'')])+u;
+    }
     if (o.e == null) return `${(o.v/f).toFixed(d)}${h}${u} (${unknown})`;
     if (!(o.e > 0)) return `${(o.v / f).toFixed(d)}${h}${u}`;
     const [a, b] = fmtU(o.v / f, o.e / f); return `${a}${h} ± ${b}${sigmaHash}${u}`; };
@@ -1201,7 +1218,7 @@
     if(s)html+='<p><b>'+escape(L[3])+':</b> '+escape(s.reference_field||L[4])+' · '+page('nubase',s.page,'NUBASE2026 Table I')+'</p>'+
       refs(s.field_refs,L[5])+refs(s.comment_refs,L[6]);
     if(m){
-      const fmt=(v,u)=>Number.isFinite(v)&&Number.isFinite(u)?String(v)+' ± '+String(u):'—';
+      const fmt=(v,u)=>Number.isFinite(v)?(typeof formatGlobalPair==='function'?formatGlobalPair([String(v),Number.isFinite(u)?String(u):'?']):String(v)+' ± '+(Number.isFinite(u)?String(u):'?')):'—';
       html+='<h5>'+escape(L[7])+'</h5><p>'+escape(L[17])+' · '+page('ame2',m.table_ii_page,'AME2026 II Table II')+'</p><div style="overflow-x:auto"><table><thead><tr>'+[8,9,10,11,12,13].map(i=>'<th scope="col">'+escape(L[i])+'</th>').join('')+'</tr></thead><tbody>'+
         m.measurements.map(x=>'<tr><td>'+escape(x.equation)+'</td><td>'+escape(fmt(x.input,x.input_u))+'</td><td>'+escape(fmt(x.adjusted,x.adjusted_u))+'</td><td>'+escape(x.degree)+' · '+escape(x.status==='primary'?L[14]:x.status==='low weight'?L[15]:x.status)+'</td><td>'+escape(Number.isFinite(x.influence_percent)?x.influence_percent.toFixed(1)+'%':L[16])+'</td><td>'+ref(x.reference)+' · '+page('ame1',x.ame1_page,'AME2026 I')+'</td></tr>').join('')+'</tbody></table></div>';
     }
@@ -1216,7 +1233,7 @@
       const url=new URL('nuclear-references2026-reviewed.json',new URL(root.dataset.catalogue,location.href));
       reviewedReferenceLoad=fetch(url).then(r=>{if(!r.ok)throw Error('Reference overlay unavailable');return r.json();}).catch(()=>null);
     }
-    reviewedReferenceLoad.then(data=>{if(selectedState===state.id&&node.isConnected)node.innerHTML=reviewedReferenceHTML(data,state,lang);});
+    reviewedReferenceLoad.then(data=>{if(selectedState===state.id&&node.isConnected){if(data)node.innerHTML=reviewedReferenceHTML(data,state,lang);else{node.textContent=({en:'Reviewed reference file unavailable (retry after reload).',zh:'已核验文献文件不可用（请重新加载后重试）。',fi:'Tarkistettu viitetiedosto ei ole saatavilla (lataa uudelleen).',de:'Geprüfte Referenzdatei nicht verfügbar (neu laden).',ja:'検証済み文献ファイルを取得できません（再読み込み）。',fr:'Fichier de références vérifiées indisponible (recharger).'}[lang.split('-')[0]]||'Reviewed reference file unavailable (retry after reload).');}}});
   }
   function nuclearReferenceFields(state,edition){
     const raw=String(state?.ensdf_year||'').trim();
@@ -1424,12 +1441,13 @@
       return x.coefficient+' × '+name+(references.length?' ('+references.join('; ')+')':'');
     }).join('; ');
   }
+  let lastDetailPoint=null;
   function pointDetail(p){
+    lastDetailPoint=p||null;
     const box=root.querySelector('.nc-point-detail');
     if(!p){box.textContent='';return;}
     const inputs=humanInputs(p);
-    const displayed=typeof displayPlotPoint==='function'?displayPlotPoint(p):{v:String(p.y),e:p.e??'—'};
-    box.textContent=p.r[0]+p.r[1]+p.r[2]+(p.nuclearState?'['+p.nuclearState+']':'')+' · '+p.source+' · '+(p.series==='mine'&&p.typed_provenance?importedText(p.typed_provenance):displayed.v+(displayed.e!==''?' ± '+displayed.e:'')+' '+(p.unit||PQ[pq.value][2]))+' · '+inputs+(p.referenceEstimated?' · '+T.model_reference_extrapolated:'');
+    box.textContent=p.r[0]+p.r[1]+p.r[2]+(p.nuclearState?'['+p.nuclearState+']':'')+' · '+p.source+' · '+formatPlotMeasurement(p)+' '+(p.unit||PQ[pq.value][2])+' · '+inputs+(p.referenceEstimated?' · '+T.model_reference_extrapolated:'');
   }
   function pointTable(){
     const d=root.querySelector('.nc-point-table');if(!d.open||!plotDomain)return;
@@ -1437,7 +1455,7 @@
     const limitBox=d.querySelector('[name=nc-pt-limit]'),allBox=d.querySelector('[name=nc-pt-all]');
     const wanted=allBox.checked?every.length:Math.max(1,Math.floor(Number(limitBox.value))||300),ps=every.slice(0,wanted);
     limitBox.disabled=allBox.checked;d.querySelector('.nc-pt-count').textContent=T.pt_count.replace('{n}',ps.length).replace('{total}',every.length);
-    d.querySelector('.nc-table-scroll').innerHTML='<table><thead><tr><th>Z,N</th><th>x</th><th>'+escape(PQ[pq.value][0])+'</th><th>σ</th><th>'+escape(T.point_source_inputs)+'</th></tr></thead><tbody>'+ps.map(p=>{const d=typeof displayPlotPoint==='function'?displayPlotPoint(p):{v:String(p.y)+(p.est?' #':''),e:p.e??'—'};return '<tr><td>'+p.r[0]+','+p.r[1]+(p.nuclearState?' ['+escape(p.nuclearState)+']':'')+'</td><td>'+p.x+'</td><td>'+escape(d.v)+'</td><td>'+escape(d.e)+'</td><td>'+escape(p.source)+'<br>'+escape(humanInputs(p))+'</td></tr>';}).join('')+'</tbody></table>';
+    d.querySelector('.nc-table-scroll').innerHTML='<table><thead><tr><th>Z,N</th><th>x</th><th>'+escape(PQ[pq.value][0])+' ('+escape(PQ[pq.value][2]||'—')+')</th><th>'+escape(T.point_source_inputs)+'</th></tr></thead><tbody>'+ps.map(p=>'<tr><td>'+p.r[0]+','+p.r[1]+(p.nuclearState?' ['+escape(p.nuclearState)+']':'')+'</td><td>'+p.x+'</td><td data-nc-measurement data-series-id="'+escape(p.series)+'">'+escape(formatPlotMeasurement(p))+'</td><td>'+escape(p.source)+'<br>'+escape(humanInputs(p))+'</td></tr>').join('')+'</tbody></table>';
   }
   root.querySelector('.nc-point-table').addEventListener('toggle',pointTable);
   root.querySelectorAll('.nc-point-table [name=nc-pt-limit], .nc-point-table [name=nc-pt-all]').forEach(el=>el.addEventListener('input',pointTable));
@@ -1736,7 +1754,7 @@
         if(p.x<x0||p.x>x1)continue;
         const xx=px(p.x+shiftOf(p.series)),yy=py(p.y),color=col;c.strokeStyle=color;c.fillStyle=color;
         if(p.y<y0||p.y>y1){const y=geom.clampY(p.y),sign=p.y>y1?1:-1;c.beginPath();c.moveTo(xx,y);c.lineTo(xx-4*sc,y+sign*7*sc);c.lineTo(xx+4*sc,y+sign*7*sc);c.closePath();c.fill();continue;}
-        if(showErr&&p.e>0&&(p.series!=='mine'||USER.showUncertainty!==false)){c.beginPath();c.moveTo(xx,py(p.y-p.e));c.lineTo(xx,py(p.y+p.e));for(const ey of [p.y-p.e,p.y+p.e]){c.moveTo(xx-3*sc,py(ey));c.lineTo(xx+3*sc,py(ey));}c.stroke();}
+        if(showErr&&p.e>0){c.beginPath();c.moveTo(xx,py(p.y-p.e));c.lineTo(xx,py(p.y+p.e));for(const ey of [p.y-p.e,p.y+p.e]){c.moveTo(xx-3*sc,py(ey));c.lineTo(xx+3*sc,py(ey));}c.stroke();}
         const radius=(s.shape==='model'?1.8:multi?2.8:3.6)*mark*sc;
         const background=sc>1?'#fff':getComputedStyle(document.documentElement).getPropertyValue('--zg-card').trim()||'#fff';
         CP.paintMarker(c,s.shape,xx,yy,radius,color,p.est||s.open,background);
@@ -1753,8 +1771,7 @@
     c.fillStyle=sc>1?'#222':ink;inputLegendLines(Wd/sc).forEach((text,i)=>c.fillText(text,L,(titleHeight(Wd/sc)+12+legendRow()*(legendLines.length+i))*sc));
     if(c===pg&&pc.dataset){pc.dataset.renderedLoadedCount=String(renderedGround);pc.dataset.renderedIsomerCount=String(renderedIsomer);pc.dataset.renderedPointCount=String(renderedTotal);pc.dataset.plotRect=JSON.stringify({left:L,top:Tp,width:Wd-L-R,height:Hd-B-Tp});}
     if (plotHover && sc === 1 && plotHover.r) {
-      const p=plotHover, shown=typeof displayPlotPoint==='function'?displayPlotPoint(p):null;
-      const value=p.series==='mine'&&p.typed_provenance?importedText(p.typed_provenance):shown?.official?shown.v+(shown.e!==''?' ± '+shown.e:''):p.e==null?Number(p.y.toPrecision(7)).toString():(([a,b])=>p.e>0?a+(p.est?'#':'')+' ± '+b:a)(fmtU(p.y,p.e));
+      const p=plotHover,value=formatPlotMeasurement(p)+' '+(p.unit||PQ[pq.value][2]);
       c.fillStyle=ink;c.textAlign='left';c.font=st.tickSize*12/11+'px system-ui';
       const width=Wd-L-R-8, text=`${sup(p.r[0]+p.r[1])}${p.r[2]}${p.nuclearState?'['+p.nuclearState+']':''}: ${value}${p.source?' ('+p.source+')':''}`, lines=[];
       let line='';for(const word of text.split(' ')){const next=line?line+' '+word:word;if(line&&c.measureText(next).width>width){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);
@@ -2203,6 +2220,7 @@
     const symbolMap = () => new Map((EL || []).map(e => [e[1], e[0]]));
     const quantityS=q('nc-mine-quantity'),unitS=q('nc-mine-unit'),sigmaS=q('nc-mine-sigma'),customUnit=q('nc-mine-custom-unit'),labelI=q('nc-mine-label'),referenceI=q('nc-mine-reference');
     const showSigma=q('nc-mine-show-uncertainty'),notationS=q('nc-mine-uncertainty-notation');
+    const plotShow=root.querySelector('[data-nc-global-show]'),plotNotation=root.querySelector('[data-nc-global-notation]');
     const appendB=root.querySelector('[data-nc=mine-append]'),replaceB=root.querySelector('[data-nc=mine-replace]');
     const option=(value,text)=>Object.assign(document.createElement('option'),{value,textContent:text});
     quantityS.replaceChildren(option('custom',T.mine_custom),...Object.keys(TD.specs).filter(k=>PQ[k]).map(k=>option(k,PQ[k][0])));
@@ -2312,16 +2330,23 @@
       USER.showUncertainty=show!==false;USER.uncertaintyNotation=notation==='plusminus'?'plusminus':'parentheses';
       if(showSigma)showSigma.checked=USER.showUncertainty;
       if(notationS){notationS.value=USER.uncertaintyNotation;notationS.disabled=!USER.showUncertainty;}
+      if(plotShow)plotShow.checked=DISPLAY.show;
+      if(plotNotation){plotNotation.value=DISPLAY.notation;plotNotation.disabled=!DISPLAY.show;}
+      root.dataset.uncertaintyVisible=String(DISPLAY.show);root.dataset.uncertaintyNotation=DISPLAY.notation;
       status.dataset.mineUncertaintyVisible=String(USER.showUncertainty);status.dataset.mineUncertaintyNotation=USER.uncertaintyNotation;
     }
-    function refreshImportDisplay(){
-      updateImportDisplay(showSigma?.checked!==false,notationS?.value);
-      if(!USER.typed)return;
-      renderImportPreview(USER.typed);draw();drawPlot();
-      if(plotHover)pointDetail(plotHover);if(pin)showCard(pin);
+    function refreshImportDisplay(show=showSigma?.checked!==false,notation=notationS?.value){
+      updateImportDisplay(show,notation);
+      if(USER.typed)renderImportPreview(USER.typed);
+      if(!chartReady)return;
+      draw();drawPlot();drawResidual();pointTable();
+      if(lastDetailPoint)pointDetail(lastDetailPoint);if(pin)showCard(pin);
     }
-    if(showSigma)showSigma.onchange=refreshImportDisplay;
-    if(notationS)notationS.onchange=refreshImportDisplay;
+    if(showSigma)showSigma.onchange=()=>refreshImportDisplay();
+    if(notationS)notationS.onchange=()=>refreshImportDisplay();
+    if(plotShow)plotShow.onchange=()=>refreshImportDisplay(plotShow.checked,plotNotation?.value);
+    if(plotNotation)plotNotation.onchange=()=>refreshImportDisplay(plotShow?.checked!==false,plotNotation.value);
+    updateImportDisplay(DISPLAY.show,DISPLAY.notation);
     function inputError(e){delete status.dataset.mineReady;status.textContent=(T.error_prefix||'Check input: ')+(T['mine_error_'+e.message]||e.message);appendB.disabled=replaceB.disabled=true;}
     function columns(parsed,value=colS.value,sigma=sigmaS.value){
       colS.replaceChildren(...parsed.valueColumns.map(c=>option(c,c)));if(parsed.valueColumns.includes(value))colS.value=value;

@@ -1,7 +1,7 @@
 # Extra labels for the chart of nuclides (layouts/_shortcodes/nuclide-chart.html, static/js/nuclide-chart.js).
 # Each language overrides "en"; missing keys fall back to English.
 en:
-  mine_show_uncertainty: "Show imported uncertainties"
+  mine_show_uncertainty: "Show uncertainty values (all sources)"
   mine_uncertainty_notation: "Uncertainty notation"
   mine_parentheses: "Parentheses: 8.123(45)"
   mine_plusminus: "Plus/minus: 8.123 ± 0.045"
@@ -223,7 +223,7 @@ en:
   cl_note_zero: "centred on zero: {n} classes"
   hk_class: "Colour classes: {v}"
 zh:
-  mine_show_uncertainty: "显示导入数据的不确定度"
+  mine_show_uncertainty: "显示不确定度数值（所有数据源）"
   mine_uncertainty_notation: "不确定度表示方式"
   mine_parentheses: "括号表示：8.123(45)"
   mine_plusminus: "正负号表示：8.123 ± 0.045"
@@ -445,7 +445,7 @@ zh:
   cl_note_zero: "以 0 为中心：{n} 个类别"
   hk_class: "颜色分类：{v}"
 fi:
-  mine_show_uncertainty: "Näytä tuotujen tietojen epävarmuudet"
+  mine_show_uncertainty: "Näytä epävarmuusarvot (kaikki lähteet)"
   mine_uncertainty_notation: "Epävarmuuden esitystapa"
   mine_parentheses: "Sulkeet: 8.123(45)"
   mine_plusminus: "Plus/miinus: 8.123 ± 0.045"
@@ -667,7 +667,7 @@ fi:
   cl_note_zero: "nollan ympärillä: {n} luokkaa"
   hk_class: "Väriluokat: {v}"
 de:
-  mine_show_uncertainty: "Importierte Unsicherheiten anzeigen"
+  mine_show_uncertainty: "Unsicherheitswerte anzeigen (alle Quellen)"
   mine_uncertainty_notation: "Unsicherheitsnotation"
   mine_parentheses: "Klammern: 8.123(45)"
   mine_plusminus: "Plus/Minus: 8.123 ± 0.045"
@@ -889,7 +889,7 @@ de:
   cl_note_zero: "um null zentriert: {n} Klassen"
   hk_class: "Farbklassen: {v}"
 ja:
-  mine_show_uncertainty: "読み込みデータの不確かさを表示"
+  mine_show_uncertainty: "不確かさの値を表示（全データ源）"
   mine_uncertainty_notation: "不確かさの表記"
   mine_parentheses: "括弧：8.123(45)"
   mine_plusminus: "プラスマイナス：8.123 ± 0.045"
@@ -1111,7 +1111,7 @@ ja:
   cl_note_zero: "0 を中心に {n} クラス"
   hk_class: "色クラス：{v}"
 fr:
-  mine_show_uncertainty: "Afficher les incertitudes importées"
+  mine_show_uncertainty: "Afficher les incertitudes (toutes les sources)"
   mine_uncertainty_notation: "Notation de l’incertitude"
   mine_parentheses: "Parenthèses : 8.123(45)"
   mine_plusminus: "Plus/moins : 8.123 ± 0.045"

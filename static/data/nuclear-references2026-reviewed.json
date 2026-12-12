@@ -1,0 +1,226 @@
+{
+  "schema": "ame-nubase-reviewed-references-v1",
+  "edition": "2026",
+  "coverage": "pilot",
+  "reviewed_on": "2026-12-07",
+  "sources": {
+    "nubase": {
+      "url": "https://amdc.impcas.ac.cn/masstables/Ame2026/Kondev_2026_Chinese_Phys._C_50_120001.pdf"
+    },
+    "ame1": {
+      "url": "https://amdc.impcas.ac.cn/masstables/Ame2026/Huang_2026_Chinese_Phys._C_50_120002.pdf"
+    },
+    "ame2": {
+      "url": "https://amdc.impcas.ac.cn/masstables/Ame2026/Huang_2026_Chinese_Phys._C_50_120003.pdf"
+    },
+    "bibliography": {
+      "url": "https://amdc.impcas.ac.cn/masstables/Ame2026/full_references.pdf"
+    }
+  },
+  "bibliography": {
+    "1982DE03": {
+      "citation": "P. De Gelder et al., Phys. Rev. C 25, 146 (1982)",
+      "doi": "10.1103/PhysRevC.25.146",
+      "title": "Excited states of 102Tc: A study of the proton-neutron interaction"
+    },
+    "1969BL16": {
+      "citation": "J. Blachot, J.A. Pinston, R. Schussler, Nucl. Phys. A 139, 434 (1969)"
+    },
+    "1970HU02": {
+      "citation": "H.A.M. Hussein, Z. Phys. 230, 358 (1970)"
+    },
+    "2019DO02": {
+      "citation": "A.C. Dombos et al., Phys. Rev. C 99, 015802 (2019)"
+    },
+    "2021GR06": {
+      "citation": "H. Grawe, for the RISING Collaboration, Phys. Lett. B 820, 136591 (2021)"
+    },
+    "2021SU01": {
+      "citation": "T. Sumikama et al., Phys. Rev. C 103, 014614 (2021)"
+    },
+    "2016WA16": {
+      "citation": "Z.M. Wang et al., Phys. Rev. C 93, 054301 (2016)"
+    },
+    "1998SH21": {
+      "citation": "M. Shibata et al., Appl. Radiat. Isot. 49, 1481 (1998)"
+    },
+    "1999GI14": {
+      "citation": "J. Gizon et al., Nucl. Phys. A 658, 97 (1999)"
+    },
+    "2016LE16": {
+      "citation": "B. Lehnert et al., J. Phys. G 43, 115201 (2016)"
+    },
+    "1995SZ01": {
+      "citation": "J. Szerypo et al., Nucl. Phys. A 584, 221 (1995)"
+    }
+  },
+  "states": {
+    "36-66-0": {
+      "page": 77,
+      "reference_field": "21Su01 I",
+      "field_refs": [
+        {
+          "key": "2021SU01",
+          "properties": "I"
+        }
+      ],
+      "comment_refs": []
+    },
+    "37-65-0": {
+      "page": 77,
+      "reference_field": "16Wa16 JD",
+      "field_refs": [
+        {
+          "key": "2016WA16",
+          "properties": "JD"
+        }
+      ],
+      "comment_refs": []
+    },
+    "40-62-0": {
+      "page": 77,
+      "reference_field": "19Do02 T",
+      "field_refs": [
+        {
+          "key": "2019DO02",
+          "properties": "T"
+        }
+      ],
+      "comment_refs": []
+    },
+    "41-61-1": {
+      "page": 77,
+      "reference_field": "19Do02 T",
+      "field_refs": [
+        {
+          "key": "2019DO02",
+          "properties": "T"
+        }
+      ],
+      "comment_refs": []
+    },
+    "45-57-0": {
+      "page": 77,
+      "reference_field": "98Sh21 T",
+      "field_refs": [
+        {
+          "key": "1998SH21",
+          "properties": "T"
+        }
+      ],
+      "comment_refs": []
+    },
+    "45-57-1": {
+      "page": 77,
+      "reference_field": "99Gi14 J",
+      "field_refs": [
+        {
+          "key": "1999GI14",
+          "properties": "J"
+        }
+      ],
+      "comment_refs": []
+    },
+    "46-56-0": {
+      "page": 77,
+      "reference_field": "16Le16 T",
+      "field_refs": [
+        {
+          "key": "2016LE16",
+          "properties": "T"
+        }
+      ],
+      "comment_refs": []
+    },
+    "49-53-0": {
+      "page": 77,
+      "reference_field": "95Sz01 J",
+      "field_refs": [
+        {
+          "key": "1995SZ01",
+          "properties": "J"
+        }
+      ],
+      "comment_refs": []
+    },
+    "50-52-1": {
+      "page": 77,
+      "reference_field": "21Gr06 ET",
+      "field_refs": [
+        {
+          "key": "2021GR06",
+          "properties": "ET"
+        }
+      ],
+      "comment_refs": []
+    },
+    "43-59-0": {
+      "page": 77,
+      "reference_field": "",
+      "field_refs": [],
+      "comment_refs": []
+    },
+    "43-59-1": {
+      "page": 77,
+      "reference_field": "",
+      "field_refs": [],
+      "comment_refs": [
+        {
+          "key": "1970HU02",
+          "properties": "J"
+        },
+        {
+          "key": "1969BL16",
+          "properties": "J"
+        }
+      ]
+    }
+  },
+  "mass_inputs": {
+    "43-59-0": {
+      "table_ii_page": 88,
+      "completeness": "reviewed examples; not a full input inventory",
+      "measurements": [
+        {
+          "equation": "¹⁰⁴Ru(d,α)¹⁰²Tc",
+          "input": 7180,
+          "input_u": 10,
+          "adjusted": 7188,
+          "adjusted_u": 9,
+          "unit": "keV",
+          "degree": "1",
+          "status": "primary",
+          "influence_percent": 79.8,
+          "reference": "1982DE03",
+          "ame1_page": 164
+        },
+        {
+          "equation": "¹⁰⁰Mo(³He,p)¹⁰²Tc",
+          "input": 6054,
+          "input_u": 20,
+          "adjusted": 6023,
+          "adjusted_u": 9,
+          "unit": "keV",
+          "degree": "1",
+          "status": "primary",
+          "influence_percent": 20.2,
+          "reference": "1982DE03",
+          "ame1_page": 161
+        },
+        {
+          "equation": "¹⁰²Tc(β⁻)¹⁰²Ru",
+          "input": 4420,
+          "input_u": 100,
+          "adjusted": 4533,
+          "adjusted_u": 9,
+          "unit": "keV",
+          "degree": "U",
+          "status": "low weight",
+          "influence_percent": null,
+          "reference": "1969BL16",
+          "ame1_page": 161
+        }
+      ]
+    }
+  }
+}

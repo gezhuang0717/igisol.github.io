@@ -172,6 +172,37 @@ for(const language of ['en','zh'])test(language+': selecting an isomer labels th
  assert.match(t.info.innerHTML,/-87978\.82 ± 0\.20/);assert.match(t.note.textContent,/116Sn \[n\]/);
 });
 
+test('reviewed reference overlay is state- and edition-specific; influence is not fabricated',()=>{
+ const data=JSON.parse(fs.readFileSync('static/data/nuclear-references2026-reviewed.json'));
+ const cat26=JSON.parse(fs.readFileSync('static/data/nuclear-states2026.json'));
+ const ids=new Map(cat26.states.map(s=>[s.id,s]));
+ for(const [id,r] of Object.entries(data.states)){
+   assert.ok(ids.has(id),id);
+   for(const x of [...r.field_refs,...r.comment_refs])assert.ok(data.bibliography[x.key],x.key);
+ }
+ const start=source.indexOf('  function referencePanelLabels('),end=source.indexOf('  function updateReviewedReferences(',start);
+ assert.ok(start>0&&end>start);
+ for(const edition of ['2020','2026']){
+   const h=helpers({evaluationYear:edition});
+   vm.runInContext(source.slice(start,end),h);
+   const gs=h.reviewedReferenceHTML(data,ids.get('43-59-0'),'en');
+   const ms=h.reviewedReferenceHTML(data,ids.get('43-59-1'),'en');
+   if(edition==='2020'){assert.equal(gs,'');assert.equal(ms,'');continue;}
+   assert.match(gs,/79\.8%/);assert.match(gs,/20\.2%/);
+   assert.match(gs,/7180 ± 10/);assert.match(gs,/7188 ± 9/);
+   assert.match(gs,/1982DE03,H/);assert.match(gs,/10\.1103\/PhysRevC\.25\.146/);
+   assert.match(gs,/Low weight/);assert.match(gs,/Not reported/);
+   assert.match(ms,/1970HU02,H/);assert.match(ms,/1969BL16,H/);
+   assert.doesNotMatch(ms,/79\.8%|20\.2%/);
+   assert.match(h.reviewedReferenceHTML(data,{id:'unknown'},'en'),/No reviewed entry/);
+   for(const lang of ['en','zh','fi','de','ja','fr'])assert.ok(h.reviewedReferenceHTML(data,ids.get('43-59-0'),lang).includes('79.8%'));
+ }
+ const rows=data.mass_inputs['43-59-0'].measurements;
+ assert.equal(rows[2].influence_percent,null);
+ assert.equal(rows[0].reference,rows[1].reference);
+ assert.equal(rows[0].influence_percent+rows[1].influence_percent,100);
+});
+
 
 test('imported ground and isomer records appear separately without replacing the AME ground mass',()=>{
  const t=domHarness('en'),row=chart.rows.find(r=>r[0]===50&&r[1]===66);

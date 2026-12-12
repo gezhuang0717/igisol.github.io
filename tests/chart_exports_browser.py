@@ -77,6 +77,34 @@ def shared_lab_acceptance(page,temp):
     """Actual upper-selector Clear, synthetic tin plot, and genuine new windows."""
     page.context.route("**/*",local_asset)
     chart=page.locator("#nuclide-chart")
+    # Three repeated display cycles without loading My Data.
+    chart.locator("[name=nc-search]").fill("116Sn")
+    chart.locator("[data-nc=search-zoom]").click()
+    chart.locator("[name=nc-pq]").select_option("me")
+    table=chart.locator(".nc-point-table")
+    table.evaluate("(e)=>e.open=true")
+    chart.locator("[name=nc-pq]").select_option("s2n")
+    chart.locator("[name=nc-pq]").select_option("me")
+    cell=table.locator('[data-nc-measurement][data-series-id=ame]').first
+    cell.wait_for()
+    before=csv_check(get_download(page,chart.locator("[data-nc=pcsv]"),temp,"global-unc-before",".csv"),["value","uncertainty","series"])
+    primary=chart.locator("[name=nc-mine-show-uncertainty]")
+    primary_style=chart.locator("[name=nc-mine-uncertainty-notation]")
+    mirror=chart.locator("[data-nc-global-show]")
+    mirror_style=chart.locator("[data-nc-global-notation]")
+    for _ in range(3):
+        primary_style.select_option("plusminus")
+        assert " ± " in cell.inner_text() and mirror_style.input_value()=="plusminus"
+        mirror.uncheck()
+        assert " ± " not in cell.inner_text() and "(" not in cell.inner_text()
+        assert not primary.is_checked() and primary_style.is_disabled()
+        primary.check()
+        mirror_style.select_option("parentheses")
+        assert "(" in cell.inner_text() and primary_style.input_value()=="parentheses"
+    after=csv_check(get_download(page,chart.locator("[data-nc=pcsv]"),temp,"global-unc-after",".csv"),["value","uncertainty","series"])
+    assert before==after,"Notation changed numerical export"
+    table.evaluate("(e)=>e.open=false")
+    print("PASS three all-source uncertainty display cycles; identical CSV",flush=True)
     mine=chart.locator(".nc-mine")
     mine.evaluate("(e)=>e.open=true")
     chart.locator("[name=nc-colour]").select_option("me")
