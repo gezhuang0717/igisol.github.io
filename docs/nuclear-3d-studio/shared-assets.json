@@ -1,7 +1,7 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "5ceefb9295333d78d836d2fb3f9a60f551e92985",
+  "canonical_source_commit": "8a2ed3b3d76b997faf6e726906783a610ed9508a",
   "release": "20261213-r12.4-chain-legend-integration",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "ef14131f8307a4462d8b91d39c29c381a58a90ed",
@@ -30,7 +30,7 @@
     "tests/chart_source_provenance.test.cjs": "a1885c850c1c236f0783ddcc9ed1d0b67dfc2738",
     "tests/chain_extent.test.cjs": "687b7f0ed14fa3f3153ab2baa0d64925f103d177",
     "tests/chart_evaluation.test.cjs": "7a4fc271069563fa842c4b12f5c1cf1f631a3d0d",
-    "tests/nuclide_card.test.cjs": "835ee03b955a1b96f5782c89a1d1a171b1795df0",
+    "tests/nuclide_card.test.cjs": "8b639ac883e70a823cda1c43b2da37c7676f10e2",
     "tests/chart_overlay_geometry.test.cjs": "89a30ebd9713cfcd9068a209b4eabc951e00afd8",
     "tests/mobile_chart_navigation.test.cjs": "8f47b0e9ce03c78d8f6b30d93f93f3e22628cbdf",
     "static/data/examples/nudat3/catalogue.csv": "6e8454b458f2ee3eeb920b94bce070f8b8dfe2be",
@@ -188,7 +188,7 @@
     "tests/nuclear_3d_mass_filter_examples.test.cjs": "80f4a1f5029cc3ec01cf201e27ef46b85a7bcfb9",
     "tests/test_studio_mass_filters.py": "e501229609979394183301f95d881d2feed13966",
     "tools/build_studio_mass_filters.py": "cfdea597a1a3f8ffee45b05a04ff6cbc6d4631b3",
-    "docs/nuclear-3d-studio/CHAIN_LEGEND_VISIBILITY_EN_ZH.md": "64768a3d11e3c9acf7feef0464f3dfa87b68074a",
+    "docs/nuclear-3d-studio/CHAIN_LEGEND_VISIBILITY_EN_ZH.md": "86c30694e871b28457f9e73cee976e532e7cd479",
     "tests/chain_legend_visibility.test.cjs": "2903dad607da0660d83f1b42a33d393bec43d929",
     "tests/chart_exports_browser.py": "859f65ee7bd29583f851a2d43c5a18a162b57478"
   }

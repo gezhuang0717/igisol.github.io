@@ -10,3 +10,7 @@ Validation: full JavaScript syntax parsing and seven behavioral checks on the ac
 Integrated the nine exact source hunks from 83e39cc0826341aa2b51fa3f53706d145e7fbbe4 onto the R12.3 candidate 3726ad1530ecc6e0697833b3d07c41ec3d2d5330; did not replace the older branch wholesale. Three independent in-process V8 checks (10 assertions per replay, 30 total) passed, including syntax and preservation of the workspace adapter. Added a Node regression and actual built-site CSV hide/restore acceptance at desktop 1200 px and mobile 390 px. The browser test is supplied, not executed here. No production deployment claimed. All 58 scientific presets, 21 visual recipes, 40 quantities, and scientific data files remain unchanged by this patch. Cross-session chain visibility is not implemented.
 
 保留 R12.3 工作区、全部数据与示例，仅合并 9 个精确代码补丁。V8 三次重放、每次 10 项断言共 30 项通过；新增 Node 回归与桌面/移动浏览器 CSV 验收测试（本次未执行浏览器）。隐藏系列不修改科研输入、筛选、误差或坐标范围。尚未实现跨会话图例恢复；不宣称部署。
+
+### CI compatibility follow-up / CI 兼容性修复
+The initial Personal scenario CI run 49037801108 passed 236 of 237 tests; the extracted chain CSV controller test failed because its isolated VM had no `chainVisibility` binding. The production controller already initializes this state. Injected the real chain helper into the test, added a visible/hidden export comparison asserting identical numeric/provenance fields, and replayed the extracted test three times in V8. Full GitHub CI status must be checked on the new commit. No scientific data changed.
+初始 CI 236/237；独立 VM 缺少图例状态变量。测试使用真实图例模块并核对隐藏前后导出数值及来源完全相同，V8 三次重放通过。完整 CI 仍需核查。

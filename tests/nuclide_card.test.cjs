@@ -123,9 +123,9 @@ test('actual chart CSV keeps asymmetric # flags, absent quantities and tabulated
  for(const suffix of ['_MeV','_flag','_value_extrapolated','_uncertainty_extrapolated','_uncertainty_basis','_source'])assert.equal(get('Sn'+suffix),'');
 });
 test('chain CSV keeps evaluated and independent uncertainty provenance distinct',()=>{
- const button={},saved=[],base={r:[63,92,'Eu'],g:63,x:92,y:.2519612,e:.0008682,est:false,series:'ame',source:'AME2020',valueObj:{uncertainty_model:'AME2020 evaluated table; mass correlations retained',source:'AME2020 published table',sigmaEst:true}};
- const style=FS.normalize();
- const context={evaluationYear:'2020',EDITION:{ame:'AME2020',nubase:'NUBASE2020'},root:{querySelector:()=>button},plotDomain:{x0:90,x1:94,y0:0,y1:1},plotPts:[base],modPts:[],residualPts:[],PQ:{qbm:['Q(β⁻)',null,'MeV']},pq:{value:'qbm'},pchain:{value:'Z'},MOD:{},seriesMeta:()=>({shape:'circle'}),MM:{provenance:()=>[]},inputTable:null,measured:{hash:()=>''},residualDomain:null,pointColor:()=>'blue',chainInput:()=>({checked:false}),X:{csv:(...args)=>saved.push(args)},FS,chainStyle:()=>style,chainFigureStyle:{valid:()=>true}};
+ const button={},saved=[],base={r:[63,92,'Eu'],g:63,x:92,y:.2519612,e:.0008682,est:false,series:'ame',styleKey:'ame',source:'AME2020',valueObj:{uncertainty_model:'AME2020 evaluated table; mass correlations retained',source:'AME2020 published table',sigmaEst:true}};
+ const style=FS.normalize(),chainVisibility=require('../static/js/chain-plot.js').createSeriesVisibility();
+ const context={chainVisibility,evaluationYear:'2020',EDITION:{ame:'AME2020',nubase:'NUBASE2020'},root:{querySelector:()=>button},plotDomain:{x0:90,x1:94,y0:0,y1:1},plotPts:[base],modPts:[],residualPts:[],PQ:{qbm:['Q(β⁻)',null,'MeV']},pq:{value:'qbm'},pchain:{value:'Z'},MOD:{},seriesMeta:()=>({shape:'circle'}),MM:{provenance:()=>[]},inputTable:null,measured:{hash:()=>''},residualDomain:null,pointColor:()=>'blue',chainInput:()=>({checked:false}),X:{csv:(...args)=>saved.push(args)},FS,chainStyle:()=>style,chainFigureStyle:{valid:()=>true}};
  const start=source.indexOf('  root.querySelector("[data-nc=pcsv]").onclick'),end=source.indexOf('  /* ---------- events',start);
  vm.runInNewContext(source.slice(start,end),context);button.onclick();
  let [header,rows]=saved[0];assert.equal(rows[0][header.indexOf('uncertainty_basis')],base.valueObj.uncertainty_model);
@@ -133,8 +133,14 @@ test('chain CSV keeps evaluated and independent uncertainty provenance distinct'
  assert.equal(rows[0].length,header.length);assert.equal(rows[0][header.indexOf('source')],'AME2020 published table');
  assert.deepEqual(JSON.parse(rows[0][header.indexOf('figure_style_json')]),style);assert.equal(saved[0][2],'chain-qbm');
  assert.equal(rows[0][header.indexOf('flag')],'');assert.equal(rows[0][header.indexOf('value_extrapolated')],false);assert.equal(rows[0][header.indexOf('uncertainty_extrapolated')],true);
+ assert.equal(rows[0][header.indexOf('series_visible')],true);
+ chainVisibility.set('ame',false);button.onclick();
+ const [hiddenHeader,hiddenRows]=saved[1],index=header.indexOf('series_visible');
+ assert.deepEqual(hiddenHeader,header);assert.equal(hiddenRows.length,rows.length);
+ assert.equal(hiddenRows[0][index],false);assert.deepEqual(hiddenRows[0].filter((_,i)=>i!==index),rows[0].filter((_,i)=>i!==index));
+ chainVisibility.set('ame',true);
  base.est=true;base.valueObj={uncertainty_model:'diagonal primitive covariance; repeated inputs combined',sigmaEst:false};button.onclick();
- [header,rows]=saved[1];assert.match(rows[0][header.indexOf('uncertainty_basis')],/^diagonal primitive covariance/);
+ [header,rows]=saved[2];assert.match(rows[0][header.indexOf('uncertainty_basis')],/^diagonal primitive covariance/);
  assert.equal(rows[0][header.indexOf('flag')],'#');assert.equal(rows[0][header.indexOf('value_extrapolated')],true);assert.equal(rows[0][header.indexOf('uncertainty_extrapolated')],false);
 });
 function domHarness(language,selected='50-66-1'){
