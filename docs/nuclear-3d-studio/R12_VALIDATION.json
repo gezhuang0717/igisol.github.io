@@ -1,0 +1,24 @@
+{
+  "release": "20261212-r12-local-workbench",
+  "tested_tree": "79a9d87a75477ffaca1604f5f1cc4c6fee6ba7cf",
+  "validation_kind": "Actual source-blob V8 pure-module replay with Node-compatible assertion harness; not full Node CI or actual-browser acceptance",
+  "passes": 3,
+  "checks_per_pass": 5,
+  "checks_passed": 15,
+  "axis_combinations_per_pass": 216,
+  "axis_combinations_total": 648,
+  "synthetic_rows": 12,
+  "scientific_presets": 20,
+  "visual_recipes": 21,
+  "plot_mode_guides": 16,
+  "primary_evaluated_tables": 19,
+  "full_ci": "pending",
+  "deployment": "not claimed",
+  "source_data_unchanged": true,
+  "limitations": [
+    "No full AME covariance matrix; no inferred difference significance",
+    "Browser loads CSV/TXT; XLSX is available as export and in Python tools",
+    "Portable sessions preserve currently loaded columns; 16 MB maximum",
+    "Detailed example prose EN/ZH; English fallback elsewhere"
+  ]
+}

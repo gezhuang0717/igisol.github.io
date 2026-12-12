@@ -54,3 +54,10 @@
 .ns-plane-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:.55rem;flex:1 1 100%;min-width:0}.ns-plane-card{border:1px solid var(--zg-border,#8795a744);border-radius:.5rem;padding:.5rem;display:grid;gap:.4rem;min-width:0}.ns-plane-card strong{font-size:.86em}.ns-plane-card .ns-field{min-width:0}
 .ns-hover-inspect{position:fixed;z-index:1000;pointer-events:none;max-width:min(360px,calc(100vw - 20px));padding:.45rem .6rem;border-radius:.4rem;background:#fff;color:#1f2937;border:1px solid #9ca3af;box-shadow:0 2px 8px #0002;font-size:12px;line-height:1.4;overflow-wrap:anywhere}.ns-hover-inspect[hidden]{display:none!important}
 @media(max-width:700px){.ns-quick{padding:.4rem}.ns-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}.ns-quick-actions button{min-height:44px}.ns-advanced{padding:.4rem}.ns-quick-grid .ns-field{font-size:.80em}}
+
+/* R12: local data editor and contextual plot instructions; narrow-screen safe. */
+.ns-quick>.ns-controls{margin:.5rem 0}.ns-quick .ns-grid textarea{min-width:0;min-height:8rem;flex:1 1 100%;width:100%;font-size:12px;line-height:1.4;box-sizing:border-box;resize:vertical}.ns-row-editor,.ns-example-guide,.ns-editor-status{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}.ns-annotation-actions{display:flex;flex-wrap:wrap;gap:.35rem;flex:1 1 100%}.ns-quick [data-studio-label-controls] .ns-grid{gap:.4rem}.ns-quick input[type=text]{min-width:0;width:100%;box-sizing:border-box}.ns-quick [data-studio-label-controls] .ns-field{min-width:0}.ns-example-guide p{margin:.35rem 0;line-height:1.45}@media(max-width:700px){.ns-quick .ns-controls button,.ns-annotation-actions button{min-height:44px}.ns-quick .ns-grid textarea{font-size:16px}}
+
+/* R12.1: preserve the scene aspect ratio; no inherited canvas scaling. */
+[data-nc-studio] .ns-panel canvas{display:block;width:100%;height:auto;max-width:100%;max-height:none;object-fit:contain;transform:none;}
+[data-nc-studio] .ns-field>span,[data-nc-studio] .ns-check{overflow-wrap:anywhere;line-height:1.35;}

@@ -1,0 +1,1068 @@
+{
+  "schema": "studio-mass-filter-recipes-v1",
+  "edition": "AME2026",
+  "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417",
+  "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/mass.mas26",
+  "constants": {
+    "uKeV": 931494.10242,
+    "electronU": 0.000548579909065,
+    "version": "CODATA2018"
+  },
+  "recipes": [
+    {
+      "id": "ame2026_filter_atomic",
+      "quantity": "atomic",
+      "file": "AME2026_derived_atomic.csv",
+      "formula": "M(A,Z)=A+ME/(uc²)",
+      "unit": "u",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "132Sn",
+      "expected": [
+        131.917823912356,
+        0.00000212025
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 203,
+      "selected_rows": 203,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_be",
+      "quantity": "BE",
+      "file": "AME2026_derived_BE.csv",
+      "formula": "B=Z·ME(¹H)+N·ME(n)−ME",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "132Sn",
+      "expected": [
+        1102843.17674,
+        1.97533
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 203,
+      "selected_rows": 203,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_qecbp",
+      "quantity": "qecbp",
+      "file": "AME2026_derived_qecbp.csv",
+      "formula": "Q(ECβ⁺)=ME(Z,N)−ME(Z−2,N+2)−2mₑc²",
+      "unit": "keV",
+      "N": [
+        50,
+        68
+      ],
+      "Z": [
+        42,
+        54
+      ],
+      "parity": "ee",
+      "target": "106Cd",
+      "expected": [
+        1753.3871,
+        1.484925
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 244,
+      "selected_rows": 69,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_q2bp",
+      "quantity": "q2bp",
+      "file": "AME2026_derived_q2bp.csv",
+      "formula": "Q(2β⁺)=ME(Z,N)−ME(Z−2,N+2)−4mₑc²",
+      "unit": "keV",
+      "N": [
+        50,
+        68
+      ],
+      "Z": [
+        42,
+        54
+      ],
+      "parity": "ee",
+      "target": "106Cd",
+      "expected": [
+        731.3892,
+        1.484925
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 244,
+      "selected_rows": 69,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_d2n",
+      "quantity": "d2n",
+      "file": "AME2026_derived_d2n.csv",
+      "formula": "δ₂ₙ=S₂ₙ(Z,N)−S₂ₙ(Z,N+2)",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "ee",
+      "target": "132Sn",
+      "expected": [
+        6529.702,
+        5.205196
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 186,
+      "selected_rows": 51,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_d2p",
+      "quantity": "d2p",
+      "file": "AME2026_derived_d2p.csv",
+      "formula": "δ₂ₚ=S₂ₚ(Z,N)−S₂ₚ(Z+2,N)",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "ee",
+      "target": "132Sn",
+      "expected": [
+        9441.73,
+        22.867745
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 175,
+      "selected_rows": 48,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_d3n",
+      "quantity": "d3n",
+      "file": "AME2026_derived_d3n.csv",
+      "formula": "Δₙ⁽³⁾=(-1)^N[ME(N−1)−2ME(N)+ME(N+1)]/2",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "132Sn",
+      "expected": [
+        2470.424,
+        2.390038
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 195,
+      "selected_rows": 195,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_d3p",
+      "quantity": "d3p",
+      "file": "AME2026_derived_d3p.csv",
+      "formula": "Δₚ⁽³⁾=(-1)^Z[ME(Z−1)−2ME(Z)+ME(Z+1)]/2",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "132Sn",
+      "expected": [
+        3073.91,
+        2.324412
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 190,
+      "selected_rows": 190,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_d5n",
+      "quantity": "d5n",
+      "file": "AME2026_derived_d5n.csv",
+      "formula": "Δₙ⁽⁵⁾=(-1)^N[-ME(N−2)+4ME(N−1)−6ME(N)+4ME(N+1)−ME(N+2)]/8",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "132Sn",
+      "expected": [
+        1654.21125,
+        2.045804
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 186,
+      "selected_rows": 186,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_d5p",
+      "quantity": "d5p",
+      "file": "AME2026_derived_d5p.csv",
+      "formula": "Δₚ⁽⁵⁾=(-1)^Z[-ME(Z−2)+4ME(Z−1)−6ME(Z)+4ME(Z+1)−ME(Z+2)]/8",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "132Sn",
+      "expected": [
+        1893.69375,
+        3.409314
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 175,
+      "selected_rows": 175,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_wig",
+      "quantity": "wig",
+      "file": "AME2026_derived_wig.csv",
+      "formula": "W=δVₚₙ(Z,N)−[δVₚₙ(Z,N−2)+δVₚₙ(Z,N+2)]/2",
+      "unit": "keV",
+      "N": [
+        12,
+        30
+      ],
+      "Z": [
+        14,
+        26
+      ],
+      "parity": "ee",
+      "target": "40Ca",
+      "expected": [
+        1188.917406,
+        0.709817
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 180,
+      "selected_rows": 47,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_d1ns1n",
+      "quantity": "D1nS1n",
+      "file": "AME2026_derived_D1nS1n.csv",
+      "formula": "Sₙ(Z,N) − Sₙ(Z,N+1)",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "132Sn",
+      "expected": [
+        4940.848,
+        4.780076
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 195,
+      "selected_rows": 195,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_d1ps1p",
+      "quantity": "D1pS1p",
+      "file": "AME2026_derived_D1pS1p.csv",
+      "formula": "Sₚ(Z,N) − Sₚ(Z+1,N)",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "132Sn",
+      "expected": [
+        6147.82,
+        4.648824
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 190,
+      "selected_rows": 190,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_d1ns2n",
+      "quantity": "D1nS2n",
+      "file": "AME2026_derived_D1nS2n.csv",
+      "formula": "S₂ₙ(Z,N+1) − S₂ₙ(Z,N)",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "132Sn",
+      "expected": [
+        -2821.372,
+        3.550906
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 195,
+      "selected_rows": 195,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_d1ps2p",
+      "quantity": "D1pS2p",
+      "file": "AME2026_derived_D1pS2p.csv",
+      "formula": "S₂ₚ(Z+1,N) − S₂ₚ(Z,N)",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "132Sn",
+      "expected": [
+        -4532.421,
+        22.576546
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 175,
+      "selected_rows": 175,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_d2ps2n",
+      "quantity": "D2pS2n",
+      "file": "AME2026_derived_D2pS2n.csv",
+      "formula": "¼[S₂ₙ(Z,N) − S₂ₙ(Z−2,N)]",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "ee",
+      "target": "132Sn",
+      "expected": [
+        634.392,
+        5.844461
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 175,
+      "selected_rows": 48,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_d1ps1n",
+      "quantity": "D1pS1n",
+      "file": "AME2026_derived_D1pS1n.csv",
+      "formula": "Sₙ(Z,N) − Sₙ(Z−1,N)",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "132Sn",
+      "expected": [
+        1150.358,
+        3.948184
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 190,
+      "selected_rows": 190,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_d1ps2n",
+      "quantity": "D1pS2n",
+      "file": "AME2026_derived_D1pS2n.csv",
+      "formula": "½[S₂ₙ(Z,N) − S₂ₙ(Z−1,N)]",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "132Sn",
+      "expected": [
+        613.7145,
+        1.878896
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 190,
+      "selected_rows": 190,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_d2ps1n",
+      "quantity": "D2pS1n",
+      "file": "AME2026_derived_D2pS1n.csv",
+      "formula": "½[Sₙ(Z,N) − Sₙ(Z−2,N)]",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "132Sn",
+      "expected": [
+        636.371,
+        11.570532
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 175,
+      "selected_rows": 175,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_gplus",
+      "quantity": "Gplus",
+      "file": "AME2026_derived_Gplus.csv",
+      "formula": "δ₂ₙ(Z,N) − δ₂ₙ(Z,N+2)",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "ee",
+      "target": "132Sn",
+      "expected": [
+        6282.714,
+        31.255538
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 166,
+      "selected_rows": 46,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_gsym",
+      "quantity": "Gsym",
+      "file": "AME2026_derived_Gsym.csv",
+      "formula": "½[2δ₂ₙ(Z,N) − δ₂ₙ(Z,N−2) − δ₂ₙ(Z,N+2)]",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "ee",
+      "target": "132Sn",
+      "expected": [
+        6209.314,
+        18.046511
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 166,
+      "selected_rows": 46,
+      "kind": "derived"
+    },
+    {
+      "id": "ame2026_filter_me",
+      "quantity": "me",
+      "file": "AME2026_ground_state_mass_excess.csv",
+      "formula": "ME=(M−Au)c²",
+      "unit": "keV",
+      "N": [
+        42,
+        60
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "100Sn",
+      "expected": [
+        -57147.859,
+        240.01
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 3723,
+      "selected_rows": 169,
+      "kind": "published"
+    },
+    {
+      "id": "ame2026_filter_sn",
+      "quantity": "sn",
+      "file": "AME2026_neutron_separation_energy.csv",
+      "formula": "Sₙ=ME(Z,N−1)+ME(n)−ME(Z,N)",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "132Sn",
+      "expected": [
+        7339.52,
+        2.74
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 3605,
+      "selected_rows": 203,
+      "kind": "published"
+    },
+    {
+      "id": "ame2026_filter_sp",
+      "quantity": "sp",
+      "file": "AME2026_proton_separation_energy.csv",
+      "formula": "Sₚ=ME(Z−1,N)+ME(¹H)−ME(Z,N)",
+      "unit": "keV",
+      "N": [
+        42,
+        60
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "100Sn",
+      "expected": [
+        3015.43,
+        240.11
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 3543,
+      "selected_rows": 169,
+      "kind": "published"
+    },
+    {
+      "id": "ame2026_filter_s2p",
+      "quantity": "s2p",
+      "file": "AME2026_two_proton_separation_energy.csv",
+      "formula": "S₂ₚ=ME(Z−2,N)+2ME(¹H)−ME(Z,N)",
+      "unit": "keV",
+      "N": [
+        42,
+        60
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "ee",
+      "target": "100Sn",
+      "expected": [
+        4065.06,
+        240.26
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 3365,
+      "selected_rows": 49,
+      "kind": "published"
+    },
+    {
+      "id": "ame2026_filter_qec",
+      "quantity": "qec",
+      "file": "AME2026_Q_electron_capture.csv",
+      "formula": "Q(EC)=ME(Z,N)−ME(Z−1,N+1)",
+      "unit": "keV",
+      "N": [
+        42,
+        60
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "100Sn",
+      "expected": [
+        7030,
+        240
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 3428,
+      "selected_rows": 169,
+      "kind": "published"
+    },
+    {
+      "id": "ame2026_filter_qbp",
+      "quantity": "qbp",
+      "file": "AME2026_Q_beta_plus.csv",
+      "formula": "Q(β⁺)=Q(EC)−2mₑc²",
+      "unit": "keV",
+      "N": [
+        42,
+        60
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "100Sn",
+      "expected": [
+        6008.0021,
+        240
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 3428,
+      "selected_rows": 169,
+      "kind": "published"
+    },
+    {
+      "id": "ame2026_filter_q2bm",
+      "quantity": "q2bm",
+      "file": "AME2026_Q_double_beta_minus.csv",
+      "formula": "Q(2β⁻)=ME(Z,N)−ME(Z+2,N−2)",
+      "unit": "keV",
+      "N": [
+        36,
+        54
+      ],
+      "Z": [
+        26,
+        38
+      ],
+      "parity": "ee",
+      "target": "76Ge",
+      "expected": [
+        2039.06,
+        0.01
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 3135,
+      "selected_rows": 65,
+      "kind": "published"
+    },
+    {
+      "id": "ame2026_filter_q2ec",
+      "quantity": "q2ec",
+      "file": "AME2026_Q_double_EC.csv",
+      "formula": "Q(2EC)=ME(Z,N)−ME(Z−2,N+2)",
+      "unit": "keV",
+      "N": [
+        62,
+        80
+      ],
+      "Z": [
+        48,
+        60
+      ],
+      "parity": "ee",
+      "target": "124Xe",
+      "expected": [
+        2856.74,
+        0.13
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 3135,
+      "selected_rows": 69,
+      "kind": "published"
+    },
+    {
+      "id": "ame2026_filter_q4bm",
+      "quantity": "q4bm",
+      "file": "AME2026_Q_quadruple_beta_minus.csv",
+      "formula": "Q(4β⁻)=ME(Z,N)−ME(Z+4,N−4)",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "ee",
+      "target": "132Sn",
+      "expected": [
+        12732.43,
+        1.97
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 2557,
+      "selected_rows": 56,
+      "kind": "published"
+    },
+    {
+      "id": "ame2026_filter_qep",
+      "quantity": "qep",
+      "file": "AME2026_Q_EC_proton.csv",
+      "formula": "Q(ECp)=ME(Z,N)−ME(Z−2,N+1)−ME(¹H)",
+      "unit": "keV",
+      "N": [
+        42,
+        60
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "100Sn",
+      "expected": [
+        5494.8,
+        240.01
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 3250,
+      "selected_rows": 169,
+      "kind": "published"
+    },
+    {
+      "id": "ame2026_filter_qbmn",
+      "quantity": "qbmn",
+      "file": "AME2026_Q_beta_minus_1n.csv",
+      "formula": "Q(β⁻n)=ME(Z,N)−ME(Z+1,N−2)−ME(n)",
+      "unit": "keV",
+      "N": [
+        42,
+        60
+      ],
+      "Z": [
+        22,
+        34
+      ],
+      "parity": "all",
+      "target": "78Ni",
+      "expected": [
+        5912,
+        400
+      ],
+      "flags": [
+        true,
+        true
+      ],
+      "rows": 3310,
+      "selected_rows": 164,
+      "kind": "published"
+    },
+    {
+      "id": "ame2026_filter_qda",
+      "quantity": "qda",
+      "file": "AME2026_Q_d_alpha.csv",
+      "formula": "Q(d,α)=ME(Z,N)+ME(d)−ME(Z−1,N−1)−ME(α)",
+      "unit": "keV",
+      "N": [
+        22,
+        40
+      ],
+      "Z": [
+        20,
+        32
+      ],
+      "parity": "all",
+      "target": "56Fe",
+      "expected": [
+        5662.53,
+        1.05
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 3635,
+      "selected_rows": 237,
+      "kind": "published"
+    },
+    {
+      "id": "ame2026_filter_qpa",
+      "quantity": "qpa",
+      "file": "AME2026_Q_p_alpha.csv",
+      "formula": "Q(p,α)=ME(Z,N)+ME(¹H)−ME(Z−1,N−2)−ME(α)",
+      "unit": "keV",
+      "N": [
+        22,
+        40
+      ],
+      "Z": [
+        20,
+        32
+      ],
+      "parity": "all",
+      "target": "56Fe",
+      "expected": [
+        -1052.24,
+        0.42
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 3604,
+      "selected_rows": 234,
+      "kind": "published"
+    },
+    {
+      "id": "ame2026_filter_qna",
+      "quantity": "qna",
+      "file": "AME2026_Q_n_alpha.csv",
+      "formula": "Q(n,α)=ME(Z,N)+ME(n)−ME(Z−2,N−1)−ME(α)",
+      "unit": "keV",
+      "N": [
+        22,
+        40
+      ],
+      "Z": [
+        20,
+        32
+      ],
+      "parity": "all",
+      "target": "56Fe",
+      "expected": [
+        327.5,
+        0.33
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 3474,
+      "selected_rows": 234,
+      "kind": "published"
+    },
+    {
+      "id": "nubase2026_half_life_100sn",
+      "quantity": "half_life",
+      "file": "NUBASE2026_ground_state_half_life.csv",
+      "formula": "Finite ground-state T½ in seconds",
+      "unit": "s",
+      "N": [
+        42,
+        60
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "target": "100Sn",
+      "expected": [
+        1.17,
+        0.07
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "rows": 3387,
+      "selected_rows": 146,
+      "kind": "published"
+    }
+  ],
+  "coverage": {
+    "mass_columns": 40,
+    "nubase_columns": 1,
+    "quantity_to_preset": {
+      "atomic": "ame2026_filter_atomic",
+      "BE": "ame2026_filter_be",
+      "qecbp": "ame2026_filter_qecbp",
+      "q2bp": "ame2026_filter_q2bp",
+      "d2n": "ame2026_filter_d2n",
+      "d2p": "ame2026_filter_d2p",
+      "d3n": "ame2026_filter_d3n",
+      "d3p": "ame2026_filter_d3p",
+      "d5n": "ame2026_filter_d5n",
+      "d5p": "ame2026_filter_d5p",
+      "wig": "ame2026_filter_wig",
+      "D1nS1n": "ame2026_filter_d1ns1n",
+      "D1pS1p": "ame2026_filter_d1ps1p",
+      "D1nS2n": "ame2026_filter_d1ns2n",
+      "D1pS2p": "ame2026_filter_d1ps2p",
+      "D2pS2n": "ame2026_filter_d2ps2n",
+      "D1pS1n": "ame2026_filter_d1ps1n",
+      "D1pS2n": "ame2026_filter_d1ps2n",
+      "D2pS1n": "ame2026_filter_d2ps1n",
+      "Gplus": "ame2026_filter_gplus",
+      "Gsym": "ame2026_filter_gsym",
+      "me": "ame2026_filter_me",
+      "sn": "ame2026_filter_sn",
+      "sp": "ame2026_filter_sp",
+      "s2p": "ame2026_filter_s2p",
+      "qec": "ame2026_filter_qec",
+      "qbp": "ame2026_filter_qbp",
+      "q2bm": "ame2026_filter_q2bm",
+      "q2ec": "ame2026_filter_q2ec",
+      "q4bm": "ame2026_filter_q4bm",
+      "qep": "ame2026_filter_qep",
+      "qbmn": "ame2026_filter_qbmn",
+      "qda": "ame2026_filter_qda",
+      "qpa": "ame2026_filter_qpa",
+      "qna": "ame2026_filter_qna",
+      "half_life": "nubase2026_half_life_100sn",
+      "BEA": "fe56_bea_ame2026",
+      "s2n": "sn100_s2n",
+      "qbm": "al22_qbeta_ame2026",
+      "qa": "u238_qa_ame2026",
+      "vpn": "ag94_dvpn_ame2026"
+    }
+  }
+}

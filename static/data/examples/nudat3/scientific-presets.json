@@ -223,8 +223,106 @@
     },
     {
       "id": "li11_halo",
-      "label": "¹¹Li · weak binding · S₂ₙ",
-      "zh": "¹¹Li · 弱束缚 · S₂ₙ",
+      "label": "¹¹Li · halo: S₂ₙ and charge-radius chains",
+      "zh": "¹¹Li · 晕核：双中子分离能与电荷半径链",
+      "file": "Li6_11_AMe2026_halo_charge_radii.csv",
+      "target": "11Li",
+      "observable": "S₂ₙ",
+      "unit": "keV",
+      "N": [
+        3,
+        8
+      ],
+      "Z": [
+        3,
+        3
+      ],
+      "parity": "all",
+      "mode": "scatter",
+      "palette": "viridis",
+      "composite": false,
+      "magic": false,
+      "expected": [
+        369.28,
+        0.64
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Six lithium isotopes from AME2026; five absolute RMS charge radii match PRC 84, 024307 (2011), Table II. 10Li has negative Sn and no radius datum; do not connect or fill it. 11Li S2n = 369.28(64) keV and rc = 2.482(43) fm. Absolute radii share a reference-radius uncertainty; no covariance or matter radius inferred.",
+      "chain_layout": {
+        "x": "A",
+        "extra": [
+          "RMS charge radius [fm]"
+        ],
+        "plane": "xz",
+        "range": [
+          6,
+          11
+        ]
+      },
+      "labels": {
+        "en": "¹¹Li · halo: S₂ₙ and charge-radius chains",
+        "zh": "¹¹Li · 晕核：双中子分离能与电荷半径链",
+        "fi": "¹¹Li · halo: S₂ₙ ja varaus­säteet",
+        "de": "¹¹Li · Halo: S₂ₙ und Ladungsradien",
+        "ja": "¹¹Li · ハロー：S₂ₙ と電荷半径",
+        "fr": "¹¹Li · halo : S₂ₙ et rayons de charge"
+      }
+    },
+    {
+      "id": "li11_charge_radius",
+      "label": "¹¹Li · RMS charge-radius chain (2011 reference)",
+      "zh": "¹¹Li · 均方根电荷半径链（2011 参考半径）",
+      "file": "LiveChart_ground_state_charge_radius.csv",
+      "target": "11Li",
+      "observable": "RMS charge radius",
+      "unit": "fm",
+      "N": [
+        3,
+        8
+      ],
+      "Z": [
+        3,
+        3
+      ],
+      "parity": "all",
+      "mode": "scatter",
+      "palette": "viridis",
+      "composite": false,
+      "magic": false,
+      "expected": [
+        2.482,
+        0.043
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Li-6,7,8,9,11 radii in the archived IAEA snapshot agree with Nörtershäuser et al. PRC 84, 024307 (2011), Table II. Li-10 has no radius datum. Shared absolute-reference uncertainty; these are charge radii, not matter radii.",
+      "chain_layout": {
+        "x": "A",
+        "extra": [],
+        "plane": "xz",
+        "range": [
+          6,
+          11
+        ]
+      },
+      "labels": {
+        "en": "¹¹Li · RMS charge-radius chain (2011 reference)",
+        "zh": "¹¹Li · 均方根电荷半径链（2011 参考半径）",
+        "fi": "¹¹Li · RMS-varaus­säde (2011)",
+        "de": "¹¹Li · RMS-Ladungsradius (2011)",
+        "ja": "¹¹Li · RMS 電荷半径 (2011)",
+        "fr": "¹¹Li · rayon de charge RMS (2011)"
+      }
+    },
+    {
+      "id": "li11_halo_region",
+      "label": "¹¹Li · S₂ₙ regional landscape (H–O)",
+      "zh": "¹¹Li · 氢至氧区域 S₂ₙ 图",
       "file": "AME2026_S2n_scientific_example.csv",
       "target": "11Li",
       "observable": "S₂ₙ",
@@ -250,7 +348,15 @@
         false,
         false
       ],
-      "note": "AME2026 light-neutron-rich region. S₂ₙ alone is not a halo measurement."
+      "note": "AME2026 light-neutron-rich region. S₂ₙ alone is not a halo measurement. Regional context; select the lithium-chain example for charge radii and a clearer halo signature.",
+      "labels": {
+        "en": "¹¹Li · S₂ₙ regional landscape (H–O)",
+        "zh": "¹¹Li · 氢至氧区域 S₂ₙ 图",
+        "fi": "¹¹Li · alueellinen S₂ₙ",
+        "de": "¹¹Li · regionales S₂ₙ",
+        "ja": "¹¹Li · 領域 S₂ₙ",
+        "fr": "¹¹Li · S₂ₙ régional"
+      }
     },
     {
       "id": "sm154_r42",
@@ -280,9 +386,53 @@
       "note": "NuDat snapshot E(4₁⁺)/E(2₁⁺), dimensionless."
     },
     {
+      "id": "u238_qa_ame2026",
+      "label": "²³⁸U · AME2026 · Q(α)",
+      "zh": "²³⁸U · AME2026 · α 衰变 Q 值",
+      "file": "AME2026_Q_alpha.csv",
+      "target": "238U",
+      "observable": "Q(α)",
+      "unit": "keV",
+      "N": [
+        126,
+        170
+      ],
+      "Z": [
+        80,
+        102
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        4269.86,
+        2.12
+      ],
+      "note": "AME2026 rct1.mas26 line 3361; evaluated marginal uncertainty. The NuDat example remains available as a historical comparison.",
+      "flags": [
+        false,
+        false
+      ],
+      "labels": {
+        "en": "²³⁸U · AME2026 · Q(α)",
+        "zh": "²³⁸U · AME2026 · α 衰变 Q 值",
+        "fi": "²³⁸U · AME2026 · Q(α)",
+        "de": "²³⁸U · AME2026 · Q(α)",
+        "ja": "²³⁸U · AME2026 · Q(α)",
+        "fr": "²³⁸U · AME2026 · Q(α)"
+      },
+      "notes": {
+        "en": "AME2026 rct1.mas26 line 3361; evaluated marginal uncertainty. The NuDat example remains available as a historical comparison.",
+        "zh": "AME2026 rct1 第 3361 行，评价边际误差；NuDat 旧示例仍可比较。"
+      },
+      "primary_evaluated": true
+    },
+    {
       "id": "u238_qa",
-      "label": "²³⁸U · α-decay Q value",
-      "zh": "²³⁸U · α 衰变 Q 值",
+      "label": "²³⁸U · α-decay Q value · historical NuDat",
+      "zh": "²³⁸U · α 衰变 Q 值 · NuDat 历史快照",
       "file": "NuDat3_Q_alpha.csv",
       "target": "238U",
       "observable": "Q(α)",
@@ -304,12 +454,61 @@
         4269.8581,
         2.1157
       ],
-      "note": "NuDat snapshot; not a half-life prediction."
+      "note": "NuDat snapshot; not a half-life prediction.",
+      "labels": {
+        "en": "²³⁸U · α-decay Q value · historical NuDat",
+        "zh": "²³⁸U · α 衰变 Q 值 · NuDat 历史快照"
+      },
+      "historical_comparison": true
+    },
+    {
+      "id": "fe56_bea_ame2026",
+      "label": "⁵⁶Fe · AME2026 · BE/A",
+      "zh": "⁵⁶Fe · AME2026 · 平均结合能",
+      "file": "AME2026_binding_energy_per_nucleon.csv",
+      "target": "56Fe",
+      "observable": "BE/A",
+      "unit": "keV/nucleon",
+      "N": [
+        16,
+        48
+      ],
+      "Z": [
+        16,
+        36
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "viridis",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        8790.346,
+        0.006
+      ],
+      "note": "AME2026 mass.mas26 line 553; binding energy per nucleon and evaluated marginal uncertainty. No claim of global maximum.",
+      "flags": [
+        false,
+        false
+      ],
+      "labels": {
+        "en": "⁵⁶Fe · AME2026 · BE/A",
+        "zh": "⁵⁶Fe · AME2026 · 平均结合能",
+        "fi": "⁵⁶Fe · AME2026 · BE/A",
+        "de": "⁵⁶Fe · AME2026 · BE/A",
+        "ja": "⁵⁶Fe · AME2026 · BE/A",
+        "fr": "⁵⁶Fe · AME2026 · BE/A"
+      },
+      "notes": {
+        "en": "AME2026 mass.mas26 line 553; binding energy per nucleon and evaluated marginal uncertainty. No claim of global maximum.",
+        "zh": "AME2026 mass 第 553 行；每核子结合能及评价边际误差，不宣称全局最大。"
+      },
+      "primary_evaluated": true
     },
     {
       "id": "fe56_bea",
-      "label": "⁵⁶Fe · binding energy per nucleon",
-      "zh": "⁵⁶Fe · 每核子结合能",
+      "label": "⁵⁶Fe · binding energy per nucleon · historical NuDat",
+      "zh": "⁵⁶Fe · 每核子结合能 · NuDat 历史快照",
       "file": "NuDat3_binding_energy_per_nucleon.csv",
       "target": "56Fe",
       "observable": "BE/A",
@@ -331,12 +530,61 @@
         8790.3563,
         0.0048
       ],
-      "note": "NuDat snapshot; no claim that 56Fe is the global maximum."
+      "note": "NuDat snapshot; no claim that 56Fe is the global maximum.",
+      "labels": {
+        "en": "⁵⁶Fe · binding energy per nucleon · historical NuDat",
+        "zh": "⁵⁶Fe · 每核子结合能 · NuDat 历史快照"
+      },
+      "historical_comparison": true
+    },
+    {
+      "id": "al22_qbeta_ame2026",
+      "label": "²²Al · AME2026 · signed Q(β⁻)",
+      "zh": "²²Al · AME2026 · 带符号 Q(β⁻)",
+      "file": "AME2026_Q_beta_minus.csv",
+      "target": "22Al",
+      "observable": "Q(β⁻)",
+      "unit": "keV",
+      "N": [
+        2,
+        24
+      ],
+      "Z": [
+        6,
+        20
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        -13734.798,
+        54.027
+      ],
+      "note": "AME2026 mass.mas26 line 165; signed negative Qβ− retained. Compare the separately retained NuDat snapshot −15439(641) keV.",
+      "flags": [
+        false,
+        false
+      ],
+      "labels": {
+        "en": "²²Al · AME2026 · signed Q(β⁻)",
+        "zh": "²²Al · AME2026 · 带符号 Q(β⁻)",
+        "fi": "²²Al · AME2026 · signed Q(β⁻)",
+        "de": "²²Al · AME2026 · signed Q(β⁻)",
+        "ja": "²²Al · AME2026 · signed Q(β⁻)",
+        "fr": "²²Al · AME2026 · signed Q(β⁻)"
+      },
+      "notes": {
+        "en": "AME2026 mass.mas26 line 165; signed negative Qβ− retained. Compare the separately retained NuDat snapshot −15439(641) keV.",
+        "zh": "AME2026 mass 第 165 行，保留负 Qβ−；可比较独立保留的 NuDat −15439(641) keV。"
+      },
+      "primary_evaluated": true
     },
     {
       "id": "al22_qbeta",
-      "label": "²²Al · signed Q(β⁻)",
-      "zh": "²²Al · 带符号 Q(β⁻)",
+      "label": "²²Al · signed Q(β⁻) · historical NuDat",
+      "zh": "²²Al · 带符号 Q(β⁻) · NuDat 历史快照",
       "file": "NuDat3_Q_beta_minus.csv",
       "target": "22Al",
       "observable": "Q(β⁻)",
@@ -358,7 +606,12 @@
         -15439,
         641
       ],
-      "note": "NuDat December 9 snapshot only; not AME2026. Preserve negative Q."
+      "note": "NuDat December 9 snapshot only; not AME2026. Preserve negative Q.",
+      "labels": {
+        "en": "²²Al · signed Q(β⁻) · historical NuDat",
+        "zh": "²²Al · 带符号 Q(β⁻) · NuDat 历史快照"
+      },
+      "historical_comparison": true
     },
     {
       "id": "ag96_states",
@@ -533,6 +786,1906 @@
         "kind": "user_defined_hypothetical",
         "quantity": "ex"
       }
+    },
+    {
+      "id": "ag94_dvpn_ame2026",
+      "label": "⁹⁴Ag · δVₚₙ · AME2026-derived",
+      "zh": "⁹⁴Ag · δVₚₙ · AME2026 质量推导",
+      "file": "AME2026_dVpn_94Ag_region.csv",
+      "target": "94Ag",
+      "observable": "δVₚₙ",
+      "unit": "keV",
+      "N": [
+        38,
+        64
+      ],
+      "Z": [
+        38,
+        54
+      ],
+      "parity": "oo",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        1559.086,
+        566.998031
+      ],
+      "flags": [
+        true,
+        true
+      ],
+      "note": "Parity-adaptive ground-state mass filter derived from unrounded AME2026 masses, not an official evaluated δVpn table. Odd–odd N=Z=47 uses −ME(94Ag)+ME(93Ag)+ME(93Pd)−ME(92Pd). Diagonal primitive covariance only; # propagated from inputs.",
+      "labels": {
+        "en": "⁹⁴Ag · δVₚₙ · AME2026-derived",
+        "zh": "⁹⁴Ag · δVₚₙ · AME2026 质量推导",
+        "fi": "⁹⁴Ag · δVₚₙ · AME2026",
+        "de": "⁹⁴Ag · δVₚₙ · AME2026",
+        "ja": "⁹⁴Ag · δVₚₙ · AME2026",
+        "fr": "⁹⁴Ag · δVₚₙ · AME2026"
+      },
+      "notes": {
+        "en": "Parity-adaptive ground-state mass filter derived from unrounded AME2026 masses, not an official evaluated δVpn table. Odd–odd N=Z=47 uses −ME(94Ag)+ME(93Ag)+ME(93Pd)−ME(92Pd). Diagonal primitive covariance only; # propagated from inputs.",
+        "zh": "由 AME2026 未舍入基态质量推导四点 δVₚₙ，非官方评价 δVₚₙ 表。对角协方差近似，保留输入外推标志。",
+        "fi": "Johdettu AME2026-massoista; diagonaalinen kovarianssi.",
+        "de": "Aus AME2026-Massen abgeleitet; diagonale Kovarianz.",
+        "ja": "AME2026 質量から算出。対角共分散近似。",
+        "fr": "Dérivé des masses AME2026 ; covariance diagonale."
+      },
+      "literature_update": {
+        "role": "ame_baseline",
+        "base_id": "ag94_dvpn_ame2026",
+        "source": "https://www.anl.gov/phy/reference/ame-2026-massmas26",
+        "source_mass_blob": "599310803ed9103db03ebd3c133d8b5320ded417",
+        "quantity": "dvpn",
+        "state": "g",
+        "covariance": "diagonal primitive approximation",
+        "target_mass": [
+          -52399,
+          400
+        ]
+      }
+    },
+    {
+      "id": "ag94_dvpn_ft2026",
+      "label": "⁹⁴Ag · δVₚₙ · literature ft mass estimate (not direct)",
+      "zh": "⁹⁴Ag · δVₚₙ · 文献 ft 基态质量估计（非直接测量）",
+      "file": "Literature_94Ag_dVpn_ft_2026.csv",
+      "target": "94Ag",
+      "observable": "δVₚₙ",
+      "unit": "keV",
+      "N": [
+        38,
+        64
+      ],
+      "Z": [
+        38,
+        54
+      ],
+      "parity": "oo",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        2590.086,
+        414.109608
+      ],
+      "flags": [
+        true,
+        true
+      ],
+      "note": "Only the 94Ag (0+) ground-state mass is substituted: −52399# ± 400# → −53430 ± 100 keV (Virtanen et al., arXiv:2611.34355, superallowed ft estimate, NOT a direct ground-state measurement). δVpn: 1559.086 → 2590.086 keV. All other AME2026 mass inputs unchanged. 93Ag remains extrapolated; both derived flags remain #. Diagonal covariance only; no significance on the shift.",
+      "labels": {
+        "en": "⁹⁴Ag · δVₚₙ · literature ft mass estimate (not direct)",
+        "zh": "⁹⁴Ag · δVₚₙ · 文献 ft 基态质量估计（非直接测量）",
+        "fi": "⁹⁴Ag · δVₚₙ · ft-massa-arvio (ei suora mittaus)",
+        "de": "⁹⁴Ag · δVₚₙ · ft-Massenschätzung (nicht direkt gemessen)",
+        "ja": "⁹⁴Ag · δVₚₙ · ft 質量推定（直接測定ではない）",
+        "fr": "⁹⁴Ag · δVₚₙ · masse estimée par ft (non mesurée directement)"
+      },
+      "notes": {
+        "en": "Only the 94Ag (0+) ground-state mass is substituted: −52399# ± 400# → −53430 ± 100 keV (Virtanen et al., arXiv:2611.34355, superallowed ft estimate, NOT a direct ground-state measurement). δVpn: 1559.086 → 2590.086 keV. All other AME2026 mass inputs unchanged. 93Ag remains extrapolated; both derived flags remain #. Diagonal covariance only; no significance on the shift.",
+        "zh": "仅将 94Ag (0+) 基态质量替换为 arXiv:2611.34355 的 ft 估计 −53430(100) keV；非直接质量测量。93Ag 仍为外推值，保留 #。其余输入不变；对角协方差近似。",
+        "fi": "ft-arvio −53430(100) keV; 93Ag edelleen ekstrapoloitu.",
+        "de": "ft-Schätzung −53430(100) keV; 93Ag bleibt extrapoliert.",
+        "ja": "ft 推定 −53430(100) keV。93Ag の外挿を保持。",
+        "fr": "Estimation ft −53430(100) keV ; 93Ag reste extrapolé."
+      },
+      "literature_update": {
+        "role": "ft_estimate",
+        "base_id": "ag94_dvpn_ame2026",
+        "source": "https://arxiv.org/abs/2611.34355",
+        "source_mass_blob": "599310803ed9103db03ebd3c133d8b5320ded417",
+        "quantity": "dvpn",
+        "state": "g",
+        "covariance": "diagonal primitive approximation",
+        "target_mass": [
+          -53430,
+          100
+        ]
+      }
+    },
+    {
+      "id": "ame2026_filter_atomic",
+      "file": "AME2026_derived_atomic.csv",
+      "target": "132Sn",
+      "label": "132Sn · Neutral atomic mass from ME · AME2026-derived",
+      "zh": "132Sn · 中性原子质量（由质量过剩换算） · AME2026 质量推导",
+      "observable": "Neutral atomic mass from ME",
+      "unit": "u",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        131.917823912356,
+        0.00000212025
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "M(A,Z)=A+ME/(uc²). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Atomic mass in u; CODATA2018 conversion, not the independent AME atomic-mass column. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "132Sn · Neutral atomic mass from ME · AME2026-derived",
+        "zh": "132Sn · 中性原子质量（由质量过剩换算） · AME2026 质量推导",
+        "fi": "132Sn · Neutral atomic mass from ME · AME2026-derived",
+        "de": "132Sn · Neutral atomic mass from ME · AME2026-derived",
+        "ja": "132Sn · Neutral atomic mass from ME · AME2026-derived",
+        "fr": "132Sn · Neutral atomic mass from ME · AME2026-derived"
+      },
+      "notes": {
+        "en": "M(A,Z)=A+ME/(uc²). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Atomic mass in u; CODATA2018 conversion, not the independent AME atomic-mass column. No interpolation or incomplete-stencil fill.",
+        "zh": "M(A,Z)=A+ME/(uc²)；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "atomic",
+        "kind": "derived",
+        "formula": "M(A,Z)=A+ME/(uc²)",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_be",
+      "file": "AME2026_derived_BE.csv",
+      "target": "132Sn",
+      "label": "132Sn · Binding energy B · AME2026-derived",
+      "zh": "132Sn · 总结合能 · AME2026 质量推导",
+      "observable": "Binding energy B",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        1102843.17674,
+        1.97533
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "B=Z·ME(¹H)+N·ME(n)−ME. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Total binding energy, not binding energy per nucleon. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "132Sn · Binding energy B · AME2026-derived",
+        "zh": "132Sn · 总结合能 · AME2026 质量推导",
+        "fi": "132Sn · Binding energy B · AME2026-derived",
+        "de": "132Sn · Binding energy B · AME2026-derived",
+        "ja": "132Sn · Binding energy B · AME2026-derived",
+        "fr": "132Sn · Binding energy B · AME2026-derived"
+      },
+      "notes": {
+        "en": "B=Z·ME(¹H)+N·ME(n)−ME. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Total binding energy, not binding energy per nucleon. No interpolation or incomplete-stencil fill.",
+        "zh": "B=Z·ME(¹H)+N·ME(n)−ME；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "BE",
+        "kind": "derived",
+        "formula": "B=Z·ME(¹H)+N·ME(n)−ME",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_qecbp",
+      "file": "AME2026_derived_qecbp.csv",
+      "target": "106Cd",
+      "label": "106Cd · Q(ECβ⁺) · AME2026-derived",
+      "zh": "106Cd · 电子俘获伴正电子发射 Q 值 · AME2026 质量推导",
+      "observable": "Q(ECβ⁺)",
+      "unit": "keV",
+      "N": [
+        50,
+        68
+      ],
+      "Z": [
+        42,
+        54
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        1753.3871,
+        1.484925
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Q(ECβ⁺)=ME(Z,N)−ME(Z−2,N+2)−2mₑc². Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Total neutral-atom energy allowance; shell-specific binding and branching are not inferred. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "106Cd · Q(ECβ⁺) · AME2026-derived",
+        "zh": "106Cd · 电子俘获伴正电子发射 Q 值 · AME2026 质量推导",
+        "fi": "106Cd · Q(ECβ⁺) · AME2026-derived",
+        "de": "106Cd · Q(ECβ⁺) · AME2026-derived",
+        "ja": "106Cd · Q(ECβ⁺) · AME2026-derived",
+        "fr": "106Cd · Q(ECβ⁺) · AME2026-derived"
+      },
+      "notes": {
+        "en": "Q(ECβ⁺)=ME(Z,N)−ME(Z−2,N+2)−2mₑc². Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Total neutral-atom energy allowance; shell-specific binding and branching are not inferred. No interpolation or incomplete-stencil fill.",
+        "zh": "Q(ECβ⁺)=ME(Z,N)−ME(Z−2,N+2)−2mₑc²；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "qecbp",
+        "kind": "derived",
+        "formula": "Q(ECβ⁺)=ME(Z,N)−ME(Z−2,N+2)−2mₑc²",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_q2bp",
+      "file": "AME2026_derived_q2bp.csv",
+      "target": "106Cd",
+      "label": "106Cd · Q(2β⁺) · AME2026-derived",
+      "zh": "106Cd · 双正电子衰变 Q 值 · AME2026 质量推导",
+      "observable": "Q(2β⁺)",
+      "unit": "keV",
+      "N": [
+        50,
+        68
+      ],
+      "Z": [
+        42,
+        54
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        731.3892,
+        1.484925
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Q(2β⁺)=ME(Z,N)−ME(Z−2,N+2)−4mₑc². Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed threshold, not a decay observation. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "106Cd · Q(2β⁺) · AME2026-derived",
+        "zh": "106Cd · 双正电子衰变 Q 值 · AME2026 质量推导",
+        "fi": "106Cd · Q(2β⁺) · AME2026-derived",
+        "de": "106Cd · Q(2β⁺) · AME2026-derived",
+        "ja": "106Cd · Q(2β⁺) · AME2026-derived",
+        "fr": "106Cd · Q(2β⁺) · AME2026-derived"
+      },
+      "notes": {
+        "en": "Q(2β⁺)=ME(Z,N)−ME(Z−2,N+2)−4mₑc². Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed threshold, not a decay observation. No interpolation or incomplete-stencil fill.",
+        "zh": "Q(2β⁺)=ME(Z,N)−ME(Z−2,N+2)−4mₑc²；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "q2bp",
+        "kind": "derived",
+        "formula": "Q(2β⁺)=ME(Z,N)−ME(Z−2,N+2)−4mₑc²",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_d2n",
+      "file": "AME2026_derived_d2n.csv",
+      "target": "132Sn",
+      "label": "132Sn · δ₂ₙ · AME2026-derived",
+      "zh": "132Sn · 双中子壳隙 · AME2026 质量推导",
+      "observable": "δ₂ₙ",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        6529.702,
+        5.205196
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "δ₂ₙ=S₂ₙ(Z,N)−S₂ₙ(Z,N+2). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Two-neutron shell-gap indicator; includes correlations and deformation effects, not a single-particle gap. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "132Sn · δ₂ₙ · AME2026-derived",
+        "zh": "132Sn · 双中子壳隙 · AME2026 质量推导",
+        "fi": "132Sn · δ₂ₙ · AME2026-derived",
+        "de": "132Sn · δ₂ₙ · AME2026-derived",
+        "ja": "132Sn · δ₂ₙ · AME2026-derived",
+        "fr": "132Sn · δ₂ₙ · AME2026-derived"
+      },
+      "notes": {
+        "en": "δ₂ₙ=S₂ₙ(Z,N)−S₂ₙ(Z,N+2). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Two-neutron shell-gap indicator; includes correlations and deformation effects, not a single-particle gap. No interpolation or incomplete-stencil fill.",
+        "zh": "δ₂ₙ=S₂ₙ(Z,N)−S₂ₙ(Z,N+2)；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "d2n",
+        "kind": "derived",
+        "formula": "δ₂ₙ=S₂ₙ(Z,N)−S₂ₙ(Z,N+2)",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_d2p",
+      "file": "AME2026_derived_d2p.csv",
+      "target": "132Sn",
+      "label": "132Sn · δ₂ₚ · AME2026-derived",
+      "zh": "132Sn · 双质子壳隙 · AME2026 质量推导",
+      "observable": "δ₂ₚ",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        9441.73,
+        22.867745
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "δ₂ₚ=S₂ₚ(Z,N)−S₂ₚ(Z+2,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Two-proton shell-gap indicator, not a direct single-particle energy. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "132Sn · δ₂ₚ · AME2026-derived",
+        "zh": "132Sn · 双质子壳隙 · AME2026 质量推导",
+        "fi": "132Sn · δ₂ₚ · AME2026-derived",
+        "de": "132Sn · δ₂ₚ · AME2026-derived",
+        "ja": "132Sn · δ₂ₚ · AME2026-derived",
+        "fr": "132Sn · δ₂ₚ · AME2026-derived"
+      },
+      "notes": {
+        "en": "δ₂ₚ=S₂ₚ(Z,N)−S₂ₚ(Z+2,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Two-proton shell-gap indicator, not a direct single-particle energy. No interpolation or incomplete-stencil fill.",
+        "zh": "δ₂ₚ=S₂ₚ(Z,N)−S₂ₚ(Z+2,N)；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "d2p",
+        "kind": "derived",
+        "formula": "δ₂ₚ=S₂ₚ(Z,N)−S₂ₚ(Z+2,N)",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_d3n",
+      "file": "AME2026_derived_d3n.csv",
+      "target": "132Sn",
+      "label": "132Sn · Δₙ⁽³⁾ · AME2026-derived",
+      "zh": "132Sn · 三点中子奇偶质量差 · AME2026 质量推导",
+      "observable": "Δₙ⁽³⁾",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        2470.424,
+        2.390038
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Δₙ⁽³⁾=(-1)^N[ME(N−1)−2ME(N)+ME(N+1)]/2. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed three-point mass indicator; retain both parities and avoid interpreting it as pure pairing. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "132Sn · Δₙ⁽³⁾ · AME2026-derived",
+        "zh": "132Sn · 三点中子奇偶质量差 · AME2026 质量推导",
+        "fi": "132Sn · Δₙ⁽³⁾ · AME2026-derived",
+        "de": "132Sn · Δₙ⁽³⁾ · AME2026-derived",
+        "ja": "132Sn · Δₙ⁽³⁾ · AME2026-derived",
+        "fr": "132Sn · Δₙ⁽³⁾ · AME2026-derived"
+      },
+      "notes": {
+        "en": "Δₙ⁽³⁾=(-1)^N[ME(N−1)−2ME(N)+ME(N+1)]/2. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed three-point mass indicator; retain both parities and avoid interpreting it as pure pairing. No interpolation or incomplete-stencil fill.",
+        "zh": "Δₙ⁽³⁾=(-1)^N[ME(N−1)−2ME(N)+ME(N+1)]/2；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "d3n",
+        "kind": "derived",
+        "formula": "Δₙ⁽³⁾=(-1)^N[ME(N−1)−2ME(N)+ME(N+1)]/2",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_d3p",
+      "file": "AME2026_derived_d3p.csv",
+      "target": "132Sn",
+      "label": "132Sn · Δₚ⁽³⁾ · AME2026-derived",
+      "zh": "132Sn · 三点质子奇偶质量差 · AME2026 质量推导",
+      "observable": "Δₚ⁽³⁾",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        3073.91,
+        2.324412
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Δₚ⁽³⁾=(-1)^Z[ME(Z−1)−2ME(Z)+ME(Z+1)]/2. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed three-point mass indicator; not a direct pairing matrix element. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "132Sn · Δₚ⁽³⁾ · AME2026-derived",
+        "zh": "132Sn · 三点质子奇偶质量差 · AME2026 质量推导",
+        "fi": "132Sn · Δₚ⁽³⁾ · AME2026-derived",
+        "de": "132Sn · Δₚ⁽³⁾ · AME2026-derived",
+        "ja": "132Sn · Δₚ⁽³⁾ · AME2026-derived",
+        "fr": "132Sn · Δₚ⁽³⁾ · AME2026-derived"
+      },
+      "notes": {
+        "en": "Δₚ⁽³⁾=(-1)^Z[ME(Z−1)−2ME(Z)+ME(Z+1)]/2. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed three-point mass indicator; not a direct pairing matrix element. No interpolation or incomplete-stencil fill.",
+        "zh": "Δₚ⁽³⁾=(-1)^Z[ME(Z−1)−2ME(Z)+ME(Z+1)]/2；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "d3p",
+        "kind": "derived",
+        "formula": "Δₚ⁽³⁾=(-1)^Z[ME(Z−1)−2ME(Z)+ME(Z+1)]/2",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_d5n",
+      "file": "AME2026_derived_d5n.csv",
+      "target": "132Sn",
+      "label": "132Sn · Δₙ⁽⁵⁾ · AME2026-derived",
+      "zh": "132Sn · 五点中子奇偶质量差 · AME2026 质量推导",
+      "observable": "Δₙ⁽⁵⁾",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        1654.21125,
+        2.045804
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Δₙ⁽⁵⁾=(-1)^N[-ME(N−2)+4ME(N−1)−6ME(N)+4ME(N+1)−ME(N+2)]/8. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed five-point indicator; requires all five primitive masses. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "132Sn · Δₙ⁽⁵⁾ · AME2026-derived",
+        "zh": "132Sn · 五点中子奇偶质量差 · AME2026 质量推导",
+        "fi": "132Sn · Δₙ⁽⁵⁾ · AME2026-derived",
+        "de": "132Sn · Δₙ⁽⁵⁾ · AME2026-derived",
+        "ja": "132Sn · Δₙ⁽⁵⁾ · AME2026-derived",
+        "fr": "132Sn · Δₙ⁽⁵⁾ · AME2026-derived"
+      },
+      "notes": {
+        "en": "Δₙ⁽⁵⁾=(-1)^N[-ME(N−2)+4ME(N−1)−6ME(N)+4ME(N+1)−ME(N+2)]/8. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed five-point indicator; requires all five primitive masses. No interpolation or incomplete-stencil fill.",
+        "zh": "Δₙ⁽⁵⁾=(-1)^N[-ME(N−2)+4ME(N−1)−6ME(N)+4ME(N+1)−ME(N+2)]/8；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "d5n",
+        "kind": "derived",
+        "formula": "Δₙ⁽⁵⁾=(-1)^N[-ME(N−2)+4ME(N−1)−6ME(N)+4ME(N+1)−ME(N+2)]/8",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_d5p",
+      "file": "AME2026_derived_d5p.csv",
+      "target": "132Sn",
+      "label": "132Sn · Δₚ⁽⁵⁾ · AME2026-derived",
+      "zh": "132Sn · 五点质子奇偶质量差 · AME2026 质量推导",
+      "observable": "Δₚ⁽⁵⁾",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        1893.69375,
+        3.409314
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Δₚ⁽⁵⁾=(-1)^Z[-ME(Z−2)+4ME(Z−1)−6ME(Z)+4ME(Z+1)−ME(Z+2)]/8. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed five-point indicator; requires all five primitive masses. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "132Sn · Δₚ⁽⁵⁾ · AME2026-derived",
+        "zh": "132Sn · 五点质子奇偶质量差 · AME2026 质量推导",
+        "fi": "132Sn · Δₚ⁽⁵⁾ · AME2026-derived",
+        "de": "132Sn · Δₚ⁽⁵⁾ · AME2026-derived",
+        "ja": "132Sn · Δₚ⁽⁵⁾ · AME2026-derived",
+        "fr": "132Sn · Δₚ⁽⁵⁾ · AME2026-derived"
+      },
+      "notes": {
+        "en": "Δₚ⁽⁵⁾=(-1)^Z[-ME(Z−2)+4ME(Z−1)−6ME(Z)+4ME(Z+1)−ME(Z+2)]/8. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed five-point indicator; requires all five primitive masses. No interpolation or incomplete-stencil fill.",
+        "zh": "Δₚ⁽⁵⁾=(-1)^Z[-ME(Z−2)+4ME(Z−1)−6ME(Z)+4ME(Z+1)−ME(Z+2)]/8；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "d5p",
+        "kind": "derived",
+        "formula": "Δₚ⁽⁵⁾=(-1)^Z[-ME(Z−2)+4ME(Z−1)−6ME(Z)+4ME(Z+1)−ME(Z+2)]/8",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_wig",
+      "file": "AME2026_derived_wig.csv",
+      "target": "40Ca",
+      "label": "40Ca · Wigner mass-filter indicator · AME2026-derived",
+      "zh": "40Ca · Wigner 质量滤波指标 · AME2026 质量推导",
+      "observable": "Wigner mass-filter indicator",
+      "unit": "keV",
+      "N": [
+        12,
+        30
+      ],
+      "Z": [
+        14,
+        26
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        1188.917406,
+        0.709817
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "W=δVₚₙ(Z,N)−[δVₚₙ(Z,N−2)+δVₚₙ(Z,N+2)]/2. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Finite-difference indicator near N=Z; not an extracted microscopic Wigner energy. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "40Ca · Wigner mass-filter indicator · AME2026-derived",
+        "zh": "40Ca · Wigner 质量滤波指标 · AME2026 质量推导",
+        "fi": "40Ca · Wigner mass-filter indicator · AME2026-derived",
+        "de": "40Ca · Wigner mass-filter indicator · AME2026-derived",
+        "ja": "40Ca · Wigner mass-filter indicator · AME2026-derived",
+        "fr": "40Ca · Wigner mass-filter indicator · AME2026-derived"
+      },
+      "notes": {
+        "en": "W=δVₚₙ(Z,N)−[δVₚₙ(Z,N−2)+δVₚₙ(Z,N+2)]/2. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Finite-difference indicator near N=Z; not an extracted microscopic Wigner energy. No interpolation or incomplete-stencil fill.",
+        "zh": "W=δVₚₙ(Z,N)−[δVₚₙ(Z,N−2)+δVₚₙ(Z,N+2)]/2；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "wig",
+        "kind": "derived",
+        "formula": "W=δVₚₙ(Z,N)−[δVₚₙ(Z,N−2)+δVₚₙ(Z,N+2)]/2",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_d1ns1n",
+      "file": "AME2026_derived_D1nS1n.csv",
+      "target": "132Sn",
+      "label": "132Sn · D1nS1n · AME2026-derived",
+      "zh": "132Sn · 单中子分离能差 · AME2026 质量推导",
+      "observable": "D1nS1n",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        4940.848,
+        4.780076
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Sₙ(Z,N) − Sₙ(Z,N+1). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "132Sn · D1nS1n · AME2026-derived",
+        "zh": "132Sn · 单中子分离能差 · AME2026 质量推导",
+        "fi": "132Sn · D1nS1n · AME2026-derived",
+        "de": "132Sn · D1nS1n · AME2026-derived",
+        "ja": "132Sn · D1nS1n · AME2026-derived",
+        "fr": "132Sn · D1nS1n · AME2026-derived"
+      },
+      "notes": {
+        "en": "Sₙ(Z,N) − Sₙ(Z,N+1). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "Sₙ(Z,N) − Sₙ(Z,N+1)；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "D1nS1n",
+        "kind": "derived",
+        "formula": "Sₙ(Z,N) − Sₙ(Z,N+1)",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_d1ps1p",
+      "file": "AME2026_derived_D1pS1p.csv",
+      "target": "132Sn",
+      "label": "132Sn · D1pS1p · AME2026-derived",
+      "zh": "132Sn · 单质子分离能差 · AME2026 质量推导",
+      "observable": "D1pS1p",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        6147.82,
+        4.648824
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Sₚ(Z,N) − Sₚ(Z+1,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "132Sn · D1pS1p · AME2026-derived",
+        "zh": "132Sn · 单质子分离能差 · AME2026 质量推导",
+        "fi": "132Sn · D1pS1p · AME2026-derived",
+        "de": "132Sn · D1pS1p · AME2026-derived",
+        "ja": "132Sn · D1pS1p · AME2026-derived",
+        "fr": "132Sn · D1pS1p · AME2026-derived"
+      },
+      "notes": {
+        "en": "Sₚ(Z,N) − Sₚ(Z+1,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "Sₚ(Z,N) − Sₚ(Z+1,N)；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "D1pS1p",
+        "kind": "derived",
+        "formula": "Sₚ(Z,N) − Sₚ(Z+1,N)",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_d1ns2n",
+      "file": "AME2026_derived_D1nS2n.csv",
+      "target": "132Sn",
+      "label": "132Sn · D1nS2n · AME2026-derived",
+      "zh": "132Sn · 双中子分离能一步差 · AME2026 质量推导",
+      "observable": "D1nS2n",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        -2821.372,
+        3.550906
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "S₂ₙ(Z,N+1) − S₂ₙ(Z,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "132Sn · D1nS2n · AME2026-derived",
+        "zh": "132Sn · 双中子分离能一步差 · AME2026 质量推导",
+        "fi": "132Sn · D1nS2n · AME2026-derived",
+        "de": "132Sn · D1nS2n · AME2026-derived",
+        "ja": "132Sn · D1nS2n · AME2026-derived",
+        "fr": "132Sn · D1nS2n · AME2026-derived"
+      },
+      "notes": {
+        "en": "S₂ₙ(Z,N+1) − S₂ₙ(Z,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "S₂ₙ(Z,N+1) − S₂ₙ(Z,N)；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "D1nS2n",
+        "kind": "derived",
+        "formula": "S₂ₙ(Z,N+1) − S₂ₙ(Z,N)",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_d1ps2p",
+      "file": "AME2026_derived_D1pS2p.csv",
+      "target": "132Sn",
+      "label": "132Sn · D1pS2p · AME2026-derived",
+      "zh": "132Sn · 双质子分离能一步差 · AME2026 质量推导",
+      "observable": "D1pS2p",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        -4532.421,
+        22.576546
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "S₂ₚ(Z+1,N) − S₂ₚ(Z,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "132Sn · D1pS2p · AME2026-derived",
+        "zh": "132Sn · 双质子分离能一步差 · AME2026 质量推导",
+        "fi": "132Sn · D1pS2p · AME2026-derived",
+        "de": "132Sn · D1pS2p · AME2026-derived",
+        "ja": "132Sn · D1pS2p · AME2026-derived",
+        "fr": "132Sn · D1pS2p · AME2026-derived"
+      },
+      "notes": {
+        "en": "S₂ₚ(Z+1,N) − S₂ₚ(Z,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "S₂ₚ(Z+1,N) − S₂ₚ(Z,N)；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "D1pS2p",
+        "kind": "derived",
+        "formula": "S₂ₚ(Z+1,N) − S₂ₚ(Z,N)",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_d2ps2n",
+      "file": "AME2026_derived_D2pS2n.csv",
+      "target": "132Sn",
+      "label": "132Sn · D2pS2n · AME2026-derived",
+      "zh": "132Sn · 双质子步长双中子差 · AME2026 质量推导",
+      "observable": "D2pS2n",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        634.392,
+        5.844461
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "¼[S₂ₙ(Z,N) − S₂ₙ(Z−2,N)]. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "132Sn · D2pS2n · AME2026-derived",
+        "zh": "132Sn · 双质子步长双中子差 · AME2026 质量推导",
+        "fi": "132Sn · D2pS2n · AME2026-derived",
+        "de": "132Sn · D2pS2n · AME2026-derived",
+        "ja": "132Sn · D2pS2n · AME2026-derived",
+        "fr": "132Sn · D2pS2n · AME2026-derived"
+      },
+      "notes": {
+        "en": "¼[S₂ₙ(Z,N) − S₂ₙ(Z−2,N)]. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "¼[S₂ₙ(Z,N) − S₂ₙ(Z−2,N)]；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "D2pS2n",
+        "kind": "derived",
+        "formula": "¼[S₂ₙ(Z,N) − S₂ₙ(Z−2,N)]",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_d1ps1n",
+      "file": "AME2026_derived_D1pS1n.csv",
+      "target": "132Sn",
+      "label": "132Sn · D1pS1n · AME2026-derived",
+      "zh": "132Sn · 单质子步长单中子差 · AME2026 质量推导",
+      "observable": "D1pS1n",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        1150.358,
+        3.948184
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Sₙ(Z,N) − Sₙ(Z−1,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "132Sn · D1pS1n · AME2026-derived",
+        "zh": "132Sn · 单质子步长单中子差 · AME2026 质量推导",
+        "fi": "132Sn · D1pS1n · AME2026-derived",
+        "de": "132Sn · D1pS1n · AME2026-derived",
+        "ja": "132Sn · D1pS1n · AME2026-derived",
+        "fr": "132Sn · D1pS1n · AME2026-derived"
+      },
+      "notes": {
+        "en": "Sₙ(Z,N) − Sₙ(Z−1,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "Sₙ(Z,N) − Sₙ(Z−1,N)；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "D1pS1n",
+        "kind": "derived",
+        "formula": "Sₙ(Z,N) − Sₙ(Z−1,N)",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_d1ps2n",
+      "file": "AME2026_derived_D1pS2n.csv",
+      "target": "132Sn",
+      "label": "132Sn · D1pS2n · AME2026-derived",
+      "zh": "132Sn · 单质子步长双中子差 · AME2026 质量推导",
+      "observable": "D1pS2n",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        613.7145,
+        1.878896
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "½[S₂ₙ(Z,N) − S₂ₙ(Z−1,N)]. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "132Sn · D1pS2n · AME2026-derived",
+        "zh": "132Sn · 单质子步长双中子差 · AME2026 质量推导",
+        "fi": "132Sn · D1pS2n · AME2026-derived",
+        "de": "132Sn · D1pS2n · AME2026-derived",
+        "ja": "132Sn · D1pS2n · AME2026-derived",
+        "fr": "132Sn · D1pS2n · AME2026-derived"
+      },
+      "notes": {
+        "en": "½[S₂ₙ(Z,N) − S₂ₙ(Z−1,N)]. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "½[S₂ₙ(Z,N) − S₂ₙ(Z−1,N)]；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "D1pS2n",
+        "kind": "derived",
+        "formula": "½[S₂ₙ(Z,N) − S₂ₙ(Z−1,N)]",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_d2ps1n",
+      "file": "AME2026_derived_D2pS1n.csv",
+      "target": "132Sn",
+      "label": "132Sn · D2pS1n · AME2026-derived",
+      "zh": "132Sn · 双质子步长单中子差 · AME2026 质量推导",
+      "observable": "D2pS1n",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        636.371,
+        11.570532
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "½[Sₙ(Z,N) − Sₙ(Z−2,N)]. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "132Sn · D2pS1n · AME2026-derived",
+        "zh": "132Sn · 双质子步长单中子差 · AME2026 质量推导",
+        "fi": "132Sn · D2pS1n · AME2026-derived",
+        "de": "132Sn · D2pS1n · AME2026-derived",
+        "ja": "132Sn · D2pS1n · AME2026-derived",
+        "fr": "132Sn · D2pS1n · AME2026-derived"
+      },
+      "notes": {
+        "en": "½[Sₙ(Z,N) − Sₙ(Z−2,N)]. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "½[Sₙ(Z,N) − Sₙ(Z−2,N)]；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "D2pS1n",
+        "kind": "derived",
+        "formula": "½[Sₙ(Z,N) − Sₙ(Z−2,N)]",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_gplus",
+      "file": "AME2026_derived_Gplus.csv",
+      "target": "132Sn",
+      "label": "132Sn · Gplus · AME2026-derived",
+      "zh": "132Sn · 前向高阶壳隙差 · AME2026 质量推导",
+      "observable": "Gplus",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        6282.714,
+        31.255538
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "δ₂ₙ(Z,N) − δ₂ₙ(Z,N+2). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "132Sn · Gplus · AME2026-derived",
+        "zh": "132Sn · 前向高阶壳隙差 · AME2026 质量推导",
+        "fi": "132Sn · Gplus · AME2026-derived",
+        "de": "132Sn · Gplus · AME2026-derived",
+        "ja": "132Sn · Gplus · AME2026-derived",
+        "fr": "132Sn · Gplus · AME2026-derived"
+      },
+      "notes": {
+        "en": "δ₂ₙ(Z,N) − δ₂ₙ(Z,N+2). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "δ₂ₙ(Z,N) − δ₂ₙ(Z,N+2)；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "Gplus",
+        "kind": "derived",
+        "formula": "δ₂ₙ(Z,N) − δ₂ₙ(Z,N+2)",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_gsym",
+      "file": "AME2026_derived_Gsym.csv",
+      "target": "132Sn",
+      "label": "132Sn · Gsym · AME2026-derived",
+      "zh": "132Sn · 对称高阶壳隙差 · AME2026 质量推导",
+      "observable": "Gsym",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        6209.314,
+        18.046511
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "½[2δ₂ₙ(Z,N) − δ₂ₙ(Z,N−2) − δ₂ₙ(Z,N+2)]. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "labels": {
+        "en": "132Sn · Gsym · AME2026-derived",
+        "zh": "132Sn · 对称高阶壳隙差 · AME2026 质量推导",
+        "fi": "132Sn · Gsym · AME2026-derived",
+        "de": "132Sn · Gsym · AME2026-derived",
+        "ja": "132Sn · Gsym · AME2026-derived",
+        "fr": "132Sn · Gsym · AME2026-derived"
+      },
+      "notes": {
+        "en": "½[2δ₂ₙ(Z,N) − δ₂ₙ(Z,N−2) − δ₂ₙ(Z,N+2)]. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "½[2δ₂ₙ(Z,N) − δ₂ₙ(Z,N−2) − δ₂ₙ(Z,N+2)]；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+      },
+      "mass_filter": {
+        "quantity": "Gsym",
+        "kind": "derived",
+        "formula": "½[2δ₂ₙ(Z,N) − δ₂ₙ(Z,N−2) − δ₂ₙ(Z,N+2)]",
+        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+      }
+    },
+    {
+      "id": "ame2026_filter_me",
+      "file": "AME2026_ground_state_mass_excess.csv",
+      "target": "100Sn",
+      "label": "100Sn · Mass excess · AME2026",
+      "zh": "100Sn · 质量过剩 · AME2026",
+      "observable": "Mass excess",
+      "unit": "keV",
+      "N": [
+        42,
+        60
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        -57147.859,
+        240.01
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "ME=(M−Au)c². Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. Use a neutral atomic ground-state mass. Negative mass excess is physically meaningful.",
+      "labels": {
+        "en": "100Sn · Mass excess · AME2026",
+        "zh": "100Sn · 质量过剩 · AME2026",
+        "fi": "100Sn · Mass excess · AME2026",
+        "de": "100Sn · Mass excess · AME2026",
+        "ja": "100Sn · Mass excess · AME2026",
+        "fr": "100Sn · Mass excess · AME2026"
+      },
+      "notes": {
+        "en": "ME=(M−Au)c². Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. Use a neutral atomic ground-state mass. Negative mass excess is physically meaningful.",
+        "zh": "ME=(M−Au)c²；使用 AME2026 发布的评价值和边际误差，保留 #。不将反应能等同于衰变或反应观测。"
+      },
+      "primary_evaluated": true,
+      "mass_filter": {
+        "quantity": "me",
+        "kind": "published",
+        "formula": "ME=(M−Au)c²",
+        "source_blob_sha1": "39c4167358397e3220309285e15cd8a0d5e627b5"
+      }
+    },
+    {
+      "id": "ame2026_filter_sn",
+      "file": "AME2026_neutron_separation_energy.csv",
+      "target": "132Sn",
+      "label": "132Sn · Sₙ · AME2026",
+      "zh": "132Sn · 单中子分离能 · AME2026",
+      "observable": "Sₙ",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        7339.52,
+        2.74
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Sₙ=ME(Z,N−1)+ME(n)−ME(Z,N). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. Select both parities to inspect odd–even staggering.",
+      "labels": {
+        "en": "132Sn · Sₙ · AME2026",
+        "zh": "132Sn · 单中子分离能 · AME2026",
+        "fi": "132Sn · Sₙ · AME2026",
+        "de": "132Sn · Sₙ · AME2026",
+        "ja": "132Sn · Sₙ · AME2026",
+        "fr": "132Sn · Sₙ · AME2026"
+      },
+      "notes": {
+        "en": "Sₙ=ME(Z,N−1)+ME(n)−ME(Z,N). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. Select both parities to inspect odd–even staggering.",
+        "zh": "Sₙ=ME(Z,N−1)+ME(n)−ME(Z,N)；使用 AME2026 发布的评价值和边际误差，保留 #。不将反应能等同于衰变或反应观测。"
+      },
+      "primary_evaluated": true,
+      "mass_filter": {
+        "quantity": "sn",
+        "kind": "published",
+        "formula": "Sₙ=ME(Z,N−1)+ME(n)−ME(Z,N)",
+        "source_blob_sha1": "2ced3a60f6b39bec3ee796f725394c1d1afd243f"
+      }
+    },
+    {
+      "id": "ame2026_filter_sp",
+      "file": "AME2026_proton_separation_energy.csv",
+      "target": "100Sn",
+      "label": "100Sn · Sₚ · AME2026",
+      "zh": "100Sn · 单质子分离能 · AME2026",
+      "observable": "Sₚ",
+      "unit": "keV",
+      "N": [
+        42,
+        60
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        3015.43,
+        240.11
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Sₚ=ME(Z−1,N)+ME(¹H)−ME(Z,N). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. The neutral hydrogen atomic mass enters this convention.",
+      "labels": {
+        "en": "100Sn · Sₚ · AME2026",
+        "zh": "100Sn · 单质子分离能 · AME2026",
+        "fi": "100Sn · Sₚ · AME2026",
+        "de": "100Sn · Sₚ · AME2026",
+        "ja": "100Sn · Sₚ · AME2026",
+        "fr": "100Sn · Sₚ · AME2026"
+      },
+      "notes": {
+        "en": "Sₚ=ME(Z−1,N)+ME(¹H)−ME(Z,N). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. The neutral hydrogen atomic mass enters this convention.",
+        "zh": "Sₚ=ME(Z−1,N)+ME(¹H)−ME(Z,N)；使用 AME2026 发布的评价值和边际误差，保留 #。不将反应能等同于衰变或反应观测。"
+      },
+      "primary_evaluated": true,
+      "mass_filter": {
+        "quantity": "sp",
+        "kind": "published",
+        "formula": "Sₚ=ME(Z−1,N)+ME(¹H)−ME(Z,N)",
+        "source_blob_sha1": "a5f6839c12e98dd5672e4efeb30adc8c6f5f1d11"
+      }
+    },
+    {
+      "id": "ame2026_filter_s2p",
+      "file": "AME2026_two_proton_separation_energy.csv",
+      "target": "100Sn",
+      "label": "100Sn · S₂ₚ · AME2026",
+      "zh": "100Sn · 双质子分离能 · AME2026",
+      "observable": "S₂ₚ",
+      "unit": "keV",
+      "N": [
+        42,
+        60
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        4065.06,
+        240.26
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "S₂ₚ=ME(Z−2,N)+2ME(¹H)−ME(Z,N). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. Inspect the Z=50 shell region; keep the two-proton and one-proton observables distinct.",
+      "labels": {
+        "en": "100Sn · S₂ₚ · AME2026",
+        "zh": "100Sn · 双质子分离能 · AME2026",
+        "fi": "100Sn · S₂ₚ · AME2026",
+        "de": "100Sn · S₂ₚ · AME2026",
+        "ja": "100Sn · S₂ₚ · AME2026",
+        "fr": "100Sn · S₂ₚ · AME2026"
+      },
+      "notes": {
+        "en": "S₂ₚ=ME(Z−2,N)+2ME(¹H)−ME(Z,N). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. Inspect the Z=50 shell region; keep the two-proton and one-proton observables distinct.",
+        "zh": "S₂ₚ=ME(Z−2,N)+2ME(¹H)−ME(Z,N)；使用 AME2026 发布的评价值和边际误差，保留 #。不将反应能等同于衰变或反应观测。"
+      },
+      "primary_evaluated": true,
+      "mass_filter": {
+        "quantity": "s2p",
+        "kind": "published",
+        "formula": "S₂ₚ=ME(Z−2,N)+2ME(¹H)−ME(Z,N)",
+        "source_blob_sha1": "ea330c11d6bb1874ed055be17abf72559f171724"
+      }
+    },
+    {
+      "id": "ame2026_filter_qec",
+      "file": "AME2026_Q_electron_capture.csv",
+      "target": "100Sn",
+      "label": "100Sn · Q(EC) · AME2026",
+      "zh": "100Sn · 电子俘获 Q 值 · AME2026",
+      "observable": "Q(EC)",
+      "unit": "keV",
+      "N": [
+        42,
+        60
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        7030,
+        240
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Q(EC)=ME(Z,N)−ME(Z−1,N+1). Reverse of identical published β− mass difference; evaluated marginal uncertainty retained. Neutral-atom energy allowance, not a shell-specific neutrino energy.",
+      "labels": {
+        "en": "100Sn · Q(EC) · AME2026",
+        "zh": "100Sn · 电子俘获 Q 值 · AME2026",
+        "fi": "100Sn · Q(EC) · AME2026",
+        "de": "100Sn · Q(EC) · AME2026",
+        "ja": "100Sn · Q(EC) · AME2026",
+        "fr": "100Sn · Q(EC) · AME2026"
+      },
+      "notes": {
+        "en": "Q(EC)=ME(Z,N)−ME(Z−1,N+1). Reverse of identical published β− mass difference; evaluated marginal uncertainty retained. Neutral-atom energy allowance, not a shell-specific neutrino energy.",
+        "zh": "Q(EC)=ME(Z,N)−ME(Z−1,N+1)；使用 AME2026 发布的评价值和边际误差，保留 #。不将反应能等同于衰变或反应观测。"
+      },
+      "primary_evaluated": true,
+      "mass_filter": {
+        "quantity": "qec",
+        "kind": "published",
+        "formula": "Q(EC)=ME(Z,N)−ME(Z−1,N+1)",
+        "source_blob_sha1": "ff385054d1a499c435134aba756e217d45f26500"
+      }
+    },
+    {
+      "id": "ame2026_filter_qbp",
+      "file": "AME2026_Q_beta_plus.csv",
+      "target": "100Sn",
+      "label": "100Sn · Q(β⁺) · AME2026",
+      "zh": "100Sn · 正电子衰变 Q 值 · AME2026",
+      "observable": "Q(β⁺)",
+      "unit": "keV",
+      "N": [
+        42,
+        60
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        6008.0021,
+        240
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Q(β⁺)=Q(EC)−2mₑc². Derived from reverse published Q(β⁻) minus 2mₑc²; evaluated marginal uncertainty retained; not a separate published table. The EC-based table includes the positron threshold convention.",
+      "labels": {
+        "en": "100Sn · Q(β⁺) · AME2026",
+        "zh": "100Sn · 正电子衰变 Q 值 · AME2026",
+        "fi": "100Sn · Q(β⁺) · AME2026",
+        "de": "100Sn · Q(β⁺) · AME2026",
+        "ja": "100Sn · Q(β⁺) · AME2026",
+        "fr": "100Sn · Q(β⁺) · AME2026"
+      },
+      "notes": {
+        "en": "Q(β⁺)=Q(EC)−2mₑc². Derived from reverse published Q(β⁻) minus 2mₑc²; evaluated marginal uncertainty retained; not a separate published table. The EC-based table includes the positron threshold convention.",
+        "zh": "Q(β⁺)=Q(EC)−2mₑc²；使用 AME2026 评价值和边际误差，保留 #。不将反应能等同于衰变或反应观测。"
+      },
+      "primary_evaluated": true,
+      "mass_filter": {
+        "quantity": "qbp",
+        "kind": "published",
+        "formula": "Q(β⁺)=Q(EC)−2mₑc²",
+        "source_blob_sha1": "cef76d971d277ac9bc4a111a84ad4b8ca480661e"
+      }
+    },
+    {
+      "id": "ame2026_filter_q2bm",
+      "file": "AME2026_Q_double_beta_minus.csv",
+      "target": "76Ge",
+      "label": "76Ge · Q(2β⁻) · AME2026",
+      "zh": "76Ge · 双 β⁻ 衰变 Q 值 · AME2026",
+      "observable": "Q(2β⁻)",
+      "unit": "keV",
+      "N": [
+        36,
+        54
+      ],
+      "Z": [
+        26,
+        38
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        2039.06,
+        0.01
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Q(2β⁻)=ME(Z,N)−ME(Z+2,N−2). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. A positive energy allowance alone does not establish a decay rate or observation.",
+      "labels": {
+        "en": "76Ge · Q(2β⁻) · AME2026",
+        "zh": "76Ge · 双 β⁻ 衰变 Q 值 · AME2026",
+        "fi": "76Ge · Q(2β⁻) · AME2026",
+        "de": "76Ge · Q(2β⁻) · AME2026",
+        "ja": "76Ge · Q(2β⁻) · AME2026",
+        "fr": "76Ge · Q(2β⁻) · AME2026"
+      },
+      "notes": {
+        "en": "Q(2β⁻)=ME(Z,N)−ME(Z+2,N−2). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. A positive energy allowance alone does not establish a decay rate or observation.",
+        "zh": "Q(2β⁻)=ME(Z,N)−ME(Z+2,N−2)；使用 AME2026 评价值和边际误差，保留 #。不将反应能等同于衰变或反应观测。"
+      },
+      "primary_evaluated": true,
+      "mass_filter": {
+        "quantity": "q2bm",
+        "kind": "published",
+        "formula": "Q(2β⁻)=ME(Z,N)−ME(Z+2,N−2)",
+        "source_blob_sha1": "c703e5f37c1df3379b5e8ebb1c6c9b535a929ac1"
+      }
+    },
+    {
+      "id": "ame2026_filter_q2ec",
+      "file": "AME2026_Q_double_EC.csv",
+      "target": "124Xe",
+      "label": "124Xe · Q(2EC) · AME2026",
+      "zh": "124Xe · 双电子俘获 Q 值 · AME2026",
+      "observable": "Q(2EC)",
+      "unit": "keV",
+      "N": [
+        62,
+        80
+      ],
+      "Z": [
+        48,
+        60
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        2856.74,
+        0.13
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Q(2EC)=ME(Z,N)−ME(Z−2,N+2). Reverse of identical published β− mass difference; evaluated marginal uncertainty retained. Total atomic allowance; capture-shell energies require a separate calculation.",
+      "labels": {
+        "en": "124Xe · Q(2EC) · AME2026",
+        "zh": "124Xe · 双电子俘获 Q 值 · AME2026",
+        "fi": "124Xe · Q(2EC) · AME2026",
+        "de": "124Xe · Q(2EC) · AME2026",
+        "ja": "124Xe · Q(2EC) · AME2026",
+        "fr": "124Xe · Q(2EC) · AME2026"
+      },
+      "notes": {
+        "en": "Q(2EC)=ME(Z,N)−ME(Z−2,N+2). Reverse of identical published β− mass difference; evaluated marginal uncertainty retained. Total atomic allowance; capture-shell energies require a separate calculation.",
+        "zh": "Q(2EC)=ME(Z,N)−ME(Z−2,N+2)；使用 AME2026 评价值和边际误差，保留 #。不将反应能等同于衰变或反应观测。"
+      },
+      "primary_evaluated": true,
+      "mass_filter": {
+        "quantity": "q2ec",
+        "kind": "published",
+        "formula": "Q(2EC)=ME(Z,N)−ME(Z−2,N+2)",
+        "source_blob_sha1": "cad953c7fc9e6d0b2d9badaa0007917ed18b2c7b"
+      }
+    },
+    {
+      "id": "ame2026_filter_q4bm",
+      "file": "AME2026_Q_quadruple_beta_minus.csv",
+      "target": "132Sn",
+      "label": "132Sn · Q(4β⁻) · AME2026",
+      "zh": "132Sn · 四重 β⁻ 衰变 Q 值 · AME2026",
+      "observable": "Q(4β⁻)",
+      "unit": "keV",
+      "N": [
+        74,
+        92
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        12732.43,
+        1.97
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Q(4β⁻)=ME(Z,N)−ME(Z+4,N−4). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. Mass-difference energy only; no claim of an observed four-beta decay.",
+      "labels": {
+        "en": "132Sn · Q(4β⁻) · AME2026",
+        "zh": "132Sn · 四重 β⁻ 衰变 Q 值 · AME2026",
+        "fi": "132Sn · Q(4β⁻) · AME2026",
+        "de": "132Sn · Q(4β⁻) · AME2026",
+        "ja": "132Sn · Q(4β⁻) · AME2026",
+        "fr": "132Sn · Q(4β⁻) · AME2026"
+      },
+      "notes": {
+        "en": "Q(4β⁻)=ME(Z,N)−ME(Z+4,N−4). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. Mass-difference energy only; no claim of an observed four-beta decay.",
+        "zh": "Q(4β⁻)=ME(Z,N)−ME(Z+4,N−4)；使用 AME2026 评价值和边际误差，保留 #。不将反应能等同于衰变或反应观测。"
+      },
+      "primary_evaluated": true,
+      "mass_filter": {
+        "quantity": "q4bm",
+        "kind": "published",
+        "formula": "Q(4β⁻)=ME(Z,N)−ME(Z+4,N−4)",
+        "source_blob_sha1": "6452746dd0eb0bfe477f35ecd734b3d3ac4fb1f2"
+      }
+    },
+    {
+      "id": "ame2026_filter_qep",
+      "file": "AME2026_Q_EC_proton.csv",
+      "target": "100Sn",
+      "label": "100Sn · Q(ECp) · AME2026",
+      "zh": "100Sn · 电子俘获后质子发射 Q 值 · AME2026",
+      "observable": "Q(ECp)",
+      "unit": "keV",
+      "N": [
+        42,
+        60
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        5494.8,
+        240.01
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Q(ECp)=ME(Z,N)−ME(Z−2,N+1)−ME(¹H). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. Retain the sign and correct daughter identity; energetics do not imply branching.",
+      "labels": {
+        "en": "100Sn · Q(ECp) · AME2026",
+        "zh": "100Sn · 电子俘获后质子发射 Q 值 · AME2026",
+        "fi": "100Sn · Q(ECp) · AME2026",
+        "de": "100Sn · Q(ECp) · AME2026",
+        "ja": "100Sn · Q(ECp) · AME2026",
+        "fr": "100Sn · Q(ECp) · AME2026"
+      },
+      "notes": {
+        "en": "Q(ECp)=ME(Z,N)−ME(Z−2,N+1)−ME(¹H). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. Retain the sign and correct daughter identity; energetics do not imply branching.",
+        "zh": "Q(ECp)=ME(Z,N)−ME(Z−2,N+1)−ME(¹H)；使用 AME2026 评价值和边际误差，保留 #。不将反应能等同于衰变或反应观测。"
+      },
+      "primary_evaluated": true,
+      "mass_filter": {
+        "quantity": "qep",
+        "kind": "published",
+        "formula": "Q(ECp)=ME(Z,N)−ME(Z−2,N+1)−ME(¹H)",
+        "source_blob_sha1": "9b51e826d2bd978c8ef225b545395c3573341c44"
+      }
+    },
+    {
+      "id": "ame2026_filter_qbmn",
+      "file": "AME2026_Q_beta_minus_1n.csv",
+      "target": "78Ni",
+      "label": "78Ni · Q(β⁻n) · AME2026",
+      "zh": "78Ni · β⁻ 延迟中子发射 Q 值 · AME2026",
+      "observable": "Q(β⁻n)",
+      "unit": "keV",
+      "N": [
+        42,
+        60
+      ],
+      "Z": [
+        22,
+        34
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        5912,
+        400
+      ],
+      "flags": [
+        true,
+        true
+      ],
+      "note": "Q(β⁻n)=ME(Z,N)−ME(Z+1,N−2)−ME(n). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. A signed total energy allowance, not a delayed-neutron probability.",
+      "labels": {
+        "en": "78Ni · Q(β⁻n) · AME2026",
+        "zh": "78Ni · β⁻ 延迟中子发射 Q 值 · AME2026",
+        "fi": "78Ni · Q(β⁻n) · AME2026",
+        "de": "78Ni · Q(β⁻n) · AME2026",
+        "ja": "78Ni · Q(β⁻n) · AME2026",
+        "fr": "78Ni · Q(β⁻n) · AME2026"
+      },
+      "notes": {
+        "en": "Q(β⁻n)=ME(Z,N)−ME(Z+1,N−2)−ME(n). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. A signed total energy allowance, not a delayed-neutron probability.",
+        "zh": "Q(β⁻n)=ME(Z,N)−ME(Z+1,N−2)−ME(n)；使用 AME2026 评价值和边际误差，保留 #。不将反应能等同于衰变或反应观测。"
+      },
+      "primary_evaluated": true,
+      "mass_filter": {
+        "quantity": "qbmn",
+        "kind": "published",
+        "formula": "Q(β⁻n)=ME(Z,N)−ME(Z+1,N−2)−ME(n)",
+        "source_blob_sha1": "0516528925438fe02a3694d7835ef4b5c24e4604"
+      }
+    },
+    {
+      "id": "ame2026_filter_qda",
+      "file": "AME2026_Q_d_alpha.csv",
+      "target": "56Fe",
+      "label": "56Fe · Q(d,α) · AME2026",
+      "zh": "56Fe · 氘核入射 α 出射反应 Q 值 · AME2026",
+      "observable": "Q(d,α)",
+      "unit": "keV",
+      "N": [
+        22,
+        40
+      ],
+      "Z": [
+        20,
+        32
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        5662.53,
+        1.05
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Q(d,α)=ME(Z,N)+ME(d)−ME(Z−1,N−1)−ME(α). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. Reaction Q value for the selected target; not a cross section.",
+      "labels": {
+        "en": "56Fe · Q(d,α) · AME2026",
+        "zh": "56Fe · 氘核入射 α 出射反应 Q 值 · AME2026",
+        "fi": "56Fe · Q(d,α) · AME2026",
+        "de": "56Fe · Q(d,α) · AME2026",
+        "ja": "56Fe · Q(d,α) · AME2026",
+        "fr": "56Fe · Q(d,α) · AME2026"
+      },
+      "notes": {
+        "en": "Q(d,α)=ME(Z,N)+ME(d)−ME(Z−1,N−1)−ME(α). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. Reaction Q value for the selected target; not a cross section.",
+        "zh": "Q(d,α)=ME(Z,N)+ME(d)−ME(Z−1,N−1)−ME(α)；使用 AME2026 评价值和边际误差，保留 #。不将反应能等同于衰变或反应观测。"
+      },
+      "primary_evaluated": true,
+      "mass_filter": {
+        "quantity": "qda",
+        "kind": "published",
+        "formula": "Q(d,α)=ME(Z,N)+ME(d)−ME(Z−1,N−1)−ME(α)",
+        "source_blob_sha1": "ac4ba91345609726c24db2b2e3fe5a867afe4d2a"
+      }
+    },
+    {
+      "id": "ame2026_filter_qpa",
+      "file": "AME2026_Q_p_alpha.csv",
+      "target": "56Fe",
+      "label": "56Fe · Q(p,α) · AME2026",
+      "zh": "56Fe · 质子入射 α 出射反应 Q 值 · AME2026",
+      "observable": "Q(p,α)",
+      "unit": "keV",
+      "N": [
+        22,
+        40
+      ],
+      "Z": [
+        20,
+        32
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        -1052.24,
+        0.42
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Q(p,α)=ME(Z,N)+ME(¹H)−ME(Z−1,N−2)−ME(α). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. Reaction energy, not a reaction rate.",
+      "labels": {
+        "en": "56Fe · Q(p,α) · AME2026",
+        "zh": "56Fe · 质子入射 α 出射反应 Q 值 · AME2026",
+        "fi": "56Fe · Q(p,α) · AME2026",
+        "de": "56Fe · Q(p,α) · AME2026",
+        "ja": "56Fe · Q(p,α) · AME2026",
+        "fr": "56Fe · Q(p,α) · AME2026"
+      },
+      "notes": {
+        "en": "Q(p,α)=ME(Z,N)+ME(¹H)−ME(Z−1,N−2)−ME(α). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. Reaction energy, not a reaction rate.",
+        "zh": "Q(p,α)=ME(Z,N)+ME(¹H)−ME(Z−1,N−2)−ME(α)；使用 AME2026 评价值和边际误差，保留 #。不将反应能等同于衰变或反应观测。"
+      },
+      "primary_evaluated": true,
+      "mass_filter": {
+        "quantity": "qpa",
+        "kind": "published",
+        "formula": "Q(p,α)=ME(Z,N)+ME(¹H)−ME(Z−1,N−2)−ME(α)",
+        "source_blob_sha1": "1271b0d6d43cc992bda707d006fdcdaca86e7a5b"
+      }
+    },
+    {
+      "id": "ame2026_filter_qna",
+      "file": "AME2026_Q_n_alpha.csv",
+      "target": "56Fe",
+      "label": "56Fe · Q(n,α) · AME2026",
+      "zh": "56Fe · 中子入射 α 出射反应 Q 值 · AME2026",
+      "observable": "Q(n,α)",
+      "unit": "keV",
+      "N": [
+        22,
+        40
+      ],
+      "Z": [
+        20,
+        32
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        327.5,
+        0.33
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Q(n,α)=ME(Z,N)+ME(n)−ME(Z−2,N−1)−ME(α). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. Reaction energy, not a reaction rate.",
+      "labels": {
+        "en": "56Fe · Q(n,α) · AME2026",
+        "zh": "56Fe · 中子入射 α 出射反应 Q 值 · AME2026",
+        "fi": "56Fe · Q(n,α) · AME2026",
+        "de": "56Fe · Q(n,α) · AME2026",
+        "ja": "56Fe · Q(n,α) · AME2026",
+        "fr": "56Fe · Q(n,α) · AME2026"
+      },
+      "notes": {
+        "en": "Q(n,α)=ME(Z,N)+ME(n)−ME(Z−2,N−1)−ME(α). Unrounded published AME2026 values and marginal uncertainties; original # flags preserved. Reaction energy, not a reaction rate.",
+        "zh": "Q(n,α)=ME(Z,N)+ME(n)−ME(Z−2,N−1)−ME(α)；使用 AME2026 评价值和边际误差，保留 #。不将反应能等同于衰变或反应观测。"
+      },
+      "primary_evaluated": true,
+      "mass_filter": {
+        "quantity": "qna",
+        "kind": "published",
+        "formula": "Q(n,α)=ME(Z,N)+ME(n)−ME(Z−2,N−1)−ME(α)",
+        "source_blob_sha1": "c3d6c2d278ccea79585cc4e2d64329bb50d768bd"
+      }
+    },
+    {
+      "id": "nubase2026_half_life_100sn",
+      "file": "NUBASE2026_ground_state_half_life.csv",
+      "target": "100Sn",
+      "label": "100Sn · Ground-state half-life · NUBASE2026",
+      "zh": "100Sn · 基态半衰期 · NUBASE2026",
+      "observable": "Ground-state half-life",
+      "unit": "s",
+      "N": [
+        42,
+        60
+      ],
+      "Z": [
+        44,
+        56
+      ],
+      "parity": "all",
+      "mode": "scatter",
+      "palette": "viridis",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        1.17,
+        0.07
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "Finite ground-state T½ in seconds. Finite positive unqualified ground-state half-lives only, converted to seconds. Stable, limited and missing states not assigned zero; original half-life tokens and Jπ retained. Stable, limit-only, or missing half-lives are excluded by the source table. No zero-filled lifetimes.",
+      "labels": {
+        "en": "100Sn · Ground-state half-life · NUBASE2026",
+        "zh": "100Sn · 基态半衰期 · NUBASE2026",
+        "fi": "100Sn · Ground-state half-life · NUBASE2026",
+        "de": "100Sn · Ground-state half-life · NUBASE2026",
+        "ja": "100Sn · Ground-state half-life · NUBASE2026",
+        "fr": "100Sn · Ground-state half-life · NUBASE2026"
+      },
+      "notes": {
+        "en": "Finite ground-state T½ in seconds. Finite positive unqualified ground-state half-lives only, converted to seconds. Stable, limited and missing states not assigned zero; original half-life tokens and Jπ retained. Stable, limit-only, or missing half-lives are excluded by the source table. No zero-filled lifetimes.",
+        "zh": "Finite ground-state T½ in seconds；使用 NUBASE2026 评价值和边际误差，保留 #。不将反应能等同于衰变或反应观测。"
+      },
+      "primary_evaluated": true,
+      "mass_filter": {
+        "quantity": "half_life",
+        "kind": "published",
+        "formula": "Finite ground-state T½ in seconds",
+        "source_blob_sha1": "77764cf5cc82e695518be2519116189b4bcff966"
+      },
+      "zscale": "log"
     }
   ]
 }

@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const U=require('../static/js/chart-user-data.js'),T=require('../static/js/chart-typed-data.js');
+const U=require('../static/js/chart-user-data.js'),T=require('../static/js/chart-typed-data.js'),C=require('../static/js/nuclear-3d-core.js'),W=require('../static/js/nuclear-studio-workspace.js');
 const root=path.join(__dirname,'../static/data/examples/nudat3');
 const options={quantity:'custom',unit:'custom',customUnit:'keV',valueColumn:'value',sigmaColumn:'sigma',label:'Example'};
 test('quoted CSV, independent states, missing and zero sigma, exact names and duplicate diagnostics',()=>{
@@ -29,6 +29,7 @@ test('all public example CSVs match catalogue and can be adapted state by state'
   const m=Object.fromEntries(c.header.map((h,i)=>[h,a[i]]));
   assert.match(m.filename,/^[A-Za-z0-9_]+\.csv$/);const raw=fs.readFileSync(path.join(root,m.filename),'utf8');
   assert.equal(U.table(raw).rows.length,Number(m.rows),m.filename);
+  if(m.group==='Synthetic demonstration'){const d=C.importTable(raw);assert.equal(d.rows.length,Number(m.rows));assert.ok(d.columns.length>=6&&d.rows.every(r=>r.Z===null&&r.N===null));assert.equal(W.snapshot({...d,inputRaw:raw}).text,raw);continue;}
   const p=U.parse(raw);assert.ok(p.rows.length,m.filename);assert.equal(p.duplicates,0,m.filename);
   let usable=0;
   for(const state of U.stateChoices(p)){
@@ -60,7 +61,9 @@ test('all catalogue example files survive three CSV and TXT session round trips 
  let cycles=0;
  for(const a of c.rows){
   const m=Object.fromEntries(c.header.map((h,i)=>[h,a[i]]));
-  const raw=fs.readFileSync(path.join(root,m.filename),'utf8'),p=U.parse(raw);
+  const raw=fs.readFileSync(path.join(root,m.filename),'utf8');
+  if(m.group==='Synthetic demonstration'){for(let i=0;i<6;i++){const d=C.importTable(raw);assert.equal(W.snapshot({...d,inputRaw:raw}).text,raw);cycles++;}continue;}
+  const p=U.parse(raw);
   for(const state of U.stateChoices(p)){
    if(!p.rows.some(r=>r.state===state&&Number.isFinite(r.values.value)))continue;
    const o={quantity:'custom',unit:'custom',customUnit:m.unit,valueColumn:'value',sigmaColumn:p.valueColumns.includes('sigma')?'sigma':'',state,label:m.label,reference:m.source,scale:m.scale};

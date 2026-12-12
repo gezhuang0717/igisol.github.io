@@ -2387,7 +2387,8 @@
         const {header,rows}=UD.table(text);
         if(!header?.includes('filename')||!header.includes('unit'))throw Error('Invalid example catalogue');
         const groups=new Map(),next=new Map();
-        for(const row of rows){const p=Object.fromEntries(header.map((h,i)=>[h,row[i]??'']));presetURL(p.filename);if(next.has(p.filename))throw Error('Duplicate example');next.set(p.filename,p);
+        for(const row of rows){const p=Object.fromEntries(header.map((h,i)=>[h,row[i]??'']));presetURL(p.filename);if(p.group==='Synthetic demonstration')continue; // Generic examples belong to Studio, not the nuclear-coordinate importer.
+          if(next.has(p.filename))throw Error('Duplicate example');next.set(p.filename,p);
           if(!groups.has(p.group)){const g=document.createElement('optgroup');g.label=p.group;groups.set(p.group,g);}
           groups.get(p.group).append(option(p.filename,p.label));}
         if(!next.size)throw Error('Empty example catalogue');
@@ -2791,6 +2792,25 @@
         }
       }
       return {columns:cols,rows:out,source,edition:EDITION.ame,availability:reactionStatus?.dataset.ready||'unknown',precision:'full',note:source==='ame'?'Published reaction-energy uncertainties where loaded; other derived errors use the existing diagonal approximation. Full mass covariance not available.':source.startsWith('model:')?'Theoretical model, not an evaluated measurement. Model uncertainties unavailable.':source==='hybrid'?'Adopted ground-state inputs plus reference masses; shared primitive terms combined, unknown correlations not invented.':'Source rows and state identities kept separate.'};
+    },
+    // A private local overlay is independent of the adopted experimental-mass table.
+    localMassReference(){
+      const W=window.ZGNuclearStudioWorkspace;
+      if(!chartReady||!W)throw Error('Mass source is not ready');
+      const strict=(z,n)=>massOrigins.get(key(z,n))===EDITION.ame?get(z,n):null;
+      const constants={MEn:strict(0,1),MEH:strict(1,0),MEa:strict(2,2),MEd:strict(1,1)};
+      const base=window.ZGMassSurface.create(()=>strict,constants);
+      const resolve=(z,n)=>{const r=M.get(key(z,n));return strict(z,n)&&r?String(z+n)+r[2]:null;};
+      const reference=(z,n,q,fallback)=>{const a=fallback||W.qValue(base.derive(z,n,'base'),q);return a?W.qValue(derivedZN(z,n,'ame'),q)||a:null;};
+      return {W,strict,constants,resolve,reference,edition:EDITION.ame,centres:rows.filter(r=>strict(r[0],r[1])).map(r=>[r[0],r[1],String(r[0]+r[1])+r[2]])};
+    },
+    recalculateLocalMasses(raw,quantity){
+      const o=this.localMassReference(),inputs=o.W.massInputs(raw,o.resolve);
+      return o.W.massSurface({centres:o.centres,getMass:o.strict,constants:o.constants,reference:o.reference,inputs,quantity,edition:o.edition});
+    },
+    compareLocalObservable(raw,quantity){
+      const o=this.localMassReference();
+      return o.W.compareAME(raw,quantity,o.reference,o.edition);
     },
     select(row){
       if(!row||!Number.isInteger(row.Z)||!Number.isInteger(row.N))return false;

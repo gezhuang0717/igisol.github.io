@@ -55,7 +55,7 @@
     if(custom?!displayUnit:!Object.hasOwn(spec.units,unit))fail('unit');
     const valueColumn=String(options.valueColumn||''),sigmaColumn=String(options.sigmaColumn||'');
     if(!parsed.valueColumns.includes(valueColumn)||sigmaColumn&&(!parsed.valueColumns.includes(sigmaColumn)||sigmaColumn===valueColumn))fail('column');
-    const factor=custom?1:spec.units[unit],rows=[],errors=[],scenarioTable=parsed.rows.some(r=>scenarioRow(r.raw));
+    const factor=custom?1:spec.units[unit],rows=[],errors=[],scenarioTable=parsed.rows.some(r=>scenarioRow(r.raw)||String(r.raw?.quantity||'').trim()&&!massTypes.includes(String(r.raw.quantity).toLowerCase()));
     for(const [i,r]of parsed.rows.entries()){
       if(!Number.isInteger(r.Z)||!Number.isInteger(r.N)||r.Z<0||r.N<0||r.Z+r.N<1)fail('identity');
       if(options.state!==undefined&&String(options.state)!==String(r.state||''))continue;

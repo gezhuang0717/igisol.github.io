@@ -1,0 +1,13 @@
+label,laps,Flight time [µs],Flight time [µs]_sigma,Initial energy [eV],Initial angle [mrad],Resolving power,Resolving power_sigma,source_kind
+demo-1,100,650,0.002,100,-0.375,80000,5000,Synthetic demonstration (not measured or simulated)
+demo-2,125,815,0.002,100.5,-0.125,92000,5000,Synthetic demonstration (not measured or simulated)
+demo-3,150,980,0.002,101,0.125,104000,5000,Synthetic demonstration (not measured or simulated)
+demo-4,175,1145,0.002,100,0.375,116000,5000,Synthetic demonstration (not measured or simulated)
+demo-5,200,1310,0.002,100.5,-0.375,128000,5000,Synthetic demonstration (not measured or simulated)
+demo-6,225,1475,0.002,101,-0.125,140000,5000,Synthetic demonstration (not measured or simulated)
+demo-7,250,1640,0.002,100,0.125,152000,5000,Synthetic demonstration (not measured or simulated)
+demo-8,275,1805,0.002,100.5,0.375,164000,5000,Synthetic demonstration (not measured or simulated)
+demo-9,300,1970,0.002,101,-0.375,176000,5000,Synthetic demonstration (not measured or simulated)
+demo-10,325,2135,0.002,100,-0.125,188000,5000,Synthetic demonstration (not measured or simulated)
+demo-11,350,2300,0.002,100.5,0.125,200000,5000,Synthetic demonstration (not measured or simulated)
+demo-12,375,2465,0.002,101,0.375,212000,5000,Synthetic demonstration (not measured or simulated)
