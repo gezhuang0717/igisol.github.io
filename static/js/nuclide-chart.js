@@ -2587,14 +2587,17 @@
 
   /* 3D Studio adapter — read-only snapshot of existing edition-locked surfaces. */
   root.zgNuclearStudio={
-    async sources(){
-      const base=[{id:'ame',label:EDITION.ame+' / '+EDITION.nubase+' ground states'},
+    baseSources(){
+      return [{id:'ame',label:EDITION.ame+' / '+EDITION.nubase+' ground states'},
         {id:'states',label:EDITION.nubase+' nuclear-state catalogue'},
         {id:'hybrid',label:EDITION.ame+' + adopted ground-state measurements'},
         {id:'loaded',label:'Loaded experimental mass measurements'},
         {id:'mine',label:'My Data — all applied numerical columns'},
         {id:'chain',label:'Current chain plot — plotted values'},
         {id:'residual',label:'Current chain plot — residuals'}];
+    },
+    async sources(){
+      const base=this.baseSources();
       try{await loadIndex();for(const [id,m] of Object.entries(modelIndex||{}))base.push({id:'model:'+id,label:m.name+' — model'});}catch(_){}
       return base;
     },
@@ -2638,7 +2641,7 @@
       }else if(source==='mine'){
         for(const [i,u] of (USER.parsed?.rows||[]).entries()){const r=M.get(key(u.Z,u.N));push('import:'+i,u.Z,u.N,r?String(u.Z+u.N)+r[2]:'Z='+u.Z+' N='+u.N,u.state||'',USER.typed?.label||'My Data',k=>{
           const name=USER.parsed.valueColumns[Number(k.slice(5))];if(!name)return null;
-          if(name===USER.column){const typed=USER.typed?.rows.find(x=>x.Z===u.Z&&x.N===u.N&&x.state===u.state);if(typed)return D(typed.inputValue,typed.inputSigma,typed.estimated,false,'Imported assigned value; covariance not supplied');}
+          if(name===USER.column){const typed=USER.typed?.rows.find(x=>x.Z===u.Z&&x.N===u.N&&x.state===u.state&&String(x.measurementId||'')===String(u.measurementId||''));if(typed)return D(typed.inputValue,typed.inputSigma,typed.estimated,false,'Imported assigned value; covariance not supplied');}
           const raw=u.raw?.[name];return raw!==undefined?C.measurement(raw,u.inlineSigmas?.[name]??null,'Imported value; covariance not supplied'):D(u.values[name],u.inlineSigmas?.[name]??null);
         },USER.typed?.reference||'');}
       }else if(source==='chain'||source==='residual'){
@@ -2660,15 +2663,27 @@
           const set=new Set();for(const [i,js] of groups){const last=window.ZGMassSurface.dripBoundary(js.sort((a,b)=>a-b).map(j=>{const d=nType?derivedZN(i,j,surfaceName):derivedZN(j,i,surfaceName);return [j,d[q]?.v??null];}));if(last!=null)set.add(nType?key(i,last):key(last,i));}drips[q]=set;
         }
         for(const r of centres){
-          const z=r[0],n=r[1],g=ground(z,n),d=derivedZN(z,n,surfaceName),me=d.me;
+          const z=r[0],n=r[1],g=ground(z,n),me=getter(surfaceName)(z,n);let d=null;
+          const derive=()=>d||(d=derivedZN(z,n,surfaceName));
           const origin=model?MOD[model].name:source==='hybrid'?'Hybrid '+EDITION.ame:massOrigins.get(key(z,n))||EDITION.ame;
           push(z+'-'+n+'-0',z,n,String(z+n)+r[2],'g',origin,k=>{
+            if(k==='me'){
+              if(!me||!Number.isFinite(me.v))return null;
+              const q=D(me.v/1000,model||me.e==null?null:me.e/1000,me.est,me.sigmaEst,me.uncertainty_model||me.source||(model?'Model uncertainty unavailable':origin+' marginal mass uncertainty'));
+              // Use the official full-precision printed tokens only for an exact matching AME row.
+              if(source==='ame'&&precisionTables&&precisionAPI&&massOrigins.get(key(z,n))===EDITION.ame){
+                const record=precisionTables.full.get(z+','+n);
+                if(record&&precisionAPI.matches(record,r)){const pair=precisionAPI.pair(record,'me',-3);if(pair?.length===2){q.rawV=pair[0];q.rawS=pair[1];}}
+              }
+              return q;
+            }
+            if(k==='dme')return me?.e==null?null:D(me.e,null,me.est||me.sigmaEst,me.sigmaEst,'Mass standard uncertainty; uncertainty of uncertainty unavailable');
             if(k==='relmass'){const mass=(z+n)*P.C.uKeV+(me?.v??NaN);return Number.isFinite(me?.e)&&mass>0?D(me.e/mass,null,me.est,me.sigmaEst,'Marginal atomic-mass precision; no relative precision of mass excess'):null;}
             if(k==='half_life_s')return life(g);
             if(k==='isomer_count')return D(r[11]?.length??0,0);
             if(k==='discovery')return D(discoveryYear(r),null,false,false,'Discovery-year source on chart');
             if(k==='model_delta'){const a=get(z,n);return a&&me?D((me.v-a.v)/1000,null,a.est,a.sigmaEst,'Model uncertainty unavailable; no significance inferred'):null;}
-            const v=PQ[k]?.[1](d,r);
+            const v=PQ[k]?.[1](derive(),r);
             return v&&Number.isFinite(v.v)?D(v.v/1000,model||v.e==null?null:v.e/1000,v.est,v.sigmaEst,v.uncertainty_model||v.source||(model?'Model uncertainty unavailable':k==='me'?origin+' marginal mass uncertainty':'Derived observable; full covariance unavailable')):null;
           },'',{catalogueState:g?.id||null,overlays:[...(MAGIC.includes(z)||MAGIC.includes(n)?['magic']:[]),...Object.keys(pathSets).filter(k=>pathSets[k].has(key(z,n))),...Object.keys(drips).filter(k=>drips[k].has(key(z,n))),...(r[11]?.length?['isomer']:[])]});
         }
@@ -2679,6 +2694,7 @@
       if(!row||!Number.isInteger(row.Z)||!Number.isInteger(row.N))return false;
       const r=M.get(key(row.Z,row.N));if(!r)return false;
       const s=row.catalogueState&&catalog.states.get(row.catalogueState);
+      if(row.state&&!['g','coordinate','ground','0'].includes(String(row.state).toLowerCase())&&!(s&&s.Z===row.Z&&s.N===row.N))return false;
       selectedState=s&&s.Z===row.Z&&s.N===row.N?s.id:null;
       pin=r;search.value=String(row.Z+row.N)+r[2]+(selectedState&&s.source_state_index?'['+s.label+']':'');zoomTo(r,Math.max(34,view.s),undefined,true);showCard(r);plotChain(r);return true;
     },

@@ -35,3 +35,6 @@ Date: 2026-12-12. Candidate source branch; do not infer production deployment fr
 
 ## 中文说明
 默认完整精度与 ± 表示。括号表示、误差数值显示与误差条分别设置。工作台支持十种绘图样式、四种视图、独立轴变量与筛选、最多四个物理量面板、正权重加权平均、TXT/CSV/XLSX/PNG/SVG/PDF 导出及 TXT 会话恢复。NuDat 与 AME 仅按明确的基态坐标及物理量单位关联，保留来源、缺失值、外推标记与不确定度依据。未知跨源协方差不能用于推断显著性。原有参考文献及质量影响数据保持不变，但全面影响系数覆盖及完整质量协方差仍未实现。JYU 需真实服务器安装并验证。
+
+## R3 initialization recovery
+The R2 build passed 116 Python and 368 JavaScript tests and the existing scientific browser suite, but the first Studio browser initialization timed out (Actions run 48973408654). R3 separates optional source discovery from the first AME render, uses direct mass primitives for the default mass-only plot, reports dependency/phase/error diagnostics, preserves exact official full-precision ME tokens where available, and flushes queued rendering before bin/figure exports. The precise browser timeout cause has not yet been authenticated; these changes remove plausible startup blockers and make failures observable. A new complete browser pass remains required.

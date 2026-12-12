@@ -28,13 +28,28 @@ def serve(route):
     if not p.is_file():route.fulfill(status=404,body="Missing "+str(p.name));return
     route.fulfill(status=200,path=str(p),content_type=mimetypes.guess_type(str(p))[0] or "application/octet-stream")
 
+def diagnostics(page):
+    return page.evaluate("""()=>{
+      const h=document.querySelector('[data-nc-studio]'),r=document.querySelector('[data-nuclide-chart]');
+      return {url:location.href,open:h?.open,studio:h?{...h.dataset}:null,chart:r?.dataset.chartReady,chartError:r?.dataset.chartError,
+              core:!!window.ZGNuclear3DCore,renderer:!!window.ZGNuclear3DRender,adapter:!!r?.zgNuclearStudio,
+              source:h?.querySelector('[data-studio=source]')?.value,status:h?.querySelector('.ns-status')?.textContent,
+              scripts:[...document.scripts].filter(x=>/nuclear-3d/.test(x.src)).map(x=>x.src)};
+    }""")
+
 def ready(page, count=None, panels=None):
-    page.wait_for_function("""({count,panels})=>{
+    try:
+        page.wait_for_function("""({count,panels})=>{
       const h=document.querySelector('[data-nc-studio]');
-      return h?.dataset.studioState==='ready' && Number(h.dataset.studioPoints)>0
+      return h?.dataset.studioState==='error' || (h?.dataset.studioState==='ready' && Number(h.dataset.studioPoints)>0
         && (count===null||Number(h.dataset.studioPoints)===count)
-        && (panels===null||Number(h.dataset.studioPanels)===panels);
+        && (panels===null||Number(h.dataset.studioPanels)===panels));
     }""",arg={"count":count,"panels":panels},timeout=120000)
+    except Exception:
+        print('STUDIO WAIT DIAGNOSTICS',json.dumps(diagnostics(page),ensure_ascii=False),flush=True)
+        raise
+    receipt=diagnostics(page)
+    assert receipt['studio']['studioState']=='ready',receipt
 
 def receipt(page, action):
     with page.expect_download(timeout=60000) as ev:action.click()
@@ -48,7 +63,9 @@ with sync_playwright() as pw:
         context=browser.new_context(viewport={"width":width,"height":920},accept_downloads=True,service_workers="block")
         if args.built:context.route("**/*",serve)
         page=context.new_page();errors=[]
-        page.on("pageerror",lambda e:errors.append(str(e)))
+        page.on("pageerror",lambda e:(errors.append(str(e)),print('STUDIO PAGEERROR',str(e),flush=True)))
+        page.on('console',lambda msg:print('STUDIO CONSOLE',msg.text,flush=True) if msg.type=='error' and 'Studio' in msg.text else None)
+        page.on('requestfailed',lambda req:print('STUDIO REQUEST FAILED',req.url,req.failure,flush=True) if 'nuclear-3d' in req.url else None)
         try:
             page.goto(base+path,wait_until="domcontentloaded",timeout=90000)
             page.wait_for_function("document.querySelector('[data-nuclide-chart]')?.dataset.chartReady==='true'",timeout=120000)
@@ -57,7 +74,12 @@ with sync_playwright() as pw:
             assert studio.count()==1
             assert root.get_attribute("data-uncertainty-notation")=="plusminus"
             assert root.get_attribute("data-mass-display-precision")=="full"
-            studio.locator("summary").first.click();ready(page)
+            page.wait_for_function("document.querySelector('[data-nc-studio]')?.dataset.studioMounted==='true' || document.querySelector('[data-nc-studio]')?.dataset.studioState==='error'",timeout=30000)
+            assert studio.get_attribute('data-studio-mounted')=='true',diagnostics(page)
+            if not studio.evaluate('(e)=>e.open'):studio.locator('summary').first.click()
+            assert studio.evaluate('(e)=>e.open'),diagnostics(page)
+            ready(page)
+            print('PASS Studio initial source',path,json.dumps(diagnostics(page),ensure_ascii=False),flush=True)
             assert studio.locator("[data-studio=notation]").input_value()=="plusminus"
             assert studio.locator("[data-studio=showSigma]").is_checked()
             assert studio.locator("[data-studio=source]").input_value()=="ame"
@@ -119,5 +141,8 @@ with sync_playwright() as pw:
             assert not errors,errors
             assert studio.evaluate("(e)=>e.scrollWidth<=e.clientWidth+4"),"Studio horizontal overflow"
             print("PASS Studio browser case",path,width,"3 reversible format cycles, weighted bins, multi-panel cohort, exports and restored local session",flush=True)
+        except Exception:
+            print('STUDIO FAILURE',path,width,json.dumps(diagnostics(page),ensure_ascii=False),'page errors',errors,flush=True)
+            raise
         finally:context.close()
     browser.close()
