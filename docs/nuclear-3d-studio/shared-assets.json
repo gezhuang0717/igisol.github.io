@@ -1,7 +1,7 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "318f3477f1d880420bcc69bfeb3389d116f83bfc",
+  "canonical_source_commit": "09e0e4f401b8091e6e0db7a71ae4251fd93863a6",
   "release": "20261212-r6-public-presentation",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "b9f78eb5de4a24f876de853385991b1ec954feb0",
@@ -30,7 +30,7 @@
     "tests/chart_source_provenance.test.cjs": "a1885c850c1c236f0783ddcc9ed1d0b67dfc2738",
     "tests/chain_extent.test.cjs": "687b7f0ed14fa3f3153ab2baa0d64925f103d177",
     "tests/chart_evaluation.test.cjs": "7a4fc271069563fa842c4b12f5c1cf1f631a3d0d",
-    "tests/nuclide_card.test.cjs": "8219ad1d71eafe64d75ce8fc6a2c699215781962",
+    "tests/nuclide_card.test.cjs": "463b217776b19e515232af42e5a621d189eeeee8",
     "tests/chart_overlay_geometry.test.cjs": "89a30ebd9713cfcd9068a209b4eabc951e00afd8",
     "tests/mobile_chart_navigation.test.cjs": "8f47b0e9ce03c78d8f6b30d93f93f3e22628cbdf",
     "static/data/examples/nudat3/catalogue.csv": "51aac3676cb79408d5b54a77187d96b2fbb28dd0",

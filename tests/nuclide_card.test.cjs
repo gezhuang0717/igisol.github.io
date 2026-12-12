@@ -196,7 +196,7 @@ test('reviewed reference overlay is state- and edition-specific; influence is no
    assert.match(gs,/Low weight/);assert.match(gs,/Not reported/);
    assert.match(ms,/1970HU02,H/);assert.match(ms,/1969BL16,H/);
    assert.doesNotMatch(ms,/79\.8%|20\.2%/);
-   assert.match(h.reviewedReferenceHTML(data,{id:'unknown'},'en'),/No reviewed entry/);
+   assert.match(h.reviewedReferenceHTML(data,{id:'unknown'},'en'),/No additional reference listed for this state/);
    for(const lang of ['en','zh','fi','de','ja','fr'])assert.ok(h.reviewedReferenceHTML(data,ids.get('43-59-0'),lang).includes('79.8%'));
  }
  const rows=data.mass_inputs['43-59-0'].measurements;
