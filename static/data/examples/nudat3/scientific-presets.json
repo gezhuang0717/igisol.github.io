@@ -533,6 +533,126 @@
         "kind": "user_defined_hypothetical",
         "quantity": "ex"
       }
+    },
+    {
+      "id": "ag94_dvpn_ame2026",
+      "label": "⁹⁴Ag · δVₚₙ · AME2026-derived",
+      "zh": "⁹⁴Ag · δVₚₙ · AME2026 质量推导",
+      "file": "AME2026_dVpn_94Ag_region.csv",
+      "target": "94Ag",
+      "observable": "δVₚₙ",
+      "unit": "keV",
+      "N": [
+        38,
+        64
+      ],
+      "Z": [
+        38,
+        54
+      ],
+      "parity": "oo",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        1559.086,
+        566.998031
+      ],
+      "flags": [
+        true,
+        true
+      ],
+      "note": "Parity-adaptive ground-state mass filter derived from unrounded AME2026 masses, not an official evaluated δVpn table. Odd–odd N=Z=47 uses −ME(94Ag)+ME(93Ag)+ME(93Pd)−ME(92Pd). Diagonal primitive covariance only; # propagated from inputs.",
+      "labels": {
+        "en": "⁹⁴Ag · δVₚₙ · AME2026-derived",
+        "zh": "⁹⁴Ag · δVₚₙ · AME2026 质量推导",
+        "fi": "⁹⁴Ag · δVₚₙ · AME2026",
+        "de": "⁹⁴Ag · δVₚₙ · AME2026",
+        "ja": "⁹⁴Ag · δVₚₙ · AME2026",
+        "fr": "⁹⁴Ag · δVₚₙ · AME2026"
+      },
+      "notes": {
+        "en": "Parity-adaptive ground-state mass filter derived from unrounded AME2026 masses, not an official evaluated δVpn table. Odd–odd N=Z=47 uses −ME(94Ag)+ME(93Ag)+ME(93Pd)−ME(92Pd). Diagonal primitive covariance only; # propagated from inputs.",
+        "zh": "由 AME2026 未舍入基态质量推导四点 δVₚₙ，非官方评价 δVₚₙ 表。对角协方差近似，保留输入外推标志。",
+        "fi": "Johdettu AME2026-massoista; diagonaalinen kovarianssi.",
+        "de": "Aus AME2026-Massen abgeleitet; diagonale Kovarianz.",
+        "ja": "AME2026 質量から算出。対角共分散近似。",
+        "fr": "Dérivé des masses AME2026 ; covariance diagonale."
+      },
+      "literature_update": {
+        "role": "ame_baseline",
+        "base_id": "ag94_dvpn_ame2026",
+        "source": "https://www.anl.gov/phy/reference/ame-2026-massmas26",
+        "source_mass_blob": "599310803ed9103db03ebd3c133d8b5320ded417",
+        "quantity": "dvpn",
+        "state": "g",
+        "covariance": "diagonal primitive approximation",
+        "target_mass": [
+          -52399,
+          400
+        ]
+      }
+    },
+    {
+      "id": "ag94_dvpn_ft2026",
+      "label": "⁹⁴Ag · δVₚₙ · literature ft mass estimate (not direct)",
+      "zh": "⁹⁴Ag · δVₚₙ · 文献 ft 基态质量估计（非直接测量）",
+      "file": "Literature_94Ag_dVpn_ft_2026.csv",
+      "target": "94Ag",
+      "observable": "δVₚₙ",
+      "unit": "keV",
+      "N": [
+        38,
+        64
+      ],
+      "Z": [
+        38,
+        54
+      ],
+      "parity": "oo",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        2590.086,
+        414.109608
+      ],
+      "flags": [
+        true,
+        true
+      ],
+      "note": "Only the 94Ag (0+) ground-state mass is substituted: −52399# ± 400# → −53430 ± 100 keV (Virtanen et al., arXiv:2611.34355, superallowed ft estimate, NOT a direct ground-state measurement). δVpn: 1559.086 → 2590.086 keV. All other AME2026 mass inputs unchanged. 93Ag remains extrapolated; both derived flags remain #. Diagonal covariance only; no significance on the shift.",
+      "labels": {
+        "en": "⁹⁴Ag · δVₚₙ · literature ft mass estimate (not direct)",
+        "zh": "⁹⁴Ag · δVₚₙ · 文献 ft 基态质量估计（非直接测量）",
+        "fi": "⁹⁴Ag · δVₚₙ · ft-massa-arvio (ei suora mittaus)",
+        "de": "⁹⁴Ag · δVₚₙ · ft-Massenschätzung (nicht direkt gemessen)",
+        "ja": "⁹⁴Ag · δVₚₙ · ft 質量推定（直接測定ではない）",
+        "fr": "⁹⁴Ag · δVₚₙ · masse estimée par ft (non mesurée directement)"
+      },
+      "notes": {
+        "en": "Only the 94Ag (0+) ground-state mass is substituted: −52399# ± 400# → −53430 ± 100 keV (Virtanen et al., arXiv:2611.34355, superallowed ft estimate, NOT a direct ground-state measurement). δVpn: 1559.086 → 2590.086 keV. All other AME2026 mass inputs unchanged. 93Ag remains extrapolated; both derived flags remain #. Diagonal covariance only; no significance on the shift.",
+        "zh": "仅将 94Ag (0+) 基态质量替换为 arXiv:2611.34355 的 ft 估计 −53430(100) keV；非直接质量测量。93Ag 仍为外推值，保留 #。其余输入不变；对角协方差近似。",
+        "fi": "ft-arvio −53430(100) keV; 93Ag edelleen ekstrapoloitu.",
+        "de": "ft-Schätzung −53430(100) keV; 93Ag bleibt extrapoliert.",
+        "ja": "ft 推定 −53430(100) keV。93Ag の外挿を保持。",
+        "fr": "Estimation ft −53430(100) keV ; 93Ag reste extrapolé."
+      },
+      "literature_update": {
+        "role": "ft_estimate",
+        "base_id": "ag94_dvpn_ame2026",
+        "source": "https://arxiv.org/abs/2611.34355",
+        "source_mass_blob": "599310803ed9103db03ebd3c133d8b5320ded417",
+        "quantity": "dvpn",
+        "state": "g",
+        "covariance": "diagonal primitive approximation",
+        "target_mass": [
+          -53430,
+          100
+        ]
+      }
     }
   ]
 }

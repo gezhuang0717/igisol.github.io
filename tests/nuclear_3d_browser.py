@@ -562,7 +562,7 @@ with sync_playwright() as pw:
             # R11.6: optional scientific selector, verified target values and no-op empty option.
             scientific=json.loads((Path(__file__).resolve().parents[1]/"static/data/examples/nudat3/scientific-presets.json").read_text(encoding="utf-8"))["presets"]
             page.wait_for_function("(n)=>document.querySelector('[data-studio=scientificExample]').options.length===n",arg=len(scientific)+1,timeout=60000)
-            for preset in scientific[:5]+[p for p in scientific if p.get("scenario")]:
+            for preset in scientific[:5]+[p for p in scientific if p.get("scenario") or p.get("literature_update")]:
                 old=revision(studio);loc("scientificExample").select_option(preset["id"])
                 ready(page,source="example:"+preset["file"],mode=preset["mode"],plane="3d",after=old)
                 page.wait_for_function("(id)=>document.querySelector('[data-nc-studio]').dataset.studioScientificExample===id && document.querySelector('[data-nc-studio]').dataset.studioScientificTarget==='1'",arg=preset["id"],timeout=60000)
@@ -579,6 +579,14 @@ with sync_playwright() as pw:
                     assert found[0]["evaluated_value_raw"]=="raw:"+str(preset["scenario"]["baseline"][0])+"#"
                     assert found[0]["evaluated_sigma_raw"]=="raw:"+str(preset["scenario"]["baseline"][1])+"#"
                     assert float(found[0]["scenario_shift_keV"])==preset["expected"][0]-preset["scenario"]["baseline"][0]
+                if preset.get("literature_update"):
+                    assert found[0]["state"]=="g"
+                    assert found[0]["z_value_extrapolated"]=="true"
+                    assert found[0]["z_sigma_extrapolated"]=="true"
+                    assert found[0]["scenario_id"]==preset["id"]
+                    if preset["literature_update"]["role"]=="ft_estimate":
+                        assert "ft-estimated" in found[0]["source_kind"]
+                        assert float(found[0]["scenario_shift_keV"])==1031
                 if width>=850:main_canvas.screenshot(path=str(evdir/(stem+"_science_"+preset["id"]+".png")),animations="disabled")
                 before=studio.evaluate("(e)=>Object.fromEntries([...e.querySelectorAll('[data-studio]')].filter(x=>x.type!=='file'&&x.dataset.studio!=='scientificExample').map(x=>[x.dataset.studio,x.type==='checkbox'?x.checked:x.value]))")
                 rev=revision(studio);loc("scientificExample").select_option("")
