@@ -84,7 +84,7 @@ test('chart CSV exports the published 155Eu Qβ uncertainty and every newly avai
  const foregroundControl={checked:false},opacityControl={value:'0.30'};
  const exportButton=context.root.querySelector('[data-nc=csv]');
  context.root.querySelector=selector=>selector==='[name=nc-ame-foreground]'?foregroundControl:selector==='[name=nc-theory-opacity]'?opacityControl:selector==='[data-nc=csv]'?exportButton:null;
- vm.runInNewContext(source.slice(layerStart,layerEnd)+'\n'+source.slice(start,end)+'\n'+line,context);button.onclick();
+ Object.assign(context,{nzGate:{enabled:false,nMin:null,nMax:null,zMin:null,zMax:null},USER:{selectedByCoordinate:new Map(),byCoordinate:new Map(),typed:null}});vm.runInNewContext(source.slice(layerStart,layerEnd)+'\n'+source.slice(start,end)+'\n'+line,context);button.onclick();
  const [header,rows]=saved[0];assert.equal(rows.length,1);assert.equal(rows[0].length,header.length);
  assert.equal(Number(rows[0][header.indexOf('Qbeta-_MeV')]),.2519612);
  assert.equal(Number(rows[0][header.indexOf('dQbeta-_MeV')]),.0008682);
@@ -110,7 +110,7 @@ test('actual chart CSV keeps asymmetric # flags, absent quantities and tabulated
  const foregroundControl={checked:false},opacityControl={value:'0.30'};
  const exportButton=context.root.querySelector('[data-nc=csv]');
  context.root.querySelector=selector=>selector==='[name=nc-ame-foreground]'?foregroundControl:selector==='[name=nc-theory-opacity]'?opacityControl:selector==='[data-nc=csv]'?exportButton:null;
- vm.runInNewContext(source.slice(layerStart,layerEnd)+'\n'+source.slice(start,end)+'\n'+line,context);button.onclick();
+ Object.assign(context,{nzGate:{enabled:false,nMin:null,nMax:null,zMin:null,zMax:null},USER:{selectedByCoordinate:new Map(),byCoordinate:new Map(),typed:null}});vm.runInNewContext(source.slice(layerStart,layerEnd)+'\n'+source.slice(start,end)+'\n'+line,context);button.onclick();
  const [header,rows]=saved[0],get=k=>rows[0][header.indexOf(k)];
  assert.equal(rows[0].length,header.length);assert.equal(new Set(header).size,header.length);
  assert.equal(get('ME_flag'),'');assert.equal(get('ME_value_extrapolated'),false);assert.equal(get('ME_uncertainty_extrapolated'),true);

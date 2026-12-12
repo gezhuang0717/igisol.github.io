@@ -14,7 +14,7 @@ test('selecting a model refits the chart, preserves zoomed view and refreshes fi
  assert.match(source,/if\(chartFitted\)fit\(\);else draw\(\)/);
  assert.match(source,/updateChartCount\(\)/);
  assert.match(code,/function updateChartCount\(list=allRows\(\)\.filter\(pass\)\)/);
- assert.match(code,/colourCoverage\(list,classify/);
+ assert.match(code,/colourCoverage\(list,chartCoverageClass/);
 });
 
 test('adaptive integer axes are aligned with visible cell coordinates',()=>{
@@ -40,7 +40,7 @@ test('actual colour footer distinguishes imported values, log exclusions, missin
  const ctx={root:{querySelector:()=>el},document:{documentElement:{lang:'en'}},window:{ZGChartStats:ST},
   mode:'mine',MODES:modeMap,USER,key,T:{m_mine:'My data'},activeIso:()=>iso,classOf:r=>r[1],
   allRows:()=>rows,pass:r=>!filtered||r[1]===49,rngUnit:m=>m.u};
- const start=code.indexOf('  function updateChartCount('),end=code.indexOf('  const sourceLabelsByLang=',start);
+ const start=code.indexOf('  function chartCoverageClass('),end=code.indexOf('  const sourceLabelsByLang=',start);
  const ps=code.indexOf('  function precisionStatus('),pe=code.indexOf('\n  function',ps+12);
  assert.ok(start>=0&&end>start&&ps>=0&&pe>ps);
  vm.runInNewContext(code.slice(ps,pe)+'\n'+code.slice(start,end),ctx);

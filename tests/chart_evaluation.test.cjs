@@ -77,7 +77,7 @@ test('2026 CSV contains the new 155Eu evaluated value, evaluated error and editi
  const foregroundControl={checked:false},opacityControl={value:'0.30'};
  const exportButton=context.root.querySelector('[data-nc=csv]');
  context.root.querySelector=selector=>selector==='[name=nc-ame-foreground]'?foregroundControl:selector==='[name=nc-theory-opacity]'?opacityControl:selector==='[data-nc=csv]'?exportButton:null;
- vm.runInNewContext(source.slice(layerStart,layerEnd)+'\n'+source.slice(start,end)+'\n'+click,context);button.onclick();
+ Object.assign(context,{nzGate:{enabled:false,nMin:null,nMax:null,zMin:null,zMax:null},USER:{selectedByCoordinate:new Map(),byCoordinate:new Map(),typed:null}});vm.runInNewContext(source.slice(layerStart,layerEnd)+'\n'+source.slice(start,end)+'\n'+click,context);button.onclick();
   const [header,rows,filename]=saved[0],value=key=>rows[0][header.indexOf(key)];
   assert.equal(rows[0].length,header.length);assert.equal(new Set(header).size,header.length);
   assert.equal(Number(value('Qbeta-_MeV')),.251233);assert.ok(Math.abs(Number(value('dQbeta-_MeV'))-.000793)<1e-15);

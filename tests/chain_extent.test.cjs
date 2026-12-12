@@ -70,7 +70,7 @@ test('model export retains missing deformation and every model-only chart nucleu
  const foregroundControl={checked:false},opacityControl={value:'0.30'};
  const exportButton=context.root.querySelector('[data-nc=csv]');
  context.root.querySelector=selector=>selector==='[name=nc-ame-foreground]'?foregroundControl:selector==='[name=nc-theory-opacity]'?opacityControl:selector==='[data-nc=csv]'?exportButton:null;
- vm.runInNewContext(source.slice(layerStart,layerEnd)+'\n'+source.slice(start,end)+'\n'+exportLine,context);
+ Object.assign(context,{nzGate:{enabled:false,nMin:null,nMax:null,zMin:null,zMax:null},USER:{selectedByCoordinate:new Map(),byCoordinate:new Map(),typed:null}});vm.runInNewContext(source.slice(layerStart,layerEnd)+'\n'+source.slice(start,end)+'\n'+exportLine,context);
  button.onclick();
  const [head,rows]=saved[0],b=head.indexOf('beta2_ktuy05'),m=head.indexOf('ME_keV_ktuy05');
  assert.equal(rows.length,2);assert.equal(rows[0][b],'');assert.equal(rows[1][b],'');
