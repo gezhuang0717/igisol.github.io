@@ -9,7 +9,28 @@ ap.add_argument("--out",type=Path,default=Path("studio-visual-evidence"))
 ap.add_argument("--browser",choices=("chromium","webkit"),default="chromium")
 a=ap.parse_args();root=Path(__file__).resolve().parents[1];a.out.mkdir(parents=True,exist_ok=True)
 folder=root/"static/data/examples/nudat3"
-old="cca9b140620fd183028c199a53742e56b6c3cd1c"
+# All three R10.1 production commits have identical numerical and rendering blobs.
+# Resolve the baseline in this repository rather than referencing a foreign commit.
+BASELINES={
+    "gezhuang0717/gezhuang0717.github.io": "cca9b140620fd183028c199a53742e56b6c3cd1c",
+    "gezhuang0717/igisol.github.io": "a320e6a8cfb353339bd9f786a034268585c8d4c1",
+    "gezhuang0717/traps.github.io": "e0f869c0bacaea21d445cd9aee7aace8da00a415"
+}
+BASELINE_BLOBS={"nuclear-3d-core.js":"c43f37ee63ee0a6f07e80bbd755f3a8a3855cb8e","nuclear-3d-render.js":"c18a20a1f61be7ef6940c13e96cd2cf563bf6089"}
+def baseline_commit():
+    preferred=BASELINES.get(os.environ.get("GITHUB_REPOSITORY",""))
+    candidates=([preferred] if preferred else [])+[x for x in BASELINES.values() if x!=preferred]
+    for commit in candidates:
+        try:
+            subprocess.check_output(["git","cat-file","-e",commit+"^{commit}"],cwd=root,stderr=subprocess.DEVNULL)
+            for name,digest in BASELINE_BLOBS.items():
+                actual=subprocess.check_output(["git","rev-parse",commit+":static/js/"+name],cwd=root,text=True).strip()
+                if actual!=digest: raise ValueError("Unexpected baseline blob "+name)
+            return commit
+        except subprocess.CalledProcessError:
+            continue
+    raise RuntimeError("No verified R10.1 baseline commit in this repository; fetch full history.")
+old=baseline_commit()
 data={
  "e2":("Literature_E2plus_NuDat3_78Ni_2019.csv","E(2₁⁺)","keV"),
  "sn":("NuDat3_neutron_separation_energy.csv","Sₙ","keV"),

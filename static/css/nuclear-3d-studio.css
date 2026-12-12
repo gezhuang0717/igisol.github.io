@@ -40,3 +40,17 @@
 .ns-side-panel .ns-panel-title{font-size:.84em}
 @media(min-width:1000px){.ns-panels.ns-multi.ns-wide-projections{grid-template-columns:minmax(0,1fr)}}
 .ns-view-toolbar{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:flex-end;margin:.15rem .1rem}.ns-view-toolbar button{min-width:36px;min-height:36px}.ns-view-toolbar[hidden]{display:none!important}
+
+/* R11.2: plot-first, original controls in compact groups; keep the chart dominant. */
+.ns-quick{border:1px solid var(--zg-border,#8795a744);border-radius:.65rem;padding:.65rem;margin:.5rem 0 .85rem;min-width:0}
+.ns-quick h4{font-size:.98em;margin:0 0 .45rem;font-weight:650}
+.ns-quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:.45rem;align-items:end;min-width:0}
+.ns-quick-grid .ns-field{min-width:0;margin:0}.ns-quick-grid .ns-check{min-height:32px}
+.ns-quick-actions{display:flex;flex-wrap:wrap;gap:.35rem;margin:.55rem 0;align-items:center}.ns-quick-actions button{min-height:36px;font-size:.81em}
+.ns-mode-hint{margin:.45rem 0;font-size:.82em;line-height:1.45;overflow-wrap:anywhere;min-height:1.4em}
+.ns-inline-help{margin:.3rem 0;font-size:.82em}.ns-inline-help summary,.ns-advanced>summary{cursor:pointer;font-weight:650}.ns-inline-help p{margin:.35rem .2rem;line-height:1.5}
+.ns-quick .ns-status{margin:.3rem 0;font-size:.79em}.ns-quick .ns-shortcut-bar{margin:.35rem 0 0;border:0;padding:0;gap:.25rem}.ns-quick .ns-shortcut-bar small{font-size:.77em}
+.ns-advanced{margin:1rem 0;border:1px solid var(--zg-border,#8795a744);border-radius:.6rem;padding:.65rem}.ns-advanced>summary{padding:.25rem 0}.ns-advanced .ns-controls{margin:.35rem 0}.ns-advanced .ns-grid small{flex:1 1 100%;font-size:.78em;line-height:1.4}
+.ns-plane-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:.55rem;flex:1 1 100%;min-width:0}.ns-plane-card{border:1px solid var(--zg-border,#8795a744);border-radius:.5rem;padding:.5rem;display:grid;gap:.4rem;min-width:0}.ns-plane-card strong{font-size:.86em}.ns-plane-card .ns-field{min-width:0}
+.ns-hover-inspect{position:fixed;z-index:1000;pointer-events:none;max-width:min(360px,calc(100vw - 20px));padding:.45rem .6rem;border-radius:.4rem;background:#fff;color:#1f2937;border:1px solid #9ca3af;box-shadow:0 2px 8px #0002;font-size:12px;line-height:1.4;overflow-wrap:anywhere}.ns-hover-inspect[hidden]{display:none!important}
+@media(max-width:700px){.ns-quick{padding:.4rem}.ns-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}.ns-quick-actions button{min-height:44px}.ns-advanced{padding:.4rem}.ns-quick-grid .ns-field{font-size:.80em}}

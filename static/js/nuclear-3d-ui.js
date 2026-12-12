@@ -28,6 +28,24 @@ const E=['Data source','Load / refresh','X column','Y column','Z column','Colour
 const t=i=>L?.[i]||E[i];
 // Control translations only; imported column labels and source records remain verbatim.
 const studioText={
+"Quick plot setup":["快速绘图设置","Kuvaajan pika-asetukset","Schnelle Diagrammeinstellungen","クイック設定","Réglages rapides"],
+"Advanced settings":["高级设置","Lisäasetukset","Erweiterte Einstellungen","詳細設定","Réglages avancés"],
+"Appearance and markers":["外观与标记","Ulkoasu ja merkit","Darstellung und Marker","外観とマーカー","Apparence et marqueurs"],
+"Column geometry and nuclear bins":["柱体几何与核素分箱","Pylväät ja ydinsolut","Säulengeometrie und Kernzellen","棒の形状と核セル","Colonnes et cases nucléaires"],
+"Canvas and publication output":["画布与出版导出","Kuva-alue ja julkaisutuloste","Zeichenfläche und Publikationsexport","画面と出版用出力","Zone graphique et export"],
+"Reading and navigating the plots":["读图与操作指南","Kuvaajien luku ja käyttö","Diagramme lesen und bedienen","図の読み方と操作","Lire et manipuler les graphiques"],
+"Show three nuclear projections":["显示三个核坐标投影","Näytä kolme ydinprojektiota","Drei Kernprojektionen zeigen","3つの核座標投影を表示","Afficher les trois projections nucléaires"],
+"Hide projections":["隐藏投影","Piilota projektiot","Projektionen ausblenden","投影を非表示","Masquer les projections"],
+"Enlarge plot area":["扩大绘图区","Suurenna kuva-aluetta","Zeichenfläche vergrößern","描画領域を拡大","Agrandir la zone graphique"],
+"Drag to rotate. Shift-drag to pan. Pinch or Ctrl/⌘-wheel to zoom. Click or tap a point or cell to inspect it.":["拖动旋转；Shift+拖动平移；双指缩放或 Ctrl/⌘+滚轮缩放；点击数据点或单元格查看详情。","Vedä kiertääksesi. Vaihto+veto siirtää. Nipistys tai Ctrl/⌘+rulla zoomaa. Valitse piste tai solu.","Ziehen: drehen. Umschalt+Ziehen: verschieben. Pinch oder Strg/⌘+Rad: zoomen. Punkt oder Zelle anklicken.","ドラッグで回転、Shift+ドラッグで移動、ピンチまたは Ctrl/⌘+ホイールで拡大。点やセルを選択。","Glisser pour tourner ; Maj+glisser pour déplacer ; pincement ou Ctrl/⌘+molette pour zoomer. Cliquer sur un point ou une case."],
+"Drag to pan. Pinch or Ctrl/⌘-wheel to zoom. Fit restores the full range.":["拖动平移；双指或 Ctrl/⌘+滚轮缩放；复位恢复完整范围。","Vedä siirtääksesi. Nipistys tai Ctrl/⌘+rulla zoomaa. Sovita palauttaa koko alueen.","Ziehen zum Verschieben. Pinch oder Strg/⌘+Rad zum Zoomen. Einpassen zeigt den ganzen Bereich.","ドラッグで移動、ピンチまたは Ctrl/⌘+ホイールで拡大。フィットで全範囲に戻る。","Glisser pour déplacer, pincer ou Ctrl/⌘+molette pour zoomer. Ajuster restaure toute la plage."],
+"Click or tap an occupied bin. Use the axis filters to select a smaller range.":["点击非空分箱；使用坐标轴筛选缩小数据范围。","Valitse täytetty solu. Rajaa aluetta akselisuodattimilla.","Belegte Zelle anklicken. Den Bereich mit Achsenfiltern einschränken.","占有セルを選択。軸フィルターで範囲を絞る。","Choisir une case occupée. Réduire la plage avec les filtres d’axe."],
+"Single-value columns show one finite source value per cell; grey outlines indicate undefined height.":["单格柱高仅采用每格一条有限源数据；灰色边框表示柱高未定义。","Yksittäisarvo vain yhdelle äärelliselle tietueelle; harmaa reunus tarkoittaa puuttuvaa korkeutta.","Einzelwert bei genau einem endlichen Datensatz; graue Umrandung bedeutet undefinierte Höhe.","単一値の棒はセル内の有限レコード1件の値。灰色の枠は高さ未定義。","Valeur unique par case ; contour gris lorsque la hauteur est indéfinie."],
+"Count is records, not abundance. Other aggregates retain the original observable units; aggregate uncertainties are not inferred.":["计数是记录数而非丰度；其他统计量保留原始物理单位，不推断聚合不确定度。","Lukumäärä tarkoittaa tietueita, ei runsautta. Muut tilastot alkuperäisissä yksiköissä; epävarmuutta ei päätellä.","Anzahl bedeutet Datensätze, nicht Nuklidhäufigkeit. Weitere Statistiken in Originaleinheiten; keine abgeleiteten Unsicherheiten.","件数は存在量ではない。他の統計量は元の単位。集計の不確かさは推定しない。","Le nombre indique les enregistrements, non l’abondance. Agrégats dans les unités d’origine, sans incertitude supposée."],
+"Choose source and axes, then a plot type. For nuclear landscapes choose N, Z and an observable; select unit bins and single cell value.":["先选数据源与坐标，再选图型；核素景观图选 N、Z 与物理量，使用 1×1 分箱及单格原始值。","Valitse lähde ja akselit, sitten kuvaajatyyppi. Ydinmaisemalle N, Z ja suure; yksikkösolut ja yksittäisarvo.","Quelle und Achsen wählen, dann Diagrammtyp. Für Kernlandschaften N, Z und Observable; Einheitszellen und Einzelwert.","データ源と軸、次に図の種類を選択。核景観では N、Z と物理量、単位セル、単一値。","Choisir source, axes puis graphique. Pour un paysage nucléaire : N, Z et observable, cases unitaires et valeur unique."],
+"Hidden colour bars do not change the colour scale. Missing values are not zero; duplicate records need an explicitly chosen statistic.":["隐藏色标不会改变颜色映射；缺失不等于零；重复记录须明确选择统计方式。","Piilotettu väripalkki ei muuta asteikkoa. Puuttuva ei ole nolla; toistot vaativat valitun tilaston.","Ausgeblendete Farbbalken ändern die Skala nicht. Fehlend ist nicht null; Mehrfachwerte benötigen eine gewählte Statistik.","カラーバーを隠しても尺度は変わらない。欠損はゼロではなく、複数値には統計量を指定。","Masquer la barre ne change pas l’échelle. Une valeur manquante n’est pas zéro ; choisir une statistique pour les doublons."],
+"Screen height is independent of export dimensions. Appearance controls do not change the underlying data.":["屏幕图高与导出尺寸独立；外观控件不改变底层数据。","Näytön korkeus ei määrää vientimittoja. Ulkoasu ei muuta tietoja.","Bildschirmhöhe ist unabhängig von Exportmaßen. Darstellung ändert keine Daten.","画面の高さと出力寸法は独立。外観設定はデータを変えない。","La hauteur à l’écran est indépendante des dimensions d’export. L’apparence ne modifie pas les données."],
+"Source and uncertainty conventions":["来源与不确定度约定","Lähde ja epävarmuudet","Quellen und Unsicherheiten","出典と不確かさ","Sources et incertitudes"],
  "Single cell value":["单格原始值","Yhden solun arvo","Einzelwert je Zelle","セルの単一値","Valeur unique de la case"],
  "2D single cell value":["二维单格原始值","2D-solun yksittäisarvo","2D-Einzelwert je Zelle","2D セルの単一値","Valeur unique de case en 2D"],
  "Plot height on screen (px)":["屏幕图高（像素）","Kuvaajan korkeus (px)","Diagrammhöhe am Bildschirm (px)","画面上の高さ (px)","Hauteur à l’écran (px)"],
@@ -228,7 +246,7 @@ button('refresh',t(1),bar,()=>changeSource(false));
 button('reset-view',t(18),bar,()=>{resetCameras();scheduleRender();});
 button('reset-filters',t(19),bar,()=>{clearFilters();refresh();});
 const local=section(t(36));const file=mk('input',{type:'file',accept:'.csv,.tsv,.txt','data-studio':'local-file'}),ta=mk('textarea',{rows:4,placeholder:'Z,N,value,sigma\n50,66,-91525.979,0.096','aria-label':t(36),'data-studio':'local-text'});local.append(file,ta,mk('small',{text:t(69)}));
-file.onchange=async()=>{try{const f=file.files?.[0];if(!f)return;if(f.size>16000000)throw Error('Table exceeds 16 MB');ta.value=await f.text();}catch(e){fail(e);}};
+file.onchange=async()=>{try{const f=file.files?.[0];if(!f)return;if(f.size>16000000)throw Error('Table exceeds 16 MB');ta.value=await f.text();}catch(e){actionError(e);}};
 button('apply-local',t(37),local,()=>{const d=C.importTable(ta.value,file.files?.[0]?.name||'Local table');localRaw=ta.value;localData={...d,edition:'local',availability:'local',precision:'source',note:words('Imported values only. Check units, state assignments and reported uncertainties.','仅使用导入值。请核验单位、核态及不确定度。')};control.source.value='local';changeSource(true);});
 button('clear-local',words('Clear local Studio data','清除本工作台本地数据'),local,()=>{ta.value='';file.value='';localData=null;localRaw='';if(values()==='local'){set('source','ame');return changeSource(true);}});
 const exampleControls=section(localized('Scientific figure examples'),true);
@@ -387,7 +405,7 @@ exportBar.append(mk('small',{text:words('Colour-bar export uses the selected fig
 button('save-settings',t(38),exportBar,()=>saveSettings());
 const settingsFile=mk('input',{type:'file',accept:'.txt,.tsv','data-studio':'settings-file','aria-label':t(39)});exportBar.append(settingsFile);
 button('load-settings',t(39),exportBar,()=>settingsFile.click());
-settingsFile.onchange=async()=>{try{const f=settingsFile.files?.[0];if(!f)return;if(f.size>16000000)throw Error('Settings file too large');await restoreSettings(await f.text());}catch(e){fail(e);}finally{settingsFile.value='';}};
+settingsFile.onchange=async()=>{try{const f=settingsFile.files?.[0];if(!f)return;if(f.size>16000000)throw Error('Settings file too large');await restoreSettings(await f.text());}catch(e){actionError(e);}finally{settingsFile.value='';}};
 
 const diff=section(words('Uncertainty & covariance difference calculator','不确定度与协方差差值计算器'));
 num('diffA','x','', '', '', 'any',diff);num('diffSA','σ(x)','',0,'','any',diff);
@@ -402,6 +420,44 @@ button('difference-calculate',words('Calculate difference','计算差值'),diff,
 const reset=section(words('Independent existing chart resets','独立重置原核素图控件'));
 button('reset-chart',t(56),reset,()=>api.reset('chart'));button('reset-chain',t(57),reset,()=>api.reset('plot'));button('reset-chart-filters',t(19),reset,()=>api.reset('filters'));
 button('clear-my-data',t(58),reset,()=>{api.reset('import');if(values()==='mine'||values()==='chain'||values()==='residual')changeSource(true);});
+
+ // Plot-first UI. Move original controls so existing state, exports and handlers are retained.
+ const quick=mk('div',{class:'ns-quick','data-studio-quick':''});
+ quick.append(mk('h4',{text:localized('Quick plot setup')}));
+ const quickGrid=mk('div',{class:'ns-quick-grid'});quick.append(quickGrid);
+ const moveField=(k,dest)=>{const a=control[k]?.closest('label');if(a)dest.append(a);};
+ const moveAction=(k,dest)=>{const a=content.querySelector('[data-studio-action="'+k+'"]');if(a)dest.append(a);};
+ for(const k of ['source','examplePreset','x','y','z','mode','plane','histMetric','binMode','legend'])moveField(k,quickGrid);
+ const quickActions=mk('div',{class:'ns-quick-actions'});quick.append(quickActions);
+ for(const k of ['apply-example-preset','refresh','reset-view','reset-filters','save-settings','load-settings'])moveAction(k,quickActions);
+ button('show-projections',localized('Show three nuclear projections'),quickActions,()=>{set('sideBasis','nuclear');set('sideLayout','wide');for(const q of ['xy','xz','yz'])set('side-'+q,true);scheduleRender();});
+ button('hide-projections',localized('Hide projections'),quickActions,()=>{for(const q of ['xy','xz','yz'])set('side-'+q,false);scheduleRender();});
+ button('enlarge-plot',localized('Enlarge plot area'),quickActions,()=>{set('plotHeight',Math.min(1200,Math.max(740,Math.round(window.innerHeight*.84),cap('plotHeight',560,340,1200))));set('sideHeight',Math.min(1200,Math.max(600,cap('sideHeight',480,340,1200))));set('sideLayout','wide');scheduleRender();});
+ const modeHint=mk('p',{class:'ns-mode-hint','data-studio-mode-hint':'','aria-live':'polite'});quick.append(modeHint);
+ const help=mk('details',{class:'ns-inline-help','data-studio-help':''});help.append(mk('summary',{text:localized('Reading and navigating the plots')}));
+ for(const line of ['Choose source and axes, then a plot type. For nuclear landscapes choose N, Z and an observable; select unit bins and single cell value.','Drag to rotate. Shift-drag to pan. Pinch or Ctrl/⌘-wheel to zoom. Click or tap a point or cell to inspect it.','Drag to pan. Pinch or Ctrl/⌘-wheel to zoom. Fit restores the full range.','Click or tap an occupied bin. Use the axis filters to select a smaller range.','Hidden colour bars do not change the colour scale. Missing values are not zero; duplicate records need an explicitly chosen statistic.','Screen height is independent of export dimensions. Appearance controls do not change the underlying data.'])help.append(mk('p',{text:localized(line)}));
+ quick.append(help,status);
+ const provenance=mk('details',{class:'ns-inline-help','data-studio-source-details':''});provenance.append(mk('summary',{text:localized('Source and uncertainty conventions')}),sourceInfo);quick.append(provenance,shortcutBar);
+ const appearance=section(localized('Appearance and markers')),columnsStyle=section(localized('Column geometry and nuclear bins')),canvasStyle=section(localized('Canvas and publication output'));
+ for(const k of ['palette','marker','size','sizecol','opacity','line','font','autoMarker','overlayScale','overlayOpacity','points','grid','axes','selectedLabel','connect','gaps','dark','errorMode','colour'])moveField(k,appearance);
+ for(const k of ['histBase','histTiles','histMarkers','barWidth','columnOpacity','barEdges','zAspect','magicGuides','highlightNuclide','equalNuclear','bins','histAxis','weight'])moveField(k,columnsStyle);
+ for(const k of ['plotHeight','sideHeight','sideLayout','margin','titleVisible','template','width','ratio','renderLimit','notation','showSigma'])moveField(k,canvasStyle);
+ const planeCards=mk('div',{class:'ns-plane-cards'});
+ for(const q of ['xy','xz','yz']){const card=mk('div',{class:'ns-plane-card'});card.append(mk('strong',{text:q.toUpperCase()+' / '+physicalPair[q]}));for(const p of ['side-','side-mode-','bar-','mark-','wall-','wall-mark-'])moveField(p+q,card);planeCards.append(card);}
+ projectionControls.append(planeCards);
+ const advanced=mk('details',{class:'ns-advanced','data-studio-advanced':''});advanced.append(mk('summary',{text:localized('Advanced settings')}));
+ for(const group of [axes,panelControls,appearance,columnsStyle,canvasStyle,style,projectionControls,overlay,cameraControls,local,exportBar,diff,reset]){const d=group.parentElement;d.open=false;advanced.append(d);}
+ if(!exampleControls.children.length)exampleControls.parentElement.remove();else advanced.append(exampleControls.parentElement);
+ content.insertBefore(quick,content.firstChild);quick.after(plotHost,detail,detailBar,advanced);
+ if(!bar.children.length)bar.remove();else advanced.append(bar);
+ const hover=mk('div',{class:'ns-hover-inspect','data-studio-hover':'','aria-hidden':'true'});hover.hidden=true;content.append(hover);
+ let selectedView='main';
+ function binCaption(b){const range=(lo,hi)=>'['+fmt(lo)+', '+fmt(hi)+']';const parts=[b.x0Raw!=null?'X '+range(b.x0Raw,b.x1Raw):b.loRaw!=null?range(b.loRaw,b.hiRaw):'',b.y0Raw!=null?'Y '+range(b.y0Raw,b.y1Raw):'',localized('Count')+': '+fmt(b.count)];for(const k of ['height','value','height_sigma','single_sigma','mean','weightedMean','median','std'])if(Object.hasOwn(b,k))parts.push(k+': '+fmt(b[k]));if(b.value_status==='multiple')parts.push(localized('Single value requires one finite record per cell; duplicates remain undefined. Counts and source rows are preserved.'));return parts.filter(Boolean).join(' · ');}
+ function setModeHint(){const m=v('mode'),p=v('plane');const motion=m.startsWith('heat-')||m==='hist1d'?'Click or tap an occupied bin. Use the axis filters to select a smaller range.':p==='3d'||m==='hist3d'?'Drag to rotate. Shift-drag to pan. Pinch or Ctrl/⌘-wheel to zoom. Click or tap a point or cell to inspect it.':'Drag to pan. Pinch or Ctrl/⌘-wheel to zoom. Fit restores the full range.';modeHint.textContent=(m==='hist3d'?localized(v('histMetric')==='value'?'Single-value columns show one finite source value per cell; grey outlines indicate undefined height.':'Count is records, not abundance. Other aggregates retain the original observable units; aggregate uncertainties are not inferred.')+' ':'')+localized(motion);}
+ control.histMetric.title=localized('Count is records, not abundance. Other aggregates retain the original observable units; aggregate uncertainties are not inferred.');
+ control.legend.title=localized('Hidden colour bars do not change the colour scale. Missing values are not zero; duplicate records need an explicitly chosen statistic.');
+ setModeHint();
+
 function syncCamera(){set('az',camera.az);set('el',camera.el);set('zoom',camera.zoom);set('panX',camera.panX||0);set('panY',camera.panY||0);}
 function clearFilters(){for(const k of ['xmin','xmax','ymin','ymax','zmin','zmax'])set(k,'');set('parity','all');set('measured',false);}
 function resetStyle(){root.zgSetUncertaintyDisplay?.(true,'plusminus');for(const k of ['mode','plane','palette','marker','size','opacity','line','font','bins','renderLimit','margin','binMode'])set(k,defaults[k]);for(const k of ['points','grid','axes','legend','selectedLabel'])set(k,true);for(const k of ['connect','gaps','dark'])set(k,false);set('template','custom');set('width',2400);set('ratio',1.7);set('titleVisible',true);set('equalNuclear',true);set('exportView','main');set('heatOverlay',false);for(const q of ['xy','xz','yz']){set('side-'+q,false);set('wall-'+q,false);set('mark-'+q,true);set('wall-mark-'+q,true);set('bar-'+q,true);set('side-mode-'+q,'inherit');}set('mark-3d',true);set('mark-walls',true);for(const [k,x] of Object.entries({histMetric:'count',histBase:'xy',histTiles:false,histMarkers:false,sideBasis:'axes',sideMode:'scatter',sideLegend:true,wallOffset:0,wallOpacity:.38,wallPoints:true,barOrientation:'horizontal'}))set(k,x);for(const [k,x] of Object.entries({plotHeight:560,sideHeight:480,sideLayout:'wide',zAspect:.85,barWidth:.84,columnOpacity:.98,barEdges:true,autoMarker:true,overlayScale:.65,overlayOpacity:.75,magicGuides:false,highlightNuclide:''}))set(k,x);set('histAxis',2);set('errorMode','selected');set('group','Z');resetCameras();}
@@ -575,7 +631,7 @@ function rebuildPanels(){
 }
 function render(){
  if(!prepared.length||dirty||loading)return;
- host.dataset.studioPhase='render';
+ host.dataset.studioPhase='render';setModeHint();hover.hidden=true;
  const n=prepared.length;plotHost.classList.toggle('ns-multi',n>1);plotHost.classList.toggle('ns-wide-projections',v('sideLayout')==='wide');projectionScenes=Array.from({length:n},()=>({}));
  scenes=prepared.map((p,i)=>{
   const canvas=plotHost.querySelector('[data-studio-canvas="'+i+'"]'),w=Math.max(300,Math.round(canvas.getBoundingClientRect().width)||960),h=Math.max(cap('plotHeight',560,340,1200),Math.round(w/cap('ratio',1.7,.8,3))),scale=Math.min(2,window.devicePixelRatio||1);
@@ -605,14 +661,14 @@ function showDetail(){
   detail.append(mk('p',{text:selected.row.label+(selected.row.state?' ['+selected.row.state+']':'')+' · '+selected.row.source+(selected.row.reference?' · '+selected.row.reference:'')}));
   if(selected.row.publication_status)detail.append(mk('p',{text:selected.row.publication_status==='provisional_compilation'?words('Provisional compilation; consult the cited publication.','暂定汇编值；请查阅原文。'):words('Published table','已发表表格')}));
   if(selected.row.assignment_status)detail.append(mk('p',{text:words('State assignment: ','核态归属：')+selected.row.assignment_status}));
-  const p=prepared[active];if(p)for(const [i,k] of p.keys.entries()){const d=selected.ds[i];detail.append(mk('p',{text:label(k)+': '+formatD(d)+(d?.basis?' · '+d.basis:'')}));}
+  const p=prepared[active];if(p){const d=plotViewData(p,selectedView);const hit=d.prep.points.find(q=>q.row===selected.row)||selected;for(let i=0;i<3;i++){const value=hit.ds[i];detail.append(mk('p',{text:d.labels[i]+(d.units[i]?' ('+d.units[i]+')':'')+': '+formatD(value)+(value?.basis?' · '+value.basis:'')}));}}
   openCard.disabled=!Number.isInteger(selected.row.Z)||!Number.isInteger(selected.row.N);
  }else if(selectedBin){
-  detail.append(mk('p',{text:Object.entries(selectedBin).map(([k,x])=>k+': '+fmt(x)).join(' · ')}));openCard.disabled=true;
+  detail.append(mk('p',{text:binCaption(selectedBin)}));for(const k of ['height_statistic','height_label','value_status','single_id','single_label'])if(selectedBin[k]!=null)detail.append(mk('p',{text:k+': '+selectedBin[k]}));openCard.disabled=true;
  }else{detail.append(mk('p',{text:words('Select a point or occupied bin.','请选择数据点或非空分箱。')}));openCard.disabled=true;}
 }
 function selectPick(canvas,i,e,view='main'){const scene=view==='main'?scenes[i]:projectionScenes[i]?.[view];if(!scene)return;const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)*scene.width/b.width,y=(e.clientY-b.top)*scene.height/b.height,p=C.nearest(scene.picks,x,y,18);
- active=i;set('active',i);set('exportView',view);selected=p?.point?(prepared[i].prep.points.find(x=>x.row===p.point.row)||null):null;selectedBin=p?.bin||null;showDetail();scheduleRender();}
+ active=i;selectedView=view;set('active',i);set('exportView',view);selected=p?.point?(prepared[i].prep.points.find(x=>x.row===p.point.row)||null):null;selectedBin=p?.bin||null;showDetail();scheduleRender();}
 function studioKey(k){
  if(!ready||!prepared.length)return false;
  const low=String(k).toLowerCase(),view={x:'xy',y:'xz',z:'yz',v:'3d'}[low];
@@ -641,11 +697,11 @@ function attachPointer(canvas,i,view='main'){
  const distance=([a,b])=>Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
  const mid=([a,b])=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
  canvas.addEventListener('pointerdown',e=>{
-  if(e.button>0||touches.size>=2)return;touches.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture?.(e.pointerId);
+  if(e.button>0||touches.size>=2)return;hover.hidden=true;touches.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture?.(e.pointerId);
   if(touches.size===1){drag={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false,time:performance.now()};gesture=false;}
   else{const p=pair();pinch={d:distance(p),mid:mid(p),camera:{...cam()}};gesture=true;lastTap=null;if(drag)drag.moved=true;}
  });
- canvas.addEventListener('pointermove',e=>{
+ canvas.addEventListener('pointermove',e=>{if(!touches.has(e.pointerId)&&e.pointerType==='mouse'&&e.buttons===0){const scene=view==='main'?scenes[i]:projectionScenes[i]?.[view],b=canvas.getBoundingClientRect();const hit=scene&&b.width&&b.height?C.nearest(scene.picks,(e.clientX-b.left)*scene.width/b.width,(e.clientY-b.top)*scene.height/b.height,14):null;if(hit){const d=plotViewData(prepared[i],view);hover.textContent=hit.point?hit.point.row.label+' · '+hit.point.raw.map((x,j)=>d.labels[j]+': '+formatD(hit.point.ds[j])+(d.units[j]?' '+d.units[j]:'')).join(' · '):binCaption(hit.bin);hover.hidden=false;hover.style.left=Math.max(8,Math.min(window.innerWidth-hover.offsetWidth-8,e.clientX+12))+'px';hover.style.top=Math.max(8,Math.min(window.innerHeight-hover.offsetHeight-8,e.clientY+12))+'px';}else hover.hidden=true;return;}
   if(!touches.has(e.pointerId))return;touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(touches.size===2&&pinch){if(canMove()){const p=pair(),m=mid(p);cam().zoom=Math.max(.25,Math.min(5,pinch.camera.zoom*distance(p)/pinch.d));cam().panX=pinch.camera.panX+m.x-pinch.mid.x;cam().panY=pinch.camera.panY+m.y-pinch.mid.y;changed();}return;}
   if(!drag||drag.id!==e.pointerId||gesture)return;
@@ -662,6 +718,7 @@ function attachPointer(canvas,i,view='main'){
   drag=null;if(!touches.size)gesture=false;
  }
  canvas.addEventListener('pointerup',e=>finish(e));canvas.addEventListener('pointercancel',e=>finish(e,true));canvas.addEventListener('lostpointercapture',e=>finish(e,true));
+ canvas.addEventListener('pointerleave',()=>{hover.hidden=true;});
  canvas.addEventListener('dblclick',e=>{e.preventDefault();showKeyboard();});
  canvas.addEventListener('wheel',e=>{if(!canMove()||!e.ctrlKey&&!e.metaKey)return;e.preventDefault();cam().zoom=Math.max(.25,Math.min(5,cam().zoom*Math.exp(-e.deltaY*.001)));changed();},{passive:false});
  canvas.addEventListener('keydown',e=>{if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;if(view==='main'){if(studioKey(e.key))e.preventDefault();}else if(canMove()&&viewKey(view,e.key,is3D()))e.preventDefault();});
@@ -735,7 +792,7 @@ async function restoreSettings(text){
  const raw=Object.fromEntries(['az','el','zoom','panX','panY'].map(k=>[k,C.number(map.get('camera.'+k))]));camera=C.validatedSettings({camera:raw},[]).camera;for(const q of ['xy','xz','yz'])sideCameras[q]=C.validatedSettings({camera:Object.fromEntries(['az','el','zoom','panX','panY'].map(k=>[k,C.number(map.get('camera.'+q+'.'+k))]))},[]).camera;syncCamera();
  root.zgSetUncertaintyDisplay?.(map.get('showSigma')!=='false',map.get('notation')==='parentheses'?'parentheses':'plusminus');await refresh();const i=Number(map.get('active'));if(Number.isInteger(i)&&i>=0&&i<prepared.length){active=i;set('active',i);}
  if(map.has('selected_point')){try{const id=JSON.parse(map.get('selected_point')),hits=prepared[active]?.prep.points.filter(p=>['id','source','state','Z','N','A'].every(k=>p.row[k]===id[k]))||[];if(hits.length===1)selected=hits[0];}catch(_){/* Invalid or absent original identity: do not substitute a different record. */}}
- showDetail();scheduleRender();
+ selectedView=v('exportView')||'main';showDetail();scheduleRender();
 }
 control.source.onchange=()=>changeSource(true);
 for(const k of ['x','y','z','xscale','yscale','zscale','xmin','xmax','ymin','ymax','zmin','zmax','colour','sizecol','weight','parity','measured','multi','common','extra1','extra2','extra3',...overlayKeys.map(x=>'ov-'+x[0])])control[k].onchange=requestRefresh;
@@ -779,7 +836,7 @@ async function init(){
 
 host.addEventListener('toggle',()=>{if(host.open){if(!ready)init();else if(!prepared.length&&!loading)changeSource(false);else scheduleRender();}});
 new MutationObserver(()=>{if(host.open&&!ready)init();}).observe(root,{attributes:true,attributeFilter:['data-chart-ready']});
-host.dataset.studioVersion='20261212-r11.1-landscape';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
+host.dataset.studioVersion='20261212-r11.2-guidance';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
 if(host.open)init();
 }
 function start(){try{mountStudio();}catch(e){const h=document.querySelector('[data-nc-studio]');if(h){h.dataset.studioState='error';h.dataset.studioPhase='mount';h.dataset.studioError=String(e?.message||e);const p=h.querySelector('[data-studio-content]');if(p)p.textContent='Nuclear Studio initialization failed: '+h.dataset.studioError;}console.error('Nuclear Studio mount:',e);}}
