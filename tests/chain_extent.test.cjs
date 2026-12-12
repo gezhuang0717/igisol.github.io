@@ -66,11 +66,12 @@ test('model export retains missing deformation and every model-only chart nucleu
   root:{querySelector:()=>button},X:{csv:(...args)=>saved.push(args)}};
  const layerStart=source.indexOf('  function chartMassSourceFor('),layerEnd=source.indexOf('  const D =',layerStart);
  assert.ok(layerStart>=0&&layerEnd>layerStart,'actual chart layer helpers must be present');
+ context.nzGate=require('../static/js/chain-plot.js').coordinateGate(false);context.USER={selectedByCoordinate:new Map(),byCoordinate:new Map(),typed:null};
  context.mode='me';
  const foregroundControl={checked:false},opacityControl={value:'0.30'};
  const exportButton=context.root.querySelector('[data-nc=csv]');
  context.root.querySelector=selector=>selector==='[name=nc-ame-foreground]'?foregroundControl:selector==='[name=nc-theory-opacity]'?opacityControl:selector==='[data-nc=csv]'?exportButton:null;
- vm.runInNewContext(source.slice(layerStart,layerEnd)+'\n'+source.slice(start,end)+'\n'+exportLine,context);
+ vm.runInNewContext(source.slice(layerStart,layerEnd)+'\n'+source.slice(start,end)+'\n'+source.slice(source.indexOf('  const importedExportHead='),source.indexOf('  root.querySelector("[data-nc=csv]").onclick'))+'\n'+exportLine,context);
  button.onclick();
  const [head,rows]=saved[0],b=head.indexOf('beta2_ktuy05'),m=head.indexOf('ME_keV_ktuy05');
  assert.equal(rows.length,2);assert.equal(rows[0][b],'');assert.equal(rows[1][b],'');
@@ -134,4 +135,24 @@ test('Rescale to whole fits actual selected points and leaves chain selection in
   const points=[...a.data,...a.models];assert.equal(domain.x0,Math.min(...points.map(p=>p.x))-1);assert.equal(domain.x1,Math.max(...points.map(p=>p.x))+1);
   assert.ok(points.every(p=>p.y-(p.e||0)>=domain.y0&&p.y+(p.e||0)<=domain.y1));
  }
+});
+
+
+test('unlisted imported chart coordinate has no fabricated evaluation or model mass',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync('static/js/nuclide-chart.js','utf8');
+ const C=require('../static/js/chain-plot.js'),S=require('../static/js/mass-surface.js'),button={},saved=[];
+ const imported=C.importedOnlyRows(new Map([[130260,0]]),new Map(),new Set(),()=>null)[0];
+ const context={EDITION:{ame:'AME2026',nubase:'NUBASE2026'},window:{ZGMassSurface:S},src:'ame',MOD:{},key:(z,n)=>z*1000+n,mode:'mine',filt:'all',
+ nzGate:C.coordinateGate(true,{nMin:260,nMax:260,zMin:130,zMax:130}),
+ USER:{selectedByCoordinate:new Map([[130260,{inputValue:0,inputSigma:0.1,inputUnit:'counts',state:'coordinate',label:'test',estimated:false}]]),byCoordinate:new Map([[130260,[{}]]]),typed:{reference:'synthetic test'}},
+ allRows:()=>[imported],pass:r=>C.inCoordinateGate(context.nzGate,r[0],r[1]),derived:()=>{throw Error('must not evaluate imported-only mass')},
+ root:{querySelector:s=>s==='[data-nc=csv]'?button:null},X:{csv:(...args)=>saved.push(args)}};
+ const start=source.indexOf('  const csvRow ='),end=source.indexOf('  root.querySelector("[name=nc-line-width]")',start);
+ const layerStart=source.indexOf('  function chartMassSourceFor('),layerEnd=source.indexOf('  const D =',layerStart);
+ const exp=source.slice(source.indexOf('  const importedExportHead='),source.indexOf('  root.querySelector("[data-nc=video]")'));
+ vm.runInNewContext(source.slice(layerStart,layerEnd)+'\n'+source.slice(start,end)+'\n'+exp,context);
+ button.onclick();const [h,rows]=saved[0];assert.equal(rows.length,1);assert.equal(rows[0].length,h.length);
+ const row=Object.fromEntries(h.map((k,i)=>[k,rows[0][i]]));
+ assert.equal(row.chart_layer,'imported_only');assert.equal(row.mass_evaluation,'');assert.equal(row.state_evaluation,'');assert.equal(row.ME_keV,'');
+ assert.equal(row.imported_value,0);assert.equal(row.imported_sigma,.1);assert.equal(row.imported_unit,'counts');assert.equal(row.nz_gate_enabled,true);assert.equal(row.gate_Z_min,130);
 });

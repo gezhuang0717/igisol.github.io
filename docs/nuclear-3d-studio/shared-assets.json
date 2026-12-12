@@ -1,7 +1,7 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "3f311da390da01d6c89f3e7d650b1971865d7add",
+  "canonical_source_commit": "6fa7ef7b42f5e89ad7d346b5ddd3818cb4450610",
   "release": "20261212-r6-nz-gate",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "b9f78eb5de4a24f876de853385991b1ec954feb0",
@@ -26,7 +26,12 @@
     "tests/nuclear_3d_weighted.test.cjs": "74ef317a90a3182f3f40e92db1cb05885fefabe1",
     "tests/nuclear_3d_comparison.test.cjs": "3385692cea2d419c8dc3a3dcb0818c741303d36a",
     "tests/chart_coordinate_gate.test.cjs": "71e2effce141de9eb0d7cdb34b49bf08025d7542",
-    "tests/chart_controls.test.cjs": "f5b4cba40517d55de8c8ec7f526051c738669dbe",
-    "tests/chart_source_provenance.test.cjs": "a1885c850c1c236f0783ddcc9ed1d0b67dfc2738"
+    "tests/chart_controls.test.cjs": "a6e902deeef8bd0877dcb424c21760dd45fda1db",
+    "tests/chart_source_provenance.test.cjs": "a1885c850c1c236f0783ddcc9ed1d0b67dfc2738",
+    "tests/chain_extent.test.cjs": "687b7f0ed14fa3f3153ab2baa0d64925f103d177",
+    "tests/chart_evaluation.test.cjs": "7a4fc271069563fa842c4b12f5c1cf1f631a3d0d",
+    "tests/nuclide_card.test.cjs": "8219ad1d71eafe64d75ce8fc6a2c699215781962",
+    "tests/chart_overlay_geometry.test.cjs": "89a30ebd9713cfcd9068a209b4eabc951e00afd8",
+    "tests/mobile_chart_navigation.test.cjs": "8f47b0e9ce03c78d8f6b30d93f93f3e22628cbdf"
   }
 }
