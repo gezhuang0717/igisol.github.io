@@ -1,0 +1,2749 @@
+{
+  "browser": "chromium",
+  "source_commit": "49f01d62978199d98ab11e73e77c5975a612cdd7",
+  "baseline": "a320e6a8cfb353339bd9f786a034268585c8d4c1",
+  "cases": [
+    {
+      "file": "chromium_after_e2_full_320.png",
+      "case": "e2_full",
+      "before": false,
+      "rows": 649,
+      "rendered": 649,
+      "width": 320,
+      "height": 560,
+      "span": [
+        243.29804712068488,
+        134.31875585804477
+      ],
+      "layout": {
+        "frame": {
+          "x": 9.6,
+          "y": 44.85,
+          "w": 300.8,
+          "h": 437.95
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            7.5,
+            156.5
+          ],
+          [
+            -18.5,
+            130.5
+          ],
+          [
+            0,
+            6917.1
+          ]
+        ],
+        "inner": {
+          "x": 36,
+          "y": 59.25,
+          "w": 248.00000000000003,
+          "h": 406.75
+        },
+        "fitBasis": "occupied geometry and axes",
+        "projectedBounds": {
+          "x0": 35.99999999999997,
+          "x1": 284,
+          "y0": 175.36302442661514,
+          "y1": 349.8869755733849
+        },
+        "fitFraction": {
+          "x": 1,
+          "y": 0.4290693328746645
+        },
+        "exteriorAxes": [
+          {
+            "axis": 0,
+            "start": [
+              7.5,
+              7.5,
+              0
+            ],
+            "end": [
+              156.5,
+              7.5,
+              0
+            ]
+          },
+          {
+            "axis": 1,
+            "start": [
+              156.5,
+              7.5,
+              0
+            ],
+            "end": [
+              156.5,
+              104.5,
+              0
+            ]
+          },
+          {
+            "axis": 2,
+            "start": [
+              7.5,
+              7.5,
+              0
+            ],
+            "end": [
+              7.5,
+              7.5,
+              6917.1
+            ]
+          }
+        ]
+      },
+      "finite": true,
+      "ni": {
+        "i": 42,
+        "j": 20,
+        "count": 1,
+        "sum": 2600,
+        "x_bin_mode": "integer-unit",
+        "y_bin_mode": "integer-unit",
+        "x_bin_width": 1,
+        "y_bin_width": 1,
+        "x0": 49.5,
+        "x1": 50.5,
+        "y0": 27.5,
+        "y1": 28.5,
+        "single_value": 2600,
+        "single_sigma": 33,
+        "single_label": "78Ni",
+        "single_id": "row-667",
+        "weightCount": 1,
+        "weightedMean": 2600,
+        "scaledWeight": 1,
+        "weightScale": 1,
+        "mean": 2600,
+        "median": 2600,
+        "min": 2600,
+        "max": 2600,
+        "std": null,
+        "value": 2600,
+        "value_status": "single",
+        "weightSum": 1,
+        "height": 2600,
+        "height_sigma": 33,
+        "height_statistic": "value",
+        "height_label": "E(2₁⁺) (keV)",
+        "x0Raw": 49.5,
+        "x1Raw": 50.5,
+        "y0Raw": 27.5,
+        "y1Raw": 28.5
+      },
+      "highlights": 1,
+      "count": 649,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_after_e2_region_320.png",
+      "case": "e2_region",
+      "before": false,
+      "rows": 144,
+      "rendered": 144,
+      "width": 320,
+      "height": 560,
+      "span": [
+        240.67910604269196,
+        136.03534261930503
+      ],
+      "layout": {
+        "frame": {
+          "x": 9.6,
+          "y": 44.85,
+          "w": 300.8,
+          "h": 437.95
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            25.5,
+            64.5
+          ],
+          [
+            10.5,
+            49.5
+          ],
+          [
+            0,
+            3831.96
+          ]
+        ],
+        "inner": {
+          "x": 36,
+          "y": 59.25,
+          "w": 248.00000000000003,
+          "h": 406.75
+        },
+        "fitBasis": "occupied geometry and axes",
+        "projectedBounds": {
+          "x0": 36.000000000000014,
+          "x1": 284,
+          "y0": 173.6193827837049,
+          "y1": 351.63061721629504
+        },
+        "fitFraction": {
+          "x": 0.9999999999999999,
+          "y": 0.43764286277219455
+        },
+        "exteriorAxes": [
+          {
+            "axis": 0,
+            "start": [
+              25.5,
+              17.5,
+              0
+            ],
+            "end": [
+              64.5,
+              17.5,
+              0
+            ]
+          },
+          {
+            "axis": 1,
+            "start": [
+              64.5,
+              17.5,
+              0
+            ],
+            "end": [
+              64.5,
+              42.5,
+              0
+            ]
+          },
+          {
+            "axis": 2,
+            "start": [
+              25.5,
+              17.5,
+              0
+            ],
+            "end": [
+              25.5,
+              17.5,
+              3831.96
+            ]
+          }
+        ]
+      },
+      "finite": true,
+      "ni": {
+        "i": 24,
+        "j": 10,
+        "count": 1,
+        "sum": 2600,
+        "x_bin_mode": "integer-unit",
+        "y_bin_mode": "integer-unit",
+        "x_bin_width": 1,
+        "y_bin_width": 1,
+        "x0": 49.5,
+        "x1": 50.5,
+        "y0": 27.5,
+        "y1": 28.5,
+        "single_value": 2600,
+        "single_sigma": 33,
+        "single_label": "78Ni",
+        "single_id": "row-667",
+        "weightCount": 1,
+        "weightedMean": 2600,
+        "scaledWeight": 1,
+        "weightScale": 1,
+        "mean": 2600,
+        "median": 2600,
+        "min": 2600,
+        "max": 2600,
+        "std": null,
+        "value": 2600,
+        "value_status": "single",
+        "weightSum": 1,
+        "height": 2600,
+        "height_sigma": 33,
+        "height_statistic": "value",
+        "height_label": "E(2₁⁺) (keV)",
+        "x0Raw": 49.5,
+        "x1Raw": 50.5,
+        "y0Raw": 27.5,
+        "y1Raw": 28.5
+      },
+      "highlights": 1,
+      "count": 144,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_after_sn_nz_320.png",
+      "case": "sn_nz",
+      "before": false,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 320,
+      "height": 560,
+      "span": [
+        237.20000000000005,
+        159.03181818181815
+      ],
+      "layout": {
+        "frame": {
+          "x": 9.6,
+          "y": 44.85,
+          "w": 300.8,
+          "h": 437.95
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            1,
+            177
+          ],
+          [
+            -29,
+            147
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ],
+        "inner": {
+          "x": 55.199999999999996,
+          "y": 64.65,
+          "w": 237.20000000000002,
+          "h": 383.34999999999997
+        },
+        "fitBasis": "physical domain",
+        "projectedBounds": {
+          "x0": 55.2,
+          "x1": 292.40000000000003,
+          "y0": 176.8090909090909,
+          "y1": 335.84090909090907
+        },
+        "fitFraction": {
+          "x": 1.0000000000000002,
+          "y": 0.4148475757970997
+        }
+      },
+      "finite": true,
+      "ni": null,
+      "highlights": 0,
+      "count": 0,
+      "missingHeight": 0,
+      "occupied_area_gain": 1.2905308201582482
+    },
+    {
+      "file": "chromium_after_sn_na_320.png",
+      "case": "sn_na",
+      "before": false,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 320,
+      "height": 560,
+      "span": [
+        229.48843537414962,
+        383.35
+      ],
+      "layout": {
+        "frame": {
+          "x": 9.6,
+          "y": 44.85,
+          "w": 300.8,
+          "h": 437.95
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            -58,
+            236
+          ],
+          [
+            1,
+            295
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ],
+        "inner": {
+          "x": 55.199999999999996,
+          "y": 64.65,
+          "w": 237.20000000000002,
+          "h": 383.34999999999997
+        },
+        "fitBasis": "physical domain",
+        "projectedBounds": {
+          "x0": 59.05578231292519,
+          "x1": 288.5442176870748,
+          "y0": 64.65,
+          "y1": 448
+        },
+        "fitFraction": {
+          "x": 0.967489187918,
+          "y": 1.0000000000000002
+        }
+      },
+      "finite": true,
+      "ni": null,
+      "highlights": 0,
+      "count": 0,
+      "missingHeight": 0,
+      "occupied_area_gain": 3.370776414853717
+    },
+    {
+      "file": "chromium_after_sn_za_320.png",
+      "case": "sn_za",
+      "before": false,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 320,
+      "height": 560,
+      "span": [
+        153.8615646258503,
+        383.35
+      ],
+      "layout": {
+        "frame": {
+          "x": 9.6,
+          "y": 44.85,
+          "w": 300.8,
+          "h": 437.95
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            -88,
+            206
+          ],
+          [
+            1,
+            295
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ],
+        "inner": {
+          "x": 55.199999999999996,
+          "y": 64.65,
+          "w": 237.20000000000002,
+          "h": 383.34999999999997
+        },
+        "fitBasis": "physical domain",
+        "projectedBounds": {
+          "x0": 96.86921768707485,
+          "x1": 250.73078231292516,
+          "y0": 64.65,
+          "y1": 448
+        },
+        "fitFraction": {
+          "x": 0.6486575237177499,
+          "y": 1.0000000000000002
+        }
+      },
+      "finite": true,
+      "ni": null,
+      "highlights": 0,
+      "count": 0,
+      "missingHeight": 0,
+      "occupied_area_gain": 3.370776414853717
+    },
+    {
+      "file": "chromium_after_sn_columns_320.png",
+      "case": "sn_columns",
+      "before": false,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 320,
+      "height": 560,
+      "span": [
+        246.40791447879053,
+        136.78535345871768
+      ],
+      "layout": {
+        "frame": {
+          "x": 9.6,
+          "y": 44.85,
+          "w": 300.8,
+          "h": 437.95
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            0.5,
+            177.5
+          ],
+          [
+            -29.5,
+            147.5
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ],
+        "inner": {
+          "x": 36,
+          "y": 59.25,
+          "w": 248.00000000000003,
+          "h": 406.75
+        },
+        "fitBasis": "occupied geometry and axes",
+        "projectedBounds": {
+          "x0": 35.99999999999996,
+          "x1": 284,
+          "y0": 175.3358301969085,
+          "y1": 349.9141698030915
+        },
+        "fitFraction": {
+          "x": 1.0000000000000002,
+          "y": 0.42920304758741984
+        },
+        "exteriorAxes": [
+          {
+            "axis": 0,
+            "start": [
+              0.5,
+              -0.5,
+              -2488
+            ],
+            "end": [
+              177.5,
+              -0.5,
+              -2488
+            ]
+          },
+          {
+            "axis": 1,
+            "start": [
+              177.5,
+              -0.5,
+              -2488
+            ],
+            "end": [
+              177.5,
+              118.5,
+              -2488
+            ]
+          },
+          {
+            "axis": 2,
+            "start": [
+              0.5,
+              -0.5,
+              -2488
+            ],
+            "end": [
+              0.5,
+              -0.5,
+              27715
+            ]
+          }
+        ]
+      },
+      "finite": true,
+      "ni": {
+        "i": 49,
+        "j": 28,
+        "count": 1,
+        "sum": 5601,
+        "x_bin_mode": "integer-unit",
+        "y_bin_mode": "integer-unit",
+        "x_bin_width": 1,
+        "y_bin_width": 1,
+        "x0": 49.5,
+        "x1": 50.5,
+        "y0": 27.5,
+        "y1": 28.5,
+        "single_value": 5601,
+        "single_sigma": 565,
+        "single_label": "78Ni",
+        "single_id": "row-609",
+        "weightCount": 1,
+        "weightedMean": 5601,
+        "scaledWeight": 1,
+        "weightScale": 1,
+        "mean": 5601,
+        "median": 5601,
+        "min": 5601,
+        "max": 5601,
+        "std": null,
+        "value": 5601,
+        "value_status": "single",
+        "weightSum": 1,
+        "height": 5601,
+        "height_sigma": 565,
+        "height_statistic": "value",
+        "height_label": "Sₙ (keV)",
+        "x0Raw": 49.5,
+        "x1Raw": 50.5,
+        "y0Raw": 27.5,
+        "y1Raw": 28.5
+      },
+      "highlights": 1,
+      "count": 3440,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_after_me_signed_320.png",
+      "case": "me_signed",
+      "before": false,
+      "rows": 3265,
+      "rendered": 3265,
+      "width": 320,
+      "height": 560,
+      "span": [
+        245.25360461466676,
+        136.40482380582876
+      ],
+      "layout": {
+        "frame": {
+          "x": 9.6,
+          "y": 44.85,
+          "w": 300.8,
+          "h": 437.95
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            -0.5,
+            177.5
+          ],
+          [
+            -30,
+            148
+          ],
+          [
+            -91652.843,
+            199320
+          ]
+        ],
+        "inner": {
+          "x": 36,
+          "y": 59.25,
+          "w": 248.00000000000003,
+          "h": 406.75
+        },
+        "fitBasis": "occupied geometry and axes",
+        "projectedBounds": {
+          "x0": 35.999999999999986,
+          "x1": 284,
+          "y0": 172.9516524663757,
+          "y1": 352.2983475336243
+        },
+        "fitFraction": {
+          "x": 0.9999999999999999,
+          "y": 0.4409261095691422
+        },
+        "exteriorAxes": [
+          {
+            "axis": 0,
+            "start": [
+              -0.5,
+              -0.5,
+              -91652.843
+            ],
+            "end": [
+              177.5,
+              -0.5,
+              -91652.843
+            ]
+          },
+          {
+            "axis": 1,
+            "start": [
+              177.5,
+              -0.5,
+              -91652.843
+            ],
+            "end": [
+              177.5,
+              118.5,
+              -91652.843
+            ]
+          },
+          {
+            "axis": 2,
+            "start": [
+              -0.5,
+              -0.5,
+              -91652.843
+            ],
+            "end": [
+              -0.5,
+              -0.5,
+              199320
+            ]
+          }
+        ]
+      },
+      "finite": true,
+      "ni": {
+        "i": 50,
+        "j": 28,
+        "count": 1,
+        "sum": -34880,
+        "x_bin_mode": "integer-unit",
+        "y_bin_mode": "integer-unit",
+        "x_bin_width": 1,
+        "y_bin_width": 1,
+        "x0": 49.5,
+        "x1": 50.5,
+        "y0": 27.5,
+        "y1": 28.5,
+        "single_value": -34880,
+        "single_sigma": 400,
+        "single_label": "78Ni",
+        "single_id": "row-590",
+        "weightCount": 1,
+        "weightedMean": -34880,
+        "scaledWeight": 1,
+        "weightScale": 1,
+        "mean": -34880,
+        "median": -34880,
+        "min": -34880,
+        "max": -34880,
+        "std": null,
+        "value": -34880,
+        "value_status": "single",
+        "weightSum": 1,
+        "height": -34880,
+        "height_sigma": 400,
+        "height_statistic": "value",
+        "height_label": "Mass excess (keV)",
+        "x0Raw": 49.5,
+        "x1Raw": 50.5,
+        "y0Raw": 27.5,
+        "y1Raw": 28.5
+      },
+      "highlights": 1,
+      "count": 3265,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_before_sn_nz_320.png",
+      "case": "sn_nz",
+      "before": true,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 320,
+      "height": 560,
+      "span": [
+        208.79999999999995,
+        139.9909090909091
+      ],
+      "layout": {
+        "frame": {
+          "x": 20.8,
+          "y": 103.63,
+          "w": 278.4,
+          "h": 355.16999999999996
+        },
+        "margin": 0.065,
+        "headerBottom": 70.83,
+        "legendReserve": 80.4,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            1,
+            177
+          ],
+          [
+            -29,
+            147
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ]
+      },
+      "finite": true,
+      "ni": null,
+      "highlights": 0,
+      "count": 0,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_before_sn_na_320.png",
+      "case": "sn_na",
+      "before": true,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 320,
+      "height": 560,
+      "span": [
+        124.99591836734693,
+        208.79999999999995
+      ],
+      "layout": {
+        "frame": {
+          "x": 20.8,
+          "y": 103.63,
+          "w": 278.4,
+          "h": 355.16999999999996
+        },
+        "margin": 0.065,
+        "headerBottom": 70.83,
+        "legendReserve": 80.4,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            -58,
+            236
+          ],
+          [
+            1,
+            295
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ]
+      },
+      "finite": true,
+      "ni": null,
+      "highlights": 0,
+      "count": 0,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_before_sn_za_320.png",
+      "case": "sn_za",
+      "before": true,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 320,
+      "height": 560,
+      "span": [
+        83.80408163265304,
+        208.79999999999995
+      ],
+      "layout": {
+        "frame": {
+          "x": 20.8,
+          "y": 103.63,
+          "w": 278.4,
+          "h": 355.16999999999996
+        },
+        "margin": 0.065,
+        "headerBottom": 70.83,
+        "legendReserve": 80.4,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            -88,
+            206
+          ],
+          [
+            1,
+            295
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ]
+      },
+      "finite": true,
+      "ni": null,
+      "highlights": 0,
+      "count": 0,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_after_e2_full_850.png",
+      "case": "e2_full",
+      "before": false,
+      "rows": 649,
+      "rendered": 649,
+      "width": 850,
+      "height": 620,
+      "span": [
+        625.5874791282373,
+        345.37117281173363
+      ],
+      "layout": {
+        "frame": {
+          "x": 18.599999999999998,
+          "y": 53.849999999999994,
+          "w": 812.8,
+          "h": 479.95
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            7.5,
+            156.5
+          ],
+          [
+            -18.5,
+            130.5
+          ],
+          [
+            0,
+            6917.1
+          ]
+        ],
+        "inner": {
+          "x": 45,
+          "y": 68.25,
+          "w": 760,
+          "h": 448.75
+        },
+        "fitBasis": "occupied geometry and axes",
+        "projectedBounds": {
+          "x0": 106.16124099663477,
+          "x1": 743.8387590033652,
+          "y0": 68.25000000000003,
+          "y1": 517
+        },
+        "fitFraction": {
+          "x": 0.8390493657983296,
+          "y": 1
+        },
+        "exteriorAxes": [
+          {
+            "axis": 0,
+            "start": [
+              7.5,
+              7.5,
+              0
+            ],
+            "end": [
+              156.5,
+              7.5,
+              0
+            ]
+          },
+          {
+            "axis": 1,
+            "start": [
+              156.5,
+              7.5,
+              0
+            ],
+            "end": [
+              156.5,
+              104.5,
+              0
+            ]
+          },
+          {
+            "axis": 2,
+            "start": [
+              7.5,
+              7.5,
+              0
+            ],
+            "end": [
+              7.5,
+              7.5,
+              6917.1
+            ]
+          }
+        ]
+      },
+      "finite": true,
+      "ni": {
+        "i": 42,
+        "j": 20,
+        "count": 1,
+        "sum": 2600,
+        "x_bin_mode": "integer-unit",
+        "y_bin_mode": "integer-unit",
+        "x_bin_width": 1,
+        "y_bin_width": 1,
+        "x0": 49.5,
+        "x1": 50.5,
+        "y0": 27.5,
+        "y1": 28.5,
+        "single_value": 2600,
+        "single_sigma": 33,
+        "single_label": "78Ni",
+        "single_id": "row-667",
+        "weightCount": 1,
+        "weightedMean": 2600,
+        "scaledWeight": 1,
+        "weightScale": 1,
+        "mean": 2600,
+        "median": 2600,
+        "min": 2600,
+        "max": 2600,
+        "std": null,
+        "value": 2600,
+        "value_status": "single",
+        "weightSum": 1,
+        "height": 2600,
+        "height_sigma": 33,
+        "height_statistic": "value",
+        "height_label": "E(2₁⁺) (keV)",
+        "x0Raw": 49.5,
+        "x1Raw": 50.5,
+        "y0Raw": 27.5,
+        "y1Raw": 28.5
+      },
+      "highlights": 1,
+      "count": 649,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_after_e2_region_850.png",
+      "case": "e2_region",
+      "before": false,
+      "rows": 144,
+      "rendered": 144,
+      "width": 850,
+      "height": 620,
+      "span": [
+        606.7299582575367,
+        342.9326255446543
+      ],
+      "layout": {
+        "frame": {
+          "x": 18.599999999999998,
+          "y": 53.849999999999994,
+          "w": 812.8,
+          "h": 479.95
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            25.5,
+            64.5
+          ],
+          [
+            10.5,
+            49.5
+          ],
+          [
+            0,
+            3831.96
+          ]
+        ],
+        "inner": {
+          "x": 45,
+          "y": 68.25,
+          "w": 760,
+          "h": 448.75
+        },
+        "fitBasis": "occupied geometry and axes",
+        "projectedBounds": {
+          "x0": 112.40736966760483,
+          "x1": 737.5926303323952,
+          "y0": 68.25,
+          "y1": 517
+        },
+        "fitFraction": {
+          "x": 0.8226121850852505,
+          "y": 1
+        },
+        "exteriorAxes": [
+          {
+            "axis": 0,
+            "start": [
+              25.5,
+              17.5,
+              0
+            ],
+            "end": [
+              64.5,
+              17.5,
+              0
+            ]
+          },
+          {
+            "axis": 1,
+            "start": [
+              64.5,
+              17.5,
+              0
+            ],
+            "end": [
+              64.5,
+              42.5,
+              0
+            ]
+          },
+          {
+            "axis": 2,
+            "start": [
+              25.5,
+              17.5,
+              0
+            ],
+            "end": [
+              25.5,
+              17.5,
+              3831.96
+            ]
+          }
+        ]
+      },
+      "finite": true,
+      "ni": {
+        "i": 24,
+        "j": 10,
+        "count": 1,
+        "sum": 2600,
+        "x_bin_mode": "integer-unit",
+        "y_bin_mode": "integer-unit",
+        "x_bin_width": 1,
+        "y_bin_width": 1,
+        "x0": 49.5,
+        "x1": 50.5,
+        "y0": 27.5,
+        "y1": 28.5,
+        "single_value": 2600,
+        "single_sigma": 33,
+        "single_label": "78Ni",
+        "single_id": "row-667",
+        "weightCount": 1,
+        "weightedMean": 2600,
+        "scaledWeight": 1,
+        "weightScale": 1,
+        "mean": 2600,
+        "median": 2600,
+        "min": 2600,
+        "max": 2600,
+        "std": null,
+        "value": 2600,
+        "value_status": "single",
+        "weightSum": 1,
+        "height": 2600,
+        "height_sigma": 33,
+        "height_statistic": "value",
+        "height_label": "E(2₁⁺) (keV)",
+        "x0Raw": 49.5,
+        "x1Raw": 50.5,
+        "y0Raw": 27.5,
+        "y1Raw": 28.5
+      },
+      "highlights": 1,
+      "count": 144,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_after_sn_nz_850.png",
+      "case": "sn_nz",
+      "before": false,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 850,
+      "height": 620,
+      "span": [
+        634.4203389830509,
+        425.35
+      ],
+      "layout": {
+        "frame": {
+          "x": 18.599999999999998,
+          "y": 53.849999999999994,
+          "w": 812.8,
+          "h": 479.95
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            1,
+            177
+          ],
+          [
+            -29,
+            147
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ],
+        "inner": {
+          "x": 64.19999999999999,
+          "y": 73.64999999999999,
+          "w": 749.1999999999999,
+          "h": 425.34999999999997
+        },
+        "fitBasis": "physical domain",
+        "projectedBounds": {
+          "x0": 121.5898305084745,
+          "x1": 756.0101694915254,
+          "y0": 73.65,
+          "y1": 499
+        },
+        "fitFraction": {
+          "x": 0.8467970354819153,
+          "y": 1.0000000000000002
+        }
+      },
+      "finite": true,
+      "ni": null,
+      "highlights": 0,
+      "count": 0,
+      "missingHeight": 0,
+      "occupied_area_gain": 3.7916249777932602
+    },
+    {
+      "file": "chromium_after_sn_na_850.png",
+      "case": "sn_na",
+      "before": false,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 850,
+      "height": 620,
+      "span": [
+        254.63129251700684,
+        425.35
+      ],
+      "layout": {
+        "frame": {
+          "x": 18.599999999999998,
+          "y": 53.849999999999994,
+          "w": 812.8,
+          "h": 479.95
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            -58,
+            236
+          ],
+          [
+            1,
+            295
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ],
+        "inner": {
+          "x": 64.19999999999999,
+          "y": 73.64999999999999,
+          "w": 749.1999999999999,
+          "h": 425.34999999999997
+        },
+        "fitBasis": "physical domain",
+        "projectedBounds": {
+          "x0": 311.48435374149653,
+          "x1": 566.1156462585034,
+          "y0": 73.65,
+          "y1": 499
+        },
+        "fitFraction": {
+          "x": 0.33987091900294564,
+          "y": 1.0000000000000002
+        }
+      },
+      "finite": true,
+      "ni": null,
+      "highlights": 0,
+      "count": 0,
+      "missingHeight": 0,
+      "occupied_area_gain": 1.7043706802296403
+    },
+    {
+      "file": "chromium_after_sn_za_850.png",
+      "case": "sn_za",
+      "before": false,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 850,
+      "height": 620,
+      "span": [
+        170.71870748299312,
+        425.35
+      ],
+      "layout": {
+        "frame": {
+          "x": 18.599999999999998,
+          "y": 53.849999999999994,
+          "w": 812.8,
+          "h": 479.95
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            -88,
+            206
+          ],
+          [
+            1,
+            295
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ],
+        "inner": {
+          "x": 64.19999999999999,
+          "y": 73.64999999999999,
+          "w": 749.1999999999999,
+          "h": 425.34999999999997
+        },
+        "fitBasis": "physical domain",
+        "projectedBounds": {
+          "x0": 353.44064625850336,
+          "x1": 524.1593537414965,
+          "y0": 73.65,
+          "y1": 499
+        },
+        "fitFraction": {
+          "x": 0.2278680025133384,
+          "y": 1.0000000000000002
+        }
+      },
+      "finite": true,
+      "ni": null,
+      "highlights": 0,
+      "count": 0,
+      "missingHeight": 0,
+      "occupied_area_gain": 1.7043706802296397
+    },
+    {
+      "file": "chromium_after_sn_columns_850.png",
+      "case": "sn_columns",
+      "before": false,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 850,
+      "height": 620,
+      "span": [
+        633.3864319697141,
+        351.60391319488514
+      ],
+      "layout": {
+        "frame": {
+          "x": 18.599999999999998,
+          "y": 53.849999999999994,
+          "w": 812.8,
+          "h": 479.95
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            0.5,
+            177.5
+          ],
+          [
+            -29.5,
+            147.5
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ],
+        "inner": {
+          "x": 45,
+          "y": 68.25,
+          "w": 760,
+          "h": 448.75
+        },
+        "fitBasis": "occupied geometry and axes",
+        "projectedBounds": {
+          "x0": 106.26057261442043,
+          "x1": 743.7394273855796,
+          "y0": 68.24999999999997,
+          "y1": 517
+        },
+        "fitFraction": {
+          "x": 0.8387879668041568,
+          "y": 1
+        },
+        "exteriorAxes": [
+          {
+            "axis": 0,
+            "start": [
+              0.5,
+              -0.5,
+              -2488
+            ],
+            "end": [
+              177.5,
+              -0.5,
+              -2488
+            ]
+          },
+          {
+            "axis": 1,
+            "start": [
+              177.5,
+              -0.5,
+              -2488
+            ],
+            "end": [
+              177.5,
+              118.5,
+              -2488
+            ]
+          },
+          {
+            "axis": 2,
+            "start": [
+              0.5,
+              -0.5,
+              -2488
+            ],
+            "end": [
+              0.5,
+              -0.5,
+              27715
+            ]
+          }
+        ]
+      },
+      "finite": true,
+      "ni": {
+        "i": 49,
+        "j": 28,
+        "count": 1,
+        "sum": 5601,
+        "x_bin_mode": "integer-unit",
+        "y_bin_mode": "integer-unit",
+        "x_bin_width": 1,
+        "y_bin_width": 1,
+        "x0": 49.5,
+        "x1": 50.5,
+        "y0": 27.5,
+        "y1": 28.5,
+        "single_value": 5601,
+        "single_sigma": 565,
+        "single_label": "78Ni",
+        "single_id": "row-609",
+        "weightCount": 1,
+        "weightedMean": 5601,
+        "scaledWeight": 1,
+        "weightScale": 1,
+        "mean": 5601,
+        "median": 5601,
+        "min": 5601,
+        "max": 5601,
+        "std": null,
+        "value": 5601,
+        "value_status": "single",
+        "weightSum": 1,
+        "height": 5601,
+        "height_sigma": 565,
+        "height_statistic": "value",
+        "height_label": "Sₙ (keV)",
+        "x0Raw": 49.5,
+        "x1Raw": 50.5,
+        "y0Raw": 27.5,
+        "y1Raw": 28.5
+      },
+      "highlights": 1,
+      "count": 3440,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_after_me_signed_850.png",
+      "case": "me_signed",
+      "before": false,
+      "rows": 3265,
+      "rendered": 3265,
+      "width": 850,
+      "height": 620,
+      "span": [
+        613.6581163626354,
+        341.3035554400012
+      ],
+      "layout": {
+        "frame": {
+          "x": 18.599999999999998,
+          "y": 53.849999999999994,
+          "w": 812.8,
+          "h": 479.95
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            -0.5,
+            177.5
+          ],
+          [
+            -30,
+            148
+          ],
+          [
+            -91652.843,
+            199320
+          ]
+        ],
+        "inner": {
+          "x": 45,
+          "y": 68.25,
+          "w": 760,
+          "h": 448.75
+        },
+        "fitBasis": "occupied geometry and axes",
+        "projectedBounds": {
+          "x0": 114.73501307545632,
+          "x1": 735.2649869245437,
+          "y0": 68.24999999999994,
+          "y1": 517
+        },
+        "fitFraction": {
+          "x": 0.8164868076961675,
+          "y": 1.0000000000000002
+        },
+        "exteriorAxes": [
+          {
+            "axis": 0,
+            "start": [
+              -0.5,
+              -0.5,
+              -91652.843
+            ],
+            "end": [
+              177.5,
+              -0.5,
+              -91652.843
+            ]
+          },
+          {
+            "axis": 1,
+            "start": [
+              177.5,
+              -0.5,
+              -91652.843
+            ],
+            "end": [
+              177.5,
+              118.5,
+              -91652.843
+            ]
+          },
+          {
+            "axis": 2,
+            "start": [
+              -0.5,
+              -0.5,
+              -91652.843
+            ],
+            "end": [
+              -0.5,
+              -0.5,
+              199320
+            ]
+          }
+        ]
+      },
+      "finite": true,
+      "ni": {
+        "i": 50,
+        "j": 28,
+        "count": 1,
+        "sum": -34880,
+        "x_bin_mode": "integer-unit",
+        "y_bin_mode": "integer-unit",
+        "x_bin_width": 1,
+        "y_bin_width": 1,
+        "x0": 49.5,
+        "x1": 50.5,
+        "y0": 27.5,
+        "y1": 28.5,
+        "single_value": -34880,
+        "single_sigma": 400,
+        "single_label": "78Ni",
+        "single_id": "row-590",
+        "weightCount": 1,
+        "weightedMean": -34880,
+        "scaledWeight": 1,
+        "weightScale": 1,
+        "mean": -34880,
+        "median": -34880,
+        "min": -34880,
+        "max": -34880,
+        "std": null,
+        "value": -34880,
+        "value_status": "single",
+        "weightSum": 1,
+        "height": -34880,
+        "height_sigma": 400,
+        "height_statistic": "value",
+        "height_label": "Mass excess (keV)",
+        "x0Raw": 49.5,
+        "x1Raw": 50.5,
+        "y0Raw": 27.5,
+        "y1Raw": 28.5
+      },
+      "highlights": 1,
+      "count": 3265,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_before_sn_nz_850.png",
+      "case": "sn_nz",
+      "before": true,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 850,
+      "height": 620,
+      "span": [
+        325.81,
+        218.44079545454542
+      ],
+      "layout": {
+        "frame": {
+          "x": 55.25,
+          "y": 120.14,
+          "w": 739.5,
+          "h": 364.21000000000004
+        },
+        "margin": 0.065,
+        "headerBottom": 52.89,
+        "legendReserve": 80.4,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            1,
+            177
+          ],
+          [
+            -29,
+            147
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ]
+      },
+      "finite": true,
+      "ni": null,
+      "highlights": 0,
+      "count": 0,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_before_sn_na_850.png",
+      "case": "sn_na",
+      "before": true,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 850,
+      "height": 620,
+      "span": [
+        195.04272108843543,
+        325.81000000000006
+      ],
+      "layout": {
+        "frame": {
+          "x": 55.25,
+          "y": 120.14,
+          "w": 739.5,
+          "h": 364.21000000000004
+        },
+        "margin": 0.065,
+        "headerBottom": 52.89,
+        "legendReserve": 80.4,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            -58,
+            236
+          ],
+          [
+            1,
+            295
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ]
+      },
+      "finite": true,
+      "ni": null,
+      "highlights": 0,
+      "count": 0,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_before_sn_za_850.png",
+      "case": "sn_za",
+      "before": true,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 850,
+      "height": 620,
+      "span": [
+        130.76727891156463,
+        325.81000000000006
+      ],
+      "layout": {
+        "frame": {
+          "x": 55.25,
+          "y": 120.14,
+          "w": 739.5,
+          "h": 364.21000000000004
+        },
+        "margin": 0.065,
+        "headerBottom": 52.89,
+        "legendReserve": 80.4,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            -88,
+            206
+          ],
+          [
+            1,
+            295
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ]
+      },
+      "finite": true,
+      "ni": null,
+      "highlights": 0,
+      "count": 0,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_after_e2_full_1440.png",
+      "case": "e2_full",
+      "before": false,
+      "rows": 649,
+      "rendered": 649,
+      "width": 1440,
+      "height": 760,
+      "span": [
+        809.0466707789919,
+        446.654395858027
+      ],
+      "layout": {
+        "frame": {
+          "x": 22.8,
+          "y": 58.05,
+          "w": 1394.4,
+          "h": 611.55
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            7.5,
+            156.5
+          ],
+          [
+            -18.5,
+            130.5
+          ],
+          [
+            0,
+            6917.1
+          ]
+        ],
+        "inner": {
+          "x": 49.2,
+          "y": 72.44999999999999,
+          "w": 1341.6,
+          "h": 580.35
+        },
+        "fitBasis": "occupied geometry and axes",
+        "projectedBounds": {
+          "x0": 307.6588884955922,
+          "x1": 1132.3411115044078,
+          "y0": 72.45000000000005,
+          "y1": 652.8
+        },
+        "fitFraction": {
+          "x": 0.6147005240077635,
+          "y": 0.9999999999999998
+        },
+        "exteriorAxes": [
+          {
+            "axis": 0,
+            "start": [
+              7.5,
+              7.5,
+              0
+            ],
+            "end": [
+              156.5,
+              7.5,
+              0
+            ]
+          },
+          {
+            "axis": 1,
+            "start": [
+              156.5,
+              7.5,
+              0
+            ],
+            "end": [
+              156.5,
+              104.5,
+              0
+            ]
+          },
+          {
+            "axis": 2,
+            "start": [
+              7.5,
+              7.5,
+              0
+            ],
+            "end": [
+              7.5,
+              7.5,
+              6917.1
+            ]
+          }
+        ]
+      },
+      "finite": true,
+      "ni": {
+        "i": 42,
+        "j": 20,
+        "count": 1,
+        "sum": 2600,
+        "x_bin_mode": "integer-unit",
+        "y_bin_mode": "integer-unit",
+        "x_bin_width": 1,
+        "y_bin_width": 1,
+        "x0": 49.5,
+        "x1": 50.5,
+        "y0": 27.5,
+        "y1": 28.5,
+        "single_value": 2600,
+        "single_sigma": 33,
+        "single_label": "78Ni",
+        "single_id": "row-667",
+        "weightCount": 1,
+        "weightedMean": 2600,
+        "scaledWeight": 1,
+        "weightScale": 1,
+        "mean": 2600,
+        "median": 2600,
+        "min": 2600,
+        "max": 2600,
+        "std": null,
+        "value": 2600,
+        "value_status": "single",
+        "weightSum": 1,
+        "height": 2600,
+        "height_sigma": 33,
+        "height_statistic": "value",
+        "height_label": "E(2₁⁺) (keV)",
+        "x0Raw": 49.5,
+        "x1Raw": 50.5,
+        "y0Raw": 27.5,
+        "y1Raw": 28.5
+      },
+      "highlights": 1,
+      "count": 649,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_after_e2_region_1440.png",
+      "case": "e2_region",
+      "before": false,
+      "rows": 144,
+      "rendered": 144,
+      "width": 1440,
+      "height": 760,
+      "span": [
+        784.65901119724,
+        443.50072252889174
+      ],
+      "layout": {
+        "frame": {
+          "x": 22.8,
+          "y": 58.05,
+          "w": 1394.4,
+          "h": 611.55
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            25.5,
+            64.5
+          ],
+          [
+            10.5,
+            49.5
+          ],
+          [
+            0,
+            3831.96
+          ]
+        ],
+        "inner": {
+          "x": 49.2,
+          "y": 72.44999999999999,
+          "w": 1341.6,
+          "h": 580.35
+        },
+        "fitBasis": "occupied geometry and axes",
+        "projectedBounds": {
+          "x0": 315.7367509450572,
+          "x1": 1124.263249054943,
+          "y0": 72.44999999999993,
+          "y1": 652.8
+        },
+        "fitFraction": {
+          "x": 0.6026583915547747,
+          "y": 1
+        },
+        "exteriorAxes": [
+          {
+            "axis": 0,
+            "start": [
+              25.5,
+              17.5,
+              0
+            ],
+            "end": [
+              64.5,
+              17.5,
+              0
+            ]
+          },
+          {
+            "axis": 1,
+            "start": [
+              64.5,
+              17.5,
+              0
+            ],
+            "end": [
+              64.5,
+              42.5,
+              0
+            ]
+          },
+          {
+            "axis": 2,
+            "start": [
+              25.5,
+              17.5,
+              0
+            ],
+            "end": [
+              25.5,
+              17.5,
+              3831.96
+            ]
+          }
+        ]
+      },
+      "finite": true,
+      "ni": {
+        "i": 24,
+        "j": 10,
+        "count": 1,
+        "sum": 2600,
+        "x_bin_mode": "integer-unit",
+        "y_bin_mode": "integer-unit",
+        "x_bin_width": 1,
+        "y_bin_width": 1,
+        "x0": 49.5,
+        "x1": 50.5,
+        "y0": 27.5,
+        "y1": 28.5,
+        "single_value": 2600,
+        "single_sigma": 33,
+        "single_label": "78Ni",
+        "single_id": "row-667",
+        "weightCount": 1,
+        "weightedMean": 2600,
+        "scaledWeight": 1,
+        "weightScale": 1,
+        "mean": 2600,
+        "median": 2600,
+        "min": 2600,
+        "max": 2600,
+        "std": null,
+        "value": 2600,
+        "value_status": "single",
+        "weightSum": 1,
+        "height": 2600,
+        "height_sigma": 33,
+        "height_statistic": "value",
+        "height_label": "E(2₁⁺) (keV)",
+        "x0Raw": 49.5,
+        "x1Raw": 50.5,
+        "y0Raw": 27.5,
+        "y1Raw": 28.5
+      },
+      "highlights": 1,
+      "count": 144,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_after_sn_nz_1440.png",
+      "case": "sn_nz",
+      "before": false,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 1440,
+      "height": 760,
+      "span": [
+        830.7050847457629,
+        556.95
+      ],
+      "layout": {
+        "frame": {
+          "x": 22.8,
+          "y": 58.05,
+          "w": 1394.4,
+          "h": 611.55
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            1,
+            177
+          ],
+          [
+            -29,
+            147
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ],
+        "inner": {
+          "x": 68.39999999999999,
+          "y": 77.85,
+          "w": 1330.8000000000002,
+          "h": 556.95
+        },
+        "fitBasis": "physical domain",
+        "projectedBounds": {
+          "x0": 318.4474576271186,
+          "x1": 1149.1525423728815,
+          "y0": 77.85000000000002,
+          "y1": 634.8000000000001
+        },
+        "fitFraction": {
+          "x": 0.6242148217205912,
+          "y": 1
+        }
+      },
+      "finite": true,
+      "ni": null,
+      "highlights": 0,
+      "count": 0,
+      "missingHeight": 0,
+      "occupied_area_gain": 4.557733770050722
+    },
+    {
+      "file": "chromium_after_sn_na_1440.png",
+      "case": "sn_na",
+      "before": false,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 1440,
+      "height": 760,
+      "span": [
+        333.4122448979592,
+        556.95
+      ],
+      "layout": {
+        "frame": {
+          "x": 22.8,
+          "y": 58.05,
+          "w": 1394.4,
+          "h": 611.55
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            -58,
+            236
+          ],
+          [
+            1,
+            295
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ],
+        "inner": {
+          "x": 68.39999999999999,
+          "y": 77.85,
+          "w": 1330.8000000000002,
+          "h": 556.95
+        },
+        "fitBasis": "physical domain",
+        "projectedBounds": {
+          "x0": 567.0938775510205,
+          "x1": 900.5061224489797,
+          "y0": 77.85000000000002,
+          "y1": 634.8000000000001
+        },
+        "fitFraction": {
+          "x": 0.250535200554523,
+          "y": 1
+        }
+      },
+      "finite": true,
+      "ni": null,
+      "highlights": 0,
+      "count": 0,
+      "missingHeight": 0,
+      "occupied_area_gain": 2.0487437052616957
+    },
+    {
+      "file": "chromium_after_sn_za_1440.png",
+      "case": "sn_za",
+      "before": false,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 1440,
+      "height": 760,
+      "span": [
+        223.53775510204082,
+        556.95
+      ],
+      "layout": {
+        "frame": {
+          "x": 22.8,
+          "y": 58.05,
+          "w": 1394.4,
+          "h": 611.55
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            -88,
+            206
+          ],
+          [
+            1,
+            295
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ],
+        "inner": {
+          "x": 68.39999999999999,
+          "y": 77.85,
+          "w": 1330.8000000000002,
+          "h": 556.95
+        },
+        "fitBasis": "physical domain",
+        "projectedBounds": {
+          "x0": 622.0311224489797,
+          "x1": 845.5688775510205,
+          "y0": 77.85000000000002,
+          "y1": 634.8000000000001
+        },
+        "fitFraction": {
+          "x": 0.16797246400814606,
+          "y": 1
+        }
+      },
+      "finite": true,
+      "ni": null,
+      "highlights": 0,
+      "count": 0,
+      "missingHeight": 0,
+      "occupied_area_gain": 2.0487437052616952
+    },
+    {
+      "file": "chromium_after_sn_columns_1440.png",
+      "case": "sn_columns",
+      "before": false,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 1440,
+      "height": 760,
+      "span": [
+        819.132737144565,
+        454.71494378306767
+      ],
+      "layout": {
+        "frame": {
+          "x": 22.8,
+          "y": 58.05,
+          "w": 1394.4,
+          "h": 611.55
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            0.5,
+            177.5
+          ],
+          [
+            -29.5,
+            147.5
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ],
+        "inner": {
+          "x": 49.2,
+          "y": 72.44999999999999,
+          "w": 1341.6,
+          "h": 580.35
+        },
+        "fitBasis": "occupied geometry and axes",
+        "projectedBounds": {
+          "x0": 307.78735000953515,
+          "x1": 1132.2126499904648,
+          "y0": 72.44999999999993,
+          "y1": 652.8
+        },
+        "fitFraction": {
+          "x": 0.6145090190674789,
+          "y": 1
+        },
+        "exteriorAxes": [
+          {
+            "axis": 0,
+            "start": [
+              0.5,
+              -0.5,
+              -2488
+            ],
+            "end": [
+              177.5,
+              -0.5,
+              -2488
+            ]
+          },
+          {
+            "axis": 1,
+            "start": [
+              177.5,
+              -0.5,
+              -2488
+            ],
+            "end": [
+              177.5,
+              118.5,
+              -2488
+            ]
+          },
+          {
+            "axis": 2,
+            "start": [
+              0.5,
+              -0.5,
+              -2488
+            ],
+            "end": [
+              0.5,
+              -0.5,
+              27715
+            ]
+          }
+        ]
+      },
+      "finite": true,
+      "ni": {
+        "i": 49,
+        "j": 28,
+        "count": 1,
+        "sum": 5601,
+        "x_bin_mode": "integer-unit",
+        "y_bin_mode": "integer-unit",
+        "x_bin_width": 1,
+        "y_bin_width": 1,
+        "x0": 49.5,
+        "x1": 50.5,
+        "y0": 27.5,
+        "y1": 28.5,
+        "single_value": 5601,
+        "single_sigma": 565,
+        "single_label": "78Ni",
+        "single_id": "row-609",
+        "weightCount": 1,
+        "weightedMean": 5601,
+        "scaledWeight": 1,
+        "weightScale": 1,
+        "mean": 5601,
+        "median": 5601,
+        "min": 5601,
+        "max": 5601,
+        "std": null,
+        "value": 5601,
+        "value_status": "single",
+        "weightSum": 1,
+        "height": 5601,
+        "height_sigma": 565,
+        "height_statistic": "value",
+        "height_label": "Sₙ (keV)",
+        "x0Raw": 49.5,
+        "x1Raw": 50.5,
+        "y0Raw": 27.5,
+        "y1Raw": 28.5
+      },
+      "highlights": 1,
+      "count": 3440,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_after_me_signed_1440.png",
+      "case": "me_signed",
+      "before": false,
+      "rows": 3265,
+      "rendered": 3265,
+      "width": 1440,
+      "height": 760,
+      "span": [
+        793.6189143867531,
+        441.3939128681999
+      ],
+      "layout": {
+        "frame": {
+          "x": 22.8,
+          "y": 58.05,
+          "w": 1394.4,
+          "h": 611.55
+        },
+        "margin": 0.03,
+        "headerBottom": 35.25,
+        "legendReserve": 67.6,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            -0.5,
+            177.5
+          ],
+          [
+            -30,
+            148
+          ],
+          [
+            -91652.843,
+            199320
+          ]
+        ],
+        "inner": {
+          "x": 49.2,
+          "y": 72.44999999999999,
+          "w": 1341.6,
+          "h": 580.35
+        },
+        "fitBasis": "occupied geometry and axes",
+        "projectedBounds": {
+          "x0": 318.74699685424196,
+          "x1": 1121.2530031457582,
+          "y0": 72.44999999999993,
+          "y1": 652.8
+        },
+        "fitFraction": {
+          "x": 0.5981708454766818,
+          "y": 1
+        },
+        "exteriorAxes": [
+          {
+            "axis": 0,
+            "start": [
+              -0.5,
+              -0.5,
+              -91652.843
+            ],
+            "end": [
+              177.5,
+              -0.5,
+              -91652.843
+            ]
+          },
+          {
+            "axis": 1,
+            "start": [
+              177.5,
+              -0.5,
+              -91652.843
+            ],
+            "end": [
+              177.5,
+              118.5,
+              -91652.843
+            ]
+          },
+          {
+            "axis": 2,
+            "start": [
+              -0.5,
+              -0.5,
+              -91652.843
+            ],
+            "end": [
+              -0.5,
+              -0.5,
+              199320
+            ]
+          }
+        ]
+      },
+      "finite": true,
+      "ni": {
+        "i": 50,
+        "j": 28,
+        "count": 1,
+        "sum": -34880,
+        "x_bin_mode": "integer-unit",
+        "y_bin_mode": "integer-unit",
+        "x_bin_width": 1,
+        "y_bin_width": 1,
+        "x0": 49.5,
+        "x1": 50.5,
+        "y0": 27.5,
+        "y1": 28.5,
+        "single_value": -34880,
+        "single_sigma": 400,
+        "single_label": "78Ni",
+        "single_id": "row-590",
+        "weightCount": 1,
+        "weightedMean": -34880,
+        "scaledWeight": 1,
+        "weightScale": 1,
+        "mean": -34880,
+        "median": -34880,
+        "min": -34880,
+        "max": -34880,
+        "std": null,
+        "value": -34880,
+        "value_status": "single",
+        "weightSum": 1,
+        "height": -34880,
+        "height_sigma": 400,
+        "height_statistic": "value",
+        "height_label": "Mass excess (keV)",
+        "x0Raw": 49.5,
+        "x1Raw": 50.5,
+        "y0Raw": 27.5,
+        "y1Raw": 28.5
+      },
+      "highlights": 1,
+      "count": 3265,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_before_sn_nz_1440.png",
+      "case": "sn_nz",
+      "before": true,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 1440,
+      "height": 760,
+      "span": [
+        389.1100000000001,
+        260.88056818181815
+      ],
+      "layout": {
+        "frame": {
+          "x": 93.60000000000001,
+          "y": 158.49,
+          "w": 1252.8,
+          "h": 427.51
+        },
+        "margin": 0.065,
+        "headerBottom": 52.89,
+        "legendReserve": 80.4,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            1,
+            177
+          ],
+          [
+            -29,
+            147
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ]
+      },
+      "finite": true,
+      "ni": null,
+      "highlights": 0,
+      "count": 0,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_before_sn_na_1440.png",
+      "case": "sn_na",
+      "before": true,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 1440,
+      "height": 760,
+      "span": [
+        232.93659863945572,
+        389.10999999999996
+      ],
+      "layout": {
+        "frame": {
+          "x": 93.60000000000001,
+          "y": 158.49,
+          "w": 1252.8,
+          "h": 427.51
+        },
+        "margin": 0.065,
+        "headerBottom": 52.89,
+        "legendReserve": 80.4,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            -58,
+            236
+          ],
+          [
+            1,
+            295
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ]
+      },
+      "finite": true,
+      "ni": null,
+      "highlights": 0,
+      "count": 0,
+      "missingHeight": 0
+    },
+    {
+      "file": "chromium_before_sn_za_1440.png",
+      "case": "sn_za",
+      "before": true,
+      "rows": 3440,
+      "rendered": 3440,
+      "width": 1440,
+      "height": 760,
+      "span": [
+        156.17340136054418,
+        389.10999999999996
+      ],
+      "layout": {
+        "frame": {
+          "x": 93.60000000000001,
+          "y": 158.49,
+          "w": 1252.8,
+          "h": 427.51
+        },
+        "margin": 0.065,
+        "headerBottom": 52.89,
+        "legendReserve": 80.4,
+        "equalNuclear": true,
+        "equalAxes": [
+          0,
+          1
+        ],
+        "displayDomains": [
+          [
+            -88,
+            206
+          ],
+          [
+            1,
+            295
+          ],
+          [
+            -2488,
+            27715
+          ]
+        ]
+      },
+      "finite": true,
+      "ni": null,
+      "highlights": 0,
+      "count": 0,
+      "missingHeight": 0
+    }
+  ]
+}
