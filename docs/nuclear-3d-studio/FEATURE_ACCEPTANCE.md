@@ -47,3 +47,9 @@ R3 Actions run 48977091866 produced a timeout despite its Chromium diagnostics r
 
 ## R5 unified browser gate
 Preserves all R4 point-provenance and weight-status assertions, plus source- and revision-aware DOM polling and a complete 14-mode sweep on each desktop/mobile/CoN_PT case. This candidate intentionally retains both preceding branch histories. Production acceptance is not implied by this record.
+
+## R6 optional chart coordinate gate and visual layers (candidate)
+- N/Z gate is initially off; integer inclusive limits, blank endpoints open. Invalid edits retain the last valid selection. Gate applies to chart, chain, Studio and their selected scientific exports, never to the full input mass tables used by separation-energy and drip-boundary calculations.
+- Checked by default: mass-source background boxes in My Data, missing-value boxes, and the master switch for already selected drip lines. They affect presentation only. Individual Sₙ, S₂ₙ, Sₚ and S₂ₚ selections remain unchanged when master is off.
+- Optional unlisted lattice outlines require all four finite bounds and at most 40,000 lattice sites; no artificial masses, uncertainties, records or interpolation are created. Imported-only points are marked † and exported distinctly with blank reference masses. Valid zero values are retained. The evaluated/theoretical coverage and imported data are separate.
+- Added repeated pure coordinate/layer tests and browser assertions for all three existing routes, invariant physical quantities, source switches, invalid gates and actual exports. Release acceptance requires successful exact-commit CI; source implementation does not prove deployment.

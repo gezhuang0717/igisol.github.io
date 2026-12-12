@@ -170,6 +170,96 @@ with sync_playwright() as pw:
             ready(page,3,1,source="local")
             assert loc("source").input_value()=="local"
             assert loc("weight").input_value()=="c4"
+            # Overall coordinate gate: exact inclusive selection, three reversible cycles.
+            gate=root.locator("[name=nc-nz-gate]")
+            canvas=root.locator("canvas.nc-canvas")
+            assert not gate.is_checked()
+            def chart_rows():
+                return list(csv.DictReader(io.StringIO(receipt(page,root.locator("[data-nc=csv]")).decode("utf-8-sig"))))
+            def set_gate(n0,n1,z0,z1):
+                gate.check()
+                for name,val in zip(("nmin","nmax","zmin","zmax"),(n0,n1,z0,z1)):
+                    root.locator("[name=nc-gate-"+name+"]").fill(str(val))
+                root.locator("[data-nc-gate-apply]").click()
+                expect={"enabled":True,"nMin":n0,"nMax":n1,"zMin":z0,"zMax":z1}
+                assert json.loads(root.get_attribute("data-nz-gate"))==expect
+            original=chart_rows()
+            assert len(original)>1000
+            reference=next(x for x in original if x["Z"]=="50" and x["N"]=="66")
+            for _ in range(3):
+                old=revision(studio)
+                set_gate(66,66,50,50)
+                ready(page,2,source="local",after=old)
+                only=chart_rows()
+                assert len(only)==1 and (only[0]["Z"],only[0]["N"])==("50","66")
+                for k in ("ME_keV","dME_keV","Sn_MeV","S2n_MeV","Sp_MeV","S2p_MeV"):
+                    assert only[0][k]==reference[k],(k,only[0][k],reference[k])
+                assert only[0]["nz_gate_enabled"].lower()=="true"
+                root.locator("[name=nc-gate-nmin]").fill("67")
+                root.locator("[data-nc-gate-apply]").click()
+                assert root.locator("[data-nc-nz-status]").get_attribute("data-state")=="invalid"
+                assert json.loads(root.get_attribute("data-nz-gate"))["nMin"]==66
+                root.locator("[name=nc-gate-nmin]").fill("66")
+                root.locator("[data-nc-gate-apply]").click()
+                old=revision(studio);gate.uncheck();ready(page,3,source="local",after=old)
+                assert json.loads(root.get_attribute("data-nz-gate"))["enabled"] is False
+            assert chart_rows()==original,"Gate altered full ungated export"
+            # Imported custom data includes a genuine numerical zero, negative number and an
+            # explicitly synthetic unlisted coordinate. Never treat these as evaluated masses.
+            ta=root.locator("[name=nc-mine-text]")
+            ta.evaluate("(e)=>e.closest('details').open=true")
+            ta.fill("Z,N,value\\n50,66,0\\n50,67,-1\\n130,260,7\\n".replace("\\n","\n"))
+            root.locator("[name=nc-mine-quantity]").select_option("custom")
+            root.locator("[name=nc-mine-custom-unit]").fill("counts")
+            root.locator("[data-nc=mine-apply]").click()
+            assert root.locator("[name=nc-colour]").input_value()=="mine",root.locator(".nc-mine-status").inner_text()
+            bg=root.locator("[name=nc-mass-background]")
+            missing=root.locator("[name=nc-missing-boxes]")
+            master=root.locator("[name=nc-drip-master]")
+            sn=root.locator("[data-drip=sn]")
+            assert bg.is_checked() and missing.is_checked() and master.is_checked()
+            set_gate(66,68,50,50)
+            assert int(canvas.get_attribute("data-visible-imported"))==2
+            assert int(canvas.get_attribute("data-visible-background"))>=1
+            gated_data=chart_rows()
+            for _ in range(3):
+                bg.uncheck()
+                assert int(canvas.get_attribute("data-visible-background"))==0
+                assert int(canvas.get_attribute("data-visible-imported"))==2
+                bg.check();missing.uncheck()
+                assert int(canvas.get_attribute("data-visible-background"))==0
+                assert int(canvas.get_attribute("data-visible-imported"))==2
+                missing.check()
+                assert int(canvas.get_attribute("data-visible-background"))>=1
+                sn.check();master.uncheck()
+                assert sn.is_checked() and canvas.get_attribute("data-rendered-drips")==""
+                master.check()
+                assert sn.is_checked() and "sn" in canvas.get_attribute("data-selected-drips").split(",")
+            assert chart_rows()==gated_data,"Visual layer options altered science export"
+            # Independent source selection: measured background coverage can change;
+            # imported coordinates and their values must not change.
+            root.locator("[name=nc-model]").select_option("frdm2012")
+            page.wait_for_function("document.querySelector('canvas.nc-canvas').dataset.renderedMassSource==='frdm2012'",polling=100,timeout=120000)
+            assert int(canvas.get_attribute("data-visible-imported"))==2
+            root.locator("[name=nc-model]").select_option("ame")
+            page.wait_for_function("document.querySelector('canvas.nc-canvas').dataset.renderedMassSource==='ame'",polling=100,timeout=30000)
+            set_gate(259,260,130,130)
+            lattice=root.locator("[name=nc-empty-lattice]")
+            lattice.check()
+            assert int(canvas.get_attribute("data-visible-imported-only"))==1
+            assert int(canvas.get_attribute("data-visible-empty-lattice"))==1
+            bg.uncheck();missing.uncheck()
+            outside=chart_rows()
+            assert len(outside)==1 and outside[0]["chart_layer"]=="imported_only"
+            assert outside[0]["ME_keV"]=="" and outside[0]["mass_evaluation"]==""
+            assert float(outside[0]["imported_value"])==7
+            assert int(canvas.get_attribute("data-visible-imported"))==1
+            lattice.uncheck();assert int(canvas.get_attribute("data-visible-empty-lattice"))==0
+            bg.check();missing.check()
+            gate.uncheck()
+            root.locator("[data-nc=mine-clear]").click()
+            assert not gate.is_checked()
+            print("PASS N/Z gate, three background/drip cycles, invariant exports and unlisted lattice",path,flush=True)
             assert not errors,errors
             assert studio.evaluate("(e)=>e.scrollWidth<=e.clientWidth+4"),"Studio horizontal overflow"
             print("PASS Studio browser case",path,width,"3 reversible format cycles, weighted bins, multi-panel cohort, exports and restored local session",flush=True)

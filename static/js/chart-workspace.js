@@ -66,7 +66,9 @@ function windowURL(route,base,id,snapshot={},kind="chart",chainOverride){
    const v=k==="chain"&&chainOverride?chainOverride:snapshot[k];
    if(typeof v==="string"&&/^[a-zA-Z0-9_+-]{1,40}$/.test(v)&&v!=="mine")u.searchParams.set("ws-"+k,v);
  }
- for(const k of ["axes","isomer","classes","precision"])if(typeof snapshot[k]==="boolean")u.searchParams.set("ws-"+k,snapshot[k]?"1":"0");
+ for(const k of ["axes","isomer","classes","precision","background","missing","drips","sigma"])if(typeof snapshot[k]==="boolean")u.searchParams.set("ws-"+k,snapshot[k]?"1":"0");
+ if(["parentheses","plusminus"].includes(snapshot.notation))u.searchParams.set("ws-notation",snapshot.notation);
+ if(snapshot.nzGate?.enabled===true){const g={};for(const k of ["nMin","nMax","zMin","zMax"]){const v=snapshot.nzGate[k];if(Number.isInteger(v)&&v>=0&&v<=999)g[k]=v;}u.searchParams.set("ws-nz",JSON.stringify(g));}
  if(snapshot.colour&&snapshot.colour!=="mine"){const style=validStyle(snapshot.style);if(style)u.searchParams.set("ws-style",JSON.stringify(style));}
  const models=Array.isArray(snapshot.models)?[...new Set(snapshot.models.filter(k=>typeof k==='string'&&/^[a-zA-Z0-9_-]{1,32}$/.test(k)))].slice(0,20):[];
  if(models.length)u.searchParams.set('ws-models',models.join(','));
@@ -108,7 +110,8 @@ const synthetic=k=>{canvas.dispatchEvent(new KeyboardEvent("keydown",{key:k,bubb
 function snapshot(kind){
  const s={evaluation:root.dataset.activeEvaluation||"2026",...(root.zgWorkspaceSnapshot?.(kind)||{}),models:[...root.querySelectorAll('[data-model-series]:checked')].map(e=>e.dataset.modelSeries),ame:!!q('[data-series=ame]')?.checked};
  for(const [k,n] of Object.entries(valueParams))s[k]=named(n)?.value;
- for(const [k,selector] of Object.entries({axes:"[name=nc-axis-scale]",isomer:"[name=nc-isomark]",classes:"[name=nc-classes]",precision:"[data-nc-precision-toggle]"})){const el=q(selector);if(el&&!el.disabled)s[k]=el.checked;}
+ for(const [k,selector] of Object.entries({axes:"[name=nc-axis-scale]",isomer:"[name=nc-isomark]",classes:"[name=nc-classes]",precision:"[data-nc-precision-toggle]",background:"[name=nc-mass-background]",missing:"[name=nc-missing-boxes]",drips:"[name=nc-drip-master]",sigma:"[name=nc-mine-show-uncertainty]"})){const el=q(selector);if(el&&!el.disabled)s[k]=el.checked;}
+ s.nzGate=root.zgGetCoordinateGate?.();s.notation=q("[name=nc-mine-uncertainty-notation]")?.value;
  return s;
 }
 // SHARED_LAB_NATIVE_POPUP_20261209: native target=_blank links avoid script-only popup failures.
@@ -225,6 +228,9 @@ if(["chart","plot"].includes(params.get("workspace"))){
    }
    if(params.get("ws-colour")===named("nc-colour")?.value){try{restoreStyle(validStyle(JSON.parse(params.get("ws-style")||"null")));}catch(_){}}
    restorePrecision(params.get("ws-precision"));
+   for(const [k,n] of Object.entries({background:"nc-mass-background",missing:"nc-missing-boxes",drips:"nc-drip-master"})){const a=named(n),v=params.get("ws-"+k);if(a&&["0","1"].includes(v)&&a.checked!==(v==="1"))a.click();}
+   const notation=params.get("ws-notation"),sigma=params.get("ws-sigma");if(["parentheses","plusminus"].includes(notation)&&["0","1"].includes(sigma))root.zgSetUncertaintyDisplay?.(sigma==="1",notation);
+   if(params.has("ws-nz"))try{root.zgSetCoordinateGate?.(true,JSON.parse(params.get("ws-nz")));}catch(_){}
    const models=(params.get('ws-models')||'').split(',').filter(k=>/^[a-zA-Z0-9_-]{1,32}$/.test(k)).slice(0,20);
    const modelRoot=q('.nc-model-series');
    const restoreModels=()=>{if(!modelRoot||!modelRoot.querySelector('[data-model-series]'))return false;for(const el of modelRoot.querySelectorAll('[data-model-series]'))if(models.includes(el.dataset.modelSeries)&&!el.checked)el.click();return true;};
