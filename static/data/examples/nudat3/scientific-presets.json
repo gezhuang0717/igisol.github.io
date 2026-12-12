@@ -1,0 +1,538 @@
+{
+  "schema": "studio-scientific-examples-v1",
+  "source_commit": "a6a5488b386ce1665e11b8d2562f1b11bedf1fe8",
+  "selection": "Inclusive N/Z regions. No interpolation. Explicit m/index 1 teaching cut >=100 ns. Property rows labelled g only.",
+  "inputs": {
+    "tools/data/ame2026/rct1.mas26": {
+      "git_blob_sha1": "a7065bc1a215556b1a1219d6f0d51c51ceefc120",
+      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/tools/data/ame2026/rct1.mas26"
+    },
+    "tools/data/ame2026/nubase.mas26": {
+      "git_blob_sha1": "e8f6a92a8668543a1a2fcd92d9ed6f4d04056dbf",
+      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/tools/data/ame2026/nubase.mas26"
+    },
+    "static/data/research-cache/nuclear-properties-compact.json": {
+      "git_blob_sha1": "e6a4daf3db171ce600208ef87cb7e45c89537a38",
+      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/research-cache/nuclear-properties-compact.json"
+    }
+  },
+  "existing_inputs": [
+    {
+      "path": "static/data/examples/nudat3/Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/Literature_E2plus_NuDat3_78Ni_2019.csv"
+    },
+    {
+      "path": "static/data/examples/nudat3/NuDat3_R42_energy_ratio.csv",
+      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/NuDat3_R42_energy_ratio.csv"
+    },
+    {
+      "path": "static/data/examples/nudat3/NuDat3_Q_alpha.csv",
+      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/NuDat3_Q_alpha.csv"
+    },
+    {
+      "path": "static/data/examples/nudat3/NuDat3_Q_beta_minus.csv",
+      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/NuDat3_Q_beta_minus.csv"
+    },
+    {
+      "path": "static/data/examples/nudat3/NuDat3_binding_energy_per_nucleon.csv",
+      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/NuDat3_binding_energy_per_nucleon.csv"
+    },
+    {
+      "path": "static/data/examples/nudat3/JYFLTRAP_Ag95_96_96m_97_mass_excess_2024.csv",
+      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/JYFLTRAP_Ag95_96_96m_97_mass_excess_2024.csv"
+    },
+    {
+      "path": "static/data/examples/nudat3/NuDat3_quadrupole_deformation_beta2.csv",
+      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/NuDat3_quadrupole_deformation_beta2.csv"
+    }
+  ],
+  "presets": [
+    {
+      "id": "ni78_nature",
+      "label": "⁷⁸Ni · Nature paper · E(2₁⁺)",
+      "zh": "⁷⁸Ni · Nature 论文 · E(2₁⁺)",
+      "file": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "target": "78Ni",
+      "observable": "E(2₁⁺)",
+      "unit": "keV",
+      "N": [
+        26,
+        64
+      ],
+      "Z": [
+        18,
+        42
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "plasma",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        2600,
+        33
+      ],
+      "note": "Proposed first 2+ excitation; Nature 569, 53–58 (2019), doi:10.1038/s41586-019-1155-x."
+    },
+    {
+      "id": "sn100_s2n",
+      "label": "¹⁰⁰Sn · two-neutron separation S₂ₙ",
+      "zh": "¹⁰⁰Sn · 双中子分离能 S₂ₙ",
+      "file": "AME2026_S2n_scientific_example.csv",
+      "target": "100Sn",
+      "observable": "S₂ₙ",
+      "unit": "keV",
+      "N": [
+        40,
+        72
+      ],
+      "Z": [
+        40,
+        56
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "viridis",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        32291,
+        557
+      ],
+      "flags": [
+        true,
+        true
+      ],
+      "note": "AME2026 evaluated S₂ₙ; both value and uncertainty extrapolated (#). N=Z=50 shell region."
+    },
+    {
+      "id": "ag94_isomer",
+      "label": "⁹⁴Ag · first long-lived isomer Eₓ",
+      "zh": "⁹⁴Ag · 第一长寿命同质异能态 Eₓ",
+      "file": "NUBASE2026_first_long_lived_isomer.csv",
+      "target": "94Ag",
+      "observable": "First eligible isomer Eₓ",
+      "unit": "keV",
+      "N": [
+        35,
+        65
+      ],
+      "Z": [
+        38,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "plasma",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        1350,
+        400
+      ],
+      "flags": [
+        true,
+        true
+      ],
+      "note": "Source m, index 1, tentative (7+), 484(5) ms. Eₓ extrapolated. Explicit m/index 1 with finite unqualified nonestimated T1/2 ≥100 ns."
+    },
+    {
+      "id": "cu78_mu",
+      "label": "⁷⁸Cu · magnetic moment μ",
+      "zh": "⁷⁸Cu · 磁矩 μ",
+      "file": "LiveChart_ground_state_magnetic_moment.csv",
+      "target": "78Cu",
+      "observable": "Magnetic moment μ",
+      "unit": "μN",
+      "N": [
+        28,
+        60
+      ],
+      "Z": [
+        22,
+        38
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        0.238,
+        0.003
+      ],
+      "note": "IAEA LiveChart source ground-state label; Jπ alternatives (4− 5− 6−), not a new spin assignment."
+    },
+    {
+      "id": "sn132_radius",
+      "label": "¹³²Sn · RMS charge radius",
+      "zh": "¹³²Sn · 均方根电荷半径",
+      "file": "LiveChart_ground_state_charge_radius.csv",
+      "target": "132Sn",
+      "observable": "RMS charge radius",
+      "unit": "fm",
+      "N": [
+        56,
+        94
+      ],
+      "Z": [
+        42,
+        58
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "viridis",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        4.7093,
+        0.0076
+      ],
+      "note": "Absolute RMS radii, not isotope shifts; saved property snapshot, marginal uncertainties."
+    },
+    {
+      "id": "pb208_shell",
+      "label": "²⁰⁸Pb · N=126 shell closure · S₂ₙ",
+      "zh": "²⁰⁸Pb · N=126 壳闭合 · S₂ₙ",
+      "file": "AME2026_S2n_scientific_example.csv",
+      "target": "208Pb",
+      "observable": "S₂ₙ",
+      "unit": "keV",
+      "N": [
+        110,
+        142
+      ],
+      "Z": [
+        72,
+        90
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "viridis",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        14105.66,
+        0.11
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "AME2026 shell-region landscape; evaluated values and flags."
+    },
+    {
+      "id": "li11_halo",
+      "label": "¹¹Li · weak binding · S₂ₙ",
+      "zh": "¹¹Li · 弱束缚 · S₂ₙ",
+      "file": "AME2026_S2n_scientific_example.csv",
+      "target": "11Li",
+      "observable": "S₂ₙ",
+      "unit": "keV",
+      "N": [
+        2,
+        16
+      ],
+      "Z": [
+        1,
+        8
+      ],
+      "parity": "all",
+      "mode": "scatter",
+      "palette": "viridis",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        369.28,
+        0.64
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "AME2026 light-neutron-rich region. S₂ₙ alone is not a halo measurement."
+    },
+    {
+      "id": "sm154_r42",
+      "label": "¹⁵⁴Sm · collective structure · R₄₂",
+      "zh": "¹⁵⁴Sm · 集体结构 · R₄₂",
+      "file": "NuDat3_R42_energy_ratio.csv",
+      "target": "154Sm",
+      "observable": "R₄₂",
+      "unit": "1",
+      "N": [
+        76,
+        110
+      ],
+      "Z": [
+        52,
+        74
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "viridis",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        3.254619972920555,
+        0.0006531684132076703
+      ],
+      "note": "NuDat snapshot E(4₁⁺)/E(2₁⁺), dimensionless."
+    },
+    {
+      "id": "u238_qa",
+      "label": "²³⁸U · α-decay Q value",
+      "zh": "²³⁸U · α 衰变 Q 值",
+      "file": "NuDat3_Q_alpha.csv",
+      "target": "238U",
+      "observable": "Q(α)",
+      "unit": "keV",
+      "N": [
+        126,
+        170
+      ],
+      "Z": [
+        80,
+        102
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        4269.8581,
+        2.1157
+      ],
+      "note": "NuDat snapshot; not a half-life prediction."
+    },
+    {
+      "id": "fe56_bea",
+      "label": "⁵⁶Fe · binding energy per nucleon",
+      "zh": "⁵⁶Fe · 每核子结合能",
+      "file": "NuDat3_binding_energy_per_nucleon.csv",
+      "target": "56Fe",
+      "observable": "BE/A",
+      "unit": "keV/nucleon",
+      "N": [
+        16,
+        48
+      ],
+      "Z": [
+        16,
+        36
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "viridis",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        8790.3563,
+        0.0048
+      ],
+      "note": "NuDat snapshot; no claim that 56Fe is the global maximum."
+    },
+    {
+      "id": "al22_qbeta",
+      "label": "²²Al · signed Q(β⁻)",
+      "zh": "²²Al · 带符号 Q(β⁻)",
+      "file": "NuDat3_Q_beta_minus.csv",
+      "target": "22Al",
+      "observable": "Q(β⁻)",
+      "unit": "keV",
+      "N": [
+        2,
+        24
+      ],
+      "Z": [
+        6,
+        20
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        -15439,
+        641
+      ],
+      "note": "NuDat December 9 snapshot only; not AME2026. Preserve negative Q."
+    },
+    {
+      "id": "ag96_states",
+      "label": "⁹⁶ᵐAg · resolved ground and isomer masses",
+      "zh": "⁹⁶ᵐAg · 分辨基态与异能态质量",
+      "file": "JYFLTRAP_Ag95_96_96m_97_mass_excess_2024.csv",
+      "target": "96mAg",
+      "observable": "Mass excess",
+      "unit": "keV",
+      "N": [
+        47,
+        51
+      ],
+      "Z": [
+        46,
+        48
+      ],
+      "parity": "all",
+      "mode": "scatter",
+      "palette": "coolwarm",
+      "composite": false,
+      "magic": false,
+      "expected": [
+        -64541.7,
+        1.5
+      ],
+      "note": "JYFLTRAP published 95–97Ag masses; ground and isomer remain separate."
+    },
+    {
+      "id": "sm154_beta2",
+      "label": "¹⁵⁴Sm · quadrupole deformation β₂",
+      "zh": "¹⁵⁴Sm · 四极形变 β₂",
+      "file": "NuDat3_quadrupole_deformation_beta2.csv",
+      "target": "154Sm",
+      "observable": "β₂",
+      "unit": "1",
+      "N": [
+        76,
+        110
+      ],
+      "Z": [
+        52,
+        74
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        0.3392718503151871,
+        0.0030863868036651847
+      ],
+      "note": "NuDat deformation snapshot; preserve sign and original units."
+    },
+    {
+      "id": "sn100_s2n_user",
+      "label": "¹⁰⁰Sn · S₂ₙ · user-defined scenario (not measured)",
+      "zh": "¹⁰⁰Sn · S₂ₙ · 用户假设值（非实测）",
+      "file": "UserScenario_100Sn_S2n.csv",
+      "target": "100Sn",
+      "observable": "S₂ₙ",
+      "unit": "keV",
+      "N": [
+        40,
+        72
+      ],
+      "Z": [
+        40,
+        56
+      ],
+      "parity": "ee",
+      "mode": "hist3d",
+      "palette": "viridis",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        32100,
+        32
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "User-defined hypothetical input: 32291# ± 557# → 32100 ± 32 keV; Δ = -191 keV. Not a measurement or AME/NUBASE update. Neighboring evaluated records unchanged. Baseline columns retain raw flags. No mass adjustment.",
+      "labels": {
+        "en": "¹⁰⁰Sn · S₂ₙ · user-defined scenario (not measured)",
+        "zh": "¹⁰⁰Sn · S₂ₙ · 用户假设值（非实测）",
+        "fi": "¹⁰⁰Sn · S₂ₙ · käyttäjän skenaario (ei mitattu)",
+        "de": "¹⁰⁰Sn · S₂ₙ · Nutzerszenario (nicht gemessen)",
+        "ja": "¹⁰⁰Sn · S₂ₙ · ユーザー仮定値（未測定）",
+        "fr": "¹⁰⁰Sn · S₂ₙ · scénario utilisateur (non mesuré)"
+      },
+      "notes": {
+        "en": "User-defined hypothetical input: 32291# ± 557# → 32100 ± 32 keV; Δ = -191 keV. Not a measurement or AME/NUBASE update. Neighboring evaluated records unchanged. Baseline columns retain raw flags. No mass adjustment.",
+        "zh": "用户假设输入：32291# ± 557# → 32100 ± 32 keV；差值 -191 keV。非实测，未修改 AME/NUBASE；相邻评价值与原始 # 标志保留，不调整质量。",
+        "fi": "Hypoteesi: 32291# ± 557# → 32100 ± 32 keV. Ei mittaus eikä AME/NUBASE-päivitys.",
+        "de": "Hypothese: 32291# ± 557# → 32100 ± 32 keV. Keine Messung oder AME/NUBASE-Änderung.",
+        "ja": "仮定値：32291# ± 557# → 32100 ± 32 keV。測定値・AME/NUBASE 更新ではない。",
+        "fr": "Hypothèse : 32291# ± 557# → 32100 ± 32 keV. Ni mesure ni mise à jour AME/NUBASE."
+      },
+      "scenario": {
+        "base_id": "sn100_s2n",
+        "baseline": [
+          32291,
+          557
+        ],
+        "state": "g",
+        "baseline_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/67e152400ffacdd7429be7012f3161a629f791db/tools/data/ame2026/rct1.mas26#L1205",
+        "baseline_label": "AME2026 rct1.mas26 line 1205",
+        "input_date": "2026-12-12",
+        "kind": "user_defined_hypothetical",
+        "quantity": "s2n"
+      }
+    },
+    {
+      "id": "ag94_isomer_user",
+      "label": "⁹⁴ᵐAg · Eₓ · user-defined scenario (not measured)",
+      "zh": "⁹⁴ᵐAg · Eₓ · 用户假设值（非实测）",
+      "file": "UserScenario_94mAg_Ex.csv",
+      "target": "94Ag",
+      "observable": "First eligible isomer Eₓ",
+      "unit": "keV",
+      "N": [
+        35,
+        65
+      ],
+      "Z": [
+        38,
+        56
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "plasma",
+      "composite": true,
+      "magic": true,
+      "expected": [
+        950,
+        45
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "User-defined hypothetical input: 1350# ± 400# → 950 ± 45 keV; Δ = -400 keV. Not a measurement or AME/NUBASE update. Neighboring evaluated records unchanged. Baseline columns retain raw flags. No mass adjustment. Source state m/index 1, tentative (7+), T1/2 = 484(5) ms; state identity unchanged.",
+      "labels": {
+        "en": "⁹⁴ᵐAg · Eₓ · user-defined scenario (not measured)",
+        "zh": "⁹⁴ᵐAg · Eₓ · 用户假设值（非实测）",
+        "fi": "⁹⁴ᵐAg · Eₓ · käyttäjän skenaario (ei mitattu)",
+        "de": "⁹⁴ᵐAg · Eₓ · Nutzerszenario (nicht gemessen)",
+        "ja": "⁹⁴ᵐAg · Eₓ · ユーザー仮定値（未測定）",
+        "fr": "⁹⁴ᵐAg · Eₓ · scénario utilisateur (non mesuré)"
+      },
+      "notes": {
+        "en": "User-defined hypothetical input: 1350# ± 400# → 950 ± 45 keV; Δ = -400 keV. Not a measurement or AME/NUBASE update. Neighboring evaluated records unchanged. Baseline columns retain raw flags. No mass adjustment. Source state m/index 1, tentative (7+), T1/2 = 484(5) ms; state identity unchanged.",
+        "zh": "用户假设输入：1350# ± 400# → 950 ± 45 keV；差值 -400 keV。非实测，未修改 AME/NUBASE；相邻评价值与原始 # 标志保留，不调整质量。 保留 m/索引 1、暂定 (7+) 与半衰期 484(5) ms。",
+        "fi": "Hypoteesi: 1350# ± 400# → 950 ± 45 keV. Ei mittaus eikä AME/NUBASE-päivitys.",
+        "de": "Hypothese: 1350# ± 400# → 950 ± 45 keV. Keine Messung oder AME/NUBASE-Änderung.",
+        "ja": "仮定値：1350# ± 400# → 950 ± 45 keV。測定値・AME/NUBASE 更新ではない。",
+        "fr": "Hypothèse : 1350# ± 400# → 950 ± 45 keV. Ni mesure ni mise à jour AME/NUBASE."
+      },
+      "scenario": {
+        "base_id": "ag94_isomer",
+        "baseline": [
+          1350,
+          400
+        ],
+        "state": "m",
+        "baseline_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/67e152400ffacdd7429be7012f3161a629f791db/tools/data/ame2026/nubase.mas26#L1632",
+        "baseline_label": "NUBASE2026 nubase.mas26 line 1632",
+        "input_date": "2026-12-12",
+        "kind": "user_defined_hypothetical",
+        "quantity": "ex"
+      }
+    }
+  ]
+}

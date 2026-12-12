@@ -4,7 +4,7 @@
   const P=host.ZGPhysics || (typeof require==='function'?require('./physics.js'):null);
   const MAX_ROWS=2000, MAX_TEXT=2*1024*1024;
   const fail=code=>{throw new Error(code);};
-  const fields=['use','nuclide','Z','N','state','value','uncertainty','unit','quantity','label','facility','method','year','reference','note','mixture','uncertainty_status','input_origin','source_url','source_table','published_ex_kev','published_ex_sigma_kev'];
+  const fields=['use','nuclide','Z','N','state','value','uncertainty','unit','quantity','label','facility','method','year','reference','note','mixture','uncertainty_status','input_origin','source_url','source_table','published_ex_kev','published_ex_sigma_kev','source_kind','scenario_id','evaluated_value','evaluated_value_sigma','scenario_shift'];
   const flag=x=>x===true||x===1||/^(true|yes|1)$/i.test(String(x));
   function stateFor(row,catalog){
     let text=String(row.nuclide||'').trim().replace(/\s/g,'');
@@ -29,6 +29,8 @@
     return state;
   }
   function normalize(row,i,catalog){
+    // Fail closed on every row of an observable-only scenario, even after CSV round trips.
+    if(String(row.scenario_id||'').trim()||/^User-defined hypothetical/i.test(String(row.source_kind||''))||String(row.scenario_shift??'').trim()!==''&&String(row.evaluated_value??'').trim()!=='')fail('quantity');
     const state=stateFor(row,catalog), text=String(row.value??'').trim(), sig=String(row.uncertainty??row.sigma??'').trim();
     // The 2024 experiment revised the 76Cu ground/isomer assignment; AME/NUBASE2020
     // state IDs do not identify those same physical states. Fail closed, even on CSV re-import.

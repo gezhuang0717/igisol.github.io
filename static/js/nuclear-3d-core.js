@@ -60,13 +60,14 @@ function importTable(text,source='Local table'){
    if(c.onlyUnit!==undefined&&r[unitIndex].trim()!==c.onlyUnit){values[c.key]=null;continue;}
    const q=measurement(r[c.i],c.sigma<0?null:r[c.sigma],'Imported column; covariance not supplied');
    if(q&&names[c.i]==='value'){
-    if(idx.value_raw!==undefined&&r[idx.value_raw].includes('#'))q.estimated=true;
-    if(idx.sigma_raw!==undefined&&r[idx.sigma_raw].includes('#'))q.sigmaEstimated=true;
+    if(idx.value_raw!==undefined){const token=r[idx.value_raw],d=measurement(token);if(token.includes('#'))q.estimated=true;if(d&&d.v===q.v)q.rawV=token;}
+    if(idx.sigma_raw!==undefined){const token=r[idx.sigma_raw],d=measurement(token);if(token.includes('#'))q.sigmaEstimated=true;if(d&&d.v===q.s)q.rawS=token;}
+    if(q.estimated&&!String(q.rawV).includes('#'))q.rawV=String(q.rawV)+'#';if(q.sigmaEstimated&&q.s!==null&&!String(q.rawS).includes('#'))q.rawS=String(q.rawS)+'#';
    }
    values[c.key]=q;
   }
   const coord=k=>idx[k]===undefined?null:number(r[idx[k]]),Z=coord('z'),N=coord('n'),A=coord('a')??(Z!==null&&N!==null?Z+N:null);
-  return {id:idx.measurement_id===undefined?'row-'+(i+1):r[idx.measurement_id]||'row-'+(i+1),label:idx.nuclide===undefined?'row '+(i+1):r[idx.nuclide],Z,N,A,state:idx.state===undefined?'':r[idx.state],source,reference:r[idx.doi]||r[idx.publication_dois]||r[idx.reference]||'',publication_status:r[idx.evidence]==='provisional_compilation'?'provisional_compilation':r[idx.evidence]==='published_table'?'published_table':'',assignment_status:r[idx.assignment_status]||'',values};
+  return {id:idx.measurement_id===undefined?'row-'+(i+1):r[idx.measurement_id]||'row-'+(i+1),label:idx.nuclide===undefined?'row '+(i+1):r[idx.nuclide],Z,N,A,state:idx.state===undefined?'':r[idx.state],source,reference:r[idx.doi]||r[idx.publication_dois]||r[idx.reference]||'',publication_status:r[idx.evidence]==='provisional_compilation'?'provisional_compilation':r[idx.evidence]==='published_table'?'published_table':'',assignment_status:r[idx.assignment_status]||'',catalogueState:idx.source_state_index!==undefined&&r[idx.source_state_index]!==''&&Z!==null&&N!==null?`${Z}-${N}-${r[idx.source_state_index]}`:null,sourceLine:r[idx.source_line]||'',spinParity:r[idx.spin_parity]||'',sourceKind:r[idx.source_kind]||'',scenarioId:r[idx.scenario_id]||'',evaluatedValueRaw:r[idx.evaluated_value]||'',evaluatedSigmaRaw:r[idx.evaluated_value_sigma]||'',scenarioShift:r[idx.scenario_shift]||'',values};
  });
  return {columns:cols.map(({key,label,unit})=>({key,label,unit})),rows,source};
 }
@@ -93,7 +94,7 @@ function project(v,domains,camera,w,h,plane='3d'){
  const p=v.map((x,i)=>2*normalize(x,domains[i])-1),zoom=Math.min(5,Math.max(.25,camera.zoom||1)),scale=Math.min(w,h)*.31*zoom,cx=w*.50+(camera.panX||0),cy=h*.49+(camera.panY||0),map={xy:[0,1],xz:[0,2],yz:[1,2]};
  if(map[plane])return {x:cx+p[map[plane][0]]*scale,y:cy-p[map[plane][1]]*scale,depth:0};
  const az=(camera.az||0)*Math.PI/180,el=(camera.el||0)*Math.PI/180,x=Math.cos(az)*p[0]-Math.sin(az)*p[1],y=Math.sin(az)*p[0]+Math.cos(az)*p[1];
- return {x:cx+x*scale,y:cy-(Math.cos(el)*p[2]-Math.sin(el)*y)*scale,depth:Math.cos(el)*y+Math.sin(el)*p[2]};
+ return {x:cx+x*scale,y:cy-(Math.cos(el)*p[2]*(camera.zAspect||1)+Math.sin(el)*y)*scale,depth:Math.cos(el)*y-Math.sin(el)*p[2]*(camera.zAspect||1)};
 }
 
 
@@ -195,7 +196,7 @@ function bins2D(points,domains,nx=24,ny=24,axes=[0,1],weightKey='',options={}){
  const ax=binAxis(points,domains[axes[0]],nx,axes[0],{mode:options.mode,integer:options.integer?.[axes[0]],scale:options.scales?.[axes[0]]||'linear'}),ay=binAxis(points,domains[axes[1]],ny,axes[1],{mode:options.mode,integer:options.integer?.[axes[1]],scale:options.scales?.[axes[1]]||'linear'}),z=[0,1,2].find(i=>!axes.includes(i)),m=new Map();if(!ax||!ay||z===undefined)return [];
  const a=ax.domain,b=ay.domain;nx=ax.count;ny=ay.count;
  for(const p of points){const fx=normalize(p.v[axes[0]],a),fy=normalize(p.v[axes[1]],b);if(!finite(fx)||!finite(fy)||fx<0||fx>1||fy<0||fy>1)continue;
- const i=Math.min(nx-1,Math.floor(fx*nx)),j=Math.min(ny-1,Math.floor(fy*ny)),key=i+','+j;let bin=m.get(key);if(!bin){bin={i,j,count:0,sum:0,x_bin_mode:ax.mode,y_bin_mode:ay.mode,x_bin_width:ax.step,y_bin_width:ay.step,x0:a[0]+i*(a[1]-a[0])/nx,x1:a[0]+(i+1)*(a[1]-a[0])/nx,y0:b[0]+j*(b[1]-b[0])/ny,y1:b[0]+(j+1)*(b[1]-b[0])/ny};m.set(key,bin);}bin.count++;bin.sum+=p.raw[z];(bin.values||=[]).push(p.raw[z]);
+ const i=Math.min(nx-1,Math.floor(fx*nx)),j=Math.min(ny-1,Math.floor(fy*ny)),key=i+','+j;let bin=m.get(key);if(!bin){bin={i,j,count:0,sum:0,x_bin_mode:ax.mode,y_bin_mode:ay.mode,x_bin_width:ax.step,y_bin_width:ay.step,x0:a[0]+i*(a[1]-a[0])/nx,x1:a[0]+(i+1)*(a[1]-a[0])/nx,y0:b[0]+j*(b[1]-b[0])/ny,y1:b[0]+(j+1)*(b[1]-b[0])/ny};m.set(key,bin);}bin.count++;bin.sum+=p.raw[z];(bin.values||=[]).push(p.raw[z]);if(bin.count===1){bin.single_value=p.raw[z];bin.single_sigma=p.ds[z]?.s??null;bin.single_label=p.row.label||'';bin.single_id=p.row.id||'';}else{bin.single_value=null;bin.single_sigma=null;bin.single_label=null;bin.single_id=null;}
  const weight=weightKey?field(p.row,weightKey)?.v:1;
  if(finite(weight)&&weight>0){
   bin.weightCount=(bin.weightCount||0)+1;
@@ -203,7 +204,7 @@ function bins2D(points,domains,nx=24,ny=24,axes=[0,1],weightKey='',options={}){
   bin.weightedMean=old?bin.weightedMean*(old/total)+p.raw[z]*(next/total):p.raw[z];bin.scaledWeight=total;bin.weightScale=scale;
  }
  }
- return [...m.values()].map(({values,...b})=>{const weightSum=(b.scaledWeight||0)*(b.weightScale||0);return {...b,...summarize(values),weightCount:b.weightCount||0,weightSum:finite(weightSum)?weightSum:null,weightedMean:b.weightCount&&finite(b.weightedMean)?b.weightedMean:null};});
+ return [...m.values()].map(({values,...b})=>{const weightSum=(b.scaledWeight||0)*(b.weightScale||0);return {...b,...summarize(values),value:b.single_value,value_status:b.count===1?'single':'multiple',weightCount:b.weightCount||0,weightSum:finite(weightSum)?weightSum:null,weightedMean:b.weightCount&&finite(b.weightedMean)?b.weightedMean:null};});
 }
 function bins1D(points,domain,n=32,axis=2,options={}){
  const a=binAxis(points,domain,n,axis,{mode:options.mode,integer:options.integer?.[axis],scale:options.scales?.[axis]||'linear',max:100});if(!a)return [];
@@ -267,7 +268,7 @@ function exportRows(prepared,keys,units,scales,context={}){
    'catalogue_state_id','panel',...axes.flatMap(a=>[a+'_raw_value_token',a+'_raw_sigma_token']),
    'colour_column','colour_unit','colour_sigma','colour_value_extrapolated','colour_sigma_extrapolated','colour_uncertainty_basis',
    'weight_column','weight_unit','weight_value','weight_status',
-   'marker_size_column','marker_size_unit','marker_size_value','overlay_membership','publication_status','assignment_status'];
+   'marker_size_column','marker_size_unit','marker_size_value','overlay_membership','publication_status','assignment_status','source_line','source_spin_parity','source_kind','scenario_id','evaluated_value_raw','evaluated_sigma_raw','scenario_shift_keV'];
  return [headers,...prepared.points.map(p=>{
    const colour=context.colour||{},weight=context.weight||{},size=context.marker_size||{};
    const cd=colour.key?field(p.row,colour.key):null,wd=weight.key?field(p.row,weight.key):null,sd=size.key?field(p.row,size.key):null;
@@ -277,7 +278,7 @@ function exportRows(prepared,keys,units,scales,context={}){
       p.row.catalogueState||'',context.panel??null,...p.ds.flatMap(d=>[token(d.rawV),token(d.rawS)]),
       colour.label||'',colour.unit||'',cd?.s??null,cd?.estimated??null,cd?.sigmaEstimated??null,cd?.basis||'',
       weight.label||'Unit weight',weight.unit||'',wv,wstatus,
-      size.label||'Fixed size',size.unit||'',sd?.v??null,Array.isArray(p.row.overlays)?p.row.overlays.join(';'):'',p.row.publication_status||'',p.row.assignment_status||''];
+      size.label||'Fixed size',size.unit||'',sd?.v??null,Array.isArray(p.row.overlays)?p.row.overlays.join(';'):'',p.row.publication_status||'',p.row.assignment_status||'',p.row.sourceLine||'',p.row.spinParity||'',p.row.sourceKind||'',p.row.scenarioId||'',token(p.row.evaluatedValueRaw),token(p.row.evaluatedSigmaRaw),number(p.row.scenarioShift)];
  })];
 }
 function exportPoints(prepared,keys,units,scales,sep=',',context={}){const [head,...rows]=exportRows(prepared,keys,units,scales,context);return delimited(head,rows,sep);}
@@ -310,7 +311,7 @@ function xlsx(rows){
  ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
  ['xl/worksheets/sheet1.xml',sheet]]);
 }
-function validatedSettings(raw,keys){const o=raw&&typeof raw==='object'?raw:{};const axis=Array.isArray(o.keys)&&o.keys.length===3&&o.keys.every(k=>keys.includes(k))?o.keys.slice():null,scales=Array.isArray(o.scales)&&o.scales.length===3&&o.scales.every(k=>['linear','log','symlog'].includes(k))?o.scales.slice():['linear','linear','linear'],num=(x,d,lo,hi)=>finite(x)?Math.max(lo,Math.min(hi,x)):d;return {keys:axis,scales,camera:{az:num(o.camera?.az,38,-180,180),el:num(o.camera?.el,26,-85,85),zoom:num(o.camera?.zoom,1,.25,5),panX:num(o.camera?.panX,0,-2000,2000),panY:num(o.camera?.panY,0,-2000,2000)},mode:['scatter','lines','stems','surface','wireframe','hist3d','heat-count','heat-mean','heat-weighted','heat-median','heat-min','heat-max','heat-std','hist1d'].includes(o.mode)?o.mode:'scatter',plane:['3d','xy','xz','yz'].includes(o.plane)?o.plane:'3d',palette:Object.hasOwn(palettes,o.palette)?o.palette:'viridis'};}
+function validatedSettings(raw,keys){const o=raw&&typeof raw==='object'?raw:{};const axis=Array.isArray(o.keys)&&o.keys.length===3&&o.keys.every(k=>keys.includes(k))?o.keys.slice():null,scales=Array.isArray(o.scales)&&o.scales.length===3&&o.scales.every(k=>['linear','log','symlog'].includes(k))?o.scales.slice():['linear','linear','linear'],num=(x,d,lo,hi)=>finite(x)?Math.max(lo,Math.min(hi,x)):d;return {keys:axis,scales,camera:{az:num(o.camera?.az,38,-180,180),el:num(o.camera?.el,26,-85,85),zoom:num(o.camera?.zoom,1,.25,5),panX:num(o.camera?.panX,0,-2000,2000),panY:num(o.camera?.panY,0,-2000,2000)},mode:['scatter','lines','stems','surface','wireframe','hist3d','heat-count','heat-mean','heat-weighted','heat-median','heat-min','heat-max','heat-std','heat-sum','heat-value','hist1d'].includes(o.mode)?o.mode:'scatter',plane:['3d','xy','xz','yz'].includes(o.plane)?o.plane:'3d',palette:Object.hasOwn(palettes,o.palette)?o.palette:'viridis'};}
 
 
 // Independent gates in original physical units. Missing sigma is never treated as zero.
@@ -400,7 +401,7 @@ function nuclearPlane(prep,pair,scale='linear'){
  }
  return {...prep,points,domains:[0,1,2].map(i=>extent(points.map(p=>p.v[i]))),excluded:{...prep.excluded,nuclearCoordinates:excluded},coordinatePair:axes.slice(),planeExcluded:excluded};
 }
-const histogramMetrics={count:'Count',mean:'Mean',weightedMean:'Weighted mean',median:'Median',min:'Minimum',max:'Maximum',std:'Sample standard deviation',sum:'Sum'};
+const histogramMetrics={value:'Single cell value',count:'Count',mean:'Mean',weightedMean:'Weighted mean',median:'Median',min:'Minimum',max:'Maximum',std:'Sample standard deviation',sum:'Sum'};
 function histogramHeight(bins,metric='count'){
  if(!Object.hasOwn(histogramMetrics,metric))throw Error('Unknown histogram statistic');
  const finiteBins=bins.filter(b=>finite(b[metric])),values=finiteBins.map(b=>b[metric]);let lo=0,hi=0;
@@ -428,7 +429,7 @@ function projectToPlane(v,domains,plane,offset=0){
 // Allow only explicitly public dataset IDs in a popup. Private rows stay in their original tab.
 function publicStudioSource(id){return typeof id==='string'&&(/^(ame|states)$/.test(id)||/^model:[A-Za-z0-9_-]{1,48}$/.test(id)||/^(example|compare):[A-Za-z0-9_]+\.csv$/.test(id));}
 function sanitizePopupSettings(settings){
- const out=Object.create(null),safeKey=/^(?:source|edition|[xyz](?:scale|min|max)?|colour|sizecol|weight|parity|measured|multi|common|extra[123]|active|mode|plane|histAxis|palette|marker|group|errorMode|bins|size|opacity|line|font|renderLimit|points|grid|axes|legend|selectedLabel|connect|gaps|dark|template|width|ratio|notation|showSigma|nz_gate|camera\.(?:az|el|zoom|panX|panY)|ov-[a-z0-9]+|wall-(?:xy|xz|yz)|wall-mark-(?:xy|xz|yz)|bar-(?:xy|xz|yz)|side-mode-(?:xy|xz|yz)|side-(?:xy|xz|yz)|mark-(?:3d|walls|xy|xz|yz)|binMode|margin|titleVisible|heatOverlay|histMetric|histBase|sideMode|sideBasis|sideLegend|wallOffset|wallOpacity|wallPoints|histTiles|histMarkers|equalNuclear|barOrientation|exportView|class(?:Method|Count|Edges|Min|Max|Selection)|gate[12](?:Key|Kind|Min|Max)|stateGate|localNZ|nMin|nMax|zMin|zMax|aMin|aMax|sigmaKey|sigmaMax)$/;
+ const out=Object.create(null),safeKey=/^(?:source|edition|[xyz](?:scale|min|max)?|colour|sizecol|weight|parity|measured|multi|common|extra[123]|active|mode|plane|histAxis|palette|marker|group|errorMode|bins|size|opacity|line|font|renderLimit|points|grid|axes|legend|selectedLabel|connect|gaps|dark|template|width|ratio|notation|showSigma|nz_gate|camera\.(?:(?:xy|xz|yz)\.)?(?:az|el|zoom|panX|panY)|ov-[a-z0-9]+|wall-(?:xy|xz|yz)|wall-mark-(?:xy|xz|yz)|bar-(?:xy|xz|yz)|side-mode-(?:xy|xz|yz)|side-(?:xy|xz|yz)|mark-(?:3d|walls|xy|xz|yz)|binMode|margin|titleVisible|heatOverlay|histMetric|histBase|sideMode|sideBasis|sideLegend|wallOffset|wallOpacity|wallPoints|histTiles|histMarkers|equalNuclear|barOrientation|exportView|plotHeight|sideHeight|sideLayout|zAspect|barWidth|barEdges|columnOpacity|autoMarker|overlayScale|overlayOpacity|magicGuides|highlightNuclide|class(?:Method|Count|Edges|Min|Max|Selection)|gate[12](?:Key|Kind|Min|Max)|stateGate|localNZ|nMin|nMax|zMin|zMax|aMin|aMax|sigmaKey|sigmaMax|composite|compositeLayout|compositeMain|composite-(?:xy|xz|yz)|layer-(?:dx|dy|scale|opacity|bg)-(?:main|xy|xz|yz)|label-[xy]-(?:main|xy|xz|yz)|wallIndependent|wallLabels|wall-(?:offset|opacity)-(?:xy|xz|yz)|side-(?:marker|size|opacity)-(?:xy|xz|yz)|labels-(?:xy|xz|yz)|autoLabelDensity|magicN|magicZ|referenceNZ|deltaGuide|deltaNZ|chainGuide|chainNumber|tickLabels|magicGuideLabels|magicPoints|nuclideLabels|labelValues|labelBudget|highlightLabel|dragLayers|dragTarget|exportScreenLayout|sharedLegend|mainGeometry|layer-(?:width|height|order|font)-(?:main|xy|xz|yz)|wall-(?:size|line|shape|outline|front|label|label-x|label-y)-(?:xy|xz|yz))$/;
  for(const [k,v] of Object.entries(settings||{}))if(safeKey.test(k)&&v!=null&&['string','number','boolean'].includes(typeof v)&&String(v).length<=256)out[k]=String(v);
  const privateSource=!publicStudioSource(out.source);
  if(privateSource){for(const k of Object.keys(out))if(!['edition','notation','showSigma','mode','plane','palette','marker','font','size','opacity','line','width','ratio','dark'].includes(k)&&!k.startsWith('wall-')&&!k.startsWith('side-'))delete out[k];out.source='ame';}

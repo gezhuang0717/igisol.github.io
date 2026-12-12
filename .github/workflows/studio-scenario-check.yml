@@ -1,0 +1,44 @@
+name: Studio scenario three-pass scientific validation
+on:
+  push:
+    branches: ['studio/**']
+    paths:
+      - 'static/js/**'
+      - 'static/data/examples/nudat3/**'
+      - 'tests/**'
+      - 'tools/build_studio_user_scenarios.py'
+      - 'docs/nuclear-3d-studio/shared-assets.json'
+      - '.github/workflows/studio-scenario-check.yml'
+permissions:
+  contents: read
+jobs:
+  scenarios:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Three independent scenario and catalogue replays
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p scenario-evidence
+          for i in 1 2 3; do
+            {
+              python tools/build_studio_user_scenarios.py --check
+              python -c 'import runpy; runpy.run_path("tests/test_studio_scientific_examples.py")["test_scientific_source_tables"](); runpy.run_path("tests/test_studio_user_scenarios.py")["test_user_scenarios"]()'
+              node --test tests/chart_examples.test.cjs tests/chart_typed_data.test.cjs tests/nuclear_3d*.test.cjs
+            } 2>&1 | tee "scenario-evidence/pass-$i.txt"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scenario-three-pass-evidence
+          path: scenario-evidence/
+          if-no-files-found: warn
+          retention-days: 90

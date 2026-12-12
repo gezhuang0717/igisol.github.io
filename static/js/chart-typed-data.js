@@ -20,11 +20,11 @@
  const known=typeof sigma==="number"&&Number.isFinite(sigma)&&sigma>=0;
  const v=options.compact?Number(value.toPrecision(12)):value;
  const s=known?(options.compact?Number(sigma.toPrecision(12)):sigma):null;
- const flagged=options.estimated?" #":"";
+ const vflag=options.estimated?"#":"",sflag=options.sigmaEstimated?"#":"";
  const unit=String(options.unit??"").trim();
- const suffix=flagged+(unit&&(!options.cell||unit.length<=8&&unit!=="1")?" "+unit:"");
- if(options.show===false)return String(v)+suffix;
- const pm=()=>String(v)+" ± "+(known?String(s):"?")+suffix;
+ const suffix=(unit&&(!options.cell||unit.length<=8&&unit!=="1")?" "+unit:"");
+ if(options.show===false)return String(v)+vflag+suffix;
+ const pm=()=>String(v)+vflag+" ± "+(known?String(s)+sflag:"?")+suffix;
  if(options.notation==="plusminus")return pm();
  function parts(x){
   const [m,e="0"]=String(Math.abs(x)).toLowerCase().split("e");
@@ -42,8 +42,11 @@
  const sd=sp?digits(sp):"?";
  if(vd.length>42||sd.length>42)return pm();
  const fixed=(v<0?"-":"")+(decimals?vd.slice(0,-decimals)+"."+vd.slice(-decimals):vd);
- return fixed+"("+sd+")"+(exp?"e"+exp:"")+suffix;
+ return fixed+vflag+"("+sd+(known?sflag:"")+")"+(exp?"e"+exp:"")+suffix;
 }
+  // A scenario is an observable-only teaching input, not a mass measurement.
+  const scenarioRow=raw=>!!String(raw?.scenario_id||'').trim()||/^User-defined hypothetical/i.test(String(raw?.source_kind||''))||String(raw?.scenario_shift??'').trim()!==''&&String(raw?.evaluated_value??'').trim()!=='';
+  const sourceFlag=(raw,column)=>String(raw?.[column+'_raw']??raw?.[column]??'').includes('#');
   function adapt(parsed,options){
     if(!parsed||!Array.isArray(parsed.rows)||!Array.isArray(parsed.valueColumns))fail('rows');
     const quantity=options.quantity||'custom',custom=quantity==='custom',spec=specs[quantity];
@@ -52,7 +55,7 @@
     if(custom?!displayUnit:!Object.hasOwn(spec.units,unit))fail('unit');
     const valueColumn=String(options.valueColumn||''),sigmaColumn=String(options.sigmaColumn||'');
     if(!parsed.valueColumns.includes(valueColumn)||sigmaColumn&&(!parsed.valueColumns.includes(sigmaColumn)||sigmaColumn===valueColumn))fail('column');
-    const factor=custom?1:spec.units[unit],rows=[],errors=[];
+    const factor=custom?1:spec.units[unit],rows=[],errors=[],scenarioTable=parsed.rows.some(r=>scenarioRow(r.raw));
     for(const [i,r]of parsed.rows.entries()){
       if(!Number.isInteger(r.Z)||!Number.isInteger(r.N)||r.Z<0||r.N<0||r.Z+r.N<1)fail('identity');
       if(options.state!==undefined&&String(options.state)!==String(r.state||''))continue;
@@ -65,10 +68,10 @@
       if(hasSeparate&&inline!==null&&Math.abs(Number(separate)-inline)>1e-12*Math.max(Math.abs(Number(separate)),Math.abs(inline))){errors.push({row:i+1,code:'sigma_conflict'});continue;}
       const inputSigma=hasSeparate?Number(separate):inline,value=Number(inputValue)*factor,sigma=inputSigma===null?null:inputSigma*factor;
       if(!Number.isFinite(value)||sigma!==null&&!Number.isFinite(sigma)){errors.push({row:i+1,code:'value'});continue;}
-      rows.push({Z:r.Z,N:r.N,state:r.state||'',measurementId:r.measurementId||'',estimated:/^(true|#|1)$/i.test(r.raw?.systematics_raw||r.raw?.extrapolated||''),value,sigma,inputValue:Number(inputValue),inputSigma,inputUnit:custom?displayUnit:unit,quantity,unit:displayUnit,label:String(options.label||'').trim(),reference:String(options.reference||'').trim(),uncertainty_status:sigma===null?'unknown':'reported'});
+      rows.push({Z:r.Z,N:r.N,state:r.state||'',measurementId:r.measurementId||'',estimated:sourceFlag(r.raw,valueColumn)||/^(true|#|1)$/i.test(r.raw?.systematics_raw||r.raw?.extrapolated||''),sigmaEstimated:!!sigmaColumn&&sourceFlag(r.raw,sigmaColumn),sourceKind:String(r.raw?.source_kind||''),hypothetical:/^User-defined hypothetical/i.test(String(r.raw?.source_kind||'')),scenarioId:String(r.raw?.scenario_id||''),evaluatedValueRaw:String(r.raw?.evaluated_value||''),evaluatedSigmaRaw:String(r.raw?.evaluated_value_sigma||''),scenarioShift:finite(r.raw?.scenario_shift)?Number(r.raw.scenario_shift):null,value,sigma,inputValue:Number(inputValue),inputSigma,inputUnit:custom?displayUnit:unit,quantity,unit:displayUnit,label:String(options.label||'').trim(),reference:String(options.reference||'').trim(),uncertainty_status:sigma===null?'unknown':'reported'});
     }
     if(!rows.length)fail(errors[0]?.code||'rows');
-    return {quantity,unit:displayUnit,inputUnit:custom?displayUnit:unit,valueColumn,sigmaColumn,label:String(options.label||'').trim(),reference:String(options.reference||'').trim(),rows,errors,massAdoptable:massTypes.includes(quantity)&&rows.every(r=>!r.state||r.state==='g')&&new Set(rows.map(r=>r.Z+','+r.N)).size===rows.length};
+    return {quantity,unit:displayUnit,inputUnit:custom?displayUnit:unit,valueColumn,sigmaColumn,label:String(options.label||'').trim(),reference:String(options.reference||'').trim(),rows,errors,massAdoptable:!scenarioTable&&massTypes.includes(quantity)&&rows.every(r=>!r.state||r.state==='g')&&new Set(rows.map(r=>r.Z+','+r.N)).size===rows.length};
   }
   function massRows(table){
     if(!table?.massAdoptable||!massTypes.includes(table.quantity))fail('mass_quantity');
