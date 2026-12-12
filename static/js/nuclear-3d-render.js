@@ -79,7 +79,7 @@ function build(prep,opt={},width=960,height=560){
  const w=Math.max(300,width),h=Math.max(340,height,Math.ceil(185+safe(opt.font,9,24,12)*13+Math.min(1,w/600)*safe(opt.margin,0,.18,.065)*160)),shapes=[],picks=[],bg=opt.dark?'#101827':'#ffffff',ink=opt.dark?'#f1f5f9':'#202c3c',grid=opt.dark?'#46556c':'#d7e0eb';
  const camera=opt.camera||{az:38,el:26,zoom:1},mode=opt.mode||'scatter',plane=opt.plane||'3d',scales=opt.scales||['linear','linear','linear'],labels=opt.labels||['X','Y','Z'],units=opt.units||['','',''];
  const style={palette:opt.palette||'viridis',marker:opt.marker||'circle',opacity:safe(opt.opacity,.1,1,.85),size:safe(opt.size,1,14,3.8),line:safe(opt.line,.3,5,1.3),font:safe(opt.font,9,24,12)};
- const r={width:w,height:h,bg,shapes,picks,mode,plane,bins:[],rendered:0,errorBars:0,skippedErrors:0,note:'',colourDomain:null,colourLabel:'',overlayMarks:0,wallMarks:0,projectedPoints:0,colourBar:null,axisOrder:[0,1,2],histBase:opt.histBase||'xy',missingHeight:0};
+ const r={width:w,height:h,bg,shapes,picks,mode,plane,bins:[],rendered:0,errorBars:0,skippedErrors:0,note:'',colourDomain:null,colourLabel:'',overlayMarks:0,wallMarks:0,wallMarksByPlane:{xy:0,xz:0,yz:0},projectedPoints:0,colourBar:null,axisOrder:[0,1,2],histBase:opt.histBase||'xy',missingHeight:0};
  let clipped=false;const occupied=[];
  const add=(type,a)=>shapes.push({type,...a,...(clipped&&type!=='text'?{clip:true}:{})});
  const text=(x,y,t,align='center',size=style.font,fill=ink,kind='label',extra={})=>{
@@ -207,7 +207,7 @@ function build(prep,opt={},width=960,height=560){
   poly([a,b,c,d].map(v=>p2(C.projectToPlane(v,dom,plane,offset))),'none',grid,.8,.65);
   for(const q of screen){const p=q.point,v=C.projectToPlane(p.v,dom,plane,offset),xy=P(v);
    if(opt.wallPoints!==false){circle(xy.x,xy.y,Math.max(1,style.size*.48),clr(p),'none',.6,wallOpacity);r.projectedPoints++;}
-   if(opt.wallOverlays!==false)(opt.overlayKeys||[]).filter(k=>p.row.overlays?.includes(k)).forEach((k,i)=>{circle(xy.x,xy.y,3+i*1.4,'none',overlayPalette[k]||ink,.9,.8);r.wallMarks++;});
+   if(opt.wallOverlays!==false&&(!Array.isArray(opt.wallOverlayPlanes)||opt.wallOverlayPlanes.includes(plane)))(opt.overlayKeys||[]).filter(k=>p.row.overlays?.includes(k)).forEach((k,i)=>{circle(xy.x,xy.y,3+i*1.4,'none',overlayPalette[k]||ink,.9,.8);r.wallMarks++;r.wallMarksByPlane[plane]++;});
   }r.note+=(r.note?' · ':'')+plane.toUpperCase()+' wall projection (guide)';
  }
  if((mode==='surface'||mode==='wireframe')&&showPlane==='3d'){

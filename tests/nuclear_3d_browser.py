@@ -117,6 +117,18 @@ with sync_playwright() as pw:
                 assert int(main_canvas.get_attribute("data-wall-marks"))>0
                 loc("mark-xy").check()
                 page.wait_for_function("()=>Number(document.querySelector('[data-studio-projection=\"0-xy\"]').dataset.overlayMarks)>0")
+            # R10: separate wall switches do not alter main or other walls.
+            loc("wall-xy").check();loc("wall-yz").check()
+            page.wait_for_function("()=>{const d=JSON.parse(document.querySelector('[data-studio-canvas=\"0\"]').dataset.wallMarksByPlane||'{}');return ['xy','xz','yz'].every(q=>d[q]>0)}",timeout=30000)
+            wall_baseline=json.loads(main_canvas.get_attribute("data-wall-marks-by-plane"))
+            for _ in range(3):
+                for q in ["xy","xz","yz"]:
+                    loc("wall-mark-"+q).uncheck()
+                    page.wait_for_function("(q)=>{const d=JSON.parse(document.querySelector('[data-studio-canvas=\"0\"]').dataset.wallMarksByPlane||'{}');return d[q]===0&&['xy','xz','yz'].filter(p=>p!==q).every(p=>d[p]>0)}",arg=q,timeout=30000)
+                    assert int(main_canvas.get_attribute("data-points"))==n
+                    loc("wall-mark-"+q).check()
+                    page.wait_for_function("(want)=>{const d=JSON.parse(document.querySelector('[data-studio-canvas=\"0\"]').dataset.wallMarksByPlane||'{}');return Object.keys(want).every(q=>d[q]===want[q])}",arg=wall_baseline,timeout=30000)
+            loc("wall-xy").uncheck();loc("wall-yz").uncheck()
             loc("side-xy").uncheck();loc("wall-xz").uncheck()
             old=revision(studio);loc("ov-magic").uncheck();ready(page,source="ame",after=old)
             # Authenticated existing example: actual lazy catalogue load and a saved-source round trip.
@@ -231,6 +243,32 @@ with sync_playwright() as pw:
                 assert all(x["base_x_column"]==pair[0] and x["base_y_column"]==pair[-1] for x in rows)
                 points=list(csv.DictReader(io.StringIO(receipt(page,action("csv")).decode("utf-8-sig"))))
                 assert len(points)==3 and all(x["x_column"]==pair[0] and x["y_column"]==pair[-1] for x in points)
+            # R10: every separate colour bar has its own persistent switch.
+            for _ in range(3):
+                for q in ["xy","xz","yz"]:
+                    loc("bar-"+q).uncheck()
+                    page.wait_for_function("(q)=>['xy','xz','yz'].every(p=>document.querySelector('[data-studio-projection=\"0-'+p+'\"]')?.dataset.colourBarVisible===String(p!==q))",arg=q,timeout=30000)
+                    assert main_canvas.get_attribute("data-colour-bar-visible")=="true"
+                    loc("exportView").select_option(q)
+                    assert b'<svg' in receipt(page,action("bar-svg"))
+                    loc("bar-"+q).check()
+                    page.wait_for_function("()=>['xy','xz','yz'].every(p=>document.querySelector('[data-studio-projection=\"0-'+p+'\"]')?.dataset.colourBarVisible==='true')",timeout=30000)
+            loc("bar-xz").uncheck();loc("sideLegend").uncheck()
+            page.wait_for_function("()=>['xy','xz','yz'].every(p=>document.querySelector('[data-studio-projection=\"0-'+p+'\"]')?.dataset.colourBarVisible==='false')")
+            loc("sideLegend").check()
+            page.wait_for_function("()=>['xy','xz','yz'].every(p=>document.querySelector('[data-studio-projection=\"0-'+p+'\"]')?.dataset.colourBarVisible===String(p!=='xz'))")
+            loc("bar-xz").check()
+            # Mixed 2D and 3D views use their actual independent mode and export coordinates.
+            loc("side-mode-xz").select_option("hist3d");loc("side-mode-yz").select_option("heat-count")
+            page.wait_for_function("()=>document.querySelector('[data-studio-projection=\"0-xz\"]')?.dataset.plotMode==='hist3d'&&document.querySelector('[data-studio-projection=\"0-yz\"]')?.dataset.plotMode==='heat-count'")
+            for q,pair in [("xy","N–Z"),("xz","N–A"),("yz","Z–A")]:
+                loc("exportView").select_option(q)
+                rows=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
+                assert sum(int(x["count"]) for x in rows)==3
+                assert all(x["base_x_column"]==pair[0] and x["base_y_column"]==pair[-1] for x in rows)
+            action("nuclear-columns").click()
+            page.wait_for_function("()=>['xy','xz','yz'].every(p=>document.querySelector('[data-studio-projection=\"0-'+p+'\"]')?.dataset.plotMode==='hist3d')")
+            assert all(loc("side-mode-"+q).input_value()=="inherit" for q in ["xy","xz","yz"])
             # Independently toggle aspect without changing a single scientific row.
             for _ in range(3):
                 loc("equalNuclear").uncheck()
@@ -254,11 +292,13 @@ with sync_playwright() as pw:
             loc("binMode").select_option("unit")
             loc("side-xy").check();loc("side-xz").check();loc("wall-yz").check();loc("mark-xz").uncheck()
             loc("wallOffset").fill("0.15");loc("wallOffset").press("Tab");loc("sideBasis").select_option("nuclear");loc("sideMode").select_option("heat-count");loc("sideLegend").uncheck()
+            loc("bar-xy").uncheck();loc("wall-mark-yz").uncheck();loc("side-mode-xz").select_option("hist3d")
             loc("exportView").select_option("xy");loc("template").select_option("nature-single")
             svg=receipt(page,action("svg"))
             assert b'width="89mm"' in svg and b'<text ' in svg and b'NaN' not in svg
             settings=receipt(page,action("save-settings"))
             assert b"local_table" in settings and b"binMode" in settings and b"wall-yz" in settings
+            assert all(k in settings for k in [b"bar-xy",b"wall-mark-yz",b"side-mode-xz"])
             old=revision(studio);action("clear-local").click();ready(page,source="ame",after=old)
             loc("settings-file").set_input_files({"name":"studio-session.txt","mimeType":"text/plain","buffer":settings})
             ready(page,3,1,source="local")
@@ -271,6 +311,8 @@ with sync_playwright() as pw:
             assert loc("side-xy").is_checked() and loc("side-xz").is_checked() and loc("wall-yz").is_checked()
             assert not loc("mark-xz").is_checked() and loc("exportView").input_value()=="xy"
             assert loc("template").input_value()=="nature-single" and loc("equalNuclear").is_checked()
+            assert not loc("bar-xy").is_checked() and not loc("wall-mark-yz").is_checked()
+            assert loc("side-mode-xz").input_value()=="hist3d" and loc("bar-xz").is_checked()
             assert loc("wallOffset").input_value()=="0.15" and loc("sideBasis").input_value()=="nuclear" and loc("sideMode").input_value()=="heat-count" and not loc("sideLegend").is_checked()
             assert b'width="89mm"' in receipt(page,action("svg"))
             # The input is a real editable element; test keyboard focus, letter mapping and on-screen buttons.
@@ -295,7 +337,8 @@ with sync_playwright() as pw:
             root.locator("[data-mobile-shortcuts=chain] [data-shortcut=close]").click()
             # Disable extra panels for the subsequent existing coordinate-gate stress test.
             loc("side-xy").uncheck();loc("side-xz").uncheck();loc("wall-yz").uncheck();loc("sideBasis").select_option("axes");loc("sideMode").select_option("scatter");loc("sideLegend").check();loc("exportView").select_option("main")
-            print("PASS Studio saved figure options, publication SVG and touch/keyboard controls",path,flush=True)
+            loc("bar-xy").check();loc("wall-mark-yz").check();loc("side-mode-xz").select_option("inherit")
+            print("PASS Studio saved figure options, independent per-plane controls, publication SVG and touch/keyboard controls",path,flush=True)
             # Overall coordinate gate: exact inclusive selection, three reversible cycles.
             gate=root.locator("[name=nc-nz-gate]")
             canvas=root.locator("canvas.nc-canvas")

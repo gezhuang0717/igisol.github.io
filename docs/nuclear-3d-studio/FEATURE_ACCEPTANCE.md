@@ -68,3 +68,13 @@ The independent N–Z, N–A and Z–A heatmaps now offer equal physical coordin
 
 ### R9 browser readiness repair
 R8 run 48988935852 initialized the 3,723-row evaluated source and passed overlay, source round-trip, and preceding histogram checks. The browser test then threw a TypeError when an as-yet-unrendered projection had no coordinatePlane dataset attribute. The readiness predicate now handles absent metadata and waits for the exact expected physical pair. All scientific counts, equal-spacing and export assertions are retained. This repairs the test race; exact-commit browser acceptance is still required.
+
+## R10 independent projection layers (candidate)
+Main colour bar, separate-view colour-bar master and individual XY/N–Z, XZ/N–A, YZ/Z–A colour-bar switches are independent. Hiding a colour bar does not change its numerical domain or prevent standalone SVG/PNG/CSV export. Each 3D wall now has a marker switch under the existing wall marker master; the selected 3D wall geometry and projected point switch are unchanged. Each separate view can inherit the default style or override it independently (including a 3D histogram). The new three-column preset makes physical N–Z, N–A and Z–A unit-bin histograms; signed height statistics, coordinate identity and all missing-data conventions remain unchanged. The new controls persist in TXT settings, reset to explicit defaults, and older sessions without these keys use visible colour bars, enabled wall markers and inherited styles. Public popup settings accept these nonprivate style keys. Main 3D walls still follow the selected X/Y/Z axes; the separate physical views have their explicit nuclear bases. Three numerical repetitions and three browser cases must pass; source implementation does not prove public deployment.
+
+中文：主图、独立图色标总开关及 N–Z、N–A、Z–A 各图色标可分别设置。隐藏色标不改变数据与色标数值，可独立导出 SVG、PNG、CSV。三维壁面标记可独立开关，各独立图样式可覆盖默认值（含三维柱图）。新增三个核坐标 1×1 柱图快捷按钮。设置可保存为 TXT 并恢复；旧会话使用明确的兼容默认值。仍需浏览器及实际网站部署验证。
+
+### R10 reconciliation with R9.2
+Preserved the concurrent six-language control localization, consistent continuous/discrete renderer colour mapping, standalone colour-table export, numerical audit tests and six-language browser smoke checks. The combined revision is a candidate until all CI and deployed-site gates pass.
+
+合并保留 R9.2 的六语言界面、连续及分级色标与导出一致性、独立数值审计及六语言浏览器检查。未通过全部发布验证前不得视为正式上线。
