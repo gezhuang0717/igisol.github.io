@@ -21,7 +21,10 @@ test('original NuDat single-column headers infer units without assigning mass se
 });
 test('all public example CSVs match catalogue and can be adapted state by state',()=>{
  const c=U.table(fs.readFileSync(path.join(root,'catalogue.csv'),'utf8'));
- assert.equal(c.rows.length,46);
+ assert.ok(c.rows.length>=47,'Retain all 46 historical examples plus the new literature table');
+ const names=c.rows.map(r=>r[c.header.indexOf('filename')]);
+ assert.equal(new Set(names).size,names.length,'Unique catalogue filenames');
+ assert.deepEqual(names.slice().sort(),fs.readdirSync(root).filter(n=>n.endsWith('.csv')&&n!=='catalogue.csv').sort(),'Every public CSV must have exactly one catalogue entry');
  for(const a of c.rows){
   const m=Object.fromEntries(c.header.map((h,i)=>[h,a[i]]));
   assert.match(m.filename,/^[A-Za-z0-9_]+\.csv$/);const raw=fs.readFileSync(path.join(root,m.filename),'utf8');
@@ -35,6 +38,10 @@ test('all public example CSVs match catalogue and can be adapted state by state'
   }
   assert.ok(usable>0,m.filename);
  }
+ const literature=U.parse(fs.readFileSync(path.join(root,'Literature_E2plus_NuDat3_78Ni_2019.csv'),'utf8'));
+ assert.equal(literature.rows.length,667);
+ const ni=literature.rows.find(r=>r.Z===28&&r.N===50);
+ assert.equal(ni.values.value,2600);assert.equal(ni.values.sigma,33);
  const p=U.parse(fs.readFileSync(path.join(root,'NUBASE2026_114Ag_known_states.csv'),'utf8'));
  assert.deepEqual(p.rows.map(r=>[r.state,r.values.value]),[['g',-84923.4],['m',-84724.5]]);
  assert.ok(c.rows.every(r=>!r[0].includes('review_')), 'private review data must never ship in public examples');
@@ -44,9 +51,12 @@ test('CSV and TXT session retain selected state and colour scale',()=>{
  for(const fmt of ['csv','txt']){const result=T.restore(T.portableDelimited(raw,o,{},fmt));assert.equal(result.text,raw);assert.deepEqual(result.options,o);}
 });
 
-test('all 46 example files survive three CSV and TXT session round trips for each usable source state',()=>{
+test('all catalogue example files survive three CSV and TXT session round trips for each usable source state',()=>{
  const c=U.table(fs.readFileSync(path.join(root,'catalogue.csv'),'utf8'));
- assert.equal(c.rows.length,46);
+ assert.ok(c.rows.length>=47,'Retain all 46 historical examples plus the new literature table');
+ const names=c.rows.map(r=>r[c.header.indexOf('filename')]);
+ assert.equal(new Set(names).size,names.length,'Unique catalogue filenames');
+ assert.deepEqual(names.slice().sort(),fs.readdirSync(root).filter(n=>n.endsWith('.csv')&&n!=='catalogue.csv').sort(),'Every public CSV must have exactly one catalogue entry');
  let cycles=0;
  for(const a of c.rows){
   const m=Object.fromEntries(c.header.map((h,i)=>[h,a[i]]));
@@ -68,7 +78,7 @@ test('all 46 example files survive three CSV and TXT session round trips for eac
    }
   }
  }
- assert.ok(cycles>=46*6,cycles);
+ assert.ok(cycles>=c.rows.length*6,cycles);
  console.log('Verified example-state session round trips:',cycles);
 });
 test('equivalent CSV, TSV, whitespace TXT and legacy JSON preserve state identities and zero versus missing sigma',()=>{

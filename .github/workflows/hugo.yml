@@ -166,6 +166,15 @@ jobs:
           python "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py" --built public --base-url "$SITE_BASE_URL"
           python "$RUNNER_TEMP/conpt-common/trap_funs_browser.py" --built public --base-url "$SITE_BASE_URL"
       - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Studio-built-visual-evidence
+          path: |
+            studio-page-evidence/
+            studio-ui-evidence/
+          if-no-files-found: warn
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
         with:
           name: validated-website
           path: public
@@ -248,4 +257,6 @@ jobs:
           path: |
             conpt-evidence/
             trap-funs-evidence/
+            studio-page-evidence/
+            studio-ui-evidence/
           if-no-files-found: warn

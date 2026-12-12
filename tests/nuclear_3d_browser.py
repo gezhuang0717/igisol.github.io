@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Real browser acceptance of the shared 3D Studio, on a built tree or deployed site."""
-import argparse, csv, io, json, mimetypes, tempfile, zipfile, time
+import argparse, csv, io, json, mimetypes, tempfile, zipfile, time, os
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 from playwright.sync_api import sync_playwright
@@ -100,8 +100,24 @@ with sync_playwright() as pw:
             assert studio.locator("[data-studio=showSigma]").is_checked()
             assert studio.locator("[data-studio=source]").input_value()=="ame"
             assert int(studio.get_attribute("data-studio-points"))>1000
-            loc=lambda n:studio.locator("[data-studio="+n+"]")
-            action=lambda n:studio.locator("[data-studio-action="+n+"]")
+            # Open only the relevant disclosure when testing an advanced control.
+            def reveal(selector):
+                item=studio.locator(selector)
+                item.evaluate("(e)=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
+                return item
+            loc=lambda n:reveal("[data-studio="+n+"]")
+            action=lambda n:reveal("[data-studio-action="+n+"]")
+            assert studio.locator("[data-studio-quick]").count()==1
+            assert studio.locator("[data-studio-advanced]").count()==1
+            assert not studio.locator("[data-studio-advanced]").evaluate("(e)=>e.open")
+            assert studio.evaluate("(e)=>{const q=e.querySelector('[data-studio-quick]'),p=e.querySelector('[data-studio-panels]'),a=e.querySelector('[data-studio-advanced]');return !!(q.compareDocumentPosition(p)&4)&&!!(p.compareDocumentPosition(a)&4)}")
+            assert studio.evaluate("(e)=>{const a=[...e.querySelectorAll('[data-studio]')].map(x=>x.dataset.studio);return a.length===new Set(a).size}")
+            assert studio.locator("[data-studio-mode-hint]").inner_text()
+            evidence=Path(os.environ.get("STUDIO_EVIDENCE_DIR","studio-ui-evidence"));evidence.mkdir(parents=True,exist_ok=True)
+            stem=path.strip("/").replace("/","-")+"-"+str(width)
+            studio.locator("[data-studio-quick]").screenshot(path=str(evidence/(stem+"-quick.png")))
+            studio.locator("[data-studio-canvas='0']").screenshot(path=str(evidence/(stem+"-initial.png")))
+            print("PASS R11.2 quick controls and plot-first arrangement",path,width,flush=True)
             # Exact AME overlays: independent wall/main/side placement without duplicate records.
             loc("ov-magic").evaluate("(e)=>e.closest('details').open=true")
             old=revision(studio);loc("ov-magic").check();ready(page,source="ame",after=old)
@@ -187,7 +203,7 @@ with sync_playwright() as pw:
             assert [int(x) for x in studio.locator("canvas[data-studio-canvas]").evaluate_all("(a)=>a.map(e=>e.dataset.points)")]==[2,2]
             loc("multi").uncheck();ready(page,3,1,source="local")
             # Three independent style/projection sweeps (one per page in this loop).
-            for plot_mode in ["scatter","lines","stems","surface","wireframe","hist3d","heat-count","heat-mean","heat-weighted","heat-median","heat-min","heat-max","heat-std","hist1d"]:
+            for plot_mode in ["scatter","lines","stems","surface","wireframe","hist3d","heat-count","heat-mean","heat-weighted","heat-median","heat-min","heat-max","heat-std","heat-sum","heat-value","hist1d"]:
                 loc("mode").select_option(plot_mode)
                 projection="3d" if plot_mode in ["stems","surface","wireframe","hist3d"] else "xy"
                 loc("plane").select_option(projection)
@@ -227,7 +243,14 @@ with sync_playwright() as pw:
             bins=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
             assert sum(int(x["count"]) for x in bins)==3
             assert all(x["base_x_column"]=="Z" and x["base_y_column"]=="value" for x in bins)
-            loc("histBase").select_option("xy");loc("histMetric").select_option("count")
+            loc("histBase").select_option("xy");loc("histMetric").select_option("value");loc("binMode").select_option("unit")
+            page.wait_for_function("()=>document.querySelector('[data-studio-canvas=\"0\"]').dataset.histMetric==='value'")
+            bins=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
+            assert sum(int(x["count"]) for x in bins)==3
+            assert any(x["value_status"]=="multiple" and x["height"]=="" for x in bins)
+            assert any(x["value_status"]=="single" and float(x["height"])==4 and float(x["height_sigma"])==.3 for x in bins)
+            studio.locator("[data-studio-canvas='0']").screenshot(path=str(evidence/(stem+"-exact-columns.png")))
+            loc("histMetric").select_option("count")
             action("nuclear-cells").click()
             for plane,pair in [("xy","N–Z"),("xz","N–A"),("yz","Z–A")]:
                 cv=studio.locator("[data-studio-projection='0-"+plane+"']")
@@ -429,6 +452,55 @@ with sync_playwright() as pw:
             root.locator("[data-nc=mine-clear]").click()
             assert not gate.is_checked()
             print("PASS N/Z gate, three background/drip cycles, invariant exports and unlisted lattice",path,flush=True)
+            # R11: actual page rendering, scientific example defaults, larger panels,
+            # exact source-cell values, independent projection camera and session.
+            evdir=Path("studio-page-evidence");evdir.mkdir(exist_ok=True)
+            stem=path.strip("/").replace("/","_")+"_"+str(width)
+            example_id="example:Literature_E2plus_NuDat3_78Ni_2019.csv"
+            old=revision(studio)
+            loc("examplePreset").select_option("e2region")
+            action("apply-example-preset").click()
+            ready(page,144,source=example_id,mode="hist3d",plane="3d",after=old)
+            assert loc("histMetric").input_value()=="value"
+            for k,expected in [("x","N"),("y","Z"),("z","value")]:
+                assert loc(k).locator("option:checked").text_content().split(" [")[0]==expected
+            rows=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
+            ni=next(r for r in rows if r.get("single_label")=="78Ni")
+            assert float(ni["height"])==2600 and float(ni["height_sigma"])==33,ni
+            assert float(ni["x_bin_width"])==float(ni["y_bin_width"])==1
+            main_canvas.screenshot(path=str(evdir/(stem+"_78Ni_region.png")),animations="disabled")
+            old=revision(studio)
+            loc("plotHeight").fill("720");loc("plotHeight").press("Tab")
+            ready(page,144,source=example_id,after=old)
+            assert main_canvas.evaluate("(e)=>e.height/Math.min(2,window.devicePixelRatio||1)")>=720
+            fit=json.loads(main_canvas.get_attribute("data-layout"))["fitFraction"]
+            assert max(fit.values())>.999 and max(fit.values())<1.00001
+            loc("sideBasis").select_option("nuclear");loc("sideMode").select_option("scatter")
+            loc("sideLayout").select_option("wide");loc("side-xy").check();loc("side-xz").check();loc("side-yz").check()
+            page.wait_for_function("()=>['xy','xz','yz'].every(q=>document.querySelector('[data-studio-projection=\"0-'+q+'\"]').dataset.camera)",timeout=30000)
+            cv=studio.locator("[data-studio-projection='0-xy']")
+            baseline_camera=json.loads(cv.get_attribute("data-camera"))
+            toolbar=studio.locator("[data-view-toolbar=xy]").first
+            toolbar.locator("[data-view-key='+']").click()
+            page.wait_for_function("(z)=>JSON.parse(document.querySelector('[data-studio-projection=\"0-xy\"]').dataset.camera).zoom>z",arg=baseline_camera["zoom"],timeout=30000)
+            assert json.loads(studio.locator("[data-studio-projection='0-xz']").get_attribute("data-camera"))["zoom"]==1
+            camera_saved=receipt(page,action("save-settings"))
+            assert b"camera.xy.zoom" in camera_saved and b"plotHeight" in camera_saved
+            toolbar.locator("[data-view-key='r']").click()
+            page.wait_for_function("()=>JSON.parse(document.querySelector('[data-studio-projection=\"0-xy\"]').dataset.camera).zoom===1")
+            old=revision(studio);loc("settings-file").set_input_files({"name":"r11-visual.txt","mimeType":"text/plain","buffer":camera_saved})
+            ready(page,144,source=example_id,after=old)
+            page.wait_for_function("()=>JSON.parse(document.querySelector('[data-studio-projection=\"0-xy\"]')?.dataset.camera||'{}').zoom>1",timeout=30000)
+            assert loc("plotHeight").input_value()=="720"
+            toolbar.locator("[data-view-key='r']").click()
+            page.wait_for_function("()=>JSON.parse(document.querySelector('[data-studio-projection=\"0-xy\"]').dataset.camera).zoom===1")
+            for q in ["xy","xz","yz"]:
+                studio.locator("[data-studio-projection='0-"+q+"']").screenshot(path=str(evdir/(stem+"_"+q+".png")),animations="disabled")
+            # Full source remains available; capture the wider even-even example.
+            old=revision(studio);loc("examplePreset").select_option("e2");action("apply-example-preset").click()
+            ready(page,649,source=example_id,mode="hist3d",plane="3d",after=old)
+            main_canvas.screenshot(path=str(evdir/(stem+"_78Ni_landscape.png")),animations="disabled")
+            print("PASS R11 actual page screenshots, direct literature height, resized panels and saved independent camera",path,width,flush=True)
             assert not errors,errors
             assert studio.evaluate("(e)=>e.scrollWidth<=e.clientWidth+4"),"Studio horizontal overflow"
             print("PASS Studio browser case",path,width,"3 reversible format cycles, weighted bins, multi-panel cohort, exports and restored local session",flush=True)
