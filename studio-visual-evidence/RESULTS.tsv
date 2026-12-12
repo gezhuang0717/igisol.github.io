@@ -1,0 +1,64 @@
+file	case	before	width	height	source_rows	rendered	occupied_x_px	occupied_y_px	area_gain	78Ni_height_keV	78Ni_sigma_keV
+chromium_after_e2_full_320.png	e2_full	False	320	560	649	649	243.29804712068488	134.31875585804477		2600	33
+chromium_after_e2_region_320.png	e2_region	False	320	560	144	144	240.67910604269196	136.03534261930503		2600	33
+chromium_after_sn_nz_320.png	sn_nz	False	320	560	3440	3440	237.20000000000005	159.03181818181815	1.2905308201582482		
+chromium_after_sn_na_320.png	sn_na	False	320	560	3440	3440	229.48843537414962	383.35	3.370776414853717		
+chromium_after_sn_za_320.png	sn_za	False	320	560	3440	3440	153.8615646258503	383.35	3.370776414853717		
+chromium_after_sn_columns_320.png	sn_columns	False	320	560	3440	3440	246.40791447879053	136.78535345871768		5601	565
+chromium_after_me_signed_320.png	me_signed	False	320	560	3265	3265	245.25360461466676	136.40482380582876		-34880	400
+chromium_after_labels_scatter_nz_320.png	labels_scatter_nz	False	320	560	144	144	237.20000000000005	149.8105263157895			
+chromium_after_labels_heat-value_nz_320.png	labels_heat-value_nz	False	320	560	144	144	241.64102564102564	152.61538461538458			
+chromium_after_labels_scatter_na_320.png	labels_scatter_na	False	320	560	144	144	234.95645161290318	383.35			
+chromium_after_labels_heat-value_na_320.png	labels_heat-value_na	False	320	560	144	144	224.35079365079366	366.04603174603176			
+chromium_after_labels_scatter_za_320.png	labels_scatter_za	False	320	560	144	144	148.39354838709676	383.35			
+chromium_after_labels_heat-value_za_320.png	labels_heat-value_za	False	320	560	144	144	141.6952380952381	366.04603174603176			
+chromium_after_composite_arranged_320.png	composite_arranged	False	320	1620	144	144	226.0830828375222	127.78545732497298		2600	33
+chromium_after_composite_free_320.png	composite_free	False	320	560	144	144	240.67910604269196	136.03534261930503		2600	33
+chromium_after_walls_independent_320.png	walls_independent	False	320	560	144	144	205.5169450997323	131.09811461341826		2600	33
+chromium_after_composite_shared_320.png	composite_shared	False	320	1620	144	144	226.0830828375222	127.78545732497298		2600	33
+chromium_after_walls_foreground_320.png	walls_foreground	False	320	560	144	144	205.5169450997323	131.09811461341826		2600	33
+chromium_before_sn_nz_320.png	sn_nz	True	320	560	3440	3440	208.79999999999995	139.9909090909091			
+chromium_before_sn_na_320.png	sn_na	True	320	560	3440	3440	124.99591836734693	208.79999999999995			
+chromium_before_sn_za_320.png	sn_za	True	320	560	3440	3440	83.80408163265304	208.79999999999995			
+chromium_after_e2_full_850.png	e2_full	False	850	620	649	649	625.5874791282373	345.37117281173363		2600	33
+chromium_after_e2_region_850.png	e2_region	False	850	620	144	144	606.7299582575367	342.9326255446543		2600	33
+chromium_after_sn_nz_850.png	sn_nz	False	850	620	3440	3440	634.4203389830509	425.35	3.7916249777932602		
+chromium_after_sn_na_850.png	sn_na	False	850	620	3440	3440	254.63129251700684	425.35	1.7043706802296403		
+chromium_after_sn_za_850.png	sn_za	False	850	620	3440	3440	170.71870748299312	425.35	1.7043706802296397		
+chromium_after_sn_columns_850.png	sn_columns	False	850	620	3440	3440	633.3864319697141	351.60391319488514		5601	565
+chromium_after_me_signed_850.png	me_signed	False	850	620	3265	3265	613.6581163626354	341.3035554400012		-34880	400
+chromium_after_labels_scatter_nz_850.png	labels_scatter_nz	False	850	620	144	144	673.4708333333333	425.3499999999999			
+chromium_after_labels_heat-value_nz_850.png	labels_heat-value_nz	False	850	620	144	144	629.204	397.392			
+chromium_after_labels_scatter_na_850.png	labels_scatter_na	False	850	620	144	144	260.69838709677424	425.35			
+chromium_after_labels_heat-value_na_850.png	labels_heat-value_na	False	850	620	144	144	249.6841269841271	407.3793650793651			
+chromium_after_labels_scatter_za_850.png	labels_scatter_za	False	850	620	144	144	164.65161290322584	425.35			
+chromium_after_labels_heat-value_za_850.png	labels_heat-value_za	False	850	620	144	144	157.6952380952381	407.3793650793651			
+chromium_after_composite_arranged_850.png	composite_arranged	False	850	2412	144	144	606.7299582575367	342.9326255446543		2600	33
+chromium_after_composite_free_850.png	composite_free	False	850	620	144	144	606.7299582575367	342.9326255446543		2600	33
+chromium_after_walls_independent_850.png	walls_independent	False	850	620	144	144	420.7470534848119	268.3922019872498		2600	33
+chromium_after_composite_shared_850.png	composite_shared	False	850	2412	144	144	606.7299582575367	342.9326255446543		2600	33
+chromium_after_walls_foreground_850.png	walls_foreground	False	850	620	144	144	420.7470534848119	268.3922019872498		2600	33
+chromium_before_sn_nz_850.png	sn_nz	True	850	620	3440	3440	325.81	218.44079545454542			
+chromium_before_sn_na_850.png	sn_na	True	850	620	3440	3440	195.04272108843543	325.81000000000006			
+chromium_before_sn_za_850.png	sn_za	True	850	620	3440	3440	130.76727891156463	325.81000000000006			
+chromium_after_e2_full_1440.png	e2_full	False	1440	760	649	649	809.0466707789919	446.654395858027		2600	33
+chromium_after_e2_region_1440.png	e2_region	False	1440	760	144	144	784.65901119724	443.50072252889174		2600	33
+chromium_after_sn_nz_1440.png	sn_nz	False	1440	760	3440	3440	830.7050847457629	556.95	4.557733770050722		
+chromium_after_sn_na_1440.png	sn_na	False	1440	760	3440	3440	333.4122448979592	556.95	2.0487437052616957		
+chromium_after_sn_za_1440.png	sn_za	False	1440	760	3440	3440	223.53775510204082	556.95	2.0487437052616952		
+chromium_after_sn_columns_1440.png	sn_columns	False	1440	760	3440	3440	819.132737144565	454.71494378306767		5601	565
+chromium_after_me_signed_1440.png	me_signed	False	1440	760	3265	3265	793.6189143867531	441.3939128681999		-34880	400
+chromium_after_labels_scatter_nz_1440.png	labels_scatter_nz	False	1440	760	144	144	881.8374999999999	556.95			
+chromium_after_labels_heat-value_nz_1440.png	labels_heat-value_nz	False	1440	760	144	144	829.2359999999999	523.7280000000001			
+chromium_after_labels_scatter_na_1440.png	labels_scatter_na	False	1440	760	144	144	341.35645161290336	556.95			
+chromium_after_labels_heat-value_na_1440.png	labels_heat-value_na	False	1440	760	144	144	329.06190476190466	536.8904761904762			
+chromium_after_labels_scatter_za_1440.png	labels_scatter_za	False	1440	760	144	144	215.59354838709692	556.95			
+chromium_after_labels_heat-value_za_1440.png	labels_heat-value_za	False	1440	760	144	144	207.82857142857142	536.8904761904762			
+chromium_after_composite_arranged_1440.png	composite_arranged	False	1440	1052	144	144	793.5034849384946	448.4997481421312		2600	33
+chromium_after_composite_free_1440.png	composite_free	False	1440	760	144	144	784.65901119724	443.50072252889174		2600	33
+chromium_after_walls_independent_1440.png	walls_independent	False	1440	760	144	144	544.1349359106642	347.10064495442987		2600	33
+chromium_after_composite_shared_1440.png	composite_shared	False	1440	1052	144	144	793.5034849384946	448.4997481421312		2600	33
+chromium_after_walls_foreground_1440.png	walls_foreground	False	1440	760	144	144	544.1349359106642	347.10064495442987		2600	33
+chromium_before_sn_nz_1440.png	sn_nz	True	1440	760	3440	3440	389.1100000000001	260.88056818181815			
+chromium_before_sn_na_1440.png	sn_na	True	1440	760	3440	3440	232.93659863945572	389.10999999999996			
+chromium_before_sn_za_1440.png	sn_za	True	1440	760	3440	3440	156.17340136054418	389.10999999999996			
