@@ -218,9 +218,11 @@ with sync_playwright() as pw:
             action("nuclear-cells").click()
             for plane,pair in [("xy","N–Z"),("xz","N–A"),("yz","Z–A")]:
                 cv=studio.locator("[data-studio-projection='0-"+plane+"']")
-                page.wait_for_function("(q)=>document.querySelector('[data-studio-projection=\"0-'+q+'\"]').dataset.coordinatePlane.includes('–')",arg=plane,polling=100)
+                page.wait_for_function("([q,pair])=>document.querySelector('[data-studio-projection=\"0-'+q+'\"]')?.dataset.coordinatePlane===pair",arg=[plane,pair],polling=100)
                 assert cv.get_attribute("data-coordinate-plane")==pair
                 assert cv.get_attribute("data-points")=="3"
+                assert cv.get_attribute("data-equal-nuclear")=="true"
+                geom=json.loads(cv.get_attribute("data-layout")); assert abs(geom['unitPixels'][0]-geom['unitPixels'][1])<1e-8
                 loc("exportView").select_option(plane)
                 rows=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
                 assert sum(int(x["count"]) for x in rows)==3
@@ -228,6 +230,12 @@ with sync_playwright() as pw:
                 assert all(x["base_x_column"]==pair[0] and x["base_y_column"]==pair[-1] for x in rows)
                 points=list(csv.DictReader(io.StringIO(receipt(page,action("csv")).decode("utf-8-sig"))))
                 assert len(points)==3 and all(x["x_column"]==pair[0] and x["y_column"]==pair[-1] for x in points)
+            # Independently toggle aspect without changing a single scientific row.
+            for _ in range(3):
+                loc("equalNuclear").uncheck()
+                page.wait_for_function("()=>document.querySelector('[data-studio-projection=\"0-xy\"]').dataset.equalNuclear==='false'",polling=100)
+                loc("equalNuclear").check()
+                page.wait_for_function("()=>document.querySelector('[data-studio-projection=\"0-xy\"]').dataset.equalNuclear==='true'",polling=100)
             loc("sideMode").select_option("hist3d");loc("histMetric").select_option("mean")
             loc("exportView").select_option("xz")
             assert b'<svg' in receipt(page,action("svg"))
@@ -261,7 +269,7 @@ with sync_playwright() as pw:
             assert loc("margin").input_value()=="0.12" and loc("binMode").input_value()=="unit"
             assert loc("side-xy").is_checked() and loc("side-xz").is_checked() and loc("wall-yz").is_checked()
             assert not loc("mark-xz").is_checked() and loc("exportView").input_value()=="xy"
-            assert loc("template").input_value()=="nature-single"
+            assert loc("template").input_value()=="nature-single" and loc("equalNuclear").is_checked()
             assert loc("wallOffset").input_value()=="0.15" and loc("sideBasis").input_value()=="nuclear" and loc("sideMode").input_value()=="heat-count" and not loc("sideLegend").is_checked()
             assert b'width="89mm"' in receipt(page,action("svg"))
             # The input is a real editable element; test keyboard focus, letter mapping and on-screen buttons.

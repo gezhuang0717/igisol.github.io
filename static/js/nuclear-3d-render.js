@@ -21,6 +21,26 @@ function fittedProjection(dom,camera,box,plane){
  return v=>{const p=original(v);return {x:box.x+box.w/2+(p.x-(xmin+xmax)/2)*scale+(camera.panX||0),y:box.y+box.h/2+(p.y-(ymin+ymax)/2)*scale+(camera.panY||0),depth:p.depth};};
 }
 
+// Equal physical spacing for discrete linear nuclear axes. Only display
+// geometry is padded: bins, values, uncertainty propagation and exports are unchanged.
+function equalNuclearAxes(dom,indices,integerAxes,scales,enabled=true){
+ if(!enabled)return [];
+ return indices.filter(i=>integerAxes[i]&&scales[i]==='linear'&&dom[i]?.length===2&&dom[i].every(finite)&&dom[i][1]>dom[i][0]);
+}
+function equalDisplayDomains(dom,axes){
+ const out=dom.map(d=>d.slice());
+ if(axes.length<2)return out;
+ const span=Math.max(...axes.map(i=>dom[i][1]-dom[i][0]));
+ for(const i of axes){const centre=(dom[i][0]+dom[i][1])/2;out[i]=[centre-span/2,centre+span/2];}
+ return out;
+}
+function equalAspectFrame(frame,dx,dy){
+ const sx=dx[1]-dx[0],sy=dy[1]-dy[0];
+ if(!(sx>0&&sy>0))return {...frame};
+ const k=Math.min(frame.w/sx,frame.h/sy),w=sx*k,h=sy*k;
+ return {x:frame.x+(frame.w-w)/2,y:frame.y+(frame.h-h)/2,w,h};
+}
+
 const overlayColours={magic:'#d97706',isomer:'#8b5cf6',r:'#0d9488',rp:'#ea580c',sn:'#2563eb',s2n:'#1e40af',sp:'#dc2626',s2p:'#991b1b'};
 function build(prep,opt={},width=960,height=560){
  if(opt.mode==='hist3d'&&!opt.histReordered){const base=opt.histBase||'xy',pair=planeAxes(base),order=[...pair,[0,1,2].find(i=>!pair.includes(i))];if(base!=='xy'){const next={...opt,histReordered:true,histBase:'xy'};for(const k of ['labels','units','scales','integerAxes'])if(opt[k])next[k]=order.map(i=>opt[k][i]);const scene=build(C.reorderPrepared(prep,order),next,width,height);scene.axisOrder=order;scene.histBase=base;return scene;}}
@@ -72,7 +92,7 @@ function build(prep,opt={},width=960,height=560){
  const ticks=(d,i,count=5)=>C.axisTicks(d,i==='count'||i==='height'?'linear':scales[i],i==='count'||!!discrete[i],count);
  const binNote=(axes,arr)=>arr.some(b=>Object.values(b).some(v=>typeof v==='string'&&v.startsWith('integer-')))?' · Integer-aligned bins; actual widths and edges in bin table':' · Uniform bins in displayed axis coordinates';
  if(mode==='hist1d'||mode.startsWith('heat-')){
-  const leftPad=Math.min(w*.35,Math.max(48,style.font*4.9)+pad),x0=leftPad,y1=top+style.font*2.9+pad,y0=Math.max(y1+30,h-legendReserve-pad-style.font*3.4),x1=Math.max(x0+20,w-Math.max(14,pad+style.font));
+  const leftPad=Math.min(w*.35,Math.max(48,style.font*4.9)+pad);let x0=leftPad,y1=top+style.font*2.9+pad,y0=Math.max(y1+30,h-legendReserve-pad-style.font*3.4),x1=Math.max(x0+20,w-Math.max(14,pad+style.font));
   r.layout.frame={x:x0,y:y1,w:x1-x0,h:Math.max(1,y0-y1)};
   if(mode==='hist1d'){
    const bins=C.bins1D(pt,domains[histAxis],binN,histAxis,binOptions),max=Math.max(1,...bins.map(b=>b.count)),d=[bins[0].lo,bins.at(-1).hi];
@@ -88,6 +108,9 @@ function build(prep,opt={},width=960,height=560){
   }
   const [i,j]=axisPair,k=[0,1,2].find(x=>x!==i&&x!==j),bx=C.binAxis(pt,domains[i],binN,i,{mode:binOptions.mode,integer:discrete[i],scale:scales[i]}),by=C.binAxis(pt,domains[j],binN,j,{mode:binOptions.mode,integer:discrete[j],scale:scales[j]}),d0=bx.domain,d1=by.domain,bins=C.bins2D(pt,domains,binN,binN,[i,j],opt.weightKey||'',binOptions),metric=({'heat-weighted':'weightedMean','heat-mean':'mean','heat-median':'median','heat-min':'min','heat-max':'max','heat-std':'std','heat-sum':'sum'})[mode]||'count',cd=metric==='count'?[0,Math.max(1,...bins.map(b=>b.count))]:C.extent(bins.map(b=>b[metric]));
   r.bins=bins.map(b=>({...b,x0Raw:C.inverse(b.x0,scales[i]),x1Raw:C.inverse(b.x1,scales[i]),y0Raw:C.inverse(b.y0,scales[j]),y1Raw:C.inverse(b.y1,scales[j])}));
+  const equal=equalNuclearAxes(domains,[i,j],discrete,scales,opt.equalNuclear===true);
+  if(equal.length===2){const f=equalAspectFrame({x:x0,y:y1,w:x1-x0,h:y0-y1},d0,d1);x0=f.x;y1=f.y;x1=f.x+f.w;y0=f.y+f.h;r.layout.frame=f;}
+  r.layout.equalNuclear=equal.length===2;r.layout.unitPixels=[(x1-x0)/(d0[1]-d0[0]),(y0-y1)/(d1[1]-d1[0])];
   const px=x=>x0+C.normalize(x,d0)*(x1-x0),py=y=>y0-C.normalize(y,d1)*(y0-y1);
   bins.forEach((b,n)=>{rect(px(b.x0),py(b.y1),px(b.x1)-px(b.x0)+.2,py(b.y0)-py(b.y1)+.2,C.color(b[metric],cd,style.palette));r.picks.push({x:(px(b.x0)+px(b.x1))/2,y:(py(b.y0)+py(b.y1))/2,bin:r.bins[n]});});
   if(opt.axes!==false){for(const t of ticks(d0,i,w<500?4:6))tick(px(t.value),y0+style.font*1.5,t,'center',i);
@@ -103,8 +126,10 @@ function build(prep,opt={},width=960,height=560){
  const histogram=isH3,hb=hBins,dom=histogram?[0,1].map(i=>C.binAxis(pt,domains[i],binN,i,{mode:binOptions.mode,integer:discrete[i],scale:scales[i]}).domain).concat([heightInfo.domain]):domains,showPlane=histogram?'3d':plane;
  const walls=!histogram&&showPlane==='3d'?C.enabledPlanes(opt.wallPlanes):[];
  const fitDom=walls.length?C.wallDomains(dom,walls,safe(opt.wallOffset,0,.25,0)):dom;
+ const equalAxes=equalNuclearAxes(dom,histogram?[0,1]:showPlane==='3d'?[0,1,2]:planeAxes(showPlane),discrete,scales,opt.equalNuclear===true);
+ const displayDom=equalDisplayDomains(fitDom,equalAxes);r.layout.equalNuclear=equalAxes.length>=2;r.layout.equalAxes=equalAxes;r.layout.displayDomains=displayDom;
  const inner={x:frame.x+style.font*2.9,y:frame.y+style.font*1.6,w:Math.max(12,frame.w-style.font*5.8),h:Math.max(12,frame.h-style.font*3.2)};
- const P=fittedProjection(fitDom,camera,inner,showPlane),p2=v=>coords(P(v)),axisN=showPlane==='3d'?[0,1,2]:planeAxes(showPlane),low=dom.map(d=>d[0]),high=dom.map(d=>d[1]);
+ const P=fittedProjection(displayDom,camera,inner,showPlane),p2=v=>coords(P(v)),axisN=showPlane==='3d'?[0,1,2]:planeAxes(showPlane),low=dom.map(d=>d[0]),high=dom.map(d=>d[1]);
  const label=i=>axisNames[i];
  const overlayPalette=overlayColours;
  clipped=true;
@@ -218,5 +243,5 @@ function svg(scene){
   if(a.type==='poly')return '<polygon points="'+a.points.map(p=>p.map(n).join(',')).join(' ')+'"'+sty(a)+'/>';return '';
  }).join('')+'</svg>';
 }
-return Object.freeze({build,canvas,svg,standaloneColourBar,planeAxes,textWidth,wrapText,fittedProjection});
+return Object.freeze({build,canvas,svg,standaloneColourBar,planeAxes,textWidth,wrapText,fittedProjection,equalNuclearAxes,equalDisplayDomains,equalAspectFrame});
 });
