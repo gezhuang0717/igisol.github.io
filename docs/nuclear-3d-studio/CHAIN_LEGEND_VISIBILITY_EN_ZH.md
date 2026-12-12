@@ -14,3 +14,7 @@ Integrated the nine exact source hunks from 83e39cc0826341aa2b51fa3f53706d145e7f
 ### CI compatibility follow-up / CI 兼容性修复
 The initial Personal scenario CI run 49037801108 passed 236 of 237 tests; the extracted chain CSV controller test failed because its isolated VM had no `chainVisibility` binding. The production controller already initializes this state. Injected the real chain helper into the test, added a visible/hidden export comparison asserting identical numeric/provenance fields, and replayed the extracted test three times in V8. Full GitHub CI status must be checked on the new commit. No scientific data changed.
 初始 CI 236/237；独立 VM 缺少图例状态变量。测试使用真实图例模块并核对隐藏前后导出数值及来源完全相同，V8 三次重放通过。完整 CI 仍需核查。
+
+### Reconciled December 13 production-line additions / 生产分支增量协调
+Personal main already contains an independent legend update (ed410797a7b1206c773fabbabffc9cf2b6c3fc56). R12.4 now also preserves its encoded Unicode series keys in existing typed CSV/TXT sessions, mobile touch sizing, keyboard focus restoration, safe DOM construction and native checkboxes. Unlike the independent main implementation, R12.4 intentionally leaves all scientifically selected rows in CSV with `series_visible`; graphical and residual rendering follow the mask. No change to source selection, hybrid stencil inputs, scientific data or axis domains. Older typed sessions default to all visible. Full browser gate remains separate.
+保留主分支的 Unicode 系列键、CSV/TXT 会话恢复、移动端触控尺寸及键盘焦点；科学导出保留全部已选行并区分显示标志，不改变数值、误差、坐标范围与混合质量输入。旧会话默认全部显示。

@@ -1,15 +1,15 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "8a2ed3b3d76b997faf6e726906783a610ed9508a",
-  "release": "20261213-r12.4-chain-legend-integration",
+  "canonical_source_commit": "08e186f009d942827d4500ac0ff3d9e75b2519fb",
+  "release": "20261213-r12.4-reconciled-legend-session",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "ef14131f8307a4462d8b91d39c29c381a58a90ed",
     "data/nuclide_chart_labels.yaml": "a61f104b47c86c0a35ffc0c37647a6f7e2784f30",
-    "static/js/nuclide-chart.js": "db855e3c7331dbda0aade7864db214671be09792",
+    "static/js/nuclide-chart.js": "8c17dc29510e2777534ea6b9ea5238007aa1ec27",
     "static/js/ame-display-precision.js": "f0e17c7dc4287be241fd38380f5670cefc0c804e",
     "static/js/chart-workspace.js": "21f418722121e47532e005ee851df5c917d47a78",
-    "static/js/chain-plot.js": "d3977765231d5269da41b49754f3f8ca44312861",
+    "static/js/chain-plot.js": "37d2d7c7b05f3b751f971b7144a6591d9c764fc6",
     "static/js/measured-masses-ui.js": "ee5655ff07805193441abc0f7479e8e24de9d907",
     "static/js/chart-typed-data.js": "4ecbeca8221574a9f0401e6aae7241d8039f764c",
     "static/js/nuclear-3d-core.js": "cd92707f31231210958f46fa920e354126360b5a",
@@ -188,8 +188,9 @@
     "tests/nuclear_3d_mass_filter_examples.test.cjs": "80f4a1f5029cc3ec01cf201e27ef46b85a7bcfb9",
     "tests/test_studio_mass_filters.py": "e501229609979394183301f95d881d2feed13966",
     "tools/build_studio_mass_filters.py": "cfdea597a1a3f8ffee45b05a04ff6cbc6d4631b3",
-    "docs/nuclear-3d-studio/CHAIN_LEGEND_VISIBILITY_EN_ZH.md": "86c30694e871b28457f9e73cee976e532e7cd479",
-    "tests/chain_legend_visibility.test.cjs": "2903dad607da0660d83f1b42a33d393bec43d929",
-    "tests/chart_exports_browser.py": "859f65ee7bd29583f851a2d43c5a18a162b57478"
+    "docs/nuclear-3d-studio/CHAIN_LEGEND_VISIBILITY_EN_ZH.md": "5af3d660274ed8a8e382438cf78ff4a9c349cfde",
+    "tests/chain_legend_visibility.test.cjs": "40c1354bd788a48247ec13e660c5d141c2ac8c87",
+    "tests/chart_exports_browser.py": "6063fe0f3012c184783265648e39f8afe9d92483",
+    "static/css/chart-workspace.css": "c66baf0dc7563347ca0af1f3ac77d9102144c1d7"
   }
 }

@@ -160,6 +160,7 @@ def shared_lab_acceptance(page,temp):
     # R12.4: visibility is not an analysis selection; verify downloaded scientific rows.
     legend=chart.locator(".nc-series-legend")
     legend.locator("input[data-chain-series-visibility]").first.wait_for()
+    assert legend.locator(".nc-legend-entry").count()>=2
     assert len({r["series"] for r in rows})>=2
     assert all(r["series_visible"].lower()=="true" for r in rows)
     def scientific_rows(rr):
@@ -175,6 +176,7 @@ def shared_lab_acceptance(page,temp):
         assert all(r["series_visible"].lower()=="false" for r in hidden)
         first=legend.locator("input[data-chain-series-visibility]").first
         first.check()
+        assert first.evaluate("e=>document.activeElement===e")
         assert plot.get_attribute("data-visible-series-count")=="1"
         assert int(plot.get_attribute("data-visible-selected-points"))>0
         legend.locator("[data-chain-legend-action=show]").click()

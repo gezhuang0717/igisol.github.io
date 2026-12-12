@@ -5,3 +5,6 @@
 
 /* Keep explicit search/zoom navigation below the fixed site header. */
 .nc .nc-canvas{scroll-margin-block-start:5rem}
+
+/* Interactive chain legend: native checkboxes, readable hidden entries. */
+.nc-series-legend{display:block!important;max-width:100%;margin:.5rem 0}.nc-legend-tools,.nc-legend-entries{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.25rem 0}.nc-legend-tools button{min-height:36px}.nc-legend-entry{display:inline-flex!important;align-items:center;gap:.35rem;min-height:32px;padding:.2rem .4rem;border:1px solid var(--zg-border,#8795a744);border-radius:.35rem;cursor:pointer;max-width:100%;white-space:normal}.nc-legend-entry input{margin:0;flex:none}.nc-legend-entry b{color:var(--series-color,currentColor)}.nc-legend-entry span{overflow-wrap:anywhere;white-space:normal}.nc-legend-hidden{opacity:.62}.nc-legend-hidden span{text-decoration:line-through}.nc-legend-entry:focus-within{outline:2px solid currentColor;outline-offset:1px}@media(max-width:700px){.nc-legend-tools button,.nc-legend-entry{min-height:44px}}

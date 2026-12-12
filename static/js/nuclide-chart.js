@@ -1473,13 +1473,29 @@
   const chainLegendHost=root.querySelector('.nc-series-legend');
   function syncChainLegend(rebuild=false){
     if(!chainLegendHost)return;
+    const active=document.activeElement,focusKey=chainLegendHost.contains(active)?active?.dataset.chainSeriesVisibility:null,focusAction=chainLegendHost.contains(active)?active?.dataset.chainLegendAction:null;
     if(rebuild){
-      chainLegendHost.innerHTML=visibleSeries.length?'<div style="display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin-bottom:.3rem"><button type="button" class="zg-btn zg-btn-ghost" data-chain-legend-action="show">'+escape(chainLegendWords[0])+'</button><button type="button" class="zg-btn zg-btn-ghost" data-chain-legend-action="hide">'+escape(chainLegendWords[1])+'</button><span data-chain-legend-count role="status"></span></div>'+visibleSeries.map(s=>'<label class="nc-chk" style="display:inline-flex;align-items:center;gap:.3em;margin:.2rem .65rem .2rem 0;--series-color:'+escape(legendColor(s))+'"><input type="checkbox" data-chain-series-visibility="'+escape(s.key)+'" '+(chainVisibility.shown(s.key)?'checked':'')+'><b aria-hidden="true" style="color:'+escape(legendColor(s))+'">'+legendGlyph(s)+'</b><span>'+escape(s.name)+' ('+plotPts.concat(modPts).filter(p=>inSeries(p,s)).length+')</span></label>').join(''):'';
+      chainLegendHost.replaceChildren();
+      const tools=document.createElement('div');tools.className='nc-legend-tools';
+      for(const [action,label] of [['show',chainLegendWords[0]],['hide',chainLegendWords[1]]]){
+        const btn=document.createElement('button');btn.type='button';btn.className='zg-btn zg-btn-ghost';btn.dataset.chainLegendAction=action;btn.textContent=label;btn.disabled=!visibleSeries.length;tools.append(btn);
+      }
+      const count=document.createElement('span');count.dataset.chainLegendCount='';count.setAttribute('role','status');tools.append(count);chainLegendHost.append(tools);
+      const entries=document.createElement('div');entries.className='nc-legend-entries';
+      for(const s of visibleSeries){
+        const lab=document.createElement('label'),check=document.createElement('input'),glyph=document.createElement('b'),caption=document.createElement('span');
+        lab.className='nc-legend-entry';lab.style.setProperty('--series-color',legendColor(s));
+        check.type='checkbox';check.dataset.chainSeriesVisibility=s.key;check.checked=chainVisibility.shown(s.key);check.setAttribute('aria-label',s.name);
+        glyph.setAttribute('aria-hidden','true');glyph.textContent=legendGlyph(s);caption.textContent=s.name+' ('+plotPts.concat(modPts).filter(p=>inSeries(p,s)).length+')';
+        lab.append(check,glyph,caption);entries.append(lab);
+      }
+      chainLegendHost.append(entries);
     }
-    for(const input of chainLegendHost.querySelectorAll('[data-chain-series-visibility]')){input.checked=chainVisibility.shown(input.dataset.chainSeriesVisibility);input.closest('label').style.opacity=input.checked?'1':'.58';}
+    for(const input of chainLegendHost.querySelectorAll('[data-chain-series-visibility]')){input.checked=chainVisibility.shown(input.dataset.chainSeriesVisibility);input.closest('label').classList.toggle('nc-legend-hidden',!input.checked);}
     const count=chainLegendHost.querySelector('[data-chain-legend-count]');if(count)count.textContent=chainLegendWords[2]+': '+shownSeries().length+' / '+visibleSeries.length;
     pc.dataset.visibleSeriesCount=String(shownSeries().length);
     pc.dataset.visibleSelectedPoints=String(shownPoints(plotPts.concat(modPts)).length);
+    if(rebuild&&(focusKey||focusAction)){const target=[...chainLegendHost.querySelectorAll('input,button')].find(x=>focusKey?x.dataset.chainSeriesVisibility===focusKey:x.dataset.chainLegendAction===focusAction);target?.focus({preventScroll:true});}
   }
   function redrawChainVisibility(){plotHover=null;pointDetail(null);syncChainLegend();resize();drawPlot();drawResidual();}
   chainLegendHost?.addEventListener('change',e=>{const input=e.target.closest('[data-chain-series-visibility]');if(!input)return;chainVisibility.set(input.dataset.chainSeriesVisibility,input.checked);redrawChainVisibility();});
@@ -2541,6 +2557,7 @@
         }
         const parsed=UD.parse(text,{symbolToZ:symbolMap()});if(!parsed.rows.length)throw Error('rows');
         if(settings){
+          chainVisibility.restore(settings.series);
           const o=settings.options;quantityS.value=o.quantity||'custom';syncUnits(o.unit);customUnit.value=o.customUnit||'';labelI.value=o.label||'';referenceI.value=o.reference||'';ta.value=text;
           columns(parsed,o.valueColumn,o.sigmaColumn);syncStates(parsed,o.state);scaleS.value=['linear','log','diverging'].includes(o.scale)?o.scale:'linear';
           updateImportDisplay(o.showUncertainty!==false&&o.showUncertainty!=='false',o.uncertaintyNotation);
@@ -2587,6 +2604,7 @@
         const opt=options();TD.adapt(USER.parsed,opt);
         // Saving is read-only: do not rebuild, reset ranges, or re-enable a disabled series.
         const checked={};for(const control of root.querySelectorAll('[data-series],[data-model-series]'))checked[control.dataset.series||'model:'+control.dataset.modelSeries]=control.checked;
+        Object.assign(checked,chainVisibility.snapshot());
         const blob=new Blob([TD.portableDelimited(ta.value,opt,checked,format)],{type:format==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8'});
         if(blob.size>sessionLimit)throw Error('Saved session exceeds the supported file size');
         X.save(blob,'typed-chart-input-'+X.stamp()+'.'+format);

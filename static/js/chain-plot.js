@@ -201,14 +201,25 @@
     return out;
   }
 
-  // Independent display state; scientific rows and analysis filters remain unchanged.
-  function createSeriesVisibility(){
-    const hidden=new Set();
-    const shown=key=>!hidden.has(key);
-    const set=(key,visible)=>{if(visible)hidden.delete(key);else hidden.add(key);};
-    return {shown,set,all:(series,visible)=>series.forEach(s=>set(s.key,visible)),points:rows=>rows.filter(p=>shown(p.styleKey)),series:rows=>rows.filter(s=>shown(s.key))};
+  // Reversible UTF-16 keys use the existing typed CSV/TXT session grammar.
+  function legendKey(styleKey){
+    const s=String(styleKey);
+    return 'legend:'+Array.from({length:s.length},(_,i)=>s.charCodeAt(i).toString(16).padStart(4,'0')).join('');
   }
-  const api = { createSeriesVisibility, importedOnlyRows, emptyLattice, coordinateGate, inCoordinateGate, coordinateGateFit, coordinateGateClip, chartCellVisible, chainExtent, geometry, nearest, connects, lineSegments, revisedSegments, seriesShift, mergeDuplicateInputs, rangeFor, zoomExtent, panExtent, chartFit, composition, experimentalFilter, experimentalBands, residualStyle, markers, markerPath, paintMarker };
+  function restoreLegendHidden(series){
+    return new Set(Object.entries(series||{}).filter(([k,v])=>v===false&&/^legend:(?:[0-9a-f]{4})+$/.test(k)).map(([k])=>k));
+  }
+  function visibleLegendPoints(points,hidden){
+    return points.filter(p=>!hidden.has(legendKey(p.styleKey)));
+  }
+  // Display mask is independent of scientific rows, domains, and source selection.
+  function createSeriesVisibility(initial){
+    let hidden=restoreLegendHidden(initial);
+    const shown=key=>!hidden.has(legendKey(key));
+    const set=(key,visible)=>{const k=legendKey(key);if(visible)hidden.delete(k);else hidden.add(k);};
+    return {shown,set,all:(series,visible)=>series.forEach(s=>set(s.key,visible)),points:rows=>visibleLegendPoints(rows,hidden),series:rows=>rows.filter(s=>shown(s.key)),snapshot:()=>Object.fromEntries([...hidden].sort().map(k=>[k,false])),restore:series=>{hidden=restoreLegendHidden(series);}};
+  }
+  const api = { legendKey, restoreLegendHidden, visibleLegendPoints, createSeriesVisibility, importedOnlyRows, emptyLattice, coordinateGate, inCoordinateGate, coordinateGateFit, coordinateGateClip, chartCellVisible, chainExtent, geometry, nearest, connects, lineSegments, revisedSegments, seriesShift, mergeDuplicateInputs, rangeFor, zoomExtent, panExtent, chartFit, composition, experimentalFilter, experimentalBands, residualStyle, markers, markerPath, paintMarker };
   host.ZGChainPlot = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
