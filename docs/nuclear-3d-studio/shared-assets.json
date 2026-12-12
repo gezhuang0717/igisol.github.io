@@ -1,7 +1,7 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "08e186f009d942827d4500ac0ff3d9e75b2519fb",
+  "canonical_source_commit": "3d9956ea393ac517fb0dc09fc32e7aeb6cb3f523",
   "release": "20261213-r12.4-reconciled-legend-session",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "ef14131f8307a4462d8b91d39c29c381a58a90ed",
@@ -79,7 +79,7 @@
     "docs/nuclear-3d-studio/user_scenario_comparison.csv": "63d76fbebcdf9eb7a2626b75838749f099c342bf",
     "docs/nuclear-3d-studio/user_scenario_comparison.txt": "e26b43f94267f792cb6fe680f39d177ce727fe43",
     "static/js/measured-masses.js": "4f2d035176e02b8028769e8e846a1549ae478b49",
-    ".github/workflows/studio-scenario-check.yml": "624688abe232170fbd7410ec5d52c472355f9808",
+    ".github/workflows/studio-scenario-check.yml": "fab8e964a9c4000d7e6a452198e63825a6d67aaf",
     "static/data/examples/nudat3/AME2026_dVpn_94Ag_region.csv": "f76b3748dcd05717c6317a17c289a16bdc2c5e54",
     "static/data/examples/nudat3/AME2026_dVpn_94Ag_region.txt": "eabfb364768f3a0e71354404000e856c40b229e6",
     "static/data/examples/nudat3/Literature_94Ag_dVpn_ft_2026.csv": "86b01389941e09d2d10cda529ee6a36d183f248f",
@@ -188,9 +188,11 @@
     "tests/nuclear_3d_mass_filter_examples.test.cjs": "80f4a1f5029cc3ec01cf201e27ef46b85a7bcfb9",
     "tests/test_studio_mass_filters.py": "e501229609979394183301f95d881d2feed13966",
     "tools/build_studio_mass_filters.py": "cfdea597a1a3f8ffee45b05a04ff6cbc6d4631b3",
-    "docs/nuclear-3d-studio/CHAIN_LEGEND_VISIBILITY_EN_ZH.md": "5af3d660274ed8a8e382438cf78ff4a9c349cfde",
+    "docs/nuclear-3d-studio/CHAIN_LEGEND_VISIBILITY_EN_ZH.md": "10fe399937414454b87949b1bf4fdfef9acd1999",
     "tests/chain_legend_visibility.test.cjs": "40c1354bd788a48247ec13e660c5d141c2ac8c87",
     "tests/chart_exports_browser.py": "6063fe0f3012c184783265648e39f8afe9d92483",
-    "static/css/chart-workspace.css": "c66baf0dc7563347ca0af1f3ac77d9102144c1d7"
+    "static/css/chart-workspace.css": "c66baf0dc7563347ca0af1f3ac77d9102144c1d7",
+    "tests/chart_diagnostics.test.cjs": "5c698df08247bc7a1921c55d5bad2ade7d3f1e38",
+    "tests/chart_line_gaps.test.cjs": "193056955eb43cf16e8da7883a3d41d685f7b184"
   }
 }

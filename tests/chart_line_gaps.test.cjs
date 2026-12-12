@@ -26,12 +26,14 @@ test('residual renderer executes its connector at unit scale with real series po
  assert.ok(start>=0&&end>start,'residual renderer extraction');
  const calls=[],markers=[],noop=()=>{};
  const canvas=Object.fromEntries(['clearRect','fillRect','strokeRect','fillText','beginPath','moveTo','lineTo','stroke','save','rect','clip','setLineDash','restore'].map(k=>[k,noop]));
- const points=[{x:66,y:0.1,e:0.01,g:50,series:'model'},{x:67,y:0.2,e:0.02,g:50,series:'model'}];
- const ctx={canvas,rg:{},pc:{_cw:320},root:{querySelector:()=>({hidden:false})},plotDomain:{x0:65,x1:68},residualDomain:null,residualPts:points,plotPts:{groups:[50]},
+ const points=[{x:66,y:0.1,e:0.01,g:50,series:'model',styleKey:'model'},{x:67,y:0.2,e:0.02,g:50,series:'model',styleKey:'model'}];
+ const visibility=CP.createSeriesVisibility(),series=[{id:'model',key:'model',shape:'model',color:'#123'}];
+ const ctx={shownSeries:()=>visibility.series(series),shownPoints:rows=>visibility.points(rows),canvas,rg:{},pc:{_cw:320},root:{querySelector:()=>({hidden:false})},plotDomain:{x0:65,x1:68},residualDomain:null,residualPts:points,plotPts:{groups:[50]},
  chainStyle:()=>({markerDiameter:7.2,lineWidth:1,tickSize:10,titleSize:12}),lineWidth:()=>1,chainInput:()=>({checked:true}),ink:'#222',niceTicks:()=>[],fmtTick:String,pq:{value:'me'},EDITION:{ame:'AME2026'},
  CP:{chainExtent:()=>({y0:-1,y1:1}),paintMarker:(...a)=>markers.push(a)},residualGeom:()=>({L:40,R:20,T:20,B:30,px:x=>x,py:y=>y}),
  drawBands:noop,visibleSeries:[{id:'model',shape:'model',color:'#123'}],inSeries:(p,s)=>p.series===s.id,USER:{typed:null},shiftOf:()=>0,drawChainConnections:(c,ps,px,py,scale)=>calls.push({count:ps.length,scale})};
  vm.runInNewContext(js.slice(start,end),ctx);
  ctx.drawResidual(canvas,320,240,true);
  assert.deepEqual(calls,[{count:2,scale:1}]);assert.equal(markers.length,2);
+ visibility.set('model',false);calls.length=0;markers.length=0;ctx.drawResidual(canvas,320,240,true);assert.equal(calls.length,0);assert.equal(markers.length,0);assert.equal(points.length,2);
 });

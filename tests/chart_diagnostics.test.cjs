@@ -42,10 +42,11 @@ test('ordinary mass plots retain the quantity itself as the dependency and exact
 });
 test('actual chain CSV uses mass provenance for the sigma diagnostic and residual terms for residual rows',()=>{
  const f=chartFixture(),p=f.makePoint([50,66,'Sn'],'loaded'),saved=[];
+ p.styleKey='loaded:test';const chainVisibility=require('../static/js/chain-plot.js').createSeriesVisibility();
  const style=FS.normalize({filename:'diagnostic',markerDiameter:10});
  const residual=P.combine([1,f.input],[-1,f.ame]);
  const residualPoint={...p,valueObj:residual,dependencyValue:residual,panel:'residual',unit:'keV',y:10,e:residual.e};
- const button={},context={evaluationYear:'2020',EDITION:{ame:'AME2020',nubase:'NUBASE2020'},root:{querySelector:()=>button},plotDomain:{x0:60,x1:70,y0:0,y1:2},residualDomain:null,
+ const button={},context={chainVisibility,evaluationYear:'2020',EDITION:{ame:'AME2020',nubase:'NUBASE2020'},root:{querySelector:()=>button},plotDomain:{x0:60,x1:70,y0:0,y1:2},residualDomain:null,
   plotPts:[p],modPts:[],residualPts:[residualPoint],pq:{value:'dme'},PQ:f.PQ,pchain:{value:'Z'},
   MOD:{},MM,inputTable:f.context.inputTable,measured:{hash:()=>''},seriesMeta:()=>({shape:'diamond'}),
   pointColor:()=> 'magenta',chainInput:()=>({checked:false}),X:{csv:(...args)=>saved.push(args)},
@@ -59,6 +60,8 @@ test('actual chain CSV uses mass provenance for the sigma diagnostic and residua
  assert.equal(rows[0][head.indexOf('uncertainty')],'');
  assert.deepEqual(JSON.parse(rows[0][head.indexOf('figure_style_json')]),style);
  assert.equal(saved[0][2],'diagnostic-chain-dme');
+ const v=head.indexOf('series_visible');assert.ok(rows.every(r=>r[v]===true));chainVisibility.set(p.styleKey,false);button.onclick();
+ const [hiddenHead,hidden]=saved[1];assert.deepEqual(hiddenHead,head);assert.equal(hidden.length,rows.length);assert.ok(hidden.every(r=>r[v]===false));assert.deepEqual(hidden.map(r=>r.filter((_,i)=>i!==v)),rows.map(r=>r.filter((_,i)=>i!==v)));
 });
 test('chart parity filters and their legend share translated labels',()=>{
  const labels={fl_ee:'偶 Z · 偶 N',fl_eo:'偶 Z · 奇 N',fl_oe:'奇 Z · 偶 N',fl_oo:'奇 Z · 奇 N'};
