@@ -5,3 +5,9 @@
 
 /* Keep explicit search/zoom navigation below the fixed site header. */
 .nc .nc-canvas{scroll-margin-block-start:5rem}
+
+/* Shared touch and keyboard controls. Visible on desktop too, without requiring keyboard focus. */
+.zg-touch-keys{margin:.5rem 0;padding:.4rem;border:1px solid var(--zg-border,#8795a744);border-radius:.5rem;min-width:0}.zg-touch-keybar,.zg-touch-keybuttons,.zg-touch-key-entry{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}.zg-touch-keybar label{font-size:.82rem}.zg-touch-keybuttons{margin:.35rem 0}.zg-touch-keybuttons button{min-width:44px;min-height:44px;padding:.3rem .55rem;touch-action:manipulation}.zg-touch-key-entry input{min-width:0;max-width:100%;font-size:16px;flex:1 1 11rem}.zg-touch-key-entry[hidden]{display:none!important}.zg-touch-key-entry small{flex:1 1 100%;overflow-wrap:anywhere}.zg-touch-keybar button,.zg-touch-key-entry button{min-height:44px;touch-action:manipulation}
+@media(max-width:600px){.zg-touch-keybuttons{gap:.25rem}.zg-touch-keybuttons button{min-width:44px;min-height:44px}.zg-touch-keybar label{flex:1 1 100%}}
+
+.zg-touch-more summary{cursor:pointer;font-size:.85rem}.zg-touch-more .zg-touch-keybuttons button{font-size:.8rem;text-align:left;white-space:normal}.ns-studio-window [data-nc-studio]{scroll-margin-top:1rem}

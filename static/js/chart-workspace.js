@@ -66,7 +66,9 @@ function windowURL(route,base,id,snapshot={},kind="chart",chainOverride){
    const v=k==="chain"&&chainOverride?chainOverride:snapshot[k];
    if(typeof v==="string"&&/^[a-zA-Z0-9_+-]{1,40}$/.test(v)&&v!=="mine")u.searchParams.set("ws-"+k,v);
  }
- for(const k of ["axes","isomer","classes","precision"])if(typeof snapshot[k]==="boolean")u.searchParams.set("ws-"+k,snapshot[k]?"1":"0");
+ for(const k of ["axes","isomer","classes","precision","background","missing","drips","sigma"])if(typeof snapshot[k]==="boolean")u.searchParams.set("ws-"+k,snapshot[k]?"1":"0");
+ if(["parentheses","plusminus"].includes(snapshot.notation))u.searchParams.set("ws-notation",snapshot.notation);
+ if(snapshot.nzGate?.enabled===true){const g={};for(const k of ["nMin","nMax","zMin","zMax"]){const v=snapshot.nzGate[k];if(Number.isInteger(v)&&v>=0&&v<=999)g[k]=v;}u.searchParams.set("ws-nz",JSON.stringify(g));}
  if(snapshot.colour&&snapshot.colour!=="mine"){const style=validStyle(snapshot.style);if(style)u.searchParams.set("ws-style",JSON.stringify(style));}
  const models=Array.isArray(snapshot.models)?[...new Set(snapshot.models.filter(k=>typeof k==='string'&&/^[a-zA-Z0-9_-]{1,32}$/.test(k)))].slice(0,20):[];
  if(models.length)u.searchParams.set('ws-models',models.join(','));
@@ -74,7 +76,55 @@ function windowURL(route,base,id,snapshot={},kind="chart",chainOverride){
  u.hash="nuclide-chart";
  return u.href;
 }
-const api={keys,old,names,labels,keyOf,windowURL,valueParams,validStyle};
+
+// Single-key entry is opt-in. IME composition, pasted text, and ordinary inputs are not hotkeys.
+function typedShortcut(raw,allowed){
+ const s=String(raw??'');
+ if([...s].length!==1)return null;
+ const k=s==='='?'+':/[A-Z]/.test(s)?'shift+'+s.toLowerCase():s.toLowerCase();
+ return allowed.includes(k)?k:null;
+}
+function tapPair(previous,next){
+ return !!previous&&previous.type===next.type&&next.time>=previous.time&&next.time-previous.time<=360&&Math.hypot(next.x-previous.x,next.y-previous.y)<=28;
+}
+function touchKeys(container,commands,dispatch,options={}){
+ const doc=container.ownerDocument,lang=(doc.documentElement.lang||'en').split('-')[0];
+ const labels=({zh:['快捷键','输入字母或数字','双击触屏图打开键盘','关闭键盘','点击按键或输入单个字符。','不支持该快捷键'],fi:['Pikanäppäimet','Kirjoita kirjain tai numero','Avaa näppäimistö kaksoisnapautuksella','Sulje näppäimistö','Napauta painiketta tai kirjoita yksi merkki.','Tuntematon pikanäppäin'],de:['Tastenkürzel','Buchstabe oder Zahl eingeben','Doppeltippen öffnet Tastatur','Tastatur schließen','Taste antippen oder ein Zeichen eingeben.','Unbekanntes Kürzel'],ja:['ショートカット','文字または数字を入力','ダブルタップでキーボード','キーボードを閉じる','ボタンまたは1文字を入力。','未対応のキー'],fr:['Raccourcis','Saisir une lettre ou un chiffre','Double toucher : clavier','Fermer le clavier','Toucher un bouton ou saisir un caractère.','Raccourci inconnu']})[lang]||['Shortcuts','Type a letter or number','Double-tap plot to open keyboard','Close keyboard','Tap a button or enter one character.','Unknown shortcut'];
+ const mk=(tag,text,cls)=>{const a=doc.createElement(tag);if(text)a.textContent=text;if(cls)a.className=cls;return a;};
+ const panel=mk('div',null,'zg-touch-keys'),bar=mk('div',null,'zg-touch-keybar'),show=mk('button','⌨ '+labels[0],'zg-btn zg-btn-ghost'),close=mk('button',labels[3],'zg-btn zg-btn-ghost'),field=mk('input'),status=mk('small',labels[4]),extra=mk('div',null,'zg-touch-key-entry');
+ show.type=close.type='button';show.dataset.touchKeys='open';close.dataset.touchKeys='close';extra.hidden=true;
+ field.type='text';field.inputMode='text';field.autocomplete='off';field.autocapitalize='none';field.spellcheck=false;field.setAttribute('autocorrect','off');field.setAttribute('aria-label',labels[1]);field.placeholder=labels[1];field.dataset.touchKeys='input';
+ const flag=mk('input');flag.type='checkbox';flag.checked=true;flag.dataset.touchKeys='double';const lab=mk('label');lab.append(flag,doc.createTextNode(' '+labels[2]));
+ const allowed=commands.map(c=>c[0]),buttons=mk('div',null,'zg-touch-keybuttons'),more=mk('details',null,'zg-touch-more'),allButtons=mk('div',null,'zg-touch-keybuttons');more.append(mk('summary',({zh:'更多快捷键',fi:'Lisää pikanäppäimiä',de:'Weitere Kürzel',ja:'その他のキー',fr:'Autres raccourcis'})[lang]||'More shortcuts'),allButtons);
+ const send=k=>{if(!allowed.includes(k)){status.textContent=labels[5];return false;}status.textContent=commands.find(c=>c[0]===k)?.[1]||k;dispatch(k);return true;};
+ for(const [k,name,caption] of commands){
+  const b=mk('button',caption||k,'zg-btn zg-btn-ghost');b.type='button';b.dataset.touchCommand=k;b.title=name;b.setAttribute('aria-label',name+' ('+k+')');b.onclick=()=>send(k);if((options.quick||['g','home','+','-','s','p','m','e','a','f']).includes(k)){buttons.append(b);}else{b.textContent=(caption||k)+' · '+name;allButtons.append(b);}
+ }
+ function open(){extra.hidden=false;field.value='';field.focus({preventScroll:true});field.scrollIntoView({block:'nearest'});}
+ show.onclick=open;close.onclick=()=>{field.blur();extra.hidden=true;show.focus({preventScroll:true});};
+ field.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close.click();return;}if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;const k=keyOf(e);if(k&&allowed.includes(k)){e.preventDefault();field.value='';send(k);}});
+ let composing=false;
+ field.addEventListener('compositionstart',()=>{composing=true;});
+ field.addEventListener('compositionend',()=>{composing=false;field.value='';});
+ field.addEventListener('input',e=>{if(composing||e.isComposing)return;const k=typedShortcut(field.value,allowed);field.value='';if(k)send(k);});
+ bar.append(show,lab);extra.append(field,close,status);panel.append(bar,buttons,more,extra);container.append(panel);
+ function attach(canvas){
+  if(!canvas||canvas.dataset.touchKeysAttached)return;canvas.dataset.touchKeysAttached='true';
+  let last=null,start=null,multi=false,openedAt=-Infinity;
+  const pointers=new Set();
+  canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;pointers.add(e.pointerId);if(pointers.size!==1){multi=true;start=null;last=null;return;}multi=false;start={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,type:e.pointerType};});
+  canvas.addEventListener('pointermove',e=>{if(start&&start.id===e.pointerId&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>10){start=null;last=null;}});
+  canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);start=null;last=null;});
+  canvas.addEventListener('lostpointercapture',e=>{pointers.delete(e.pointerId);if(start?.id===e.pointerId)start=null;});
+  canvas.addEventListener('pointerup',e=>{pointers.delete(e.pointerId);if(e.pointerType==='mouse'||!start||start.id!==e.pointerId||multi||e.timeStamp-start.time>300){start=null;last=null;return;}const now={x:e.clientX,y:e.clientY,time:e.timeStamp,type:e.pointerType};start=null;if(flag.checked&&tapPair(last,now)){last=null;openedAt=e.timeStamp;if(e.cancelable)e.preventDefault();open();}else last=now;});
+  canvas.addEventListener('click',e=>{if(e.timeStamp-openedAt>=0&&e.timeStamp-openedAt<500){e.preventDefault();e.stopImmediatePropagation();if(doc.activeElement!==field)field.focus({preventScroll:true});}},true);
+  // Retain mouse double-click fit; suppress only the synthetic touch double-click after opening.
+  canvas.addEventListener('dblclick',e=>{if(e.timeStamp-openedAt>=0&&e.timeStamp-openedAt<500){e.preventDefault();e.stopImmediatePropagation();}},true);
+ }
+ return {panel,field,attach,open};
+}
+
+const api={keys,old,names,labels,keyOf,windowURL,valueParams,validStyle,typedShortcut,tapPair,touchKeys};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 host.ZGChartWorkspace=api;
 if(!host.document)return api;
@@ -108,7 +158,8 @@ const synthetic=k=>{canvas.dispatchEvent(new KeyboardEvent("keydown",{key:k,bubb
 function snapshot(kind){
  const s={evaluation:root.dataset.activeEvaluation||"2026",...(root.zgWorkspaceSnapshot?.(kind)||{}),models:[...root.querySelectorAll('[data-model-series]:checked')].map(e=>e.dataset.modelSeries),ame:!!q('[data-series=ame]')?.checked};
  for(const [k,n] of Object.entries(valueParams))s[k]=named(n)?.value;
- for(const [k,selector] of Object.entries({axes:"[name=nc-axis-scale]",isomer:"[name=nc-isomark]",classes:"[name=nc-classes]",precision:"[data-nc-precision-toggle]"})){const el=q(selector);if(el&&!el.disabled)s[k]=el.checked;}
+ for(const [k,selector] of Object.entries({axes:"[name=nc-axis-scale]",isomer:"[name=nc-isomark]",classes:"[name=nc-classes]",precision:"[data-nc-precision-toggle]",background:"[name=nc-mass-background]",missing:"[name=nc-missing-boxes]",drips:"[name=nc-drip-master]",sigma:"[name=nc-mine-show-uncertainty]"})){const el=q(selector);if(el&&!el.disabled)s[k]=el.checked;}
+ s.nzGate=root.zgGetCoordinateGate?.();s.notation=q("[name=nc-mine-uncertainty-notation]")?.value;
  return s;
 }
 // SHARED_LAB_NATIVE_POPUP_20261209: native target=_blank links avoid script-only popup failures.
@@ -182,6 +233,20 @@ canvas.addEventListener("keydown",e=>{
  if(e.repeat&&!["zoomIn","zoomOut","left","right","up","down"].includes(item[1]))return;
  run(item[1]);
 },true);
+// Touch-accessible controls sit immediately before the chart and chain canvases.
+const mobileChart=mk('div');canvas.closest('.nc-stage')?.before(mobileChart);
+const chartKeyList=['m','i','p','n','c','a','l','b','v','s','1','2','3','4','5','6','7','8','9','0','+','-','home','arrowleft','arrowright','arrowup','arrowdown','f','w','/','?'];
+const chartCommands=chartKeyList.map(k=>[k,t(keys.find(x=>x[0]===k)?.[1]||'fit'),pretty(k)]);
+const chartKeyboard=touchKeys(mobileChart,chartCommands,k=>{const id=keys.find(p=>p[0]===k)?.[1];if(id)run(id);});chartKeyboard.attach(canvas);
+const chainCanvas=root.querySelector('canvas.nc-plot');
+if(chainCanvas){
+ const chainMobile=mk('div');chainCanvas.before(chainMobile);
+ const chainNames={g:'Fit plot',e:'Error bars',r:'Residual panel',l:'Chain lines',b:'Uncertainty bands','+':'Zoom in','-':'Zoom out',home:'Fit plot',arrowleft:'Pan left',arrowright:'Pan right',arrowup:'Pan up',arrowdown:'Pan down'};
+ const chainKeys=Object.entries(chainNames).map(([k,n])=>[k,n,pretty(k)]);
+ const chainDispatch=k=>{const map={g:'[data-plot=fit]',e:'[name=nc-err]',r:'[name=nc-residual]',l:'[name=nc-lines]',b:'[name=nc-band]'};if(map[k])return click(map[k]);const key=({home:'Home',arrowleft:'ArrowLeft',arrowright:'ArrowRight',arrowup:'ArrowUp',arrowdown:'ArrowDown'})[k]||k;chainCanvas.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));};
+ const chainKeyboard=touchKeys(chainMobile,chainKeys,chainDispatch);chainKeyboard.attach(chainCanvas);chainKeyboard.attach(root.querySelector('canvas.nc-residual'));
+ chainCanvas.addEventListener('keydown',e=>{const k=keyOf(e);if(['g','e','r','l','b'].includes(k)){e.preventDefault();chainDispatch(k);}});
+}
 function restoreStyle(style){
  if(!style)return;
  const on=named("nc-classes"),method=named("nc-class-method"),count=named("nc-class-n"),edges=named("nc-class-edges"),scheme=named("nc-class-scheme");
@@ -225,6 +290,9 @@ if(["chart","plot"].includes(params.get("workspace"))){
    }
    if(params.get("ws-colour")===named("nc-colour")?.value){try{restoreStyle(validStyle(JSON.parse(params.get("ws-style")||"null")));}catch(_){}}
    restorePrecision(params.get("ws-precision"));
+   for(const [k,n] of Object.entries({background:"nc-mass-background",missing:"nc-missing-boxes",drips:"nc-drip-master"})){const a=named(n),v=params.get("ws-"+k);if(a&&["0","1"].includes(v)&&a.checked!==(v==="1"))a.click();}
+   const notation=params.get("ws-notation"),sigma=params.get("ws-sigma");if(["parentheses","plusminus"].includes(notation)&&["0","1"].includes(sigma))root.zgSetUncertaintyDisplay?.(sigma==="1",notation);
+   if(params.has("ws-nz"))try{root.zgSetCoordinateGate?.(true,JSON.parse(params.get("ws-nz")));}catch(_){}
    const models=(params.get('ws-models')||'').split(',').filter(k=>/^[a-zA-Z0-9_-]{1,32}$/.test(k)).slice(0,20);
    const modelRoot=q('.nc-model-series');
    const restoreModels=()=>{if(!modelRoot||!modelRoot.querySelector('[data-model-series]'))return false;for(const el of modelRoot.querySelectorAll('[data-model-series]'))if(models.includes(el.dataset.modelSeries)&&!el.checked)el.click();return true;};

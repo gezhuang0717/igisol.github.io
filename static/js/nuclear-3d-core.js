@@ -268,5 +268,99 @@ function xlsx(rows){
 }
 function validatedSettings(raw,keys){const o=raw&&typeof raw==='object'?raw:{};const axis=Array.isArray(o.keys)&&o.keys.length===3&&o.keys.every(k=>keys.includes(k))?o.keys.slice():null,scales=Array.isArray(o.scales)&&o.scales.length===3&&o.scales.every(k=>['linear','log','symlog'].includes(k))?o.scales.slice():['linear','linear','linear'],num=(x,d,lo,hi)=>finite(x)?Math.max(lo,Math.min(hi,x)):d;return {keys:axis,scales,camera:{az:num(o.camera?.az,38,-180,180),el:num(o.camera?.el,26,-85,85),zoom:num(o.camera?.zoom,1,.25,5),panX:num(o.camera?.panX,0,-2000,2000),panY:num(o.camera?.panY,0,-2000,2000)},mode:['scatter','lines','stems','surface','wireframe','hist3d','heat-count','heat-mean','heat-weighted','heat-median','heat-min','heat-max','heat-std','hist1d'].includes(o.mode)?o.mode:'scatter',plane:['3d','xy','xz','yz'].includes(o.plane)?o.plane:'3d',palette:Object.hasOwn(palettes,o.palette)?o.palette:'viridis'};}
 
-return Object.freeze({finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,nearest,uncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
+
+// Independent gates in original physical units. Missing sigma is never treated as zero.
+function numericGate(key,lo,hi,kind='value'){
+ if(!key)return null;
+ const bound=x=>{if(x==null||String(x).trim()==='')return null;const v=number(x);if(v===null)throw Error('Invalid numeric gate limit');return v;};
+ const a=bound(lo),b=bound(hi);if(a!==null&&b!==null&&a>b)throw Error('Gate minimum exceeds maximum');
+ if(!['value','sigma','abs'].includes(kind))throw Error('Invalid gate quantity');
+ if(kind!=='value'&&((a!==null&&a<0)||(b!==null&&b<0)))throw Error('Absolute value and sigma limits must be nonnegative');
+ return {key,lo:a,hi:b,kind};
+}
+function filterRecords(rows,opt={}){
+ const gates=(opt.gates||[]).filter(Boolean),state=opt.state||'all',counts={numericGate:0,missingGateValue:0,stateGate:0,coordinateGate:0},out=[];
+ const within=(v,lo,hi)=>finite(v)&&(lo==null||v>=lo)&&(hi==null||v<=hi);
+ for(const row of rows){
+   const g=opt.coordinates;
+   if(g?.enabled&&(!Number.isInteger(row.Z)||!Number.isInteger(row.N)||row.Z<0||row.N<0||!within(row.Z,g.zMin,g.zMax)||!within(row.N,g.nMin,g.nMax)||!within(row.Z+row.N,g.aMin,g.aMax))){counts.coordinateGate++;continue;}
+   const s=String(row.state??'').toLowerCase(),ground=['g','ground','0'].includes(s),coordinate=s==='coordinate',isomer=/^(?:m\d*|[npqrxij])$/.test(s)&&!ground;
+   if(state!=='all'&&!({ground,coordinate,isomer,other:!ground&&!coordinate&&!isomer})[state]){counts.stateGate++;continue;}
+   let reason=null;
+   for(const g of gates){
+     const d=field(row,g.key),v=g.kind==='sigma'?d?.s:g.kind==='abs'&&finite(d?.v)?Math.abs(d.v):d?.v;
+     if(!finite(v)){reason='missingGateValue';break;}
+     if(!within(v,g.lo,g.hi)){reason='numericGate';break;}
+   }
+   if(reason){counts[reason]++;continue;}out.push(row);
+ }
+ return {rows:out,excluded:counts,total:rows.length};
+}
+function classIndex(value,edges){
+ if(!finite(value))return null;let i=0;while(i<edges.length&&value>edges[i])i++;return i;
+}
+function colourMapping(values,options={},fallbackDomain=null){
+ const data=values.filter(finite),method=options.method||'continuous';
+ if(!['continuous','equal','quantile','manual','zero'].includes(method))throw Error('Invalid colour class mode');
+ const count=Math.max(2,Math.min(20,Math.round(number(options.count)??9)));
+ const bound=x=>x==null||String(x).trim()===''?null:number(x);
+ let lo=bound(options.lo),hi=bound(options.hi);
+ if((options.lo!=null&&String(options.lo).trim()!==''&&lo===null)||(options.hi!=null&&String(options.hi).trim()!==''&&hi===null))throw Error('Invalid colour range');
+ if((lo===null)!==(hi===null)||lo!==null&&lo>=hi)throw Error('Provide both colour limits with min < max, or leave both blank');
+ let domain=lo===null?(fallbackDomain||extent(data)): [lo,hi];
+ let edges=[];
+ if(method==='manual'){
+   const raw=Array.isArray(options.edges)?options.edges:String(options.edges??'').trim().split(/[\s,;]+/).filter(Boolean);
+   edges=raw.map(number);if(edges.length<1||edges.length>19||edges.some((v,i)=>!finite(v)||(i>0&&v<=edges[i-1])))throw Error('Use 1–19 strictly increasing finite colour class boundaries');
+ }
+ if(!domain)return {method,domain:null,edges,counts:[],missing:values.length};
+ if(method==='zero'){
+   const a=Math.max(Math.abs(domain[0]),Math.abs(domain[1]),1e-300);domain=[-a,a];
+ }
+ if(method==='equal'||method==='zero'){
+   edges=Array.from({length:count-1},(_,i)=>domain[0]+(domain[1]-domain[0])*(i+1)/count);
+ }else if(method==='quantile'&&data.length>1){
+   const sorted=data.filter(x=>x>=domain[0]&&x<=domain[1]).sort((a,b)=>a-b);
+   for(let i=1;i<count&&sorted.length;i++){const p=(sorted.length-1)*i/count,k=Math.floor(p),f=p-k,v=sorted[k]*(1-f)+sorted[Math.min(k+1,sorted.length-1)]*f;if(finite(v)&&v>domain[0]&&v<domain[1]&&(!edges.length||v>edges.at(-1)))edges.push(v);}
+ }
+ const counts=method==='continuous'?[]:Array(edges.length+1).fill(0);
+ if(counts.length)for(const v of data)counts[classIndex(v,edges)]++;
+ return {method,domain,edges,counts,missing:values.length-data.length};
+}
+function mappedColor(v,map,palette='viridis'){
+ if(!finite(v)||!map?.domain)return '#9ca3af';
+ if(map.method==='continuous')return color(v,map.domain,palette);
+ const i=classIndex(v,map.edges),n=map.edges.length+1;
+ return color(n===1?.5:i/(n-1),[0,1],palette);
+}
+// Class selection is explicit. The class definition is frozen before exclusion.
+function applyClassGate(prep,map,selection='all'){
+ if(selection==='all')return prep;
+ if(map.method==='continuous')throw Error('Enable discrete colour classes before selecting a class');
+ if(selection!=='missing'&&(!/^\d+$/.test(String(selection))||Number(selection)>map.edges.length))throw Error('Selected colour class is unavailable');
+ const points=prep.points.filter(p=>selection==='missing'?!finite(p.colour):classIndex(p.colour,map.edges)===Number(selection));
+ return {...prep,points,domains:[0,1,2].map(i=>extent(points.map(p=>p.v[i]))),colourDomain:map.domain,excluded:{...prep.excluded,colourClass:prep.points.length-points.length}};
+}
+function enabledPlanes(list){return ['xy','xz','yz'].filter(k=>Array.isArray(list)&&list.includes(k));}
+function projectToPlane(v,domains,plane){
+ const normal={xy:2,xz:1,yz:0}[plane];if(normal===undefined)return null;const p=v.slice();p[normal]=domains[normal][0];return p;
+}
+// Allow only explicitly public dataset IDs in a popup. Private rows stay in their original tab.
+function publicStudioSource(id){return typeof id==='string'&&(/^(ame|states)$/.test(id)||/^model:[A-Za-z0-9_-]{1,48}$/.test(id)||/^(example|compare):[A-Za-z0-9_]+\.csv$/.test(id));}
+function sanitizePopupSettings(settings){
+ const out=Object.create(null),safeKey=/^(?:source|edition|[xyz](?:scale|min|max)?|colour|sizecol|weight|parity|measured|multi|common|extra[123]|active|mode|plane|histAxis|palette|marker|group|errorMode|bins|size|opacity|line|font|renderLimit|points|grid|axes|legend|selectedLabel|connect|gaps|dark|template|width|ratio|notation|showSigma|nz_gate|camera\.(?:az|el|zoom|panX|panY)|ov-[a-z0-9]+|wall-(?:xy|xz|yz)|side-(?:xy|xz|yz)|class(?:Method|Count|Edges|Min|Max|Selection)|gate[12](?:Key|Kind|Min|Max)|stateGate|localNZ|nMin|nMax|zMin|zMax|aMin|aMax|sigmaKey|sigmaMax|margin(?:Left|Right|Top|Bottom)|ticks|projectionStyle)$/;
+ for(const [k,v] of Object.entries(settings||{}))if(safeKey.test(k)&&v!=null&&['string','number','boolean'].includes(typeof v)&&String(v).length<=256)out[k]=String(v);
+ const privateSource=!publicStudioSource(out.source);
+ if(privateSource){for(const k of Object.keys(out))if(!['edition','notation','showSigma','mode','plane','palette','marker','font','size','opacity','line','width','ratio','dark'].includes(k)&&!k.startsWith('wall-')&&!k.startsWith('side-'))delete out[k];out.source='ame';}
+ out.edition=out.edition==='2020'?'2020':'2026';
+ if(JSON.stringify(out).length>6000)throw Error('Popup settings exceed supported length');
+ return {settings:out,privateSource};
+}
+function popupSettingsURL(route,base,settings){
+ const u=new URL(route,base),b=new URL(base);if(u.origin!==b.origin)throw Error('Cross-origin Studio popup');
+ const safe=sanitizePopupSettings(settings);u.searchParams.set('workspace','studio');u.hash='nuclear-3d-studio';
+ u.searchParams.set('evaluation',safe.settings.edition);u.searchParams.set('studioSettings',JSON.stringify(safe.settings));return {url:u.href,privateSource:safe.privateSource};
+}
+
+return Object.freeze({numericGate,filterRecords,classIndex,colourMapping,mappedColor,applyClassGate,enabledPlanes,projectToPlane,publicStudioSource,sanitizePopupSettings,popupSettingsURL,finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,nearest,uncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
 });
