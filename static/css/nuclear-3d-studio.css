@@ -31,3 +31,12 @@
 /* R8: independent nuclear views and room for optional legends. */
 .ns-side-views{gap:.9rem}.ns-side-panel{min-width:0;padding:.4rem;border:1px solid var(--zg-border,#8795a744);border-radius:.5rem}.ns-side-panel[hidden]{display:none!important}.ns-panel canvas{max-width:100%;height:auto}.ns-shortcut-bar button{min-height:44px}.ns-shortcut-bar input{font-size:16px}.ns-side-panel .ns-panel-title{overflow-wrap:anywhere}
 @media(max-width:700px){.ns-side-views{grid-template-columns:minmax(0,1fr)}}
+
+/* R11: full-size scientific figures by default, optional compact grid. */
+.ns-wide-projections .ns-side-views{grid-template-columns:minmax(0,1fr)}
+.ns-panel canvas{display:block;width:100%;height:auto;max-width:100%;max-height:none;object-fit:contain;}
+.ns-panel-note{font-size:.77em;line-height:1.35;margin:.3rem .1rem .7rem}
+.ns-side-panel{padding:.35rem;overflow:hidden}
+.ns-side-panel .ns-panel-title{font-size:.84em}
+@media(min-width:1000px){.ns-panels.ns-multi.ns-wide-projections{grid-template-columns:minmax(0,1fr)}}
+.ns-view-toolbar{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:flex-end;margin:.15rem .1rem}.ns-view-toolbar button{min-width:36px;min-height:36px}.ns-view-toolbar[hidden]{display:none!important}

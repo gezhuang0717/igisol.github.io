@@ -429,6 +429,55 @@ with sync_playwright() as pw:
             root.locator("[data-nc=mine-clear]").click()
             assert not gate.is_checked()
             print("PASS N/Z gate, three background/drip cycles, invariant exports and unlisted lattice",path,flush=True)
+            # R11: actual page rendering, scientific example defaults, larger panels,
+            # exact source-cell values, independent projection camera and session.
+            evdir=Path("studio-page-evidence");evdir.mkdir(exist_ok=True)
+            stem=path.strip("/").replace("/","_")+"_"+str(width)
+            example_id="example:Literature_E2plus_NuDat3_78Ni_2019.csv"
+            old=revision(studio)
+            loc("examplePreset").select_option("e2region")
+            action("apply-example-preset").click()
+            ready(page,144,source=example_id,mode="hist3d",plane="3d",after=old)
+            assert loc("histMetric").input_value()=="value"
+            for k,expected in [("x","N"),("y","Z"),("z","value")]:
+                assert loc(k).locator("option:checked").text_content().split(" [")[0]==expected
+            rows=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
+            ni=next(r for r in rows if r.get("single_label")=="78Ni")
+            assert float(ni["height"])==2600 and float(ni["height_sigma"])==33,ni
+            assert float(ni["x_bin_width"])==float(ni["y_bin_width"])==1
+            main_canvas.screenshot(path=str(evdir/(stem+"_78Ni_region.png")),animations="disabled")
+            old=revision(studio)
+            loc("plotHeight").fill("720");loc("plotHeight").press("Tab")
+            ready(page,144,source=example_id,after=old)
+            assert main_canvas.evaluate("(e)=>e.height/Math.min(2,window.devicePixelRatio||1)")>=720
+            fit=json.loads(main_canvas.get_attribute("data-layout"))["fitFraction"]
+            assert max(fit.values())>.999 and max(fit.values())<1.00001
+            loc("sideBasis").select_option("nuclear");loc("sideMode").select_option("scatter")
+            loc("sideLayout").select_option("wide");loc("side-xy").check();loc("side-xz").check();loc("side-yz").check()
+            page.wait_for_function("()=>['xy','xz','yz'].every(q=>document.querySelector('[data-studio-projection=\"0-'+q+'\"]').dataset.camera)",timeout=30000)
+            cv=studio.locator("[data-studio-projection='0-xy']")
+            baseline_camera=json.loads(cv.get_attribute("data-camera"))
+            toolbar=studio.locator("[data-view-toolbar=xy]").first
+            toolbar.locator("[data-view-key='+']").click()
+            page.wait_for_function("(z)=>JSON.parse(document.querySelector('[data-studio-projection=\"0-xy\"]').dataset.camera).zoom>z",arg=baseline_camera["zoom"],timeout=30000)
+            assert json.loads(studio.locator("[data-studio-projection='0-xz']").get_attribute("data-camera"))["zoom"]==1
+            camera_saved=receipt(page,action("save-settings"))
+            assert b"camera.xy.zoom" in camera_saved and b"plotHeight" in camera_saved
+            toolbar.locator("[data-view-key='r']").click()
+            page.wait_for_function("()=>JSON.parse(document.querySelector('[data-studio-projection=\"0-xy\"]').dataset.camera).zoom===1")
+            old=revision(studio);loc("settings-file").set_input_files({"name":"r11-visual.txt","mimeType":"text/plain","buffer":camera_saved})
+            ready(page,144,source=example_id,after=old)
+            page.wait_for_function("()=>JSON.parse(document.querySelector('[data-studio-projection=\"0-xy\"]')?.dataset.camera||'{}').zoom>1",timeout=30000)
+            assert loc("plotHeight").input_value()=="720"
+            toolbar.locator("[data-view-key='r']").click()
+            page.wait_for_function("()=>JSON.parse(document.querySelector('[data-studio-projection=\"0-xy\"]').dataset.camera).zoom===1")
+            for q in ["xy","xz","yz"]:
+                studio.locator("[data-studio-projection='0-"+q+"']").screenshot(path=str(evdir/(stem+"_"+q+".png")),animations="disabled")
+            # Full source remains available; capture the wider even-even example.
+            old=revision(studio);loc("examplePreset").select_option("e2");action("apply-example-preset").click()
+            ready(page,649,source=example_id,mode="hist3d",plane="3d",after=old)
+            main_canvas.screenshot(path=str(evdir/(stem+"_78Ni_landscape.png")),animations="disabled")
+            print("PASS R11 actual page screenshots, direct literature height, resized panels and saved independent camera",path,width,flush=True)
             assert not errors,errors
             assert studio.evaluate("(e)=>e.scrollWidth<=e.clientWidth+4"),"Studio horizontal overflow"
             print("PASS Studio browser case",path,width,"3 reversible format cycles, weighted bins, multi-panel cohort, exports and restored local session",flush=True)
