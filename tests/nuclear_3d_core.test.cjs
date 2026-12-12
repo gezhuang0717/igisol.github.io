@@ -1,0 +1,52 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const C=require('../static/js/nuclear-3d-core.js');
+const dataset=()=>C.importTable('Z,N,value\n50,66,-91525.979\n50,67,0\n51,66,4\n51,67,8\n50,69,');
+test('01 finite, missing, zero, signed and unknown uncertainty',()=>{assert.equal(C.number(''),null);assert.equal(C.number('0'),0);assert.equal(C.datum(3,null).s,null);assert.equal(C.datum(3,0).s,0);assert.equal(C.number('1e-9'),1e-9);});
+test('02 arbitrary columns, quoted headers, TSV and malformed input',()=>{assert.equal(C.importTable('x\ty\tz\n1\t2\t3').rows[0].values.c2.v,3);assert.equal(C.importTable('"mass, keV",y\n-5,0').columns[0].label,'mass, keV');assert.throws(()=>C.readTable('a,a\n1,2'));assert.throws(()=>C.readTable('a,b\n1'));});
+test('03 axis scale and inverse',()=>{for(const x of [-30,-1,0,1,30])assert.ok(Math.abs(C.inverse(C.transform(x,'symlog'),'symlog')-x)<1e-12);assert.equal(C.transform(0,'log'),null);assert.equal(C.transform(100,'log'),2);});
+test('04 filters exclude rather than replace absent or invalid values',()=>{const p=C.prepare(dataset().rows,{keys:['c0','c1','c2'],scales:['linear','linear','log']});assert.equal(p.points.length,2);assert.equal(p.excluded.missing,1);assert.equal(p.excluded.log,2);assert.equal(C.prepare(dataset().rows,{keys:['c0','c1','c2'],parity:'ee'}).points.length,1);});
+test('05 rotation and all three projections',()=>{const d=[[0,2],[0,2],[0,2]],c={az:0,el:0,zoom:1};for(const plane of ['3d','xy','xz','yz'])assert.equal(C.project([1,1,1],d,c,100,100,plane).x,50);assert.ok(C.project([2,1,1],d,c,100,100).x>50);});
+test('06 observed complete grid only; chain gaps are not bridged',()=>{const p=C.prepare(dataset().rows,{keys:['c0','c1','c2']}).points;assert.equal(C.mesh(p).length,1);assert.equal(C.mesh(p.slice(0,3)).length,0);assert.equal(C.segments(p).length,2);});
+test('07 conservation of histogram counts and binned means in all projections',()=>{const p=C.prepare(dataset().rows,{keys:['c0','c1','c2']});for(const axes of [[0,1],[0,2],[1,2]]){const bins=C.bins2D(p.points,p.domains,2,2,axes);assert.equal(bins.reduce((s,b)=>s+b.count,0),4);assert.ok(bins.every(b=>Number.isFinite(b.mean)));}assert.equal(C.bins1D(p.points,p.domains[2]).reduce((s,b)=>s+b.count,0),4);});
+test('08 palettes, missing color',()=>{for(const k of Object.keys(C.palettes))assert.match(C.color(.5,[0,1],k),/^#[0-9a-f]{6}$/);assert.equal(C.color(null,[0,1]),'#9ca3af');});
+test('09 nearest visible point and both scientific uncertainty forms',()=>{assert.equal(C.uncertainty(C.datum(-91525.979,.096),'parentheses'),'-91525.979(96)');assert.equal(C.uncertainty(C.datum(2,null),'plusminus'),'2 ± ?');assert.equal(C.nearest([{x:1,y:2}],100,100),null);});
+test('10 exact raw export and safe settings',()=>{const p=C.prepare(dataset().rows,{keys:['c0','c1','c2']});const before=JSON.stringify(p);assert.match(C.exportPoints(p,['Z','N','ME'],['','','keV'],['linear','linear','linear']),/-91525\.979/);assert.equal(JSON.stringify(p),before);assert.equal(C.validatedSettings({camera:{zoom:99}},[]).camera.zoom,5);assert.match(C.delimited(['a'],[['=2+2']]),/'=2\+2/);});
+
+test('11 default plus/minus, raw source flags, unknown and conflicting uncertainty',()=>{
+ assert.equal(C.uncertainty(C.datum(-57147.859,240.01)),'-57147.859 ± 240.01');
+ assert.equal(C.measurement('8.123(45)').s,.045);assert.equal(C.measurement('1.23(4)e-5').s,4e-7);
+ assert.equal(C.measurement('12#34','0.1#').v,12.34);assert.equal(C.measurement('12#34','0.1#').sigmaEstimated,true);
+ assert.equal(C.measurement('8.123(45)','0.046'),null);
+ const d=C.importTable('Z,N,value,sigma,unit\n50,66,8.123,0.045,keV\n50,67,0.1,0.02,MeV');
+ assert.equal(d.columns.filter(c=>c.key.startsWith('c2u')).length,2);
+ assert.equal(d.rows[0].values.c2u0.s,.045);assert.equal(d.rows[0].values.c2u1,null);
+});
+test('12 XLSX ZIP structure and numeric/string/boolean cell integrity',()=>{
+ const data=C.xlsx([['Z','ME','literal','flag','中文'],[50,-91525.979,'=1+1',true,'核素']]);
+ const v=new DataView(data.buffer);assert.equal(v.getUint32(0,true),0x04034b50);assert.equal(v.getUint32(data.length-22,true),0x06054b50);
+ assert.equal(v.getUint16(data.length-12,true),5);
+ assert.equal(C.crc32(Uint8Array.from([49,50,51,52,53,54,55,56,57])),0xcbf43926);
+ let p=0,files=0;while(v.getUint32(p,true)===0x04034b50){const crc=v.getUint32(p+14,true),n=v.getUint32(p+18,true),nl=v.getUint16(p+26,true),ex=v.getUint16(p+28,true),start=p+30+nl+ex;assert.equal(C.crc32(data.slice(start,start+n)),crc);p=start+n;files++;}
+ assert.equal(files,5);
+});
+
+test('13 covariance must be specified; correlated difference has exact limits',()=>{
+ assert.equal(C.difference(10,2,8,2).sigma,null);assert.equal(C.difference(10,2,8,2,1).sigma,0);
+ assert.equal(C.difference(10,2,8,2,-1).sigma,4);
+ assert.ok(Math.abs(C.difference(10,2,8,2,0).sigma-Math.sqrt(8))<1e-14);
+ assert.equal(C.difference(10,2,8,2,1.1).sigma,null);
+});
+test('14 binned statistics preserve missing values',()=>{
+ const s=C.summarize([1,2,3]);assert.equal(s.mean,2);assert.equal(s.median,2);assert.equal(s.std,1);
+ assert.equal(C.summarize([1]).std,null);assert.equal(s.min,1);assert.equal(s.max,3);
+});
+
+test('15 exact state-aware source comparison, no invented uncertainty',()=>{
+ const row=(Z,N,state,source,value,sigma,id)=>({Z,N,A:Z+N,state,source,id,label:'X',values:{v:C.datum(value,sigma)}});
+ const ref=[row(13,9,'g','AME2026',-13.734798,.054027,'r'),row(14,9,'g','NUBASE2026',-12,.1,'fallback')];
+ const ext=[row(13,9,'coordinate','NuDat',-15439,641,'e'),row(13,9,'m','NuDat',-15000,100,'isomer'),row(14,9,'g','NuDat',-13000,100,'other')];
+ const d=C.compareRows(ref,ext,{referenceKey:'v',externalKey:'v',referenceFactor:1000,edition:'AME2026',externalLabel:'NuDat',allowCoordinate:true});
+ assert.equal(d.rows.length,1);assert.ok(Math.abs(d.rows[0].values.delta.v-(-1704.202))<1e-8);
+ assert.equal(d.rows[0].values.delta.s,null);assert.equal(d.rows[0].values.externalSigma.v,641);
+ assert.equal(d.counts.invalidState,1);assert.equal(d.counts.unmatched,1);
+});

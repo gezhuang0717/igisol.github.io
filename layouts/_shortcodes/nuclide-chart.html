@@ -235,6 +235,11 @@
   <details class="nc-defs"><summary>💡 {{ $h.title }}</summary><dl>{{ range $h.entries }}<dt><strong>{{ index . 0 }}</strong></dt><dd>{{ index . 1 }}</dd>{{ end }}</dl><p><a href="https://amdc.impcas.ac.cn/masstables/Ame2026/filel.html">AME2026 / NUBASE2026 (official)</a> · <a href="https://amdc.impcas.ac.cn/masstables/Ame2026/massround.mas26">AME2026 rounded published table</a> · <a href="https://amdc.impcas.ac.cn/masstables/Ame2026/covariance.zip">AME2026 original covariance ZIP (download; not applied to plotted new-mass errors)</a> · <a href="https://www-nds.iaea.org/amdc/ame2020/">AME2020 archive</a> · <a href="https://doi.org/10.1103/PhysRevLett.94.092501">δVpn</a> · <a href="https://doi.org/10.1088/1674-1137/43/4/044105">Δ⁽⁵⁾</a> · <a href="https://arxiv.org/abs/1508.06294">FRDM2012</a></p></details>
   <h3>{{ $t.pt }}</h3>
   <div class="nc-ptable"></div>
+  <details id="nuclear-3d-studio" data-nc-studio>
+    <summary>◈ {{ index (dict "en" "3D & multidimensional nuclear data studio" "zh" "三维与多维核数据工作台" "fi" "3D- ja moniulotteinen ydindatastudio" "de" "3D- und mehrdimensionales Kerndatenstudio" "ja" "3D・多次元核データスタジオ" "fr" "Studio de données nucléaires 3D et multidimensionnelles") $k | default "3D & multidimensional nuclear data studio" }}</summary>
+    <p class="zg-small">{{ index (dict "en" "Independent X, Y, Z and colour columns; 3D plots, projections, histograms and scientific exports. Full precision by default." "zh" "独立 X、Y、Z 与颜色列；三维图、投影、直方图与科学数据导出。默认完整精度。" "fi" "Itsenäiset X-, Y-, Z- ja värisarakkeet, 3D-kuvat, projektiot ja histogrammit." "de" "Unabhängige X-, Y-, Z- und Farbspalten, 3D-Diagramme, Projektionen und Histogramme." "ja" "独立した X、Y、Z、色の列、3D 図、投影、ヒストグラム。" "fr" "Colonnes X, Y, Z et couleur indépendantes, graphiques 3D, projections et histogrammes.") $k | default "Independent X, Y, Z and colour columns; 3D plots, projections, histograms and scientific exports. Full precision by default." }}</p>
+    <div data-studio-content></div>
+  </details>
 </section>
 {{/* The Lab shortcode already supplies these helpers before the chart. Keep standalone chart pages self-contained. */}}
 {{ if not (.Page.HasShortcode "lab") }}
@@ -265,5 +270,9 @@
 <script defer src="{{ "js/nuclide-chart.js" | relURL }}?v={{ readFile "static/js/nuclide-chart.js" | sha256 }}"></script>
 <link rel="stylesheet" href="{{ "css/chart-workspace.css" | relURL }}?v={{ readFile "static/css/chart-workspace.css" | sha256 }}">
 <script defer src="{{ "js/chart-workspace.js" | relURL }}?v={{ readFile "static/js/chart-workspace.js" | sha256 }}"></script>
+<link rel="stylesheet" href="{{ "css/nuclear-3d-studio.css" | relURL }}?v={{ readFile "static/css/nuclear-3d-studio.css" | sha256 }}">
+<script defer src="{{ "js/nuclear-3d-core.js" | relURL }}?v={{ readFile "static/js/nuclear-3d-core.js" | sha256 }}"></script>
+<script defer src="{{ "js/nuclear-3d-render.js" | relURL }}?v={{ readFile "static/js/nuclear-3d-render.js" | sha256 }}"></script>
+<script defer src="{{ "js/nuclear-3d-ui.js" | relURL }}?v={{ readFile "static/js/nuclear-3d-ui.js" | sha256 }}"></script>
 
 {{ partial "zg/page-data.html" . }}

@@ -1,0 +1,252 @@
+/* Nuclear Data 3D Studio, pure scientific plotting core. */
+(function(host,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(host)host.ZGNuclear3DCore=api;})(typeof window!=='undefined'?window:null,function(){
+'use strict';
+
+const finite=v=>typeof v==='number'&&Number.isFinite(v);
+function number(v){if(finite(v))return v;if(typeof v!=='string')return null;const t=v.trim();return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(t)&&Number.isFinite(Number(t))?Number(t):null;}
+function datum(value,sigma=null,estimated=false,sigmaEstimated=false,basis=''){const v=number(value),s=number(sigma);return v===null?null:{v,s:s!==null&&s>=0?s:null,estimated:!!estimated,sigmaEstimated:!!sigmaEstimated,basis:String(basis||'')};}
+function field(row,key){return row?.values?.[key]??null;}
+
+
+function readTable(text){
+ const raw=String(text).replace(/^\uFEFF/,'');if(raw.length>16000000)throw Error('Table exceeds 16 MB');
+ const first=raw.split(/\r?\n/,1)[0],sep=first.includes('\t')?'\t':',';
+ let rows=[],row=[],cell='',quoted=false;
+ const push=()=>{row.push(cell);cell='';};
+ const line=()=>{push();if(row.some(s=>s.trim()!==''))rows.push(row);row=[];if(rows.length>50001)throw Error('More than 50,000 rows');};
+ for(let i=0;i<raw.length;i++){const c=raw[i];if(c==='"'){if(quoted&&raw[i+1]==='"'){cell+='"';i++;}else if(quoted||cell==='')quoted=!quoted;else throw Error('Unexpected quote');}else if(!quoted&&c===sep)push();else if(!quoted&&(c==='\n'||c==='\r')){if(c==='\r'&&raw[i+1]==='\n')i++;line();}else cell+=c;}
+ if(quoted)throw Error('Unclosed quoted field');if(cell||row.length)line();
+ const header=(rows.shift()||[]).map(x=>x.trim());if(!header.length||header.length>256||header.some(x=>!x)||new Set(header).size!==header.length)throw Error('Unique nonempty column headers required');if(rows.some(r=>r.length!==header.length))throw Error('Unequal row lengths');return {header,rows};
+}
+/* Preserve source decimal tokens separately from numerical values. */
+function measurement(raw,sigmaRaw=null,basis=''){
+ const text=String(raw??'').trim(),sigText=String(sigmaRaw??'').trim();
+ const token=s=>{const t=String(s??'').trim();return {text:t,flag:t.includes('#'),value:number(t.endsWith('#')?t.slice(0,-1):t.replace('#','.'))};};
+ const pm=text.split(/\s*(?:±|\+\/-)\s*/);
+ let v=token(pm[0]),s=token(pm.length===2?pm[1]:sigText);
+ if(pm.length>2)return null;
+ if(v.value===null){
+  const m=/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(#?)\((\d+|\?)(#?)\)(?:[eE]([+-]?\d+))?$/.exec(text);
+  if(!m)return null;
+  const exponent=Number(m[5]||0),decimals=(m[1].split('.')[1]||'').length;
+  v={value:number(m[1]+'e'+exponent),flag:!!m[2],text:m[1]+(exponent?'e'+exponent:'')+(m[2]||'')};
+  s={value:m[3]==='?'?null:number(m[3]+'e'+(exponent-decimals)),flag:!!m[4],text:m[3]==='?'?'?':String(number(m[3]+'e'+(exponent-decimals)))+(m[4]||'')};
+ }
+ const separate=token(sigText);
+ if(sigText&&separate.value!==null){
+   if(s.value!==null&&Math.abs(s.value-separate.value)>Math.max(Math.abs(s.value),Math.abs(separate.value),1e-300)*1e-12)return null;
+   s=separate;
+ }else if(sigText&&sigText!=='?'&&sigText!=='*')return null;
+ const d=datum(v.value,s.value,v.flag,s.flag,basis);if(!d)return null;
+ d.rawV=v.text;d.rawS=s.text;return d;
+}
+function importTable(text,source='Local table'){
+ const t=readTable(text),idx=Object.fromEntries(t.header.map((h,i)=>[h.trim().toLowerCase(),i]));
+ const names=t.header.map(s=>s.toLowerCase()),unitIndex=idx.unit;
+ const unitSet=unitIndex===undefined?[]:[...new Set(t.rows.map(r=>r[unitIndex].trim()).filter(Boolean))];
+ const cols=[];
+ for(let i=0;i<t.header.length;i++){
+  const label=t.header[i],k=names[i],sigma=names.findIndex(n=>n===k+'_sigma'||n===k+'_uncertainty'||(k==='value'&&['sigma','uncertainty'].includes(n)));
+  const inferred=(/\[([^\]]+)\]\s*$/.exec(label)||/\((keV|MeV|u|s|fm|b|μN|µN)\)\s*$/.exec(label)||[])[1]||'';
+  if(!t.rows.some(r=>measurement(r[i],sigma<0?null:r[sigma])!==null))continue;
+  if((k==='value'||k==='sigma'||k==='uncertainty')&&unitSet.length>1){
+   for(const [j,unit] of unitSet.entries())cols.push({key:'c'+i+'u'+j,label:label+' ['+unit+']',unit,i,sigma,onlyUnit:unit});
+   if(t.rows.some(r=>!r[unitIndex].trim()))cols.push({key:'c'+i+'uunknown',label:label+' [unit unknown]',unit:'',i,sigma,onlyUnit:''});
+  }else cols.push({key:'c'+i,label,unit:inferred||((k==='value'||k==='sigma'||k==='uncertainty')&&unitSet.length===1?unitSet[0]:''),i,sigma});
+ }
+ if(!cols.length)throw Error('No numeric columns');
+ const rows=t.rows.map((r,i)=>{
+  const values=Object.create(null);for(const c of cols){
+   if(c.onlyUnit!==undefined&&r[unitIndex].trim()!==c.onlyUnit){values[c.key]=null;continue;}
+   const q=measurement(r[c.i],c.sigma<0?null:r[c.sigma],'Imported column; covariance not supplied');
+   if(q&&names[c.i]==='value'){
+    if(idx.value_raw!==undefined&&r[idx.value_raw].includes('#'))q.estimated=true;
+    if(idx.sigma_raw!==undefined&&r[idx.sigma_raw].includes('#'))q.sigmaEstimated=true;
+   }
+   values[c.key]=q;
+  }
+  const coord=k=>idx[k]===undefined?null:number(r[idx[k]]),Z=coord('z'),N=coord('n'),A=coord('a')??(Z!==null&&N!==null?Z+N:null);
+  return {id:idx.measurement_id===undefined?'row-'+(i+1):r[idx.measurement_id]||'row-'+(i+1),label:idx.nuclide===undefined?'row '+(i+1):r[idx.nuclide],Z,N,A,state:idx.state===undefined?'':r[idx.state],source,reference:idx.doi===undefined?(idx.reference===undefined?'':r[idx.reference]):r[idx.doi],values};
+ });
+ return {columns:cols.map(({key,label,unit})=>({key,label,unit})),rows,source};
+}
+
+function transform(v,mode='linear',threshold=1){if(!finite(v))return null;if(mode==='log')return v>0?Math.log10(v):null;if(mode==='symlog')return Math.sign(v)*Math.log10(1+Math.abs(v)/threshold);return v;}
+function inverse(v,mode='linear',threshold=1){if(mode==='log')return 10**v;if(mode==='symlog')return Math.sign(v)*threshold*Math.expm1(Math.LN10*Math.abs(v));return v;}
+function extent(values){const a=values.filter(finite);if(!a.length)return null;let lo=Infinity,hi=-Infinity;for(const x of a){lo=Math.min(lo,x);hi=Math.max(hi,x);}if(lo===hi){const d=Math.max(1,Math.abs(lo)*.05);return [lo-d,hi+d];}return [lo,hi];}
+function normalize(v,d){return (v-d[0])/(d[1]-d[0]);}
+
+
+function prepare(rows,opts){
+ const {keys,scales=['linear','linear','linear'],limits=[],parity='all',measured=false,colourKey=keys[2],threshold=1}=opts;
+ if(keys.length!==3)throw Error('Three axis keys required');
+ const points=[],excluded={missing:0,log:0,range:0,flag:0,parity:0};
+ for(const row of rows){const ds=keys.map(k=>field(row,k));if(ds.some(d=>!d||!finite(d.v))){excluded.missing++;continue;}if(measured&&ds.some(d=>d.estimated||d.sigmaEstimated)){excluded.flag++;continue;}if(parity!=='all'){const [z,n]=[row.Z,row.N];if(!Number.isInteger(z)||!Number.isInteger(n)||((z%2?'o':'e')+(n%2?'o':'e'))!==parity){excluded.parity++;continue;}}
+ const raw=ds.map(d=>d.v),v=raw.map((x,i)=>transform(x,scales[i],threshold));if(v.some(x=>x===null||!finite(x))){excluded.log++;continue;}
+ if(raw.some((x,i)=>{const [lo,hi]=limits[i]||[];return finite(lo)&&x<lo||finite(hi)&&x>hi;})){excluded.range++;continue;}
+ const colour=field(row,colourKey)?.v;points.push({row,raw,v,ds,colour:finite(colour)?colour:null});}
+ return {points,domains:[0,1,2].map(i=>extent(points.map(p=>p.v[i]))),excluded,total:rows.length,colourDomain:extent(points.map(p=>p.colour))};
+}
+
+
+function project(v,domains,camera,w,h,plane='3d'){
+ const p=v.map((x,i)=>2*normalize(x,domains[i])-1),zoom=Math.min(5,Math.max(.25,camera.zoom||1)),scale=Math.min(w,h)*.31*zoom,cx=w*.50+(camera.panX||0),cy=h*.49+(camera.panY||0),map={xy:[0,1],xz:[0,2],yz:[1,2]};
+ if(map[plane])return {x:cx+p[map[plane][0]]*scale,y:cy-p[map[plane][1]]*scale,depth:0};
+ const az=(camera.az||0)*Math.PI/180,el=(camera.el||0)*Math.PI/180,x=Math.cos(az)*p[0]-Math.sin(az)*p[1],y=Math.sin(az)*p[0]+Math.cos(az)*p[1];
+ return {x:cx+x*scale,y:cy-(Math.cos(el)*p[2]-Math.sin(el)*y)*scale,depth:Math.cos(el)*y+Math.sin(el)*p[2]};
+}
+
+
+function segments(points,group='Z',order='N',adjacent=true){
+ const m=new Map();for(const p of points){const g=p.row[group],o=p.row[order];if(!finite(g)||!finite(o))continue;const k=String(g)+'|'+String(p.row.state||'')+'|'+String(p.row.source||'');if(!m.has(k))m.set(k,[]);m.get(k).push(p);}
+ const out=[];for(const ps of m.values()){ps.sort((a,b)=>a.row[order]-b.row[order]);for(let i=1;i<ps.length;i++){const gap=ps[i].row[order]-ps[i-1].row[order];if(gap>0&&(!adjacent||gap===1))out.push([ps[i-1],ps[i]]);}}return out;
+}
+function mesh(points){
+ const m=new Map(),duplicate=new Set();for(const p of points){const {Z,N}=p.row;if(!Number.isInteger(Z)||!Number.isInteger(N)||p.row.state&&p.row.state!=='g')continue;const k=Z+','+N;if(m.has(k))duplicate.add(k);m.set(k,p);}
+ const out=[];for(const [k,p] of m){if(duplicate.has(k))continue;const {Z,N}=p.row,ids=[(Z+1)+','+N,Z+','+(N+1),(Z+1)+','+(N+1)];if(ids.every(k=>m.has(k)&&!duplicate.has(k))){const q=ids.map(k=>m.get(k));if(q.every(x=>x.row.source===p.row.source))out.push([p,q[0],q[2],q[1]]);}}return out;
+}
+
+
+
+/* Exact coordinate matching of explicitly compatible ground-state observables.
+   External rows are never averaged; different measurement IDs remain distinct.
+   A source-pair covariance is not inferred from two marginal uncertainties. */
+function compareRows(reference,external,options){
+ const {referenceKey,externalKey,referenceFactor=1,externalFactor=1,edition='AME',externalLabel='External',unit='keV',allowCoordinate=false}=options;
+ const idx=new Map(),ambiguous=new Set(),id=r=>Number.isInteger(r.Z)&&Number.isInteger(r.N)&&r.Z>=0&&r.N>=0&&r.Z+r.N>0&&r.A===r.Z+r.N?r.Z+','+r.N:null;
+ for(const r of reference){const k=id(r),d=field(r,referenceKey);if(!k||r.state!=='g'||!d||!finite(d.v)||!String(r.source).startsWith(edition))continue;if(idx.has(k))ambiguous.add(k);else idx.set(k,r);}
+ const counts={matched:0,unmatched:0,invalidState:0,missing:0,ambiguous:0};
+ const rows=[];
+ const converted=(d,f)=>datum(d.v*f,d.s===null?null:Math.abs(f)*d.s,d.estimated,d.sigmaEstimated,d.basis);
+ for(const [i,e] of external.entries()){
+  const k=id(e);if(!k||!(e.state==='g'||allowCoordinate&&e.state==='coordinate')){counts.invalidState++;continue;}
+  if(ambiguous.has(k)){counts.ambiguous++;continue;}const r=idx.get(k);if(!r){counts.unmatched++;continue;}
+  const a=field(r,referenceKey),b=field(e,externalKey);if(!b||!finite(b.v)){counts.missing++;continue;}
+  const x=converted(a,referenceFactor),y=converted(b,externalFactor);if(!x||!y){counts.missing++;continue;}
+  const delta=datum(y.v-x.v,null,x.estimated||y.estimated,x.sigmaEstimated||y.sigmaEstimated,'Cross-source covariance unavailable; no significance inferred');
+  const values={Z:datum(e.Z,0),N:datum(e.N,0),A:datum(e.A,0),reference:x,external:y,delta,
+    referenceSigma:datum(x.s,null,x.sigmaEstimated),externalSigma:datum(y.s,null,y.sigmaEstimated),
+    absDelta:datum(Math.abs(delta.v),null,delta.estimated,delta.sigmaEstimated,delta.basis)};
+  rows.push({id:'comparison:'+i+':'+e.id,Z:e.Z,N:e.N,A:e.A,state:'g',label:e.label||r.label,source:externalLabel+' vs '+edition,reference:e.reference||externalLabel,catalogueState:r.catalogueState||null,values});
+  counts.matched++;
+ }
+ const columns=[{key:'Z',label:'Z',unit:''},{key:'N',label:'N',unit:''},{key:'A',label:'A',unit:''},{key:'reference',label:edition,unit},{key:'external',label:externalLabel,unit},{key:'delta',label:'External − '+edition,unit},{key:'referenceSigma',label:'σ('+edition+')',unit},{key:'externalSigma',label:'σ(external)',unit},{key:'absDelta',label:'|External − '+edition+'|',unit}];
+ return {rows,columns,counts};
+}
+
+function difference(a,sa,b,sb,rho=null){
+ if(!finite(a)||!finite(b))return null;
+ const value=a-b;
+ if(!finite(sa)||!finite(sb)||sa<0||sb<0||!finite(rho)||rho < -1||rho>1)return {value,sigma:null,significance:null,basis:'Covariance not specified or invalid'};
+ const sigma=rho===1?Math.abs(sa-sb):rho===-1?sa+sb:Math.hypot(sa-sb,Math.sqrt(Math.max(0,2*(1-rho)))*Math.sqrt(sa)*Math.sqrt(sb));
+ return {value,sigma,significance:sigma>0?value/sigma:null,basis:'User-specified correlation coefficient'};
+}
+function summarize(values){
+ if(!values.length)return null;
+ let mean=0,m2=0,n=0,min=Infinity,max=-Infinity;
+ for(const v of values){n++;const d=v-mean;mean+=d/n;m2+=d*(v-mean);min=Math.min(min,v);max=Math.max(max,v);}
+ const sorted=values.slice().sort((a,b)=>a-b),mid=(n-1)/2,median=sorted[Math.floor(mid)]/2+sorted[Math.ceil(mid)]/2;
+ return {count:n,mean,median,min,max,std:n>1?Math.sqrt(Math.max(0,m2/(n-1))):null};
+}
+function bins2D(points,domains,nx=24,ny=24,axes=[0,1],weightKey=''){
+ nx=Math.max(2,Math.min(80,Math.round(nx)||24));ny=Math.max(2,Math.min(80,Math.round(ny)||24));
+ const a=domains[axes[0]],b=domains[axes[1]],z=[0,1,2].find(i=>!axes.includes(i)),m=new Map();if(!a||!b||z===undefined)return [];
+ for(const p of points){const fx=normalize(p.v[axes[0]],a),fy=normalize(p.v[axes[1]],b);if(!finite(fx)||!finite(fy)||fx<0||fx>1||fy<0||fy>1)continue;
+ const i=Math.min(nx-1,Math.floor(fx*nx)),j=Math.min(ny-1,Math.floor(fy*ny)),key=i+','+j;let bin=m.get(key);if(!bin){bin={i,j,count:0,sum:0,x0:a[0]+i*(a[1]-a[0])/nx,x1:a[0]+(i+1)*(a[1]-a[0])/nx,y0:b[0]+j*(b[1]-b[0])/ny,y1:b[0]+(j+1)*(b[1]-b[0])/ny};m.set(key,bin);}bin.count++;bin.sum+=p.raw[z];(bin.values||=[]).push(p.raw[z]);
+ const weight=weightKey?field(p.row,weightKey)?.v:1;
+ if(finite(weight)&&weight>0){
+  bin.weightCount=(bin.weightCount||0)+1;
+  const scale=Math.max(bin.weightScale||0,weight),old=(bin.scaledWeight||0)*((bin.weightScale||0)/scale),next=weight/scale,total=old+next;
+  bin.weightedMean=old?bin.weightedMean*(old/total)+p.raw[z]*(next/total):p.raw[z];bin.scaledWeight=total;bin.weightScale=scale;
+ }
+ }
+ return [...m.values()].map(({values,...b})=>{const weightSum=(b.scaledWeight||0)*(b.weightScale||0);return {...b,...summarize(values),weightCount:b.weightCount||0,weightSum:finite(weightSum)?weightSum:null,weightedMean:b.weightCount&&finite(b.weightedMean)?b.weightedMean:null};});
+}
+function bins1D(points,domain,n=32,axis=2){
+ n=Math.max(2,Math.min(100,Math.round(n)||32));if(!domain)return [];
+ const out=Array.from({length:n},(_,i)=>({lo:domain[0]+i*(domain[1]-domain[0])/n,hi:domain[0]+(i+1)*(domain[1]-domain[0])/n,count:0}));
+ for(const p of points){const t=normalize(p.v[axis],domain);if(finite(t)&&t>=0&&t<=1)out[Math.min(n-1,Math.floor(t*n))].count++;}return out;
+}
+
+
+const palettes={viridis:['#440154','#3b528b','#21918c','#5ec962','#fde725'],plasma:['#0d0887','#7e03a8','#cc4778','#f89540','#f0f921'],coolwarm:['#3b4cc0','#8db0fe','#dddddd','#f4987a','#b40426'],magma:['#000004','#51127c','#b73779','#fc8961','#fcfdbf'],accessible:['#0072b2','#56b4e9','#009e73','#e69f00','#d55e00']};
+function color(v,domain,palette='viridis'){
+ if(!finite(v)||!domain)return '#9ca3af';const p=Object.hasOwn(palettes,palette)?palettes[palette]:palettes.viridis;const t=Math.max(0,Math.min(1,normalize(v,domain))),n=t*(p.length-1),i=Math.min(p.length-2,Math.floor(n)),f=n-i;
+ const a=p[i].slice(1).match(/../g).map(x=>parseInt(x,16)),b=p[i+1].slice(1).match(/../g).map(x=>parseInt(x,16));
+ return '#'+a.map((x,j)=>Math.round(x+f*(b[j]-x)).toString(16).padStart(2,'0')).join('');
+}
+
+
+function nearest(screen,x,y,radius=14){let best=null,dist=radius**2;for(const p of screen){const d=(p.x-x)**2+(p.y-y)**2;if(d<=dist){dist=d;best=p;}}return best;}
+function uncertainty(d,notation='plusminus',show=true){
+ if(!d)return '—';const v=String(d.v)+(d.estimated?'#':'');if(!show)return v;if(d.s===null)return notation==='plusminus'?v+' ± ?':v+'(?)';
+ const s=String(d.s)+(d.sigmaEstimated?'#':'');if(notation==='plusminus')return v+' ± '+s;
+ const decimals=x=>{const [a,b='0']=String(x).toLowerCase().split('e');return Math.max(0,(a.split('.')[1]||'').length-Number(b));};
+ const n=Math.max(decimals(d.v),decimals(d.s));if(n>18||Math.abs(d.v)>=1e21||Math.abs(d.s)*10**n>Number.MAX_SAFE_INTEGER)return v+' ± '+s;
+ return d.v.toFixed(n)+(d.estimated?'#':'')+'('+Math.round(d.s*10**n)+(d.sigmaEstimated?'#':'')+')';
+}
+
+
+function delimited(headers,rows,sep=','){const enc=v=>{if(v===null||v===undefined)return '';let s=String(v);if(typeof v==='string'&&/^[\t\r\n ]*[=+\-@]/.test(s))s="'"+s;return /["\r\n,\t]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};return [headers,...rows].map(r=>r.map(enc).join(sep)).join('\r\n')+'\r\n';}
+/* Ground-state, one-to-one coordinate join only. No cross-source covariance is assumed. */
+function joinReference(data,reference,obsKey,refKey,scale=1,refLabel='Evaluated reference'){
+ const obs=data.columns.find(x=>x.key===obsKey);if(!obs||!finite(scale)||scale<=0)throw Error('Invalid comparison columns or scale');
+ const coordinate=row=>Number.isInteger(row.Z)&&Number.isInteger(row.N)&&row.Z>=0&&row.N>=0&&row.A===row.Z+row.N?row.Z+','+row.N:null;
+ const grounded=row=>['g','ground','0','coordinate'].includes(String(row.state).toLowerCase());
+ const refs=new Map(),refDup=new Set(),obsCount=new Map();
+ for(const row of reference.rows){const key=coordinate(row);if(!key||!grounded(row))continue;if(refs.has(key))refDup.add(key);refs.set(key,row);}
+ for(const row of data.rows){const key=coordinate(row);if(key&&grounded(row))obsCount.set(key,(obsCount.get(key)||0)+1);}
+ let matched=0,ambiguous=0,unmatched=0;
+ const rows=data.rows.map(row=>{
+  const key=coordinate(row),v=field(row,obsKey),ref=key&&refs.get(key),q=ref&&field(ref,refKey),values={...row.values};
+  values.reference_value=null;values.source_minus_reference=null;
+  if(!key||!grounded(row)||obsCount.get(key)!==1||refDup.has(key)){ambiguous++;}
+  else if(!v||!q||!finite(q.v*scale)){unmatched++;}
+  else{
+   const rv=q.v*scale,rs=q.s==null?null:q.s*scale;
+   values.reference_value=datum(rv,rs,q.estimated,q.sigmaEstimated,q.basis||refLabel+' marginal uncertainty');
+   values.source_minus_reference=datum(v.v-rv,null,v.estimated||q.estimated,v.sigmaEstimated||q.sigmaEstimated,'Cross-source covariance unavailable; central difference only, no significance inferred');
+   matched++;
+  }
+  return {...row,values};
+ });
+ return {...data,columns:[...data.columns,{key:'reference_value',label:refLabel,unit:obs.unit},{key:'source_minus_reference',label:'Source − '+refLabel,unit:obs.unit}],rows,comparison:{matched,ambiguous,unmatched}};
+}
+function exportRows(prepared,keys,units,scales){
+ const headers=['source','id','nuclide','Z','N','A','state','reference',...['x','y','z'].flatMap(a=>[a+'_column',a+'_unit',a+'_scale',a+'_value',a+'_sigma',a+'_value_extrapolated',a+'_sigma_extrapolated',a+'_uncertainty_basis']), 'colour_value'];
+ return [headers,...prepared.points.map(p=>[p.row.source,p.row.id,p.row.label,p.row.Z,p.row.N,p.row.A,p.row.state,p.row.reference||'',...p.ds.flatMap((d,i)=>[keys[i],units[i],scales[i],d.v,d.s,d.estimated,d.sigmaEstimated,d.basis]),p.colour])];
+}
+function exportPoints(prepared,keys,units,scales,sep=','){const [head,...rows]=exportRows(prepared,keys,units,scales);return delimited(head,rows,sep);}
+function utf8(s){
+ if(typeof TextEncoder!=='undefined')return new TextEncoder().encode(s);
+ const a=encodeURIComponent(s),out=[];for(let i=0;i<a.length;i++){if(a[i]==='%'){out.push(parseInt(a.slice(i+1,i+3),16));i+=2;}else out.push(a.charCodeAt(i));}return Uint8Array.from(out);
+}
+function crc32(bytes){let crc=0xffffffff;for(const b of bytes){crc^=b;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;}
+function zipStore(entries){
+ const files=entries.map(([name,body])=>({name:utf8(name),data:typeof body==='string'?utf8(body):body}));
+ let length=22;for(const f of files){f.crc=crc32(f.data);length+=76+2*f.name.length+f.data.length;}
+ const out=new Uint8Array(length),v=new DataView(out.buffer);let p=0;
+ const u16=x=>{v.setUint16(p,x,true);p+=2;},u32=x=>{v.setUint32(p,x,true);p+=4;},bytes=x=>{out.set(x,p);p+=x.length;};
+ for(const f of files){f.offset=p;u32(0x04034b50);u16(20);u16(0x0800);u16(0);u16(0);u16(33);u32(f.crc);u32(f.data.length);u32(f.data.length);u16(f.name.length);u16(0);bytes(f.name);bytes(f.data);}
+ const start=p;
+ for(const f of files){u32(0x02014b50);u16(20);u16(20);u16(0x0800);u16(0);u16(0);u16(33);u32(f.crc);u32(f.data.length);u32(f.data.length);u16(f.name.length);u16(0);u16(0);u16(0);u16(0);u32(0);u32(f.offset);bytes(f.name);}
+ const size=p-start;u32(0x06054b50);u16(0);u16(0);u16(files.length);u16(files.length);u32(size);u32(start);u16(0);
+ if(p!==length)throw Error('ZIP byte count mismatch');return out;
+}
+function xlsx(rows){
+ if(!Array.isArray(rows)||!rows.length)throw Error('No rows');
+ if(rows.length*Math.max(...rows.slice(0,1).map(r=>r.length))>1000000)throw Error('XLSX limit: 1,000,000 cells. Export complete CSV/TXT instead.');
+ const esc=x=>String(x).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
+ const col=i=>{let s='';for(i++;i;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s;};
+ const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+rows.map((r,i)=>'<row r="'+(i+1)+'">'+r.map((x,j)=>{if(x==null)return '';const id=col(j)+(i+1);if(finite(x))return '<c r="'+id+'"><v>'+String(x)+'</v></c>';if(typeof x==='boolean')return '<c r="'+id+'" t="b"><v>'+(x?1:0)+'</v></c>';return '<c r="'+id+'" t="inlineStr"><is><t xml:space="preserve">'+esc(x)+'</t></is></c>';}).join('')+'</row>').join('')+'</sheetData></worksheet>';
+ return zipStore([
+ ['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+ ['_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+ ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Nuclear data" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+ ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+ ['xl/worksheets/sheet1.xml',sheet]]);
+}
+function validatedSettings(raw,keys){const o=raw&&typeof raw==='object'?raw:{};const axis=Array.isArray(o.keys)&&o.keys.length===3&&o.keys.every(k=>keys.includes(k))?o.keys.slice():null,scales=Array.isArray(o.scales)&&o.scales.length===3&&o.scales.every(k=>['linear','log','symlog'].includes(k))?o.scales.slice():['linear','linear','linear'],num=(x,d,lo,hi)=>finite(x)?Math.max(lo,Math.min(hi,x)):d;return {keys:axis,scales,camera:{az:num(o.camera?.az,38,-180,180),el:num(o.camera?.el,26,-85,85),zoom:num(o.camera?.zoom,1,.25,5),panX:num(o.camera?.panX,0,-2000,2000),panY:num(o.camera?.panY,0,-2000,2000)},mode:['scatter','lines','stems','surface','wireframe','hist3d','heat-count','heat-mean','heat-weighted','heat-median','heat-min','heat-max','heat-std','hist1d'].includes(o.mode)?o.mode:'scatter',plane:['3d','xy','xz','yz'].includes(o.plane)?o.plane:'3d',palette:Object.hasOwn(palettes,o.palette)?o.palette:'viridis'};}
+
+return Object.freeze({finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,nearest,uncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
+});

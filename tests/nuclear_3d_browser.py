@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Real browser acceptance of the shared 3D Studio, on a built tree or deployed site."""
+import argparse, csv, io, json, mimetypes, tempfile, zipfile
+from pathlib import Path
+from urllib.parse import urlsplit, unquote
+from playwright.sync_api import sync_playwright
+
+parser=argparse.ArgumentParser()
+mode=parser.add_mutually_exclusive_group(required=True)
+mode.add_argument("--built",type=Path)
+mode.add_argument("--live",action="store_true")
+parser.add_argument("--base-url",required=True)
+args=parser.parse_args()
+base=args.base_url.rstrip("/")+"/"
+origin=urlsplit(base)
+prefix=origin.path.rstrip("/")+"/"
+fixture="Z,N,value,sigma,w,second\n50,66,-2,0.1,1,1\n50,66,2,0.2,3,2\n51,67,4,0.3,-1,\n"
+
+def serve(route):
+    u=urlsplit(route.request.url)
+    if (u.scheme,u.netloc)!=(origin.scheme,origin.netloc) or not u.path.startswith(prefix):
+        route.abort();return
+    root=args.built.resolve()
+    p=(root/unquote(u.path[len(prefix):])).resolve()
+    if not p.is_relative_to(root):
+        route.fulfill(status=403,body="Outside tree");return
+    if p.is_dir():p=p/"index.html"
+    if not p.is_file():route.fulfill(status=404,body="Missing "+str(p.name));return
+    route.fulfill(status=200,path=str(p),content_type=mimetypes.guess_type(str(p))[0] or "application/octet-stream")
+
+def ready(page, count=None, panels=None):
+    page.wait_for_function("""({count,panels})=>{
+      const h=document.querySelector('[data-nc-studio]');
+      return h?.dataset.studioState==='ready' && Number(h.dataset.studioPoints)>0
+        && (count===null||Number(h.dataset.studioPoints)===count)
+        && (panels===null||Number(h.dataset.studioPanels)===panels);
+    }""",arg={"count":count,"panels":panels},timeout=120000)
+
+def receipt(page, action):
+    with page.expect_download(timeout=60000) as ev:action.click()
+    d=ev.value
+    assert d.failure() is None
+    return Path(d.path()).read_bytes()
+
+with sync_playwright() as pw:
+    browser=pw.chromium.launch()
+    for path,width in [("lab/",1200),("zh-hans/lab/",390),("CoN_PT/",850)]:
+        context=browser.new_context(viewport={"width":width,"height":920},accept_downloads=True,service_workers="block")
+        if args.built:context.route("**/*",serve)
+        page=context.new_page();errors=[]
+        page.on("pageerror",lambda e:errors.append(str(e)))
+        try:
+            page.goto(base+path,wait_until="domcontentloaded",timeout=90000)
+            page.wait_for_function("document.querySelector('[data-nuclide-chart]')?.dataset.chartReady==='true'",timeout=120000)
+            root=page.locator("[data-nuclide-chart]")
+            studio=root.locator("[data-nc-studio]")
+            assert studio.count()==1
+            assert root.get_attribute("data-uncertainty-notation")=="plusminus"
+            assert root.get_attribute("data-mass-display-precision")=="full"
+            studio.locator("summary").first.click();ready(page)
+            assert studio.locator("[data-studio=notation]").input_value()=="plusminus"
+            assert studio.locator("[data-studio=showSigma]").is_checked()
+            assert studio.locator("[data-studio=source]").input_value()=="ame"
+            assert int(studio.get_attribute("data-studio-points"))>1000
+            loc=lambda n:studio.locator("[data-studio="+n+"]")
+            action=lambda n:studio.locator("[data-studio-action="+n+"]")
+            loc("local-text").evaluate("(e)=>e.closest('details').open=true")
+            loc("local-text").fill(fixture);action("apply-local").click()
+            page.wait_for_function("document.querySelector('[data-nc-studio] [data-studio=source]').value==='local'")
+            ready(page,3)
+            for name,value in [("x","c0"),("y","c1"),("z","c2"),("weight","c4")]:
+                loc(name).select_option(value);ready(page,3)
+            loc("bins").fill("2");loc("bins").press("Tab")
+            loc("mode").select_option("heat-weighted");loc("plane").select_option("xy")
+            page.wait_for_function("document.querySelector('[data-nc-studio]').dataset.studioMode==='heat-weighted'")
+            raw=receipt(page,action("bins-csv"))
+            bins=list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
+            assert sum(int(x["count"]) for x in bins)==3
+            assert sum(int(x["weightCount"]) for x in bins)==2
+            assert abs(float(next(x for x in bins if x["count"]=="2")["weightedMean"])-1)<1e-12
+            assert next(x for x in bins if x["count"]=="1")["weightedMean"]==""
+            loc("mode").select_option("scatter")
+            loc("plane").select_option("3d")
+            for _ in range(3):
+                loc("notation").select_option("parentheses")
+                assert root.get_attribute("data-uncertainty-notation")=="parentheses"
+                loc("showSigma").uncheck()
+                assert root.get_attribute("data-uncertainty-visible")=="false"
+                loc("showSigma").check();loc("notation").select_option("plusminus")
+                assert root.get_attribute("data-uncertainty-notation")=="plusminus"
+            before=list(csv.DictReader(io.StringIO(receipt(page,action("csv")).decode("utf-8-sig"))))
+            assert len(before)==3
+            loc("mode").select_option("hist3d")
+            page.wait_for_function("document.querySelector('[data-nc-studio]').dataset.studioMode==='hist3d'")
+            loc("mode").select_option("scatter")
+            loc("plane").select_option("yz")
+            page.wait_for_function("document.querySelector('[data-nc-studio]').dataset.studioPlane==='yz'")
+            after=list(csv.DictReader(io.StringIO(receipt(page,action("csv")).decode("utf-8-sig"))))
+            assert before==after,"Plot style altered numerical data"
+            loc("multi").check();loc("extra1").select_option("c5");ready(page,2,2)
+            assert [int(x) for x in studio.locator("canvas[data-studio-canvas]").evaluate_all("(a)=>a.map(e=>e.dataset.points)")]==[2,2]
+            loc("multi").uncheck();ready(page,3,1)
+            for kind in ["xlsx","svg","png","pdf"]:
+                data=receipt(page,action(kind))
+                if kind=="xlsx":
+                    with zipfile.ZipFile(io.BytesIO(data)) as z:
+                        assert z.testzip() is None
+                        assert "xl/worksheets/sheet1.xml" in z.namelist()
+                elif kind=="svg":assert b"<svg" in data and b"NaN" not in data
+                elif kind=="png":assert data.startswith(b"\x89PNG\r\n\x1a\n")
+                else:assert data.startswith(b"%PDF-")
+            settings=receipt(page,action("save-settings"))
+            assert b"local_table" in settings
+            action("clear-local").click();ready(page)
+            loc("settings-file").set_input_files({"name":"studio-session.txt","mimeType":"text/plain","buffer":settings})
+            ready(page,3,1)
+            assert loc("source").input_value()=="local"
+            assert loc("weight").input_value()=="c4"
+            assert not errors,errors
+            assert studio.evaluate("(e)=>e.scrollWidth<=e.clientWidth+4"),"Studio horizontal overflow"
+            print("PASS Studio browser case",path,width,"3 reversible format cycles, weighted bins, multi-panel cohort, exports and restored local session",flush=True)
+        finally:context.close()
+    browser.close()
