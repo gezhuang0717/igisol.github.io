@@ -40,25 +40,40 @@ function measurement(raw,sigmaRaw=null,basis=''){
  const d=datum(v.value,s.value,v.flag,s.flag,basis);if(!d)return null;
  d.rawV=v.text;d.rawS=s.text;return d;
 }
+
+/* Presentation only; original column labels and data keys remain unchanged. */
+function columnParts(label,unit=''){
+ const original=String(label??'').trim(),suffix=/_(sigma|uncertainty)$/i.exec(original);
+ let name=suffix?original.slice(0,suffix.index):original;
+ const embedded=(/\s*\[([^\]]+)\]\s*$/.exec(name)||/\s*\((keV(?:\/nucleon)?|MeV(?:\/nucleon)?|eV|u|s|ms|ns|µs|μs|us|fm|fm²|b|μN|µN|mrad|rad)\)\s*$/.exec(name));
+ const actual=String(unit||embedded?.[1]||'').trim();
+ if(embedded&&embedded[1]===actual)name=name.slice(0,embedded.index).trim();
+ if(suffix)name='σ('+name+')';
+ return {name,unit:actual};
+}
+function columnCaption(label,unit='',brackets=false){
+ const q=columnParts(label,unit);return q.name+(q.unit?(brackets?' ['+q.unit+']':' ('+q.unit+')'):'');
+}
+
 function importTable(text,source='Local table'){
  const t=readTable(text),idx=Object.fromEntries(t.header.map((h,i)=>[h.trim().toLowerCase(),i]));
- const names=t.header.map(s=>s.toLowerCase()),unitIndex=idx.unit;
+ const names=t.header.map(s=>s.toLowerCase()),unitIndex=idx.unit,energyCols=['value','sigma','uncertainty','ame_value','ame_value_sigma','delta','delta_sigma','original_value','original_value_sigma','evaluated_value','evaluated_value_sigma','baseline_value','baseline_sigma','stencil_shift','scenario_shift'];
  const unitSet=unitIndex===undefined?[]:[...new Set(t.rows.map(r=>r[unitIndex].trim()).filter(Boolean))];
  const cols=[];
  for(let i=0;i<t.header.length;i++){
   const label=t.header[i],k=names[i],sigma=names.findIndex(n=>n===k+'_sigma'||n===k+'_uncertainty'||(k==='value'&&['sigma','uncertainty'].includes(n)));
-  const inferred=(/\[([^\]]+)\]\s*$/.exec(label)||/\((keV|MeV|u|s|fm|b|μN|µN)\)\s*$/.exec(label)||[])[1]||'';
+  const inferred=columnParts(label).unit;
   if(!t.rows.some(r=>measurement(r[i],sigma<0?null:r[sigma])!==null))continue;
-  if((k==='value'||k==='sigma'||k==='uncertainty')&&(unitSet.length>1||unitSet.length===1&&t.rows.some(r=>!r[unitIndex].trim()))){
+  if(energyCols.includes(k)&&(unitSet.length>1||unitSet.length===1&&t.rows.some(r=>!r[unitIndex].trim()))){
    for(const [j,unit] of unitSet.entries())cols.push({key:'c'+i+'u'+j,label:label+' ['+unit+']',unit,i,sigma,onlyUnit:unit});
    if(t.rows.some(r=>!r[unitIndex].trim()))cols.push({key:'c'+i+'uunknown',label:label+' [unit unknown]',unit:'',i,sigma,onlyUnit:''});
-  }else cols.push({key:'c'+i,label,unit:inferred||((k==='value'||k==='sigma'||k==='uncertainty')&&unitSet.length===1?unitSet[0]:''),i,sigma});
+  }else cols.push({key:'c'+i,label,unit:inferred||(energyCols.includes(k)&&unitSet.length===1?unitSet[0]:''),i,sigma});
  }
  if(!cols.length)throw Error('No numeric columns');
  const rows=t.rows.map((r,i)=>{
   const values=Object.create(null);for(const c of cols){
    if(c.onlyUnit!==undefined&&r[unitIndex].trim()!==c.onlyUnit){values[c.key]=null;continue;}
-   const q=measurement(r[c.i],c.sigma<0?null:r[c.sigma],'Imported column; covariance not supplied');
+   const name=names[c.i],basis=name==='value'?(r[idx.uncertainty_model]||'Imported column; covariance not supplied'):name==='ame_value'?(r[idx.ame_uncertainty_model]||'Reference marginal uncertainty'):name==='delta'?(r[idx.delta_uncertainty_model]||'Cross-source covariance unavailable'):'Imported column; covariance not supplied';const q=measurement(r[c.i],c.sigma<0?null:r[c.sigma],basis);
    if(q&&names[c.i]==='value'){
     if(idx.value_raw!==undefined){const token=r[idx.value_raw],d=measurement(token);if(token.includes('#'))q.estimated=true;if(d&&d.v===q.v)q.rawV=token;}
     if(idx.sigma_raw!==undefined){const token=r[idx.sigma_raw],d=measurement(token);if(token.includes('#'))q.sigmaEstimated=true;if(d&&d.v===q.s)q.rawS=token;}
@@ -67,7 +82,7 @@ function importTable(text,source='Local table'){
    values[c.key]=q;
   }
   const coord=k=>idx[k]===undefined?null:number(r[idx[k]]),Z=coord('z'),N=coord('n'),A=coord('a')??(Z!==null&&N!==null?Z+N:null);
-  return {id:idx.measurement_id===undefined?'row-'+(i+1):r[idx.measurement_id]||'row-'+(i+1),label:idx.nuclide===undefined?'row '+(i+1):r[idx.nuclide],Z,N,A,state:idx.state===undefined?'':r[idx.state],source,reference:r[idx.doi]||r[idx.publication_dois]||r[idx.reference]||'',publication_status:r[idx.evidence]==='provisional_compilation'?'provisional_compilation':r[idx.evidence]==='published_table'?'published_table':'',assignment_status:r[idx.assignment_status]||'',catalogueState:idx.source_state_index!==undefined&&r[idx.source_state_index]!==''&&Z!==null&&N!==null?`${Z}-${N}-${r[idx.source_state_index]}`:null,sourceLine:r[idx.source_line]||'',spinParity:r[idx.spin_parity]||'',sourceKind:r[idx.source_kind]||'',scenarioId:r[idx.scenario_id]||'',evaluatedValueRaw:r[idx.evaluated_value]||'',evaluatedSigmaRaw:r[idx.evaluated_value_sigma]||'',scenarioShift:r[idx.scenario_shift]||'',values};
+  return {id:idx.measurement_id===undefined?'row-'+(i+1):r[idx.measurement_id]||'row-'+(i+1),label:r[idx.nuclide]||r[idx.label]||r[idx.record_id]||'row '+(i+1),Z,N,A,state:idx.state===undefined?'':r[idx.state],source:r[idx.source]||source,reference:r[idx.doi]||r[idx.publication_dois]||r[idx.reference]||'',publication_status:r[idx.evidence]==='provisional_compilation'?'provisional_compilation':r[idx.evidence]==='published_table'?'published_table':'',assignment_status:r[idx.assignment_status]||'',catalogueState:idx.source_state_index!==undefined&&r[idx.source_state_index]!==''&&Z!==null&&N!==null?`${Z}-${N}-${r[idx.source_state_index]}`:null,sourceLine:r[idx.source_line]||'',spinParity:r[idx.spin_parity]||'',sourceKind:r[idx.source_kind]||'',annotation:r[idx.annotation]||'',referenceEdition:r[idx.reference_edition]||'',scenarioId:r[idx.scenario_id]||'',evaluatedValueRaw:r[idx.evaluated_value]||'',evaluatedSigmaRaw:r[idx.evaluated_value_sigma]||'',scenarioShift:r[idx.scenario_shift]||'',values};
  });
  return {columns:cols.map(({key,label,unit})=>({key,label,unit})),rows,source};
 }
@@ -268,7 +283,7 @@ function exportRows(prepared,keys,units,scales,context={}){
    'catalogue_state_id','panel',...axes.flatMap(a=>[a+'_raw_value_token',a+'_raw_sigma_token']),
    'colour_column','colour_unit','colour_sigma','colour_value_extrapolated','colour_sigma_extrapolated','colour_uncertainty_basis',
    'weight_column','weight_unit','weight_value','weight_status',
-   'marker_size_column','marker_size_unit','marker_size_value','overlay_membership','publication_status','assignment_status','source_line','source_spin_parity','source_kind','scenario_id','evaluated_value_raw','evaluated_sigma_raw','scenario_shift_keV'];
+   'marker_size_column','marker_size_unit','marker_size_value','overlay_membership','publication_status','assignment_status','source_line','source_spin_parity','source_kind','scenario_id','annotation','evaluated_value_raw','evaluated_sigma_raw','scenario_shift_keV'];
  return [headers,...prepared.points.map(p=>{
    const colour=context.colour||{},weight=context.weight||{},size=context.marker_size||{};
    const cd=colour.key?field(p.row,colour.key):null,wd=weight.key?field(p.row,weight.key):null,sd=size.key?field(p.row,size.key):null;
@@ -278,7 +293,7 @@ function exportRows(prepared,keys,units,scales,context={}){
       p.row.catalogueState||'',context.panel??null,...p.ds.flatMap(d=>[token(d.rawV),token(d.rawS)]),
       colour.label||'',colour.unit||'',cd?.s??null,cd?.estimated??null,cd?.sigmaEstimated??null,cd?.basis||'',
       weight.label||'Unit weight',weight.unit||'',wv,wstatus,
-      size.label||'Fixed size',size.unit||'',sd?.v??null,Array.isArray(p.row.overlays)?p.row.overlays.join(';'):'',p.row.publication_status||'',p.row.assignment_status||'',p.row.sourceLine||'',p.row.spinParity||'',p.row.sourceKind||'',p.row.scenarioId||'',token(p.row.evaluatedValueRaw),token(p.row.evaluatedSigmaRaw),number(p.row.scenarioShift)];
+      size.label||'Fixed size',size.unit||'',sd?.v??null,Array.isArray(p.row.overlays)?p.row.overlays.join(';'):'',p.row.publication_status||'',p.row.assignment_status||'',p.row.sourceLine||'',p.row.spinParity||'',p.row.sourceKind||'',p.row.scenarioId||'',p.row.annotation||'',token(p.row.evaluatedValueRaw),token(p.row.evaluatedSigmaRaw),number(p.row.scenarioShift)];
  })];
 }
 function exportPoints(prepared,keys,units,scales,sep=',',context={}){const [head,...rows]=exportRows(prepared,keys,units,scales,context);return delimited(head,rows,sep);}
@@ -429,7 +444,7 @@ function projectToPlane(v,domains,plane,offset=0){
 // Allow only explicitly public dataset IDs in a popup. Private rows stay in their original tab.
 function publicStudioSource(id){return typeof id==='string'&&(/^(ame|states)$/.test(id)||/^model:[A-Za-z0-9_-]{1,48}$/.test(id)||/^(example|compare):[A-Za-z0-9_]+\.csv$/.test(id));}
 function sanitizePopupSettings(settings){
- const out=Object.create(null),safeKey=/^(?:source|edition|[xyz](?:scale|min|max)?|colour|sizecol|weight|parity|measured|multi|common|extra[123]|active|mode|plane|histAxis|palette|marker|group|errorMode|bins|size|opacity|line|font|renderLimit|points|grid|axes|legend|selectedLabel|connect|gaps|dark|template|width|ratio|notation|showSigma|nz_gate|camera\.(?:(?:xy|xz|yz)\.)?(?:az|el|zoom|panX|panY)|ov-[a-z0-9]+|wall-(?:xy|xz|yz)|wall-mark-(?:xy|xz|yz)|bar-(?:xy|xz|yz)|side-mode-(?:xy|xz|yz)|side-(?:xy|xz|yz)|mark-(?:3d|walls|xy|xz|yz)|binMode|margin|titleVisible|heatOverlay|histMetric|histBase|sideMode|sideBasis|sideLegend|wallOffset|wallOpacity|wallPoints|histTiles|histMarkers|equalNuclear|barOrientation|exportView|plotHeight|sideHeight|sideLayout|zAspect|barWidth|barEdges|columnOpacity|autoMarker|overlayScale|overlayOpacity|magicGuides|highlightNuclide|class(?:Method|Count|Edges|Min|Max|Selection)|gate[12](?:Key|Kind|Min|Max)|stateGate|localNZ|nMin|nMax|zMin|zMax|aMin|aMax|sigmaKey|sigmaMax|composite|compositeLayout|compositeMain|composite-(?:xy|xz|yz)|layer-(?:dx|dy|scale|opacity|bg)-(?:main|xy|xz|yz)|label-[xy]-(?:main|xy|xz|yz)|wallIndependent|wallLabels|wall-(?:offset|opacity)-(?:xy|xz|yz)|side-(?:marker|size|opacity)-(?:xy|xz|yz)|labels-(?:xy|xz|yz)|autoLabelDensity|magicN|magicZ|referenceNZ|deltaGuide|deltaNZ|chainGuide|chainNumber|tickLabels|magicGuideLabels|magicPoints|nuclideLabels|labelValues|labelBudget|highlightLabel|dragLayers|dragTarget|exportScreenLayout|sharedLegend|mainGeometry|layer-(?:width|height|order|font)-(?:main|xy|xz|yz)|wall-(?:size|line|shape|outline|front|label|label-x|label-y)-(?:xy|xz|yz))$/;
+ const out=Object.create(null),safeKey=/^(?:source|edition|[xyz](?:scale|min|max)?|colour|sizecol|weight|parity|measured|multi|common|extra[123]|active|mode|plane|histAxis|palette|marker|group|errorMode|bins|size|opacity|line|font|renderLimit|points|grid|axes|legend|selectedLabel|connect|gaps|dark|template|width|ratio|notation|showSigma|nz_gate|camera\.(?:(?:xy|xz|yz)\.)?(?:az|el|zoom|panX|panY)|ov-[a-z0-9]+|wall-(?:xy|xz|yz)|wall-mark-(?:xy|xz|yz)|bar-(?:xy|xz|yz)|side-mode-(?:xy|xz|yz)|side-(?:xy|xz|yz)|mark-(?:3d|walls|xy|xz|yz)|binMode|margin|titleVisible|heatOverlay|histMetric|histBase|sideMode|sideBasis|sideLegend|wallOffset|wallOpacity|wallPoints|histTiles|histMarkers|equalNuclear|barOrientation|exportView|plotHeight|sideHeight|sideLayout|zAspect|barWidth|barEdges|columnOpacity|autoMarker|overlayScale|overlayOpacity|magicGuides|highlightNuclide|class(?:Method|Count|Edges|Min|Max|Selection)|gate[12](?:Key|Kind|Min|Max)|stateGate|localNZ|nMin|nMax|zMin|zMax|aMin|aMax|sigmaKey|sigmaMax|composite|compositeLayout|compositeMain|composite-(?:xy|xz|yz)|layer-(?:dx|dy|scale|opacity|bg)-(?:main|xy|xz|yz)|label-[xy]-(?:main|xy|xz|yz)|wallIndependent|wallLabels|wall-(?:offset|opacity)-(?:xy|xz|yz)|side-(?:marker|size|opacity)-(?:xy|xz|yz)|labels-(?:xy|xz|yz)|autoLabelDensity|magicN|magicZ|referenceNZ|deltaGuide|deltaNZ|chainGuide|chainNumber|tickLabels|magicGuideLabels|magicPoints|nuclideLabels|labelNames|labelValues|labelUncertainty|labelBudget|highlightLabel|dragLayers|dragTarget|exportScreenLayout|sharedLegend|mainGeometry|layer-(?:width|height|order|font)-(?:main|xy|xz|yz)|wall-(?:size|line|shape|outline|front|label|label-x|label-y)-(?:xy|xz|yz))$/;
  for(const [k,v] of Object.entries(settings||{}))if(safeKey.test(k)&&v!=null&&['string','number','boolean'].includes(typeof v)&&String(v).length<=256)out[k]=String(v);
  const privateSource=!publicStudioSource(out.source);
  if(privateSource){for(const k of Object.keys(out))if(!['edition','notation','showSigma','mode','plane','palette','marker','font','size','opacity','line','width','ratio','dark'].includes(k)&&!k.startsWith('wall-')&&!k.startsWith('side-'))delete out[k];out.source='ame';}
@@ -443,5 +458,5 @@ function popupSettingsURL(route,base,settings){
  u.searchParams.set('evaluation',safe.settings.edition);u.searchParams.set('studioSettings',JSON.stringify(safe.settings));return {url:u.href,privateSource:safe.privateSource};
 }
 
-return Object.freeze({nuclearPairs,nuclearPlane,histogramMetrics,histogramHeight,reorderPrepared,wallPosition,wallDomains,integerColumn,axisTicks,binAxis,numericGate,filterRecords,classIndex,colourMapping,mappedColor,applyClassGate,enabledPlanes,projectToPlane,publicStudioSource,sanitizePopupSettings,popupSettingsURL,finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,nearest,uncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
+return Object.freeze({columnParts,columnCaption,nuclearPairs,nuclearPlane,histogramMetrics,histogramHeight,reorderPrepared,wallPosition,wallDomains,integerColumn,axisTicks,binAxis,numericGate,filterRecords,classIndex,colourMapping,mappedColor,applyClassGate,enabledPlanes,projectToPlane,publicStudioSource,sanitizePopupSettings,popupSettingsURL,finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,nearest,uncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
 });
