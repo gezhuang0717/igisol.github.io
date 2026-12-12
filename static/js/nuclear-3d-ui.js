@@ -26,7 +26,147 @@ fr:['Source de données','Charger / actualiser','Colonne X','Colonne Y','Colonne
 }[lang]||null;
 const E=['Data source','Load / refresh','X column','Y column','Z column','Colour column','Marker-size column','Plot style','Projection','Axis scale','Range min','Range max','All','Even Z / even N','Even Z / odd N','Odd Z / even N','Odd Z / odd N','Exclude extrapolated axes','Reset view','Reset filters','Reset style','Count','Mean','No complete data for these axes','Points','Grid','Axes','Connect adjacent chain','Bridge gaps (guides only)','Opacity','Marker size','Line width','Font size','Bins','Selected point','Open nuclide card','Local CSV / TXT','Apply local table','Save settings','Load settings','Export panel','Multiple observables','Show uncertainties','Uncertainty notation','Publication template','Ready','Loading','No data','Error','Visible / total','Unknown uncertainties','Extrapolated','Save bin table','Azimuth','Elevation','Zoom','Reset chart view','Reset chain plot','Clear My Data','Refresh dataset','Column','Marker','Dark figure','Error bars','Histogram axis','Panel','Overlay markers','Filter by Z/N parity','Source information','Local data remain in this browser.'];
 const t=i=>L?.[i]||E[i];
-const words=(en,zh)=>lang==='zh'?zh:en;
+// Control translations only; imported column labels and source records remain verbatim.
+const studioText={
+ "Update required":["需要更新", "Päivitys tarvitaan", "Aktualisierung erforderlich", "更新が必要です", "Actualisation nécessaire"],
+ "Clear local Studio data":["清除本工作台本地数据", "Tyhjennä Studion paikalliset tiedot", "Lokale Studio-Daten löschen", "Studio のローカルデータを消去", "Effacer les données locales du Studio"],
+ "Axes, colour and filters":["坐标轴、颜色及筛选", "Akselit, värit ja suodattimet", "Achsen, Farben und Filter", "軸・色・フィルター", "Axes, couleurs et filtres"],
+ "Weight column for weighted-mean heatmap":["加权平均热图的权重列", "Painosarake painotetulle keskiarvolle", "Gewichtsspalte für gewichtete Mittelwerte", "加重平均の重みの列", "Colonne de pondération pour la moyenne pondérée"],
+ "Same complete-record cohort across panels":["多个面板使用相同完整记录集", "Samat täydelliset tietueet kaikissa paneeleissa", "Dieselben vollständigen Datensätze in allen Panels", "全パネルで同じ完全なレコード集合を使用", "Mêmes enregistrements complets dans tous les panneaux"],
+ "Plot, projection and figure styles":["绘图、投影及图形样式", "Kuvaajat, projektiot ja kuvatyylit", "Darstellung, Projektionen und Abbildungsstil", "プロット・投影・図のスタイル", "Graphiques, projections et styles"],
+ "3D column height":["三维柱高度", "3D-pylvään korkeus", "Höhe der 3D-Säulen", "3D 棒の高さ", "Hauteur des colonnes 3D"],
+ "3D column base plane":["三维柱底平面", "3D-pylväiden pohjataso", "Grundebene der 3D-Säulen", "3D 棒の底面", "Plan de base des colonnes 3D"],
+ "Show histogram floor tiles":["显示柱图底面色块", "Näytä histogrammin pohjaruudut", "Grundflächen des Histogramms anzeigen", "ヒストグラムの底面セルを表示", "Afficher les cases au pied de l’histogramme"],
+ "Exact overlay markers on histogram floor":["在柱图底面叠加原始坐标", "Tarkat lisämerkit histogrammin pohjalla", "Überlagerungsmarker an exakten Koordinaten auf der Grundfläche", "底面に正確な座標の重ね合わせマーカーを表示", "Marqueurs superposés aux coordonnées exactes sur le plan de base"],
+ "Histogram binning":["直方图分箱", "Histogrammin luokitus", "Histogrammklassierung", "ヒストグラムのビン分割", "Découpage des classes"],
+ "Integer-aligned N/Z/A; grouped if needed":["N/Z/A 整数对齐，必要时合并", "N/Z/A kokonaisluvuissa; ryhmittely tarvittaessa", "Ganzzahliges N/Z/A-Raster; bei Bedarf gruppiert", "N/Z/A の整数に整列、必要時に集約", "N/Z/A sur les entiers ; regroupement si nécessaire"],
+ "One bin per integer (max 512/axis)":["每整数一箱（每轴最多512）", "Yksi luokka per kokonaisluku (enintään 512/akseli)", "Eine Klasse je Ganzzahl (max. 512/Achse)", "整数ごとに 1 ビン（各軸最大 512）", "Une classe par entier (512 maximum par axe)"],
+ "Uniform in displayed axis coordinates":["显示坐标内均匀分箱", "Tasavälit näytetyissä akselikoordinaateissa", "Gleichmäßig in den dargestellten Achsenkoordinaten", "表示座標で等間隔に分割", "Intervalles uniformes dans les coordonnées affichées"],
+ "Extra figure margin (fraction)":["图形额外留白比例", "Kuvan lisämarginaali (osuus)", "Zusätzlicher Abbildungsrand (Anteil)", "図の追加余白（比率）", "Marge supplémentaire (fraction)"],
+ "Show figure heading":["显示图题", "Näytä kuvan otsikko", "Abbildungsüberschrift anzeigen", "図の見出しを表示", "Afficher le titre de la figure"],
+ "Projection views and overlay locations":["投影视图与叠加标记位置", "Projektionäkymät ja lisämerkkien sijainnit", "Projektionsansichten und Überlagerungspositionen", "投影ビューと重ね合わせ位置", "Vues projetées et emplacements des superpositions"],
+ "Separate projection coordinates":["独立投影坐标", "Erillisten projektioiden koordinaatit", "Koordinaten der separaten Projektionen", "独立した投影の座標", "Coordonnées des projections séparées"],
+ "Separate projection plot style":["独立投影绘图样式", "Erillisten projektioiden kuvatyyli", "Darstellungsart der separaten Projektionen", "独立した投影のプロット形式", "Style des projections séparées"],
+ "Show colour bars in separate projections":["显示独立投影色标", "Näytä erillisten projektioiden väripalkit", "Farbbalken der separaten Projektionen anzeigen", "独立した投影にカラーバーを表示", "Afficher les barres de couleurs des projections séparées"],
+ "3D wall offset (fraction of axis span)":["三维壁面偏移（轴跨度比例）", "3D-seinän siirto (osuus akselin laajuudesta)", "Versatz der 3D-Wände (Anteil des Achsenbereichs)", "3D 壁面のオフセット（軸範囲の比率）", "Décalage des parois 3D (fraction de l’étendue de l’axe)"],
+ "Projected point opacity":["投影点透明度", "Projisoitujen pisteiden peittävyys", "Deckkraft der projizierten Punkte", "投影点の不透明度", "Opacité des points projetés"],
+ "Show projected wall points":["显示壁面投影点", "Näytä seinille projisoidut pisteet", "Auf die Wände projizierte Punkte anzeigen", "壁面に投影した点を表示", "Afficher les points projetés sur les parois"],
+ "All three 1×1 nuclear-cell maps":["三个 1×1 核素格点图", "Kaikki kolme 1×1-nuklidikarttaa", "Alle drei 1×1-Nuklidraster", "3 つの 1×1 核種セル図", "Les trois cartes de cases nucléaires 1×1"],
+ "Overlay markers in 3D":["三维叠加标记", "Lisämerkit 3D-kuvassa", "Überlagerungsmarker in 3D", "3D の重ね合わせマーカー", "Marqueurs superposés en 3D"],
+ "Overlay markers on walls":["壁面叠加标记", "Lisämerkit seinillä", "Überlagerungsmarker auf den Wänden", "壁面の重ね合わせマーカー", "Marqueurs superposés sur les parois"],
+ "Exact overlay coordinates over heatmaps":["热图上标注原始坐标", "Tarkat lisämerkkien koordinaatit lämpökartoissa", "Exakte Überlagerungskoordinaten auf Heatmaps", "ヒートマップに正確な座標を重ね合わせ", "Coordonnées exactes superposées aux cartes de chaleur"],
+ "Colour palette":["颜色方案", "Väripaletti", "Farbpalette", "カラーパレット", "Palette de couleurs"],
+ "Connect chains by":["按核素链连接", "Ketjujen yhdistämisperuste", "Ketten verbinden nach", "系列の接続基準", "Relier les chaînes selon"],
+ "Max displayed points (exports retain all)":["最大显示点数（导出保留全部）", "Näytettävien pisteiden enimmäismäärä (kaikki viedään)", "Maximal angezeigte Punkte (Export enthält alle)", "最大表示点数（データ出力は全点を保持）", "Nombre maximal de points affichés (tous les points sont exportés)"],
+ "Show main colour bar":["显示主图色标", "Näytä pääkuvan väripalkki", "Farbbalken der Hauptansicht anzeigen", "主図のカラーバーを表示", "Afficher la barre de couleurs principale"],
+ "Selected-point label":["选中点标签", "Valitun pisteen tunniste", "Beschriftung des ausgewählten Punktes", "選択点のラベル", "Étiquette du point sélectionné"],
+ "Figure export width (px)":["导出图宽度（像素）", "Vietävän kuvan leveys (px)", "Breite der exportierten Abbildung (px)", "図の出力幅（px）", "Largeur de la figure exportée (px)"],
+ "Figure width / height":["图宽／高", "Kuvan leveys / korkeus", "Abbildungsbreite / -höhe", "図の幅／高さ", "Largeur / hauteur de la figure"],
+ "Rotation, pan and zoom":["旋转、平移及缩放", "Kierto, siirto ja zoomaus", "Drehung, Verschiebung und Zoom", "回転・移動・ズーム", "Rotation, déplacement et zoom"],
+ "Horizontal pan (px)":["水平平移（px）", "Vaakasiirto (px)", "Horizontale Verschiebung (px)", "水平方向の移動（px）", "Déplacement horizontal (px)"],
+ "Vertical pan (px)":["竖直平移（px）", "Pystysiirto (px)", "Vertikale Verschiebung (px)", "垂直方向の移動（px）", "Déplacement vertical (px)"],
+ "Studio letter shortcuts":["工作台字母快捷键", "Studion kirjainpikanäppäimet", "Buchstabenkürzel des Studios", "Studio の文字ショートカット", "Raccourcis clavier du Studio"],
+ "Type r, x, y, z, v, e, m, +, −":["输入 r、x、y、z、v、e、m、+、−", "Kirjoita r, x, y, z, v, e, m, +, −", "r, x, y, z, v, e, m, +, − eingeben", "r、x、y、z、v、e、m、+、− を入力", "Saisir r, x, y, z, v, e, m, +, −"],
+ "Keyboard shortcuts":["键盘快捷键", "Pikanäppäimet", "Tastaturkürzel", "キーボードショートカット", "Raccourcis clavier"],
+ "Fit":["复位", "Sovita", "Einpassen", "全体表示", "Ajuster"],
+ "Colour bar":["色标", "Väripalkki", "Farbbalken", "カラーバー", "Barre de couleurs"],
+ "Close keyboard":["关闭键盘", "Sulje näppäimistö", "Tastatur schließen", "キーボードを閉じる", "Fermer le clavier"],
+ "Export figure view":["导出图形视图", "Vietävä kuvanäkymä", "Zu exportierende Ansicht", "出力する図のビュー", "Vue à exporter"],
+ "Separate colour-bar orientation":["独立色标方向", "Erillisen väripalkin suunta", "Ausrichtung des separaten Farbbalkens", "独立したカラーバーの向き", "Orientation de la barre de couleurs séparée"],
+ "Colour bar SVG":["色标 SVG", "Väripalkki SVG", "Farbbalken SVG", "カラーバー SVG", "Barre de couleurs SVG"],
+ "Colour bar PNG":["色标 PNG", "Väripalkki PNG", "Farbbalken PNG", "カラーバー PNG", "Barre de couleurs PNG"],
+ "Colour scale CSV":["色标数值 CSV", "Väriasteikko CSV", "Farbskala CSV", "カラースケール CSV", "Échelle de couleurs CSV"],
+ "Uncertainty & covariance difference calculator":["不确定度与协方差差值计算器", "Erotuksen epävarmuus- ja kovarianssilaskin", "Differenzrechner für Unsicherheit und Kovarianz", "不確かさ・共分散を考慮した差の計算", "Calcul de différence avec incertitude et covariance"],
+ "Calculate difference":["计算差值", "Laske erotus", "Differenz berechnen", "差を計算", "Calculer la différence"],
+ "Independent existing chart resets":["独立重置原核素图控件", "Alkuperäisten kartta-asetusten erilliset palautukset", "Unabhängige Rücksetzung der vorhandenen Karten", "既存の核図表を個別にリセット", "Réinitialisations indépendantes des graphiques existants"],
+ "Not in selection":["未纳入选择", "Valinnan ulkopuolella", "Nicht in der Auswahl", "選択範囲外", "Hors de la sélection"],
+ "Published table":["已发表表格", "Julkaistu taulukko", "Veröffentlichte Tabelle", "公表された表", "Tableau publié"],
+ "State assignment: ":["核态归属：", "Tilaosoitus: ", "Zustandszuordnung: ", "状態の割り当て：", "Attribution de l’état : "],
+ "Select a point or occupied bin.":["请选择数据点或非空分箱。", "Valitse piste tai epätyhjä luokka.", "Punkt oder belegte Klasse auswählen.", "点またはデータのあるビンを選択してください。", "Sélectionner un point ou une classe occupée."],
+ "Shortcut: ":["快捷键：", "Pikanäppäin: ", "Tastenkürzel: ", "ショートカット：", "Raccourci : "],
+ "3D / 2D scatter":["三维／二维散点图", "3D / 2D -pistekuvaaja", "3D-/2D-Punktdiagramm", "3D／2D 散布図", "Nuage de points 3D / 2D"],
+ "Chain lines + points":["核素链线与散点", "Ketjuviivat ja pisteet", "Kettenlinien und Punkte", "系列の線と点", "Lignes de chaînes et points"],
+ "3D stems":["三维针状图", "3D-varsikuvaaja", "3D-Stabdiagramm", "3D ステム図", "Diagramme en tiges 3D"],
+ "Observed-grid surface":["实有格点曲面", "Havaittujen ruutujen pinta", "Fläche auf beobachtetem Raster", "観測格子の曲面", "Surface sur la grille observée"],
+ "Observed-grid wireframe":["实有格点网格曲面", "Havaittujen ruutujen lankamalli", "Drahtgitter auf beobachtetem Raster", "観測格子のワイヤーフレーム", "Maillage de la grille observée"],
+ "3D histogram / value columns":["三维直方图／数值柱图", "3D-histogrammi / arvopylväät", "3D-Histogramm / Wertsäulen", "3D ヒストグラム／値の棒グラフ", "Histogramme 3D / colonnes de valeurs"],
+ "2D count heatmap":["二维计数热图", "2D-lukumääräkartta", "2D-Häufigkeitskarte", "2D 個数ヒートマップ", "Carte 2D des effectifs"],
+ "2D mean heatmap":["二维平均值热图", "2D-keskiarvokartta", "2D-Mittelwertkarte", "2D 平均値ヒートマップ", "Carte 2D des moyennes"],
+ "2D weighted-mean heatmap":["二维加权平均热图", "2D-painotetun keskiarvon kartta", "2D-Karte gewichteter Mittelwerte", "2D 加重平均ヒートマップ", "Carte 2D des moyennes pondérées"],
+ "2D median heatmap":["二维中位数热图", "2D-mediaanikartta", "2D-Mediankarte", "2D 中央値ヒートマップ", "Carte 2D des médianes"],
+ "2D minimum heatmap":["二维最小值热图", "2D-minimikartta", "2D-Minimumkarte", "2D 最小値ヒートマップ", "Carte 2D des minima"],
+ "2D maximum heatmap":["二维最大值热图", "2D-maksimikartta", "2D-Maximumkarte", "2D 最大値ヒートマップ", "Carte 2D des maxima"],
+ "2D sample standard deviation":["二维样本标准差", "2D-otoksen keskihajonta", "2D-Stichprobenstandardabweichung", "2D 標本標準偏差", "Écart-type d’échantillon en 2D"],
+ "2D sum heatmap":["二维总和热图", "2D-summakartta", "2D-Summenkarte", "2D 合計ヒートマップ", "Carte 2D des sommes"],
+ "1D histogram":["一维直方图", "1D-histogrammi", "1D-Histogramm", "1D ヒストグラム", "Histogramme 1D"],
+ "Count":["计数", "Lukumäärä", "Anzahl", "個数", "Effectif"],
+ "Mean":["平均值", "Keskiarvo", "Mittelwert", "平均", "Moyenne"],
+ "Weighted mean":["加权平均", "Painotettu keskiarvo", "Gewichteter Mittelwert", "加重平均", "Moyenne pondérée"],
+ "Median":["中位数", "Mediaani", "Median", "中央値", "Médiane"],
+ "Minimum":["最小值", "Minimi", "Minimum", "最小値", "Minimum"],
+ "Maximum":["最大值", "Maksimi", "Maximum", "最大値", "Maximum"],
+ "Sample standard deviation":["样本标准差", "Otoksen keskihajonta", "Stichprobenstandardabweichung", "標本標準偏差", "Écart-type d’échantillon"],
+ "Sum":["总和", "Summa", "Summe", "合計", "Somme"],
+ "Current X/Y/Z":["当前 X/Y/Z", "Nykyiset X/Y/Z", "Aktuelle X/Y/Z", "現在の X/Y/Z", "X/Y/Z actuels"],
+ "Physical N–Z / N–A / Z–A":["物理 N–Z／N–A／Z–A", "Fysikaaliset N–Z / N–A / Z–A", "Physikalische N–Z / N–A / Z–A", "物理座標 N–Z／N–A／Z–A", "Coordonnées physiques N–Z / N–A / Z–A"],
+ "Main plot":["主图", "Pääkuvaaja", "Hauptdiagramm", "主図", "Graphique principal"],
+ "Horizontal":["横向", "Vaakasuora", "Horizontal", "水平", "Horizontale"],
+ "Vertical":["纵向", "Pystysuora", "Vertikal", "垂直", "Verticale"],
+ "Unit weight":["单位权重", "Yksikköpaino", "Einheitsgewicht", "単位重み", "Poids unitaire"],
+ "Fixed size":["固定尺寸", "Kiinteä koko", "Feste Größe", "固定サイズ", "Taille fixe"],
+ "Same as panel Z":["与面板 Z 相同", "Sama kuin paneelin Z", "Wie Panel-Z", "パネル Z と同じ", "Identique au Z du panneau"],
+ "Linear":["线性", "Lineaarinen", "Linear", "線形", "Linéaire"],
+ "Symmetric log (threshold = 1 axis unit)":["对称对数（阈值为1轴单位）", "Symmetrinen log (raja = 1 akseliyksikkö)", "Symmetrischer Logarithmus (Schwelle = 1 Achseneinheit)", "対称対数（しきい値＝1 軸単位）", "Log symétrique (seuil = 1 unité d’axe)"],
+ "Off":["关闭", "Pois", "Aus", "オフ", "Désactivé"],
+ "Selected point":["选定点", "Valittu piste", "Ausgewählter Punkt", "選択した点", "Point sélectionné"],
+ "Z only":["仅 Z", "Vain Z", "Nur Z", "Z のみ", "Z uniquement"],
+ "circle":["圆形", "ympyrä", "Kreis", "円", "cercle"],
+ "square":["方形", "neliö", "Quadrat", "正方形", "carré"],
+ "triangle":["三角形", "kolmio", "Dreieck", "三角形", "triangle"],
+ "diamond":["菱形", "vinoneliö", "Raute", "ひし形", "losange"],
+ "Custom":["自定义", "Mukautettu", "Benutzerdefiniert", "カスタム", "Personnalisé"],
+ "Poster":["海报", "Juliste", "Poster", "ポスター", "Poster"],
+ "Z (isotopes)":["Z（同位素）", "Z (isotoopit)", "Z (Isotope)", "Z（同位体）", "Z (isotopes)"],
+ "N (isotones)":["N（同中子素）", "N (isotonit)", "N (Isotone)", "N（同中性子体）", "N (isotones)"],
+ "A (isobars)":["A（同量异位素）", "A (isobaarit)", "A (Isobare)", "A（同重体）", "A (isobares)"],
+ "Magic Z/N":["幻数 Z/N", "Maaginen Z/N", "Magische Z/N", "魔法数 Z/N", "Z/N magiques"],
+ "Isomer records":["同质异能态记录", "Isomeeritietueet", "Isomerdatensätze", "異性体レコード", "Enregistrements d’isomères"],
+ "Imported values only. Check units, state assignments and reported uncertainties.":["仅使用导入值。请核验单位、核态及不确定度。", "Vain tuodut arvot. Tarkista yksiköt, tilaosoitukset ja ilmoitetut epävarmuudet.", "Nur importierte Werte. Einheiten, Zustandszuordnungen und angegebene Unsicherheiten prüfen.", "インポートした値のみです。単位・状態の割り当て・報告された不確かさを確認してください。", "Valeurs importées uniquement. Vérifier les unités, les attributions d’état et les incertitudes publiées."],
+ "Only positive finite weights contribute. Invalid weights remain in the raw point count; aggregate uncertainty is not inferred.":["仅正有限权重参与加权。无效权重保留在原始点计数中；不推断聚合不确定度。", "Vain positiiviset äärelliset painot vaikuttavat keskiarvoon. Virheelliset painot säilyvät pistemäärässä; yhdistettyä epävarmuutta ei päätellä.", "Nur positive endliche Gewichte tragen bei. Ungültige Gewichte bleiben in der Punktzahl enthalten; keine aggregierte Unsicherheit wird abgeleitet.", "正の有限の重みのみを使用します。無効な重みの点も総点数に含めます。集約値の不確かさは推定しません。", "Seuls les poids positifs et finis contribuent. Les poids invalides restent dans le comptage brut ; aucune incertitude agrégée n’est déduite."],
+ "Equal spacing applies to declared linear N/Z/A axes, not energies or logarithmic axes. It changes geometry only; bin edges, values and counts are unchanged.":["等距仅用于明确的线性 N/Z/A 核坐标，不用于能量或对数坐标；不改变分箱边界、物理值和计数。", "Yhtäläinen väli koskee määriteltyjä lineaarisia N/Z/A-akseleita, ei energia- tai logaritmisia akseleita. Vain geometria muuttuu; luokkarajat, arvot ja lukumäärät säilyvät.", "Gleiche Abstände gelten für deklarierte lineare N/Z/A-Achsen, nicht für Energien oder logarithmische Achsen. Nur die Geometrie ändert sich; Klassengrenzen, Werte und Häufigkeiten bleiben gleich.", "等間隔表示は明示された線形 N/Z/A 軸に適用します。エネルギー軸や対数軸には適用しません。形状のみを変更し、ビン境界・値・個数は保持します。", "L’espacement égal s’applique aux axes N/Z/A linéaires déclarés, pas aux énergies ni aux axes logarithmiques. Seule la géométrie change ; bornes, valeurs et effectifs restent identiques."],
+ "Count is the number of records. Other heights aggregate the remaining axis variable in its original units on a linear vertical axis. Signed values extend from zero; missing aggregates remain missing.":["计数为记录数；其他柱高统计剩余轴变量原始单位，采用线性高度，正负值从零延伸，缺失统计量不填零。", "Lukumäärä on tietueiden määrä. Muut korkeudet kokoavat jäljellä olevan akselimuuttujan alkuperäisissä yksiköissä lineaariselle pystyakselille. Etumerkilliset arvot alkavat nollasta; puuttuvat jäävät puuttuviksi.", "Anzahl bedeutet die Zahl der Datensätze. Andere Höhen aggregieren die verbleibende Achsenvariable in Originaleinheiten auf einer linearen Höhenachse. Vorzeichenbehaftete Werte beginnen bei null; fehlende Aggregate bleiben fehlend.", "個数はレコード数です。他の高さは残りの軸変数を元の単位で集約し、線形の縦軸に表示します。符号付きの値はゼロから伸び、欠損した集約値は欠損のままです。", "L’effectif est le nombre d’enregistrements. Les autres hauteurs agrègent la variable de l’axe restant dans ses unités d’origine, sur un axe vertical linéaire. Les valeurs signées partent de zéro ; les agrégats manquants restent manquants."],
+ "3D walls follow the current X/Y/Z axes. Physical N–Z, N–A and Z–A side views use the same selected records and the panel Z observable; inconsistent or missing nuclear coordinates are excluded. Offset walls and exact marker rings are guides, not new records.":["三维壁面沿用当前 X/Y/Z 轴；物理 N–Z、N–A、Z–A 独立图使用相同记录与面板 Z 变量，排除缺失或不一致的核坐标。偏移壁面及标记为辅助显示，不新增记录。", "3D-seinät seuraavat nykyisiä X/Y/Z-akseleita. Fysikaaliset N–Z-, N–A- ja Z–A-näkymät käyttävät samoja valittuja tietueita ja paneelin Z-suuretta; ristiriitaiset tai puuttuvat ydinkoordinaatit jätetään pois. Siirretyt seinät ja merkkirenkaat ovat apukuvia, eivät uusia tietueita.", "3D-Wände folgen den aktuellen X/Y/Z-Achsen. Physikalische N–Z-, N–A- und Z–A-Ansichten verwenden dieselben ausgewählten Datensätze und die Z-Größe des Panels; widersprüchliche oder fehlende Kernkoordinaten werden ausgeschlossen. Versetzte Wände und Markerringe sind Darstellungshilfen, keine neuen Datensätze.", "3D 壁面は現在の X/Y/Z 軸に従います。物理 N–Z・N–A・Z–A ビューは同じ選択レコードとパネル Z の物理量を使用し、欠損または矛盾する核座標は除外します。壁面のオフセットとマーカーの輪は表示の補助であり、新しいレコードではありません。", "Les parois 3D suivent les axes X/Y/Z actuels. Les vues physiques N–Z, N–A et Z–A utilisent les mêmes enregistrements sélectionnés et l’observable Z du panneau ; les coordonnées nucléaires absentes ou incohérentes sont exclues. Les parois décalées et les anneaux servent de guides, sans créer de nouveaux enregistrements."],
+ "Boundaries require an actual neighbouring sign change; missing values are gaps. Process paths are the existing chart reference paths, not new network predictions.":["边界须有相邻点符号变化；缺失值保留间断。过程路径来自现有核素图，并非新的反应网络计算。", "Rajat edellyttävät todellista vierekkäisten arvojen etumerkin muutosta; puuttuvat arvot jättävät aukon. Prosessipolut ovat kartan aiempia viitepolkuja, eivät uusia verkkolaskelmia.", "Grenzen erfordern einen tatsächlichen Vorzeichenwechsel benachbarter Werte; fehlende Werte bleiben Lücken. Prozesspfade sind bestehende Referenzpfade der Karte, keine neuen Netzwerkvorhersagen.", "境界には隣接する実データの符号変化が必要です。欠損値は間隙として残します。過程の経路は既存の核図表の参照経路で、新しいネットワーク予測ではありません。", "Les frontières nécessitent un changement de signe entre valeurs voisines réelles ; les valeurs manquantes restent des lacunes. Les trajectoires sont les références existantes du graphique, sans nouvelle prédiction de réseau."],
+ "Touch: drag to rotate, use arrows/zoom buttons, or double tap a plot for the letter-input field. r fit · x/y/z projections · v 3D · e errors · m markers.":["触屏：拖动旋转，或使用箭头及缩放按钮；双击图形打开字母输入。r 复位；x/y/z 投影；v 三维；e 误差棒；m 标记。", "Kosketus: kierrä vetämällä, käytä nuoli- ja zoomauspainikkeita tai avaa kirjainten syöttö kaksoisnapautuksella. r sovitus · x/y/z projektiot · v 3D · e virhepalkit · m merkit.", "Touch: Zum Drehen ziehen, Pfeil-/Zoomtasten verwenden oder das Diagramm doppelt antippen, um Buchstaben einzugeben. r einpassen · x/y/z Projektionen · v 3D · e Fehlerbalken · m Marker.", "タッチ操作：ドラッグで回転、矢印・ズームボタンで操作、図をダブルタップすると文字入力欄が開きます。r 全体表示 · x/y/z 投影 · v 3D · e 誤差棒 · m マーカー。", "Tactile : glisser pour tourner, utiliser les flèches et le zoom, ou toucher deux fois le graphique pour saisir une lettre. r ajuster · x/y/z projections · v 3D · e erreurs · m marqueurs."],
+ "Colour-bar export uses the selected figure view even when its colour bar is hidden. Bin-table export follows that view; point data retain the selected physical coordinates and source identity.":["独立色标导出随选定图形，即使图中色标关闭。分箱导出对应选定视图；点数据保留物理坐标与来源。", "Väripalkin vienti käyttää valittua kuvanäkymää, vaikka sen väripalkki olisi piilotettu. Luokkataulukon vienti seuraa samaa näkymää; pisteet säilyttävät fyysiset koordinaatit ja lähdetunnisteet.", "Der Farbbalkenexport verwendet die ausgewählte Ansicht, auch bei ausgeblendetem Farbbalken. Der Klassenexport folgt dieser Ansicht; Punktdaten behalten die ausgewählten physikalischen Koordinaten und Quellenidentitäten.", "図のカラーバーを非表示にしても、選択したビューのカラーバーを出力します。ビン表も選択ビューに従い、点データは選択した物理座標と出典識別情報を保持します。", "L’export de la barre de couleurs utilise la vue sélectionnée même si sa barre est masquée. L’export des classes suit cette vue ; les points conservent leurs coordonnées physiques et leur source."],
+ "Use the same physical quantity and units. Blank correlation means unknown covariance. No automatic significance for AME/NuDat or cross-edition differences.":["须使用同一物理量及单位。相关系数留空表示协方差未知。AME/NuDat 或不同评价版本的差值不自动计算显著性。", "Käytä samaa fysikaalista suuretta ja yksikköä. Tyhjä korrelaatio tarkoittaa tuntematonta kovarianssia. AME/NuDat- tai arviointiversioiden eroille ei päätellä merkitsevyyttä automaattisesti.", "Dieselbe physikalische Größe und Einheit verwenden. Leere Korrelation bedeutet unbekannte Kovarianz. Keine automatische Signifikanz für AME/NuDat- oder editionsübergreifende Differenzen.", "同じ物理量と単位を使用してください。相関係数の空欄は共分散不明を意味します。AME/NuDat 間や評価版間の差の有意性は自動推定しません。", "Utiliser la même grandeur et les mêmes unités. Une corrélation vide indique une covariance inconnue. Aucune significativité automatique pour les différences AME/NuDat ou entre éditions."],
+ "Provisional compilation; consult the cited publication.":["暂定汇编值；请查阅原文。", "Alustava kooste; tarkista viitattu julkaisu.", "Vorläufige Zusammenstellung; zitierte Veröffentlichung prüfen.", "暫定的な集約です。引用された論文を確認してください。", "Compilation provisoire ; consulter la publication citée."],
+ "3D wall XY":["三维壁面 XY", "3D-seinä XY", "3D-Wand XY", "3D 壁面 XY", "Paroi 3D XY"],
+ "Separate XY / N–Z view":["独立 XY / N–Z 图", "Erillinen XY / N–Z -näkymä", "Separate XY / N–Z-Ansicht", "独立した XY / N–Z ビュー", "Vue séparée XY / N–Z"],
+ "Overlay markers on XY / N–Z":["叠加标记 XY / N–Z", "Lisämerkit XY / N–Z", "Überlagerungsmarker auf XY / N–Z", "XY / N–Z の重ね合わせマーカー", "Marqueurs superposés sur XY / N–Z"],
+ "XY / N–Z view":["XY / N–Z 图", "XY / N–Z -näkymä", "XY / N–Z-Ansicht", "XY / N–Z ビュー", "Vue XY / N–Z"],
+ "3D wall XZ":["三维壁面 XZ", "3D-seinä XZ", "3D-Wand XZ", "3D 壁面 XZ", "Paroi 3D XZ"],
+ "Separate XZ / N–A view":["独立 XZ / N–A 图", "Erillinen XZ / N–A -näkymä", "Separate XZ / N–A-Ansicht", "独立した XZ / N–A ビュー", "Vue séparée XZ / N–A"],
+ "Overlay markers on XZ / N–A":["叠加标记 XZ / N–A", "Lisämerkit XZ / N–A", "Überlagerungsmarker auf XZ / N–A", "XZ / N–A の重ね合わせマーカー", "Marqueurs superposés sur XZ / N–A"],
+ "XZ / N–A view":["XZ / N–A 图", "XZ / N–A -näkymä", "XZ / N–A-Ansicht", "XZ / N–A ビュー", "Vue XZ / N–A"],
+ "3D wall YZ":["三维壁面 YZ", "3D-seinä YZ", "3D-Wand YZ", "3D 壁面 YZ", "Paroi 3D YZ"],
+ "Separate YZ / Z–A view":["独立 YZ / Z–A 图", "Erillinen YZ / Z–A -näkymä", "Separate YZ / Z–A-Ansicht", "独立した YZ / Z–A ビュー", "Vue séparée YZ / Z–A"],
+ "Overlay markers on YZ / Z–A":["叠加标记 YZ / Z–A", "Lisämerkit YZ / Z–A", "Überlagerungsmarker auf YZ / Z–A", "YZ / Z–A の重ね合わせマーカー", "Marqueurs superposés sur YZ / Z–A"],
+ "YZ / Z–A view":["YZ / Z–A 图", "YZ / Z–A -näkymä", "YZ / Z–A-Ansicht", "YZ / Z–A ビュー", "Vue YZ / Z–A"],
+ "r-process":["r 过程", "r-prosessi", "r-Prozess", "r 過程", "processus r"],
+ "rp-process":["rp 过程", "rp-prosessi", "rp-Prozess", "rp 過程", "processus rp"],
+ "Sₙ boundary":["Sₙ 边界", "Sₙ-raja", "Sₙ-Grenze", "Sₙ 境界", "Frontière Sₙ"],
+ "S₂ₙ boundary":["S₂ₙ 边界", "S₂ₙ-raja", "S₂ₙ-Grenze", "S₂ₙ 境界", "Frontière S₂ₙ"],
+ "Sₚ boundary":["Sₚ 边界", "Sₚ-raja", "Sₚ-Grenze", "Sₚ 境界", "Frontière Sₚ"],
+ "S₂ₚ boundary":["S₂ₚ 边界", "S₂ₚ-raja", "S₂ₚ-Grenze", "S₂ₚ 境界", "Frontière S₂ₚ"],
+ "APS-style single · 86 mm":["APS 风格单栏 · 86 mm", "APS-tyylinen yksi palsta · 86 mm", "APS-Stil einspaltig · 86 mm", "APS 形式 1 段 · 86 mm", "Style APS, une colonne · 86 mm"],
+ "APS-style double · 172 mm":["APS 风格双栏 · 172 mm", "APS-tyylinen kaksi palstaa · 172 mm", "APS-Stil zweispaltig · 172 mm", "APS 形式 2 段 · 172 mm", "Style APS, deux colonnes · 172 mm"],
+ "Nature-style single · 89 mm":["Nature 风格单栏 · 89 mm", "Nature-tyylinen yksi palsta · 89 mm", "Nature-Stil einspaltig · 89 mm", "Nature 形式 1 段 · 89 mm", "Style Nature, une colonne · 89 mm"],
+ "Nature-style double · 183 mm":["Nature 风格双栏 · 183 mm", "Nature-tyylinen kaksi palstaa · 183 mm", "Nature-Stil zweispaltig · 183 mm", "Nature 形式 2 段 · 183 mm", "Style Nature, deux colonnes · 183 mm"],
+ "Presentation · 16:9":["演示文稿 · 16:9", "Esitys · 16:9", "Präsentation · 16:9", "発表用 · 16:9", "Présentation · 16:9"]
+};
+const localized=text=>studioText[text]?.[({zh:0,fi:1,de:2,ja:3,fr:4})[lang]]||text;
+const words=(en,zh)=>lang==='zh'?zh:localized(en);
 const mk=(tag,attrs={},children=[])=>{const el=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(k==='text')el.textContent=v;else if(k==='class')el.className=v;else if(k==='checked')el.checked=!!v;else el.setAttribute(k,String(v));}for(const c of children)el.append(c);return el;};
 const fmt=v=>C.finite(v)?String(v):'—';
 const content=host.querySelector('[data-studio-content]');
@@ -36,9 +176,9 @@ let dataset=null,localData=null,localRaw='',sourceList=[],catalogueList=[],examp
 const defaults={camera:{az:38,el:26,zoom:1,panX:0,panY:0},mode:'scatter',plane:'3d',palette:'viridis',marker:'circle',size:3.8,opacity:.85,line:1.3,font:12,bins:24,renderLimit:12000,margin:.065,binMode:'integer'};
 let camera={...defaults.camera};
 const opts=(el,items,value)=>{el.replaceChildren(...items.map(([v,label])=>mk('option',{value:v,text:label})));if(items.some(x=>x[0]===value))el.value=value;};
-const select=(name,label,items,value,where)=>{const s=mk('select',{'data-studio':name});opts(s,items,value);control[name]=s;const box=mk('label',{class:'ns-field'},[mk('span',{text:label}),s]);where.append(box);return s;};
+const select=(name,label,items,value,where)=>{const s=mk('select',{'data-studio':name});opts(s,items.map(([value,label])=>[value,localized(label)]),value);control[name]=s;const box=mk('label',{class:'ns-field'},[mk('span',{text:localized(label)}),s]);where.append(box);return s;};
 const num=(name,label,value,min,max,step,where)=>{const s=input(name,'number',value,{min,max,step});control[name]=s;where.append(mk('label',{class:'ns-field'},[mk('span',{text:label}),s]));return s;};
-const check=(name,label,value,where)=>{const s=input(name,'checkbox','1',{checked:value});control[name]=s;where.append(mk('label',{class:'ns-check'},[s,document.createTextNode(label)]));return s;};
+const check=(name,label,value,where)=>{const s=input(name,'checkbox','1',{checked:value});control[name]=s;where.append(mk('label',{class:'ns-check'},[s,document.createTextNode(localized(label))]));return s;};
 const button=(name,label,where,fn)=>{const b=mk('button',{type:'button',class:'zg-btn zg-btn-ghost','data-studio-action':name,text:label});where.append(b);b.onclick=()=>{try{const p=fn();if(p?.catch)p.catch(fail);}catch(e){fail(e);}};return b;};
 const section=(label,open=false)=>{const d=mk('details',{class:'ns-controls'});d.open=open;const g=mk('div',{class:'ns-grid'});d.append(mk('summary',{text:label}),g);content.append(d);return g;};
 const bar=mk('div',{class:'ns-bar'});content.append(bar);
@@ -193,9 +333,9 @@ function populateColumns(columns,resetAxes=false){
  const defX=has('N')?'N':columns[0].key,defY=has('Z')?'Z':columns[Math.min(1,columns.length-1)].key;
  const defZ=has('delta')?'delta':has('me')?'me':has('ex')?'ex':has('value')?'value':columns[Math.min(2,columns.length-1)].key;
  for(const [k,d] of [['x',defX],['y',defY],['z',defZ]])opts(control[k],choices,!resetAxes&&has(previous[k])?previous[k]:d);
- opts(control.colour,[['','Same as panel Z'],...choices],!resetAxes&&has(previous.colour)?previous.colour:'');
- opts(control.sizecol,[['','Fixed size'],...choices],!resetAxes&&has(previous.sizecol)?previous.sizecol:'');
- opts(control.weight,[['','Unit weight'],...choices],!resetAxes&&has(previous.weight)?previous.weight:'');
+ opts(control.colour,[['',localized('Same as panel Z')],...choices],!resetAxes&&has(previous.colour)?previous.colour:'');
+ opts(control.sizecol,[['',localized('Fixed size')],...choices],!resetAxes&&has(previous.sizecol)?previous.sizecol:'');
+ opts(control.weight,[['',localized('Unit weight')],...choices],!resetAxes&&has(previous.weight)?previous.weight:'');
  for(let i=1;i<=3;i++)opts(control['extra'+i],[['','—'],...choices],!resetAxes&&has(previous['extra'+i])?previous['extra'+i]:'');
  if(resetAxes){clearFilters();for(const k of ['xscale','yscale','zscale'])set(k,'linear');}
 }
@@ -456,7 +596,7 @@ function exportBins(){
 function exportBarOnly(format){
  const {scene,view}=exportedScene(),meta=scene.colourBar;if(!meta)throw Error('This view has no defined colour scale');
  const bar=R.standaloneColourBar(meta,v('barOrientation')==='vertical'),name='colour-bar-'+view;
- if(format==='csv'){const [a,b]=meta.domain,rows=Array.from({length:257},(_,i)=>{const f=i/256,x=a+(b-a)*f;return [meta.title,meta.palette,f,x,C.color(x,meta.domain,meta.palette)];});save(new Blob([C.delimited(['quantity','palette','fraction','value','colour_hex'],rows)],{type:'text/csv;charset=utf-8'}),name+'.csv');return;}
+ if(format==='csv'){const table=R.colourBarTable(meta);save(new Blob([C.delimited(table.headers,table.rows)],{type:'text/csv;charset=utf-8'}),name+'.csv');return;}
  if(format==='svg'){save(new Blob([R.svg(bar)],{type:'image/svg+xml;charset=utf-8'}),name+'.svg');return;}
  const cv=document.createElement('canvas'),s=3;cv.width=bar.width*s;cv.height=bar.height*s;R.canvas(bar,cv.getContext('2d'),s);cv.toBlob(b=>{if(b)save(b,name+'.png');else fail(Error('Colour-bar PNG failed'));},'image/png');
 }
@@ -530,7 +670,7 @@ async function init(){
 
 host.addEventListener('toggle',()=>{if(host.open){if(!ready)init();else if(!prepared.length&&!loading)changeSource(false);else scheduleRender();}});
 new MutationObserver(()=>{if(host.open&&!ready)init();}).observe(root,{attributes:true,attributeFilter:['data-chart-ready']});
-host.dataset.studioVersion='20261212-r8';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
+host.dataset.studioVersion='20261212-r9.2';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
 if(host.open)init();
 }
 function start(){try{mountStudio();}catch(e){const h=document.querySelector('[data-nc-studio]');if(h){h.dataset.studioState='error';h.dataset.studioPhase='mount';h.dataset.studioError=String(e?.message||e);const p=h.querySelector('[data-studio-content]');if(p)p.textContent='Nuclear Studio initialization failed: '+h.dataset.studioError;}console.error('Nuclear Studio mount:',e);}}

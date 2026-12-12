@@ -10,6 +10,7 @@ mode=parser.add_mutually_exclusive_group(required=True)
 mode.add_argument("--built",type=Path)
 mode.add_argument("--live",action="store_true")
 parser.add_argument("--base-url",required=True)
+parser.add_argument("--browser-executable",type=Path,help="Use a specified Chromium executable; default is Playwright Chromium")
 args=parser.parse_args()
 base=args.base_url.rstrip("/")+"/"
 origin=urlsplit(base)
@@ -73,7 +74,7 @@ def receipt(page, action):
     return Path(d.path()).read_bytes()
 
 with sync_playwright() as pw:
-    browser=pw.chromium.launch()
+    browser=pw.chromium.launch(executable_path=str(args.browser_executable) if args.browser_executable else None)
     for path,width in [("lab/",1200),("zh-hans/lab/",390),("CoN_PT/",850)]:
         context=browser.new_context(viewport={"width":width,"height":920},has_touch=width<500,accept_downloads=True,service_workers="block")
         if args.built:context.route("**/*",serve)
@@ -391,5 +392,36 @@ with sync_playwright() as pw:
         except Exception:
             print('STUDIO FAILURE',path,width,json.dumps(diagnostics(page),ensure_ascii=False),'page errors',errors,flush=True)
             raise
+        finally:context.close()
+    # All six website languages must expose localized Studio controls. This
+    # smoke check does not repeat numerical exports already covered above.
+    locales=[
+        ("lab/","en",1440,"3D column height","Count","Show main colour bar"),
+        ("zh-hans/lab/","zh",320,"三维柱高度","计数","显示主图色标"),
+        ("fi/lab/","fi",768,"3D-pylvään korkeus","Lukumäärä","Näytä pääkuvan väripalkki"),
+        ("de/lab/","de",1024,"Höhe der 3D-Säulen","Anzahl","Farbbalken der Hauptansicht anzeigen"),
+        ("ja/lab/","ja",390,"3D 棒の高さ","個数","主図のカラーバーを表示"),
+        ("fr/lab/","fr",850,"Hauteur des colonnes 3D","Effectif","Afficher la barre de couleurs principale"),
+    ]
+    for path,language,width,height_label,count_label,bar_label in locales:
+        context=browser.new_context(viewport={"width":width,"height":920},service_workers="block")
+        if args.built:context.route("**/*",serve)
+        page=context.new_page();errors=[]
+        page.on("pageerror",lambda e:errors.append(str(e)))
+        try:
+            page.goto(base+path,wait_until="domcontentloaded",timeout=90000)
+            page.wait_for_function("document.querySelector('[data-nc-studio]')?.dataset.studioMounted==='true' || document.querySelector('[data-nc-studio]')?.dataset.studioState==='error'",timeout=60000)
+            studio=page.locator("[data-nc-studio]")
+            assert studio.get_attribute("data-studio-mounted")=="true",diagnostics(page)
+            assert page.locator("html").get_attribute("lang").split("-")[0]==language
+            metric=studio.locator("[data-studio=histMetric]")
+            assert metric.locator("..").locator("span").text_content()==height_label
+            assert metric.locator("option[value=count]").text_content()==count_label
+            assert studio.locator("[data-studio=legend]").locator("..").text_content()==bar_label
+            assert studio.locator("[data-studio=sideLegend]").is_checked()
+            assert studio.locator("[data-studio=equalNuclear]").is_checked()
+            assert not page.locator("[name=nc-nz-gate]").is_checked()
+            assert not errors,errors
+            print("PASS Studio language controls",language,width,flush=True)
         finally:context.close()
     browser.close()
