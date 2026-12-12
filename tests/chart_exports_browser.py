@@ -77,6 +77,10 @@ def shared_lab_acceptance(page,temp):
     """Actual upper-selector Clear, synthetic tin plot, and genuine new windows."""
     page.context.route("**/*",local_asset)
     chart=page.locator("#nuclide-chart")
+    assert chart.get_attribute("data-uncertainty-visible")=="true"
+    assert chart.get_attribute("data-uncertainty-notation")=="plusminus"
+    assert chart.get_attribute("data-mass-display-precision")=="full"
+    assert not chart.locator("[data-nc-precision-toggle]").first.is_checked()
     # Three repeated display cycles without loading My Data.
     chart.locator("[name=nc-search]").fill("116Sn")
     chart.locator("[data-nc=search-zoom]").click()
@@ -92,7 +96,10 @@ def shared_lab_acceptance(page,temp):
     primary_style=chart.locator("[name=nc-mine-uncertainty-notation]")
     mirror=chart.locator("[data-nc-global-show]")
     mirror_style=chart.locator("[data-nc-global-notation]")
+    assert primary_style.input_value()=="plusminus" and mirror_style.input_value()=="plusminus"
     for _ in range(3):
+        mirror_style.select_option("parentheses")
+        assert "(" in cell.inner_text()
         primary_style.select_option("plusminus")
         assert " ± " in cell.inner_text() and mirror_style.input_value()=="plusminus"
         mirror.uncheck()
@@ -101,6 +108,9 @@ def shared_lab_acceptance(page,temp):
         primary.check()
         mirror_style.select_option("parentheses")
         assert "(" in cell.inner_text() and primary_style.input_value()=="parentheses"
+    mirror.uncheck()
+    chart.locator("[data-nc-reset-display]").click()
+    assert primary.is_checked() and primary_style.input_value()=="plusminus" and mirror_style.input_value()=="plusminus"
     after=csv_check(get_download(page,chart.locator("[data-nc=pcsv]"),temp,"global-unc-after",".csv"),["value","uncertainty","series"])
     assert before==after,"Notation changed numerical export"
     table.evaluate("(e)=>e.open=false")
@@ -791,7 +801,7 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert chart.locator("[name=nc-mine-scale]").input_value()=="log"
             show_sigma=chart.locator("[name=nc-mine-show-uncertainty]")
             notation=chart.locator("[name=nc-mine-uncertainty-notation]")
-            assert show_sigma.is_checked() and notation.input_value()=="parentheses"
+            assert show_sigma.is_checked() and notation.input_value()=="plusminus"
             example_raw=chart.locator("[name=nc-mine-text]").input_value()
             show_sigma.uncheck()
             assert notation.is_disabled() and status.get_attribute("data-mine-uncertainty-visible")=="false"

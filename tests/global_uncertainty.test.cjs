@@ -36,3 +36,5 @@ test('all-source setting is outside imports and both controls synchronize',()=>{
  assert.ok(js.includes('draw();drawPlot();drawResidual();pointTable();'));
  assert.ok(js.includes('value=formatPlotMeasurement(p)')&&js.includes('escape(formatPlotMeasurement(p))'));
 });
+
+test('fresh chart and fallback default to full precision with visible plus/minus',()=>{const js=fs.readFileSync('static/js/nuclide-chart.js','utf8'),html=fs.readFileSync('layouts/_shortcodes/nuclide-chart.html','utf8');assert.ok(js.includes("const DISPLAY={show:true,notation:'plusminus'}"));assert.ok(js.includes('precisionRounded=false'));assert.equal((html.match(/<option value="plusminus" selected>/g)||[]).length,2);assert.equal(F(['-57147.859','240.010']),'-57147.859 ± 240.010');assert.equal(F(['-57147.859','240.010'],'?',{notation:'parentheses'}),'-57147.859(240010)');assert.ok(js.includes("zgSetUncertaintyDisplay(true,'plusminus')"));});

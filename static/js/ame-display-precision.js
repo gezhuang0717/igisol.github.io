@@ -101,7 +101,7 @@
     const vText=v?normalized(v):rawValue;
     if (options.show===false || values.length===1) return vText;
     const sText=known?normalized(s):wideSigma?rawSigma:unknown;
-    if (options.notation==='plusminus' || !v || wideSigma) return vText+' ± '+sText;
+    if (options.notation!=='parentheses' || !v || wideSigma) return vText+' ± '+sText;
     if (!known) return vText+'('+unknown+')';
     const d=Math.max(v.frac.length,s.frac.length);
     const digits=(s.whole+s.frac.padEnd(d,'0')).replace(/^0+(?=\d)/,'');

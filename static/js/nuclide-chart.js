@@ -324,8 +324,8 @@
     return { v: r[3] - m[0], e:null, est: !!(r[5] || m[2]),
       uncertainty_model:'Cross-edition covariance unavailable; do not infer significance' };
   };
-  const DISPLAY={show:true,notation:'parentheses'};
-  const USER = { map: new Map(), column: "", rows: [], parsed: null, typed: null, byCoordinate:new Map(), selectedByCoordinate:new Map(), isomers:new Set(), resolved:new Set(), scale:"linear", get showUncertainty(){return DISPLAY.show;},set showUncertainty(v){DISPLAY.show=v!==false;},get uncertaintyNotation(){return DISPLAY.notation;},set uncertaintyNotation(v){DISPLAY.notation=v==='plusminus'?'plusminus':'parentheses';}, words:[] };  /* independent typed observable; mass adoption is explicit */
+  const DISPLAY={show:true,notation:'plusminus'};
+  const USER = { map: new Map(), column: "", rows: [], parsed: null, typed: null, byCoordinate:new Map(), selectedByCoordinate:new Map(), isomers:new Set(), resolved:new Set(), scale:"linear", get showUncertainty(){return DISPLAY.show;},set showUncertainty(v){DISPLAY.show=v!==false;},get uncertaintyNotation(){return DISPLAY.notation;},set uncertaintyNotation(v){DISPLAY.notation=v==='parentheses'?'parentheses':'plusminus';}, words:[] };  /* independent typed observable; mass adoption is explicit */
   let manualRange = null;  /* {lo, hi} set by the visitor; null = default */
   const rangeByQuantity=new Map();  /* restore user-defined bounds on returning to a quantity */
   /* Default scalar colour range: every finite available value, including extrema. The 2–98% window is an explicit opt-in button.
@@ -2325,9 +2325,9 @@
     // Unchecked by default; no catalogue or example fetch before opt-in.
     syncExampleMode();
 
-    const options=()=>({quantity:quantityS.value,unit:unitS.value,customUnit:customUnit.value,valueColumn:colS.value,sigmaColumn:sigmaS.value,label:labelI.value,reference:referenceI.value,state:stateS.value,scale:scaleS.value,showUncertainty:String(USER.showUncertainty!==false),uncertaintyNotation:USER.uncertaintyNotation||'parentheses'});
+    const options=()=>({quantity:quantityS.value,unit:unitS.value,customUnit:customUnit.value,valueColumn:colS.value,sigmaColumn:sigmaS.value,label:labelI.value,reference:referenceI.value,state:stateS.value,scale:scaleS.value,showUncertainty:String(USER.showUncertainty!==false),uncertaintyNotation:USER.uncertaintyNotation||'plusminus'});
     function updateImportDisplay(show,notation){
-      USER.showUncertainty=show!==false;USER.uncertaintyNotation=notation==='plusminus'?'plusminus':'parentheses';
+      USER.showUncertainty=show!==false;USER.uncertaintyNotation=notation==='parentheses'?'parentheses':'plusminus';
       if(showSigma)showSigma.checked=USER.showUncertainty;
       if(notationS){notationS.value=USER.uncertaintyNotation;notationS.disabled=!USER.showUncertainty;}
       if(plotShow)plotShow.checked=DISPLAY.show;
@@ -2346,6 +2346,12 @@
     if(notationS)notationS.onchange=()=>refreshImportDisplay();
     if(plotShow)plotShow.onchange=()=>refreshImportDisplay(plotShow.checked,plotNotation?.value);
     if(plotNotation)plotNotation.onchange=()=>refreshImportDisplay(plotShow?.checked!==false,plotNotation.value);
+    root.zgSetUncertaintyDisplay=(show,notation)=>{
+      if(typeof show!=='boolean'||!['parentheses','plusminus'].includes(notation))return false;
+      refreshImportDisplay(show,notation);return true;
+    };
+    const resetDisplay=root.querySelector('[data-nc-reset-display]');
+    if(resetDisplay)resetDisplay.onclick=()=>root.zgSetUncertaintyDisplay(true,'plusminus');
     updateImportDisplay(DISPLAY.show,DISPLAY.notation);
     function inputError(e){delete status.dataset.mineReady;status.textContent=(T.error_prefix||'Check input: ')+(T['mine_error_'+e.message]||e.message);appendB.disabled=replaceB.disabled=true;}
     function columns(parsed,value=colS.value,sigma=sigmaS.value){
