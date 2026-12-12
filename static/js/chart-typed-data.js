@@ -44,6 +44,20 @@
  const fixed=(v<0?"-":"")+(decimals?vd.slice(0,-decimals)+"."+vd.slice(-decimals):vd);
  return fixed+"("+sd+")"+(exp?"e"+exp:"")+suffix;
 }
+function publicationMetadata(raw={},fallback=''){
+ const val=k=>String(raw?.[k]??'').trim();
+ const reference=val('reference')||val('source_url')||val('doi')||val('publication_dois')||String(fallback??'').trim();
+ const found=new Map();
+ for(const x of [val('doi'),val('publication_dois'),val('publication_doi_urls'),val('source_url'),val('reference'),String(fallback??'')]){
+  for(const part of x.split(/;\s+|\s*\|\s*|\r?\n/)){
+   const d=part.trim().replace(/^https:\/\/(?:dx\.)?doi\.org\//i,'').replace(/^doi:\s*/i,'');
+   if(/^10\.\d{4,9}\/[A-Za-z0-9._;()/:+%-]+$/i.test(d))found.set(d.toLowerCase(),found.get(d.toLowerCase())||d);
+  }
+ }
+ const ids=[...found.values()],evidence=val('evidence')||val('reference_status')||val('evidence_status');
+ return {reference,publication_dois:ids.join('; '),publication_doi_urls:ids.map(d=>'https://doi.org/'+d).join('; '),evidence_status:evidence==='prior_audit_transcription'?'literature_transcription':evidence,source_state:val('source_state'),assignment_status:val('assignment_status')};
+}
+
   function adapt(parsed,options){
     if(!parsed||!Array.isArray(parsed.rows)||!Array.isArray(parsed.valueColumns))fail('rows');
     const quantity=options.quantity||'custom',custom=quantity==='custom',spec=specs[quantity];
@@ -65,7 +79,7 @@
       if(hasSeparate&&inline!==null&&Math.abs(Number(separate)-inline)>1e-12*Math.max(Math.abs(Number(separate)),Math.abs(inline))){errors.push({row:i+1,code:'sigma_conflict'});continue;}
       const inputSigma=hasSeparate?Number(separate):inline,value=Number(inputValue)*factor,sigma=inputSigma===null?null:inputSigma*factor;
       if(!Number.isFinite(value)||sigma!==null&&!Number.isFinite(sigma)){errors.push({row:i+1,code:'value'});continue;}
-      rows.push({Z:r.Z,N:r.N,state:r.state||'',measurementId:r.measurementId||'',estimated:/^(true|#|1)$/i.test(r.raw?.systematics_raw||r.raw?.extrapolated||''),value,sigma,inputValue:Number(inputValue),inputSigma,inputUnit:custom?displayUnit:unit,quantity,unit:displayUnit,label:String(options.label||'').trim(),reference:String(options.reference||'').trim(),uncertainty_status:sigma===null?'unknown':'reported'});
+      rows.push({Z:r.Z,N:r.N,state:r.state||'',measurementId:r.measurementId||'',estimated:/^(true|#|1)$/i.test(r.raw?.systematics_raw||r.raw?.extrapolated||''),value,sigma,inputValue:Number(inputValue),inputSigma,inputUnit:custom?displayUnit:unit,quantity,unit:displayUnit,label:String(options.label||'').trim(),...publicationMetadata(r.raw,String(options.reference||'')),uncertainty_status:sigma===null?'unknown':'reported'});
     }
     if(!rows.length)fail(errors[0]?.code||'rows');
     return {quantity,unit:displayUnit,inputUnit:custom?displayUnit:unit,valueColumn,sigmaColumn,label:String(options.label||'').trim(),reference:String(options.reference||'').trim(),rows,errors,massAdoptable:massTypes.includes(quantity)&&rows.every(r=>!r.state||r.state==='g')&&new Set(rows.map(r=>r.Z+','+r.N)).size===rows.length};
@@ -129,6 +143,6 @@
     const data=JSON.parse(text);if(data?.schema!=='traps.typed-data.v1'||typeof data.text!=='string'||!data.options||typeof data.options!=='object'||Array.isArray(data.options)||data.series&&Object.values(data.series).some(x=>typeof x!=='boolean'))fail('settings');
     return data;
   }
-  const api={specs,units,adapt,massRows,portable,portableDelimited,isPortable,restore,formatMeasurement};host.ZGChartTypedData=api;
+  const api={specs,units,adapt,publicationMetadata,massRows,portable,portableDelimited,isPortable,restore,formatMeasurement};host.ZGChartTypedData=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

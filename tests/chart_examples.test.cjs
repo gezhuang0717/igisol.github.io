@@ -95,3 +95,10 @@ test('JYFLTRAP 2021–2026: complete coverage and distinct measured states',()=>
  assert.equal(me.rows.find(r=>r.Z===47&&r.N===71&&r.state!=='g').state,'unresolved_mix');
  assert.ok(me.rows.every(r=>Number.isFinite(r.values.value)&&r.values.sigma>0&&/^10\./.test(r.raw.doi)));
 });
+
+test('public example catalogue and files omit internal audit prose; preserve citation identity',()=>{
+ for(const name of ['catalogue.csv','catalogue.txt','JYFLTRAP_2021_2026_mass_excess.csv','README.txt'])assert.doesNotMatch(fs.readFileSync(path.join(root,name),'utf8'),/Matching counts:|history records at|after deduplication|prior audit transcriptions|Publication DOIs in CSV|primary table not independently rechecked in this build|prior_audit_transcription/i);
+ const c=U.table(fs.readFileSync(path.join(root,'catalogue.csv'),'utf8')),m=U.table(fs.readFileSync(path.join(root,'catalogue.txt'),'utf8'));assert.deepEqual(c,m);
+ const p=U.parse(fs.readFileSync(path.join(root,'JYFLTRAP_2021_2026_mass_excess.csv'),'utf8'));const t=T.adapt(p,{...options,state:'g'});assert.ok(t.rows.every(x=>x.publication_dois&&x.publication_doi_urls.startsWith('https://doi.org/')));
+ for(let i=0;i<3;i++)assert.equal(T.publicationMetadata({publication_dois:'10.1234/a; 10.5678/b'}).publication_doi_urls,'https://doi.org/10.1234/a; https://doi.org/10.5678/b');
+});

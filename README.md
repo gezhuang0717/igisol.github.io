@@ -53,4 +53,4 @@ Open http://localhost:1313.
 
 ## Nuclear Data Studio
 
-See [feature coverage and release acceptance](docs/nuclear-3d-studio/FEATURE_ACCEPTANCE.md) and [numerical validation](docs/nuclear-3d-studio/CORE_VALIDATION.md). Full-precision ± display remains the default. The shared assets are pinned to the canonical scientific release. Browser validation gates the deployment.
+Explore nuclear data through selectable X/Y/Z variables, 3D views, 2D projections and scientific exports. Full-precision ± display is the default. Published values and their references are kept separate from theoretical predictions and imported data.

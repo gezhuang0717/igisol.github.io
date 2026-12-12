@@ -174,6 +174,7 @@ async function loadExample(id){
  const url=new URL(p.filename,new URL(base,document.baseURI));if(url.origin!==location.origin)throw Error('Example outside this website');
  const response=await fetch(url);if(!response.ok)throw Error('Example HTTP '+response.status);
  let d=C.importTable(await response.text(),p.label),note=p.note||'';
+ d.rows=d.rows.map(row=>({...row,...C.publicationMetadata(row,p.source||'')}));
  const refKey=comparisonQuantities[p.filename],obs=d.columns.find(c=>c.label.toLowerCase()==='value');
  if(refKey&&obs&&['keV','keV/nucleon'].includes(obs.unit)){
   try{
@@ -182,10 +183,10 @@ async function loadExample(id){
     const ref=await api.read('ame',[refKey]);
     if(refKey==='me'||ref.availability==='ready'){
      d=C.joinReference(d,ref,obs.key,refKey,1000,ref.edition+' '+descriptor.label);
-     const q=d.comparison;note+=' · Matched '+q.matched+'; ambiguous '+q.ambiguous+'; unmatched '+q.unmatched+'. Cross-source covariance unavailable; no significance inferred.';
-    }else note+=' · Evaluated reactions are still loading or unavailable; comparison not generated. Refresh after hydration.';
+     note+=' · Comparison of compatible ground-state values. Cross-source covariance unavailable; no significance inferred.';
+    }else note+=' · Reference values unavailable. Refresh when available.';
    }
-  }catch(e){note+=' · Comparison unavailable: '+String(e.message||e);}
+  }catch(e){note+=' · Comparison unavailable for this selection.';}
  }
  return {...d,edition:'snapshot',availability:'source snapshot',precision:'source',note,reference:p.source||''};
 }
@@ -216,7 +217,7 @@ async function loadComparison(id){
  const referenceColumn=ref.columns.find(c=>c.key===k);
  if(!referenceColumn||referenceColumn.unit!==(unit==='keV/nucleon'?'MeV/nucleon':'MeV'))throw Error('Reference quantity unit mismatch');
  const edition=ref.edition,joined=C.compareRows(ref.rows,external.rows,{referenceKey:k,externalKey:col.key,referenceFactor:factor,edition,externalLabel:p.label,unit,allowCoordinate:name.startsWith('NuDat3_')});
- return {...joined,source:id,edition,precision:'full source values',availability:'matched ground-state coordinates',note:'External − reference; cross-source covariance not supplied. Marginal uncertainties remain separate. Matching counts: '+JSON.stringify(joined.counts)+'; '+(p.note||''),reference:p.source||''};
+ return {...joined,source:id,edition,precision:'full source values',availability:'matched ground-state coordinates',note:'External − reference; cross-source covariance not supplied. Marginal uncertainties remain separate. '+(p.note||''),reference:p.source||''};
 }
 
 async function changeSource(resetAxes=true){
@@ -271,7 +272,7 @@ function render(){
   canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);canvas.style.aspectRatio=w+' / '+h;
   const scene=R.build(p.prep,styleOptions(p,i),w,h);R.canvas(scene,canvas.getContext('2d'),scale);
   const u=p.prep.points.filter(p=>p.ds.some(d=>d.s===null)).length,e=p.prep.points.filter(p=>p.ds.some(d=>d.estimated||d.sigmaEstimated)).length;
-  plotHost.querySelector('[data-studio-note="'+i+'"]').textContent=t(49)+': '+p.prep.points.length+'/'+p.prep.total+' · '+t(50)+': '+u+' · '+t(51)+': '+e+' · excluded '+JSON.stringify(p.prep.excluded)+(p.preCommonCount!=null?' · Common cohort '+p.prep.points.length+' of '+p.preCommonCount+' eligible / '+p.sourceCount+' source rows':'')+' · '+scene.note;
+  plotHost.querySelector('[data-studio-note="'+i+'"]').textContent=t(49)+': '+p.prep.points.length+'/'+p.prep.total+' · '+t(50)+': '+u+' · '+t(51)+': '+e+' · '+t(49)+': '+p.prep.points.length+(p.preCommonCount!=null?' · Common cohort '+p.prep.points.length+' of '+p.preCommonCount+' eligible / '+p.sourceCount+' source rows':'')+' · '+scene.note;
   canvas.dataset.points=String(p.prep.points.length);canvas.dataset.rendered=String(scene.rendered);canvas.dataset.bins=String(scene.bins.length);canvas.dataset.errorBars=String(scene.errorBars);
   return scene;
  });
@@ -285,7 +286,10 @@ function scheduleRender(){cancelAnimationFrame(renderFrame);renderFrame=requestA
 function showDetail(){
  detail.replaceChildren(mk('strong',{text:t(34)}));
  if(selected){
-  detail.append(mk('p',{text:selected.row.label+(selected.row.state?' ['+selected.row.state+']':'')+' · '+selected.row.source+(selected.row.reference?' · '+selected.row.reference:'')}));
+  detail.append(mk('p',{text:selected.row.label+(selected.row.state?' ['+selected.row.state+']':'')+' · '+selected.row.source}));
+  const refs=C.publicationMetadata(selected.row);const links=refs.publication_doi_urls.split('; ').filter(Boolean);
+  if(links.length){const p=mk('p');for(const [i,url] of links.entries()){if(i)p.append(document.createTextNode(' · '));p.append(mk('a',{href:url,target:'_blank',rel:'noopener noreferrer',text:url.slice('https://doi.org/'.length)}));}detail.append(p);}else if(refs.reference)detail.append(mk('p',{text:refs.reference}));
+  if(refs.evidence_status==='literature_transcription')detail.append(mk('small',{text:words('Literature transcription; consult the original publication.','文献转录值；请参阅原始论文。')}));
   const p=prepared[active];if(p)for(const [i,k] of p.keys.entries()){const d=selected.ds[i];detail.append(mk('p',{text:label(k)+': '+formatD(d)+(d?.basis?' · '+d.basis:'')}));}
   openCard.disabled=!Number.isInteger(selected.row.Z)||!Number.isInteger(selected.row.N);
  }else if(selectedBin){

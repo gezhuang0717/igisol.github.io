@@ -69,3 +69,12 @@ test('17 an unknown unit cannot be treated as the only known unit',()=>{
  assert.equal(d.rows[0].values.c2u0.v,8.123);assert.equal(d.rows[1].values.c2u0,null);
  assert.equal(d.rows[1].values.c2uunknown.v,.1);assert.equal(d.rows[0].values.c2uunknown,null);
 });
+
+test('row-level publication DOI metadata survives imports, comparison and scientific exports',()=>{
+ const data=C.importTable('Z,N,A,state,value,sigma,unit,publication_dois,evidence,source_state,assignment_status\n50,66,116,g,5,0.1,keV,10.1234/abc; 10.5678/def,literature_transcription,116Sn,as_reported\n50,67,117,g,6,0.2,keV,,primary_table,117Sn,as_reported');
+ const x=data.rows[0];assert.equal(x.publication_dois,'10.1234/abc; 10.5678/def');assert.equal(x.publication_doi_urls,'https://doi.org/10.1234/abc; https://doi.org/10.5678/def');
+ assert.equal(C.publicationMetadata({doi:'javascript:alert(1)'}).publication_doi_urls,'');assert.equal(C.publicationMetadata({},'https://doi.org/10.1234/ABC').publication_dois,'10.1234/ABC');
+ assert.equal(C.publicationMetadata({doi:'10.1234/abc',publication_dois:'10.1234/ABC; 10.5678/def'}).publication_dois,x.publication_dois);
+ for(let i=0;i<3;i++){const p=C.prepare(data.rows,{keys:['c0','c1','c4']}),[h,...rows]=C.exportRows(p,['Z','N','ME'],['','','keV'],['linear','linear','linear']);const a=Object.fromEntries(h.map((k,n)=>[k,rows[0][n]]));assert.equal(a.publication_dois,x.publication_dois);assert.equal(a.evidence_status,'literature_transcription');assert.equal(a.z_value,5);assert.equal(a.z_sigma,.1);assert.equal(a.source_state,'116Sn');assert.equal(rows[1][h.indexOf('publication_dois')],'');}
+ const ref={...x,source:'AME2026',values:{me:C.datum(3,.2)}};const p=C.compareRows([ref],[x],{referenceKey:'me',externalKey:'c4',edition:'AME2026'}).rows[0];assert.equal(p.publication_dois,x.publication_dois);assert.equal(p.values.delta.v,2);assert.equal(p.values.delta.s,null);
+});

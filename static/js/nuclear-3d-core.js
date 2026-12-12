@@ -40,6 +40,20 @@ function measurement(raw,sigmaRaw=null,basis=''){
  const d=datum(v.value,s.value,v.flag,s.flag,basis);if(!d)return null;
  d.rawV=v.text;d.rawS=s.text;return d;
 }
+function publicationMetadata(raw={},fallback=''){
+ const val=k=>String(raw?.[k]??'').trim();
+ const reference=val('reference')||val('source_url')||val('doi')||val('publication_dois')||String(fallback??'').trim();
+ const found=new Map();
+ for(const x of [val('doi'),val('publication_dois'),val('publication_doi_urls'),val('source_url'),val('reference'),String(fallback??'')]){
+  for(const part of x.split(/;\s+|\s*\|\s*|\r?\n/)){
+   const d=part.trim().replace(/^https:\/\/(?:dx\.)?doi\.org\//i,'').replace(/^doi:\s*/i,'');
+   if(/^10\.\d{4,9}\/[A-Za-z0-9._;()/:+%-]+$/i.test(d))found.set(d.toLowerCase(),found.get(d.toLowerCase())||d);
+  }
+ }
+ const ids=[...found.values()],evidence=val('evidence')||val('reference_status')||val('evidence_status');
+ return {reference,publication_dois:ids.join('; '),publication_doi_urls:ids.map(d=>'https://doi.org/'+d).join('; '),evidence_status:evidence==='prior_audit_transcription'?'literature_transcription':evidence,source_state:val('source_state'),assignment_status:val('assignment_status')};
+}
+
 function importTable(text,source='Local table'){
  const t=readTable(text),idx=Object.fromEntries(t.header.map((h,i)=>[h.trim().toLowerCase(),i]));
  const names=t.header.map(s=>s.toLowerCase()),unitIndex=idx.unit;
@@ -66,7 +80,7 @@ function importTable(text,source='Local table'){
    values[c.key]=q;
   }
   const coord=k=>idx[k]===undefined?null:number(r[idx[k]]),Z=coord('z'),N=coord('n'),A=coord('a')??(Z!==null&&N!==null?Z+N:null);
-  return {id:idx.measurement_id===undefined?'row-'+(i+1):r[idx.measurement_id]||'row-'+(i+1),label:idx.nuclide===undefined?'row '+(i+1):r[idx.nuclide],Z,N,A,state:idx.state===undefined?'':r[idx.state],source,reference:idx.doi===undefined?(idx.reference===undefined?'':r[idx.reference]):r[idx.doi],values};
+  return {id:idx.measurement_id===undefined?'row-'+(i+1):r[idx.measurement_id]||'row-'+(i+1),label:idx.nuclide===undefined?'row '+(i+1):r[idx.nuclide],Z,N,A,state:idx.state===undefined?'':r[idx.state],source,...publicationMetadata(Object.fromEntries(t.header.map((h,k)=>[h.trim().toLowerCase(),r[k]]))),values};
  });
  return {columns:cols.map(({key,label,unit})=>({key,label,unit})),rows,source};
 }
@@ -127,7 +141,7 @@ function compareRows(reference,external,options){
   const values={Z:datum(e.Z,0),N:datum(e.N,0),A:datum(e.A,0),reference:x,external:y,delta,
     referenceSigma:datum(x.s,null,x.sigmaEstimated),externalSigma:datum(y.s,null,y.sigmaEstimated),
     absDelta:datum(Math.abs(delta.v),null,delta.estimated,delta.sigmaEstimated,delta.basis)};
-  rows.push({id:'comparison:'+i+':'+e.id,Z:e.Z,N:e.N,A:e.A,state:'g',label:e.label||r.label,source:externalLabel+' vs '+edition,reference:e.reference||externalLabel,catalogueState:r.catalogueState||null,values});
+  rows.push({id:'comparison:'+i+':'+e.id,Z:e.Z,N:e.N,A:e.A,state:'g',label:e.label||r.label,source:externalLabel+' vs '+edition,...publicationMetadata(e,externalLabel),catalogueState:r.catalogueState||null,values});
   counts.matched++;
  }
  const columns=[{key:'Z',label:'Z',unit:''},{key:'N',label:'N',unit:''},{key:'A',label:'A',unit:''},{key:'reference',label:edition,unit},{key:'external',label:externalLabel,unit},{key:'delta',label:'External − '+edition,unit},{key:'referenceSigma',label:'σ('+edition+')',unit},{key:'externalSigma',label:'σ(external)',unit},{key:'absDelta',label:'|External − '+edition+'|',unit}];
@@ -223,7 +237,7 @@ function exportRows(prepared,keys,units,scales,context={}){
    'catalogue_state_id','panel',...axes.flatMap(a=>[a+'_raw_value_token',a+'_raw_sigma_token']),
    'colour_column','colour_unit','colour_sigma','colour_value_extrapolated','colour_sigma_extrapolated','colour_uncertainty_basis',
    'weight_column','weight_unit','weight_value','weight_status',
-   'marker_size_column','marker_size_unit','marker_size_value'];
+   'marker_size_column','marker_size_unit','marker_size_value','publication_dois','publication_doi_urls','evidence_status','source_state','assignment_status'];
  return [headers,...prepared.points.map(p=>{
    const colour=context.colour||{},weight=context.weight||{},size=context.marker_size||{};
    const cd=colour.key?field(p.row,colour.key):null,wd=weight.key?field(p.row,weight.key):null,sd=size.key?field(p.row,size.key):null;
@@ -233,7 +247,7 @@ function exportRows(prepared,keys,units,scales,context={}){
       p.row.catalogueState||'',context.panel??null,...p.ds.flatMap(d=>[token(d.rawV),token(d.rawS)]),
       colour.label||'',colour.unit||'',cd?.s??null,cd?.estimated??null,cd?.sigmaEstimated??null,cd?.basis||'',
       weight.label||'Unit weight',weight.unit||'',wv,wstatus,
-      size.label||'Fixed size',size.unit||'',sd?.v??null];
+      size.label||'Fixed size',size.unit||'',sd?.v??null,...(()=>{const a=publicationMetadata(p.row);return [a.publication_dois,a.publication_doi_urls,a.evidence_status,a.source_state,a.assignment_status];})()];
  })];
 }
 function exportPoints(prepared,keys,units,scales,sep=',',context={}){const [head,...rows]=exportRows(prepared,keys,units,scales,context);return delimited(head,rows,sep);}
@@ -268,5 +282,5 @@ function xlsx(rows){
 }
 function validatedSettings(raw,keys){const o=raw&&typeof raw==='object'?raw:{};const axis=Array.isArray(o.keys)&&o.keys.length===3&&o.keys.every(k=>keys.includes(k))?o.keys.slice():null,scales=Array.isArray(o.scales)&&o.scales.length===3&&o.scales.every(k=>['linear','log','symlog'].includes(k))?o.scales.slice():['linear','linear','linear'],num=(x,d,lo,hi)=>finite(x)?Math.max(lo,Math.min(hi,x)):d;return {keys:axis,scales,camera:{az:num(o.camera?.az,38,-180,180),el:num(o.camera?.el,26,-85,85),zoom:num(o.camera?.zoom,1,.25,5),panX:num(o.camera?.panX,0,-2000,2000),panY:num(o.camera?.panY,0,-2000,2000)},mode:['scatter','lines','stems','surface','wireframe','hist3d','heat-count','heat-mean','heat-weighted','heat-median','heat-min','heat-max','heat-std','hist1d'].includes(o.mode)?o.mode:'scatter',plane:['3d','xy','xz','yz'].includes(o.plane)?o.plane:'3d',palette:Object.hasOwn(palettes,o.palette)?o.palette:'viridis'};}
 
-return Object.freeze({finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,nearest,uncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
+return Object.freeze({finite,number,datum,field,readTable,importTable,publicationMetadata,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,nearest,uncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
 });
