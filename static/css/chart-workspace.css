@@ -5,3 +5,16 @@
 
 /* Keep explicit search/zoom navigation below the fixed site header. */
 .nc .nc-canvas{scroll-margin-block-start:5rem}
+
+/* A real editable input is necessary for virtual keyboards; buttons are touch-size. */
+.nc-touch-toolbar,.ns-camera-toolbar{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.55rem 0;min-width:0}
+.nc-touch-toolbar button,.nc-workspace-tools [data-plot-shortcuts],.nc-shortcut-dialog button,.nc-workspace-dialog [data-plot-shortcut-go],[data-plot-shortcuts=residual]{min-height:44px;min-width:44px;touch-action:manipulation;white-space:normal}
+.nc-shortcut-input-row{display:flex;align-items:center;gap:.5rem;min-width:0}
+.nc-shortcut-input-row input{min-width:0;flex:1;font-size:16px;box-sizing:border-box}
+.nc-shortcut-input-row button{flex:0 0 auto}
+.nc-workspace-dialog{max-height:min(80vh,80dvh)}
+.nc-workspace-dialog .nc-workspace-command{min-height:44px}
+.nc-workspace-dialog header h3{overflow-wrap:anywhere;min-width:0}
+.nc-workspace-dialog kbd{font-size:.82em}
+.nc-residual{touch-action:manipulation}
+@media(max-width:480px){.nc-workspace-dialog{width:94vw;padding:.65rem;max-height:70vh;max-height:70dvh}.nc-workspace-command{gap:.4rem}.nc-touch-toolbar button{flex:0 1 auto}}

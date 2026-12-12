@@ -1902,7 +1902,8 @@
     }
     c.restore();if(c===rg)rc.setAttribute('aria-label','Δ = series − '+EDITION.ame+', keV; shared x '+domain.x0+'–'+domain.x1+'; '+residualPts.length+' points');
   }
-  rc.addEventListener('mousemove',e=>{if(!residualDomain)return;const b=rc.getBoundingClientRect(),geom=residualGeom(residualDomain,rc._cw,rc._ch);pointDetail(CP.nearest(residualPts,(e.clientX-b.left)*rc._cw/b.width,(e.clientY-b.top)*rc._ch/b.height,geom));});
+  const residualPick=e=>{if(!residualDomain)return;const b=rc.getBoundingClientRect(),geom=residualGeom(residualDomain,rc._cw,rc._ch);pointDetail(CP.nearest(residualPts,(e.clientX-b.left)*rc._cw/b.width,(e.clientY-b.top)*rc._ch/b.height,geom));};
+  rc.addEventListener('mousemove',residualPick);rc.addEventListener('click',residualPick);
   function plotAt(e) {
     if(!plotDomain)return null;const b=pc.getBoundingClientRect(),x=(e.clientX-b.left)*pc._cw/b.width,y=(e.clientY-b.top)*pc._ch/b.height,geom=plotGeom(plotDomain,pc._cw,pc._ch);
     if(x<geom.L||x>geom.right||y<geom.T||y>geom.bottom)return null;
@@ -1932,7 +1933,7 @@
   const plotPos=e=>{const b=pc.getBoundingClientRect(),g=plotGeom(plotDomain,pc._cw,pc._ch);return {x:(e.clientX-b.left)*pc._cw/b.width,y:(e.clientY-b.top)*pc._ch/b.height,g};};
   pc.addEventListener('wheel',e=>{if(!plotDomain)return;e.preventDefault();const {x,y,g}=plotPos(e);zoomPlot(Math.exp(Math.max(-.5,Math.min(.5,e.deltaY*.002))),(x-g.L)/(g.right-g.L),1-(y-g.T)/(g.bottom-g.T));},{passive:false});
   pc.addEventListener('pointerdown',e=>{
-    if(!plotDomain||e.button>0)return;pc.setPointerCapture(e.pointerId);pc.focus({preventScroll:true});plotPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});plotMoved=false;
+    if(!plotDomain||e.button>0)return;pc.setPointerCapture(e.pointerId);if(e.pointerType==='mouse')pc.focus({preventScroll:true});plotPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});plotMoved=false;
     plotDrag={x:e.clientX,y:e.clientY,d:{...plotDomain}};
     if(plotPointers.size===2){const [a,b]=[...plotPointers.values()];plotPinch={distance:Math.hypot(a.x-b.x,a.y-b.y),d:{...plotDomain}};plotMoved=true;}
   });
@@ -1943,11 +1944,11 @@
     const box=pc.getBoundingClientRect(),g=plotGeom(plotDrag.d,pc._cw,pc._ch);
     applyPlotView(CP.panExtent(plotDrag.d,-dx*pc._cw/box.width/(g.right-g.L)*(plotDrag.d.x1-plotDrag.d.x0),dy*pc._ch/box.height/(g.bottom-g.T)*(plotDrag.d.y1-plotDrag.d.y0)));
   });
-  function endPlotPointer(e){plotPointers.delete(e.pointerId);plotPinch=null;plotDrag=null;}
-  pc.addEventListener('pointerup',endPlotPointer);pc.addEventListener('pointercancel',endPlotPointer);
-  pc.addEventListener('dblclick',e=>{e.preventDefault();fitPlot();});
+  function endPlotPointer(e){if(!plotPointers.has(e.pointerId))return;plotPointers.delete(e.pointerId);plotPinch=null;if(plotPointers.size&&plotDomain){const a=[...plotPointers.values()][0];plotDrag={x:a.x,y:a.y,d:{...plotDomain}};plotMoved=true;}else plotDrag=null;}
+  pc.addEventListener('pointerup',endPlotPointer);pc.addEventListener('pointercancel',endPlotPointer);pc.addEventListener('lostpointercapture',endPlotPointer);
+  // Double-click / touch double-tap opens the scoped shortcut menu in chart-workspace.js.
   pc.addEventListener('keydown',e=>{
-    if(!plotDomain)return;const dx=(plotDomain.x1-plotDomain.x0)*.1,dy=(plotDomain.y1-plotDomain.y0)*.1;
+    if(!plotDomain||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.shiftKey)return;const dx=(plotDomain.x1-plotDomain.x0)*.1,dy=(plotDomain.y1-plotDomain.y0)*.1;
     if(['+','=','-','Home','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))e.preventDefault();
     if(e.key==='+'||e.key==='=')zoomPlot(1/1.5);else if(e.key==='-')zoomPlot(1.5);else if(e.key==='Home')fitPlot();
     else if(e.key.startsWith('Arrow'))applyPlotView(CP.panExtent(plotDomain,e.key==='ArrowLeft'?-dx:e.key==='ArrowRight'?dx:0,e.key==='ArrowDown'?-dy:e.key==='ArrowUp'?dy:0));
@@ -2114,7 +2115,7 @@
   });
   function endChartPointer(e,cancelled=false){
     if(!chartPointers.has(e.pointerId))return;
-    const tap=!cancelled&&!moved&&chartPointers.size===1;
+    const tap=!cancelled&&!e.zgShortcutTap&&!moved&&chartPointers.size===1;
     chartPointers.delete(e.pointerId);pinch=null;
     if(chartPointers.size){drag={p:[...chartPointers.values()][0],v:{...view}};moved=true;}
     else{drag=null;if(tap&&chartReady){const r=at(e);if(r){pin=r;zoomTo(r,Math.max(34,view.s),undefined,e.pointerType!=='mouse');showCard(r);plotChain(r);}}}
@@ -2179,7 +2180,7 @@
     if (nS) nS.onchange = () => { npar = nS.value; refresh(); };
     if (isoC) isoC.onchange = () => { isoMark = isoC.checked; draw(); };
     if (emC) emC.oninput = () => { emptyColour = emC.value; memo.clear(); draw(); };
-    cv.tabIndex = 0; cv.addEventListener("pointerdown", () => cv.focus({ preventScroll: true }));
+    cv.tabIndex = 0; cv.addEventListener("pointerdown", e => {if(e.pointerType==='mouse')cv.focus({ preventScroll: true });});
     cv.addEventListener("keydown", e => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.shiftKey) return;
       const k = e.key.toLowerCase(); let used = true;

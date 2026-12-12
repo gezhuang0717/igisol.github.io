@@ -22,3 +22,10 @@
 .ns-detail{border:1px solid var(--zg-border,#8795a744);border-radius:.5rem;padding:.55rem;margin-top:.55rem;font-size:.86em}
 .ns-detail p{margin:.25rem 0}
 @media(max-width:700px){.ns-panels.ns-multi{grid-template-columns:minmax(0,1fr)}.ns-field{flex-basis:9rem}}
+
+/* More separation for single and multi-panel figures, including small phones. */
+.ns-panels{gap:1rem;margin-block:.6rem}
+.ns-panel{padding:.65rem;overflow:hidden}
+.ns-panel-title{padding:.3rem .2rem .55rem}
+.ns-panel-note{margin:.65rem .15rem .25rem}
+@media(max-width:480px){[data-nc-studio]{padding:.4rem}.ns-panel{padding:.25rem}.ns-panel canvas{min-height:0}.ns-panel-title{padding:.35rem .2rem}}
