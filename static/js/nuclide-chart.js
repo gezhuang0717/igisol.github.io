@@ -1945,7 +1945,7 @@
   });
   function endPlotPointer(e){plotPointers.delete(e.pointerId);plotPinch=null;plotDrag=null;}
   pc.addEventListener('pointerup',endPlotPointer);pc.addEventListener('pointercancel',endPlotPointer);
-  pc.addEventListener('dblclick',e=>{e.preventDefault();fitPlot();});
+  pc.addEventListener('dblclick',e=>{e.preventDefault();if(!e.sourceCapabilities?.firesTouchEvents&&performance.now()-Number(pc.dataset.lastShortcutTap||-1000)>450)fitPlot();});
   pc.addEventListener('keydown',e=>{
     if(!plotDomain)return;const dx=(plotDomain.x1-plotDomain.x0)*.1,dy=(plotDomain.y1-plotDomain.y0)*.1;
     if(['+','=','-','Home','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))e.preventDefault();
@@ -2887,4 +2887,47 @@
     root.dataset.chartReady='true';
     if(EDITION.year==='2026')loadDiscoveryYears().then(()=>{if(mode==='year'){drawLegend();draw();syncColourControls();}if(pin)showCard(pin);}).catch(error=>{console.warn(error);if(mode==='year')draw();});
   }).catch(error => { chartReady=false;root.dataset.chartReady='false';root.dataset.chartError=String(error.message||error);console.error('Nuclear chart initialization failed',error);card.hidden = false; card.textContent = "Chart data could not load. "+String(error.message||error); });
+
+  // Touch keyboards require a real, visible editable field and a synchronous user gesture.
+  // Hardware shortcuts continue to use the original chart/plot handlers.
+  function touchShortcuts(canvas,anchor,kind,buttons,execute){
+    if(!canvas||!anchor)return;
+    const zh=(document.documentElement.lang||'en').startsWith('zh'),bar=document.createElement('div');
+    bar.className='ns-shortcut-bar';bar.dataset.mobileShortcuts=kind;bar.setAttribute('role','group');bar.setAttribute('aria-label',zh?'图形快捷键':'Figure shortcuts');
+    const field=document.createElement('input');field.type='text';field.inputMode='text';field.autocomplete='off';field.autocapitalize='off';field.spellcheck=false;field.hidden=true;field.dataset.shortcutInput=kind;field.setAttribute('aria-label',zh?'输入字母快捷键':'Type a letter shortcut');field.placeholder=zh?'输入快捷键':'Type a shortcut';
+    const status=document.createElement('span');status.className='zg-small';status.setAttribute('aria-live','polite');
+    const run=k=>{if(!chartReady)return false;const ok=execute(k);if(ok){bar.dataset.lastKey=k;status.textContent=(zh?'快捷键：':'Shortcut: ')+k;}return ok;};
+    const open=()=>{field.hidden=false;field.focus();};
+    const add=(title,key,fn)=>{const b=document.createElement('button');b.type='button';b.className='zg-btn zg-btn-ghost';b.textContent=title;b.dataset.shortcut=key;b.onclick=fn;bar.append(b);};
+    add(zh?'键盘':'Keyboard','keyboard',open);
+    for(const [key,name] of buttons)add(name,key,()=>run(key));
+    add(zh?'关闭':'Close','close',()=>{field.blur();field.hidden=true;});
+    const note=document.createElement('small');note.className='zg-small';note.textContent=zh?'触屏：双击图形打开字母输入；也可直接使用按钮。':'Touch: double tap the figure to open the letter input, or use these buttons.';
+    bar.append(field,status,note);anchor.insertAdjacentElement('afterend',bar);
+    field.addEventListener('keydown',e=>{if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;if(e.key==='Escape'){field.blur();field.hidden=true;return;}if(run(e.key)){e.preventDefault();field.value='';}});
+    const consume=()=>{const keys=Array.from(field.value);field.value='';for(const k of keys)run(k);};
+    field.addEventListener('input',e=>{if(!e.isComposing)consume();});field.addEventListener('compositionend',consume);
+    let touch=null,previous=null;
+    canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.isPrimary)touch={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now(),moved:false};else if(e.pointerType==='touch'){touch=null;previous=null;}});
+    canvas.addEventListener('pointermove',e=>{if(touch?.id===e.pointerId&&Math.hypot(e.clientX-touch.x,e.clientY-touch.y)>9){touch.moved=true;previous=null;}});
+    canvas.addEventListener('pointercancel',()=>{touch=null;previous=null;});
+    canvas.addEventListener('pointerup',e=>{if(!touch||touch.id!==e.pointerId)return;const now=performance.now();if(!touch.moved&&now-touch.time<450){if(previous&&now-previous.time<380&&Math.hypot(e.clientX-previous.x,e.clientY-previous.y)<24){canvas.dataset.lastShortcutTap=String(now);previous=null;open();}else previous={time:now,x:e.clientX,y:e.clientY};}else previous=null;touch=null;});
+  }
+  touchShortcuts(cv,root.querySelector('.nc-hotkeys'),'chart',[
+    ['m','M · magic'],['p','P · Z parity'],['n','N · N parity'],['i','I · isomers'],['d','D · colour'],['c','C · classes'],['s','S · search'],['g','G · fit'],['+','+'],['-','−'],['ArrowLeft','←'],['ArrowRight','→'],['ArrowUp','↑'],['ArrowDown','↓']
+  ],key=>{
+    const k=String(key).toLowerCase();
+    if(['m','p','n','i','d','c','s','g'].includes(k)){cv.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));return true;}
+    if(k==='+'||k==='='||k==='-'||k==='−'){root.querySelector('[data-nc='+(k==='-'||k==='−'?'out':'in')+']')?.click();return true;}
+    const direction={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[1,0],ArrowDown:[-1,0]}[key];return direction?!!root.zgWorkspaceStep?.(...direction):false;
+  });
+  touchShortcuts(pc,root.querySelector('.nc-plot-toolbar'),'chain',[
+    ['+','+'],['-','−'],['g','G · fit'],['ArrowLeft','←'],['ArrowRight','→'],['ArrowUp','↑'],['ArrowDown','↓'],['e','E · errors'],['l','L · lines'],['r','R · residuals'],['u','U · uncertainty'],['p','P · ± / ( )']
+  ],key=>{
+    const k=String(key).toLowerCase();
+    if(['+','=','-','−','g'].includes(k)||key.startsWith('Arrow')){pc.dispatchEvent(new KeyboardEvent('keydown',{key:k==='g'?'Home':k==='−'?'-':key,bubbles:true,cancelable:true}));return true;}
+    if(['e','l','r'].includes(k)){const a=chainInput({e:'err',l:'lines',r:'residual'}[k]);if(a&&!a.disabled){a.click();return true;}}
+    if(k==='u'||k==='p'){root.zgSetUncertaintyDisplay?.(k==='u'?!DISPLAY.show:DISPLAY.show,k==='p'?(DISPLAY.notation==='plusminus'?'parentheses':'plusminus'):DISPLAY.notation);return true;}
+    return false;
+  });
 })();

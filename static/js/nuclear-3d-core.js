@@ -148,11 +148,54 @@ function summarize(values){
  const sorted=values.slice().sort((a,b)=>a-b),mid=(n-1)/2,median=sorted[Math.floor(mid)]/2+sorted[Math.ceil(mid)]/2;
  return {count:n,mean,median,min,max,std:n>1?Math.sqrt(Math.max(0,m2/(n-1))):null};
 }
-function bins2D(points,domains,nx=24,ny=24,axes=[0,1],weightKey=''){
- nx=Math.max(2,Math.min(80,Math.round(nx)||24));ny=Math.max(2,Math.min(80,Math.round(ny)||24));
- const a=domains[axes[0]],b=domains[axes[1]],z=[0,1,2].find(i=>!axes.includes(i)),m=new Map();if(!a||!b||z===undefined)return [];
+// Integer coordinates are declared by column identity, not inferred from arbitrary measurements.
+function integerColumn(key,label=''){
+ const canon=x=>String(x??'').trim().toLowerCase().replace(/[\s_-]+/g,'');
+ return ['n','z','a','nz','neutronnumber','protonnumber','massnumber','neutronexcess'].includes(canon(key))||['n','z','a','neutronnumber','protonnumber','massnumber','neutronexcess'].includes(canon(label));
+}
+function niceStep(span,count=5,integer=false){
+ if(!finite(span)||span<=0)return integer?1:0;
+ const r=span/Math.max(1,count-1),p=10**Math.floor(Math.log10(r)),x=r/p,d=(x<=1?1:x<=2?2:x<=2.5?2.5:x<=5?5:10)*p;
+ return integer?Math.max(1,Math.ceil(d)):d;
+}
+function axisTicks(domain,scale='linear',integer=false,count=5){
+ if(!domain||!domain.every(finite)||domain[0]>=domain[1])return [];
+ count=Math.max(2,Math.min(10,Math.round(count)||5));
+ const [lo,hi]=domain,rawLo=inverse(lo,scale),rawHi=inverse(hi,scale),out=[];
+ const push=(raw,v=transform(raw,scale))=>{if(finite(raw)&&finite(v)&&v>=lo-1e-10*Math.max(1,Math.abs(lo))&&v<=hi+1e-10*Math.max(1,Math.abs(hi))&&(!integer||Number.isInteger(raw)))out.push({raw:Object.is(raw,-0)?0:raw,value:v,label:integer?String(raw===0?0:raw):String(Number(raw.toPrecision(6)))});};
+ if(integer&&scale!=='linear'){
+   if(scale==='log'){const a=Math.max(0,Math.floor(lo)),b=Math.min(15,Math.ceil(hi));for(let k=a;k<=b;k++)for(const f of [1,2,5])push(f*10**k);}
+   else{for(const sign of [-1,1])for(let k=0;k<=15;k++)for(const f of [1,2,5])push(sign*f*10**k);push(0);}
+   if(!out.length&&finite(rawLo)&&finite(rawHi)){const a=Math.ceil(rawLo),b=Math.floor(rawHi);if(a<=b){push(a);if(b!==a)push(b);}}
+ }else{
+   const a=integer?Math.ceil(lo):lo,b=integer?Math.floor(hi):hi,step=niceStep(b-a,count,integer);
+   if(a<=b&&step>0){const first=Math.ceil(a/step-1e-11),last=Math.floor(b/step+1e-11);for(let i=first;i<=last&&out.length<100;i++){const x=i*step;push(integer?Math.round(x):inverse(x,scale),x);}}
+   if(!out.length&&a<=b){const x=integer?Math.round((a+b)/2):(a+b)/2;push(integer?x:inverse(x,scale),x);}
+ }
+ out.sort((a,b)=>a.value-b.value);
+ const unique=out.filter((x,i)=>i===0||x.label!==out[i-1].label);
+ if(unique.length<=count+1)return unique;
+ const stride=Math.ceil((unique.length-1)/(count-1));return unique.filter((x,i)=>i===0||i===unique.length-1||i%stride===0);
+}
+function binAxis(points,domain,n,axis,opt={}){
+ const max=opt.max||80,requested=Math.max(2,Math.min(max,Math.round(n)||24));if(!domain)return null;
+ const mode=opt.mode||'uniform',isInteger=!!opt.integer&&opt.scale==='linear'&&mode!=='uniform';
+ if(isInteger){
+   const values=points.map(p=>p.raw[axis]);if(values.some(v=>!Number.isInteger(v)))throw Error('Integer bins require integer coordinate values');if(!values.length)return null;
+   let lo=Infinity,hi=-Infinity;for(const x of values){lo=Math.min(lo,x);hi=Math.max(hi,x);}
+   const span=hi-lo+1;if(!Number.isSafeInteger(span)||span<=0)throw Error('Integer bin span invalid');
+   const step=mode==='unit'?1:Math.max(1,Math.ceil(span/requested)),count=Math.ceil(span/step);
+   if(count>512)throw Error('Integer bins exceed 512 per axis; narrow the range or use grouped bins.');
+   return {domain:[lo-.5,lo-.5+step*count],count,step,mode:mode==='unit'?'integer-unit':'integer-grouped'};
+ }
+ return {domain:domain.slice(),count:requested,step:(domain[1]-domain[0])/requested,mode:'uniform-transformed'};
+}
+
+function bins2D(points,domains,nx=24,ny=24,axes=[0,1],weightKey='',options={}){
+ const ax=binAxis(points,domains[axes[0]],nx,axes[0],{mode:options.mode,integer:options.integer?.[axes[0]],scale:options.scales?.[axes[0]]||'linear'}),ay=binAxis(points,domains[axes[1]],ny,axes[1],{mode:options.mode,integer:options.integer?.[axes[1]],scale:options.scales?.[axes[1]]||'linear'}),z=[0,1,2].find(i=>!axes.includes(i)),m=new Map();if(!ax||!ay||z===undefined)return [];
+ const a=ax.domain,b=ay.domain;nx=ax.count;ny=ay.count;
  for(const p of points){const fx=normalize(p.v[axes[0]],a),fy=normalize(p.v[axes[1]],b);if(!finite(fx)||!finite(fy)||fx<0||fx>1||fy<0||fy>1)continue;
- const i=Math.min(nx-1,Math.floor(fx*nx)),j=Math.min(ny-1,Math.floor(fy*ny)),key=i+','+j;let bin=m.get(key);if(!bin){bin={i,j,count:0,sum:0,x0:a[0]+i*(a[1]-a[0])/nx,x1:a[0]+(i+1)*(a[1]-a[0])/nx,y0:b[0]+j*(b[1]-b[0])/ny,y1:b[0]+(j+1)*(b[1]-b[0])/ny};m.set(key,bin);}bin.count++;bin.sum+=p.raw[z];(bin.values||=[]).push(p.raw[z]);
+ const i=Math.min(nx-1,Math.floor(fx*nx)),j=Math.min(ny-1,Math.floor(fy*ny)),key=i+','+j;let bin=m.get(key);if(!bin){bin={i,j,count:0,sum:0,x_bin_mode:ax.mode,y_bin_mode:ay.mode,x_bin_width:ax.step,y_bin_width:ay.step,x0:a[0]+i*(a[1]-a[0])/nx,x1:a[0]+(i+1)*(a[1]-a[0])/nx,y0:b[0]+j*(b[1]-b[0])/ny,y1:b[0]+(j+1)*(b[1]-b[0])/ny};m.set(key,bin);}bin.count++;bin.sum+=p.raw[z];(bin.values||=[]).push(p.raw[z]);
  const weight=weightKey?field(p.row,weightKey)?.v:1;
  if(finite(weight)&&weight>0){
   bin.weightCount=(bin.weightCount||0)+1;
@@ -162,9 +205,10 @@ function bins2D(points,domains,nx=24,ny=24,axes=[0,1],weightKey=''){
  }
  return [...m.values()].map(({values,...b})=>{const weightSum=(b.scaledWeight||0)*(b.weightScale||0);return {...b,...summarize(values),weightCount:b.weightCount||0,weightSum:finite(weightSum)?weightSum:null,weightedMean:b.weightCount&&finite(b.weightedMean)?b.weightedMean:null};});
 }
-function bins1D(points,domain,n=32,axis=2){
- n=Math.max(2,Math.min(100,Math.round(n)||32));if(!domain)return [];
- const out=Array.from({length:n},(_,i)=>({lo:domain[0]+i*(domain[1]-domain[0])/n,hi:domain[0]+(i+1)*(domain[1]-domain[0])/n,count:0}));
+function bins1D(points,domain,n=32,axis=2,options={}){
+ const a=binAxis(points,domain,n,axis,{mode:options.mode,integer:options.integer?.[axis],scale:options.scales?.[axis]||'linear',max:100});if(!a)return [];
+ domain=a.domain;n=a.count;
+ const out=Array.from({length:n},(_,i)=>({lo:domain[0]+i*(domain[1]-domain[0])/n,hi:domain[0]+(i+1)*(domain[1]-domain[0])/n,count:0,bin_mode:a.mode,bin_width:a.step}));
  for(const p of points){const t=normalize(p.v[axis],domain);if(finite(t)&&t>=0&&t<=1)out[Math.min(n-1,Math.floor(t*n))].count++;}return out;
 }
 
@@ -223,7 +267,7 @@ function exportRows(prepared,keys,units,scales,context={}){
    'catalogue_state_id','panel',...axes.flatMap(a=>[a+'_raw_value_token',a+'_raw_sigma_token']),
    'colour_column','colour_unit','colour_sigma','colour_value_extrapolated','colour_sigma_extrapolated','colour_uncertainty_basis',
    'weight_column','weight_unit','weight_value','weight_status',
-   'marker_size_column','marker_size_unit','marker_size_value'];
+   'marker_size_column','marker_size_unit','marker_size_value','overlay_membership'];
  return [headers,...prepared.points.map(p=>{
    const colour=context.colour||{},weight=context.weight||{},size=context.marker_size||{};
    const cd=colour.key?field(p.row,colour.key):null,wd=weight.key?field(p.row,weight.key):null,sd=size.key?field(p.row,size.key):null;
@@ -233,7 +277,7 @@ function exportRows(prepared,keys,units,scales,context={}){
       p.row.catalogueState||'',context.panel??null,...p.ds.flatMap(d=>[token(d.rawV),token(d.rawS)]),
       colour.label||'',colour.unit||'',cd?.s??null,cd?.estimated??null,cd?.sigmaEstimated??null,cd?.basis||'',
       weight.label||'Unit weight',weight.unit||'',wv,wstatus,
-      size.label||'Fixed size',size.unit||'',sd?.v??null];
+      size.label||'Fixed size',size.unit||'',sd?.v??null,Array.isArray(p.row.overlays)?p.row.overlays.join(';'):''];
  })];
 }
 function exportPoints(prepared,keys,units,scales,sep=',',context={}){const [head,...rows]=exportRows(prepared,keys,units,scales,context);return delimited(head,rows,sep);}
@@ -268,5 +312,99 @@ function xlsx(rows){
 }
 function validatedSettings(raw,keys){const o=raw&&typeof raw==='object'?raw:{};const axis=Array.isArray(o.keys)&&o.keys.length===3&&o.keys.every(k=>keys.includes(k))?o.keys.slice():null,scales=Array.isArray(o.scales)&&o.scales.length===3&&o.scales.every(k=>['linear','log','symlog'].includes(k))?o.scales.slice():['linear','linear','linear'],num=(x,d,lo,hi)=>finite(x)?Math.max(lo,Math.min(hi,x)):d;return {keys:axis,scales,camera:{az:num(o.camera?.az,38,-180,180),el:num(o.camera?.el,26,-85,85),zoom:num(o.camera?.zoom,1,.25,5),panX:num(o.camera?.panX,0,-2000,2000),panY:num(o.camera?.panY,0,-2000,2000)},mode:['scatter','lines','stems','surface','wireframe','hist3d','heat-count','heat-mean','heat-weighted','heat-median','heat-min','heat-max','heat-std','hist1d'].includes(o.mode)?o.mode:'scatter',plane:['3d','xy','xz','yz'].includes(o.plane)?o.plane:'3d',palette:Object.hasOwn(palettes,o.palette)?o.palette:'viridis'};}
 
-return Object.freeze({finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,nearest,uncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
+
+// Independent gates in original physical units. Missing sigma is never treated as zero.
+function numericGate(key,lo,hi,kind='value'){
+ if(!key)return null;
+ const bound=x=>{if(x==null||String(x).trim()==='')return null;const v=number(x);if(v===null)throw Error('Invalid numeric gate limit');return v;};
+ const a=bound(lo),b=bound(hi);if(a!==null&&b!==null&&a>b)throw Error('Gate minimum exceeds maximum');
+ if(!['value','sigma','abs'].includes(kind))throw Error('Invalid gate quantity');
+ if(kind!=='value'&&((a!==null&&a<0)||(b!==null&&b<0)))throw Error('Absolute value and sigma limits must be nonnegative');
+ return {key,lo:a,hi:b,kind};
+}
+function filterRecords(rows,opt={}){
+ const gates=(opt.gates||[]).filter(Boolean),state=opt.state||'all',counts={numericGate:0,missingGateValue:0,stateGate:0,coordinateGate:0},out=[];
+ const within=(v,lo,hi)=>finite(v)&&(lo==null||v>=lo)&&(hi==null||v<=hi);
+ for(const row of rows){
+   const g=opt.coordinates;
+   if(g?.enabled&&(!Number.isInteger(row.Z)||!Number.isInteger(row.N)||row.Z<0||row.N<0||!within(row.Z,g.zMin,g.zMax)||!within(row.N,g.nMin,g.nMax)||!within(row.Z+row.N,g.aMin,g.aMax))){counts.coordinateGate++;continue;}
+   const s=String(row.state??'').toLowerCase(),ground=['g','ground','0'].includes(s),coordinate=s==='coordinate',isomer=/^(?:m\d*|[npqrxij]|\d+)$/.test(s)&&!ground;
+   if(state!=='all'&&!({ground,coordinate,isomer,other:!ground&&!coordinate&&!isomer})[state]){counts.stateGate++;continue;}
+   let reason=null;
+   for(const g of gates){
+     const d=field(row,g.key),v=g.kind==='sigma'?d?.s:g.kind==='abs'&&finite(d?.v)?Math.abs(d.v):d?.v;
+     if(!finite(v)){reason='missingGateValue';break;}
+     if(!within(v,g.lo,g.hi)){reason='numericGate';break;}
+   }
+   if(reason){counts[reason]++;continue;}out.push(row);
+ }
+ return {rows:out,excluded:counts,total:rows.length};
+}
+function classIndex(value,edges){
+ if(!finite(value))return null;let i=0;while(i<edges.length&&value>edges[i])i++;return i;
+}
+function colourMapping(values,options={},fallbackDomain=null){
+ const data=values.filter(finite),method=options.method||'continuous';
+ if(!['continuous','equal','quantile','manual','zero'].includes(method))throw Error('Invalid colour class mode');
+ const count=Math.max(2,Math.min(20,Math.round(number(options.count)??9)));
+ const bound=x=>x==null||String(x).trim()===''?null:number(x);
+ let lo=bound(options.lo),hi=bound(options.hi);
+ if((options.lo!=null&&String(options.lo).trim()!==''&&lo===null)||(options.hi!=null&&String(options.hi).trim()!==''&&hi===null))throw Error('Invalid colour range');
+ if((lo===null)!==(hi===null)||lo!==null&&lo>=hi)throw Error('Provide both colour limits with min < max, or leave both blank');
+ let domain=lo===null?(fallbackDomain||extent(data)): [lo,hi];
+ let edges=[];
+ if(method==='manual'){
+   const raw=Array.isArray(options.edges)?options.edges:String(options.edges??'').trim().split(/[\s,;]+/).filter(Boolean);
+   edges=raw.map(number);if(edges.length<1||edges.length>19||edges.some((v,i)=>!finite(v)||(i>0&&v<=edges[i-1])))throw Error('Use 1–19 strictly increasing finite colour class boundaries');
+ }
+ if(!domain)return {method,domain:null,edges,counts:[],missing:values.length};
+ if(method==='zero'){
+   const a=Math.max(Math.abs(domain[0]),Math.abs(domain[1]),1e-300);domain=[-a,a];
+ }
+ if(method==='equal'||method==='zero'){
+   edges=Array.from({length:count-1},(_,i)=>domain[0]+(domain[1]-domain[0])*(i+1)/count);
+ }else if(method==='quantile'&&data.length>1){
+   const sorted=data.filter(x=>x>=domain[0]&&x<=domain[1]).sort((a,b)=>a-b);
+   for(let i=1;i<count&&sorted.length;i++){const p=(sorted.length-1)*i/count,k=Math.floor(p),f=p-k,v=sorted[k]*(1-f)+sorted[Math.min(k+1,sorted.length-1)]*f;if(finite(v)&&v>domain[0]&&v<domain[1]&&(!edges.length||v>edges.at(-1)))edges.push(v);}
+ }
+ const counts=method==='continuous'?[]:Array(edges.length+1).fill(0);
+ if(counts.length)for(const v of data)counts[classIndex(v,edges)]++;
+ return {method,domain,edges,counts,missing:values.length-data.length};
+}
+function mappedColor(v,map,palette='viridis'){
+ if(!finite(v)||!map?.domain)return '#9ca3af';
+ if(map.method==='continuous')return color(v,map.domain,palette);
+ const i=classIndex(v,map.edges),n=map.edges.length+1;
+ return color(n===1?.5:i/(n-1),[0,1],palette);
+}
+// Class selection is explicit. The class definition is frozen before exclusion.
+function applyClassGate(prep,map,selection='all'){
+ if(selection==='all')return prep;
+ if(map.method==='continuous')throw Error('Enable discrete colour classes before selecting a class');
+ if(selection!=='missing'&&(!/^\d+$/.test(String(selection))||Number(selection)>map.edges.length))throw Error('Selected colour class is unavailable');
+ const points=prep.points.filter(p=>selection==='missing'?!finite(p.colour):classIndex(p.colour,map.edges)===Number(selection));
+ return {...prep,points,domains:[0,1,2].map(i=>extent(points.map(p=>p.v[i]))),colourDomain:map.domain,excluded:{...prep.excluded,colourClass:prep.points.length-points.length}};
+}
+function enabledPlanes(list){return ['xy','xz','yz'].filter(k=>Array.isArray(list)&&list.includes(k));}
+function projectToPlane(v,domains,plane){
+ const normal={xy:2,xz:1,yz:0}[plane];if(normal===undefined)return null;const p=v.slice();p[normal]=domains[normal][0];return p;
+}
+// Allow only explicitly public dataset IDs in a popup. Private rows stay in their original tab.
+function publicStudioSource(id){return typeof id==='string'&&(/^(ame|states)$/.test(id)||/^model:[A-Za-z0-9_-]{1,48}$/.test(id)||/^(example|compare):[A-Za-z0-9_]+\.csv$/.test(id));}
+function sanitizePopupSettings(settings){
+ const out=Object.create(null),safeKey=/^(?:source|edition|[xyz](?:scale|min|max)?|colour|sizecol|weight|parity|measured|multi|common|extra[123]|active|mode|plane|histAxis|palette|marker|group|errorMode|bins|size|opacity|line|font|renderLimit|points|grid|axes|legend|selectedLabel|connect|gaps|dark|template|width|ratio|notation|showSigma|nz_gate|camera\.(?:az|el|zoom|panX|panY)|ov-[a-z0-9]+|wall-(?:xy|xz|yz)|side-(?:xy|xz|yz)|class(?:Method|Count|Edges|Min|Max|Selection)|gate[12](?:Key|Kind|Min|Max)|stateGate|localNZ|nMin|nMax|zMin|zMax|aMin|aMax|sigmaKey|sigmaMax)$/;
+ for(const [k,v] of Object.entries(settings||{}))if(safeKey.test(k)&&v!=null&&['string','number','boolean'].includes(typeof v)&&String(v).length<=256)out[k]=String(v);
+ const privateSource=!publicStudioSource(out.source);
+ if(privateSource){for(const k of Object.keys(out))if(!['edition','notation','showSigma','mode','plane','palette','marker','font','size','opacity','line','width','ratio','dark'].includes(k)&&!k.startsWith('wall-')&&!k.startsWith('side-'))delete out[k];out.source='ame';}
+ out.edition=out.edition==='2020'?'2020':'2026';
+ if(JSON.stringify(out).length>6000)throw Error('Popup settings exceed supported length');
+ return {settings:out,privateSource};
+}
+function popupSettingsURL(route,base,settings){
+ const u=new URL(route,base),b=new URL(base);if(u.origin!==b.origin)throw Error('Cross-origin Studio popup');
+ const safe=sanitizePopupSettings(settings);u.searchParams.set('workspace','studio');u.hash='nuclear-3d-studio';
+ u.searchParams.set('evaluation',safe.settings.edition);u.searchParams.set('studioSettings',JSON.stringify(safe.settings));return {url:u.href,privateSource:safe.privateSource};
+}
+
+return Object.freeze({integerColumn,axisTicks,binAxis,numericGate,filterRecords,classIndex,colourMapping,mappedColor,applyClassGate,enabledPlanes,projectToPlane,publicStudioSource,sanitizePopupSettings,popupSettingsURL,finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,nearest,uncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
 });
