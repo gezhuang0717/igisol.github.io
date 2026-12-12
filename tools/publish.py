@@ -58,6 +58,7 @@ PRIVATE_PATTERNS = {  # regex → reason
     r"(?i)(€|eur)\s?\d{1,3}([ ,.]\d{3})+|\d{1,3}([ ,.]\d{3})+\s?(€|eur\b)": "money amount",
     r"(?i)github\.com/gezhuang0717": "personal GitHub link (keep private)",
     r"(?i)\bCONFIDENTIAL\b|\bDO NOT PUBLISH\b|\bINTERNAL ONLY\b": "confidential marker",
+    r"(?i)Matching counts\s*:|prior_audit_transcription|measurement-master transcription|await primary-table recheck|after deduplication|Publication DOIs in CSV|audit candidate": "internal scientific preparation narrative",
 }
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 WEB_SUFFIXES = {".html", ".xml", ".css", ".js", ".json", ".geojson", ".txt", ".csv", ".tsv", ".svg", ".png", ".jpg", ".jpeg",

@@ -167,6 +167,12 @@ const comparisonQuantities={
  'NuDat3_Q_double_beta_minus.csv':'q2bm',
  'NuDat3_Q_double_EC.csv':'q2ec'
 };
+function publicExampleMeta(p){
+ const name=String(p.filename||'');
+ if(name==='JYFLTRAP_2021_2026_mass_excess.csv')return {...p,label:'JYFLTRAP 2021–2026 · mass excess',source:'',note:'Selected measurement compilation; provisional entries and unresolved nuclear states are identified. Not an evaluated mass table.'};
+ if(name==='JYFLTRAP_2021_2026_scope.csv')return {...p,source:'',note:'Measurement coverage and reported state-resolution flags. A coverage flag is not a mass value.'};
+ return p;
+}
 async function loadExample(id){
  const p=exampleMap.get(id);if(!p)throw Error('Unknown example');
  const base=root.querySelector('[data-nc-example-base]')?.dataset.ncExampleBase;if(!base)throw Error('Example data unavailable');
@@ -182,10 +188,10 @@ async function loadExample(id){
     const ref=await api.read('ame',[refKey]);
     if(refKey==='me'||ref.availability==='ready'){
      d=C.joinReference(d,ref,obs.key,refKey,1000,ref.edition+' '+descriptor.label);
-     const q=d.comparison;note+=' · Matched '+q.matched+'; ambiguous '+q.ambiguous+'; unmatched '+q.unmatched+'. Cross-source covariance unavailable; no significance inferred.';
+     note+=' · Cross-source covariance unavailable; combined uncertainty is not assigned.';
     }else note+=' · Evaluated reactions are still loading or unavailable; comparison not generated. Refresh after hydration.';
    }
-  }catch(e){note+=' · Comparison unavailable: '+String(e.message||e);}
+  }catch(e){note+=' · Reference comparison unavailable.';}
  }
  return {...d,edition:'snapshot',availability:'source snapshot',precision:'source',note,reference:p.source||''};
 }
@@ -216,7 +222,7 @@ async function loadComparison(id){
  const referenceColumn=ref.columns.find(c=>c.key===k);
  if(!referenceColumn||referenceColumn.unit!==(unit==='keV/nucleon'?'MeV/nucleon':'MeV'))throw Error('Reference quantity unit mismatch');
  const edition=ref.edition,joined=C.compareRows(ref.rows,external.rows,{referenceKey:k,externalKey:col.key,referenceFactor:factor,edition,externalLabel:p.label,unit,allowCoordinate:name.startsWith('NuDat3_')});
- return {...joined,source:id,edition,precision:'full source values',availability:'matched ground-state coordinates',note:'External − reference; cross-source covariance not supplied. Marginal uncertainties remain separate. Matching counts: '+JSON.stringify(joined.counts)+'; '+(p.note||''),reference:p.source||''};
+ return {...joined,source:id,edition,precision:'full source values',availability:'matched ground-state coordinates',note:'External − reference. Cross-source covariance unavailable; marginal uncertainties remain separate.'+(name.startsWith('JYFLTRAP_2021_2026')?' Selected measurement compilation includes provisional entries.':''),reference:p.source||''};
 }
 
 async function changeSource(resetAxes=true){
@@ -245,7 +251,7 @@ async function refresh(){
   prepared=zkeys.map(z=>{const keys=[v('x'),v('y'),z],colourKey=v('colour')||z,p=C.prepare(gatedRows,{keys,scales:scale,limits:z===v('z')?limits:[limits[0],limits[1],[]],parity:v('parity'),measured:on('measured'),colourKey});if(gate?.enabled){p.total=sourceRows.length;p.excluded.coordinateGate=gateExcluded;}return {keys,scales:scale,colourKey,prep:p};});
   if(on('common')&&prepared.length>1){for(const q of prepared){q.preCommonCount=q.prep.points.length;q.sourceCount=q.prep.total;}const cohort=new Set(prepared[0].prep.points.map(p=>p.row));for(const q of prepared.slice(1)){const keep=new Set(q.prep.points.map(p=>p.row));for(const row of cohort)if(!keep.has(row))cohort.delete(row);}for(const q of prepared){const before=q.prep;const shared=C.prepare(gatedRows.filter(row=>cohort.has(row)),{keys:q.keys,scales:scale,colourKey:q.colourKey});shared.total=before.total;shared.excluded={...before.excluded,cohort:before.points.length-shared.points.length};q.prep=shared;}}
   const old=Number(v('active'))||0;opts(control.active,prepared.map((p,i)=>[String(i),t(65)+' '+(i+1)+' · '+col(p.keys[2]).label]),String(Math.min(old,prepared.length-1)));active=Number(v('active'))||0;
-  selected=null;selectedBin=null;dirty=false;loading=false;sourceInfo.textContent=t(68)+': '+sourceLabel()+' · '+(dataset.edition||'')+' · '+(dataset.precision||'full')+' · '+(dataset.availability||'')+' · '+(dataset.note||'')+(dataset.reference?' · '+dataset.reference:'');
+  selected=null;selectedBin=null;dirty=false;loading=false;sourceInfo.textContent=[t(68)+': '+sourceLabel(),dataset.edition,dataset.precision||'full',dataset.availability,dataset.note,dataset.reference].filter(Boolean).join(' · ');
   rebuildPanels();render();showDetail();
  }catch(e){if(token===seq)fail(e);}
 }
@@ -271,7 +277,7 @@ function render(){
   canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);canvas.style.aspectRatio=w+' / '+h;
   const scene=R.build(p.prep,styleOptions(p,i),w,h);R.canvas(scene,canvas.getContext('2d'),scale);
   const u=p.prep.points.filter(p=>p.ds.some(d=>d.s===null)).length,e=p.prep.points.filter(p=>p.ds.some(d=>d.estimated||d.sigmaEstimated)).length;
-  plotHost.querySelector('[data-studio-note="'+i+'"]').textContent=t(49)+': '+p.prep.points.length+'/'+p.prep.total+' · '+t(50)+': '+u+' · '+t(51)+': '+e+' · excluded '+JSON.stringify(p.prep.excluded)+(p.preCommonCount!=null?' · Common cohort '+p.prep.points.length+' of '+p.preCommonCount+' eligible / '+p.sourceCount+' source rows':'')+' · '+scene.note;
+  plotHost.querySelector('[data-studio-note="'+i+'"]').textContent=t(49)+': '+p.prep.points.length+'/'+p.prep.total+' · '+t(50)+': '+u+' · '+t(51)+': '+e+' · '+words('Not in selection','未纳入选择')+': '+Math.max(0,p.prep.total-p.prep.points.length)+(p.preCommonCount!=null?' · Common cohort '+p.prep.points.length+' of '+p.preCommonCount+' eligible / '+p.sourceCount+' source rows':'')+' · '+scene.note;
   canvas.dataset.points=String(p.prep.points.length);canvas.dataset.rendered=String(scene.rendered);canvas.dataset.bins=String(scene.bins.length);canvas.dataset.errorBars=String(scene.errorBars);
   return scene;
  });
@@ -286,6 +292,8 @@ function showDetail(){
  detail.replaceChildren(mk('strong',{text:t(34)}));
  if(selected){
   detail.append(mk('p',{text:selected.row.label+(selected.row.state?' ['+selected.row.state+']':'')+' · '+selected.row.source+(selected.row.reference?' · '+selected.row.reference:'')}));
+  if(selected.row.publication_status)detail.append(mk('p',{text:selected.row.publication_status==='provisional_compilation'?words('Provisional compilation; consult the cited publication.','暂定汇编值；请查阅原文。'):words('Published table','已发表表格')}));
+  if(selected.row.assignment_status)detail.append(mk('p',{text:words('State assignment: ','核态归属：')+selected.row.assignment_status}));
   const p=prepared[active];if(p)for(const [i,k] of p.keys.entries()){const d=selected.ds[i];detail.append(mk('p',{text:label(k)+': '+formatD(d)+(d?.basis?' · '+d.basis:'')}));}
   openCard.disabled=!Number.isInteger(selected.row.Z)||!Number.isInteger(selected.row.N);
  }else if(selectedBin){
@@ -364,7 +372,7 @@ function optionalCatalogue(){
  const base=root.querySelector('[data-nc-example-base]')?.dataset.ncExampleBase;
  if(base&&!optionalExamplesJob)optionalExamplesJob=Promise.resolve().then(async()=>{
   const url=new URL('catalogue.csv',new URL(base,document.baseURI)),res=await fetch(url);if(!res.ok)throw Error('catalogue HTTP '+res.status);
-  const c=C.readTable(await res.text());catalogueList=c.rows.map(r=>Object.fromEntries(c.header.map((h,i)=>[h,r[i]]))).filter(p=>/^[A-Za-z0-9_]+\.csv$/.test(p.filename));for(const p of catalogueList)exampleMap.set('example:'+p.filename,p);updateSourceOptions();host.dataset.studioExamples='ready';
+  const c=C.readTable(await res.text());catalogueList=c.rows.map(r=>Object.fromEntries(c.header.map((h,i)=>[h,r[i]]))).filter(p=>/^[A-Za-z0-9_]+\.csv$/.test(p.filename)).map(publicExampleMeta);for(const p of catalogueList)exampleMap.set('example:'+p.filename,p);updateSourceOptions();host.dataset.studioExamples='ready';
  }).catch(e=>{host.dataset.studioExamples='error';console.warn('Optional Studio example catalogue:',e);optionalExamplesJob=null;});
 }
 async function init(){

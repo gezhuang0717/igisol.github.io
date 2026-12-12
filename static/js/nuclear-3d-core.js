@@ -66,7 +66,7 @@ function importTable(text,source='Local table'){
    values[c.key]=q;
   }
   const coord=k=>idx[k]===undefined?null:number(r[idx[k]]),Z=coord('z'),N=coord('n'),A=coord('a')??(Z!==null&&N!==null?Z+N:null);
-  return {id:idx.measurement_id===undefined?'row-'+(i+1):r[idx.measurement_id]||'row-'+(i+1),label:idx.nuclide===undefined?'row '+(i+1):r[idx.nuclide],Z,N,A,state:idx.state===undefined?'':r[idx.state],source,reference:idx.doi===undefined?(idx.reference===undefined?'':r[idx.reference]):r[idx.doi],values};
+  return {id:idx.measurement_id===undefined?'row-'+(i+1):r[idx.measurement_id]||'row-'+(i+1),label:idx.nuclide===undefined?'row '+(i+1):r[idx.nuclide],Z,N,A,state:idx.state===undefined?'':r[idx.state],source,reference:r[idx.doi]||r[idx.publication_dois]||r[idx.reference]||'',publication_status:r[idx.evidence]==='provisional_compilation'?'provisional_compilation':r[idx.evidence]==='published_table'?'published_table':'',assignment_status:r[idx.assignment_status]||'',values};
  });
  return {columns:cols.map(({key,label,unit})=>({key,label,unit})),rows,source};
 }
@@ -127,7 +127,7 @@ function compareRows(reference,external,options){
   const values={Z:datum(e.Z,0),N:datum(e.N,0),A:datum(e.A,0),reference:x,external:y,delta,
     referenceSigma:datum(x.s,null,x.sigmaEstimated),externalSigma:datum(y.s,null,y.sigmaEstimated),
     absDelta:datum(Math.abs(delta.v),null,delta.estimated,delta.sigmaEstimated,delta.basis)};
-  rows.push({id:'comparison:'+i+':'+e.id,Z:e.Z,N:e.N,A:e.A,state:'g',label:e.label||r.label,source:externalLabel+' vs '+edition,reference:e.reference||externalLabel,catalogueState:r.catalogueState||null,values});
+  rows.push({id:'comparison:'+i+':'+e.id,Z:e.Z,N:e.N,A:e.A,state:'g',label:e.label||r.label,source:externalLabel+' vs '+edition,reference:e.reference||externalLabel,publication_status:e.publication_status||'',assignment_status:e.assignment_status||'',catalogueState:r.catalogueState||null,values});
   counts.matched++;
  }
  const columns=[{key:'Z',label:'Z',unit:''},{key:'N',label:'N',unit:''},{key:'A',label:'A',unit:''},{key:'reference',label:edition,unit},{key:'external',label:externalLabel,unit},{key:'delta',label:'External − '+edition,unit},{key:'referenceSigma',label:'σ('+edition+')',unit},{key:'externalSigma',label:'σ(external)',unit},{key:'absDelta',label:'|External − '+edition+'|',unit}];
@@ -223,7 +223,7 @@ function exportRows(prepared,keys,units,scales,context={}){
    'catalogue_state_id','panel',...axes.flatMap(a=>[a+'_raw_value_token',a+'_raw_sigma_token']),
    'colour_column','colour_unit','colour_sigma','colour_value_extrapolated','colour_sigma_extrapolated','colour_uncertainty_basis',
    'weight_column','weight_unit','weight_value','weight_status',
-   'marker_size_column','marker_size_unit','marker_size_value'];
+   'marker_size_column','marker_size_unit','marker_size_value','publication_status','assignment_status'];
  return [headers,...prepared.points.map(p=>{
    const colour=context.colour||{},weight=context.weight||{},size=context.marker_size||{};
    const cd=colour.key?field(p.row,colour.key):null,wd=weight.key?field(p.row,weight.key):null,sd=size.key?field(p.row,size.key):null;
@@ -233,7 +233,7 @@ function exportRows(prepared,keys,units,scales,context={}){
       p.row.catalogueState||'',context.panel??null,...p.ds.flatMap(d=>[token(d.rawV),token(d.rawS)]),
       colour.label||'',colour.unit||'',cd?.s??null,cd?.estimated??null,cd?.sigmaEstimated??null,cd?.basis||'',
       weight.label||'Unit weight',weight.unit||'',wv,wstatus,
-      size.label||'Fixed size',size.unit||'',sd?.v??null];
+      size.label||'Fixed size',size.unit||'',sd?.v??null,p.row.publication_status||'',p.row.assignment_status||''];
  })];
 }
 function exportPoints(prepared,keys,units,scales,sep=',',context={}){const [head,...rows]=exportRows(prepared,keys,units,scales,context);return delimited(head,rows,sep);}

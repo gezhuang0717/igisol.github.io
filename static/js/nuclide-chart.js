@@ -2378,7 +2378,7 @@
       if(!exampleMode())return;
       const p=presets.get(exampleS.value);
       if(!p){exampleInfo.textContent='';return;}
-      exampleInfo.textContent=(loadedExample?.filename===p.filename&&!loadingExample?readyWord+' · ':'')+p.label+' · '+p.rows+' rows · '+p.unit+' · '+p.note;
+      exampleInfo.textContent=(loadedExample?.filename===p.filename&&!loadingExample?readyWord+' · ':'')+[p.filename==='JYFLTRAP_2021_2026_mass_excess.csv'?'JYFLTRAP 2021–2026 · mass excess':p.label,p.unit,p.filename==='JYFLTRAP_2021_2026_mass_excess.csv'?'Selected measurement compilation; provisional entries are identified.':p.filename==='JYFLTRAP_2021_2026_scope.csv'?'Measurement coverage; not a mass value.':p.note].filter(Boolean).join(' · ');
     }
     function loadCatalogue(){
       if(cataloguePromise)return cataloguePromise;

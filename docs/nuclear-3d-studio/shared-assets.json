@@ -1,20 +1,20 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "6fa7ef7b42f5e89ad7d346b5ddd3818cb4450610",
-  "release": "20261212-r6-nz-gate",
+  "canonical_source_commit": "8401ee6405203c4aa3701ccb483792f06701fa68",
+  "release": "20261212-r6-public-data",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "b9f78eb5de4a24f876de853385991b1ec954feb0",
     "data/nuclide_chart_labels.yaml": "a61f104b47c86c0a35ffc0c37647a6f7e2784f30",
-    "static/js/nuclide-chart.js": "c9471bfae33de2ea97768979eaf4271b3e164c90",
+    "static/js/nuclide-chart.js": "cbd67709eb2266598671e73eafe27246d6d454f5",
     "static/js/ame-display-precision.js": "f0e17c7dc4287be241fd38380f5670cefc0c804e",
     "static/js/chart-workspace.js": "21f418722121e47532e005ee851df5c917d47a78",
     "static/js/chain-plot.js": "9e1ad4f404fee4a22e850a6564dd86c77f338cf0",
     "static/js/measured-masses-ui.js": "ee5655ff07805193441abc0f7479e8e24de9d907",
     "static/js/chart-typed-data.js": "76bb23544883cd1109e1dd0434bb5576f6ba4873",
-    "static/js/nuclear-3d-core.js": "d74b2ec59b1cf6ecc2cf614e06f637338e634db6",
+    "static/js/nuclear-3d-core.js": "dffde9af733a07ad092113c25dea41ce18eb0a2a",
     "static/js/nuclear-3d-render.js": "2fa334154e0857fef1251b92791b2b287b9c5f96",
-    "static/js/nuclear-3d-ui.js": "1d494ca1a8a228ffee86eb6f65dd8baf7dd8d9df",
+    "static/js/nuclear-3d-ui.js": "e80189b9f021123ac409d65d19ae2a967d128e4b",
     "static/css/nuclear-3d-studio.css": "619317c2fede588e1cd6b96e0e5e0768f30ec57f",
     "static/data/ame2026-mass-full.txt": "599310803ed9103db03ebd3c133d8b5320ded417",
     "static/data/ame2026-mass-rounded.txt": "7014a722b8fd379c80cc8a2ab2a9bd8fade7ab29",
@@ -32,6 +32,13 @@
     "tests/chart_evaluation.test.cjs": "7a4fc271069563fa842c4b12f5c1cf1f631a3d0d",
     "tests/nuclide_card.test.cjs": "8219ad1d71eafe64d75ce8fc6a2c699215781962",
     "tests/chart_overlay_geometry.test.cjs": "89a30ebd9713cfcd9068a209b4eabc951e00afd8",
-    "tests/mobile_chart_navigation.test.cjs": "8f47b0e9ce03c78d8f6b30d93f93f3e22628cbdf"
+    "tests/mobile_chart_navigation.test.cjs": "8f47b0e9ce03c78d8f6b30d93f93f3e22628cbdf",
+    "static/data/examples/nudat3/catalogue.csv": "adea05bafecebf3c45366e9f20c832ac9c9ad6d6",
+    "static/data/examples/nudat3/catalogue.txt": "5788235c569575643f32afcbf9667a79d116405e",
+    "static/data/examples/nudat3/README.txt": "8de341429a1e6f474000651278e6aa45171c664c",
+    "static/data/examples/nudat3/JYFLTRAP_2021_2026_mass_excess.csv": "73d95fbd5f2d4be3efeefc3404d59aacb5e672a0",
+    "static/data/examples/nudat3/JYFLTRAP_2021_2026_scope.csv": "7262cc2de170a5de3540e3648f8a8531202ec8e1",
+    "static/data/jyfltrap-2021-2026/provenance.txt": "8c5e66a49cb872f0c7de0c5c2a76aa39b1515b23",
+    "tests/nuclear_3d_public_metadata.test.cjs": "3f29df5c3b1acb2023f9fd00a5bd53217a3e7393"
   }
 }

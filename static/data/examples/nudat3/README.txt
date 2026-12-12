@@ -1,6 +1,5 @@
-NNDC NuDat 3 and published JYFLTRAP examples / 示例数据
-Retrieved 2026-12-09 (Helsinki), 3614 distinct coordinates; 44 datasets.
-National Nuclear Data Center, information extracted from the NuDat database, https://www.nndc.bnl.gov/nudat3/
-Guide and terms: https://www.nndc.bnl.gov/nudat3/guide/
-NuDat source feed does not carry an evaluation release stamp. The guide cites AME2020 for mass quantities. These are examples, not replacement AME2026 values. Retain blank vs zero, original values and units, source-level IDs and systematics flags. No private JYFLTRAP review data included. Source-level indexes do not identify isomers. CSV/TXT only for new data outputs. Original public 2024 Ag example citation and 114Ag evaluated state citation are in catalogue.csv.
-中文：仅公开 NNDC 源数据与已发表示例，不公开私有综述。空白不是零；能级序号不是异能态编号。评价异能态与实际测量分开。
+NNDC NuDat 3 and selected published measurement examples / 示例数据
+National Nuclear Data Center: https://www.nndc.bnl.gov/nudat3/
+Guide: https://www.nndc.bnl.gov/nudat3/guide/
+NuDat snapshot: 2026-12-09; not an AME2026 evaluation. Retain blank versus zero, source units, source-level IDs and extrapolation flags. Source-level indices are not isomer assignments. Published measurement references are supplied where available. Provisional compilation entries are marked.
+中文：保留原始数值、单位、核态及外推标志。能级序号不等于异能态编号。暂定汇编值单独标注。
