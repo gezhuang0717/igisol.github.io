@@ -36,3 +36,15 @@ test('positive elevation exposes the top face, aspect padding does not reduce a 
  assert.ok(Math.abs((P([10,0,0]).x-P([0,0,0]).x)/10-(P([0,0,0]).y-P([0,2,0]).y)/2)<1e-10);
  assert.ok(Math.abs(P([10,0,0]).x-P([0,0,0]).x-500)<1e-8);
 });
+
+// R11.2.1: exterior-axis geometry and readable continuous colour scale.
+for(const width of [320,850,1440])test('all three exterior coordinate names and colour endpoints at '+width,()=>{
+ for(const pair of ['nz','na','za']){
+  const q=C.nuclearPlane(p,pair),opt={mode:'hist3d',histMetric:'value',labels:[...C.nuclearPairs[pair],'Energy'],units:['','','keV'],integerAxes:[true,true,false],binMode:'unit',equalNuclear:true,camera:{az:-30,el:22,zoom:1},zAspect:.7};
+  const scene=R.build(q,opt,width,620),hidden=R.build(q,{...opt,legend:false},width,620);
+  assert.deepEqual(scene.bins,hidden.bins);assert.equal(scene.layout.exteriorAxes.length,3);
+  assert.equal(new Set(scene.shapes.filter(x=>x.kind==='axisName').map(x=>x.axis)).size,3);
+  const key=R.standaloneColourBar(scene.colourBar);assert.equal(key.ticks[0].raw,scene.colourBar.domain[0]);assert.equal(key.ticks.at(-1).raw,scene.colourBar.domain[1]);assert.ok(key.ticks.length>=3);
+  assert.doesNotMatch(R.svg(scene),/\\b(?:NaN|Infinity|undefined)\\b/);
+ }
+});

@@ -59,13 +59,28 @@ function colourBarBands(meta,steps=48){
  return Array.from({length:n},(_,i)=>({fraction:i/n,width:1/n,classIndex:discrete?i:null,
    colour:discrete?C.color(n===1?.5:i/(n-1),[0,1],meta.palette):C.color(meta.domain[0]+(meta.domain[1]-meta.domain[0])*i/(n-1),meta.domain,meta.palette)}));
 }
+// Select exact end values and readable interior graduations. Never alter the mapping.
 function colourBarTicks(meta,count=5){
  const map=meta.mapping;
  if(map&&map.method!=='continuous'){
   if(!map.edges.length)return [{raw:null,value:null,fraction:.5,label:'All finite values'}];
   return map.edges.map((raw,i)=>({raw,value:raw,fraction:(i+1)/(map.edges.length+1),label:fmt(raw)}));
  }
- return C.axisTicks(meta.domain,'linear',meta.integer,count).map(t=>({...t,fraction:C.normalize(t.value,meta.domain)}));
+ const [lo,hi]=meta.domain,n=Math.max(2,Math.min(8,count)),a=meta.integer?Math.ceil(lo):lo,b=meta.integer?Math.floor(hi):hi;
+ if(a>b)return [];
+ const make=raw=>({raw,value:raw,label:meta.integer?String(raw):fmt(raw),fraction:C.normalize(raw,meta.domain)});
+ const selected=[make(a)];if(b!==a)selected.push(make(b));
+ const candidates=C.axisTicks(meta.domain,'linear',meta.integer,Math.min(10,n+3)).map(t=>make(t.raw));
+ // Fill the widest remaining visual intervals with nice ticks, then exact
+ // intermediate values when the nice-step algorithm produces too few.
+ for(let i=1;i<n;i++){const raw=a+(b-a)*i/n;candidates.push(make(meta.integer?Math.round(raw):raw));}
+ while(selected.length<n){
+  const pool=candidates.filter(t=>!selected.some(s=>s.raw===t.raw||s.label===t.label)).map(t=>({t,gap:Math.min(...selected.map(s=>Math.abs(s.fraction-t.fraction)))})).sort((x,y)=>y.gap-x.gap);
+  if(!pool.length||pool[0].gap<.10)break;selected.push(pool[0].t);
+ }
+ const sorted=selected.sort((x,y)=>x.fraction-y.fraction);
+ if(new Set(sorted.map(t=>t.label)).size!==sorted.length)for(const t of sorted)t.label=String(t.raw);
+ return sorted;
 }
 function colourBarTable(meta){
  if(!meta?.domain||meta.domain.length!==2||!meta.domain.every(finite)||meta.domain[0]>=meta.domain[1])throw Error('No defined colour scale for this plot');
@@ -75,6 +90,20 @@ function colourBarTable(meta){
  if(map&&method!=='continuous')rows=colourBarBands(meta).map(b=>[meta.title,meta.palette,method,b.classIndex,null,null,b.classIndex===0?null:map.edges[b.classIndex-1],b.classIndex===map.edges.length?null:map.edges[b.classIndex],false,b.classIndex<map.edges.length,b.colour]);
  else rows=Array.from({length:257},(_,i)=>{const f=i/256,value=meta.domain[0]+(meta.domain[1]-meta.domain[0])*f;return [meta.title,meta.palette,method,null,f,value,null,null,null,null,C.color(value,meta.domain,meta.palette)];});
  return {headers,rows};
+}
+// Draw N and Z (or arbitrary physical X/Y axes) along the two nearest
+// exterior floor edges. Place the vertical axis on the leftmost floor corner.
+function exteriorAxes(dom,displayDom,camera){
+ const low=dom.map(d=>d[0]),high=dom.map(d=>d[1]);
+ const P=v=>C.project(v,displayDom,{...camera,zoom:1,panX:0,panY:0},100,100,'3d');
+ const out=[];
+ for(const i of [0,1]){
+  const other=1-i,edges=[low[other],high[other]].map(v=>{const a=low.slice();a[other]=v;const b=a.slice();b[i]=high[i];return {i,a,b,depth:(P(a).depth+P(b).depth)/2};});
+  edges.sort((a,b)=>a.depth-b.depth);out.push(edges[0]);
+ }
+ const corners=[];for(const x of dom[0])for(const y of dom[1]){const a=[x,y,low[2]],p=P(a);corners.push({a,p});}
+ corners.sort((a,b)=>a.p.x-b.p.x||a.p.depth-b.p.depth);const a=corners[0].a,b=a.slice();b[2]=high[2];out.push({i:2,a,b});
+ return out;
 }
 function build(prep,opt={},width=960,height=560){
  if(opt.mode==='hist3d'&&!opt.histReordered){const base=opt.histBase||'xy',pair=planeAxes(base),order=[...pair,[0,1,2].find(i=>!pair.includes(i))];if(base!=='xy'){const next={...opt,histReordered:true,histBase:'xy'};for(const k of ['labels','units','scales','integerAxes'])if(opt[k])next[k]=order.map(i=>opt[k][i]);const scene=build(C.reorderPrepared(prep,order),next,width,height);scene.axisOrder=order;scene.histBase=base;return scene;}}
@@ -99,8 +128,8 @@ function build(prep,opt={},width=960,height=560){
   const meta=colourBarMeta(domain,title,integer,style.palette,opt.dark,mapping);if(!meta)return;r.colourDomain=meta.domain;r.colourLabel=title;r.colourBar=meta;if(opt.legend===false)return;clipped=false;
   const cw=Math.min(480,w*.72),x=(w-cw)/2,y=h-style.font*2.0-10,sz=Math.max(9,style.font-1);
   for(const b of colourBarBands(meta)){rect(x+b.fraction*cw,y,b.width*cw+.5,8,b.colour);Object.assign(shapes.at(-1),{kind:'colourSwatch',classIndex:b.classIndex});}
-  const ts=colourBarTicks(meta,4);
-  for(const t of ts){const a=x+t.fraction*cw;line([a,y+8],[a,y+12],ink,.6);text(a,y+13+sz,t.label,'center',sz,ink,'colourTick',{integer,raw:t.raw});}
+  const ts=colourBarTicks(meta,w<450?4:6),order=meta.mapping&&meta.mapping.method!=='continuous'||ts.length<3?ts:[ts[0],ts.at(-1),...ts.slice(1,-1)];
+  for(const t of order){const a=x+t.fraction*cw;line([a,y+8],[a,y+12],ink,.6);text(a,y+13+sz,t.label,'center',sz,ink,'colourTick',{integer,raw:t.raw});}
   const caption=title+(meta.mapping&&meta.mapping.method!=='continuous'?' · classes (upper bound included)':'');
   const ls=wrapText(caption,w-18,sz,2);ls.forEach((s,i)=>text(w/2,y-7-(ls.length-1-i)*sz*1.35,s,'center',sz,ink,'colourTitle'));
  };
@@ -162,21 +191,22 @@ function build(prep,opt={},width=960,height=560){
  const fitDom=walls.length?C.wallDomains(dom,walls,safe(opt.wallOffset,0,.25,0)):dom;
  const equalAxes=equalNuclearAxes(dom,histogram?[0,1]:showPlane==='3d'?[0,1,2]:planeAxes(showPlane),discrete,scales,opt.equalNuclear===true);
  const displayDom=equalDisplayDomains(fitDom,equalAxes);r.layout.equalNuclear=equalAxes.length>=2;r.layout.equalAxes=equalAxes;r.layout.displayDomains=displayDom;
- const is3=showPlane==='3d',axisN=is3?[0,1,2]:planeAxes(showPlane),low=dom.map(d=>d[0]),high=dom.map(d=>d[1]);
+ const is3=showPlane==='3d',axisN=is3?[0,1,2]:planeAxes(showPlane),low=dom.map(d=>d[0]),high=dom.map(d=>d[1]),displayCamera={...camera,zAspect:safe(opt.zAspect,.35,2.5,1)},axes3=is3?exteriorAxes(dom,displayDom,displayCamera):[];
+ const foreground=[];const front=fn=>{const k=shapes.length;fn();foreground.push(...shapes.splice(k));};const finishAxes=()=>{shapes.push(...foreground);foreground.length=0;};
  const left=opt.axes===false?5:style.font*(is3?2.2:3.8),right=opt.axes===false?5:style.font*(is3?2.2:1.5),upper=opt.axes===false?5:style.font*(is3?1.2:1.65),bottom=opt.axes===false?5:style.font*(is3?1.4:2.9);
  const inner={x:frame.x+left,y:frame.y+upper,w:Math.max(12,frame.w-left-right),h:Math.max(12,frame.h-upper-bottom)};
  // Fit actual occupied geometry and meaningful axis endpoints, not unoccupied upper cube corners.
  let fitVertices=null;
  if(is3&&!walls.length){
   fitVertices=[];
-  if(opt.axes!==false){fitVertices.push(low.slice());for(let i=0;i<3;i++){const a=low.slice();a[i]=high[i];fitVertices.push(a);}}
+  if(opt.axes!==false)for(const a of axes3)fitVertices.push(a.a,a.b);
   if(histogram){
    for(const a of dom[0])for(const b of dom[1])fitVertices.push([a,b,0]);
    for(const b of hb){const v=b[metric];if(!finite(v))continue;for(const x of [b.x0,b.x1])for(const y of [b.y0,b.y1])fitVertices.push([x,y,v]);}
   }else for(const p of pt)fitVertices.push(p.v);
   if(!fitVertices.length)fitVertices=null;
  }
- const P=fittedProjection(displayDom,{...camera,zAspect:safe(opt.zAspect,.35,2.5,1)},inner,showPlane,fitDom,!is3&&equalAxes.length<2,fitVertices),p2=v=>coords(P(v));
+ const P=fittedProjection(displayDom,displayCamera,inner,showPlane,fitDom,!is3&&equalAxes.length<2,fitVertices),p2=v=>coords(P(v));
  const corners=[];if(fitVertices)for(const v of fitVertices)corners.push(P(v));else for(const a of fitDom[0])for(const b of fitDom[1])for(const c of fitDom[2])corners.push(P([a,b,c]));
  const bounds={x0:Math.min(...corners.map(p=>p.x)),x1:Math.max(...corners.map(p=>p.x)),y0:Math.min(...corners.map(p=>p.y)),y1:Math.max(...corners.map(p=>p.y))};
  r.layout.inner=inner;r.layout.fitBasis=fitVertices?'occupied geometry and axes':'physical domain';r.layout.projectedBounds=bounds;r.layout.fitFraction={x:(bounds.x1-bounds.x0)/inner.w,y:(bounds.y1-bounds.y0)/inner.h};
@@ -191,15 +221,26 @@ function build(prep,opt={},width=960,height=560){
   text((a.x+px.x)/2,a.y+style.font*2.5,label(i),'center',style.font,ink,'axisName');
   text(a.x,py.y-style.font*.7,label(j),'left',style.font,ink,'axisName');
  }
- if(opt.axes!==false&&is3)for(const i of axisN){
-  const end=low.slice();end[i]=high[i];line(p2(low),p2(end),ink,1.4);
-  const p=P(end),a=P(low),vx=p.x-a.x,vy=p.y-a.y,len=Math.hypot(vx,vy)||1,ux=vx/len,uy=vy/len;
-  text(p.x+ux*12,p.y+uy*12,label(i),ux>.25?'left':ux<-.25?'right':'center',Math.max(9,style.font-1),ink,'axisName');
-  for(const t of ticks(dom[i],histogram&&i===2?(metric==='count'?'count':'height'):i,w<500?4:6)){
-   const v=low.slice();v[i]=t.value;const q=P(v),x=q.x-uy*5,y=q.y+ux*5;line([q.x,q.y],[x,y],ink,.8);
-   if(opt.grid!==false)for(const j of axisN.filter(j=>j!==i)){const z=v.slice();z[j]=high[j];line(p2(v),p2(z),grid,.8,.44);}
-   if(q.x<frame.x||q.x>frame.x+frame.w||q.y<frame.y||q.y>frame.y+frame.h)continue;
-   tick(x-uy*11,y+ux*11+3,t,Math.abs(uy)>.5?(uy>0?'right':'left'):'center',histogram&&i===2?(metric==='count'?'count':'height'):i,Math.max(9,style.font-2));
+ if(opt.axes!==false&&is3){
+  const centre=P([(low[0]+high[0])/2,(low[1]+high[1])/2,low[2]]);
+  const projected=axes3.map(edge=>{const a=P(edge.a),b=P(edge.b),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;let nx=-uy,ny=ux;const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;if(nx*(centre.x-mx)+ny*(centre.y-my)>0){nx=-nx;ny=-ny;}if(edge.i===2&&nx>0){nx=-nx;ny=-ny;}return {...edge,pa:a,pb:b,ux,uy,nx,ny,mx,my};});
+  r.layout.exteriorAxes=axes3.map(({i,a,b})=>({axis:i,start:a,end:b}));
+  // Reserve all three axis names before tick labels and draw them in a
+  // foreground layer, so opaque columns cannot hide a coordinate name.
+  for(const e of projected)front(()=>{
+   line(coords(e.pa),coords(e.pb),ink,Math.max(.9,style.line));
+   const size=Math.max(9,style.font-1),align=e.nx>.45?'left':e.nx<-.45?'right':'center';
+   const tries=e.i===2?[[e.pb.x+e.nx*10,e.pb.y-8],[e.mx+e.nx*18,e.my],[e.pb.x+e.nx*24,e.pb.y+size]]:[[e.pb.x+e.ux*12+e.nx*11,e.pb.y+e.uy*12+e.ny*11+3],[e.mx+e.nx*28,e.my+e.ny*28+3],[e.pa.x+e.nx*18-e.ux*10,e.pa.y+e.ny*18-e.uy*10+3]];
+   for(const [x,y] of tries){if(text(x,y,label(e.i),align,size,ink,'axisName',{axis:e.i,halo:bg}))break;}
+  });
+  for(const e of projected){
+   const i=e.i,axis=histogram&&i===2?(metric==='count'?'count':'height'):i;
+   for(const t of ticks(dom[i],axis,w<500?4:6)){
+    const v=e.a.slice();v[i]=t.value;const q=P(v);
+    if(opt.grid!==false)for(const j of axisN.filter(j=>j!==i)){if(i<2&&j===2)continue;const z=v.slice();z[j]=v[j]===high[j]?low[j]:high[j];line(p2(v),p2(z),grid,.7,.42);}
+    if(q.x<frame.x||q.x>frame.x+frame.w||q.y<frame.y||q.y>frame.y+frame.h)continue;
+    front(()=>{line([q.x,q.y],[q.x+e.nx*5,q.y+e.ny*5],ink,.8);if(tick(q.x+e.nx*12,q.y+e.ny*12+3,t,e.nx>.45?'left':e.nx<-.45?'right':'center',axis,Math.max(9,style.font-2)))shapes.at(-1).halo=bg;});
+   }
   }
  }
 
@@ -225,7 +266,7 @@ function build(prep,opt={},width=960,height=560){
   if(opt.histMarkers&&opt.markersOn!==false)for(const p of pt){
    const q=P([p.v[0],p.v[1],0]);(opt.overlayKeys||[]).filter(k=>p.row.overlays?.includes(k)).forEach((k,i)=>{circle(q.x,q.y,safe(opt.overlayScale,.3,2,1)*(2+i*1.2),'none',overlayColours[k]||ink,Math.max(.5,style.line*.7),safe(opt.overlayOpacity,.1,1,.75));r.overlayMarks++;});
   }
-  legend(cd,heightLabel,metric==='count');r.rendered=heightInfo.valid;
+  finishAxes();legend(cd,heightLabel,metric==='count');r.rendered=heightInfo.valid;
   r.note='3D columns: '+heightLabel+'; baseline is zero; '+heightInfo.missing+' occupied bins without a defined height. '+binNote([0,1],hb)+(opt.histMarkers?' · exact overlay coordinates on baseline':'');
   return r;
  }
@@ -272,7 +313,7 @@ function build(prep,opt={},width=960,height=560){
    if(q.x>=frame.x&&q.x<=frame.x+frame.w&&q.y>=frame.y&&q.y<=frame.y+frame.h)r.picks.push({...q,radius:sz});
   }
  }
- legend(prep.colourDomain,opt.colourLabel||labels[2],!!opt.colourInteger,opt.colourMap);r.rendered=points.length;const ov=(opt.overlayKeys||[]).filter(k=>points.some(p=>p.row.overlays?.includes(k)));if(ov.length){r.note+=(r.note?' · ':'')+'Overlay markers: '+ov.join(', ');}return r;
+ finishAxes();legend(prep.colourDomain,opt.colourLabel||unitLabel(2),!!opt.colourInteger,opt.colourMap);r.rendered=points.length;const ov=(opt.overlayKeys||[]).filter(k=>points.some(p=>p.row.overlays?.includes(k)));if(ov.length){r.note+=(r.note?' · ':'')+'Overlay markers: '+ov.join(', ');}return r;
 }
 
 function standaloneColourBar(meta,vertical=false){
@@ -283,14 +324,15 @@ function standaloneColourBar(meta,vertical=false){
  rect(0,0,w,h,bg);wrapText(caption,w-32,15,3).forEach((s,i)=>text(w/2,24+i*20,s,'center',15));
  const x=vertical?70:55,y=vertical?100:98,length=vertical?460:530,thick=vertical?35:18;
  for(const b of colourBarBands(meta,128)){if(vertical)rect(x,y+length*(1-b.fraction-b.width),thick,length*b.width+.2,b.colour);else rect(x+b.fraction*length,y,length*b.width+.2,thick,b.colour);Object.assign(shapes.at(-1),{kind:'colourSwatch',classIndex:b.classIndex});}
- for(const t of ticks){const f=t.fraction;if(vertical){const yy=y+length*(1-f);line([x+thick,yy],[x+thick+7,yy]);text(x+thick+13,yy+4,t.label,'left');}else{const xx=x+length*f;line([xx,y+thick],[xx,y+thick+6]);text(xx,y+thick+23,t.label);}}
+ const ordered=meta.mapping&&meta.mapping.method!=='continuous'||ticks.length<3?ticks:[ticks[0],ticks.at(-1),...ticks.slice(1,-1)];
+ for(const t of ordered){const f=t.fraction;if(vertical){const yy=y+length*(1-f);line([x+thick,yy],[x+thick+7,yy]);text(x+thick+13,yy+4,t.label,'left');}else{const xx=x+length*f;line([xx,y+thick],[xx,y+thick+6]);text(xx,y+thick+23,t.label);}}
  return {width:w,height:h,bg,shapes,colourBar:meta,ticks};
 }
 
 function canvas(scene,c,scale=1){
  c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,scene.width,scene.height);
  for(const a of scene.shapes){c.save();if(a.clip&&scene.layout?.frame){const b=scene.layout.frame;c.beginPath();c.rect(b.x,b.y,b.w,b.h);c.clip();}c.globalAlpha=a.opacity??1;c.lineWidth=a.sw||1;c.strokeStyle=a.stroke==='none'?'transparent':a.stroke||'#000';c.fillStyle=a.fill==='none'?'transparent':a.fill||'#000';
-  if(a.type==='text'){c.font=(a.size||12)+'px Arial, Helvetica, sans-serif';c.textAlign=a.align||'center';c.textBaseline='alphabetic';c.fillText(a.text,a.x,a.y);}
+  if(a.type==='text'){c.font=(a.size||12)+'px Arial, Helvetica, sans-serif';c.textAlign=a.align||'center';c.textBaseline='alphabetic';if(a.halo){c.strokeStyle=a.halo;c.lineWidth=2.5;c.lineJoin='round';c.strokeText(a.text,a.x,a.y);}c.fillText(a.text,a.x,a.y);}
   else if(a.type==='line'){c.beginPath();c.moveTo(...a.a);c.lineTo(...a.b);c.stroke();}
   else if(a.type==='rect'){if(a.fill!=='none')c.fillRect(a.x,a.y,a.width,a.height);if(a.stroke&&a.stroke!=='none')c.strokeRect(a.x,a.y,a.width,a.height);}
   else if(a.type==='circle'){c.beginPath();c.arc(a.x,a.y,a.r,0,Math.PI*2);if(a.fill!=='none')c.fill();if(a.stroke&&a.stroke!=='none')c.stroke();}
@@ -301,7 +343,7 @@ function svg(scene){
  const esc=s=>String(s??'').replace(/[<>&"']/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[x]));
  const n=x=>Number(x.toFixed(5)),clip=scene.layout?.frame,sty=a=>' fill="'+esc(a.fill||'none')+'" stroke="'+esc(a.stroke||'none')+'" stroke-width="'+n(a.sw||1)+'" opacity="'+n(a.opacity??1)+'"'+(a.clip&&clip?' clip-path="url(#studio-data-frame)"':'');
  return '<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="'+scene.width+'" height="'+scene.height+'" viewBox="0 0 '+scene.width+' '+scene.height+'"><title>Nuclear Data 3D Studio</title>'+(clip?'<defs><clipPath id="studio-data-frame"><rect x="'+n(clip.x)+'" y="'+n(clip.y)+'" width="'+n(clip.w)+'" height="'+n(clip.h)+'"/></clipPath></defs>':'')+scene.shapes.map(a=>{
-  if(a.type==='text')return '<text x="'+n(a.x)+'" y="'+n(a.y)+'" font-family="Arial,Helvetica,sans-serif" font-size="'+a.size+'" text-anchor="'+({left:'start',right:'end',center:'middle'}[a.align]||'middle')+'" fill="'+esc(a.fill)+'">'+esc(a.text)+'</text>';
+  if(a.type==='text')return '<text x="'+n(a.x)+'" y="'+n(a.y)+'" font-family="Arial,Helvetica,sans-serif" font-size="'+a.size+'" text-anchor="'+({left:'start',right:'end',center:'middle'}[a.align]||'middle')+'" fill="'+esc(a.fill)+'"'+(a.halo?' stroke="'+esc(a.halo)+'" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke fill"':'')+'>'+esc(a.text)+'</text>';
   if(a.type==='line')return '<line x1="'+n(a.a[0])+'" y1="'+n(a.a[1])+'" x2="'+n(a.b[0])+'" y2="'+n(a.b[1])+'"'+sty(a)+'/>';
   if(a.type==='rect')return '<rect x="'+n(a.x)+'" y="'+n(a.y)+'" width="'+n(a.width)+'" height="'+n(a.height)+'"'+sty(a)+'/>';
   if(a.type==='circle')return '<circle cx="'+n(a.x)+'" cy="'+n(a.y)+'" r="'+n(a.r)+'"'+sty(a)+'/>';
