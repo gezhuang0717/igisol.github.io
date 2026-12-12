@@ -788,7 +788,19 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             status=chart.locator(".nc-mine-status")
             assert not toggle.is_checked() and chooser.is_disabled() and quantity.is_enabled() and manual_file.is_enabled()
             toggle.check()
-            page.wait_for_function("()=>{const s=document.querySelector('[name=nc-mine-example]');return !s.disabled&&s.options.length===47}",timeout=60000)
+            # The catalogue is append-only; compare every actual option with the exact
+            # published CSV, not a hard-coded count that includes the blank placeholder.
+            with (PUBLIC/"data/examples/nudat3/catalogue.csv").open(encoding="utf-8-sig",newline="") as stream:
+                expected_examples=[r["filename"] for r in csv.DictReader(stream)]
+            assert len(expected_examples)==len(set(expected_examples)) and len(expected_examples)>=47
+            assert {"NuDat3_E2plus_first.csv","JYFLTRAP_2021_2026_scope.csv","Literature_E2plus_NuDat3_78Ni_2019.csv"}<=set(expected_examples)
+            page.wait_for_function("""expected=>{const s=document.querySelector('[name=nc-mine-example]');
+              if(!s||s.disabled)return false;
+              const values=[...s.options].map(o=>o.value);
+              return values.filter(v=>v==='').length===1
+                && JSON.stringify(values.filter(Boolean).sort())===JSON.stringify([...expected].sort());
+            }""",arg=expected_examples,timeout=60000)
+            print("PASS exact example catalogue: "+str(len(expected_examples))+" datasets + placeholder",flush=True)
             assert quantity.is_disabled() and manual_file.is_disabled()
             chooser.select_option("JYFLTRAP_2021_2026_scope.csv")
             page.wait_for_function("()=>{const s=document.querySelector('.nc-mine-status');return s.dataset.mineReady==='true'&&s.dataset.mineRows==='133'&&s.dataset.mineState==='coordinate'}",timeout=60000)

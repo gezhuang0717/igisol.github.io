@@ -687,7 +687,8 @@
     return mass+'('+sigma+') keV'+(source?' '+source:'');
   }
   function importedText(row,cell=false,sourceUnits=false){
-    return window.ZGChartTypedData.formatMeasurement(sourceUnits?row.inputValue:row.value,sourceUnits?row.inputSigma:row.sigma,{show:USER.showUncertainty!==false,notation:USER.uncertaintyNotation,compact:false,estimated:row.estimated,unit:sourceUnits?row.inputUnit:row.unit,cell});
+    const userScenarioLabel=({zh:'用户假设（非实测）',fi:'Hypoteesi (ei mitattu)',de:'Hypothese (nicht gemessen)',ja:'仮定値（未測定）',fr:'Hypothèse (non mesurée)'})[String(document.documentElement?.lang||'en').split('-')[0]]||'User-defined (not measured)';
+    return window.ZGChartTypedData.formatMeasurement(sourceUnits?row.inputValue:row.value,sourceUnits?row.inputSigma:row.sigma,{show:USER.showUncertainty!==false,notation:USER.uncertaintyNotation,compact:false,estimated:row.estimated,sigmaEstimated:row.sigmaEstimated,unit:sourceUnits?row.inputUnit:row.unit,cell})+(row.hypothetical?(cell?' [U]':' · '+userScenarioLabel+(row.evaluatedValueRaw?' · 2026 baseline: '+row.evaluatedValueRaw+(USER.showUncertainty!==false?' ± '+row.evaluatedSigmaRaw:'')+' '+row.inputUnit:'')):'');
   }
   function cellProperty(r){
     const m=MODES[mode];
@@ -1523,7 +1524,7 @@
   const figureStyleHost=root.querySelector('[data-chain-figure-style]');
   chainFigureStyle=figureStyleHost?FS.controls(figureStyleHost,{lang:(document.documentElement.lang||'en').split('-')[0],prefix:'chain',baseline:chainStyleBase,saveJSON:false,onChange:()=>{resize();drawPlot();drawResidual();}}):{get:()=>({...chainStyleBase}),valid:()=>true};
   function humanInputs(p){
-    if(p.typed_provenance){const r=p.typed_provenance;return r.inputValue+' ± '+(r.inputSigma??T.mine_unknown)+' '+r.inputUnit+' · '+r.quantity+' · state '+(r.state||'unspecified')+(r.measurementId?' · '+r.measurementId:'')+(r.reference?' · '+r.reference:'');}
+    if(p.typed_provenance){const r=p.typed_provenance;return importedText(r,false,true)+' · '+r.quantity+' · state '+(r.state||'unspecified')+(r.measurementId?' · '+r.measurementId:'')+(r.reference?' · '+r.reference:'');}
     return MM.provenance(p.dependencyValue||p.valueObj,inputTable).map(x=>{
       const loaded=x.id.startsWith('loaded:')?inputTable.active.get(x.id.split(':')[1]):null;
       const r=M.get(Number(x.id.split(':').pop()));
@@ -1688,7 +1689,7 @@
     if(ownMatches&&ownControl.checked)for(const u of USER.typed.rows){
       if(!belongs(u.Z,u.N)||!inX(u.Z,u.N))continue;
       const r=centres.get(key(u.Z,u.N)),style=seriesMeta('mine');
-      plotPts.push({r,x:xv(u.Z,u.N),y:u.value,e:u.sigma,est:u.estimated,g:group(u.Z,u.N),series:'mine',styleKey:style.key,labels:[u.label||T.m_mine],source:style.name,typed_provenance:u,valueObj:{v:u.value*1000,e:u.sigma===null?null:u.sigma*1000,est:false,uncertainty_model:'user-reported standard uncertainty; unknown stays unknown; no covariance supplied'}});
+      plotPts.push({r,x:xv(u.Z,u.N),y:u.value,e:u.sigma,est:u.estimated,g:group(u.Z,u.N),series:'mine',styleKey:style.key,labels:[u.label||T.m_mine],source:style.name,typed_provenance:u,valueObj:{v:u.value*1000,e:u.sigma===null?null:u.sigma*1000,est:!!u.estimated,sigmaEst:!!u.sigmaEstimated,uncertainty_model:u.hypothetical?'Hypothetical user input; not a measurement; no covariance supplied':'user-reported standard uncertainty; unknown stays unknown; no covariance supplied'}});
     }
     // Direct isomer mass excess, separate from ground-state derived stencils.
     if(advanced&&pq.value==='me'&&isomerControl?.checked&&hasNewIsomer){
@@ -2060,10 +2061,10 @@
     }
     return o;
   }, "chart-of-nuclides-"+EDITION.year, 6);
-  const importedExportHead=['imported_value','imported_sigma','imported_unit','imported_state','imported_value_extrapolated','imported_label','imported_reference','imported_record_count'];
+  const importedExportHead=['imported_value','imported_sigma','imported_unit','imported_state','imported_value_extrapolated','imported_label','imported_reference','imported_record_count','imported_sigma_extrapolated','imported_source_kind','imported_scenario_id','imported_evaluated_value_raw','imported_evaluated_sigma_raw','imported_scenario_shift'];
   const importedExportRow=r=>{
     const k=key(r[0],r[1]),u=USER.selectedByCoordinate?.get(k),n=USER.byCoordinate?.get(k)?.length||0;
-    return u?[u.inputValue,u.inputSigma??'',u.inputUnit,u.state||'',!!u.estimated,u.label||USER.typed?.label||'',USER.typed?.reference||'',n]:['','','','','','','',n];
+    return u?[u.inputValue,u.inputSigma??'',u.inputUnit,u.state||'',!!u.estimated,u.label||USER.typed?.label||'',USER.typed?.reference||'',n,!!u.sigmaEstimated,u.sourceKind||'',u.scenarioId||'',u.evaluatedValueRaw?'raw:'+u.evaluatedValueRaw:'',u.evaluatedSigmaRaw?'raw:'+u.evaluatedSigmaRaw:'',u.scenarioShift??'']:['','','','','','','',n,'','','','','',''];
   };
   root.querySelector("[data-nc=csv]").onclick = () => X.csv([...csvHead(),"chart_quantity","chart_mass_surface","chart_layer","chart_theory_opacity","nz_gate_enabled","gate_N_min","gate_N_max","gate_Z_min","gate_Z_max",...importedExportHead], allRows().filter(pass).map(r=>[...csvRow(r),mode,r.importOnly?'':chartMassSource(r)==='ame'?EDITION.ame:chartMassSource(r),r.importOnly?'imported_only':r.mo?(theoryForeground()?"theory_only_background":"model_only"):(theoryForeground()?"evaluated_foreground":"catalogue"),theoryForeground()?theoryOpacity():1,nzGate.enabled,nzGate.nMin??"",nzGate.nMax??"",nzGate.zMin??"",nzGate.zMax??"",...importedExportRow(r)]), (EDITION.ame+"-"+EDITION.nubase).toLowerCase() + (filt === "all" ? "" : "-" + filt) + (src === "ame" ? "" : "-with-" + src));
   root.querySelector("[data-nc=video]").onclick = e => {
@@ -2742,9 +2743,9 @@
       }else if(source==='mine'){
         for(const [i,u] of (USER.parsed?.rows||[]).entries()){const r=M.get(key(u.Z,u.N));push('import:'+i,u.Z,u.N,r?String(u.Z+u.N)+r[2]:'Z='+u.Z+' N='+u.N,u.state||'',USER.typed?.label||'My Data',k=>{
           const name=USER.parsed.valueColumns[Number(k.slice(5))];if(!name)return null;
-          if(name===USER.column){const typed=USER.typed?.rows.find(x=>x.Z===u.Z&&x.N===u.N&&x.state===u.state&&String(x.measurementId||'')===String(u.measurementId||''));if(typed)return D(typed.inputValue,typed.inputSigma,typed.estimated,false,'Imported assigned value; covariance not supplied');}
+          if(name===USER.column){const typed=USER.typed?.rows.find(x=>x.Z===u.Z&&x.N===u.N&&x.state===u.state&&String(x.measurementId||'')===String(u.measurementId||''));if(typed)return D(typed.inputValue,typed.inputSigma,typed.estimated,typed.sigmaEstimated,typed.hypothetical?'Hypothetical input; not a measurement; covariance not supplied':'Imported assigned value; covariance not supplied');}
           const raw=u.raw?.[name];return raw!==undefined?C.measurement(raw,u.inlineSigmas?.[name]??null,'Imported value; covariance not supplied'):D(u.values[name],u.inlineSigmas?.[name]??null);
-        },USER.typed?.reference||'');}
+        },USER.typed?.reference||'',{sourceKind:u.raw?.source_kind||'',scenarioId:u.raw?.scenario_id||'',evaluatedValueRaw:u.raw?.evaluated_value||'',evaluatedSigmaRaw:u.raw?.evaluated_value_sigma||'',scenarioShift:u.raw?.scenario_shift??'',catalogueState:u.raw?.source_state_index!==undefined&&u.raw.source_state_index!==''?u.Z+'-'+u.N+'-'+u.raw.source_state_index:null,sourceLine:u.raw?.source_line||'',spinParity:u.raw?.spin_parity||''});}
       }else if(source==='chain'||source==='residual'){
         const points=source==='chain'?plotPts.concat(modPts):residualPts;
         for(const [i,p] of points.entries())push('chain:'+i,p.r[0],p.r[1],String(p.r[0]+p.r[1])+p.r[2],p.nuclearState||'g',p.source,k=>k==='value'?D(p.y,p.e,p.est,p.valueObj?.sigmaEst,p.valueObj?.uncertainty_model||'Current chain plot'):k==='sigma'?D(p.e):k==='x'?D(p.x,0):null,'',{catalogueState:p.nuclearStateId||null});

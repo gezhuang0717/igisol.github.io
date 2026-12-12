@@ -1,0 +1,58 @@
+name: Studio landscape visual proof
+on:
+  push:
+    branches:
+      - 'studio/**'
+    paths:
+      - 'static/js/nuclear-3d-*.js'
+      - 'static/css/nuclear-3d-studio.css'
+      - 'tests/nuclear_3d_visual_capture.py'
+      - 'tests/nuclear_3d_landscape.test.cjs'
+      - '.github/workflows/studio-visual-proof.yml'
+      - 'docs/nuclear-3d-studio/shared-assets.json'
+permissions:
+  contents: write
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Three numerical replays
+        run: |
+          set -euo pipefail
+          mkdir -p studio-visual-evidence
+          for i in 1 2 3; do node --test tests/nuclear_3d*.test.cjs | tee "studio-visual-evidence/node-pass-$i.txt"; done
+      - run: |
+          python -m pip install playwright==1.58.0
+          python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Actual renderer screenshot matrix
+        run: python tests/nuclear_3d_visual_capture.py --browser ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-visual-${{ matrix.browser }}
+          path: studio-visual-evidence/
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Preserve exact Chromium evidence on an isolated non-production branch
+        if: success() && matrix.browser == 'chromium'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f studio-visual-evidence
+          git commit -m "Archive exact R11 renderer screenshots [skip ci]"
+          git push origin HEAD:refs/heads/evidence/studio-${GITHUB_SHA:0:12}

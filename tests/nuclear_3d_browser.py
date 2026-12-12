@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Real browser acceptance of the shared 3D Studio, on a built tree or deployed site."""
-import argparse, csv, io, json, mimetypes, tempfile, zipfile, time
+import argparse, csv, io, json, mimetypes, tempfile, zipfile, time, os
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 from playwright.sync_api import sync_playwright
@@ -99,9 +99,27 @@ with sync_playwright() as pw:
             assert studio.locator("[data-studio=notation]").input_value()=="plusminus"
             assert studio.locator("[data-studio=showSigma]").is_checked()
             assert studio.locator("[data-studio=source]").input_value()=="ame"
+            assert studio.locator("[data-studio=scientificExample]").input_value()==""
+            assert studio.locator("[data-studio=examplePreset]").input_value()==""
             assert int(studio.get_attribute("data-studio-points"))>1000
-            loc=lambda n:studio.locator("[data-studio="+n+"]")
-            action=lambda n:studio.locator("[data-studio-action="+n+"]")
+            # Open only the relevant disclosure when testing an advanced control.
+            def reveal(selector):
+                item=studio.locator(selector)
+                item.evaluate("(e)=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
+                return item
+            loc=lambda n:reveal("[data-studio="+n+"]")
+            action=lambda n:reveal("[data-studio-action="+n+"]")
+            assert studio.locator("[data-studio-quick]").count()==1
+            assert studio.locator("[data-studio-advanced]").count()==1
+            assert not studio.locator("[data-studio-advanced]").evaluate("(e)=>e.open")
+            assert studio.evaluate("(e)=>{const q=e.querySelector('[data-studio-quick]'),p=e.querySelector('[data-studio-panels]'),a=e.querySelector('[data-studio-advanced]');return !!(q.compareDocumentPosition(p)&4)&&!!(p.compareDocumentPosition(a)&4)}")
+            assert studio.evaluate("(e)=>{const a=[...e.querySelectorAll('[data-studio]')].map(x=>x.dataset.studio);return a.length===new Set(a).size}")
+            assert studio.locator("[data-studio-mode-hint]").inner_text()
+            evidence=Path(os.environ.get("STUDIO_EVIDENCE_DIR","studio-ui-evidence"));evidence.mkdir(parents=True,exist_ok=True)
+            stem=path.strip("/").replace("/","-")+"-"+str(width)
+            studio.locator("[data-studio-quick]").screenshot(path=str(evidence/(stem+"-quick.png")))
+            studio.locator("[data-studio-canvas='0']").screenshot(path=str(evidence/(stem+"-initial.png")))
+            print("PASS R11.2 quick controls and plot-first arrangement",path,width,flush=True)
             # Exact AME overlays: independent wall/main/side placement without duplicate records.
             loc("ov-magic").evaluate("(e)=>e.closest('details').open=true")
             old=revision(studio);loc("ov-magic").check();ready(page,source="ame",after=old)
@@ -187,7 +205,7 @@ with sync_playwright() as pw:
             assert [int(x) for x in studio.locator("canvas[data-studio-canvas]").evaluate_all("(a)=>a.map(e=>e.dataset.points)")]==[2,2]
             loc("multi").uncheck();ready(page,3,1,source="local")
             # Three independent style/projection sweeps (one per page in this loop).
-            for plot_mode in ["scatter","lines","stems","surface","wireframe","hist3d","heat-count","heat-mean","heat-weighted","heat-median","heat-min","heat-max","heat-std","hist1d"]:
+            for plot_mode in ["scatter","lines","stems","surface","wireframe","hist3d","heat-count","heat-mean","heat-weighted","heat-median","heat-min","heat-max","heat-std","heat-sum","heat-value","hist1d"]:
                 loc("mode").select_option(plot_mode)
                 projection="3d" if plot_mode in ["stems","surface","wireframe","hist3d"] else "xy"
                 loc("plane").select_option(projection)
@@ -227,7 +245,14 @@ with sync_playwright() as pw:
             bins=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
             assert sum(int(x["count"]) for x in bins)==3
             assert all(x["base_x_column"]=="Z" and x["base_y_column"]=="value" for x in bins)
-            loc("histBase").select_option("xy");loc("histMetric").select_option("count")
+            loc("histBase").select_option("xy");loc("histMetric").select_option("value");loc("binMode").select_option("unit")
+            page.wait_for_function("()=>document.querySelector('[data-studio-canvas=\"0\"]').dataset.histMetric==='value'")
+            bins=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
+            assert sum(int(x["count"]) for x in bins)==3
+            assert any(x["value_status"]=="multiple" and x["height"]=="" for x in bins)
+            assert any(x["value_status"]=="single" and float(x["height"])==4 and float(x["height_sigma"])==.3 for x in bins)
+            studio.locator("[data-studio-canvas='0']").screenshot(path=str(evidence/(stem+"-exact-columns.png")))
+            loc("histMetric").select_option("count")
             action("nuclear-cells").click()
             for plane,pair in [("xy","N–Z"),("xz","N–A"),("yz","Z–A")]:
                 cv=studio.locator("[data-studio-projection='0-"+plane+"']")
@@ -429,6 +454,142 @@ with sync_playwright() as pw:
             root.locator("[data-nc=mine-clear]").click()
             assert not gate.is_checked()
             print("PASS N/Z gate, three background/drip cycles, invariant exports and unlisted lattice",path,flush=True)
+            # R11: actual page rendering, scientific example defaults, larger panels,
+            # exact source-cell values, independent projection camera and session.
+            evdir=Path("studio-page-evidence");evdir.mkdir(exist_ok=True)
+            stem=path.strip("/").replace("/","_")+"_"+str(width)
+            example_id="example:Literature_E2plus_NuDat3_78Ni_2019.csv"
+            old=revision(studio)
+            loc("examplePreset").select_option("e2region")
+            action("apply-example-preset").click()
+            ready(page,144,source=example_id,mode="hist3d",plane="3d",after=old)
+            assert loc("histMetric").input_value()=="value"
+            for k,expected in [("x","N"),("y","Z"),("z","value")]:
+                assert loc(k).locator("option:checked").text_content().split(" [")[0]==expected
+            rows=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
+            ni=next(r for r in rows if r.get("single_label")=="78Ni")
+            assert float(ni["height"])==2600 and float(ni["height_sigma"])==33,ni
+            assert float(ni["x_bin_width"])==float(ni["y_bin_width"])==1
+            main_canvas.screenshot(path=str(evdir/(stem+"_78Ni_region.png")),animations="disabled")
+            old=revision(studio)
+            loc("plotHeight").fill("720");loc("plotHeight").press("Tab")
+            ready(page,144,source=example_id,after=old)
+            assert main_canvas.evaluate("(e)=>e.height/Math.min(2,window.devicePixelRatio||1)")>=720
+            fit=json.loads(main_canvas.get_attribute("data-layout"))["fitFraction"]
+            assert max(fit.values())>.999 and max(fit.values())<1.00001
+            loc("sideBasis").select_option("nuclear");loc("sideMode").select_option("scatter")
+            loc("sideLayout").select_option("wide");loc("side-xy").check();loc("side-xz").check();loc("side-yz").check()
+            page.wait_for_function("()=>['xy','xz','yz'].every(q=>document.querySelector('[data-studio-projection=\"0-'+q+'\"]').dataset.camera)",timeout=30000)
+            cv=studio.locator("[data-studio-projection='0-xy']")
+            baseline_camera=json.loads(cv.get_attribute("data-camera"))
+            toolbar=studio.locator("[data-view-toolbar=xy]").first
+            toolbar.locator("[data-view-key='+']").click()
+            page.wait_for_function("(z)=>JSON.parse(document.querySelector('[data-studio-projection=\"0-xy\"]').dataset.camera).zoom>z",arg=baseline_camera["zoom"],timeout=30000)
+            assert json.loads(studio.locator("[data-studio-projection='0-xz']").get_attribute("data-camera"))["zoom"]==1
+            camera_saved=receipt(page,action("save-settings"))
+            assert b"camera.xy.zoom" in camera_saved and b"plotHeight" in camera_saved
+            toolbar.locator("[data-view-key='r']").click()
+            page.wait_for_function("()=>JSON.parse(document.querySelector('[data-studio-projection=\"0-xy\"]').dataset.camera).zoom===1")
+            old=revision(studio);loc("settings-file").set_input_files({"name":"r11-visual.txt","mimeType":"text/plain","buffer":camera_saved})
+            ready(page,144,source=example_id,after=old)
+            page.wait_for_function("()=>JSON.parse(document.querySelector('[data-studio-projection=\"0-xy\"]')?.dataset.camera||'{}').zoom>1",timeout=30000)
+            assert loc("plotHeight").input_value()=="720"
+            toolbar.locator("[data-view-key='r']").click()
+            page.wait_for_function("()=>JSON.parse(document.querySelector('[data-studio-projection=\"0-xy\"]').dataset.camera).zoom===1")
+            for q in ["xy","xz","yz"]:
+                studio.locator("[data-studio-projection='0-"+q+"']").screenshot(path=str(evdir/(stem+"_"+q+".png")),animations="disabled")
+            # R11.3: exact 2D marker/label switches must remain independent.
+            old=revision(studio)
+            loc("examplePreset").select_option("e2markers");action("apply-example-preset").click()
+            ready(page,144,source=example_id,mode="scatter",plane="xy",after=old)
+            for q in ["xy","xz","yz"]:
+                side=studio.locator("[data-studio-projection='0-"+q+"']")
+                page.wait_for_function("(q)=>{const e=document.querySelector('[data-studio-projection=\"0-'+q+'\"]');return e&&+e.dataset.highlightMarks===1&&+e.dataset.magicMarks>0&&+e.dataset.pointLabels>0;}",arg=q,timeout=30000)
+                side.screenshot(path=str(evdir/(stem+"_markers_"+q+".png")),animations="disabled")
+            baseline_n=studio.get_attribute("data-studio-points")
+            old=revision(studio);loc("labels-xy").uncheck();ready(page,144,source=example_id,after=old)
+            assert studio.locator("[data-studio-projection='0-xy']").get_attribute("data-point-labels")=="0"
+            assert int(studio.locator("[data-studio-projection='0-xz']").get_attribute("data-point-labels"))>0
+            old=revision(studio);loc("mark-xz").uncheck();ready(page,144,source=example_id,after=old)
+            assert studio.locator("[data-studio-projection='0-xz']").get_attribute("data-magic-marks")=="0"
+            assert int(studio.locator("[data-studio-projection='0-yz']").get_attribute("data-magic-marks"))>0
+            assert studio.get_attribute("data-studio-points")==baseline_n
+            old=revision(studio);loc("examplePreset").select_option("e2cells");action("apply-example-preset").click()
+            ready(page,144,source=example_id,mode="heat-value",plane="xy",after=old)
+            for q in ["xy","xz","yz"]:
+                side=studio.locator("[data-studio-projection='0-"+q+"']")
+                page.wait_for_function("(q)=>{const e=document.querySelector('[data-studio-projection=\"0-'+q+'\"]');return e&&+e.dataset.highlightMarks===1&&+e.dataset.magicMarks>0&&+e.dataset.pointLabels>0;}",arg=q,timeout=30000)
+                side.screenshot(path=str(evdir/(stem+"_cell_labels_"+q+".png")),animations="disabled")
+            print("PASS R11.3 physical plane annotations, independent switches, scatter and cell demos",path,width,flush=True)
+            # R11.4: main canvas composition, real 3D walls, independent controls and vector export.
+            old=revision(studio);loc("examplePreset").select_option("e2composite");action("apply-example-preset").click()
+            ready(page,144,source=example_id,mode="hist3d",plane="3d",after=old)
+            page.wait_for_function("()=>{const e=document.querySelector('[data-studio-canvas=\"0\"]');return e&&e.dataset.composite==='true'&&JSON.parse(e.dataset.compositeLayers||'[]').length===4;}",timeout=30000)
+            frames=json.loads(main_canvas.get_attribute("data-composite-layers"));assert [f["id"] for f in frames]==["main","xy","xz","yz"]
+            main_canvas.screenshot(path=str(evdir/(stem+"_composite_arranged.png")),animations="disabled")
+            baseline_n=studio.get_attribute("data-studio-points")
+            old=revision(studio);loc("composite-xz").uncheck();ready(page,144,source=example_id,after=old)
+            assert [f["id"] for f in json.loads(main_canvas.get_attribute("data-composite-layers"))]==["main","xy","yz"]
+            old=revision(studio);loc("composite-xz").check();loc("compositeLayout").select_option("free");loc("layer-dx-xy").fill("10");loc("layer-dx-xy").press("Tab");loc("layer-bg-xy").fill("0.5");loc("layer-bg-xy").press("Tab")
+            page.wait_for_function("()=>{const a=JSON.parse(document.querySelector('[data-studio-canvas=\"0\"]').dataset.compositeLayers||'[]');return a.length===4&&a.find(x=>x.id==='xy')?.background===0.5;}",timeout=30000)
+            assert studio.get_attribute("data-studio-points")==baseline_n
+            main_canvas.screenshot(path=str(evdir/(stem+"_composite_free.png")),animations="disabled")
+            loc("exportView").select_option("main")
+            vector=receipt(page,action("svg"))
+            assert all(('data-studio-layer="'+q+'"').encode() in vector for q in ["main","xy","xz","yz"]),vector[:500]
+            # Drag a visible projection and preserve the current composite viewport in SVG.
+            loc("dragTarget").select_option("xy");loc("dragLayers").check()
+            main_canvas.scroll_into_view_if_needed();box=main_canvas.bounding_box();assert box and box["width"]>0
+            old_x=float(loc("layer-dx-xy").input_value());page.mouse.move(box["x"]+box["width"]*.5,box["y"]+min(box["height"]*.4,100));page.mouse.down();page.mouse.move(box["x"]+box["width"]*.55,box["y"]+min(box["height"]*.4,100)+10,steps=4);page.mouse.up()
+            page.wait_for_function("(x)=>Number(document.querySelector(\'[data-studio=layer-dx-xy]\').value)>x",arg=old_x,timeout=30000)
+            dragged_x=loc("layer-dx-xy").input_value();loc("dragLayers").uncheck();loc("sharedLegend").check()
+            page.wait_for_function("()=>Object.values(JSON.parse(document.querySelector(\'[data-studio-canvas=\"0\"]\').dataset.compositeLegendOwners||\'{}\')).length===4",timeout=30000)
+            assert set(json.loads(main_canvas.get_attribute("data-composite-legend-owners")).values())=={"main"}
+            same_view=receipt(page,action("svg"));assert all(('data-studio-layer="'+q+'"').encode() in same_view for q in ["main","xy","xz","yz"])
+            saved=receipt(page,action("save-settings"));assert b"layer-dx-xy" in saved and b"compositeLayout" in saved and b"sharedLegend" in saved
+            old=revision(studio);loc("settings-file").set_input_files({"name":"r114-composite.txt","mimeType":"text/plain","buffer":saved});ready(page,144,source=example_id,after=old)
+            assert loc("layer-dx-xy").input_value()==dragged_x and loc("compositeLayout").input_value()=="free" and loc("sharedLegend").is_checked()
+            old=revision(studio);loc("examplePreset").select_option("e2walls");action("apply-example-preset").click();ready(page,144,source=example_id,mode="hist3d",plane="3d",after=old)
+            page.wait_for_function("()=>{const a=JSON.parse(document.querySelector('[data-studio-canvas=\"0\"]').dataset.projectedPointsByPlane||'{}');return a.xy===144&&a.xz===144&&a.yz===144;}",timeout=30000)
+            walls=json.loads(main_canvas.get_attribute("data-wall-positions"));assert [round(walls[q]["offset"],2) for q in ["xy","xz","yz"]]==[.05,.12,.19]
+            main_canvas.screenshot(path=str(evdir/(stem+"_walls.png")),animations="disabled")
+            old=revision(studio);loc("wall-size-xy").fill("3");loc("wall-size-xy").press("Tab");loc("wall-shape-xy").select_option("square");loc("wall-front-xy").check();loc("mainGeometry").uncheck();ready(page,144,source=example_id,after=old)
+            page.wait_for_function("()=>JSON.parse(document.querySelector(\'[data-studio-canvas=\"0\"]\').dataset.wallPositions||\'{}\').xy?.foreground===true",timeout=30000)
+            assert json.loads(main_canvas.get_attribute("data-wall-positions"))["xy"]["markerShape"]=="square"
+            assert studio.get_attribute("data-studio-points")=="144"
+            main_canvas.screenshot(path=str(evdir/(stem+"_walls_only.png")),animations="disabled")
+            print("PASS R11.4 combined one-canvas layers, controls, vector export, session and walls",path,width,flush=True)
+            # R11.6: optional scientific selector, verified target values and no-op empty option.
+            scientific=json.loads((Path(__file__).resolve().parents[1]/"static/data/examples/nudat3/scientific-presets.json").read_text(encoding="utf-8"))["presets"]
+            page.wait_for_function("(n)=>document.querySelector('[data-studio=scientificExample]').options.length===n",arg=len(scientific)+1,timeout=60000)
+            for preset in scientific[:5]+[p for p in scientific if p.get("scenario")]:
+                old=revision(studio);loc("scientificExample").select_option(preset["id"])
+                ready(page,source="example:"+preset["file"],mode=preset["mode"],plane="3d",after=old)
+                page.wait_for_function("(id)=>document.querySelector('[data-nc-studio]').dataset.studioScientificExample===id && document.querySelector('[data-nc-studio]').dataset.studioScientificTarget==='1'",arg=preset["id"],timeout=60000)
+                export=receipt(page,action("csv"))
+                found=[r for r in csv.DictReader(io.StringIO(export.decode("utf-8-sig"))) if r["nuclide"]==preset["target"]]
+                assert len(found)==1 and abs(float(found[0]["z_value"])-preset["expected"][0])<1e-7 and abs(float(found[0]["z_sigma"])-preset["expected"][1])<1e-7,(preset,found)
+                if preset.get("flags"):
+                    assert found[0]["z_value_extrapolated"]==str(preset["flags"][0]).lower()
+                if preset.get("scenario"):
+                    assert found[0]["source_kind"]=="User-defined hypothetical (not a measurement)"
+                    assert found[0]["state"]==preset["scenario"]["state"]
+                    assert found[0]["z_sigma_extrapolated"]=="false"
+                    assert found[0]["scenario_id"]==preset["id"]
+                    assert found[0]["evaluated_value_raw"]=="raw:"+str(preset["scenario"]["baseline"][0])+"#"
+                    assert found[0]["evaluated_sigma_raw"]=="raw:"+str(preset["scenario"]["baseline"][1])+"#"
+                    assert float(found[0]["scenario_shift_keV"])==preset["expected"][0]-preset["scenario"]["baseline"][0]
+                if width>=850:main_canvas.screenshot(path=str(evdir/(stem+"_science_"+preset["id"]+".png")),animations="disabled")
+                before=studio.evaluate("(e)=>Object.fromEntries([...e.querySelectorAll('[data-studio]')].filter(x=>x.type!=='file'&&x.dataset.studio!=='scientificExample').map(x=>[x.dataset.studio,x.type==='checkbox'?x.checked:x.value]))")
+                rev=revision(studio);loc("scientificExample").select_option("")
+                after_settings=studio.evaluate("(e)=>Object.fromEntries([...e.querySelectorAll('[data-studio]')].filter(x=>x.type!=='file'&&x.dataset.studio!=='scientificExample').map(x=>[x.dataset.studio,x.type==='checkbox'?x.checked:x.value]))")
+                assert before==after_settings and revision(studio)==rev
+            print("PASS R11.7 five scientific examples plus two user scenarios, source values and empty no-op",path,width,flush=True)
+            # Full source remains available; capture the wider even-even example.
+            old=revision(studio);loc("examplePreset").select_option("e2");action("apply-example-preset").click()
+            ready(page,649,source=example_id,mode="hist3d",plane="3d",after=old)
+            main_canvas.screenshot(path=str(evdir/(stem+"_78Ni_landscape.png")),animations="disabled")
+            print("PASS R11 actual page screenshots, direct literature height, resized panels and saved independent camera",path,width,flush=True)
             assert not errors,errors
             assert studio.evaluate("(e)=>e.scrollWidth<=e.clientWidth+4"),"Studio horizontal overflow"
             print("PASS Studio browser case",path,width,"3 reversible format cycles, weighted bins, multi-panel cohort, exports and restored local session",flush=True)
@@ -464,7 +625,16 @@ with sync_playwright() as pw:
             assert studio.locator("[data-studio=sideLegend]").is_checked()
             assert studio.locator("[data-studio=equalNuclear]").is_checked()
             assert not page.locator("[name=nc-nz-gate]").is_checked()
+            # Verify actual localized scenario options, not only the generic labels.
+            if not studio.evaluate("(e)=>e.open"):studio.locator("summary").first.click()
+            ready(page,source="ame")
+            localized_presets=json.loads((Path(__file__).resolve().parents[1]/"static/data/examples/nudat3/scientific-presets.json").read_text(encoding="utf-8"))["presets"]
+            page.wait_for_function("(n)=>document.querySelector('[data-studio=scientificExample]').options.length===n",arg=len(localized_presets)+1,timeout=60000)
+            selection=studio.locator("[data-studio=scientificExample]")
+            assert selection.input_value()==""
+            for p in (q for q in localized_presets if q.get("scenario")):
+                assert selection.locator("option[value='"+p["id"]+"']").text_content()==p["labels"][language]
             assert not errors,errors
-            print("PASS Studio language controls",language,width,flush=True)
+            print("PASS Studio language controls and scenario labels",language,width,flush=True)
         finally:context.close()
     browser.close()

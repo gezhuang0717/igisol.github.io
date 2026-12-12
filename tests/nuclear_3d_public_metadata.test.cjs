@@ -11,3 +11,15 @@ test('public example metadata excludes internal preparation narrative and preser
 });
 
 test('measurement status and DOI survive raw numeric export',()=>{const d=C.importTable('Z,N,value,sigma,doi,evidence,assignment_status\n50,66,0,0.1,10.1234/example,provisional_compilation,as_reported');const p=C.prepare(d.rows,{keys:['c0','c1','c2']});const [h,row]=C.exportRows(p,['Z','N','ME'],['','','keV'],['linear','linear','linear']);assert.equal(row[h.indexOf('reference')],'10.1234/example');assert.equal(row[h.indexOf('publication_status')],'provisional_compilation');assert.equal(row[h.indexOf('z_value')],0);});
+
+
+test('public scientific catalogue uses official citations without exposing personal repository URLs',()=>{
+ const base='static/data/examples/nudat3/';
+ for(const name of ['scientific-presets.json','catalogue.csv','catalogue.txt'])assert.doesNotMatch(fs.readFileSync(base+name,'utf8'),/github\.com\/gezhuang0717/i,name);
+ const cfg=JSON.parse(fs.readFileSync(base+'scientific-presets.json','utf8'));
+ assert.equal(cfg.inputs['tools/data/ame2026/rct1.mas26'].source_url,'https://www.anl.gov/phy/reference/ame-2026-rct1mas26');
+ assert.equal(cfg.inputs['tools/data/ame2026/nubase.mas26'].source_url,'https://www.anl.gov/phy/reference/nubase-2026-nubasemas26');
+ const scenarios=cfg.presets.filter(p=>p.scenario);assert.equal(scenarios.length,2);
+ const cat=C.readTable(fs.readFileSync(base+'catalogue.csv','utf8')),ix=Object.fromEntries(cat.header.map((k,i)=>[k,i]));
+ for(const p of scenarios){const row=cat.rows.find(r=>r[ix.filename]===p.file);assert.ok(row);assert.equal(row[ix.source],p.scenario.baseline_url);assert.match(p.scenario.baseline_url,/^https:\/\/www\.anl\.gov\/phy\/reference\//);}
+});

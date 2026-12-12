@@ -1,0 +1,3 @@
+id	nuclide	state	unit	evaluated_value_raw	evaluated_sigma_raw	scenario_value	scenario_sigma	shift	sigma_ratio	sigma_reduction_percent	baseline_url
+sn100_s2n_user	100Sn	g	keV	32291#	557#	32100	32	-191	17.40625000	94.25493716	https://github.com/gezhuang0717/gezhuang0717.github.io/blob/67e152400ffacdd7429be7012f3161a629f791db/tools/data/ame2026/rct1.mas26#L1205
+ag94_isomer_user	94Ag	m	keV	1350#	400#	950	45	-400	8.88888889	88.75000000	https://github.com/gezhuang0717/gezhuang0717.github.io/blob/67e152400ffacdd7429be7012f3161a629f791db/tools/data/ame2026/nubase.mas26#L1632
