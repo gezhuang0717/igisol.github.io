@@ -101,6 +101,10 @@ def shared_lab_acceptance(page,temp):
         primary.check()
         mirror_style.select_option("parentheses")
         assert "(" in cell.inner_text() and primary_style.input_value()=="parentheses"
+    mirror_style.select_option("plusminus")
+    mirror.uncheck()
+    chart.locator("[data-nc-reset-display]").click()
+    assert primary.is_checked() and primary_style.input_value()=="parentheses" and mirror_style.input_value()=="parentheses"
     after=csv_check(get_download(page,chart.locator("[data-nc=pcsv]"),temp,"global-unc-after",".csv"),["value","uncertainty","series"])
     assert before==after,"Notation changed numerical export"
     table.evaluate("(e)=>e.open=false")
@@ -155,6 +159,10 @@ def shared_lab_acceptance(page,temp):
         if kind=="chart":
             chart.locator("[name=nc-search]").fill("116Sn")
             chart.locator("[name=nc-search]").press("Enter")
+        chart.locator("[name=nc-mine-show-uncertainty]").check()
+        chart.locator("[name=nc-mine-uncertainty-notation]").select_option("plusminus")
+        if kind=="chart": chart.locator("[name=nc-mine-show-uncertainty]").uncheck()
+        chart.locator("[name=nc-err]").set_checked(kind=="chart")
         with page.context.expect_page(timeout=15000) as opened:
             chart.locator("[data-workspace-open="+kind+"]").click()
         child=opened.value
@@ -164,9 +172,15 @@ def shared_lab_acceptance(page,temp):
             child.wait_for_function("()=>{const p=document.querySelector('canvas.nc-plot:not(.nc-residual)');return p.dataset.selectedNuclide==='116Sn'&&p.dataset.selectedAmePoint==='true'&&Number(p.dataset.modelPoints)>0}",timeout=60000)
             assert child.locator("[data-model-series=frdm2012]").is_checked()
             assert "workspace="+kind in child.url
+            child.wait_for_function("(visible)=>document.querySelector('#nuclide-chart').dataset.uncertaintyVisible===visible",arg="false" if kind=="chart" else "true")
+            assert child.locator("[name=nc-mine-uncertainty-notation]").input_value()=="plusminus"
+            assert child.locator("[name=nc-err]").is_checked()==(kind=="chart")
+            assert chart.locator("[name=nc-mine-show-uncertainty]").is_checked()==(kind!="chart")
             print("PASS real independent native window",width,kind,child.url,flush=True)
         finally: child.close()
     page.set_viewport_size({"width":1200,"height":900})
+    chart.locator("[data-nc-reset-display]").click()
+    chart.locator("[name=nc-err]").check()
     measured.locator("[data-mass=clear]").click()
 
 

@@ -135,3 +135,15 @@ test('Rescale to whole fits actual selected points and leaves chain selection in
   assert.ok(points.every(p=>p.y-(p.e||0)>=domain.y0&&p.y+(p.e||0)<=domain.y1));
  }
 });
+
+// R2: the plotted marker and the selectable marker must be the same.
+test('marker offsets are respected for all series at coincident coordinates',()=>{
+ const p=[{x:50,y:7,series:'ame'},{x:50,y:7,series:'loaded'}],g=C.geometry({x0:49,x1:51,y0:6,y1:8},960,480),offset=q=>q.series==='loaded'?.25:-.25;
+ for(let i=0;i<3;i++){assert.equal(C.nearest(p,g.px(49.75),g.py(7),g,5,offset),p[0]);assert.equal(C.nearest(p,g.px(50.25),g.py(7),g,5,offset),p[1]);assert.equal(C.nearest(p,g.px(50),g.py(7),g,5,offset),null);}
+});
+test('plot state resolves only a coordinate-matched authenticated state ID',()=>{
+ const states=new Map([['50-66-1',{id:'50-66-1',Z:50,N:66}]]);
+ assert.equal(C.catalogueState({r:[50,66,'Sn'],nuclearStateId:'50-66-1'},states),'50-66-1');
+ assert.equal(C.catalogueState({r:[50,65,'Sn'],nuclearStateId:'50-66-1'},states),null);
+ assert.equal(C.catalogueState({r:[50,66,'Sn'],nuclearState:'m'},states),null);
+});

@@ -66,7 +66,8 @@ function windowURL(route,base,id,snapshot={},kind="chart",chainOverride){
    const v=k==="chain"&&chainOverride?chainOverride:snapshot[k];
    if(typeof v==="string"&&/^[a-zA-Z0-9_+-]{1,40}$/.test(v)&&v!=="mine")u.searchParams.set("ws-"+k,v);
  }
- for(const k of ["axes","isomer","classes","precision"])if(typeof snapshot[k]==="boolean")u.searchParams.set("ws-"+k,snapshot[k]?"1":"0");
+ for(const k of ["axes","isomer","classes","precision","sigma","errorbars"])if(typeof snapshot[k]==="boolean")u.searchParams.set("ws-"+k,snapshot[k]?"1":"0");
+ if(["parentheses","plusminus"].includes(snapshot.notation))u.searchParams.set("ws-notation",snapshot.notation);
  if(snapshot.colour&&snapshot.colour!=="mine"){const style=validStyle(snapshot.style);if(style)u.searchParams.set("ws-style",JSON.stringify(style));}
  const models=Array.isArray(snapshot.models)?[...new Set(snapshot.models.filter(k=>typeof k==='string'&&/^[a-zA-Z0-9_-]{1,32}$/.test(k)))].slice(0,20):[];
  if(models.length)u.searchParams.set('ws-models',models.join(','));
@@ -109,6 +110,8 @@ function snapshot(kind){
  const s={evaluation:root.dataset.activeEvaluation||"2026",...(root.zgWorkspaceSnapshot?.(kind)||{}),models:[...root.querySelectorAll('[data-model-series]:checked')].map(e=>e.dataset.modelSeries),ame:!!q('[data-series=ame]')?.checked};
  for(const [k,n] of Object.entries(valueParams))s[k]=named(n)?.value;
  for(const [k,selector] of Object.entries({axes:"[name=nc-axis-scale]",isomer:"[name=nc-isomark]",classes:"[name=nc-classes]",precision:"[data-nc-precision-toggle]"})){const el=q(selector);if(el&&!el.disabled)s[k]=el.checked;}
+ const sigma=q("[name=nc-mine-show-uncertainty]"),notation=q("[name=nc-mine-uncertainty-notation]"),err=q("[name=nc-err]");
+ if(sigma)s.sigma=sigma.checked;if(notation)s.notation=notation.value;if(err)s.errorbars=err.checked;
  return s;
 }
 // SHARED_LAB_NATIVE_POPUP_20261209: native target=_blank links avoid script-only popup failures.
@@ -225,6 +228,9 @@ if(["chart","plot"].includes(params.get("workspace"))){
    }
    if(params.get("ws-colour")===named("nc-colour")?.value){try{restoreStyle(validStyle(JSON.parse(params.get("ws-style")||"null")));}catch(_){}}
    restorePrecision(params.get("ws-precision"));
+   const sigma=params.get("ws-sigma"),notation=params.get("ws-notation"),bars=params.get("ws-errorbars"),err=named("nc-err");
+   if((sigma==="0"||sigma==="1")&&["parentheses","plusminus"].includes(notation))root.zgSetUncertaintyDisplay?.(sigma==="1",notation);
+   if(err&&!err.disabled&&(bars==="0"||bars==="1")&&err.checked!==(bars==="1"))err.click();
    const models=(params.get('ws-models')||'').split(',').filter(k=>/^[a-zA-Z0-9_-]{1,32}$/.test(k)).slice(0,20);
    const modelRoot=q('.nc-model-series');
    const restoreModels=()=>{if(!modelRoot||!modelRoot.querySelector('[data-model-series]'))return false;for(const el of modelRoot.querySelectorAll('[data-model-series]'))if(models.includes(el.dataset.modelSeries)&&!el.checked)el.click();return true;};

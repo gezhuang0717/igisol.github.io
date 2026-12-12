@@ -24,14 +24,20 @@
     const py = y => height - B - (y - extent.y0) / (extent.y1 - extent.y0) * (height - B - T);
     return { L, R, T, B, right: width - R, bottom: height - B, px, py, clampY: y => Math.max(T, Math.min(height - B, py(y))) };
   }
-  function nearest(points, x, y, geom, radius = 24) {
+  function nearest(points, x, y, geom, radius = 24, offset = () => 0) {
     let found = null, distance = radius ** 2;
     for (const p of points.filter(valid)) {
-      const dx = geom.px(p.x) - x, dy = geom.clampY(p.y) - y;
-      const d = dx * dx + dy * dy;
-      if (d <= distance && geom.px(p.x) >= geom.L && geom.px(p.x) <= geom.right) { found = p; distance = d; }
+      const baseX=geom.px(p.x), shift=Number(offset(p)), markerX=geom.px(p.x+shift);
+      if(!Number.isFinite(markerX)||baseX<geom.L||baseX>geom.right||markerX<geom.L||markerX>geom.right)continue;
+      const dx=markerX-x,dy=geom.clampY(p.y)-y,d=dx*dx+dy*dy;
+      if(d<=distance){found=p;distance=d;}
     }
     return found;
+  }
+  // Resolve only exact, coordinate-matched evaluated nuclear-state identifiers.
+  function catalogueState(point,states){
+    const s=point?.nuclearStateId&&states?.get(point.nuclearStateId);
+    return s&&point.r&&s.Z===point.r[0]&&s.N===point.r[1]?s.id:null;
   }
   const connects = (a, b, step = 1) => a && b && a.g === b.g && a.series === b.series && b.x - a.x === step;
   function lineSegments(points){
@@ -138,7 +144,7 @@
   function paintMarker(c,shape,x,y,r,color,open=false,background='#fff'){
     markerPath(c,shape,x,y,r);c.fillStyle=open?background:color;c.strokeStyle=color;c.fill();c.stroke();
   }
-  const api = { chainExtent, geometry, nearest, connects, lineSegments, revisedSegments, seriesShift, mergeDuplicateInputs, rangeFor, zoomExtent, panExtent, chartFit, composition, experimentalFilter, experimentalBands, residualStyle, markers, markerPath, paintMarker };
+  const api = { chainExtent, geometry, nearest, catalogueState, connects, lineSegments, revisedSegments, seriesShift, mergeDuplicateInputs, rangeFor, zoomExtent, panExtent, chartFit, composition, experimentalFilter, experimentalBands, residualStyle, markers, markerPath, paintMarker };
   host.ZGChainPlot = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

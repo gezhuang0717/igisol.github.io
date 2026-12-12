@@ -1,0 +1,17 @@
+{
+  "schema": "shared-nuclide-release-v1",
+  "revision": "20261212-r2",
+  "source_commit": "3431649bf8900ff8be9f6aa63e052419ed5e265f",
+  "files": {
+    "data/nuclide_chart_labels.yaml": "2fa8fb07b447422a15ec46eb7be3e85fe3382975",
+    "layouts/_shortcodes/nuclide-chart.html": "dd3996b302a6bb3f8479212a8ed0cde3dc282cf1",
+    "static/data/ame2026-mass-full.txt": "599310803ed9103db03ebd3c133d8b5320ded417",
+    "static/data/ame2026-mass-rounded.txt": "7014a722b8fd379c80cc8a2ab2a9bd8fade7ab29",
+    "static/data/nuclear-references2026-reviewed.json": "67e723ac4e92fe3d6b9307a5cb17016cd19ee9e8",
+    "static/js/ame-display-precision.js": "8f318ce166da6fb98e08d207c8671199761c7c24",
+    "static/js/chain-plot.js": "0e549e8f100d5e62d18cc2b7b7b2e8d0b0e6fd00",
+    "static/js/chart-workspace.js": "f22d8c74b92bc537f57d1cdae73aa181a5f106e1",
+    "static/js/measured-masses-ui.js": "ee5655ff07805193441abc0f7479e8e24de9d907",
+    "static/js/nuclide-chart.js": "cc7e7fc8081ab9e21e95defb27c5514978efc7dc"
+  }
+}
