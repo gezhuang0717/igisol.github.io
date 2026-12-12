@@ -677,7 +677,7 @@ async function loadExample(id){
    }
   }catch(e){note+=' · Reference comparison unavailable.';}
  }
- return {...d,edition:'snapshot',availability:'source snapshot',precision:'source',note,reference:p.source||'',observableLabel:p.filename.includes('E2plus')?'E(2₁⁺)':({'UserScenario_100Sn_S2n.csv':'S₂ₙ · user-defined scenario (not measured)','UserScenario_94mAg_Ex.csv':'Eₓ · user-defined scenario (not measured)','AME2026_S2n_scientific_example.csv':'S₂ₙ','NUBASE2026_first_long_lived_isomer.csv':'First eligible isomer Eₓ','LiveChart_ground_state_magnetic_moment.csv':'Magnetic moment μ','LiveChart_ground_state_charge_radius.csv':'RMS charge radius'})[p.filename]||p.label.replace(/^NuDat 3 · /,'')};
+ return {...d,edition:'snapshot',availability:'source snapshot',precision:'source',note,reference:p.source||'',observableLabel:p.filename.includes('E2plus')?'E(2₁⁺)':({'AME2026_dVpn_94Ag_region.csv':'δVₚₙ · AME2026-derived','Literature_94Ag_dVpn_ft_2026.csv':'δVₚₙ · ft-estimated 94Ag ground-state mass (not directly measured)','UserScenario_100Sn_S2n.csv':'S₂ₙ · user-defined scenario (not measured)','UserScenario_94mAg_Ex.csv':'Eₓ · user-defined scenario (not measured)','AME2026_S2n_scientific_example.csv':'S₂ₙ','NUBASE2026_first_long_lived_isomer.csv':'First eligible isomer Eₓ','LiveChart_ground_state_magnetic_moment.csv':'Magnetic moment μ','LiveChart_ground_state_charge_radius.csv':'RMS charge radius'})[p.filename]||p.label.replace(/^NuDat 3 · /,'')};
 }
 
 const comparisonSpec={
