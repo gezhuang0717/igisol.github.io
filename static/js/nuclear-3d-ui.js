@@ -269,7 +269,15 @@ for(const plane of ['xy','xz','yz']){
 check('mark-3d',words('Overlay markers in 3D','三维叠加标记'),true,projectionControls);
 check('mark-walls',words('Overlay markers on walls','壁面叠加标记'),true,projectionControls);
 check('heatOverlay',words('Exact overlay coordinates over heatmaps','热图上标注原始坐标'),false,projectionControls);
-projectionControls.append(mk('small',{text:words('3D walls follow the current X/Y/Z axes. Physical N–Z, N–A and Z–A side views use the same selected records and the panel Z observable; inconsistent or missing nuclear coordinates are excluded. Offset walls and exact marker rings are guides, not new records. Main and separate-view colour bars are independent; the separate-view and wall-marker master switches preserve each plane’s choice. A per-view style can override the default.','三维壁面沿用当前 X/Y/Z 轴；物理 N–Z、N–A、Z–A 独立图使用相同记录与面板 Z 变量，排除缺失或不一致的核坐标。偏移壁面及标记为辅助显示，不新增记录。主图和各独立图色标分别设置；独立图色标和壁面标记总开关保留各平面选择。各视图可覆盖默认样式。')}));
+const projectionHelpSuffix=({
+ en:'Main and separate-view colour bars are independent; the separate-view and wall-marker master switches preserve each plane’s choice. A per-view style can override the default.',
+ zh:'主图和各独立图色标分别设置；独立图色标和壁面标记总开关保留各平面选择。各视图可覆盖默认样式。',
+ fi:'Pääkuvan ja erillisten näkymien väripalkit ovat riippumattomia. Erillisten näkymien väripalkkien ja seinämerkkien pääkytkimet säilyttävät kunkin tason valinnan. Näkymäkohtainen tyyli voi ohittaa oletustyylin.',
+ de:'Die Farbbalken der Hauptansicht und der separaten Ansichten sind unabhängig. Die Hauptschalter für separate Farbbalken und Wandmarker behalten die Auswahl jeder Ebene bei. Ein ansichtsspezifischer Stil kann den Standardstil überschreiben.',
+ ja:'主図と独立した各ビューのカラーバーは個別に設定できます。独立ビューのカラーバーと壁面マーカーの全体スイッチは、各平面の選択を保持します。ビューごとの形式で既定の形式を上書きできます。',
+ fr:'Les barres de couleurs de la vue principale et des vues séparées sont indépendantes. Les commandes générales des barres séparées et des marqueurs de paroi conservent le choix de chaque plan. Un style propre à chaque vue peut remplacer le style par défaut.'
+})[lang]||'Main and separate-view colour bars are independent; the separate-view and wall-marker master switches preserve each plane’s choice. A per-view style can override the default.';
+projectionControls.append(mk('small',{text:words('3D walls follow the current X/Y/Z axes. Physical N–Z, N–A and Z–A side views use the same selected records and the panel Z observable; inconsistent or missing nuclear coordinates are excluded. Offset walls and exact marker rings are guides, not new records.','三维壁面沿用当前 X/Y/Z 轴；物理 N–Z、N–A、Z–A 独立图使用相同记录与面板 Z 变量，排除缺失或不一致的核坐标。偏移壁面及标记为辅助显示，不新增记录。')+' '+projectionHelpSuffix}));
 select('histAxis',t(64),[['0','X'],['1','Y'],['2','Z']],'2',style);
 select('palette',words('Colour palette','颜色方案'),Object.keys(C.palettes).map(k=>[k,k]),defaults.palette,style);
 select('marker',t(61),['circle','square','triangle','diamond'].map(k=>[k,k]),defaults.marker,style);
@@ -688,7 +696,7 @@ async function init(){
 
 host.addEventListener('toggle',()=>{if(host.open){if(!ready)init();else if(!prepared.length&&!loading)changeSource(false);else scheduleRender();}});
 new MutationObserver(()=>{if(host.open&&!ready)init();}).observe(root,{attributes:true,attributeFilter:['data-chart-ready']});
-host.dataset.studioVersion='20261212-r10';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
+host.dataset.studioVersion='20261212-r10.1';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
 if(host.open)init();
 }
 function start(){try{mountStudio();}catch(e){const h=document.querySelector('[data-nc-studio]');if(h){h.dataset.studioState='error';h.dataset.studioPhase='mount';h.dataset.studioError=String(e?.message||e);const p=h.querySelector('[data-studio-content]');if(p)p.textContent='Nuclear Studio initialization failed: '+h.dataset.studioError;}console.error('Nuclear Studio mount:',e);}}
