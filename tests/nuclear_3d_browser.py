@@ -75,7 +75,7 @@ def receipt(page, action):
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     for path,width in [("lab/",1200),("zh-hans/lab/",390),("CoN_PT/",850)]:
-        context=browser.new_context(viewport={"width":width,"height":920},accept_downloads=True,service_workers="block")
+        context=browser.new_context(viewport={"width":width,"height":920},has_touch=width<500,accept_downloads=True,service_workers="block")
         if args.built:context.route("**/*",serve)
         page=context.new_page();errors=[]
         page.on("pageerror",lambda e:(errors.append(str(e)),print('STUDIO PAGEERROR',str(e),flush=True)))
@@ -101,6 +101,35 @@ with sync_playwright() as pw:
             assert int(studio.get_attribute("data-studio-points"))>1000
             loc=lambda n:studio.locator("[data-studio="+n+"]")
             action=lambda n:studio.locator("[data-studio-action="+n+"]")
+            # Exact AME overlays: independent wall/main/side placement without duplicate records.
+            loc("ov-magic").evaluate("(e)=>e.closest('details').open=true")
+            old=revision(studio);loc("ov-magic").check();ready(page,source="ame",after=old)
+            loc("side-xy").check();loc("wall-xz").check()
+            main_canvas=studio.locator("canvas[data-studio-canvas='0']")
+            side_canvas=studio.locator("canvas[data-studio-projection='0-xy']")
+            page.wait_for_function("()=>Number(document.querySelector('[data-studio-projection=\"0-xy\"]').dataset.overlayMarks)>0 && Number(document.querySelector('[data-studio-canvas=\"0\"]').dataset.wallMarks)>0",timeout=30000)
+            n=int(main_canvas.get_attribute("data-points"))
+            assert int(side_canvas.get_attribute("data-points"))==n
+            for _ in range(3):
+                loc("mark-xy").uncheck()
+                page.wait_for_function("()=>document.querySelector('[data-studio-projection=\"0-xy\"]').dataset.overlayMarks==='0'")
+                assert int(main_canvas.get_attribute("data-wall-marks"))>0
+                loc("mark-xy").check()
+                page.wait_for_function("()=>Number(document.querySelector('[data-studio-projection=\"0-xy\"]').dataset.overlayMarks)>0")
+            loc("side-xy").uncheck();loc("wall-xz").uncheck()
+            old=revision(studio);loc("ov-magic").uncheck();ready(page,source="ame",after=old)
+            # Authenticated existing example: actual lazy catalogue load and a saved-source round trip.
+            example="example:JYFLTRAP_Ag95_96_96m_97_mass_excess_2024.csv"
+            page.wait_for_function("(id)=>[...document.querySelector('[data-studio=source]').options].some(o=>o.value===id)",arg=example,timeout=60000)
+            loc("source").select_option(example);ready(page,source=example)
+            example_before=receipt(page,action("csv"))
+            example_session=receipt(page,action("save-settings"))
+            loc("source").select_option("ame");ready(page,source="ame")
+            loc("settings-file").set_input_files({"name":"example.txt","mimeType":"text/plain","buffer":example_session})
+            ready(page,source=example)
+            page.wait_for_function("()=>document.querySelector('[data-nc-studio]').dataset.studioState==='ready'",polling=100)
+            assert receipt(page,action("csv"))==example_before
+            print("PASS Studio overlay locations and example source round trip",path,flush=True)
             loc("local-text").evaluate("(e)=>e.closest('details').open=true")
             loc("local-text").fill(fixture);old=revision(studio);action("apply-local").click()
             ready(page,3,source="local",after=old)
@@ -115,6 +144,7 @@ with sync_playwright() as pw:
             raw=receipt(page,action("bins-csv"))
             bins=list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
             assert sum(int(x["count"]) for x in bins)==3
+            assert all(x["x_bin_mode"].startswith("integer-") and x["y_bin_mode"].startswith("integer-") for x in bins)
             assert sum(int(x["weightCount"]) for x in bins)==2
             assert abs(float(next(x for x in bins if x["count"]=="2")["weightedMean"])-1)<1e-12
             assert next(x for x in bins if x["count"]=="1")["weightedMean"]==""
@@ -160,8 +190,66 @@ with sync_playwright() as pw:
                 elif kind=="svg":assert b"<svg" in data and b"NaN" not in data
                 elif kind=="png":assert data.startswith(b"\x89PNG\r\n\x1a\n")
                 else:assert data.startswith(b"%PDF-")
+            # R8: physical coordinate planes, signed columns, colourbar visibility and export.
+            loc("binMode").select_option("unit")
+            loc("mode").select_option("hist3d");loc("histMetric").select_option("weightedMean")
+            ready(page,3,mode="hist3d",plane="3d")
+            for _ in range(3):
+                loc("legend").uncheck()
+                page.wait_for_function("()=>document.querySelector('[data-studio-canvas=\"0\"]').dataset.colourBarVisible==='false'",polling=100)
+                assert b'<svg' in receipt(page,action("bar-svg"))
+                scale_rows=list(csv.DictReader(io.StringIO(receipt(page,action("bar-csv")).decode("utf-8-sig"))))
+                assert len(scale_rows)==257
+                assert float(scale_rows[0]["value"])<=float(scale_rows[-1]["value"])
+                loc("legend").check()
+                page.wait_for_function("()=>document.querySelector('[data-studio-canvas=\"0\"]').dataset.colourBarVisible==='true'",polling=100)
+            signed_text=receipt(page,action("bins-csv")).decode("utf-8-sig")
+            signed_reader=csv.DictReader(io.StringIO(signed_text));signed=list(signed_reader)
+            assert len(signed_reader.fieldnames)==len(set(signed_reader.fieldnames)),signed_reader.fieldnames
+            assert sum(int(x["count"]) for x in signed)==3
+            assert len([x for x in signed if x["height"]==""])==1
+            assert abs(float(next(x for x in signed if x["count"]=="2")["height"])-1)<1e-12
+            loc("histMetric").select_option("mean");loc("histBase").select_option("xz")
+            page.wait_for_function("()=>document.querySelector('[data-studio-canvas=\"0\"]').dataset.histMetric==='mean'",polling=100)
+            bins=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
+            assert sum(int(x["count"]) for x in bins)==3
+            assert all(x["base_x_column"]=="Z" and x["base_y_column"]=="value" for x in bins)
+            loc("histBase").select_option("xy");loc("histMetric").select_option("count")
+            action("nuclear-cells").click()
+            for plane,pair in [("xy","N–Z"),("xz","N–A"),("yz","Z–A")]:
+                cv=studio.locator("[data-studio-projection='0-"+plane+"']")
+                page.wait_for_function("(q)=>document.querySelector('[data-studio-projection=\"0-'+q+'\"]').dataset.coordinatePlane.includes('–')",arg=plane,polling=100)
+                assert cv.get_attribute("data-coordinate-plane")==pair
+                assert cv.get_attribute("data-points")=="3"
+                loc("exportView").select_option(plane)
+                rows=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
+                assert sum(int(x["count"]) for x in rows)==3
+                assert all(float(x["x_bin_width"])==1 and float(x["y_bin_width"])==1 for x in rows)
+                assert all(x["base_x_column"]==pair[0] and x["base_y_column"]==pair[-1] for x in rows)
+                points=list(csv.DictReader(io.StringIO(receipt(page,action("csv")).decode("utf-8-sig"))))
+                assert len(points)==3 and all(x["x_column"]==pair[0] and x["y_column"]==pair[-1] for x in points)
+            loc("sideMode").select_option("hist3d");loc("histMetric").select_option("mean")
+            loc("exportView").select_option("xz")
+            assert b'<svg' in receipt(page,action("svg"))
+            loc("sideLegend").uncheck();loc("barOrientation").select_option("vertical")
+            assert b'<svg' in receipt(page,action("bar-svg"))
+            assert receipt(page,action("bar-png")).startswith(b"\x89PNG\r\n\x1a\n")
+            loc("sideLegend").check();loc("sideBasis").select_option("axes");loc("sideMode").select_option("scatter")
+            loc("histMetric").select_option("count");loc("exportView").select_option("main")
+            for q in ["xy","xz","yz"]:loc("side-"+q).uncheck()
+            loc("mode").select_option("scatter");loc("plane").select_option("yz");ready(page,3,mode="scatter",plane="yz")
+            assert list(csv.DictReader(io.StringIO(receipt(page,action("csv")).decode("utf-8-sig"))))==before
+            print("PASS R8 integer physical projections, signed height statistics and independent colourbar exports",path,flush=True)
+            # Save the new geometry/style options and verify exported physical size.
+            loc("margin").fill("0.12");loc("margin").press("Tab")
+            loc("binMode").select_option("unit")
+            loc("side-xy").check();loc("side-xz").check();loc("wall-yz").check();loc("mark-xz").uncheck()
+            loc("wallOffset").fill("0.15");loc("wallOffset").press("Tab");loc("sideBasis").select_option("nuclear");loc("sideMode").select_option("heat-count");loc("sideLegend").uncheck()
+            loc("exportView").select_option("xy");loc("template").select_option("nature-single")
+            svg=receipt(page,action("svg"))
+            assert b'width="89mm"' in svg and b'<text ' in svg and b'NaN' not in svg
             settings=receipt(page,action("save-settings"))
-            assert b"local_table" in settings
+            assert b"local_table" in settings and b"binMode" in settings and b"wall-yz" in settings
             old=revision(studio);action("clear-local").click();ready(page,source="ame",after=old)
             loc("settings-file").set_input_files({"name":"studio-session.txt","mimeType":"text/plain","buffer":settings})
             ready(page,3,1,source="local")
@@ -170,6 +258,35 @@ with sync_playwright() as pw:
             ready(page,3,1,source="local")
             assert loc("source").input_value()=="local"
             assert loc("weight").input_value()=="c4"
+            assert loc("margin").input_value()=="0.12" and loc("binMode").input_value()=="unit"
+            assert loc("side-xy").is_checked() and loc("side-xz").is_checked() and loc("wall-yz").is_checked()
+            assert not loc("mark-xz").is_checked() and loc("exportView").input_value()=="xy"
+            assert loc("template").input_value()=="nature-single"
+            assert loc("wallOffset").input_value()=="0.15" and loc("sideBasis").input_value()=="nuclear" and loc("sideMode").input_value()=="heat-count" and not loc("sideLegend").is_checked()
+            assert b'width="89mm"' in receipt(page,action("svg"))
+            # The input is a real editable element; test keyboard focus, letter mapping and on-screen buttons.
+            action("keyboard").click();assert loc("shortcut-input").evaluate("(e)=>document.activeElement===e")
+            loc("shortcut-input").fill("x");ready(page,3,plane="xy")
+            action("key-3d").click();ready(page,3,plane="3d")
+            if width<500:
+                m=studio.locator("canvas[data-studio-canvas='0']");m.scroll_into_view_if_needed()
+                m.tap(position={"x":35,"y":50});m.tap(position={"x":35,"y":50})
+                assert loc("shortcut-input").is_visible()
+            action("keyboard-close").click()
+            root.locator("[data-mobile-shortcuts=chart] [data-shortcut=keyboard]").click()
+            field=root.locator("[data-shortcut-input=chart]")
+            assert field.evaluate("(e)=>document.activeElement===e")
+            magic=root.locator("[data-opt=magic]");prior=magic.is_checked();field.fill("m");assert magic.is_checked()!=prior
+            field.fill("m");assert magic.is_checked()==prior
+            root.locator("[data-mobile-shortcuts=chart] [data-shortcut=close]").click()
+            root.locator("[data-mobile-shortcuts=chain] [data-shortcut=keyboard]").click()
+            chain_field=root.locator("[data-shortcut-input=chain]");err=root.locator("[name=nc-err]")
+            prior=err.is_checked();chain_field.fill("e");assert err.is_checked()!=prior
+            chain_field.fill("e");assert err.is_checked()==prior
+            root.locator("[data-mobile-shortcuts=chain] [data-shortcut=close]").click()
+            # Disable extra panels for the subsequent existing coordinate-gate stress test.
+            loc("side-xy").uncheck();loc("side-xz").uncheck();loc("wall-yz").uncheck();loc("sideBasis").select_option("axes");loc("sideMode").select_option("scatter");loc("sideLegend").check();loc("exportView").select_option("main")
+            print("PASS Studio saved figure options, publication SVG and touch/keyboard controls",path,flush=True)
             # Overall coordinate gate: exact inclusive selection, three reversible cycles.
             gate=root.locator("[name=nc-nz-gate]")
             canvas=root.locator("canvas.nc-canvas")

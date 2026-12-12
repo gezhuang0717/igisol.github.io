@@ -22,3 +22,12 @@
 .ns-detail{border:1px solid var(--zg-border,#8795a744);border-radius:.5rem;padding:.55rem;margin-top:.55rem;font-size:.86em}
 .ns-detail p{margin:.25rem 0}
 @media(max-width:700px){.ns-panels.ns-multi{grid-template-columns:minmax(0,1fr)}.ns-field{flex-basis:9rem}}
+
+/* More room for axes; side panels and shortcuts remain usable on narrow phones. */
+.ns-panels{gap:1rem}.ns-panel{padding:.65rem;overflow:hidden}.ns-panel-title{padding:.35rem .4rem}.ns-panel canvas{margin:.25rem auto .5rem;box-sizing:border-box}.ns-side-views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:.6rem;min-width:0}.ns-side-panel{min-width:0;border:1px solid var(--zg-border,#8795a744);border-radius:.5rem;padding:.25rem}.ns-side-panel[hidden]{display:none}.ns-shortcut-bar{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.6rem 0;padding:.45rem;border:1px solid var(--zg-border,#8795a744);border-radius:.5rem}.ns-shortcut-bar button{min-height:44px;min-width:44px;touch-action:manipulation}.ns-shortcut-bar input{min-width:0;max-width:100%;width:100%;font-size:16px;box-sizing:border-box}.ns-shortcut-bar small{flex:1 1 100%;overflow-wrap:anywhere}.ns-shortcut-bar [hidden]{display:none!important}@media(max-width:700px){[data-nc-studio]{padding:.35rem}.ns-panel{padding:.3rem}.ns-panels.ns-multi{grid-template-columns:minmax(0,1fr)}.ns-side-views{grid-template-columns:minmax(0,1fr)}}
+
+[data-mobile-shortcuts] button{font-size:.84em}[data-mobile-shortcuts] input{min-height:44px}
+
+/* R8: independent nuclear views and room for optional legends. */
+.ns-side-views{gap:.9rem}.ns-side-panel{min-width:0;padding:.4rem;border:1px solid var(--zg-border,#8795a744);border-radius:.5rem}.ns-side-panel[hidden]{display:none!important}.ns-panel canvas{max-width:100%;height:auto}.ns-shortcut-bar button{min-height:44px}.ns-shortcut-bar input{font-size:16px}.ns-side-panel .ns-panel-title{overflow-wrap:anywhere}
+@media(max-width:700px){.ns-side-views{grid-template-columns:minmax(0,1fr)}}
