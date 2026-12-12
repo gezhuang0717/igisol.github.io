@@ -40,3 +40,25 @@ All rows now carry explicit observable `quantity` (s2n or ex) and `scenario_id`.
 The full Traps Node suite caught a missing document language property in its existing popup harness. Use a safe English fallback and add an actual card regression for hypothetical inputs and global uncertainty visibility. Studio detail uses the normal uncertainty formatter; the six-language browser smoke gate checks both scenario option labels and the exact 15+1 option count. The scientific numbers and source data are unchanged.
 
 完整 Traps Node 回归发现旧弹窗测试环境缺少文档语言属性。新增安全回退及真实弹窗测试，假设值与原评价值分别显示，隐藏误差时遵循全局设置。六语浏览器检查两个新增示例标签及准确的 15+1 个选项。科学数据不变。
+
+
+## R11.8.2 public citation and privacy-gate recovery / 公开引用及发布检查修复
+
+The full website gate on R11.8.1 (Actions run [49014891394](https://github.com/gezhuang0717/gezhuang0717.github.io/actions/runs/49014891394)) rejected repository-internal URLs in the public example catalogue, not scientific numbers or the source data. Keep the existing privacy rule unchanged. Public URLs now point to the official AME2026/NUBASE2026 reference documents (Chinese Phys. C 50, 120002–120003 and 120001), IAEA LiveChart, NNDC NuDat or the corresponding published DOI. The original source-commit and input Git blob hashes remain unchanged. The precise repository recovery URLs below are repository documentation, not public website assets.
+
+| Original pinned repository source | Public citation destination |
+|---|---|
+| https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/tools/data/ame2026/rct1.mas26 | https://www.anl.gov/phy/reference/ame-2026-rct1mas26 |
+| https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/tools/data/ame2026/nubase.mas26 | https://www.anl.gov/phy/reference/nubase-2026-nubasemas26 |
+| https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/research-cache/nuclear-properties-compact.json | https://nucleus.iaea.org/Pages/livechart-of-nuclides-av.aspx |
+| https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/Literature_E2plus_NuDat3_78Ni_2019.csv | https://doi.org/10.1038/s41586-019-1155-x |
+| https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/NuDat3_R42_energy_ratio.csv | https://www.nndc.bnl.gov/nudat3/ |
+| https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/NuDat3_Q_alpha.csv | https://www.nndc.bnl.gov/nudat3/ |
+| https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/NuDat3_Q_beta_minus.csv | https://www.nndc.bnl.gov/nudat3/ |
+| https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/NuDat3_binding_energy_per_nucleon.csv | https://www.nndc.bnl.gov/nudat3/ |
+| https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/JYFLTRAP_Ag95_96_96m_97_mass_excess_2024.csv | https://doi.org/10.1103/PhysRevLett.133.132503 |
+| https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/NuDat3_quadrupole_deformation_beta2.csv | https://www.nndc.bnl.gov/nudat3/ |
+| https://github.com/gezhuang0717/gezhuang0717.github.io/blob/67e152400ffacdd7429be7012f3161a629f791db/tools/data/ame2026/rct1.mas26#L1205 | https://www.anl.gov/phy/reference/ame-2026-rct1mas26 |
+| https://github.com/gezhuang0717/gezhuang0717.github.io/blob/67e152400ffacdd7429be7012f3161a629f791db/tools/data/ame2026/nubase.mas26#L1632 | https://www.anl.gov/phy/reference/nubase-2026-nubasemas26 |
+
+中文：R11.8.1 完整发布检查失败的原因是三份公开目录文件含个人 GitHub 仓库链接，而非科学数值错误。保持隐私检查规则不变，仅将公开引用改为官方 AME2026/NUBASE2026、IAEA、NNDC 或出版论文链接；以上保留完整 Git 溯源记录及原始输入哈希。此项修正不修改核数据、场景值、绘图逻辑或其他功能。完整发布与真实网站验证仍需检查对应提交的 CI。

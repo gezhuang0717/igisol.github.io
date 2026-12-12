@@ -5,45 +5,45 @@
   "inputs": {
     "tools/data/ame2026/rct1.mas26": {
       "git_blob_sha1": "a7065bc1a215556b1a1219d6f0d51c51ceefc120",
-      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/tools/data/ame2026/rct1.mas26"
+      "source_url": "https://www.anl.gov/phy/reference/ame-2026-rct1mas26"
     },
     "tools/data/ame2026/nubase.mas26": {
       "git_blob_sha1": "e8f6a92a8668543a1a2fcd92d9ed6f4d04056dbf",
-      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/tools/data/ame2026/nubase.mas26"
+      "source_url": "https://www.anl.gov/phy/reference/nubase-2026-nubasemas26"
     },
     "static/data/research-cache/nuclear-properties-compact.json": {
       "git_blob_sha1": "e6a4daf3db171ce600208ef87cb7e45c89537a38",
-      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/research-cache/nuclear-properties-compact.json"
+      "source_url": "https://nucleus.iaea.org/Pages/livechart-of-nuclides-av.aspx"
     }
   },
   "existing_inputs": [
     {
       "path": "static/data/examples/nudat3/Literature_E2plus_NuDat3_78Ni_2019.csv",
-      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/Literature_E2plus_NuDat3_78Ni_2019.csv"
+      "source_url": "https://doi.org/10.1038/s41586-019-1155-x"
     },
     {
       "path": "static/data/examples/nudat3/NuDat3_R42_energy_ratio.csv",
-      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/NuDat3_R42_energy_ratio.csv"
+      "source_url": "https://www.nndc.bnl.gov/nudat3/"
     },
     {
       "path": "static/data/examples/nudat3/NuDat3_Q_alpha.csv",
-      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/NuDat3_Q_alpha.csv"
+      "source_url": "https://www.nndc.bnl.gov/nudat3/"
     },
     {
       "path": "static/data/examples/nudat3/NuDat3_Q_beta_minus.csv",
-      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/NuDat3_Q_beta_minus.csv"
+      "source_url": "https://www.nndc.bnl.gov/nudat3/"
     },
     {
       "path": "static/data/examples/nudat3/NuDat3_binding_energy_per_nucleon.csv",
-      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/NuDat3_binding_energy_per_nucleon.csv"
+      "source_url": "https://www.nndc.bnl.gov/nudat3/"
     },
     {
       "path": "static/data/examples/nudat3/JYFLTRAP_Ag95_96_96m_97_mass_excess_2024.csv",
-      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/JYFLTRAP_Ag95_96_96m_97_mass_excess_2024.csv"
+      "source_url": "https://doi.org/10.1103/PhysRevLett.133.132503"
     },
     {
       "path": "static/data/examples/nudat3/NuDat3_quadrupole_deformation_beta2.csv",
-      "source_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/a6a5488b386ce1665e11b8d2562f1b11bedf1fe8/static/data/examples/nudat3/NuDat3_quadrupole_deformation_beta2.csv"
+      "source_url": "https://www.nndc.bnl.gov/nudat3/"
     }
   ],
   "presets": [
@@ -467,7 +467,7 @@
           557
         ],
         "state": "g",
-        "baseline_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/67e152400ffacdd7429be7012f3161a629f791db/tools/data/ame2026/rct1.mas26#L1205",
+        "baseline_url": "https://www.anl.gov/phy/reference/ame-2026-rct1mas26",
         "baseline_label": "AME2026 rct1.mas26 line 1205",
         "input_date": "2026-12-12",
         "kind": "user_defined_hypothetical",
@@ -527,7 +527,7 @@
           400
         ],
         "state": "m",
-        "baseline_url": "https://github.com/gezhuang0717/gezhuang0717.github.io/blob/67e152400ffacdd7429be7012f3161a629f791db/tools/data/ame2026/nubase.mas26#L1632",
+        "baseline_url": "https://www.anl.gov/phy/reference/nubase-2026-nubasemas26",
         "baseline_label": "NUBASE2026 nubase.mas26 line 1632",
         "input_date": "2026-12-12",
         "kind": "user_defined_hypothetical",
