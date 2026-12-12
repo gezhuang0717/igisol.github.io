@@ -47,3 +47,16 @@ R3 Actions run 48977091866 produced a timeout despite its Chromium diagnostics r
 
 ## R5 unified browser gate
 Preserves all R4 point-provenance and weight-status assertions, plus source- and revision-aware DOM polling and a complete 14-mode sweep on each desktop/mobile/CoN_PT case. This candidate intentionally retains both preceding branch histories. Production acceptance is not implied by this record.
+
+## R6 optional chart coordinate gate and visual layers (candidate)
+- N/Z gate is initially off; integer inclusive limits, blank endpoints open. Invalid edits retain the last valid selection. Gate applies to chart, chain, Studio and their selected scientific exports, never to the full input mass tables used by separation-energy and drip-boundary calculations.
+- Checked by default: mass-source background boxes in My Data, missing-value boxes, and the master switch for already selected drip lines. They affect presentation only. Individual Sₙ, S₂ₙ, Sₚ and S₂ₚ selections remain unchanged when master is off.
+- Optional unlisted lattice outlines require all four finite bounds and at most 40,000 lattice sites; no artificial masses, uncertainties, records or interpolation are created. Imported-only points are marked † and exported distinctly with blank reference masses. Valid zero values are retained. The evaluated/theoretical coverage and imported data are separate.
+- Added repeated pure coordinate/layer tests and browser assertions for all three existing routes, invariant physical quantities, source switches, invalid gates and actual exports. Release acceptance requires successful exact-commit CI; source implementation does not prove deployment.
+
+## R7 multidimensional and mobile extension (candidate)
+- Opt-in shared chart N/Z gate, independent Studio N/Z/A and two value/absolute-value/sigma gates; state-label filter, colour scale classes and explicit primary-colour class gate. Complete mass stencils are retained. The class filter freezes its boundaries before selecting rows. No-data remains distinct from zero.
+- Optional XY/XZ/YZ wall shadows and separate 2D scatter, chain and heatmap panels; same cohort, no duplicate scientific records. Composite SVG and PNG exports. All 14 existing styles retained.
+- Four-sided adjustable margins, taller default canvas, fit after camera rotation, collision-aware labels and independent title/legend spaces. Three repeated geometry sweeps passed 33,963 assertions before the final histogram refinements; those refinements are included in the new full CI gate.
+- Touch buttons and double-tap input for chart, chain, residual and Studio; touch drag and multi-pointer gestures do not count as taps. Browser verifies focus and shortcut dispatch, not actual iOS keyboard behavior. Native target=_blank popup preserves public source settings; private rows are excluded.
+- Fifteen example recipes, including four published JYFLTRAP examples, audited AME comparison and current chain/residual. All original source bytes preserved. Candidate not claimed deployed until the complete CI suite passes.
