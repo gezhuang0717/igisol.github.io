@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Real browser acceptance of the shared 3D Studio, on a built tree or deployed site."""
-import argparse, csv, io, json, mimetypes, tempfile, time, zipfile
+import argparse, csv, io, json, mimetypes, tempfile, zipfile, time
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 from playwright.sync_api import sync_playwright
@@ -37,30 +37,34 @@ def diagnostics(page):
               scripts:[...document.scripts].filter(x=>/nuclear-3d/.test(x.src)).map(x=>x.src)};
     }""")
 
-def ready(page, count=None, panels=None):
-    """Poll the observable committed UI state, not the browser animation clock.
-
-    Optional expected counts are checked in Python; an error state fails immediately.
-    Requiring positive rendered points prevents an empty panel from passing.
+def ready(page, count=None, panels=None, *, source=None, mode=None, plane=None, after=None, timeout=120):
+    """Poll the actual DOM over the Playwright protocol, independent of RAF scheduling.
+    Fail explicitly on an error, and require a fresh revision when an action changes data.
     """
-    deadline = time.monotonic() + 120.0
-    while True:
-        evidence = diagnostics(page)
-        state = evidence.get("studio") or {}
-        if state.get("studioState") == "error":
-            raise AssertionError(evidence)
-        points = int(state.get("studioPoints") or 0)
-        actual_panels = int(state.get("studioPanels") or 0)
-        rendered = int(state.get("studioRendered") or 0)
-        if (state.get("studioState") == "ready" and points > 0
-                and rendered > 0 and actual_panels > 0
-                and (count is None or points == count)
-                and (panels is None or actual_panels == panels)):
-            return evidence
-        if time.monotonic() >= deadline:
-            print("STUDIO WAIT DIAGNOSTICS", json.dumps(evidence, ensure_ascii=False), flush=True)
-            raise AssertionError("Studio readiness criteria not met")
-        time.sleep(0.1)
+    deadline=time.monotonic()+timeout
+    last={}
+    while time.monotonic()<deadline:
+        last=diagnostics(page)
+        data=last.get("studio") or {}
+        if data.get("studioState")=="error":
+            raise AssertionError(last)
+        if (data.get("studioState")=="ready"
+            and int(data.get("studioPoints") or 0)>0
+            and int(data.get("studioRendered") or 0)>0
+            and int(data.get("studioPanels") or 0)>0
+            and (count is None or int(data.get("studioPoints") or 0)==count)
+            and (panels is None or int(data.get("studioPanels") or 0)==panels)
+            and (source is None or last.get("source")==source)
+            and (mode is None or data.get("studioMode")==mode)
+            and (plane is None or data.get("studioPlane")==plane)
+            and (after is None or int(data.get("studioRevision") or 0)>after)):
+            return last
+        time.sleep(.15)
+    print("STUDIO WAIT DIAGNOSTICS",json.dumps(last,ensure_ascii=False),flush=True)
+    raise AssertionError("Studio DOM did not satisfy requested state: "+repr((count,panels,source,mode,plane,after)))
+
+def revision(studio):
+    return int(studio.get_attribute("data-studio-revision") or 0)
 
 def receipt(page, action):
     with page.expect_download(timeout=60000) as ev:action.click()
@@ -89,7 +93,7 @@ with sync_playwright() as pw:
             assert studio.get_attribute('data-studio-mounted')=='true',diagnostics(page)
             if not studio.evaluate('(e)=>e.open'):studio.locator('summary').first.click()
             assert studio.evaluate('(e)=>e.open'),diagnostics(page)
-            ready(page)
+            ready(page,source="ame")
             print('PASS Studio initial source',path,json.dumps(diagnostics(page),ensure_ascii=False),flush=True)
             assert studio.locator("[data-studio=notation]").input_value()=="plusminus"
             assert studio.locator("[data-studio=showSigma]").is_checked()
@@ -98,14 +102,16 @@ with sync_playwright() as pw:
             loc=lambda n:studio.locator("[data-studio="+n+"]")
             action=lambda n:studio.locator("[data-studio-action="+n+"]")
             loc("local-text").evaluate("(e)=>e.closest('details').open=true")
-            loc("local-text").fill(fixture);action("apply-local").click()
-            page.wait_for_function("document.querySelector('[data-nc-studio] [data-studio=source]').value==='local'")
-            ready(page,3)
+            loc("local-text").fill(fixture);old=revision(studio);action("apply-local").click()
+            ready(page,3,source="local",after=old)
             for name,value in [("x","c0"),("y","c1"),("z","c2"),("weight","c4")]:
-                loc(name).select_option(value);ready(page,3)
+                old=revision(studio)
+                if loc(name).input_value()!=value:
+                    loc(name).select_option(value);ready(page,3,source="local",after=old)
+                else:ready(page,3,source="local")
             loc("bins").fill("2");loc("bins").press("Tab")
             loc("mode").select_option("heat-weighted");loc("plane").select_option("xy")
-            page.wait_for_function("document.querySelector('[data-nc-studio]').dataset.studioMode==='heat-weighted'")
+            ready(page,3,mode="heat-weighted",plane="xy")
             raw=receipt(page,action("bins-csv"))
             bins=list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
             assert sum(int(x["count"]) for x in bins)==3
@@ -128,15 +134,23 @@ with sync_playwright() as pw:
             assert all(row['weight_column']=='w' and row['panel']=='1' for row in before),before
             assert before[0]['z_raw_value_token']=='raw:-2',before[0]
             loc("mode").select_option("hist3d")
-            page.wait_for_function("document.querySelector('[data-nc-studio]').dataset.studioMode==='hist3d'")
+            ready(page,3,mode="hist3d",plane="3d")
             loc("mode").select_option("scatter")
             loc("plane").select_option("yz")
-            page.wait_for_function("document.querySelector('[data-nc-studio]').dataset.studioPlane==='yz'")
+            ready(page,3,mode="scatter",plane="yz")
             after=list(csv.DictReader(io.StringIO(receipt(page,action("csv")).decode("utf-8-sig"))))
             assert before==after,"Plot style altered numerical data"
-            loc("multi").check();loc("extra1").select_option("c5");ready(page,2,2)
+            loc("multi").check();loc("extra1").select_option("c5");ready(page,2,2,source="local")
             assert [int(x) for x in studio.locator("canvas[data-studio-canvas]").evaluate_all("(a)=>a.map(e=>e.dataset.points)")]==[2,2]
-            loc("multi").uncheck();ready(page,3,1)
+            loc("multi").uncheck();ready(page,3,1,source="local")
+            # Three independent style/projection sweeps (one per page in this loop).
+            for plot_mode in ["scatter","lines","stems","surface","wireframe","hist3d","heat-count","heat-mean","heat-weighted","heat-median","heat-min","heat-max","heat-std","hist1d"]:
+                loc("mode").select_option(plot_mode)
+                projection="3d" if plot_mode in ["stems","surface","wireframe","hist3d"] else "xy"
+                loc("plane").select_option(projection)
+                ready(page,3,mode=plot_mode,plane=projection)
+                assert studio.locator("canvas[data-studio-canvas]").count()==1
+            loc("mode").select_option("scatter");loc("plane").select_option("yz");ready(page,3,mode="scatter",plane="yz")
             for kind in ["xlsx","svg","png","pdf"]:
                 data=receipt(page,action(kind))
                 if kind=="xlsx":
@@ -148,9 +162,12 @@ with sync_playwright() as pw:
                 else:assert data.startswith(b"%PDF-")
             settings=receipt(page,action("save-settings"))
             assert b"local_table" in settings
-            action("clear-local").click();ready(page)
+            old=revision(studio);action("clear-local").click();ready(page,source="ame",after=old)
             loc("settings-file").set_input_files({"name":"studio-session.txt","mimeType":"text/plain","buffer":settings})
-            ready(page,3,1)
+            ready(page,3,1,source="local")
+            # Restoring the source is not equivalent to restoring the saved controls.
+            page.wait_for_function("document.querySelector('[data-nc-studio] [data-studio=weight]').value==='c4'",polling=100,timeout=30000)
+            ready(page,3,1,source="local")
             assert loc("source").input_value()=="local"
             assert loc("weight").input_value()=="c4"
             assert not errors,errors

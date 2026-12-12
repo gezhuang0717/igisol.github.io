@@ -44,3 +44,6 @@ Point CSV/TXT/XLSX exports retain panel number, catalogue-state identifier, sour
 
 ## R4 browser acceptance polling correction
 R3 Actions run 48977091866 produced a timeout despite its Chromium diagnostics recording `studioState=ready`, `studioPoints=3723`, `studioRendered=3723`, one panel, loaded model/example catalogues, and zero page errors. This proves initial rendering on the built English Lab page, not complete acceptance. The readiness helper now directly polls the recorded state from Python with a monotonic deadline; it requires positive rendered points, exact optional point/panel counts, and fails immediately on an error state. The original predicate's precise timeout cause is not established. All original interaction, numerical and export assertions remain in place.
+
+## R5 unified browser gate
+Preserves all R4 point-provenance and weight-status assertions, plus source- and revision-aware DOM polling and a complete 14-mode sweep on each desktop/mobile/CoN_PT case. This candidate intentionally retains both preceding branch histories. Production acceptance is not implied by this record.
