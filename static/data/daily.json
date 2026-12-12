@@ -91,6 +91,81 @@
       "verification_status": "feed-collected"
     },
     {
+      "date": "2026-12-12",
+      "type": "news",
+      "title": "Light can be tied into bright, complex knots",
+      "summary": "When light passes through a rippling pool of water, it can form bright patterns called \"caustics,\" where many light rays converge. Caustics can also be arranged into tied loops—but until now, these \"optical knots\" have traced dark or dim lines, making them difficult to…",
+      "url": "https://phys.org/news/2026-12-bright-complex.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-12",
+      "collected_at": "2026-12-12",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-12",
+      "type": "news",
+      "title": "A chemical strategy for controlling magnetic orientation in solid-state materials",
+      "summary": "Controlling the orientation of magnetism in materials is essential for developing versatile magnetic technologies, including memory devices and sensors. A key property governing this behavior is magnetic anisotropy, which determines the preferred orientation of atomic magnetic…",
+      "url": "https://phys.org/news/2026-12-chemical-strategy-magnetic-solid-state.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-11",
+      "collected_at": "2026-12-12",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-12",
+      "type": "news",
+      "title": "How nature creates patterns that seem to defy Newton's third law",
+      "summary": "From the hexagonal cells of honeycombs to the spiraling scales of pinecones, nature is full of mesmerizing patterns that can be explained by math. But scientists have struggled to explain the complex patterns formed by moving groups of the same species, such as a flock of…",
+      "url": "https://phys.org/news/2026-12-nature-patterns-defy-newton-law.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-12",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-12",
+      "type": "news",
+      "title": "The best way to build tiny structures: A new mathematical guide to self-assembly",
+      "summary": "New modeling published in PNAS by mathematicians at the University of British Columbia is leading to a better understanding of self-assembly, with the potential to guide the design of DNA-based nanostructures for drug delivery and nanoscale computing.",
+      "url": "https://phys.org/news/2026-12-tiny-mathematical.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-12",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-12",
+      "type": "news",
+      "title": "Weak magnetic fields trigger visible changes in frog tadpoles, study finds",
+      "summary": "Scientists at the University of Calgary have discovered that weak magnetic fields can change the number of pigment cells around the eyes of frog tadpoles. This provides new evidence for a leading theory behind one of biology's unsolved questions.",
+      "url": "https://phys.org/news/2026-12-weak-magnetic-fields-trigger-visible.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-12",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-12-11",
       "type": "job",
       "title": "Postdoctoral Fellow – Quantum Sensing for Experimental Nuclear and Neutrino Physics — Queen's U., Kingston, McDonald Inst., Canada",
@@ -14233,7 +14308,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-12T07:50:15+00:00",
+    "checked_at": "2026-12-12T23:12:44+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
@@ -14257,7 +14332,7 @@
         "source": "APS Physics — news",
         "status": "PASS",
         "matched": 23,
-        "new": 1
+        "new": 0
       },
       {
         "source": "Phys.org — nuclear physics",
@@ -14297,9 +14372,8 @@
       },
       {
         "source": "GANIL news",
-        "status": "PASS",
-        "matched": 10,
-        "new": 0
+        "status": "FAILED",
+        "error": "<urlopen error timed out>"
       },
       {
         "source": "ECT* news & workshops",
