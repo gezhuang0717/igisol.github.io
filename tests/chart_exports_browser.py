@@ -221,7 +221,11 @@ def selected_range_fit_acceptance(page,temp):
             assert control("xscale").input_value()=="manual"
             if action=="button":chart.locator("[data-plot=fit]").click()
             elif action=="Home":canvas.focus();page.keyboard.press("Home")
-            else:canvas.dblclick(position={"x":120,"y":100})
+            else:
+                canvas.dblclick(position={"x":120,"y":100})
+                field=chart.locator('[data-plot-shortcut-input="chain"]')
+                field.wait_for(state="visible");field.fill("g");field.press("Enter")
+                chart.locator('[data-plot-shortcut-dialog="chain"]').wait_for(state="hidden")
             after=read_points("fit-"+name+"-"+action)
             actual=extent(after)
             assert all(math.isclose(a,b,abs_tol=1e-10) for a,b in zip(expected,actual)),(name,action,expected,actual)

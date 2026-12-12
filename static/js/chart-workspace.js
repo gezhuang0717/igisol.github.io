@@ -76,7 +76,77 @@ function windowURL(route,base,id,snapshot={},kind="chart",chainOverride){
  u.hash="nuclide-chart";
  return u.href;
 }
-const api={keys,old,names,labels,keyOf,windowURL,valueParams,validStyle};
+
+/* Exact textual shortcuts support on-screen keyboards and IME. No global interception. */
+function normalizeShortcut(text){
+ const raw=String(text??'').trim().toLowerCase().replace(/−/g,'-').replace(/＋/g,'+').replace(/\s*\+\s*/g,'+');
+ const aliases={'←':'arrowleft','→':'arrowright','↑':'arrowup','↓':'arrowdown','left':'arrowleft','right':'arrowright','up':'arrowup','down':'arrowdown','plus':'+','minus':'-','=':'+'};
+ return aliases[raw]||raw;
+}
+function commandForText(commands,text){
+ const k=normalizeShortcut(text);if(!k)return null;
+ return commands.find(c=>[c.key,...(c.aliases||[])].some(x=>normalizeShortcut(x)===k))||commands.find(c=>normalizeShortcut(c.id)===k||normalizeShortcut(c.label)===k)||null;
+}
+function tapRecognizer(delay=450,radius=34,maxMove=12){
+ const active=new Map();let last=null,multi=false;
+ const start=(id,x,y,t)=>{if(active.has(id))return;active.set(id,{x,y,t,moved:false});if(active.size>1){multi=true;last=null;}};
+ const move=(id,x,y)=>{const a=active.get(id);if(a&&Math.hypot(x-a.x,y-a.y)>maxMove)a.moved=true;};
+ const end=(id,x,y,t,cancel=false)=>{
+  const a=active.get(id);if(!a)return false;move(id,x,y);active.delete(id);
+  const clean=!cancel&&!multi&&!a.moved&&t-a.t>=0&&t-a.t<=500;
+  if(!active.size)multi=false;
+  if(!clean){last=null;return false;}
+  const hit=last&&t-last.t>=0&&t-last.t<=delay&&Math.hypot(x-last.x,y-last.y)<=radius;
+  last=hit?null:{x,y,t};return !!hit;
+ };
+ return {start,move,end};
+}
+function bindShortcutSurface(el,open){
+ if(!el||el.dataset.shortcutSurface==='true')return;
+ el.dataset.shortcutSurface='true';
+ const taps=tapRecognizer();let blockUntil=-Infinity,lastTouch=-Infinity;
+ const now=()=>host.performance.now(),eventTime=e=>Number.isFinite(e.timeStamp)?e.timeStamp:now(),touch=e=>e.pointerType==='touch'||e.pointerType==='pen';
+ el.addEventListener('pointerdown',e=>{if(touch(e))taps.start(e.pointerId,e.clientX,e.clientY,eventTime(e));},true);
+ el.addEventListener('pointermove',e=>{if(touch(e))taps.move(e.pointerId,e.clientX,e.clientY);},true);
+ el.addEventListener('pointerup',e=>{if(!touch(e))return;const t=now();lastTouch=t;if(taps.end(e.pointerId,e.clientX,e.clientY,eventTime(e))){e.zgShortcutTap=true;blockUntil=t+600;e.preventDefault();open();}},true);
+ const cancel=e=>{if(touch(e))taps.end(e.pointerId,e.clientX,e.clientY,eventTime(e),true);};
+ el.addEventListener('pointercancel',cancel,true);el.addEventListener('lostpointercapture',cancel,true);
+ el.addEventListener('click',e=>{if(now()<blockUntil&&e.detail>0){e.preventDefault();e.stopImmediatePropagation();}},true);
+ el.addEventListener('dblclick',e=>{e.preventDefault();if(now()-lastTouch>700){blockUntil=now()+600;open();}},true);
+}
+const mobileWords={
+ en:['Keyboard / shortcuts','Type a shortcut or command, then Go. Double-tap a plot to open this panel.','Go','Close','Select a matching command.','Pan / rotate / zoom','Chart shortcuts','Chain and residual shortcuts','3D Studio shortcuts'],
+ zh:['键盘／快捷键','输入快捷键或命令后执行。双击图形可打开此面板。','执行','关闭','请选择匹配的命令。','平移／旋转／缩放','核素图快捷键','核素链及残差快捷键','三维工作台快捷键'],
+ fi:['Näppäimistö / pikanäppäimet','Kirjoita pikanäppäin tai komento. Kaksoisnapauta kuvaajaa.','Suorita','Sulje','Valitse vastaava komento.','Siirrä / kierrä / zoomaa','Kartan pikanäppäimet','Ketjun ja residuaalin pikanäppäimet','3D-studion pikanäppäimet'],
+ de:['Tastatur / Kürzel','Kürzel oder Befehl eingeben und ausführen. Doppeltippen öffnet die Liste.','Ausführen','Schließen','Passenden Befehl auswählen.','Verschieben / drehen / zoomen','Kartenkürzel','Ketten- und Residuenkürzel','3D-Studio-Kürzel'],
+ ja:['キーボード／ショートカット','キーまたはコマンドを入力して実行。グラフをダブルタップ。','実行','閉じる','該当するコマンドを選択。','移動／回転／ズーム','核図表のショートカット','系列・残差のショートカット','3Dスタジオのショートカット'],
+ fr:['Clavier / raccourcis','Saisir une touche ou commande, puis exécuter. Double toucher sur le tracé.','Exécuter','Fermer','Choisir une commande correspondante.','Déplacer / tourner / zoomer','Raccourcis de la carte','Raccourcis de chaîne et résidus','Raccourcis du studio 3D']
+};
+function mobileLabels(lang){return mobileWords[String(lang||'en').split('-')[0]]||mobileWords.en;}
+function configureShortcutField(field){field.type='text';field.inputMode='text';field.autocapitalize='none';field.spellcheck=false;field.autocomplete='off';field.enterKeyHint='go';}
+function openDialog(dialog,field){if(typeof dialog.showModal==='function'){if(!dialog.open)dialog.showModal();}else dialog.setAttribute('open','');field.focus({preventScroll:true});}
+function closeShortcutDialog(dialog){if(dialog.open&&typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');}
+function makeShortcutMenu(doc,parent,scope,title,commands){
+ const loc=mobileLabels(doc.documentElement.lang);
+ const mk=(tag,txt,cls)=>{const e=doc.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;};
+ const dialog=mk('dialog',null,'nc-workspace-dialog nc-shortcut-dialog');dialog.dataset.plotShortcutDialog=scope;dialog.setAttribute('aria-label',title);
+ const head=mk('header'),h=mk('h3',title),close=mk('button',loc[3],'zg-btn zg-btn-ghost'),field=mk('input'),go=mk('button',loc[2],'zg-btn'),line=mk('div',null,'nc-shortcut-input-row'),hint=mk('p',loc[1],'zg-small'),result=mk('p','','zg-small'),list=mk('div',null,'nc-workspace-results');
+ close.type=go.type='button';close.onclick=()=>closeShortcutDialog(dialog);field.dataset.plotShortcutInput=scope;configureShortcutField(field);field.placeholder=loc[0];field.setAttribute('aria-label',loc[0]);go.dataset.plotShortcutGo=scope;result.setAttribute('role','status');
+ head.append(h,close);line.append(field,go);dialog.append(head,hint,line,result,list);parent.append(dialog);
+ let previous=null;
+ const run=c=>{if(!c||typeof c.run!=='function')return false;closeShortcutDialog(dialog);try{const p=c.run();if(p?.catch)p.catch(e=>{openDialog(dialog,field);result.textContent=String(e?.message||e);});return true;}catch(e){openDialog(dialog,field);result.textContent=String(e?.message||e);return false;}};
+ function render(){
+  const raw=field.value.trim(),term=normalizeShortcut(raw),exact=commandForText(commands,raw);result.textContent='';list.replaceChildren();
+  for(const c of commands){if(term&&c!==exact&&!String(c.label+' '+c.key+' '+c.id).toLowerCase().includes(term))continue;
+   const b=mk('button',null,'zg-btn zg-btn-ghost nc-workspace-command');b.type='button';b.dataset.shortcutCommand=c.id;b.append(mk('span',c.label),mk('kbd',c.key));b.onclick=()=>run(c);list.append(b);}
+ }
+ const submit=()=>{const exact=commandForText(commands,field.value);if(exact)return run(exact);const a=list.querySelectorAll('button');if(a.length===1){a[0].click();return true;}result.textContent=loc[4];return false;};
+ go.onclick=submit;field.addEventListener('input',render);field.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit();}});
+ dialog.addEventListener('cancel',e=>{e.preventDefault();closeShortcutDialog(dialog);});dialog.addEventListener('close',()=>{if(previous?.isConnected&&(doc.activeElement===doc.body||doc.activeElement===dialog||doc.activeElement===field))previous.focus({preventScroll:true});});
+ return {open(){previous=doc.activeElement;field.value='';render();openDialog(dialog,field);},dialog,field};
+}
+
+const api={keys,old,names,labels,keyOf,windowURL,valueParams,validStyle,normalizeShortcut,commandForText,tapRecognizer,bindShortcutSurface,makeShortcutMenu,mobileLabels};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 host.ZGChartWorkspace=api;
 if(!host.document)return api;
@@ -149,9 +219,9 @@ const actions={
  save:()=>click("[data-nc=mine-save]"),saveTxt:()=>click("[data-nc=mine-save-txt]"),png:()=>click("[data-nc=png]"),csv:()=>click("[data-nc=csv]")};
 for(const [id,value] of Object.entries(quantity))actions[id]=()=>change(named("nc-colour"),value);
 const dialog=mk("dialog",null,"nc-workspace-dialog"),head=mk("header"),title=mk("h3",t("palette")),field=mk("input"),list=mk("div",null,"nc-workspace-results");
-field.type="search";field.placeholder=aux[0];field.setAttribute("aria-label",aux[0]);
+configureShortcutField(field);field.dataset.plotShortcutInput="chart";field.placeholder=aux[0];field.setAttribute("aria-label",aux[0]);dialog.dataset.plotShortcutDialog="chart";
 const closeDialog=()=>{if(dialog.open&&typeof dialog.close==="function")dialog.close();else dialog.removeAttribute("open");};
-const close=btn(aux[1],closeDialog);head.append(title,close);dialog.append(head,field,list);root.append(dialog);
+const loc=mobileLabels(doc.documentElement.lang),go=btn(loc[2],()=>submitChart()),inputRow=mk("div",null,"nc-shortcut-input-row"),hint=mk("p",loc[1],"zg-small");go.dataset.plotShortcutGo="chart";inputRow.append(field,go);const commandStatus=mk("p","","zg-small");commandStatus.setAttribute("role","status");const close=btn(aux[1],closeDialog);head.append(title,close);dialog.append(head,hint,inputRow,commandStatus,list);root.append(dialog);
 let previous=null;
 function run(id){status.textContent="";return actions[id]?actions[id]():unavailable();}
 const pretty=k=>k.split("+").map(v=>({shift:"Shift",arrowleft:"←",arrowright:"→",arrowup:"↑",arrowdown:"↓",home:"Home"}[v]||v.toUpperCase())).join("+");
@@ -164,18 +234,21 @@ function render(){
    b.append(mk("span",label),mk("kbd",shortcuts));list.append(b);
  }
 }
+const chartCommands=keys.map(([key,id])=>({key,id,label:t(id)}));
+function submitChart(){const exact=commandForText(chartCommands,field.value);if(exact){closeDialog();run(exact.id);return;}const matches=list.querySelectorAll("button");if(matches.length===1)matches[0].click();else commandStatus.textContent=loc[4];}
 function palette(help=false){
- previous=doc.activeElement;title.textContent=t(help?"help":"palette");field.value="";render();
- if(typeof dialog.showModal==="function"){if(!dialog.open)dialog.showModal();}else dialog.setAttribute("open","");
- field.focus();
+ previous=doc.activeElement;title.textContent=t(help?"help":"palette");field.value="";commandStatus.textContent="";render();
+ openDialog(dialog,field);
 }
 actions.palette=()=>palette(false);actions.help=()=>palette(true);
 field.addEventListener("input",render);
-field.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();list.querySelector("button")?.click();}});
+field.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();submitChart();}});
 dialog.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.isComposing){e.preventDefault();e.stopPropagation();closeDialog();}},true);
 dialog.addEventListener("cancel",e=>{e.preventDefault();closeDialog();});
-dialog.addEventListener("close",()=>{if(previous?.isConnected)previous.focus({preventScroll:true});});
-bar.append(workspaceLink(t('popout'),'chart'),workspaceLink(t('plot'),'plot'),btn(t("fullscreen"),full),btn(t("palette"),()=>palette()),btn(t("help"),()=>palette(true)),status,fallback,here,popupNotice);
+dialog.addEventListener("close",()=>{if(previous?.isConnected&&(doc.activeElement===doc.body||doc.activeElement===dialog||doc.activeElement===field))previous.focus({preventScroll:true});});
+const chartKeyboard=btn(loc[0],()=>palette());chartKeyboard.dataset.plotShortcuts="chart";
+bar.append(workspaceLink(t('popout'),'chart'),workspaceLink(t('plot'),'plot'),btn(t("fullscreen"),full),chartKeyboard,btn(t("help"),()=>palette(true)),status,fallback,here,popupNotice);
+bindShortcutSurface(canvas,()=>palette());
 if(hotkeys){const extra=mk("p","A · L · B · V · 0–9 · + / − · ↑ ↓ ← → · F · W · X · Y · Shift+X · / · ?","nc-workspace-keys zg-small");extra.setAttribute("aria-label",aux[6]);bar.after(extra);}
 canvas.addEventListener("keydown",e=>{
  const k=keyOf(e);if(!k||old.has(k))return;
@@ -185,6 +258,49 @@ canvas.addEventListener("keydown",e=>{
  if(e.repeat&&!["zoomIn","zoomOut","left","right","up","down"].includes(item[1]))return;
  run(item[1]);
 },true);
+
+// Chain and residual plots have their own context. The same buttons work on a phone.
+const chainCanvas=q("canvas.nc-plot:not(.nc-residual)"),residualCanvas=q("canvas.nc-residual");
+if(chainCanvas){
+ const syntheticPlot=k=>chainCanvas.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));
+ const cycleNotation=()=>root.zgSetUncertaintyDisplay?.(root.dataset.uncertaintyVisible!=='false',root.dataset.uncertaintyNotation==='plusminus'?'parentheses':'plusminus');
+ const showSigma=()=>root.zgSetUncertaintyDisplay?.(root.dataset.uncertaintyVisible==='false',root.dataset.uncertaintyNotation||'plusminus');
+ const qword=(en,zh,fi,de,ja,fr)=>({en,zh,fi,de,ja,fr})[String(doc.documentElement.lang||'en').split('-')[0]]||en;
+ const chainCommands=[
+  {key:'+',id:'zoom-in',label:t('zoomIn'),run:()=>click('[data-plot=in]')},
+  {key:'-',id:'zoom-out',label:t('zoomOut'),run:()=>click('[data-plot=out]')},
+  {key:'g',aliases:['home'],id:'fit',label:t('fit'),run:()=>click('[data-plot=fit]')},
+  ...[['arrowleft','←','left'],['arrowright','→','right'],['arrowup','↑','up'],['arrowdown','↓','down']].map(([key,glyph,id])=>({key,id,label:qword('Pan ','平移 ','Siirrä ','Verschieben ','移動 ','Déplacer ')+glyph,run:()=>syntheticPlot('Arrow'+id[0].toUpperCase()+id.slice(1))})),
+  {key:'e',id:'error-bars',label:qword('Error bars','误差棒','Virhepalkit','Fehlerbalken','誤差棒','Barres d’erreur'),run:()=>toggle('[name=nc-err]')},
+  {key:'l',id:'lines',label:qword('Connecting lines','连接线','Yhdysviivat','Verbindungslinien','接続線','Lignes de liaison'),run:()=>toggle('[name=nc-lines]')},
+  {key:'r',id:'residual',label:qword('Residual panel','残差面板','Residuaali','Residuen','残差','Résidus'),run:()=>toggle('[name=nc-residual]')},
+  {key:'u',id:'uncertainty',label:qword('Show uncertainty values','显示不确定度','Näytä epävarmuudet','Unsicherheiten','不確かさ','Incertitudes'),run:showSigma},
+  {key:'v',id:'notation',label:'± / ( )',run:cycleNotation},
+  {key:'x',id:'isotopes',label:t('isotopes').replace(/window$/,''),run:()=>change(named('nc-pchain'),'Z')},
+  {key:'y',id:'isotones',label:t('isotones').replace(/window$/,''),run:()=>change(named('nc-pchain'),'N')},
+  {key:'a',id:'isobars',label:t('isobars').replace(/window$/,''),run:()=>change(named('nc-pchain'),'A')},
+  ...[['1','me'],['2','bea'],['3','sn'],['4','s2n'],['5','sp'],['6','s2p'],['7','qbm'],['8','qa'],['9','hl'],['0','dme']].map(([key,id])=>({key,id,label:t(id),run:()=>change(named('nc-pq'),id)})),
+  {key:'f',id:'fullscreen',label:t('fullscreen'),run:full},
+  {key:'w',id:'popout',label:t('plot'),run:()=>popup('plot')},
+  {key:'shift+p',id:'png',label:qword('Export plot PNG','导出图 PNG','Vie PNG','PNG exportieren','PNG 出力','Exporter PNG'),run:()=>click('[data-nc=ppng]')},
+  {key:'shift+c',id:'csv',label:qword('Export plot CSV','导出图 CSV','Vie CSV','CSV exportieren','CSV 出力','Exporter CSV'),run:()=>click('[data-nc=pcsv]')}
+ ];
+ const chainMenu=makeShortcutMenu(doc,root,'chain',loc[7],chainCommands),touchBar=mk('div',null,'nc-touch-toolbar');
+ const kb=btn(loc[0],()=>chainMenu.open());kb.dataset.plotShortcuts='chain';touchBar.append(kb);
+ for(const [id,glyph] of [['left','←'],['right','→'],['up','↑'],['down','↓']]){
+  const item=chainCommands.find(c=>c.id===id),b=btn(glyph,item.run);b.setAttribute('aria-label',item.label);b.dataset.plotPan=id;touchBar.append(b);
+ }
+ chainCanvas.before(touchBar);
+ for(const el of [chainCanvas,residualCanvas].filter(Boolean)){
+  el.tabIndex=0;bindShortcutSurface(el,()=>chainMenu.open());
+  el.addEventListener('keydown',e=>{const k=keyOf(e);if(!k)return;if(k==='/'||k==='?'){e.preventDefault();e.stopImmediatePropagation();chainMenu.open();return;}
+   if(el===chainCanvas&&['+','-','home','arrowleft','arrowright','arrowup','arrowdown'].includes(k))return;
+   const c=chainCommands.find(x=>x.key===k||x.aliases?.includes(k));if(c){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat||k.startsWith('arrow')||['+','-'].includes(k))c.run();}
+  },true);
+ }
+ if(residualCanvas){const rb=btn(loc[0],()=>chainMenu.open());rb.dataset.plotShortcuts='residual';residualCanvas.before(rb);}
+}
+
 function restoreStyle(style){
  if(!style)return;
  const on=named("nc-classes"),method=named("nc-class-method"),count=named("nc-class-n"),edges=named("nc-class-edges"),scheme=named("nc-class-scheme");

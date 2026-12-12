@@ -75,7 +75,7 @@ def receipt(page, action):
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     for path,width in [("lab/",1200),("zh-hans/lab/",390),("CoN_PT/",850)]:
-        context=browser.new_context(viewport={"width":width,"height":920},accept_downloads=True,service_workers="block")
+        context=browser.new_context(viewport={"width":width,"height":920},has_touch=width<=480,accept_downloads=True,service_workers="block")
         if args.built:context.route("**/*",serve)
         page=context.new_page();errors=[]
         page.on("pageerror",lambda e:(errors.append(str(e)),print('STUDIO PAGEERROR',str(e),flush=True)))
@@ -170,6 +170,126 @@ with sync_playwright() as pw:
             ready(page,3,1,source="local")
             assert loc("source").input_value()=="local"
             assert loc("weight").input_value()=="c4"
+
+            # Real browser touch/desktop shortcut routes and reversible camera/format actions.
+            # Native OS keyboard appearance is deliberately not inferred from Chromium focus.
+            def invoke(scope,key,target=None):
+                dialog=root.locator('[data-plot-shortcut-dialog="'+scope+'"]')
+                field=dialog.locator('[data-plot-shortcut-input="'+scope+'"]')
+                if target is None:
+                    root.locator('[data-plot-shortcuts="'+scope+'"]').click()
+                elif width<=480:
+                    target.scroll_into_view_if_needed()
+                    bounds=target.bounding_box()
+                    x=bounds["x"]+bounds["width"]*.5
+                    y=max(10,min(910,bounds["y"]+bounds["height"]*.5))
+                    page.touchscreen.tap(x,y)
+                    page.touchscreen.tap(x,y)
+                else:
+                    target.dblclick(position={"x":100,"y":70})
+                dialog.wait_for(state="visible")
+                assert field.evaluate("(e)=>document.activeElement===e"),scope
+                assert field.get_attribute("inputmode")=="text"
+                field.fill(key);field.press("Enter")
+                dialog.wait_for(state="hidden")
+            chart_canvas=root.locator("canvas.nc-canvas")
+            chain_canvas=root.locator("canvas.nc-plot:not(.nc-residual)")
+            studio_canvas=studio.locator("canvas[data-studio-canvas]").first
+            chart_axes=root.locator("[name=nc-axis-scale]")
+            chain_errors=root.locator("[name=nc-err]")
+            for iteration in range(3):
+                axes_before=chart_axes.is_checked()
+                invoke("chart","a",chart_canvas)
+                assert chart_axes.is_checked()!=axes_before
+                invoke("chart","a")
+                assert chart_axes.is_checked()==axes_before
+                errors_before=chain_errors.is_checked()
+                invoke("chain","e",chain_canvas)
+                assert chain_errors.is_checked()!=errors_before
+                invoke("chain","e")
+                assert chain_errors.is_checked()==errors_before
+                invoke("studio","x",studio_canvas)
+                ready(page,3,plane="xy")
+                invoke("studio","3")
+                ready(page,3,plane="3d")
+                action("quick-fit").click()
+                ready(page,3)
+                for key,name,expected in [("pan-left","panX",-24),("pan-right","panX",0),("pan-up","panY",-24),("pan-down","panY",0)]:
+                    action(key).click()
+                    assert float(loc(name).input_value())==expected,(key,loc(name).input_value())
+                invoke("studio","+")
+                assert float(loc("zoom").input_value())>1
+                action("quick-fit").click()
+                assert float(loc("zoom").input_value())==1
+                print("PASS touch/desktop shortcut cycle",path,width,iteration+1,flush=True)
+            # Exercise the actual two-pointer path on the touch-enabled phone viewport.
+            if width<=480:
+                action("quick-fit").click()
+                studio_canvas.scroll_into_view_if_needed()
+                rect=studio_canvas.bounding_box()
+                cx=rect["x"]+rect["width"]/2;cy=max(120,min(800,rect["y"]+rect["height"]/2))
+                client=context.new_cdp_session(page)
+                def touches(kind,points):
+                    client.send("Input.dispatchTouchEvent",{"type":kind,"touchPoints":[{"x":x,"y":y,"id":i+1} for i,(x,y) in enumerate(points)]})
+                touches("touchStart",[(cx-25,cy),(cx+25,cy)])
+                touches("touchMove",[(cx-52,cy+10),(cx+52,cy+10)])
+                touches("touchEnd",[])
+                assert float(loc("zoom").input_value())>1.5,loc("zoom").input_value()
+                assert not root.locator('[data-plot-shortcut-dialog="studio"]').evaluate("(e)=>e.open")
+                action("quick-fit").click()
+                print("PASS real two-finger pinch and pan",path,flush=True)
+            # Spacing and exports: same raw points after changing margins and view.
+            old=revision(studio)
+            loc("padding").fill("20");loc("padding").press("Tab")
+            loc("font").fill("24");loc("font").press("Tab")
+            ready(page,3,after=old)
+            page.wait_for_function("document.querySelector('canvas[data-studio-canvas]')?.dataset.plotMargin==='20'",timeout=30000)
+            boxes=json.loads(studio_canvas.get_attribute("data-plot-text-boxes"))
+            frame=json.loads(studio_canvas.get_attribute("data-plot-frame"))
+            assert frame["bottom"]>frame["top"] and boxes
+            assert studio_canvas.get_attribute("data-plot-margin")=="20"
+            for i,a in enumerate(boxes):
+                for b in boxes[i+1:]:
+                    assert not (a["left"]<b["right"] and a["right"]>b["left"] and a["top"]<b["bottom"] and a["bottom"]>b["top"]),(a,b)
+            loc("width").fill("1800");loc("width").press("Tab")
+            svg=receipt(page,action("svg"))
+            assert b'width="1800"' in svg and b'clipPath id="studio-plot-clip"' in svg
+            assert list(csv.DictReader(io.StringIO(receipt(page,action("csv")).decode("utf-8-sig"))))==before
+            loc("padding").fill("11");loc("padding").press("Tab");loc("font").fill("12");loc("font").press("Tab")
+            print("PASS responsive margins, large fonts and SVG / CSV invariance",path,flush=True)
+
+            # Exact lattice and offset projections, with original numerical CSV invariance.
+            loc("mode").select_option("lattice-bars");ready(page,3,mode="lattice-bars",plane="3d")
+            lattice_canvas=studio.locator("canvas[data-studio-canvas]").first
+            assert lattice_canvas.get_attribute("data-bin-grid")=="unit"
+            bins=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
+            assert len(bins)==2 and sum(int(x["count"]) for x in bins)==3
+            assert all(float(x["x1Raw"])-float(x["x0Raw"])==1 and float(x["y1Raw"])-float(x["y0Raw"])==1 for x in bins)
+            duplicate=next(x for x in bins if x["count"]=="2")
+            assert duplicate["height_value"]=="" and duplicate["height_status"]=="unavailable"
+            for iteration in range(3):
+                loc("heightMetric").select_option("mean");ready(page,3,mode="lattice-bars")
+                page.wait_for_function("document.querySelector('canvas[data-studio-canvas]').dataset.heightMetric==='mean'",polling=100)
+                b=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
+                assert float(next(x for x in b if x["count"]=="2")["height_value"])==0
+                loc("heightMetric").select_option("min");ready(page,3,mode="lattice-bars")
+                page.wait_for_function("document.querySelector('canvas[data-studio-canvas]').dataset.heightMetric==='min'",polling=100)
+                b=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
+                assert float(next(x for x in b if x["count"]=="2")["height_value"])==-2
+                for plane in ("xy","xz","yz"):loc("proj-"+plane).check()
+                loc("projectionGap").fill("25");loc("projectionGap").press("Tab")
+                page.wait_for_function("Object.keys(JSON.parse(document.querySelector('canvas[data-studio-canvas]').dataset.projectionCounts||'{}')).length===3",polling=100)
+                assert json.loads(lattice_canvas.get_attribute("data-projection-counts"))=={"xy":2,"xz":2,"yz":2}
+                loc("mode").select_option("lattice-tiles");ready(page,3,mode="lattice-tiles",plane="xy")
+                loc("mode").select_option("lattice-count");ready(page,3,mode="lattice-count",plane="3d")
+                loc("mode").select_option("lattice-stems");ready(page,3,mode="lattice-stems",plane="3d")
+                loc("mode").select_option("hist3d-stat");ready(page,3,mode="hist3d-stat",plane="3d")
+                for plane in ("xy","xz","yz"):loc("proj-"+plane).uncheck()
+                loc("mode").select_option("lattice-bars");ready(page,3,mode="lattice-bars",plane="3d")
+            loc("heightMetric").select_option("unique")
+            loc("mode").select_option("scatter");loc("plane").select_option("yz");ready(page,3,mode="scatter",plane="yz")
+            assert list(csv.DictReader(io.StringIO(receipt(page,action("csv")).decode("utf-8-sig"))))==before
+            print("PASS exact N/Z lattice, signed heights, explicit statistics, offsets and raw export invariance",path,flush=True)
             # Overall coordinate gate: exact inclusive selection, three reversible cycles.
             gate=root.locator("[name=nc-nz-gate]")
             canvas=root.locator("canvas.nc-canvas")
