@@ -1,0 +1,37 @@
+# Nuclear Data Studio: coverage and release acceptance
+Date: 2026-12-12. Candidate source branch; do not infer production deployment from this file.
+
+## Scientific conventions
+- Full precision and visible ± uncertainty are defaults. Parentheses, hiding numerical uncertainties and graphical error bars are separate.
+- Native quantities come from existing edition-locked chart/mass surfaces, not a second nuclear evaluator.
+- AME published reaction table uncertainties are retained where available. Other stencils use existing diagonal primitive covariance with shared terms combined. Full mass covariance matrices are not loaded; cross-evaluation/model significance is not inferred.
+- NNDC snapshots remain distinct from AME. Comparison columns are added for mapped ground-state observables only, with explicit unit conversion, unique Z/N/A matching, and ambiguous state/duplicate exclusion.
+- The model uncertainty is unknown when not supplied. Extrapolation, unknown uncertainty, and missing values are distinct.
+- Weighted mean uses positive finite explicit weights, no automatic inverse-variance or aggregate uncertainty. The bin counts and valid-weight counts are separate.
+- No missing lattice cells are interpolated. The path/drip overlays are from existing reference paths and sign-change boundaries, not new astrophysical network calculations.
+
+## Priority matrix (source implementation; browser CI is a separate gate)
+| Priority | Feature | Coverage / caveat |
+|---|---|---|
+| P0 | Cross-site synchronization guard | Pinned shared file manifest and regression gate; site-specific content is intentionally excluded. |
+| P0 | Availability | Edition/source, full precision, loading/error/empty states, missing σ, extrapolated values and exclusions; independent reference failure noted. |
+| P0 | Resets | Studio camera, style, filters and local data; original chart, chain, filters and My Data independently. |
+| P1 | Global figure settings | Shared numeric notation, markers, palette, font, line width, opacity, axes/grid, legend, graphical uncertainty and selected label. |
+| P1 | Multi-observable panels | Main + 3 Z observables, shared X/Y and optional common complete-record cohort. |
+| P1 | Evaluations | Active AME edition, historical central mass-difference observables, existing archive, NuDat mapped reference comparisons. Not a complete all-observable covariance join. |
+| P1 | Measurement influence explorer | Existing NSR/DOI/state-specific partitioned reference dataset and reviewed pilot; complete published influence coverage remains partial. |
+| P1 | Uncertainty analysis | Absolute mass σ, relative atomic mass σ/M, uncertainty columns and flags; shared primitive cancellation where implemented; no full covariance. |
+| P1 | Experimental comparison | Existing JYFLTRAP example catalogue, loaded inputs, My Data and original chain/residual sources. Transcriptions retain original provenance. |
+| P1 | Scientific exports | TXT/TSV, CSV, XLSX, PNG, vector SVG, raster PDF; separate bin CSV. Active panel selected explicitly. |
+| P2 | Nuclear-structure overlays | Magic Z/N and isomer markers; charge radius, deformation, moments and E(2+) available through supported source columns; source-specific limitations apply. |
+| P2 | Astrophysical overlays | Existing r/rp reference paths and Sₙ/S₂ₙ/Sₚ/S₂ₚ boundaries. |
+| P2 | Saved sessions | TXT settings, axis choices, source, ranges, camera, styles, active panel and applied local data; external source must still be available. Exact individual point selection not yet persisted. |
+| P2 | Figure templates | Four raster/style presets; SVG is vector. Not a claim of exact compliance with any journal's typography or physical PDF dimensions. |
+
+## Three verification gates
+1. Numeric and source: node --test tests/nuclear_3d*.test.cjs ; preserve native data hashes.
+2. Actual browser: python tests/nuclear_3d_browser.py --built public --base-url SITE_BASE ; three desktop/mobile/mirror cases, each three display-format cycles and actual download checks.
+3. Production: same browser script with --live plus the existing CI deployment and JYU manifest/HTTPS verification. A GitHub package does not update the JYU server.
+
+## 中文说明
+默认完整精度与 ± 表示。括号表示、误差数值显示与误差条分别设置。工作台支持十种绘图样式、四种视图、独立轴变量与筛选、最多四个物理量面板、正权重加权平均、TXT/CSV/XLSX/PNG/SVG/PDF 导出及 TXT 会话恢复。NuDat 与 AME 仅按明确的基态坐标及物理量单位关联，保留来源、缺失值、外推标记与不确定度依据。未知跨源协方差不能用于推断显著性。原有参考文献及质量影响数据保持不变，但全面影响系数覆盖及完整质量协方差仍未实现。JYU 需真实服务器安装并验证。

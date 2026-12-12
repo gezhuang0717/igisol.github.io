@@ -50,3 +50,7 @@ Open http://localhost:1313.
 - Colours: `colorScheme` in `params.toml` (Congo: congo, avocado, cherry, fire, ocean, sapphire, slate; Blowfish has 17 schemes).
 - Replace `assets/img/zhuang-ge.png` and `static/img/zhuang-ge.png` with a photo.
 - Add a blog post: `hugo new content posts/my-post.md --configDir sites/congo --themesDir themes`.
+
+## Nuclear Data Studio
+
+See [feature coverage and release acceptance](docs/nuclear-3d-studio/FEATURE_ACCEPTANCE.md), [numerical validation](docs/nuclear-3d-studio/CORE_VALIDATION.md) and [shared asset manifest](docs/nuclear-3d-studio/shared-assets.json). Full precision and ± are the defaults. Scientific source and browser validation gates determine production readiness.
