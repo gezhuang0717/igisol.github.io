@@ -19,7 +19,16 @@ function validate(raw){const t=parse(raw);if(t.header.includes('value'))for(cons
  const d=C.measurement(v,s||null);if(!d)throw Error('Invalid value/sigma at row '+(i+2));
  if(s&&!/^(?:\?|\*|nan|n\/a|na|null|none|unknown|[—–-])$/i.test(s)&&scalar(s,'uncertainty').v<0)throw Error('Negative uncertainty at row '+(i+2));
  for(const [k,q] of [['value_raw',d.v],['sigma_raw',d.s]])if(trim(r[k])&&!['?','*'].includes(trim(r[k]))){const a=C.measurement(r[k]);if(!a||q===null||Math.abs(a.v-q)>Math.max(1e-10,Math.abs(q)*1e-11))throw Error(k+' disagrees with value/sigma at row '+(i+2)+'; update raw fields or use row editor');}
- }C.importTable(raw);return t;}
+ }
+ // The canonical value/sigma pair is not the only scientific uncertainty.
+ // Reject malformed paired uncertainties on any finite numeric observable.
+ const lower=t.header.map(k=>k.toLowerCase());
+ for(const [j,key] of t.header.entries()){
+  const name=lower[j],si=lower.findIndex(n=>n===name+'_sigma'||n===name+'_uncertainty'||(name==='value'&&['sigma','uncertainty'].includes(n)));
+  if(si<0)continue;const sigmaKey=t.header[si];
+  for(const [i,row] of t.rows.entries()){const value=trim(row[key]),sigma=trim(row[sigmaKey]);if(C.measurement(value)&&!C.measurement(value,sigma||null))throw Error('Invalid paired uncertainty '+sigmaKey+' for '+key+' at row '+(i+2));}
+ }
+ C.importTable(raw);return t;}
 function coords(r){const Z=num(r.Z),N=num(r.N),A=num(r.A);if(!Number.isInteger(Z)||!Number.isInteger(N)||Z<0||N<0||Z+N<1||A!==null&&A!==Z+N)throw Error('Invalid Z,N,A identity');return [Z,N,Z+N];}
 function identity(r){return [r.Z,r.N,r.state,r.measurement_id||r.nuclide].join('|');}
 function preserveBaseline(t,original=t){const old=new Map(original.rows.map(r=>[identity(r),r]));addCols(t,['baseline_value','baseline_sigma','baseline_value_raw','baseline_sigma_raw','baseline_source_kind','source_kind','scenario_id']);for(const r of t.rows){const a=old.get(identity(r));if(a&&!trim(r.baseline_value)){r.baseline_value=a.baseline_value||a.value||'';r.baseline_sigma=a.baseline_sigma||a.sigma||'';r.baseline_value_raw=a.baseline_value_raw||a.value_raw||a.value||'';r.baseline_sigma_raw=a.baseline_sigma_raw||a.sigma_raw||a.sigma||'';r.baseline_source_kind=a.baseline_source_kind||a.source_kind||'Original input table';}}}
@@ -33,7 +42,12 @@ function edit(raw,x,operation='update'){
  const v=scalar(x.value,'value'),s=scalar(x.sigma,'uncertainty',true);
  if(v.estimated||s?.estimated||s&&s.v<0)throw Error('Enter unflagged finite numbers; blank uncertainty means unknown');
  if(x.kind==='reported'&&!trim(x.reference))throw Error('Reported value needs a reference');
- let r=hits[0];if(operation==='add'){const [Z,N,A]=coords(x);if(!trim(x.nuclide)||!trim(x.state)||!trim(x.unit))throw Error('New row requires nuclide, state and unit');r={Z,N,A,nuclide:trim(x.nuclide),state:trim(x.state),unit:trim(x.unit),measurement_id:'local:'+Z+':'+N+':'+trim(x.state)};if(t.rows.some(a=>num(a.Z)===Z&&num(a.N)===N&&trim(a.state)===r.state))throw Error('Duplicate coordinate/state');if(t.rows.some(a=>a.unit&&a.unit!==r.unit))throw Error('New row must use the existing table unit');if(!t.header.includes('measurement_id'))addCols(t,['measurement_id']);t.rows.push(r);}
+ let r=hits[0];if(operation==='update'){
+  // Updates alter the observable, never silently change its identity or units.
+  for(const k of ['Z','N'])if(trim(x[k])&&num(x[k])!==num(r[k]))throw Error('Row '+k+' differs from selected identity; use Add/Delete for a different nucleus');
+  if(trim(x.unit)&&trim(x.unit)!==trim(r.unit))throw Error('Row unit differs from source; convert the value to its existing unit before editing');
+ }
+ if(operation==='add'){const [Z,N,A]=coords(x);if(!trim(x.nuclide)||!trim(x.state)||!trim(x.unit))throw Error('New row requires nuclide, state and unit');r={Z,N,A,nuclide:trim(x.nuclide),state:trim(x.state),unit:trim(x.unit),measurement_id:'local:'+Z+':'+N+':'+trim(x.state)};if(t.rows.some(a=>num(a.Z)===Z&&num(a.N)===N&&trim(a.state)===r.state))throw Error('Duplicate coordinate/state');if(t.rows.some(a=>a.unit&&a.unit!==r.unit))throw Error('New row must use the existing table unit');if(!t.header.includes('measurement_id'))addCols(t,['measurement_id']);t.rows.push(r);}
  r.previous_value_raw=r.value_raw||r.value||'';r.previous_sigma_raw=r.sigma_raw||r.sigma||'';
  r.value=str(v.v);r.sigma=s?str(s.v):'';r.value_raw=r.value;r.sigma_raw=r.sigma;r.reference=trim(x.reference)||HYP;r.source_kind=x.kind==='reported'?REPORTED:HYP;r.scenario_id='local-observable-edit';
  for(const f of ['systematics_raw','extrapolated','value_extrapolated','sigma_extrapolated','value_sigma_extrapolated'])if(own(r,f))r[f]='';
