@@ -506,9 +506,13 @@ massFile.onchange=async()=>{
   if(f.size>2000000)throw Error('Mass input exceeds 2 MB');
   const decoded=await W.readInputFile(f);
   if(epoch!==massEpoch)return;
-  const valid=decoded.sheets.filter(s=>{if(s.error)return false;try{parseMassDraft(s.text);return true;}catch(_){return false;}});
-  if(valid.length!==1)throw Error('Select exactly one compatible mass worksheet (or save the required sheet as CSV/TXT)');
-  const raw=valid[0].text;parseMassDraft(raw);
+  let raw;
+  if(decoded.format==='text'){raw=decoded.sheets[0].text;parseMassDraft(raw);}
+  else{
+   const valid=decoded.sheets.filter(s=>{if(s.error)return false;try{parseMassDraft(s.text);return true;}catch(_){return false;}});
+   if(valid.length!==1)throw Error('Select exactly one compatible mass worksheet (or save the required sheet as CSV/TXT)');
+   raw=valid[0].text;parseMassDraft(raw);
+  }
   setMassDraft(raw,words('File loaded as draft, not applied: ','文件载入为草稿，尚未应用：')+f.name);
  }catch(e){if(epoch===massEpoch){massStatus.textContent=String(e?.message||e);actionError(e);}}
  finally{if(epoch===massEpoch){massReading=false;massFile.value='';syncMassDraft();}}
