@@ -240,6 +240,36 @@ with sync_playwright() as pw:
             assert sum(int(x["count"]) for x in signed)==3
             assert len([x for x in signed if x["height"]==""])==1
             assert abs(float(next(x for x in signed if x["count"]=="2")["height"])-1)<1e-12
+            # R12.6: independent height/colour values, actual class controls, export and restored settings.
+            loc("histMetric").select_option("mean");old=revision(studio)
+            loc("colour").select_option("c4");ready(page,3,after=old)
+            page.wait_for_function("()=>document.querySelector('[data-studio-canvas=\"0\"]').dataset.colourSource==='column'")
+            separate=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
+            assert sorted((int(x["count"]),float(x["colour_value"])) for x in separate)==[(1,-1.0),(2,2.0)]
+            assert sum(int(x["count"]) for x in separate)==3
+            loc("classMin").fill("-2");loc("classMin").press("Tab")
+            loc("classMax").fill("4");loc("classMax").press("Tab")
+            action("apply-colour-scale").click()
+            page.wait_for_function("()=>document.querySelector('[data-studio-canvas=\"0\"]').dataset.colourDomain==='[-2,4]'")
+            loc("classEnabled").check();loc("classMethod").select_option("manual")
+            loc("classEdges").fill("0, 1");loc("classEdges").press("Tab")
+            action("apply-colour-scale").click()
+            page.wait_for_function("()=>{const m=JSON.parse(document.querySelector('[data-studio-canvas=\"0\"]').dataset.colourMapping||'null');return m?.method==='manual'&&JSON.stringify(m.edges)==='[0,1]'}")
+            assert len(list(csv.DictReader(io.StringIO(receipt(page,action("bar-csv")).decode("utf-8-sig")))))==3
+            classified=receipt(page,action("bins-csv"))
+            loc("classEdges").fill("1, 0");loc("classEdges").press("Tab")
+            action("apply-colour-scale").click()
+            assert receipt(page,action("bins-csv"))==classified
+            saved_colour=receipt(page,action("save-settings"))
+            loc("classEnabled").uncheck();loc("classMin").fill("");loc("classMax").fill("");action("apply-colour-scale").click()
+            loc("settings-file").set_input_files({"name":"colour-settings.txt","mimeType":"text/plain","buffer":saved_colour})
+            page.wait_for_function("()=>{const m=JSON.parse(document.querySelector('[data-studio-canvas=\"0\"]').dataset.colourMapping||'null');return m?.method==='manual'&&JSON.stringify(m.edges)==='[0,1]'}",timeout=60000)
+            assert receipt(page,action("bins-csv"))==classified
+            studio.locator("[data-studio-canvas='0']").screenshot(path=str(evidence/(stem+"-independent-colour.png")))
+            loc("classEnabled").uncheck();loc("classMin").fill("");loc("classMax").fill("");action("apply-colour-scale").click()
+            old=revision(studio);loc("colour").select_option("");ready(page,3,after=old)
+            page.wait_for_function("()=>document.querySelector('[data-studio-canvas=\"0\"]').dataset.colourSource==='height'&&document.querySelector('[data-studio-canvas=\"0\"]').dataset.colourMapping==='null'")
+            print("PASS R12.6 independent 3D column colour, manual classes, invalid draft and TXT round trip",path,flush=True)
             loc("histMetric").select_option("mean");loc("histBase").select_option("xz")
             page.wait_for_function("()=>document.querySelector('[data-studio-canvas=\"0\"]').dataset.histMetric==='mean'",polling=100)
             bins=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
