@@ -2438,7 +2438,7 @@
         const {header,rows}=UD.table(text);
         if(!header?.includes('filename')||!header.includes('unit'))throw Error('Invalid example catalogue');
         const groups=new Map(),next=new Map();
-        for(const row of rows){const p=Object.fromEntries(header.map((h,i)=>[h,row[i]??'']));presetURL(p.filename);if(p.group==='Synthetic demonstration')continue; // Generic examples belong to Studio, not the nuclear-coordinate importer.
+        for(const row of rows){const p=Object.fromEntries(header.map((h,i)=>[h,row[i]??'']));presetURL(p.filename);if(['Synthetic demonstration','Complete evaluated inputs (Studio)'].includes(p.group))continue; // Generic examples belong to Studio, not the nuclear-coordinate importer.
           if(next.has(p.filename))throw Error('Duplicate example');next.set(p.filename,p);
           if(!groups.has(p.group)){const g=document.createElement('optgroup');g.label=p.group;groups.set(p.group,g);}
           groups.get(p.group).append(option(p.filename,p.label));}
@@ -2724,6 +2724,14 @@
     const state=pin===r&&group?.find(s=>s.id===selectedState);
     return {nuclide:name,state:state?.source_state_index??0,style:mode==="mine"?null:{on:classOn,count:classN,method:classMethod,edges:classText,scheme:classScheme,range:manualRange?{...manualRange}:null,empty:emptyColour}};
   };
+  // Scalar colour definitions are independent of the selected nuclide.
+  root.zgStudioChartColour=()=>{
+    const m=MODES[mode];if(!m?.v||m.f||m.rng||['mine','hl','dme'].includes(mode))return null;
+    const key=mode==='precb'?'dme':mode,col=root.zgNuclearStudio?.columns('ame').find(c=>c.key===key),C=window.ZGNuclear3DCore;
+    if(!col||!C)return null;refreshClassState();const bd=bounds(m),edges=classState?.edges?.slice()||[];
+    const colours=edges.length?classState.centres.map((v,i)=>C.cssColourHex(m.precision?precisionClassColour(m,v,i):colourOfValue(m,v))):null;
+    return {key,unit:col.unit,quantity:m.label,lo:bd.lo,hi:bd.hi,edges,colours,boundary:officialPrecision()?'lower':'upper',palette:m.div?'con-diverging':classOn&&classScheme==='viridis'?'con-viridis':'con-rainbow'};
+  };
   root.zgWorkspaceStep=(dz,dn)=>{
     if(!chartReady||!Number.isInteger(dz)||!Number.isInteger(dn)||Math.abs(dz)+Math.abs(dn)!==1)return false;
     const r=pin||chain;if(!r)return false;const next=M.get(key(r[0]+dz,r[1]+dn));if(!next||!gateAllows(next[0],next[1]))return false;
@@ -2762,7 +2770,7 @@
       const qcols=keys=>keys.filter(k=>PQ[k]).map(k=>({key:k,label:PQ[k][0],unit:PQ[k][2]}));
       const mass=[{key:'me',label:'ME',unit:'MeV'},{key:'dme',label:'σ(ME)',unit:'keV'},{key:'relmass',label:'σ(M)/M',unit:''}];
       if(source==='mine')return ids.concat((USER.parsed?.valueColumns||[]).map((label,i)=>({key:'mine:'+i,label,unit:label===USER.column?USER.typed?.rows[0]?.inputUnit||'':''})));
-      if(source==='states')return ids.concat(mass.slice(0,2),[{key:'ex',label:'Eₓ',unit:'keV'},{key:'half_life_s',label:'T½',unit:'s'},{key:'state_index',label:'State index',unit:''}]);
+      if(source==='states')return ids.concat(mass.slice(0,2),[{key:'ex',label:'Eₓ',unit:'keV'},{key:'half_life_s',label:'T½',unit:'s'},{key:'ex_sigma',label:'σ(Eₓ)',unit:'keV'},{key:'half_life_sigma',label:'σ(T½)',unit:'s'},{key:'state_index',label:'State index',unit:''}]);
       if(source==='loaded')return ids.concat(mass.slice(0,2),[{key:'state_index',label:'State index',unit:''}]);
       if(source==='chain'||source==='residual'){const unit=source==='residual'?(pq.value==='bea'?'keV/nucleon':'keV'):PQ[pq.value][2];return ids.concat([{key:'x',label:'Chain coordinate',unit:''},{key:'value',label:source==='residual'?'Δ '+PQ[pq.value][0]:PQ[pq.value][0],unit},{key:'sigma',label:'σ',unit}]);}
       const isModel=source.startsWith('model:'),qkeys=Object.keys(PQ).filter(k=>!['mine','dmod'].includes(k)&&((source==='ame'&&k!=='beta2')||(source==='hybrid'&&!['hl','beta2',...EXPQ].includes(k))||(isModel&&!['hl','dme',...EXPQ].includes(k))));
@@ -2781,7 +2789,11 @@
         const values=Object.create(null);for(const k of requested)values[k]=k==='Z'?D(z,0):k==='N'?D(n,0):k==='A'?D(z+n,0):read(k);
         out.push({id,Z:z,N:n,A:z+n,label,state,source:origin,reference,values,...meta});
       };
-      const life=s=>s?.half_life?.seconds>0&&!s.half_life.qualifier?D(s.half_life.seconds,null,s.half_life.value_extrapolated,false,'NUBASE finite half-life; original half-life unit and qualifiers in state card'):null;
+      const life=s=>{
+        const q=s?.half_life;if(!q||!(q.seconds>0)||q.qualifier)return null;
+        const sigma=Number.isFinite(q.uncertainty)&&q.uncertainty>=0&&!q.uncertainty_qualifier&&q.value>0?q.uncertainty*(q.seconds/q.value):null;
+        return D(q.seconds,sigma,q.value_extrapolated,q.uncertainty_extrapolated,'NUBASE finite half-life in seconds; original unit and qualifiers in state card');
+      };
       const ground=(z,n)=>catalog.states.get(z+'-'+n+'-0');
       if(source==='states'){
         for(const s of catalog.states.values()){if(s.existence==='withdrawn')continue;push(s.id,s.Z,s.N,String(s.A)+s.element,s.label,EDITION.nubase,k=>{
@@ -2789,9 +2801,11 @@
           if(k==='dme')return Number.isFinite(s.mass_excess?.uncertainty)?D(s.mass_excess.uncertainty,null,s.mass_excess.uncertainty_extrapolated):null;
           if(k==='ex')return qdatum(s.excitation,1,EDITION.nubase+' published excitation energy');
           if(k==='half_life_s')return life(s);
+          if(k==='half_life_sigma'){const q=life(s);return q?.s!=null?D(q.s,null,q.sigmaEstimated,false,'Published finite half-life standard uncertainty in seconds'):null;}
+          if(k==='ex_sigma')return Number.isFinite(s.excitation?.uncertainty)&&!s.excitation.uncertainty_qualifier?D(s.excitation.uncertainty,null,s.excitation.uncertainty_extrapolated,false,'Published excitation-energy uncertainty'):null;
           if(k==='state_index')return D(s.source_state_index,0);
           return null;
-        },'',{catalogueState:s.id,overlays:[...(s.kind==='isomer'?['isomer']:[]),...(MAGIC.includes(s.Z)||MAGIC.includes(s.N)?['magic']:[])]});}
+        },'',{catalogueState:s.id,sourceLine:s.source_line,spinParity:s.spin_parity,assignment_status:s.existence,sourceKind:EDITION.nubase,overlays:[...(s.kind==='isomer'?['isomer']:[]),...(MAGIC.includes(s.Z)||MAGIC.includes(s.N)?['magic']:[])]});}
       }else if(source==='loaded'){
         for(const u of inputTable?.active.values()||[]){const s=u.state;push(s.id,s.Z,s.N,String(s.A)+s.element,s.label,'Loaded: '+(u.raw.label||u.label),k=>k==='me'?D(u.me/1000,u.e===null?null:u.e/1000,u.est,false,'Adopted input; '+inputTable.policy+' policy'):k==='dme'?D(u.e):k==='state_index'?D(s.source_state_index,0):null,String(u.raw.reference||''),{catalogueState:s.id});}
       }else if(source==='mine'){
