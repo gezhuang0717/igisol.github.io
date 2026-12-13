@@ -1,0 +1,29 @@
+{
+  "release": "20261213-r12.6-marker-colour-precision",
+  "baseline": "285917de45ae8fbf11c8174b67cbf4d7a8e80707",
+  "synthetic_viewports": [
+    {
+      "viewport": [
+        320,
+        560
+      ],
+      "passed": 11
+    },
+    {
+      "viewport": [
+        960,
+        760
+      ],
+      "passed": 11
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "passed": 11
+    }
+  ],
+  "checks": 33,
+  "scope": "Candidate core and renderer executed in V8; chart and UI JavaScript parsed, not real browser acceptance. Chart categorical/log mappings are not copied."
+}

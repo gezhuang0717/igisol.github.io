@@ -1,0 +1,72 @@
+{
+  "baseline": "6b7810af69cd78aa7f4d6926e3e2c40e6427f2ab",
+  "validation": "V8 replay of actual candidate sources, UI syntax only",
+  "passes": 3,
+  "tests": [
+    {
+      "pass": 1,
+      "label": "independent colour uncertainty, marker and bin qualification 320",
+      "ok": true
+    },
+    {
+      "pass": 1,
+      "label": "independent colour uncertainty, marker and bin qualification 960",
+      "ok": true
+    },
+    {
+      "pass": 1,
+      "label": "independent colour uncertainty, marker and bin qualification 1440",
+      "ok": true
+    },
+    {
+      "pass": 1,
+      "label": "colour extrapolation gate is independent of axis extrapolation",
+      "ok": true
+    },
+    {
+      "pass": 2,
+      "label": "independent colour uncertainty, marker and bin qualification 320",
+      "ok": true
+    },
+    {
+      "pass": 2,
+      "label": "independent colour uncertainty, marker and bin qualification 960",
+      "ok": true
+    },
+    {
+      "pass": 2,
+      "label": "independent colour uncertainty, marker and bin qualification 1440",
+      "ok": true
+    },
+    {
+      "pass": 2,
+      "label": "colour extrapolation gate is independent of axis extrapolation",
+      "ok": true
+    },
+    {
+      "pass": 3,
+      "label": "independent colour uncertainty, marker and bin qualification 320",
+      "ok": true
+    },
+    {
+      "pass": 3,
+      "label": "independent colour uncertainty, marker and bin qualification 960",
+      "ok": true
+    },
+    {
+      "pass": 3,
+      "label": "independent colour uncertainty, marker and bin qualification 1440",
+      "ok": true
+    },
+    {
+      "pass": 3,
+      "label": "colour extrapolation gate is independent of axis extrapolation",
+      "ok": true
+    }
+  ],
+  "assertions": 447,
+  "originalDataChanged": false,
+  "fullNodeCI": "pending",
+  "browserAcceptance": "pending",
+  "deployment": "not claimed"
+}

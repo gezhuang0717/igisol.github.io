@@ -1,0 +1,33 @@
+{
+  "baseline": "fdb62923f17f8ea702404854269fc47ba344e50f",
+  "passes": 3,
+  "assertions": 126,
+  "cases": [
+    {
+      "pass": 1,
+      "label": "portable formatting never changes data, axes, filters or physical metadata"
+    },
+    {
+      "pass": 1,
+      "label": "chain raw values and uncertainty export preserve numeric tokens and protect free text"
+    },
+    {
+      "pass": 2,
+      "label": "portable formatting never changes data, axes, filters or physical metadata"
+    },
+    {
+      "pass": 2,
+      "label": "chain raw values and uncertainty export preserve numeric tokens and protect free text"
+    },
+    {
+      "pass": 3,
+      "label": "portable formatting never changes data, axes, filters or physical metadata"
+    },
+    {
+      "pass": 3,
+      "label": "chain raw values and uncertainty export preserve numeric tokens and protect free text"
+    }
+  ],
+  "scope": "Direct V8 replay of validated format schema and actual export functions; all UI source parsed; full browser not executed",
+  "sourceDataChanged": false
+}

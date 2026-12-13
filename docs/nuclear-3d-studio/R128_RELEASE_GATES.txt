@@ -1,0 +1,10 @@
+gate	status	evidence
+R12.7 full browser baseline	PASS	49056137199
+R12.7 scenario baseline	PASS	49056096947
+R12.7 Chromium and WebKit baseline	PASS	49056096926
+Parallel true 1D candidate full validation	PASS	49056609813
+R12.8 integrated direct replay	PASS	81 test invocations and 1734 assertions
+R12.8 full Node CI	REQUIRED	Exact candidate head
+R12.8 full built-page acceptance	REQUIRED	Lab Chinese Lab and CoN_PT
+Cross-site source and scientific data reconciliation	REQUIRED	176 of 210 previous assets matched on each production tree
+JYU package build and live verification	REQUIRED	Separate university installation
