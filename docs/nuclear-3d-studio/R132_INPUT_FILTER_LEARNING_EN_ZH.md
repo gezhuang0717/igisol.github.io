@@ -11,3 +11,9 @@ Previous acceptance gap: R13.1 exercised textarea paste and saved sessions, but 
 Direct numerical tests and actual browser checks are separate. The new browser acceptance uses Playwright file selection, checks exact download contents, re-imports the website's XLSX output, checks malformed-file nonreplacement, changes and clears chart My Data while selected, verifies the weight and 5-point switches, and verifies that learning topics do not silently change the plot. Complete deployment is gated on exact-head browser/CI.
 
 中文：R13.1 的测试未覆盖真实文件选择和核图“我的数据”完整生命周期。R13.2 增加真实 CSV/TXT/XLSX 文件加载、工作表选择、文件回执、草稿预览、默认自动应用以及核图已应用数据的更新事件。关闭自动应用可只预览，错误文件不应替换当前源。权重开关关闭后使用单位权重，保留原列；附加筛选支持数值、绝对值、误差、质量标记、核态、N/Z/A 和三点/五点配对物理量可用性。配对筛选仅检查当前源已有有限值，不计算缺失的质量组合。各功能组添加学习复选框和示例下拉框；选择帮助主题不改变数据，明确应用后才改变草稿或筛选设置。合成教程不是实测数据。完整源表、绘图表及各图形输出独立。源码、浏览器验证、正式发布为不同验收阶段。
+
+## Reconciled chart-import safety
+
+The parallel input-controls branch added support for plain extrapolation tokens (`2.500#`), bracketed header units (`value [keV]`) and matching uncertainty columns. This parser fix and its regression test are incorporated without replacing the 18 contextual learning groups or the existing chart-source adapter. Flagged imported values/uncertainties remain visible but cannot be adopted as new measured masses. A mixed-unit column is not automatically assigned one common unit. The real-browser chart upload fixture now contains flagged values and bracketed units.
+
+中文：合并并行分支的普通外推标记、方括号单位及误差列识别修复，保留十八组学习示例。外推输入可查看但不能作为新实测质量采用；混合单位不自动统一。真实浏览器上传回归增加带外推标记和单位的输入。

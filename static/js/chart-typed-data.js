@@ -71,7 +71,7 @@
       rows.push({Z:r.Z,N:r.N,state:r.state||'',measurementId:r.measurementId||'',estimated:sourceFlag(r.raw,valueColumn)||/^(true|#|1)$/i.test(r.raw?.systematics_raw||r.raw?.extrapolated||''),sigmaEstimated:!!sigmaColumn&&sourceFlag(r.raw,sigmaColumn),sourceKind:String(r.raw?.source_kind||''),hypothetical:/^User-defined hypothetical/i.test(String(r.raw?.source_kind||'')),scenarioId:String(r.raw?.scenario_id||''),evaluatedValueRaw:String(r.raw?.evaluated_value||''),evaluatedSigmaRaw:String(r.raw?.evaluated_value_sigma||''),scenarioShift:finite(r.raw?.scenario_shift)?Number(r.raw.scenario_shift):null,value,sigma,inputValue:Number(inputValue),inputSigma,inputUnit:custom?displayUnit:unit,quantity,unit:displayUnit,label:String(options.label||'').trim(),reference:String(options.reference||'').trim(),uncertainty_status:sigma===null?'unknown':'reported'});
     }
     if(!rows.length)fail(errors[0]?.code||'rows');
-    return {quantity,unit:displayUnit,inputUnit:custom?displayUnit:unit,valueColumn,sigmaColumn,label:String(options.label||'').trim(),reference:String(options.reference||'').trim(),rows,errors,massAdoptable:!scenarioTable&&massTypes.includes(quantity)&&rows.every(r=>!r.state||r.state==='g')&&new Set(rows.map(r=>r.Z+','+r.N)).size===rows.length};
+    return {quantity,unit:displayUnit,inputUnit:custom?displayUnit:unit,valueColumn,sigmaColumn,label:String(options.label||'').trim(),reference:String(options.reference||'').trim(),rows,errors,massAdoptable:!scenarioTable&&massTypes.includes(quantity)&&rows.every(r=>(!r.state||r.state==='g')&&!r.estimated&&!r.sigmaEstimated)&&new Set(rows.map(r=>r.Z+','+r.N)).size===rows.length};
   }
   function massRows(table){
     if(!table?.massAdoptable||!massTypes.includes(table.quantity))fail('mass_quantity');

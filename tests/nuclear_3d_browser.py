@@ -1078,12 +1078,13 @@ with sync_playwright() as pw:
             action("open-chart-my-data").click()
             chart_file=root.locator("[name=nc-mine-file]")
             chart_file.evaluate("(e)=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
-            chart_raw=b"Z,N,A,nuclide,state,measurement_id,value,sigma,Other [fm],comment\n50,66,116,116Sn,g,a,10,0.1,3.5,test one\n50,67,117,117Sn,g,b,20,0.2,3.6,test two\n"
+            chart_raw=b"Z,N,A,nuclide,state,measurement_id,value [keV],value [keV]_sigma,Other [fm],comment\n50,66,116,116Sn,g,a,10.000#,0.1#,3.5,test one\n50,67,117,117Sn,g,b,20,0.2,3.6,test two\n"
             chart_file.set_input_files({"name":"chart-input.csv","mimeType":"text/csv","buffer":chart_raw})
             page.wait_for_function("document.querySelector('.nc-mine-status').dataset.mineReady==='true'",timeout=60000)
             ready(page,2,source="mine",mode="scatter")
             page.wait_for_function("document.querySelector('[data-studio-data-table]').dataset.totalRows==='2'")
             assert "comment" in table.locator("thead").inner_text() and "test one" in table.locator("tbody").inner_text()
+            assert "value [keV]" in table.locator("thead").inner_text() and "10.000#" in table.locator("tbody").inner_text()
             assert hub.locator("[data-studio-source-used]").is_checked()
             chart_file.set_input_files({"name":"chart-new.csv","mimeType":"text/csv","buffer":b"Z,N,value,sigma\n50,66,7,0.2\n"})
             ready(page,1,source="mine",mode="scatter")
