@@ -1,0 +1,33 @@
+{
+  "baseline": "2ba152249afae5a1a8119e836ff5f2c3dc97c752",
+  "passes": 3,
+  "assertions": 81,
+  "cases": [
+    {
+      "pass": 1,
+      "label": "1D workspace is independent and participates in the saved session and source read"
+    },
+    {
+      "pass": 1,
+      "label": "chain exports retain hidden rows and make visibility explicit; popup strips private source data"
+    },
+    {
+      "pass": 2,
+      "label": "1D workspace is independent and participates in the saved session and source read"
+    },
+    {
+      "pass": 2,
+      "label": "chain exports retain hidden rows and make visibility explicit; popup strips private source data"
+    },
+    {
+      "pass": 3,
+      "label": "1D workspace is independent and participates in the saved session and source read"
+    },
+    {
+      "pass": 3,
+      "label": "chain exports retain hidden rows and make visibility explicit; popup strips private source data"
+    }
+  ],
+  "scope": "UI syntax, source/setting/disable contract, actual pure export and popup checks; full DOM/browser untested",
+  "sourceDataChanged": false
+}

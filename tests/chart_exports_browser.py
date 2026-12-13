@@ -796,8 +796,8 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             # The physical nuclear-coordinate importer deliberately excludes
             # generic demonstrations without Z/N coordinates. Studio must
             # still offer the complete catalogue, including these records.
-            expected_examples=[r["filename"] for r in catalogue_rows if r["group"]!="Synthetic demonstration"]
-            studio_only={r["filename"] for r in catalogue_rows if r["group"]=="Synthetic demonstration"}
+            expected_examples=[r["filename"] for r in catalogue_rows if r["group"] not in ("Synthetic demonstration", "Complete evaluated inputs (Studio)")]
+            studio_only={r["filename"] for r in catalogue_rows if r["group"] in ("Synthetic demonstration", "Complete evaluated inputs (Studio)")}
             assert len(all_examples)==len(set(all_examples))
             assert "Synthetic_MRTOF_arbitrary_axes.csv" in studio_only
             assert len(expected_examples)==len(set(expected_examples)) and len(expected_examples)>=47

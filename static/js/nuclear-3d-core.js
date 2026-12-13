@@ -94,16 +94,99 @@ function normalize(v,d){return (v-d[0])/(d[1]-d[0]);}
 
 
 function prepare(rows,opts){
- const {keys,scales=['linear','linear','linear'],limits=[],parity='all',measured=false,colourKey=keys[2],threshold=1}=opts;
+ const {keys,scales=['linear','linear','linear'],limits=[],parity='all',measured=false,colourKey=keys[2],extraFlagKeys=[],threshold=1}=opts;
  if(keys.length!==3)throw Error('Three axis keys required');
  const points=[],excluded={missing:0,log:0,range:0,flag:0,parity:0};
- for(const row of rows){const ds=keys.map(k=>field(row,k));if(ds.some(d=>!d||!finite(d.v))){excluded.missing++;continue;}if(measured&&ds.some(d=>d.estimated||d.sigmaEstimated)){excluded.flag++;continue;}if(parity!=='all'){const [z,n]=[row.Z,row.N];if(!Number.isInteger(z)||!Number.isInteger(n)||((z%2?'o':'e')+(n%2?'o':'e'))!==parity){excluded.parity++;continue;}}
+ for(const row of rows){const ds=keys.map(k=>field(row,k));if(ds.some(d=>!d||!finite(d.v))){excluded.missing++;continue;}if(measured&&[...ds,field(row,colourKey),...extraFlagKeys.map(k=>field(row,k))].some(d=>d&&(d.estimated||d.sigmaEstimated))){excluded.flag++;continue;}if(parity!=='all'){const [z,n]=[row.Z,row.N];if(!Number.isInteger(z)||!Number.isInteger(n)||((z%2?'o':'e')+(n%2?'o':'e'))!==parity){excluded.parity++;continue;}}
  const raw=ds.map(d=>d.v),v=raw.map((x,i)=>transform(x,scales[i],threshold));if(v.some(x=>x===null||!finite(x))){excluded.log++;continue;}
  if(raw.some((x,i)=>{const [lo,hi]=limits[i]||[];return finite(lo)&&x<lo||finite(hi)&&x>hi;})){excluded.range++;continue;}
- const colour=field(row,colourKey)?.v;points.push({row,raw,v,ds,colour:finite(colour)?colour:null});}
+ const colourDatum=field(row,colourKey),colour=colourDatum?.v;points.push({row,raw,v,ds,colour:finite(colour)?colour:null,colourDatum:colourDatum||null});}
  return {points,domains:[0,1,2].map(i=>extent(points.map(p=>p.v[i]))),excluded,total:rows.length,colourDomain:extent(points.map(p=>p.colour))};
 }
 
+
+// Independent 1D nuclear chains: no artificial third axis and no averaged states.
+const chainAxes=Object.freeze({isotope:['N','A'],isotone:['Z','A'],isobar:['Z','N'],nz:['N','Z','A']});
+function chainState(row){
+ const state=String(row.state??'').trim(),s=state.toLowerCase();
+ return ['g','0','ground','ground state'].includes(s)?'ground':!s||['coordinate','unknown','?','unassigned'].includes(s)?'unknown':'excited';
+}
+// General scientific X-Y: exactly two required numerical columns.
+// Nuclear identities, a third observable and optional colour are not required.
+function prepareXY(rows,opt={}){
+ const xKey=String(opt.xKey||''),quantity=String(opt.quantity||''),colourKey=String(opt.colourKey||''),xScale=opt.xScale||'linear',scale=opt.scale||'linear',state=opt.state||'all';
+ if(!xKey||!quantity||![xScale,scale].every(s=>['linear','log','symlog'].includes(s))||!['all','ground','excited','unknown'].includes(state))throw Error('Select independent X and Y numerical columns and valid scales');
+ const bound=x=>{if(x==null||String(x).trim()==='')return null;const v=number(x);if(v===null)throw Error('Invalid X-Y range');return v;};
+ const xMin=bound(opt.xMin),xMax=bound(opt.xMax),yMin=bound(opt.yMin),yMax=bound(opt.yMax);
+ if(xMin!==null&&xMax!==null&&xMin>xMax||yMin!==null&&yMax!==null&&yMin>yMax)throw Error('Minimum must not exceed maximum');
+ const excluded={coordinate:0,chain:0,state:0,missing:0,flag:0,range:0,log:0},points=[],groups=new Map();
+ for(const row of rows){
+  if(state!=='all'&&chainState(row)!==state){excluded.state++;continue;}
+  const a=field(row,xKey),d=field(row,quantity),cd=colourKey?field(row,colourKey):null;
+  if(!finite(a?.v)||!finite(d?.v)){excluded.missing++;continue;}
+  if(opt.measured&&[a,d,cd].some(q=>q?.estimated||q?.sigmaEstimated)){excluded.flag++;continue;}
+  if(xMin!==null&&a.v<xMin||xMax!==null&&a.v>xMax||yMin!==null&&d.v<yMin||yMax!==null&&d.v>yMax){excluded.range++;continue;}
+  const xDisplay=transform(a.v,xScale),y=transform(d.v,scale);
+  if(!finite(xDisplay)||!finite(y)){excluded.log++;continue;}
+  const source=String(row.source||''),rawState=String(row.state??''),seriesState=chainState(row)==='ground'?'g':rawState,seriesId=JSON.stringify([source,seriesState]);
+  const p={row,x:a.v,xDisplay,xDatum:a,y,datum:d,colour:finite(cd?.v)?cd.v:null,colourDatum:cd||null,seriesId};
+  points.push(p);
+  if(!groups.has(seriesId))groups.set(seriesId,{id:seriesId,source,state:seriesState,label:(source||'Source not supplied')+(seriesState?' · '+seriesState:''),points:[],segments:[],ambiguous:0});
+  groups.get(seriesId).points.push(p);
+ }
+ const series=[...groups.values()].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);let ambiguous=0;
+ for(const s of series){
+  s.points.sort((a,b)=>a.x-b.x||String(a.row.id).localeCompare(String(b.row.id)));
+  const byX=new Map();for(const p of s.points){if(!byX.has(p.x))byX.set(p.x,[]);byX.get(p.x).push(p);}
+  const xs=[...byX.keys()].sort((a,b)=>a-b);s.ambiguous=xs.filter(x=>byX.get(x).length!==1).length;ambiguous+=s.ambiguous;
+  // Explicit opt-in only: lines indicate increasing-X order, not a fit or
+  // an inferred physical trajectory; duplicate X groups interrupt lines.
+  if(opt.connectXY===true)for(let i=1;i<xs.length;i++){const a=byX.get(xs[i-1]),b=byX.get(xs[i]);if(a.length===1&&b.length===1)s.segments.push([a[0],b[0]]);}
+ }
+ return {type:'xy',fixed:null,coordinate:xKey,xKey,xScale,xLabel:opt.xLabel||xKey,xUnit:opt.xUnit||'',xInteger:opt.xInteger===true,quantity,colourKey,scale,state,points,series,excluded,total:rows.length,ambiguous,domains:[extent(points.map(p=>p.xDisplay)),extent(points.map(p=>p.y))]};
+}
+
+function prepareChain(rows,opt={}){
+ if(opt.type==='xy')return prepareXY(rows,opt);
+ const type=opt.type||'isotope',axes=chainAxes[type];
+ if(!axes)throw Error('Unknown chain type');
+ const coordinate=opt.coordinate||axes[0],fixed=type==='nz'?null:number(opt.fixed),scale=opt.scale||'linear',state=opt.state||'all',quantity=String(opt.quantity||''),colourKey=String(opt.colourKey||'');
+ if(!axes.includes(coordinate)||!quantity||!['linear','log','symlog'].includes(scale)||!['all','ground','excited','unknown'].includes(state))throw Error('Invalid 1D chain settings');
+ if(type!=='nz'&&(!Number.isSafeInteger(fixed)||fixed<0||type==='isobar'&&fixed===0))throw Error('Enter a nonnegative integer chain number (A > 0)');
+ const bound=x=>{if(x==null||String(x).trim()==='')return null;const v=number(x);if(v===null)throw Error('Invalid 1D range');return v;};
+ const xMin=bound(opt.xMin),xMax=bound(opt.xMax),yMin=bound(opt.yMin),yMax=bound(opt.yMax);
+ if(xMin!==null&&xMax!==null&&xMin>xMax||yMin!==null&&yMax!==null&&yMin>yMax)throw Error('Minimum must not exceed maximum');
+ const excluded={coordinate:0,chain:0,state:0,missing:0,flag:0,range:0,log:0},points=[],groups=new Map();
+ for(const row of rows){
+  if(!Number.isSafeInteger(row.Z)||!Number.isSafeInteger(row.N)||!Number.isSafeInteger(row.A)||row.Z<0||row.N<0||row.A<=0||row.A!==row.Z+row.N){excluded.coordinate++;continue;}
+  if(!(type==='isotope'?row.Z===fixed:type==='isotone'?row.N===fixed:type==='isobar'?row.A===fixed:row.N===row.Z)){excluded.chain++;continue;}
+  if(state!=='all'&&chainState(row)!==state){excluded.state++;continue;}
+  const d=field(row,quantity);if(!d||!finite(d.v)){excluded.missing++;continue;}
+  const cd=colourKey?field(row,colourKey):null;
+  if(opt.measured&&(d.estimated||d.sigmaEstimated||cd?.estimated||cd?.sigmaEstimated)){excluded.flag++;continue;}
+  const x=row[coordinate];if(xMin!==null&&x<xMin||xMax!==null&&x>xMax||yMin!==null&&d.v<yMin||yMax!==null&&d.v>yMax){excluded.range++;continue;}
+  const y=transform(d.v,scale);if(!finite(y)){excluded.log++;continue;}
+  const source=String(row.source||''),rawState=String(row.state??''),seriesState=chainState(row)==='ground'?'g':rawState,seriesId=JSON.stringify([source,seriesState]);
+  const p={row,x,y,datum:d,colour:finite(cd?.v)?cd.v:null,colourDatum:cd||null,seriesId};points.push(p);
+  if(!groups.has(seriesId))groups.set(seriesId,{id:seriesId,source,state:seriesState,label:(source||'Source not supplied')+' · '+(seriesState||'State not supplied'),points:[],segments:[],ambiguous:0});
+  groups.get(seriesId).points.push(p);
+ }
+ const series=[...groups.values()].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),step=type==='nz'&&coordinate==='A'?2:1;
+ let ambiguous=0;
+ for(const s of series){
+  s.points.sort((a,b)=>a.x-b.x||String(a.row.id).localeCompare(String(b.row.id)));
+  const byX=new Map();for(const p of s.points){if(!byX.has(p.x))byX.set(p.x,[]);byX.get(p.x).push(p);}
+  const xs=[...byX.keys()].sort((a,b)=>a-b);s.ambiguous=xs.filter(x=>byX.get(x).length!==1).length;ambiguous+=s.ambiguous;
+  for(let i=1;i<xs.length;i++){const a=byX.get(xs[i-1]),b=byX.get(xs[i]);if(a.length===1&&b.length===1&&chainState(a[0].row)!=='unknown'&&(opt.connectGaps||xs[i]-xs[i-1]===step))s.segments.push([a[0],b[0]]);}
+ }
+ return {type,fixed,coordinate,quantity,colourKey,scale,state,points,series,excluded,total:rows.length,ambiguous,domains:[extent(points.map(p=>p.x)),extent(points.map(p=>p.y))]};
+}
+function chainExportRows(chain,label='',unit='',hiddenSeries=[],colourContext={}){
+ const hidden=new Set(hiddenSeries);
+ const headers=['source','id','nuclide','state','Z','N','A','source_line','reference','source_kind','chain_type','chain_fixed','x_column','x_value','quantity','unit','value','sigma','value_raw','sigma_raw','value_extrapolated','sigma_extrapolated','uncertainty_basis','display_scale','colour_column','colour_unit','colour_value','colour_sigma','colour_value_raw','colour_sigma_raw','colour_value_extrapolated','colour_sigma_extrapolated','colour_uncertainty_basis','x_unit','x_sigma','x_value_raw','x_sigma_raw','x_value_extrapolated','x_sigma_extrapolated','x_uncertainty_basis','x_display_scale','series_id','series_visible'];
+ const rows=chain.series.flatMap(s=>s.points.map(p=>{const r=p.row,d=p.datum,xd=p.xDatum||datum(p.x,0,false,false,'Exact nuclear coordinate');return [r.source,r.id,r.label,r.state,r.Z,r.N,r.A,r.sourceLine||'',r.reference||'',r.sourceKind||'',chain.type,chain.fixed,chain.xLabel||chain.coordinate,p.x,label||chain.quantity,unit,d.v,d.s,d.rawV??String(d.v)+(d.estimated?'#':''),d.rawS??(d.s===null?'':String(d.s)+(d.sigmaEstimated?'#':'')),!!d.estimated,!!d.sigmaEstimated,d.basis,chain.scale,chain.colourKey?(colourContext.label||chain.colourKey):'',chain.colourKey?(colourContext.unit||''):'',p.colour,p.colourDatum?.s??null,p.colourDatum?.rawV??(p.colour===null?'':String(p.colour)+(p.colourDatum?.estimated?'#':'')),p.colourDatum?.rawS??(p.colourDatum?.s==null?'':String(p.colourDatum.s)+(p.colourDatum?.sigmaEstimated?'#':'')),p.colourDatum?!!p.colourDatum.estimated:null,p.colourDatum?!!p.colourDatum.sigmaEstimated:null,p.colourDatum?.basis||'',chain.xUnit||'',xd?.s??null,xd?.rawV??String(p.x)+(xd?.estimated?'#':''),xd?.rawS??(xd?.s==null?'':String(xd.s)+(xd.sigmaEstimated?'#':'')),!!xd?.estimated,!!xd?.sigmaEstimated,xd?.basis||'',chain.xScale||'linear',p.seriesId,!hidden.has(p.seriesId)];}));
+ return {headers,rows};
+}
 
 function project(v,domains,camera,w,h,plane='3d'){
  const p=v.map((x,i)=>2*normalize(x,domains[i])-1),zoom=Math.min(5,Math.max(.25,camera.zoom||1)),scale=Math.min(w,h)*.31*zoom,cx=w*.50+(camera.panX||0),cy=h*.49+(camera.panY||0),map={xy:[0,1],xz:[0,2],yz:[1,2]};
@@ -208,10 +291,12 @@ function binAxis(points,domain,n,axis,opt={}){
 }
 
 function bins2D(points,domains,nx=24,ny=24,axes=[0,1],weightKey='',options={}){
+ if(options.colourStatistic&&!['single','mean'].includes(options.colourStatistic))throw Error('Unknown colour statistic');
  const ax=binAxis(points,domains[axes[0]],nx,axes[0],{mode:options.mode,integer:options.integer?.[axes[0]],scale:options.scales?.[axes[0]]||'linear'}),ay=binAxis(points,domains[axes[1]],ny,axes[1],{mode:options.mode,integer:options.integer?.[axes[1]],scale:options.scales?.[axes[1]]||'linear'}),z=[0,1,2].find(i=>!axes.includes(i)),m=new Map();if(!ax||!ay||z===undefined)return [];
  const a=ax.domain,b=ay.domain;nx=ax.count;ny=ay.count;
  for(const p of points){const fx=normalize(p.v[axes[0]],a),fy=normalize(p.v[axes[1]],b);if(!finite(fx)||!finite(fy)||fx<0||fx>1||fy<0||fy>1)continue;
  const i=Math.min(nx-1,Math.floor(fx*nx)),j=Math.min(ny-1,Math.floor(fy*ny)),key=i+','+j;let bin=m.get(key);if(!bin){bin={i,j,count:0,sum:0,x_bin_mode:ax.mode,y_bin_mode:ay.mode,x_bin_width:ax.step,y_bin_width:ay.step,x0:a[0]+i*(a[1]-a[0])/nx,x1:a[0]+(i+1)*(a[1]-a[0])/nx,y0:b[0]+j*(b[1]-b[0])/ny,y1:b[0]+(j+1)*(b[1]-b[0])/ny};m.set(key,bin);}bin.count++;bin.sum+=p.raw[z];(bin.values||=[]).push(p.raw[z]);if(bin.count===1){bin.single_value=p.raw[z];bin.single_sigma=p.ds[z]?.s??null;bin.single_label=p.row.label||'';bin.single_id=p.row.id||'';}else{bin.single_value=null;bin.single_sigma=null;bin.single_label=null;bin.single_id=null;}
+ if(options.colourStatistic){(bin.colourValues||=[]).push(p.colour);(bin.colourDatums||=[]).push(p.colourDatum||field(p.row,options.colourKey));}
  const weight=weightKey?field(p.row,weightKey)?.v:1;
  if(finite(weight)&&weight>0){
   bin.weightCount=(bin.weightCount||0)+1;
@@ -219,7 +304,12 @@ function bins2D(points,domains,nx=24,ny=24,axes=[0,1],weightKey='',options={}){
   bin.weightedMean=old?bin.weightedMean*(old/total)+p.raw[z]*(next/total):p.raw[z];bin.scaledWeight=total;bin.weightScale=scale;
  }
  }
- return [...m.values()].map(({values,...b})=>{const weightSum=(b.scaledWeight||0)*(b.weightScale||0);return {...b,...summarize(values),value:b.single_value,value_status:b.count===1?'single':'multiple',weightCount:b.weightCount||0,weightSum:finite(weightSum)?weightSum:null,weightedMean:b.weightCount&&finite(b.weightedMean)?b.weightedMean:null};});
+ return [...m.values()].map(({values,colourValues,colourDatums,...b})=>{
+ const weightSum=(b.scaledWeight||0)*(b.weightScale||0),extra={};
+ if(options.colourStatistic){const a=colourValues.filter(finite),single=b.count===1&&a.length===1,d=single?colourDatums[0]:null,v=options.colourStatistic==='single'?(single?a[0]:null):a.length?summarize(a).mean:null;
+ Object.assign(extra,{colour_statistic:options.colourStatistic,colour_value:finite(v)?v:null,colour_n:a.length,colour_missing:b.count-a.length,colour_sigma:d?.s??null,colour_value_extrapolated:colourDatums.some(d=>d?.estimated),colour_sigma_extrapolated:colourDatums.some(d=>d?.sigmaEstimated)});}
+ return {...b,...summarize(values),value:b.single_value,value_status:b.count===1?'single':'multiple',weightCount:b.weightCount||0,weightSum:finite(weightSum)?weightSum:null,weightedMean:b.weightCount&&finite(b.weightedMean)?b.weightedMean:null,...extra};
+ });
 }
 function bins1D(points,domain,n=32,axis=2,options={}){
  const a=binAxis(points,domain,n,axis,{mode:options.mode,integer:options.integer?.[axis],scale:options.scales?.[axis]||'linear',max:100});if(!a)return [];
@@ -230,7 +320,20 @@ function bins1D(points,domain,n=32,axis=2,options={}){
 
 
 const palettes={viridis:['#440154','#3b528b','#21918c','#5ec962','#fde725'],plasma:['#0d0887','#7e03a8','#cc4778','#f89540','#f0f921'],coolwarm:['#3b4cc0','#8db0fe','#dddddd','#f4987a','#b40426'],magma:['#000004','#51127c','#b73779','#fc8961','#fcfdbf'],accessible:['#0072b2','#56b4e9','#009e73','#e69f00','#d55e00']};
+function cssColourHex(value){
+ if(/^#[0-9a-f]{6}$/i.test(value))return value.toLowerCase();
+ const rgb=/^rgb\(\s*(\d+),\s*(\d+),\s*(\d+)\s*\)$/.exec(value),hsl=/^hsl\(\s*([-+.\deE]+),\s*([-+.\deE]+)%,\s*([-+.\deE]+)%\s*\)$/.exec(value);
+ let a;if(rgb)a=rgb.slice(1).map(Number);else if(hsl){const h=((Number(hsl[1])%360+360)%360)/60,s=Number(hsl[2])/100,l=Number(hsl[3])/100,b=s*Math.min(l,1-l),f=k=>Math.round(255*(l-b*Math.max(-1,Math.min((k+h)%12-3,9-(k+h)%12,1))));a=[f(0),f(8),f(4)];}else throw Error('Unsupported chart colour');
+ if(a.some(x=>!Number.isFinite(x)||x<0||x>255))throw Error('Invalid chart colour');return '#'+a.map(x=>Math.round(x).toString(16).padStart(2,'0')).join('');
+}
+Object.assign(palettes,{'con-rainbow':['#6035ed','#ed3535'],'con-diverging':['#174ee3','#fafafa','#e31717'],'con-viridis':['#440154','#46327e','#365c8d','#277f8e','#1fa187','#4ac26d','#9fda3a','#fde725']});
 function color(v,domain,palette='viridis'){
+ if(finite(v)&&domain&&['con-rainbow','con-diverging'].includes(palette)){
+  const t=Math.max(0,Math.min(1,normalize(v,domain)));
+  if(palette==='con-rainbow')return cssColourHex('hsl('+((1-t)*270)+',85%,52%)');
+  const zero=(0-domain[0])/(domain[1]-domain[0]),a=t<zero?(zero>0?(zero-t)/zero:0):(zero<1?(t-zero)/(1-zero):0);
+  return cssColourHex('hsl('+(t<zero?220:0)+',80%,'+(96-50*Math.min(1,a))+'%)');
+ }
  if(!finite(v)||!domain)return '#9ca3af';const p=Object.hasOwn(palettes,palette)?palettes[palette]:palettes.viridis;const t=Math.max(0,Math.min(1,normalize(v,domain))),n=t*(p.length-1),i=Math.min(p.length-2,Math.floor(n)),f=n-i;
  const a=p[i].slice(1).match(/../g).map(x=>parseInt(x,16)),b=p[i+1].slice(1).match(/../g).map(x=>parseInt(x,16));
  return '#'+a.map((x,j)=>Math.round(x+f*(b[j]-x)).toString(16).padStart(2,'0')).join('');
@@ -247,6 +350,11 @@ function uncertainty(d,notation='plusminus',show=true){
 }
 
 
+// Compact figure text does not manufacture an uncertainty; exports are unchanged.
+function compactUncertainty(d,notation='plusminus',show=true,exact=false){
+ if(!d)return '—';
+ return uncertainty(d,notation,show&&!exact&&d.s!==null&&(d.s>0||d.sigmaEstimated));
+}
 function delimited(headers,rows,sep=','){const enc=v=>{if(v===null||v===undefined)return '';let s=String(v);if(typeof v==='string'&&/^[\t\r\n ]*[=+\-@]/.test(s))s="'"+s;return /["\r\n,\t]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};return [headers,...rows].map(r=>r.map(enc).join(sep)).join('\r\n')+'\r\n';}
 /* Ground-state, one-to-one coordinate join only. No cross-source covariance is assumed. */
 function joinReference(data,reference,obsKey,refKey,scale=1,refLabel='Evaluated reference'){
@@ -356,8 +464,8 @@ function filterRecords(rows,opt={}){
  }
  return {rows:out,excluded:counts,total:rows.length};
 }
-function classIndex(value,edges){
- if(!finite(value))return null;let i=0;while(i<edges.length&&value>edges[i])i++;return i;
+function classIndex(value,edges,boundary='upper'){
+ if(!finite(value))return null;let i=0;while(i<edges.length&&(boundary==='lower'?value>=edges[i]:value>edges[i]))i++;return i;
 }
 function colourMapping(values,options={},fallbackDomain=null){
  const data=values.filter(finite),method=options.method||'continuous';
@@ -383,22 +491,24 @@ function colourMapping(values,options={},fallbackDomain=null){
    const sorted=data.filter(x=>x>=domain[0]&&x<=domain[1]).sort((a,b)=>a-b);
    for(let i=1;i<count&&sorted.length;i++){const p=(sorted.length-1)*i/count,k=Math.floor(p),f=p-k,v=sorted[k]*(1-f)+sorted[Math.min(k+1,sorted.length-1)]*f;if(finite(v)&&v>domain[0]&&v<domain[1]&&(!edges.length||v>edges.at(-1)))edges.push(v);}
  }
+ const boundary=options.boundary==='lower'?'lower':'upper',colours=options.colours||null;
+ if(colours&&(!Array.isArray(colours)||method!=='manual'||colours.length!==edges.length+1||colours.some(x=>!/^#[0-9a-f]{6}$/i.test(x))))throw Error('Class colours must match the manual boundaries');
  const counts=method==='continuous'?[]:Array(edges.length+1).fill(0);
- if(counts.length)for(const v of data)counts[classIndex(v,edges)]++;
- return {method,domain,edges,counts,missing:values.length-data.length};
+ if(counts.length)for(const v of data)counts[classIndex(v,edges,boundary)]++;
+ return {method,domain,edges,counts,missing:values.length-data.length,...(boundary==='lower'?{boundary}:{}),...(colours?{colours:colours.slice()}: {})};
 }
 function mappedColor(v,map,palette='viridis'){
  if(!finite(v)||!map?.domain)return '#9ca3af';
  if(map.method==='continuous')return color(v,map.domain,palette);
- const i=classIndex(v,map.edges),n=map.edges.length+1;
- return color(n===1?.5:i/(n-1),[0,1],palette);
+ return classColour(map,classIndex(v,map.edges,map.boundary),palette);
 }
+function classColour(map,i,palette='viridis'){const n=map.edges.length+1;return map.colours?.[i]||color(n===1?.5:i/(n-1),[0,1],palette);}
 // Class selection is explicit. The class definition is frozen before exclusion.
 function applyClassGate(prep,map,selection='all'){
  if(selection==='all')return prep;
  if(map.method==='continuous')throw Error('Enable discrete colour classes before selecting a class');
  if(selection!=='missing'&&(!/^\d+$/.test(String(selection))||Number(selection)>map.edges.length))throw Error('Selected colour class is unavailable');
- const points=prep.points.filter(p=>selection==='missing'?!finite(p.colour):classIndex(p.colour,map.edges)===Number(selection));
+ const points=prep.points.filter(p=>selection==='missing'?!finite(p.colour):classIndex(p.colour,map.edges,map.boundary)===Number(selection));
  return {...prep,points,domains:[0,1,2].map(i=>extent(points.map(p=>p.v[i]))),colourDomain:map.domain,excluded:{...prep.excluded,colourClass:prep.points.length-points.length}};
 }
 
@@ -450,10 +560,80 @@ function enabledPlanes(list){return ['xy','xz','yz'].filter(k=>Array.isArray(lis
 function projectToPlane(v,domains,plane,offset=0){
  const normal={xy:2,xz:1,yz:0}[plane];if(normal===undefined)return null;const p=v.slice();p[normal]=wallPosition(domains,plane,offset);return p;
 }
+// Reusable figure styles are deliberately separate from data/session settings.
+// No source, column selection, physical gate, units, colour thresholds, row
+// identities, custom captions or measurement values may enter this schema.
+const figureModes=['scatter','lines','stems','surface','wireframe','hist3d','heat-count','heat-value','heat-mean','heat-weighted','heat-median','heat-min','heat-max','heat-std','heat-sum','hist1d'];
+const figureFormatFields=Object.freeze({
+ studio3d:Object.freeze({
+  mode:figureModes,plane:['3d','xy','xz','yz'],palette:'palette',marker:['circle','square','triangle','diamond'],
+  font:[9,24],size:[1,14],opacity:[.1,1],line:[.3,5],width:[600,6000],ratio:[.8,3],plotHeight:[340,1200],sideHeight:[340,1200],margin:[0,.18],zAspect:[.35,2.5],barWidth:[.2,1],columnOpacity:[.15,1],
+  magicGuideStyle:['solid','dashed','double'],magicGuideWidth:[.4,2.5],magicGuideOpacity:[.15,1],template:['custom','single','double','nature-single','nature-double','presentation','poster'],histBase:['xy','xz','yz'],sideBasis:['axes','nuclear'],sideMode:figureModes.filter(k=>k==='scatter'||k==='lines'||k==='hist3d'||k.startsWith('heat-')),sideLayout:['wide','grid'],compositeLayout:['arranged','free'],
+  ...Object.fromEntries(['points','grid','axes','legend','tickLabels','titleVisible','dark','autoMarker','nuclideLabels','labelNames','labelValues','labelUncertainty','symbolLegend','legendFlags','legendErrors','legendHighlights','legendOverlays','legendWalls','legendMissing','legendQuantity','barEdges','histTiles','equalNuclear','sideLegend','composite','compositeMain','sharedLegend','mainGeometry','wallLabels','wallIndependent','wallPoints'].map(k=>[k,'bool'])),
+  ...Object.fromEntries(['xy','xz','yz'].flatMap(q=>[['side-'+q,'bool'],['wall-'+q,'bool'],['bar-'+q,'bool'],['labels-'+q,'bool'],['composite-'+q,'bool'],['side-mode-'+q,['inherit',...figureModes.filter(k=>k==='scatter'||k==='lines'||k==='hist3d'||k.startsWith('heat-'))]],['side-marker-'+q,['inherit','circle','square','triangle','diamond']],['side-size-'+q,[.4,2.5]],['side-opacity-'+q,[.1,1]],['wall-offset-'+q,[0,.25]],['wall-opacity-'+q,[.05,1]],['wall-shape-'+q,['circle','square','triangle','diamond']],['wall-outline-'+q,'bool'],['wall-front-'+q,'bool'],['wall-label-'+q,'bool']])),
+  ...Object.fromEntries(['main','xy','xz','yz'].flatMap(q=>[['layer-dx-'+q,[-100,100]],['layer-dy-'+q,[-100,100]],['layer-scale-'+q,[.25,2.5]],['layer-width-'+q,[.5,2]],['layer-height-'+q,[.5,2]],['layer-opacity-'+q,[.05,1]],['layer-bg-'+q,[0,1]],['layer-order-'+q,[0,20]],['layer-font-'+q,[.75,2]],['layer-line-'+q,[.3,3]]]))
+ }),
+ chain1d:Object.freeze({chainColourPalette:'palette',chainPalette:'palette',chainFont:[9,24],chainSize:[1,14],chainLine:[.3,5],...Object.fromEntries(['chainPoints','chainLegend','chainColourBar','chainNames','chainValues','chainSigma','chainDark','chainGrid','chainTicks','chainTitleVisible'].map(k=>[k,'bool']))})
+});
+function validateFigureFormat(workspace,settings,{strict=true}={}){
+ const fields=Object.hasOwn(figureFormatFields,workspace)?figureFormatFields[workspace]:null;
+ if(!fields||!settings||typeof settings!=='object'||Array.isArray(settings))throw Error('Invalid figure format');
+ const out=Object.create(null);
+ for(const [k,v] of Object.entries(settings)){
+  if(!Object.hasOwn(fields,k)){if(strict)throw Error('Not a figure-format field: '+k);continue;}
+  const rule=fields[k];
+  if(rule==='bool'){if(v===true||v==='true')out[k]=true;else if(v===false||v==='false')out[k]=false;else throw Error('Invalid figure-format switch: '+k);}
+  else if(rule==='palette'){if(typeof v!=='string'||!Object.hasOwn(palettes,v))throw Error('Unknown figure palette');out[k]=v;}
+  else if(typeof rule[0]==='number'){const x=number(v);if(x===null||x<rule[0]||x>rule[1])throw Error('Invalid figure-format range: '+k);out[k]=x;}
+  else{if(typeof v!=='string'||!rule.includes(v))throw Error('Invalid figure-format option: '+k);out[k]=v;}
+ }
+ return {schema:'nuclear-studio-format-v1',workspace,settings:out};
+}
+function figureFormatText(workspace,settings){const f=validateFigureFormat(workspace,settings);return delimited(['key','value'],[['schema',f.schema],['workspace',workspace],...Object.entries(f.settings)],'\t');}
+function readFigureFormat(text){
+ if(String(text).length>65536)throw Error('Figure format exceeds 64 KiB');
+ const t=readTable(text);if(t.header.join(',')!=='key,value')throw Error('Invalid figure-format columns');
+ const m=new Map(t.rows);if(m.size!==t.rows.length||m.get('schema')!=='nuclear-studio-format-v1')throw Error('Invalid figure-format schema');
+ const workspace=m.get('workspace');m.delete('schema');m.delete('workspace');
+ return validateFigureFormat(workspace,Object.fromEntries(m));
+}
+function figureRecipe(id,workspace){
+ const paper={palette:'accessible',font:14,size:4,line:1.4,dark:false,titleVisible:false,legend:true,tickLabels:true,template:'nature-single',width:2103,ratio:1.35};
+ const presets=workspace==='chain1d'?{paper:{chainPalette:'accessible',chainFont:14,chainSize:4,chainLine:1.4,chainDark:false,chainTitleVisible:false,chainLegend:true,chainTicks:true},presentation:{chainPalette:'accessible',chainFont:18,chainSize:5,chainLine:1.8,chainDark:false,chainTitleVisible:true,chainLegend:true,chainTicks:true}}:{
+  scatter:{mode:'scatter',plane:'3d',palette:'viridis',marker:'circle',size:3.8,points:true,legend:true,composite:false},
+  columns:{mode:'hist3d',plane:'3d',palette:'coolwarm',barWidth:.84,columnOpacity:.95,barEdges:true,legend:true,composite:false},
+  heat:{mode:'heat-value',plane:'xy',palette:'viridis',legend:true,composite:false},
+  projection:{mode:'scatter',plane:'xz',palette:'accessible',marker:'circle',points:true,legend:true,composite:false},
+  surface:{mode:'surface',plane:'3d',palette:'viridis',points:true,legend:true,composite:false},
+  composite:{mode:'scatter',plane:'3d',composite:true,compositeMain:true,compositeLayout:'arranged',sideBasis:'axes',sideMode:'scatter',sharedLegend:true,'composite-xy':true,'composite-xz':true,'composite-yz':true},
+  paper,presentation:{template:'presentation',width:2560,ratio:16/9,font:18,size:5,line:1.8,dark:false,titleVisible:true,legend:true}
+ };
+ if(!Object.hasOwn(presets,id))throw Error('Unknown figure recipe');
+ return validateFigureFormat(workspace,presets[id]);
+}
+// Preserve exact numeric raw tokens, including negative values and # flags,
+// while protecting spreadsheet formula-like free text in all exported cells.
+function chainDelimited(table,sep=','){
+ const raw=new Set(['value_raw','sigma_raw','x_value_raw','x_sigma_raw','colour_value_raw','colour_sigma_raw']),safeToken=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?#?$/;
+ const enc=(v,i)=>{if(v===null||v===undefined)return '';let s=String(v);if(typeof v==='string'&&/^[\t\r\n ]*[=+\-@]/.test(s)&&!(raw.has(table.headers[i])&&safeToken.test(s)))s="'"+s;return /["\r\n,\t]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+ return [table.headers,...table.rows].map(r=>r.map(enc).join(sep)).join('\r\n')+'\r\n';
+}
+
+// Restore saved sessions from the earlier true-1D plot-mode branch.
+function migrateStudioChainSettings(raw){
+ const q={...raw};if(q.chainXColumn==null&&q.chainX!=null){q.chainXColumn=q.chainX;if(q.chainType==='xy'){q.chainXYXMin??=q.chainXMin??'';q.chainXYXMax??=q.chainXMax??'';delete q.chainXMin;delete q.chainXMax;}delete q.chainX;}if(q.chainXErrors==null&&q.chainErrors!=null)q.chainXErrors=q.chainErrors;if(q.workspaceMode||q.mode!=='chain1d')return q;
+ q.workspaceMode='chain1d';q.mode='scatter';const type=Object.hasOwn(chainAxes,q.chainFamily)?q.chainFamily:'isotope';
+ q.chainType=type;if(type!=='nz'&&q.chainFixed!=null)q[{isotope:'chainFixedZ',isotone:'chainFixedN',isobar:'chainFixedA'}[type]]=q.chainFixed;
+ q.chainQuantity=q.chainObservable||q.chainQuantity||'';q.chainCoordinate=chainAxes[type].includes(q.chainCoordinate)?q.chainCoordinate:(type==='isotope'||type==='nz'?'A':'Z');
+ q.chainColour=q.colour||'';q.chainMeasured=q.measured??false;q.chainErrors=q.errorMode!=='none';q.chainLegend=q.legend??true;q.chainNames=q.labelNames??false;q.chainValues=q.labelValues??false;q.chainSigma=q.labelUncertainty??true;
+ q.chainColourPalette=q.palette||'viridis';q.chainColourMethod=q.classMethod||'continuous';q.chainColourCount=q.classCount??9;q.chainColourEdges=q.classEdges||'';q.chainColourMin=q.classMin??'';q.chainColourMax=q.classMax??'';q.chainColourBoundary=q.classBoundary||'upper';q.chainColourBar=q.legend??true;q.chainGaps=q.gaps??false;
+ return q;
+}
+
 // Allow only explicitly public dataset IDs in a popup. Private rows stay in their original tab.
 function publicStudioSource(id){return typeof id==='string'&&(/^(ame|states)$/.test(id)||/^model:[A-Za-z0-9_-]{1,48}$/.test(id)||/^(example|compare):[A-Za-z0-9_]+\.csv$/.test(id));}
 function sanitizePopupSettings(settings){
- const out=Object.create(null),safeKey=/^(?:source|edition|[xyz](?:scale|min|max)?|colour|sizecol|weight|parity|measured|multi|common|extra[123]|active|mode|plane|histAxis|palette|marker|group|errorMode|bins|size|opacity|line|font|renderLimit|points|grid|axes|legend|selectedLabel|connect|gaps|dark|template|width|ratio|notation|showSigma|nz_gate|camera\.(?:(?:xy|xz|yz)\.)?(?:az|el|zoom|panX|panY)|ov-[a-z0-9]+|wall-(?:xy|xz|yz)|wall-mark-(?:xy|xz|yz)|bar-(?:xy|xz|yz)|side-mode-(?:xy|xz|yz)|side-(?:xy|xz|yz)|mark-(?:3d|walls|xy|xz|yz)|binMode|margin|titleVisible|heatOverlay|histMetric|histBase|sideMode|sideBasis|sideLegend|wallOffset|wallOpacity|wallPoints|histTiles|histMarkers|equalNuclear|barOrientation|exportView|plotHeight|sideHeight|sideLayout|zAspect|barWidth|barEdges|columnOpacity|autoMarker|overlayScale|overlayOpacity|magicGuides|highlightNuclide|class(?:Method|Count|Edges|Min|Max|Selection)|gate[12](?:Key|Kind|Min|Max)|stateGate|localNZ|nMin|nMax|zMin|zMax|aMin|aMax|sigmaKey|sigmaMax|composite|compositeLayout|compositeMain|composite-(?:xy|xz|yz)|layer-(?:dx|dy|scale|opacity|bg)-(?:main|xy|xz|yz)|label-[xy]-(?:main|xy|xz|yz)|wallIndependent|wallLabels|wall-(?:offset|opacity)-(?:xy|xz|yz)|side-(?:marker|size|opacity)-(?:xy|xz|yz)|labels-(?:xy|xz|yz)|autoLabelDensity|magicN|magicZ|referenceNZ|deltaGuide|deltaNZ|chainGuide|chainNumber|tickLabels|magicGuideLabels|magicPoints|nuclideLabels|labelNames|labelValues|labelUncertainty|labelBudget|highlightLabel|dragLayers|dragTarget|exportScreenLayout|sharedLegend|mainGeometry|layer-(?:width|height|order|font)-(?:main|xy|xz|yz)|wall-(?:size|line|shape|outline|front|label|label-x|label-y)-(?:xy|xz|yz))$/;
+ const out=Object.create(null),safeKey=/^(?:source|edition|[xyz](?:scale|min|max)?|colour|sizecol|weight|parity|measured|multi|common|extra[123]|active|mode|plane|histAxis|palette|marker|group|errorMode|bins|size|opacity|line|font|renderLimit|points|grid|axes|legend|selectedLabel|connect|gaps|dark|template|width|ratio|notation|showSigma|nz_gate|camera\.(?:(?:xy|xz|yz)\.)?(?:az|el|zoom|panX|panY)|ov-[a-z0-9]+|wall-(?:xy|xz|yz)|wall-mark-(?:xy|xz|yz)|bar-(?:xy|xz|yz)|side-mode-(?:xy|xz|yz)|side-(?:xy|xz|yz)|mark-(?:3d|walls|xy|xz|yz)|binMode|margin|titleVisible|heatOverlay|histMetric|histBase|sideMode|sideBasis|sideLegend|wallOffset|wallOpacity|wallPoints|histTiles|histMarkers|equalNuclear|barOrientation|exportView|plotHeight|sideHeight|sideLayout|zAspect|barWidth|barEdges|columnOpacity|autoMarker|overlayScale|overlayOpacity|magicGuides|highlightNuclide|class(?:Method|Count|Edges|Min|Max|Selection|Boundary|Colours)|workspaceMode|chain(?:Type|FixedZ|FixedN|FixedA|Coordinate|Quantity|XColumn|XScale|XErrors|XYConnect|XYXMin|XYXMax|Colour|ColourPalette|ColourMethod|ColourCount|ColourEdges|ColourMin|ColourMax|ColourBoundary|ColourBar|State|Scale|Measured|Connect|Gaps|Errors|Points|Legend|Names|Values|Sigma|XMin|XMax|YMin|YMax|Palette|Font|Size|Line|Dark|Grid|Ticks|TitleVisible)|magicGuide(?:Style|Width|Opacity)|colourStatistic|magicPointStyle|symbolLegend|legend(?:Flags|Errors|Highlights|Overlays|Walls|Missing|Quantity)|gate[12](?:Key|Kind|Min|Max)|stateGate|localNZ|nMin|nMax|zMin|zMax|aMin|aMax|sigmaKey|sigmaMax|composite|compositeLayout|compositeMain|composite-(?:xy|xz|yz)|layer-(?:dx|dy|scale|opacity|bg)-(?:main|xy|xz|yz)|label-[xy]-(?:main|xy|xz|yz)|wallIndependent|wallLabels|wall-(?:offset|opacity)-(?:xy|xz|yz)|side-(?:marker|size|opacity)-(?:xy|xz|yz)|labels-(?:xy|xz|yz)|autoLabelDensity|magicN|magicZ|referenceNZ|deltaGuide|deltaNZ|chainGuide|chainNumber|tickLabels|magicGuideLabels|magicPoints|nuclideLabels|labelNames|labelValues|labelUncertainty|labelBudget|highlightLabel|dragLayers|dragTarget|exportScreenLayout|sharedLegend|mainGeometry|layer-(?:width|height|order|font)-(?:main|xy|xz|yz)|wall-(?:size|line|shape|outline|front|label|label-x|label-y)-(?:xy|xz|yz))$/;
  for(const [k,v] of Object.entries(settings||{}))if(safeKey.test(k)&&v!=null&&['string','number','boolean'].includes(typeof v)&&String(v).length<=256)out[k]=String(v);
  const privateSource=!publicStudioSource(out.source);
  if(privateSource){for(const k of Object.keys(out))if(!['edition','notation','showSigma','mode','plane','palette','marker','font','size','opacity','line','width','ratio','dark'].includes(k)&&!k.startsWith('wall-')&&!k.startsWith('side-'))delete out[k];out.source='ame';}
@@ -467,5 +647,5 @@ function popupSettingsURL(route,base,settings){
  u.searchParams.set('evaluation',safe.settings.edition);u.searchParams.set('studioSettings',JSON.stringify(safe.settings));return {url:u.href,privateSource:safe.privateSource};
 }
 
-return Object.freeze({columnParts,columnCaption,nuclearPairs,nuclearPlane,histogramMetrics,histogramHeight,reorderPrepared,wallPosition,wallDomains,integerColumn,axisTicks,binAxis,numericGate,filterRecords,classIndex,colourMapping,mappedColor,applyClassGate,enabledPlanes,projectToPlane,publicStudioSource,sanitizePopupSettings,popupSettingsURL,finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,nearest,uncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
+return Object.freeze({migrateStudioChainSettings,figureFormatFields,validateFigureFormat,figureFormatText,readFigureFormat,figureRecipe,chainDelimited,chainAxes,chainState,prepareChain,prepareXY,chainExportRows,columnParts,columnCaption,nuclearPairs,nuclearPlane,histogramMetrics,histogramHeight,reorderPrepared,wallPosition,wallDomains,integerColumn,axisTicks,binAxis,numericGate,filterRecords,classIndex,colourMapping,mappedColor,classColour,applyClassGate,enabledPlanes,projectToPlane,publicStudioSource,sanitizePopupSettings,popupSettingsURL,finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,cssColourHex,nearest,uncertainty,compactUncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
 });

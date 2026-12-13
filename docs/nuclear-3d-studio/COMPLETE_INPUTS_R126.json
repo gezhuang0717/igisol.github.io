@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "full": {
+      "path": "tools/data/ame2026/mass.mas26",
+      "git_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+    },
+    "rounded": {
+      "path": "static/data/ame2026-mass-rounded.txt",
+      "git_blob_sha1": "7014a722b8fd379c80cc8a2ab2a9bd8fade7ab29"
+    },
+    "rct1": {
+      "path": "tools/data/ame2026/rct1.mas26",
+      "git_blob_sha1": "a7065bc1a215556b1a1219d6f0d51c51ceefc120"
+    },
+    "rct2": {
+      "path": "tools/data/ame2026/rct2.mas26",
+      "git_blob_sha1": "bc7e994f732b4f0e30bb6c2a17e6e9c465b455cc"
+    },
+    "nubase": {
+      "path": "tools/data/ame2026/nubase.mas26",
+      "git_blob_sha1": "e8f6a92a8668543a1a2fcd92d9ed6f4d04056dbf"
+    },
+    "states": {
+      "path": "static/data/nuclear-states2026.json",
+      "git_blob_sha1": "841196826761228547122a141579339f0164b326"
+    }
+  },
+  "tables": [
+    {
+      "name": "AME2026_full_evaluated_columns",
+      "rows": 3723,
+      "columns": 56,
+      "numeric_columns": 47,
+      "csv_blob_sha1": "f7f948b6da4844caf76c0ec779da6eca4f860520",
+      "txt_blob_sha1": "c658b355d7d34ea71f46dd67237d6a018f7c8e98"
+    },
+    {
+      "name": "AME2026_rounded_mass_columns",
+      "rows": 3723,
+      "columns": 30,
+      "numeric_columns": 23,
+      "csv_blob_sha1": "9d54ee7d7391b58aff3168571ec547cba135316e",
+      "txt_blob_sha1": "8aee9b5bbd4bb93655d15fc4f5807e92d1c6a074"
+    },
+    {
+      "name": "NUBASE2026_all_state_columns",
+      "rows": 6151,
+      "columns": 48,
+      "numeric_columns": 24,
+      "csv_blob_sha1": "887531db6a5a43e84985f8594495eb25039ef2ef",
+      "txt_blob_sha1": "b549726f1152a2ab40c569fcb230eb7a0f0ce4d6"
+    },
+    {
+      "name": "NUBASE2026_branch_records",
+      "rows": 9492,
+      "columns": 20,
+      "numeric_columns": 11,
+      "csv_blob_sha1": "c8e487e2570c9b2437aff37f9818eccb9197feb7",
+      "txt_blob_sha1": "38202c07cddf33e885ac1e0f6d9fbcddd375d1b1"
+    }
+  ],
+  "scope": "Exact source identities and reaction fields; CSV/TXT equality and import identity checked. Complex branching tokens are retained as text without invented numbers."
+}

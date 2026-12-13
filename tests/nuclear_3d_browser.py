@@ -306,8 +306,8 @@ with sync_playwright() as pw:
             loc("sideLegend").uncheck();loc("barOrientation").select_option("vertical")
             assert b'<svg' in receipt(page,action("bar-svg"))
             assert receipt(page,action("bar-png")).startswith(b"\x89PNG\r\n\x1a\n")
-            loc("sideLegend").check();loc("sideBasis").select_option("axes");loc("sideMode").select_option("scatter")
-            loc("histMetric").select_option("count");loc("exportView").select_option("main")
+            loc("histMetric").select_option("count")
+            loc("sideLegend").check();loc("sideBasis").select_option("axes");loc("sideMode").select_option("scatter");loc("exportView").select_option("main")
             for q in ["xy","xz","yz"]:loc("side-"+q).uncheck()
             loc("mode").select_option("scatter");loc("plane").select_option("yz");ready(page,3,mode="scatter",plane="yz")
             assert list(csv.DictReader(io.StringIO(receipt(page,action("csv")).decode("utf-8-sig"))))==before
@@ -675,11 +675,221 @@ with sync_playwright() as pw:
             ready(page,3,source="local",after=old)
             assert [loc(k).input_value() for k in ("x","y","z")]==list(xyz)
             print("PASS R12 generic arbitrary axes, unknown nuclear coordinates and portable recovery",path,width,flush=True)
+            # R12.7: independent colour flags, actual exported bins and full mobile legend.
+            action("open-input-editor").click()
+            loc("local-text").fill("Z,N,A,nuclide,height [keV],height [keV]_sigma,colour [fm],colour [fm]_sigma\n28,50,78,78Ni,-2,.1,100,2\n28,51,79,79Ni,0,0,10,1\n29,50,79,79Cu,2,.2,50,3\n29,50,79,79mCu,4,.4,70#,4\n29,52,81,81Cu,5,.3,,\n30,50,80,80Zn,6,.1,8,1#\n")
+            old=revision(studio);action("apply-local").click()
+            ready(page,6,source="local",after=old)
+            loc("multi").uncheck();loc("measured").uncheck();loc("composite").uncheck()
+            old=revision(studio)
+            for name,key in (("x","c1"),("y","c0"),("z","c4"),("colour","c6")):
+                loc(name).select_option(key)
+            ready(page,6,source="local",after=old)
+            loc("mode").select_option("hist3d");loc("plane").select_option("3d")
+            loc("histMetric").select_option("mean");loc("histBase").select_option("xy")
+            loc("binMode").select_option("unit");loc("histHeightScale").select_option("linear")
+            loc("colourStatistic").select_option("mean");loc("classMethod").select_option("manual")
+            loc("classEdges").fill("25,75");loc("classColours").fill("#112233,#445566,#778899")
+            action("apply-colour-map").click()
+            loc("symbolLegend").check();loc("legendFlags").check()
+            loc("legendMissing").check();loc("legendQuantity").check();loc("legend").check()
+            loc("exportView").select_option("main")
+            cv=studio.locator("[data-studio-canvas='0']")
+            page.wait_for_function("""()=>{const h=document.querySelector('[data-nc-studio]'),c=h?.querySelector('[data-studio-canvas="0"]');return h?.dataset.studioState==='ready'&&c?.dataset.histMetric==='mean'&&c.dataset.colourFlagged==='2'&&c.dataset.colourMissing==='1'&&Number(c.dataset.symbolLegendLines)>0&&c.dataset.symbolLegendDrawn===c.dataset.symbolLegendLines}""",timeout=60000)
+            bins=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
+            assert any(r["colour_value"]=="60" and r["colour_sigma"]=="" and r["selected_colour_unit"]=="fm" for r in bins)
+            assert any(r["height"]=="5" and r["colour_value"]=="" for r in bins)
+            saved=receipt(page,action("save-portable-session"))
+            assert b"legendMissing" in saved and b"legendQuantity" in saved
+            loc("legend").uncheck()
+            page.wait_for_function("""()=>{const c=document.querySelector('[data-studio-canvas="0"]');return c?.dataset.colourBarVisible==='false'&&Number(c.dataset.symbolLegendDrawn)>0}""")
+            loc("legendMissing").uncheck();loc("legendQuantity").uncheck()
+            old=revision(studio);loc("settings-file").set_input_files({"name":"r127-session.txt","mimeType":"text/plain","buffer":saved})
+            ready(page,6,source="local",after=old)
+            assert loc("legend").is_checked() and loc("legendMissing").is_checked() and loc("legendQuantity").is_checked()
+            cv.screenshot(path=str(evidence/(stem+"-r127-colour-legend.png")))
+            print("PASS R12.7 independent colour, legend, bin exports and session",path,width,flush=True)
+            loc("symbolLegend").uncheck();loc("legendQuantity").uncheck();action("reset-colour-map").click()
+            # Complete inputs are available in Lab and standalone CoN_PT.
+            full_id="example:AME2026_full_evaluated_columns.csv"
+            state_id="example:NUBASE2026_all_state_columns.csv"
+            for sid in (full_id,state_id,"example:AME2026_rounded_mass_columns.csv","example:NUBASE2026_branch_records.csv"):
+                assert sid in loc("source").evaluate("(e)=>Array.from(e.options,o=>o.value)")
+            old=revision(studio);loc("source").select_option(full_id)
+            ready(page,source=full_id,after=old)
+            def axis_key(control_name, caption):
+                choices=loc(control_name).evaluate("(e)=>Array.from(e.options,o=>[o.value,o.textContent])")
+                hits=[key for key,label in choices if label==caption]
+                assert len(hits)==1,(control_name,caption)
+                return hits[0]
+            for name in ("x","y","z","colour"):
+                assert axis_key(name,"Mass excess [keV]")
+                assert axis_key(name,"S2n [keV]")
+                assert axis_key(name,"Atomic mass [u]")
+            old=revision(studio)
+            loc("x").select_option(axis_key("x","S2n [keV]"))
+            loc("y").select_option(axis_key("y","Sn [keV]"))
+            loc("z").select_option(axis_key("z","Mass excess [keV]"))
+            loc("colour").select_option(axis_key("colour","Atomic mass [u]"))
+            ready(page,source=full_id,after=old)
+            action("copy-all-input").click()
+            page.wait_for_function("document.querySelector('[data-studio=local-text]').value.includes('S2n [keV]')",timeout=60000)
+            assert len(list(csv.DictReader(io.StringIO(loc("local-text").input_value()))))==3723
+            assert len(list(csv.DictReader(io.StringIO(receipt(page,action("download-original-txt")).decode("utf-8-sig")),delimiter="\t")))==3723
+            loc("classMethod").select_option("manual");loc("classEdges").fill("50,100,150")
+            old=revision(studio);action("apply-colour-map").click();ready(page,source=full_id,after=old)
+            bar=list(csv.DictReader(io.StringIO(receipt(page,action("bar-csv")).decode("utf-8-sig"))))
+            assert len(bar)==4 and [float(q["upper_bound"]) for q in bar[:-1]]==[50,100,150]
+            old=revision(studio);action("reset-colour-map").click();ready(page,source=full_id,after=old)
+            old=revision(studio);loc("source").select_option(state_id);ready(page,source=state_id,after=old)
+            for name in ("x","y","z"):
+                assert axis_key(name,"Excitation energy [keV]") and axis_key(name,"Half-life [s]")
+            print("PASS R12.6 complete evaluated axes, raw CSV/TXT and class colour",path,width,flush=True)
             # Full source remains available; capture the wider even-even example.
             old=revision(studio);loc("examplePreset").select_option("e2");action("apply-example-preset").click()
             ready(page,649,source=example_id,mode="hist3d",plane="3d",after=old)
             main_canvas.screenshot(path=str(evdir/(stem+"_78Ni_landscape.png")),animations="disabled")
             print("PASS R11 actual page screenshots, direct literature height, resized panels and saved independent camera",path,width,flush=True)
+            # R12.8: a real two-axis chain, independent marker colour, format-only
+            # recipes, source/state visibility, portable session and exact exports.
+            assert not root.locator("[name=nc-nz-gate]").is_checked()
+            action("open-input-editor").click()
+            loc("local-text").fill("Z,N,A,nuclide,state,source,measurement_id,Observable [keV],Observable [keV]_sigma,Other [eV],Colour [fm],Colour [fm]_sigma\n3,3,6,6Li,g,Eval,a,-1.250#,0,5,100,2\n3,4,7,7Li,g,Eval,b,2,.2,,10,1\n3,5,8,8Li,g,Eval,c,3,?,8,,\n3,5,8,8Li,g,Eval,d,4,.4,9,50,3\n3,6,9,9Li,g,Eval,e,5,.5,10,60#,4\n3,4,7,7mLi,m,Eval,f,6,.6,12,20,2\n3,4,7,7Li,g,EXPT,g,2.1,.1,13,30,1\n4,4,8,8Be,g,Eval,h,7,.7,15,40,4\n4,3,7,7Be,g,Eval,i,8,.8,17,70,7\n2,4,6,6He,g,Eval,j,9,.9,19,80,8\n5,5,10,10B,g,Eval,k,10,1,20,90,9\n")
+            old=revision(studio);action("apply-local").click()
+            ready(page,11,source="local",after=old)
+            # Replacing the complete editor table invalidates copied-input maps.
+            for k in ("xmin","xmax","ymin","ymax","zmin","zmax"):
+                assert loc(k).input_value()=="",(k,loc(k).input_value())
+            assert loc("parity").input_value()=="all" and not loc("measured").is_checked()
+            assert loc("classMethod").input_value()=="continuous"
+            loc("multi").uncheck();loc("measured").uncheck();loc("composite").uncheck()
+            loc("x").select_option(axis_key("x","N"));loc("y").select_option(axis_key("y","Z"))
+            loc("z").select_option(axis_key("z","Other [eV]"))
+            loc("mode").select_option("scatter");loc("plane").select_option("3d")
+            old3={k:loc(k).input_value() for k in ("x","y","z","mode","plane","histMetric","source")}
+            ready(page,10,source="local",mode="scatter",plane="3d")
+            old=revision(studio);loc("workspaceMode").select_option("chain1d")
+            loc("chainType").select_option("isotope");loc("chainFixedZ").fill("3");loc("chainFixedZ").press("Tab")
+            loc("chainCoordinate").select_option("N")
+            loc("chainQuantity").select_option(axis_key("chainQuantity","Observable [keV]"))
+            loc("chainColour").select_option(axis_key("chainColour","Colour [fm]"))
+            ready(page,7,panels=1,source="local",mode="chain1d",plane="1d",after=old)
+            assert loc("x").is_disabled() and loc("mode").is_disabled()
+            cv=studio.locator("[data-studio-chain-canvas]")
+            loc("chainColourMethod").select_option("manual")
+            loc("chainColourEdges").fill("25,75");loc("chainColourEdges").press("Tab")
+            page.wait_for_function("""()=>{const h=document.querySelector('[data-nc-studio]'),c=h?.querySelector('[data-studio-chain-canvas]');return h?.dataset.studioState==='ready'&&c?.dataset.chainPoints==='7'&&c.dataset.chainColourMissing==='1'&&c.dataset.chainColourFlagged==='1'&&c.dataset.chainColourMethod==='manual'&&c.dataset.chainColourClasses==='3'}""",timeout=60000)
+            def chain_rows():
+                return list(csv.DictReader(io.StringIO(receipt(page,action("chain-csv")).decode("utf-8-sig"))))
+            rows=chain_rows();assert len(rows)==7 and "z_value" not in rows[0]
+            rr={r["id"]:r for r in rows};assert rr["a"]["value_raw"]=="-1.250#" and rr["a"]["sigma"]=="0"
+            assert rr["b"]["value"]=="2" and rr["c"]["sigma"]=="" and rr["c"]["colour_value"]==""
+            assert rr["e"]["colour_value_extrapolated"]=="true"
+            bar=list(csv.DictReader(io.StringIO(receipt(page,action("chain-bar-csv")).decode("utf-8-sig"))))
+            assert len(bar)==3 and [float(r["upper_bound"]) for r in bar[:-1]]==[25,75]
+            xlsx=receipt(page,action("chain-xlsx"))
+            with zipfile.ZipFile(io.BytesIO(xlsx)) as book:assert "xl/worksheets/sheet1.xml" in book.namelist()
+            assert b"Nuclear Data 1D Chain" in receipt(page,action("chain-svg"))
+            domain=cv.get_attribute("data-chain-domain")
+            series=studio.locator("[data-studio-chain-series] input").first
+            series.evaluate("(e)=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
+            old=revision(studio);series.uncheck()
+            page.wait_for_function("""()=>{const c=document.querySelector('[data-studio-chain-canvas]');return c?.dataset.chainPoints==='7'&&Number(c.dataset.chainRendered)<7}""")
+            assert cv.get_attribute("data-chain-domain")==domain
+            hidden=chain_rows();assert len(hidden)==7 and any(r["series_visible"]=="false" for r in hidden)
+            old=revision(studio);action("chain-show-all").click();ready(page,7,source="local",mode="chain1d",after=old)
+            assert cv.get_attribute("data-chain-rendered")=="7"
+            loc("chainType").select_option("nz");loc("chainCoordinate").select_option("A")
+            ready(page,3,source="local",mode="chain1d")
+            assert loc("chainFixedZ").is_disabled() and loc("chainFixedN").is_disabled() and loc("chainFixedA").is_disabled()
+            assert sorted(int(r["x_value"]) for r in chain_rows())==[6,8,10]
+            loc("chainType").select_option("isotone");loc("chainFixedN").fill("4");loc("chainFixedN").press("Tab");loc("chainCoordinate").select_option("Z")
+            ready(page,5,source="local",mode="chain1d")
+            loc("chainType").select_option("isobar");loc("chainFixedA").fill("7");loc("chainFixedA").press("Tab");loc("chainCoordinate").select_option("Z")
+            ready(page,4,source="local",mode="chain1d")
+            loc("chainType").select_option("isotope");loc("chainCoordinate").select_option("N")
+            ready(page,7,source="local",mode="chain1d")
+            loc("formatRecipe").select_option("paper");old=revision(studio);action("apply-format-recipe").click()
+            ready(page,7,source="local",mode="chain1d",after=old)
+            assert loc("chainFont").input_value()=="14"
+            fmtfile=receipt(page,action("save-figure-format"))
+            assert b"nuclear-studio-format-v1" in fmtfile and b"chainQuantity" not in fmtfile and b"chainColourEdges" not in fmtfile
+            loc("chainFont").fill("10");loc("chainFont").press("Tab")
+            old=revision(studio);loc("format-file").set_input_files({"name":"figure-format.txt","mimeType":"text/plain","buffer":fmtfile})
+            ready(page,7,source="local",mode="chain1d",after=old)
+            assert loc("chainFont").input_value()=="14" and loc("chainColourEdges").input_value()=="25,75"
+            saved=receipt(page,action("save-portable-session"))
+            assert b"chainQuantity" in saved and b"chainColour" in saved and b"workspaceMode" in saved
+            old=revision(studio);loc("workspaceMode").select_option("studio3d")
+            ready(page,10,source="local",mode="scatter",plane="3d",after=old)
+            assert {k:loc(k).input_value() for k in old3}==old3 and not loc("x").is_disabled()
+            loc("formatRecipe").select_option("paper");old=revision(studio);action("apply-format-recipe").click()
+            ready(page,10,source="local",mode="scatter",after=old)
+            assert {k:loc(k).input_value() for k in old3}==old3
+            old=revision(studio);loc("settings-file").set_input_files({"name":"chain-session.txt","mimeType":"text/plain","buffer":saved})
+            ready(page,7,source="local",mode="chain1d",after=old)
+            assert loc("chainColourEdges").input_value()=="25,75" and loc("chainFont").input_value()=="14"
+            cv.screenshot(path=str(evdir/(stem+"-r128-chain.png")),animations="disabled")
+            print("PASS R12.8 four true 1D families, colour classes, independent series, exact CSV/XLSX/SVG, format-only and portable session",path,width,flush=True)
+            # General scientific 1D means exactly two independently selected columns.
+            loc("chainXMin").fill("3");loc("chainXMin").press("Tab")
+            loc("chainType").select_option("xy")
+            loc("chainXColumn").select_option(axis_key("chainXColumn","Other [eV]"))
+            loc("chainQuantity").select_option(axis_key("chainQuantity","Observable [keV]"))
+            ready(page,10,source="local",mode="chain1d",plane="1d")
+            assert loc("chainCoordinate").is_disabled() and loc("chainFixedZ").is_disabled()
+            assert loc("chainXMin").is_disabled() and loc("chainXMin").input_value()=="3"
+            assert not loc("chainXYXMin").is_disabled()
+            assert not loc("chainXColumn").is_disabled() and not loc("chainQuantity").is_disabled()
+            assert loc("z").is_disabled()
+            action("open-input-editor").click()
+            loc("local-text").fill("label,measurement_id,Flight time [us],Flight time [us]_sigma,Resolving power,Resolving power_sigma\nA,a,1.250,.1,100,2\nB,b,2.500#,.2,200,4\nC,c,3.750,?,300,0\nD,d,,,400,5\nE,e,-1.000,2,500,6\n")
+            old=revision(studio);action("apply-local").click()
+            page.wait_for_function("""old=>{const h=document.querySelector('[data-nc-studio]');return ['ready','empty'].includes(h?.dataset.studioState)&&Number(h.dataset.studioRevision)>old&&h.querySelector('[data-studio=source]').value==='local'}""",arg=old,timeout=60000)
+            loc("chainXColumn").select_option(axis_key("chainXColumn","Flight time [us]"))
+            loc("chainQuantity").select_option(axis_key("chainQuantity","Resolving power"))
+            loc("chainColour").select_option("")
+            loc("chainState").select_option("all");loc("chainMeasured").uncheck()
+            loc("chainXScale").select_option("linear");loc("chainScale").select_option("linear")
+            ready(page,4,source="local",mode="chain1d",plane="1d")
+            assert cv.get_attribute("data-chain-type")=="xy"
+            xy=chain_rows();assert len(xy)==4 and "z_value" not in xy[0]
+            rr={r["id"]:r for r in xy};assert rr["b"]["x_value_raw"]=="2.500#" and rr["b"]["x_sigma"]=="0.2"
+            assert rr["e"]["x_value_raw"]=="-1.000" and rr["c"]["sigma"]=="0" and rr["c"]["x_sigma"]==""
+            # Error axes are independent; disabling one never changes data or axis ranges.
+            domain=cv.get_attribute("data-chain-domain")
+            loc("chainXErrors").uncheck()
+            page.wait_for_function("""()=>{const c=document.querySelector('[data-studio-chain-canvas]');return c?.dataset.chainXErrorBars==='0'&&c.dataset.chainYErrorBars==='3'}""")
+            assert cv.get_attribute("data-chain-domain")==domain
+            loc("chainXErrors").check();loc("chainErrors").uncheck()
+            page.wait_for_function("""()=>{const c=document.querySelector('[data-studio-chain-canvas]');return c?.dataset.chainXErrorBars==='3'&&c.dataset.chainYErrorBars==='0'}""")
+            assert cv.get_attribute("data-chain-domain")==domain
+            loc("chainErrors").check()
+            loc("chainXScale").select_option("log");ready(page,3,source="local",mode="chain1d")
+            assert loc("chainScale").input_value()=="linear"
+            xy_session=receipt(page,action("save-portable-session"))
+            assert b"chainXColumn" in xy_session and b"chainXScale" in xy_session
+            old=revision(studio);loc("chainXColumn").select_option(axis_key("chainXColumn","Resolving power"))
+            loc("chainQuantity").select_option(axis_key("chainQuantity","Flight time [us]"))
+            ready(page,4,source="local",mode="chain1d",after=old)
+            old=revision(studio);loc("settings-file").set_input_files({"name":"xy-session.txt","mimeType":"text/plain","buffer":xy_session})
+            ready(page,3,source="local",mode="chain1d",after=old)
+            assert loc("chainXScale").input_value()=="log" and loc("chainScale").input_value()=="linear"
+            assert loc("chainXColumn").input_value()==axis_key("chainXColumn","Flight time [us]")
+            cv.screenshot(path=str(evdir/(stem+"-r130-xy.png")),animations="disabled")
+            # Import from physical-chain mode: a non-nuclear table switches to general XY.
+            loc("chainType").select_option("isotope")
+            action("open-input-editor").click()
+            loc("local-text").fill("X [eV],Y [us]\n1,2\n2,4\n3,6\n")
+            old=revision(studio);action("apply-local").click()
+            ready(page,3,source="local",mode="chain1d",after=old)
+            assert loc("chainType").input_value()=="xy" and not loc("chainXColumn").is_disabled()
+            loc("chainXColumn").select_option(axis_key("chainXColumn","X [eV]"))
+            loc("chainQuantity").select_option(axis_key("chainQuantity","Y [us]"))
+            ready(page,3,source="local",mode="chain1d")
+            rr=chain_rows();assert len(rr)==3 and all(not r["Z"] and not r["N"] and not r["A"] for r in rr)
+            assert [float(r["x_value"]) for r in rr]==[1,2,3] and [float(r["value"]) for r in rr]==[2,4,6]
+            print("PASS R13 arbitrary two-column X-Y, X/Y uncertainty, log and session",path,width,flush=True)
             assert not errors,errors
             assert studio.evaluate("(e)=>e.scrollWidth<=e.clientWidth+4"),"Studio horizontal overflow"
             print("PASS Studio browser case",path,width,"3 reversible format cycles, weighted bins, multi-panel cohort, exports and restored local session",flush=True)

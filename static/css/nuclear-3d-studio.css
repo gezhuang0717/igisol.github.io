@@ -61,3 +61,13 @@
 /* R12.1: preserve the scene aspect ratio; no inherited canvas scaling. */
 [data-nc-studio] .ns-panel canvas{display:block;width:100%;height:auto;max-width:100%;max-height:none;object-fit:contain;transform:none;}
 [data-nc-studio] .ns-field>span,[data-nc-studio] .ns-check{overflow-wrap:anywhere;line-height:1.35;}
+
+/* R12.8: a genuinely independent 1D workspace, retaining 3D settings. */
+[data-nc-studio] [data-studio-chain][hidden],[data-nc-studio] [data-studio-panels][hidden],[data-nc-studio] [data-studio-detail][hidden]{display:none!important}.ns-chain-panel{margin:.65rem 0}.ns-chain-panel canvas{touch-action:auto;cursor:crosshair}.ns-chain-series{max-height:14rem;overflow:auto;align-items:start}.ns-chain-series .ns-check{flex:1 1 16rem;overflow-wrap:anywhere;min-width:0}.ns-chain-panel .ns-grid{min-width:0}.ns-chain-panel h4{margin:.45rem 0}.ns-chain-panel [data-studio-chain-status]{white-space:normal;overflow-wrap:anywhere}[data-nc-studio] [data-chain-disabled=true]{opacity:.60}
+
+[data-nc-studio] [data-studio-detail-bar][hidden]{display:none!important}.ns-inline-help[data-studio-figure-format] .ns-grid{align-items:center}.ns-inline-help[data-studio-figure-format] input[type=file]{max-width:100%;min-width:0}.ns-inline-help[data-studio-figure-format] [data-studio-format-status]{overflow-wrap:anywhere}
+
+[data-nc-studio] .ns-shortcut-bar[hidden]{display:none!important}[data-nc-studio] [data-mode-disabled=true]{opacity:.60}
+
+/* R13.0: retain inactive axis settings without crowding the active controls. */
+[data-nc-studio] [data-studio-chain] label[hidden]{display:none!important}

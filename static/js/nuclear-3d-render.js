@@ -57,7 +57,7 @@ const overlayColours={magic:'#d97706',isomer:'#8b5cf6',r:'#0d9488',rp:'#ea580c',
 // its points. Discrete classes have equal visual widths and right-inclusive
 // boundaries; their outer intervals remain open-ended, as in classIndex().
 function colourBarMeta(domain,title,integer,palette,dark,mapping=null){
- const map=mapping?.domain?{method:mapping.method,domain:mapping.domain.slice(),edges:(mapping.edges||[]).slice()}:null;
+ const map=mapping?.domain?{method:mapping.method,domain:mapping.domain.slice(),edges:(mapping.edges||[]).slice(),...(mapping.boundary?{boundary:mapping.boundary}:{}),...(mapping.colours?{colours:mapping.colours.slice()}: {})}:null;
  const d=map?.domain||domain;if(!d||d.length!==2||!d.every(finite)||d[0]>=d[1])return null;
  if(map&&map.method!=='continuous'&&map.edges.some((v,i)=>!finite(v)||i>0&&v<=map.edges[i-1]))throw Error('Invalid colour class boundaries');
  return {domain:d.slice(),title,integer:!!integer,palette,dark:!!dark,...(map?{mapping:map}:{})};
@@ -65,7 +65,7 @@ function colourBarMeta(domain,title,integer,palette,dark,mapping=null){
 function colourBarBands(meta,steps=48){
  const map=meta.mapping,discrete=map&&map.method!=='continuous',n=discrete?map.edges.length+1:steps;
  return Array.from({length:n},(_,i)=>({fraction:i/n,width:1/n,classIndex:discrete?i:null,
-   colour:discrete?C.color(n===1?.5:i/(n-1),[0,1],meta.palette):C.color(meta.domain[0]+(meta.domain[1]-meta.domain[0])*i/(n-1),meta.domain,meta.palette)}));
+   colour:discrete?C.classColour(map,i,meta.palette):C.color(meta.domain[0]+(meta.domain[1]-meta.domain[0])*i/(n-1),meta.domain,meta.palette)}));
 }
 // Select exact end values and readable interior graduations. Never alter the mapping.
 function colourBarTicks(meta,count=5){
@@ -95,7 +95,7 @@ function colourBarTable(meta){
  const map=meta.mapping,method=map?.method||'continuous';
  const headers=['quantity','palette','method','class_index','fraction','value','lower_bound','upper_bound','lower_inclusive','upper_inclusive','colour_hex'];
  let rows;
- if(map&&method!=='continuous')rows=colourBarBands(meta).map(b=>[meta.title,meta.palette,method,b.classIndex,null,null,b.classIndex===0?null:map.edges[b.classIndex-1],b.classIndex===map.edges.length?null:map.edges[b.classIndex],false,b.classIndex<map.edges.length,b.colour]);
+ if(map&&method!=='continuous')rows=colourBarBands(meta).map(b=>[meta.title,meta.palette,method,b.classIndex,null,null,b.classIndex===0?null:map.edges[b.classIndex-1],b.classIndex===map.edges.length?null:map.edges[b.classIndex],map.boundary==='lower'&&b.classIndex>0,map.boundary!=='lower'&&b.classIndex<map.edges.length,b.colour]);
  else rows=Array.from({length:257},(_,i)=>{const f=i/256,value=meta.domain[0]+(meta.domain[1]-meta.domain[0])*f;return [meta.title,meta.palette,method,null,f,value,null,null,null,null,C.color(value,meta.domain,meta.palette)];});
  return {headers,rows};
 }
@@ -113,6 +113,85 @@ function exteriorAxes(dom,displayDom,camera){
  corners.sort((a,b)=>a.p.x-b.p.x||a.p.depth-b.p.depth);const a=corners[0].a,b=a.slice();b[2]=high[2];out.push({i:2,a,b});
  return out;
 }
+// Dedicated 1D plot: actual (coordinate, observable), not a 3D projection.
+function buildChain(chain,opt={},width=960,height=460){
+ const w=Math.max(300,Math.round(width)),h=Math.max(340,Math.round(height)),font=safe(opt.font,9,24,12),bg=opt.dark?'#101827':'#ffffff',ink=opt.dark?'#f1f5f9':'#202c3c',grid=opt.dark?'#46556c':'#d7e0eb',size=safe(opt.size,1,14,4),sw=safe(opt.line,.3,5,1.2),hidden=new Set(opt.hiddenSeries||[]),palette=C.palettes[opt.palette]||C.palettes.accessible,shapes=[],picks=[],series=chain.series.map((s,i)=>({id:s.id,label:s.label,colour:palette[i%palette.length],marker:['circle','square','diamond','triangle'][Math.floor(i/palette.length)%4],visible:!hidden.has(s.id),count:s.points.length}));
+ const numericColour=!!chain.colourKey,numericPalette=opt.numericPalette||opt.palette||'accessible',mapping=numericColour?C.colourMapping(chain.points.map(p=>p.colour),opt.colourConfig||{}):null;
+ const meta=numericColour?colourBarMeta(mapping?.domain,opt.colourLabel||chain.colourKey,false,numericPalette,opt.dark,mapping):null;
+ const r={mode:'chain1d',width:w,height:h,bg,shapes,picks,series,rendered:0,errorBars:0,skippedErrors:0,segments:0,pointLabels:0,highlightMarks:0,sourcePoints:chain.points.length,ambiguous:chain.ambiguous,layout:{},domains:null,colourBar:meta,colourMissing:0,colourFlagged:0,xErrorBars:0,yErrorBars:0};
+ const rect=(x,y,width,height,fill,stroke='none',extra={})=>shapes.push({type:'rect',x,y,width,height,fill,stroke,...extra});
+ const text=(x,y,text,align='center',extra={})=>shapes.push({type:'text',x,y,text:String(text),size:font,align,fill:ink,...extra});
+ const line=(a,b,stroke=ink,extra={})=>shapes.push({type:'line',a,b,stroke,sw,...extra});
+ const glyph=(x,y,colour,marker,open,extra={})=>{
+  const fill=open?bg:colour,stroke=colour,e={kind:'chainPoint',clip:true,...extra};
+  if(marker==='square')rect(x-size,y-size,size*2,size*2,fill,stroke,e);
+  else if(marker==='diamond'||marker==='triangle')shapes.push({type:'poly',points:marker==='diamond'?[[x,y-size],[x+size,y],[x,y+size],[x-size,y]]:[[x,y-size],[x+size,y+size],[x-size,y+size]],fill,stroke,sw:1.2,...e});
+  else shapes.push({type:'circle',x,y,r:size,fill,stroke,sw:1.2,...e});
+ };
+ const title=opt.title||({isotope:'Isotopic chain, Z = ',isotone:'Isotonic chain, N = ',isobar:'Isobaric chain, A = ',nz:'N = Z chain',xy:'Scientific X–Y plot'}[chain.type]+(chain.fixed??'')),caption=C.columnCaption(opt.quantityLabel||chain.quantity,opt.unit||'')+(chain.scale!=='linear'?' · '+chain.scale:'');
+ const xCaption=C.columnCaption(chain.xLabel||chain.coordinate,chain.xUnit||'')+(chain.xScale&&chain.xScale!=='linear'?' · '+chain.xScale:'');
+ const xCoord=p=>finite(p.xDisplay)?p.xDisplay:p.x;
+ let top=12;
+ if(opt.titleVisible!==false)for(const l of wrapText(title,w-24,font+1,Number.MAX_SAFE_INTEGER)){top+=font*1.55;text(w/2,top,l,'center',{size:font+1,kind:'title'});}
+ for(const l of wrapText(caption,w-24,font,Number.MAX_SAFE_INTEGER)){top+=font*1.5;text(12,top,l,'left',{kind:'axisName'});}
+ const empty=!chain.points.length||chain.domains.some(d=>!d);
+ if(empty){rect(0,0,w,h,bg);const cover=shapes.pop();shapes.unshift(cover);text(w/2,h/2,opt.emptyText||'No matching nuclear records','center',{kind:'empty'});return r;}
+ // Keep domains stable when series/legend/error bars are hidden. Include valid
+ // uncertainty endpoints even when error bars are off; do not clamp log errors.
+ let xd=chain.domains[0].slice(),yd=chain.domains[1].slice();
+ const interval=(d,scale)=>{if(!finite(d?.s)||d.s<=0)return null;const lo=C.transform(d.v-d.s,scale),hi=C.transform(d.v+d.s,scale);return finite(lo)&&finite(hi)?[lo,hi]:null;};
+ for(const p of chain.points){const a=interval(p.datum,chain.scale),b=interval(p.xDatum,chain.xScale||'linear');if(a){yd[0]=Math.min(yd[0],a[0]);yd[1]=Math.max(yd[1],a[1]);}if(b){xd[0]=Math.min(xd[0],b[0]);xd[1]=Math.max(xd[1],b[1]);}}
+ const pad=(d,frac)=>{const a=(d[1]-d[0])*frac;return [d[0]-a,d[1]+a];};
+ xd=pad(xd,.035);yd=pad(yd,.065);r.domains=[xd,yd];
+ const yt=C.axisTicks(yd,chain.scale,false,w<500?5:7),xt=C.axisTicks(xd,chain.xScale||'linear',chain.type==='xy'?chain.xInteger:true,w<500?5:9),left=Math.min(w*.38,Math.max(42,...yt.map(t=>textWidth(t.label,font-1)+13))),right=14,xLines=wrapText(xCaption,Math.max(40,w-left-right),font,Number.MAX_SAFE_INTEGER),bottom=font*(2.1+1.3*xLines.length)+10;
+ const f={x:left,y:top+12,w:Math.max(40,w-left-right),h:Math.max(60,h-top-12-bottom)};
+ const baseHeight=Math.max(h,f.y+f.h+bottom);
+ r.layout.frame=f;const px=x=>f.x+C.normalize(x,xd)*f.w,py=y=>f.y+(1-C.normalize(y,yd))*f.h;
+ const occupied=[];
+ const tick=(x,y,label,align,axis)=>{if(opt.tickLabels!==false)text(x,y,label,align,{size:font-1,kind:'axisTick',axis});};
+ for(const t of yt){const y=py(t.value);if(opt.grid!==false)line([f.x,y],[f.x+f.w,y],grid,{sw:.7});tick(f.x-7,y+font*.30,t.label,'right','y');}
+ for(const t of xt){const x=px(t.value);if(opt.grid!==false)line([x,f.y],[x,f.y+f.h],grid,{sw:.7});tick(x,f.y+f.h+font*1.45,t.label,'center','x');}
+ if(opt.axes!==false){rect(f.x,f.y,f.w,f.h,'none',ink);for(const [i,l] of xLines.entries())text(f.x+f.w/2,f.y+f.h+font*(2.9+1.3*i),l,'center',{kind:'axisName'});}
+ for(const [i,s] of chain.series.entries()){
+  const st=series[i];if(!st.visible)continue;
+  if(opt.connect!==false)for(const [a,b] of s.segments){line([px(xCoord(a)),py(a.y)],[px(xCoord(b)),py(b.y)],st.colour,{clip:true,kind:'chainSegment',seriesId:s.id});r.segments++;}
+  for(const p of s.points){
+   const x=px(xCoord(p)),y=py(p.y),d=p.datum,flag=!!(d.estimated||d.sigmaEstimated||p.xDatum?.estimated||p.xDatum?.sigmaEstimated),a=interval(d,chain.scale),b=interval(p.xDatum,chain.xScale||'linear');
+   if(opt.errors!==false&&finite(d.s)&&d.s>0){if(a){const lo=py(a[0]),hi=py(a[1]);line([x,lo],[x,hi],st.colour,{clip:true,kind:'chainError',seriesId:s.id,rowId:p.row.id});for(const yy of [lo,hi])line([x-3,yy],[x+3,yy],st.colour,{clip:true,kind:'chainErrorCap'});r.errorBars++;r.yErrorBars++;}else r.skippedErrors++;}
+   if((opt.xErrors??opt.errors)!==false&&finite(p.xDatum?.s)&&p.xDatum.s>0){if(b){const lo=px(b[0]),hi=px(b[1]);line([lo,y],[hi,y],st.colour,{clip:true,kind:'chainXError',seriesId:s.id,rowId:p.row.id});for(const xx of [lo,hi])line([xx,y-3],[xx,y+3],st.colour,{clip:true,kind:'chainXErrorCap'});r.errorBars++;r.xErrorBars++;}else r.skippedErrors++;}
+   const colourFlag=!!(p.colourDatum?.estimated||p.colourDatum?.sigmaEstimated),pointColour=numericColour?C.mappedColor(p.colour,mapping,numericPalette):st.colour;
+   if(numericColour&&p.colour===null)r.colourMissing++;if(numericColour&&colourFlag)r.colourFlagged++;
+   if(opt.points!==false){glyph(x,y,pointColour,st.marker,flag,{seriesId:s.id,rowId:p.row.id,extrapolated:flag,colourExtrapolated:colourFlag,colourValue:p.colour,...(numericColour&&!flag?{stroke:st.colour}:{})});if(numericColour&&colourFlag)shapes.push({type:'circle',x,y,r:size+1.6,fill:'none',stroke:'#a16207',sw:1.1,clip:true,kind:'chainColourFlag',rowId:p.row.id});}
+   if(opt.highlight&&String(p.row.label).toLowerCase()===String(opt.highlight).trim().toLowerCase()){shapes.push({type:'circle',x,y,r:size+4,fill:'none',stroke:'#dc2626',sw:1.5,clip:true,kind:'chainHighlight'});r.highlightMarks++;}
+   picks.push({x,y,point:p,radius:size,seriesId:s.id});r.rendered++;
+   const label=[opt.labelNames===true?String(p.row.label||p.row.id)+(p.row.state?' ['+p.row.state+']':''):'',opt.labelValues===true?(chain.type==='xy'?C.compactUncertainty(p.xDatum,opt.notation||'plusminus',opt.labelSigma!==false)+' / ':'')+C.compactUncertainty(d,opt.notation||'plusminus',opt.labelSigma!==false):''].filter(Boolean).join(' · ');
+   if(label&&r.pointLabels<Math.max(1,Math.min(100,opt.labelBudget||24))){const ww=textWidth(label,font-1),lx=x+size+4,ly=y-size-4,b={x0:lx,x1:lx+ww,y0:ly-font,y1:ly+font*.3};if(b.x1<=f.x+f.w&&b.y0>=f.y&&!occupied.some(o=>o.x0<b.x1&&o.x1>b.x0&&o.y0<b.y1&&o.y1>b.y0)){text(lx,ly,label,'left',{size:font-1,kind:'chainLabel',rowId:p.row.id});occupied.push(b);r.pointLabels++;}}
+  }
+ }
+ // Full categorical legend below the axes; hiding a series never changes the
+ // scientific cohort, domains or source identities.
+ let y=baseHeight+font*.5,extra=false;
+ if(meta&&opt.colourBar!==false){
+  extra=true;for(const l of wrapText(meta.title,w-24,font-1,Number.MAX_SAFE_INTEGER)){y+=font*1.5;text(12,y,l,'left',{size:font-1,kind:'colourTitle'});}
+  y+=font*.5;const left=22,bw=w-44,bh=Math.max(9,font*.8);
+  for(const band of colourBarBands(meta)){rect(left+band.fraction*bw,y,band.width*bw+.2,bh,band.colour,'none',{kind:'colourSwatch',classIndex:band.classIndex});}
+  const ticks=colourBarTicks(meta,w<500?4:7);let last=-Infinity;for(const t of ticks){const x=left+t.fraction*bw,tw=textWidth(t.label,font-2),start=x-tw/2;if(start>last+3&&start>=0&&x+tw/2<=w){line([x,y+bh],[x,y+bh+4],ink,{sw:.6});text(x,y+bh+font*1.25,t.label,'center',{size:font-2,kind:'colourTick',raw:t.raw});last=x+tw/2;}}
+  y+=bh+font*1.65;
+ }
+ if(opt.legend!==false){extra=true;
+  if(numericColour){for(const l of wrapText(opt.numericLegend||'Marker colour: selected numeric field; series line and outline: source/state',w-24,font-1,Number.MAX_SAFE_INTEGER)){y+=font*1.5;text(12,y,l,'left',{size:font-1,kind:'chainLegendNote'});}
+   if(chain.points.some(p=>p.colour===null))for(const l of wrapText(opt.missingColourLegend||'Grey: missing colour value, not zero',w-24,font-1,Number.MAX_SAFE_INTEGER)){y+=font*1.5;text(12,y,l,'left',{size:font-1,kind:'chainLegendNote'});}
+   if(chain.points.some(p=>p.colourDatum?.estimated||p.colourDatum?.sigmaEstimated))for(const l of wrapText(opt.colourFlagLegend||'Amber ring: extrapolated colour value or uncertainty',w-24,font-1,Number.MAX_SAFE_INTEGER)){y+=font*1.5;text(12,y,l,'left',{size:font-1,kind:'chainLegendNote'});}
+  }
+  for(const s of series){const lines=wrapText(s.label+' · '+s.count+(s.visible?'':' · hidden'),w-44,font-1,Number.MAX_SAFE_INTEGER);for(const [j,l] of lines.entries()){y+=font*1.5;if(j===0)glyph(16,y-font*.3,s.colour,s.marker,!s.visible,{clip:false,kind:'chainLegendGlyph'});text(30,y,l,'left',{size:font-1,kind:'chainLegend',seriesId:s.id});}}
+  if(chain.points.some(p=>p.datum.estimated||p.datum.sigmaEstimated||p.xDatum?.estimated||p.xDatum?.sigmaEstimated))for(const l of wrapText(opt.flagLegend||'Open marker: extrapolated value or uncertainty',w-24,font-1,Number.MAX_SAFE_INTEGER)){y+=font*1.5;text(12,y,l,'left',{size:font-1,kind:'chainLegendFlag'});}
+  if(chain.ambiguous)for(const l of wrapText((opt.duplicateLegend||'Repeated coordinates: separate records; connecting lines omitted')+' ('+chain.ambiguous+')',w-24,font-1,Number.MAX_SAFE_INTEGER)){y+=font*1.5;text(12,y,l,'left',{size:font-1,kind:'chainLegendNote'});}
+ }
+ r.height=extra?Math.max(baseHeight,Math.ceil(y+font+6)):baseHeight;
+ shapes.unshift({type:'rect',x:0,y:0,width:w,height:r.height,fill:bg,stroke:'none'});
+ return r;
+}
+
 function build(prep,opt={},width=960,height=560){
  // One authoritative display switch; markers remain independent.
  if(opt.pointLabelsEnabled===false)opt={...opt,labelsVisible:false,highlightLabel:false,nuclideLabels:false};
@@ -121,7 +200,7 @@ function build(prep,opt={},width=960,height=560){
  const w=Math.max(300,width),h=Math.max(340,height,Math.ceil(155+safe(opt.font,9,24,12)*11)),shapes=[],picks=[],bg=opt.dark?'#101827':'#ffffff',ink=opt.dark?'#f1f5f9':'#202c3c',grid=opt.dark?'#46556c':'#d7e0eb';
  const camera=opt.camera||{az:38,el:26,zoom:1},mode=opt.mode||'scatter',plane=opt.plane||'3d',scales=opt.scales||['linear','linear','linear'],labels=opt.labels||['X','Y','Z'],units=opt.units||['','',''];
  const style={palette:opt.palette||'viridis',marker:opt.marker||'circle',opacity:safe(opt.opacity,.1,1,.85),size:safe(opt.size,1,14,3.8),line:safe(opt.line,.3,5,1.3),font:safe(opt.font,9,24,12)};
- const r={width:w,height:h,bg,shapes,picks,mode,plane,bins:[],rendered:0,errorBars:0,skippedErrors:0,note:'',colourDomain:null,colourLabel:'',overlayMarks:0,wallMarks:0,wallMarksByPlane:{xy:0,xz:0,yz:0},projectedPoints:0,colourBar:null,axisOrder:[0,1,2],histBase:opt.histBase||'xy',missingHeight:0,magicMarks:0,highlightMarks:0,pointLabels:0,pointValueLabels:0,compactLabels:0,magicGuideCount:0,referenceGuideCount:0,ordinaryLabelBudget:0,projectedPointsByPlane:{xy:0,xz:0,yz:0},wallPositions:{}};
+ const r={width:w,height:h,bg,shapes,picks,mode,plane,bins:[],rendered:0,errorBars:0,skippedErrors:0,note:'',colourDomain:null,colourLabel:'',overlayMarks:0,wallMarks:0,wallMarksByPlane:{xy:0,xz:0,yz:0},projectedPoints:0,colourBar:null,axisOrder:[0,1,2],histBase:opt.histBase||'xy',missingHeight:0,magicMarks:0,highlightMarks:0,pointLabels:0,pointValueLabels:0,compactLabels:0,magicGuideCount:0,referenceGuideCount:0,ordinaryLabelBudget:0,projectedPointsByPlane:{xy:0,xz:0,yz:0},wallPositions:{},colourFlagged:0,colourMissing:0};
  let clipped=false;const occupied=[];
  const add=(type,a)=>shapes.push({type,...a,...(clipped&&type!=='text'?{clip:true}:{})});
  const text=(x,y,t,align='center',size=style.font,fill=ink,kind='label',extra={})=>{
@@ -133,16 +212,25 @@ function build(prep,opt={},width=960,height=560){
    occupied.push(bb);add('text',{x,y,text:label,align,size,fill,kind,bounds:bb,...extra});return true;
  };
  const line=(a,b,stroke=grid,sw=1,opacity=1)=>add('line',{a,b,stroke,sw,opacity}),poly=(points,fill,stroke,sw=1,opacity=1)=>add('poly',{points,fill,stroke,sw,opacity}),rect=(x,y,width,height,fill,stroke='none',sw=1,opacity=1)=>add('rect',{x,y,width,height,fill,stroke,sw,opacity}),circle=(x,y,radius,fill,stroke='none',sw=1,opacity=1)=>add('circle',{x,y,r:radius,fill,stroke,sw,opacity});
+ const explicitColour=opt.colourColumnSelected===true&&mode!=='hist1d',isColourFlagged=p=>explicitColour&&finite(p.colour)&&!!(p.colourDatum?.estimated||p.colourDatum?.sigmaEstimated||C.field(p.row,opt.colourKey)?.estimated||C.field(p.row,opt.colourKey)?.sigmaEstimated),isBinColourFlagged=b=>explicitColour&&finite(b.colour_value)&&!!(b.colour_value_extrapolated||b.colour_sigma_extrapolated),colourWarning='#a16207';
+ const symbols=[];if(opt.symbolLegend){const add=(key,condition,fallback)=>{if(condition&&opt[key]!==false)symbols.push(fallback);},raw=!mode.startsWith('heat-')&&mode!=='hist1d'&&mode!=='hist3d';
+ add('legendFlags',raw&&opt.points!==false,'Open marker: extrapolated axis');add('legendFlags',mode==='hist3d'&&opt.histMetric==='value','Amber edge: extrapolated height');add('legendErrors',raw&&opt.errorMode&&opt.errorMode!=='none','Error bars: available symmetric uncertainty');add('legendHighlights',!!opt.highlightNuclide,mode==='hist3d'?'Red edge: highlight':'Red ring: highlight');add('legendOverlays',!!opt.overlayKeys?.length&&opt.markersOn!==false,'Coloured outlines: enabled overlays');add('legendWalls',!!opt.wallPlanes?.length,'Walls: projected points or bin tops');if(opt.magicGuides||opt.magicPoints)add('legendOverlays',true,'Gold: magic-number guides or outlines');
+ add('legendFlags',explicitColour&&prep.points.some(isColourFlagged),'Amber outline: extrapolated colour value or uncertainty');
+ add('legendMissing',explicitColour,'Grey: missing independent colour');
+ add('legendQuantity',opt.legendQuantity===true,'Axes: '+labels.map((l,i)=>C.columnCaption(l,units[i])).join(' / ')+(explicitColour?' · Colour: '+(opt.colourLabel||'selected column'):''));}
+ const symbolFont=Math.max(9,style.font-2),symbolLines=symbols.flatMap(s=>wrapText(s,w-24,symbolFont,Number.MAX_SAFE_INTEGER)),symbolReserve=0,symbolHeight=symbolLines.length?Math.ceil((symbolLines.length+1)*symbolFont*1.65+8):0;
+ r.symbolLegendLines=symbolLines.length;r.symbolLegendDrawn=0;
+ const drawSymbolLegend=()=>{r.symbolLegend=symbols.slice();if(!symbolLines.length)return;clipped=false;rect(0,h,w,symbolHeight,bg);r.height=h+symbolHeight;for(const [i,s] of symbolLines.entries()){const x=w/2,y=h+symbolFont*(i+1)*1.65,ww=textWidth(s,symbolFont);add('text',{x,y,text:s,align:'center',size:symbolFont,fill:ink,kind:'symbolLegend',bounds:{x0:x-ww/2-1,x1:x+ww/2+1,y0:y-symbolFont*1.1,y1:y+symbolFont*.28}});r.symbolLegendDrawn++;}};
  const axisCaption=i=>String(opt.axisCaptions?.[i]||'').trim().slice(0,100)||labels[i];
  const unitLabel=i=>C.columnCaption(axisCaption(i),units[i])+(scales[i]!=='linear'?' · '+scales[i]:'');
  const legend=(domain,title,integer=false,mapping=null)=>{
-  const meta=colourBarMeta(domain,title,integer,style.palette,opt.dark,mapping);if(!meta)return;r.colourDomain=meta.domain;r.colourLabel=title;r.colourBar=meta;if(opt.legend===false)return;clipped=false;
-  const cw=Math.min(480,w*.72),x=(w-cw)/2,y=h-style.font*2.0-10,sz=Math.max(9,style.font-1);
+  const meta=colourBarMeta(domain,title,integer,style.palette,opt.dark,mapping);if(!meta){drawSymbolLegend();return;}r.colourDomain=meta.domain;r.colourLabel=title;r.colourBar=meta;if(opt.legend===false){drawSymbolLegend();return;}clipped=false;
+  const cw=Math.min(480,w*.72),x=(w-cw)/2,y=h-symbolReserve-style.font*2.0-10,sz=Math.max(9,style.font-1);
   for(const b of colourBarBands(meta)){rect(x+b.fraction*cw,y,b.width*cw+.5,8,b.colour);Object.assign(shapes.at(-1),{kind:'colourSwatch',classIndex:b.classIndex});}
   const ts=colourBarTicks(meta,w<450?4:6),order=meta.mapping&&meta.mapping.method!=='continuous'||ts.length<3?ts:[ts[0],ts.at(-1),...ts.slice(1,-1)];
   for(const t of order){const a=x+t.fraction*cw;line([a,y+8],[a,y+12],ink,.6);text(a,y+13+sz,t.label,'center',sz,ink,'colourTick',{integer,raw:t.raw});}
-  const caption=title+(meta.mapping&&meta.mapping.method!=='continuous'?' · classes (upper bound included)':'');
-  const ls=wrapText(caption,w-18,sz,2);ls.forEach((s,i)=>text(w/2,y-7-(ls.length-1-i)*sz*1.58,s,'center',sz,ink,'colourTitle'));
+  const caption=title+(meta.mapping&&meta.mapping.method!=='continuous'?(meta.mapping.boundary==='lower'?' · classes (lower bound included)':' · classes (upper bound included)'):'');
+  const ls=wrapText(caption,w-18,sz,2);ls.forEach((s,i)=>text(w/2,y-7-(ls.length-1-i)*sz*1.58,s,'center',sz,ink,'colourTitle'));drawSymbolLegend();
  };
  rect(0,0,w,h,bg);
  // Raw 2D scatter/line error bars must fit, including at the first and last
@@ -162,7 +250,9 @@ function build(prep,opt={},width=960,height=560){
  if(!prep.points.length||domains.some(d=>!d)){text(w/2,h/2,opt.emptyText||'No complete points for these axes and filters');return r;}
  const pt=prep.points,axisPair=planeAxes(plane),histAxis=safe(opt.histAxis,0,2,2)|0,binN=safe(opt.bins,2,80,24)|0;
  const discrete=opt.integerAxes||labels.map(k=>C.integerColumn(k));
- const binOptions={mode:opt.binMode||'uniform',integer:discrete,scales};
+ const independentColour=explicitColour,colourStat=opt.colourStatistic||'single',colourTitle=()=> (colourStat==='mean'?'Mean colour: ':'Single-record colour: ')+(opt.colourLabel||'Selected colour column');
+ const mapFor=(values,domain)=>opt.colourOptions?C.colourMapping(values,opt.colourOptions,domain):null;
+ const binOptions={mode:opt.binMode||'uniform',integer:discrete,scales,...(independentColour?{colourStatistic:colourStat,colourKey:opt.colourKey}:{})};
  const axisNames=['X','Y','Z'];
  const heading=opt.title||'Nuclear Data 3D Studio',isHeat=mode.startsWith('heat-'),isH1=mode==='hist1d',isH3=mode==='hist3d';
  const metric=isH3&&Object.hasOwn(C.histogramMetrics,opt.histMetric)?opt.histMetric:'count';
@@ -178,7 +268,7 @@ function build(prep,opt={},width=960,height=560){
  }
  // No duplicated X/Y/Z legend above every plot; actual quantity names label the axes.
  const margin=safe(opt.margin,0,.18,.03),pad=Math.min(Math.min(w,h)*margin,Math.max(0,(h-top-style.font*7-70)/2));
- const legendReserve=opt.legend!==false?style.font*5.25+14:8;
+ const legendReserve=(opt.legend!==false?style.font*5.25+14:8)+symbolReserve;
  const frame={x:Math.max(8,pad),y:top+pad,w:Math.max(20,w-2*Math.max(8,pad)),h:Math.max(30,h-top-legendReserve-2*pad)};
  r.layout={frame,margin,headerBottom:top,legendReserve};
  const tick=(x,y,t,align,i,size=style.font-1)=>opt.tickLabels!==false&&text(x,y,t.label,align,size,ink,'axisTick',{axis:i,integer:i==='count'||!!discrete[i],raw:t.raw});
@@ -199,11 +289,18 @@ function build(prep,opt={},width=960,height=560){
  const rowName=row=>String(row.label||row.id)+(row.state&&row.state!=='coordinate'?' ['+row.state+']':'')+(opt.showRowNotes&&row.annotation?' · '+String(row.annotation).slice(0,120):'');
  // Display switches never modify the row, the plotted datum, or its flags.
  const labelName=row=>opt.labelNames===false?'':rowName(row);
- const labelValue=(d,k)=>opt.labelValues===true&&d?C.uncertainty(d,opt.labelNotation||'plusminus',opt.labelSigma!==false)+(units[k]?' '+units[k]:''):'';
+ const labelValue=(d,k)=>opt.labelValues===true&&d?C.compactUncertainty(d,opt.labelNotation||'plusminus',opt.labelSigma!==false,discrete[k])+(units[k]?' '+units[k]:''):'';
  const pointCaption=(row,d,k)=>[labelName(row),labelValue(d,k)].filter(Boolean).join(' · ');
  const inFrame=q=>{const f=r.layout.frame;return q.x>=f.x&&q.x<=f.x+f.w&&q.y>=f.y&&q.y<=f.y+f.h;};
  const guideColour=opt.dark?'#fbbf24':'#946200',pendingGuideLabels=[];
- const guide2D=(i,j,d0,d1,project)=>{
+ const shellLine=(u,v,colour,kind,meta)=>{const len=Math.hypot(u.x-v.x,u.y-v.y);if(len<1e-8)return;
+ const m=kind==='magicGuideLine'&&['solid','dashed','double'].includes(opt.magicGuideStyle)?opt.magicGuideStyle:'dashed',width=kind==='magicGuideLine'?safe(opt.magicGuideWidth,.4,2.5,.75):.85,alpha=kind==='magicGuideLine'?safe(opt.magicGuideOpacity,.15,1,.70):.67;
+ const emit=(a,b)=>{line(a,b,colour,width,alpha);Object.assign(shapes.at(-1),{kind,...meta,guideStyle:m});};
+ if(m==='solid'){emit([u.x,u.y],[v.x,v.y]);return;}
+ if(m==='double'){const dx=-(v.y-u.y)/len*.9,dy=(v.x-u.x)/len*.9;for(const sign of [-1,1])emit([u.x+sign*dx,u.y+sign*dy],[v.x+sign*dx,v.y+sign*dy]);return;}
+ const seg=Math.max(1,Math.ceil(len/9));for(let k=0;k<seg;k+=2){const f=k/seg,g=Math.min(1,(k+1)/seg);emit([u.x+(v.x-u.x)*f,u.y+(v.y-u.y)*f],[u.x+(v.x-u.x)*g,u.y+(v.y-u.y)*g]);}
+ };
+ const guide2D=(i,j,d0,d1,project,meta={})=>{
   if(!physical2D(i,j))return;
   const names=[labels[i],labels[j]],was=clipped;clipped=true;
   const coef=name=>names.includes(name)?names.map(x=>+(x===name)):name==='A'?[1,1]:names.map(x=>x==='A'?1:-1);
@@ -213,8 +310,7 @@ function build(prep,opt={},width=960,height=560){
    if(a)for(const y of d1)addHit((m-b*y)/a,y);
    if(hits.length!==2)return;
    const [u,v]=hits.map(q=>project(q[0],q[1]));if(Math.hypot(u.x-v.x,u.y-v.y)<1e-8)return;
-   const seg=Math.max(1,Math.ceil(Math.hypot(u.x-v.x,u.y-v.y)/9));
-   for(let k=0;k<seg;k+=2){const f=k/seg,g=Math.min(1,(k+1)/seg);line([u.x+(v.x-u.x)*f,u.y+(v.y-u.y)*f],[u.x+(v.x-u.x)*g,u.y+(v.y-u.y)*g],colour,.85,.67);Object.assign(shapes.at(-1),{kind:kind==='magic'?'magicGuideLine':'referenceGuideLine',nuclearAxis:name,magic:kind==='magic'?m:undefined,reference:kind==='magic'?undefined:caption,coefficients:[a,b],value:m});}
+   shellLine(u,v,colour,kind==='magic'?'magicGuideLine':'referenceGuideLine',{nuclearAxis:name,magic:kind==='magic'?m:undefined,reference:kind==='magic'?undefined:caption,coefficients:[a,b],value:m,...meta,physicalEndpoints:hits.map(p=>p.slice())});
    if(kind==='magic')r.magicGuideCount++;else r.referenceGuideCount++;
    if(opt.magicGuideLabels!==false){const q=project((hits[0][0]+hits[1][0])/2,(hits[0][1]+hits[1][1])/2);if(inFrame(q))pendingGuideLabels.push({q,name,m,caption,colour,kind});}
   };
@@ -231,15 +327,15 @@ function build(prep,opt={},width=960,height=560){
  const annotation2D=(candidates,i,j,k,heat=false)=>{
   const was=clipped;clipped=true;const labelsToPlace=[],eligible=physical2D(i,j);
   const ring=(q,radius,colour,kind,row,opacity=1)=>{
-   circle(q.x,q.y,radius,'none',bg,2.7,opacity);circle(q.x,q.y,radius,'none',colour,1.35,opacity);Object.assign(shapes.at(-1),{kind,rowId:row.id});
+   circle(q.x,q.y,radius,'none',bg,Math.min(1.7,radius*.65),opacity);circle(q.x,q.y,radius,'none',colour,Math.min(1.15,radius*.45),opacity);Object.assign(shapes.at(-1),{kind,rowId:row.id});
   };
   for(const q of candidates){
    if(!inFrame(q))continue;const p=q.point,row=p.row,selected=opt.selected===row.id,highlight=highlightRow(p),magic=eligible&&opt.markersOn!==false&&opt.magicPoints===true&&magicRow(p),marked=opt.markersOn===false||heat&&opt.heatOverlay!==true?[]:(opt.overlayKeys||[]).filter(key=>row.overlays?.includes(key));
-   const radius=Math.max(2.2,q.radius||style.size);
-   marked.forEach((key,n)=>{ring(q,radius+safe(opt.overlayScale,.3,2,1)*(1.6+n*1.6),overlayColours[key]||ink,'overlayMark',row,safe(opt.overlayOpacity,.1,1,.75));r.overlayMarks++;});
-   if(magic){ring(q,radius+2.7,guideColour,'magicMark',row);r.magicMarks++;}
-   if(highlight){ring(q,radius+4.5,'#dc2626','highlightMark',row);r.highlightMarks++;}
-   if(selected)ring(q,radius+6,'#e5484d','selectedMark',row);
+   const radius=Math.max(.5,q.radius||style.size),increment=Math.min(1.25,Math.max(.25,radius*.25));
+   marked.forEach((key,n)=>{r.overlayMarks++;if(key==='magic'&&magic)return;ring(q,radius+increment*Math.min(2,n+1)*safe(opt.overlayScale,.3,2,1),overlayColours[key]||ink,'overlayMark',row,safe(opt.overlayOpacity,.1,1,.75));});
+   if(magic){if(opt.magicPointStyle==='double')ring(q,radius+increment,guideColour,'magicMarkOuter',row);ring(q,radius,guideColour,'magicMark',row);Object.assign(shapes.at(-1),{magicN:opt.magicN!==false&&magicSet.has(row.N),magicZ:opt.magicZ!==false&&magicSet.has(row.Z),combinedOverlay:marked.includes('magic')});r.magicMarks++;}
+   if(highlight){ring(q,radius+Math.min(2,radius*.5+.5),'#dc2626','highlightMark',row);r.highlightMarks++;}
+   if(selected)ring(q,radius+Math.min(3,radius*.75+1),'#e5484d','selectedMark',row);
    const priority=selected&&opt.labelsVisible!==false?0:highlight&&opt.highlightLabel!==false?1:opt.nuclideLabels===true&&(heat||opt.points!==false||magic||marked.length)?(magic||marked.length?2:3):99;
    if(opt.pointLabelsEnabled!==false&&priority<99&&!hiddenLabel(row))labelsToPlace.push({...q,priority,radius,row});
   }
@@ -309,13 +405,14 @@ function build(prep,opt={},width=960,height=560){
     text(x0,y1-style.font*.7,opt.countLabel||'Count','left');}
    legend([0,max],opt.countLabel||'Count',true);r.rendered=bins.filter(b=>b.count).length;r.note='Histogram of complete filtered XYZ rows'+binNote([histAxis],bins);return r;
   }
-  const [i,j]=axisPair,k=[0,1,2].find(x=>x!==i&&x!==j),bx=C.binAxis(pt,domains[i],binN,i,{mode:binOptions.mode,integer:discrete[i],scale:scales[i]}),by=C.binAxis(pt,domains[j],binN,j,{mode:binOptions.mode,integer:discrete[j],scale:scales[j]}),d0=bx.domain,d1=by.domain,bins=C.bins2D(pt,domains,binN,binN,[i,j],opt.weightKey||'',binOptions),metric=({'heat-value':'value','heat-weighted':'weightedMean','heat-mean':'mean','heat-median':'median','heat-min':'min','heat-max':'max','heat-std':'std','heat-sum':'sum'})[mode]||'count',cd=metric==='count'?[0,Math.max(1,...bins.map(b=>b.count))]:C.extent(bins.map(b=>b[metric]));
-  r.bins=bins.map(b=>({...b,x0Raw:C.inverse(b.x0,scales[i]),x1Raw:C.inverse(b.x1,scales[i]),y0Raw:C.inverse(b.y0,scales[j]),y1Raw:C.inverse(b.y1,scales[j])}));
+  const [i,j]=axisPair,k=[0,1,2].find(x=>x!==i&&x!==j),bx=C.binAxis(pt,domains[i],binN,i,{mode:binOptions.mode,integer:discrete[i],scale:scales[i]}),by=C.binAxis(pt,domains[j],binN,j,{mode:binOptions.mode,integer:discrete[j],scale:scales[j]}),d0=bx.domain,d1=by.domain,bins=C.bins2D(pt,domains,binN,binN,[i,j],opt.weightKey||'',binOptions),metric=({'heat-value':'value','heat-weighted':'weightedMean','heat-mean':'mean','heat-median':'median','heat-min':'min','heat-max':'max','heat-std':'std','heat-sum':'sum'})[mode]||'count',cv=b=>independentColour?b.colour_value:b[metric],cd=independentColour?C.extent(bins.map(cv)):metric==='count'?[0,Math.max(1,...bins.map(b=>b.count))]:C.extent(bins.map(cv)),map=mapFor(bins.map(cv),cd),cellColour=b=>map?C.mappedColor(cv(b),map,style.palette):C.color(cv(b),cd,style.palette);
+  r.bins=bins.map(b=>({...b,bin_id:b.i+','+b.j,colour_hex:cellColour(b),colour_mapping_value:finite(cv(b))?cv(b):null,...(independentColour?{colour_label:opt.colourLabel||'Selected colour column'}:{}),x0Raw:C.inverse(b.x0,scales[i]),x1Raw:C.inverse(b.x1,scales[i]),y0Raw:C.inverse(b.y0,scales[j]),y1Raw:C.inverse(b.y1,scales[j])}));
   const equal=equalNuclearAxes(domains,[i,j],discrete,scales,opt.equalNuclear===true);
   if(equal.length===2){const f=equalAspectFrame({x:x0,y:y1,w:x1-x0,h:y0-y1},d0,d1);x0=f.x;y1=f.y;x1=f.x+f.w;y0=f.y+f.h;r.layout.frame=f;}
   r.layout.equalNuclear=equal.length===2;r.layout.unitPixels=[(x1-x0)/(d0[1]-d0[0]),(y0-y1)/(d1[1]-d1[0])];
   const px=x=>x0+C.normalize(x,d0)*(x1-x0),py=y=>y0-C.normalize(y,d1)*(y0-y1);
-  bins.forEach((b,n)=>{rect(px(b.x0),py(b.y1),px(b.x1)-px(b.x0)+.2,py(b.y0)-py(b.y1)+.2,C.color(b[metric],cd,style.palette));r.picks.push({x:(px(b.x0)+px(b.x1))/2,y:(py(b.y0)+py(b.y1))/2,bin:r.bins[n]});});
+  r.colourFlagged=bins.filter(isBinColourFlagged).length;r.colourMissing=independentColour?bins.filter(b=>!finite(b.colour_value)).length:0;
+  bins.forEach((b,n)=>{const flagged=isBinColourFlagged(b);rect(px(b.x0),py(b.y1),px(b.x1)-px(b.x0)+.2,py(b.y0)-py(b.y1)+.2,cellColour(b),flagged?colourWarning:'none',flagged?1.2:1);Object.assign(shapes.at(-1),{kind:'heatCell',binId:b.i+','+b.j,colourExtrapolated:flagged,colourValue:cv(b)});r.picks.push({x:(px(b.x0)+px(b.x1))/2,y:(py(b.y0)+py(b.y1))/2,bin:r.bins[n]});});
   if(opt.axes!==false){for(const t of ticks(d0,i,w<500?4:6))tick(px(t.value),y0+style.font*1.5,t,'center',i);
    for(const t of ticks(d1,j,5))tick(x0-8,py(t.value)+style.font*.3,t,'right',j);
    rect(x0,y1,x1-x0,y0-y1,'none',ink);
@@ -323,8 +420,8 @@ function build(prep,opt={},width=960,height=560){
    wrapText(unitLabel(j),w-20,style.font,2).forEach((s,k)=>text(x0,y1-style.font*(.8+k*1.4),s,'left'));}
   // A binned cell is not a nuclide. Optional overlays are exact row coordinates, drawn as rings, not aggregated values.
   guide2D(i,j,d0,d1,(x,y)=>({x:px(x),y:py(y)}));
-  annotation2D(pt.map(p=>({x:px(p.v[i]),y:py(p.v[j]),point:p,radius:Math.min(3,style.size)})),i,j,k,true);
-  legend(cd,metric!=='count'?({value:'Single cell value',weightedMean:'Weighted mean',mean:opt.meanLabel||'Mean',median:'Median',min:'Minimum',max:'Maximum',std:'Sample standard deviation',sum:'Sum'}[metric])+' '+C.columnCaption(labels[k],units[k]):opt.countLabel||'Count',metric==='count');r.rendered=bins.length;r.note='Occupied bins only; absent bins are not zero-valued measurements'+binNote([i,j],bins)+(metric==='weightedMean'?' · Positive finite weights only; no inferred aggregate uncertainty; grey bins have no valid weights':'');return r;
+  annotation2D(pt.map(p=>({x:px(p.v[i]),y:py(p.v[j]),point:p,radius:Math.max(.5,Math.min(3,style.size,(x1-x0)/(2*bx.count),(y0-y1)/(2*by.count)))})),i,j,k,true);
+  legend(cd,independentColour?colourTitle():metric!=='count'?({value:'Single cell value',weightedMean:'Weighted mean',mean:opt.meanLabel||'Mean',median:'Median',min:'Minimum',max:'Maximum',std:'Sample standard deviation',sum:'Sum'}[metric])+' '+C.columnCaption(labels[k],units[k]):opt.countLabel||'Count',!independentColour&&metric==='count',map);r.rendered=bins.length;r.note='Occupied bins only; absent bins are not zero-valued measurements'+binNote([i,j],bins)+(metric==='weightedMean'?' · Positive finite weights only; no inferred aggregate uncertainty; grey bins have no valid weights':'');return r;
  }
  const histogram=isH3,hb=hBins,dom=histogram?[0,1].map(i=>C.binAxis(pt,domains[i],binN,i,{mode:binOptions.mode,integer:discrete[i],scale:scales[i]}).domain).concat([heightInfo.domain]):domains,showPlane=histogram?'3d':plane;
  const walls=showPlane==='3d'?C.enabledPlanes(opt.wallPlanes):[];
@@ -397,8 +494,8 @@ function build(prep,opt={},width=960,height=560){
    poly([a,b,c,d].map(v=>coords(project(v))),'none',grid,weight,.65);
    Object.assign(shapes.at(-1),{kind:'wallFrame',wall:q});
    for(const entry of entries){const xy=project(entry.v);
-    if(opt.wallPoints!==false){const x=xy.x,y=xy.y,stroke=opt.wallMarkerOutline?.[q]?bg:'none';if(glyph==='square')rect(x-size,y-size,size*2,size*2,entry.colour,stroke,weight,alpha);else if(glyph==='diamond')poly([[x,y-size],[x+size,y],[x,y+size],[x-size,y]],entry.colour,stroke,weight,alpha);else if(glyph==='triangle')poly([[x,y-size*1.25],[x+size,y+size],[x-size,y+size]],entry.colour,stroke,weight,alpha);else circle(x,y,size,entry.colour,stroke,weight,alpha);Object.assign(shapes.at(-1),{kind:'wallPoint',wall:q,markerRadius:size});r.projectedPoints++;r.projectedPointsByPlane[q]++;}
-    if(opt.wallOverlays!==false&&(!Array.isArray(opt.wallOverlayPlanes)||opt.wallOverlayPlanes.includes(q)))(opt.overlayKeys||[]).filter(k=>entry.row?.overlays?.includes(k)).forEach((k,i)=>{circle(xy.x,xy.y,Math.max(size,safe(opt.overlayScale,.3,2,1)*(2+i*1.2)),'none',overlayPalette[k]||ink,Math.max(.5,weight),safe(opt.overlayOpacity,.1,1,.75)*alpha);r.wallMarks++;r.wallMarksByPlane[q]++;});
+    if(opt.wallPoints!==false){const x=xy.x,y=xy.y,stroke=entry.colourExtrapolated?colourWarning:opt.wallMarkerOutline?.[q]?bg:'none';if(glyph==='square')rect(x-size,y-size,size*2,size*2,entry.colour,stroke,weight,alpha);else if(glyph==='diamond')poly([[x,y-size],[x+size,y],[x,y+size],[x-size,y]],entry.colour,stroke,weight,alpha);else if(glyph==='triangle')poly([[x,y-size*1.25],[x+size,y+size],[x-size,y+size]],entry.colour,stroke,weight,alpha);else circle(x,y,size,entry.colour,stroke,weight,alpha);Object.assign(shapes.at(-1),{kind:'wallPoint',wall:q,markerRadius:size,colourExtrapolated:!!entry.colourExtrapolated,...(entry.binId?{binId:entry.binId}:{})});r.projectedPoints++;r.projectedPointsByPlane[q]++;}
+    if(opt.wallOverlays!==false&&(!Array.isArray(opt.wallOverlayPlanes)||opt.wallOverlayPlanes.includes(q)))(opt.overlayKeys||[]).filter(k=>entry.row?.overlays?.includes(k)).forEach((k,i)=>{circle(xy.x,xy.y,size+Math.min(1,Math.max(.2,size*.25))*Math.min(2,i+1)*safe(opt.overlayScale,.3,2,1),'none',overlayPalette[k]||ink,Math.max(.5,weight),safe(opt.overlayOpacity,.1,1,.75)*alpha);r.wallMarks++;r.wallMarksByPlane[q]++;});
    }
    if(above)wallFront.push(...shapes.splice(start));
    if(opt.wallLabels===true&&opt.wallLabelVisible?.[q]!==false){const at=project(c),caption=ii.map(i=>histogram&&i===2?heightAxisLabel:axisCaption(i)).join(' / '),lx=safe(opt.wallLabelX?.[q],-120,120,0),ly=safe(opt.wallLabelY?.[q],-120,120,0);front(()=>{for(const [dx,dy] of [[lx,ly-8],[lx,ly+16],[0,-8]])if(text(at.x+dx,at.y+dy,caption,'center',Math.max(9,style.font-1),ink,'wallLabel',{halo:bg,wall:q}))break;});}
@@ -406,42 +503,46 @@ function build(prep,opt={},width=960,height=560){
   }
  };
  if(histogram){
-  const cd=heightInfo.colourDomain,faces=[],labelsToDraw=[];r.histMetric=metric;r.heightDomain=heightInfo.domain.slice();r.heightScale=heightScale;r.heightBaseline=heightInfo.rawBaseline;r.missingHeight=heightInfo.missing;r.invalidLogHeight=heightInfo.invalidScale;
-  r.bins=hb.map(b=>({...b,height:finite(b[metric])?b[metric]:null,height_display:C.transform(b[metric],heightScale),height_scale:heightScale,height_baseline_raw:heightInfo.rawBaseline,height_sigma:metric==='value'?b.single_sigma:null,height_statistic:metric,height_label:heightLabel,x0Raw:C.inverse(b.x0,scales[0]),x1Raw:C.inverse(b.x1,scales[0]),y0Raw:C.inverse(b.y0,scales[1]),y1Raw:C.inverse(b.y1,scales[1])}));
-  if(walls.length){const rowsById=new Map(pt.map(p=>[p.row.id,p.row]));drawWalls(r.bins.filter(b=>finite(b.height_display)).map(b=>({v:[(b.x0+b.x1)/2,(b.y0+b.y1)/2,b.height_display],colour:C.color(b.height,cd,style.palette),row:b.count===1?rowsById.get(b.single_id):null})));}
+  const cv=b=>independentColour?b.colour_value:b[metric],cd=independentColour?C.extent(hb.map(cv)):heightInfo.colourDomain,map=mapFor(hb.map(cv),cd),barColour=b=>map?C.mappedColor(cv(b),map,style.palette):C.color(cv(b),cd,style.palette),faces=[],labelsToDraw=[],flagHighlights=[];r.histMetric=metric;r.heightDomain=heightInfo.domain.slice();r.heightScale=heightScale;r.heightBaseline=heightInfo.rawBaseline;r.missingHeight=heightInfo.missing;r.invalidLogHeight=heightInfo.invalidScale;
+  r.bins=hb.map(b=>({...b,bin_id:b.i+','+b.j,colour_hex:barColour(b),colour_mapping_value:finite(cv(b))?cv(b):null,height:finite(b[metric])?b[metric]:null,height_display:C.transform(b[metric],heightScale),height_scale:heightScale,height_baseline_raw:heightInfo.rawBaseline,height_sigma:metric==='value'?b.single_sigma:null,height_statistic:metric,height_label:heightLabel,...(independentColour?{colour_label:opt.colourLabel||'Selected colour column'}:{}),x0Raw:C.inverse(b.x0,scales[0]),x1Raw:C.inverse(b.x1,scales[0]),y0Raw:C.inverse(b.y0,scales[1]),y1Raw:C.inverse(b.y1,scales[1])}));
+  if(walls.length){const rowsById=new Map(pt.map(p=>[p.row.id,p.row]));drawWalls(r.bins.filter(b=>finite(b.height_display)).map(b=>({v:[(b.x0+b.x1)/2,(b.y0+b.y1)/2,b.height_display],colour:barColour(b),binId:b.bin_id,colourExtrapolated:isBinColourFlagged(b),row:b.count===1?rowsById.get(b.single_id):null})));}
+  r.colourFlagged=r.bins.filter(b=>finite(b.height_display)&&isBinColourFlagged(b)).length;r.colourMissing=independentColour?r.bins.filter(b=>finite(b.height_display)&&!finite(b.colour_value)).length:0;
   const shade=(hex,k)=>/^#[0-9a-f]{6}$/i.test(hex)?'#'+hex.slice(1).match(/../g).map(v=>Math.max(0,Math.min(255,Math.round(parseInt(v,16)*k))).toString(16).padStart(2,'0')).join(''):hex;
   const match=(s,t)=>String(s||'').replace(/[^a-z0-9]/gi,'').toLowerCase()===String(t||'').replace(/[^a-z0-9]/gi,'').toLowerCase();
   const barWidth=safe(opt.barWidth,.2,1,.84),barOpacity=safe(opt.columnOpacity,.15,1,.98);
-  if(opt.magicGuides){for(let axis=0;axis<2;axis++){if(!/^(N|Z)$/.test(labels[axis])||labels[axis]==='N'&&opt.magicN===false||labels[axis]==='Z'&&opt.magicZ===false)continue;for(const magic of [2,8,20,28,50,82,126]){if(magic<dom[axis][0]||magic>dom[axis][1])continue;const other=1-axis,a=[0,0,0],b=[0,0,0];a[axis]=b[axis]=magic;a[other]=dom[other][0];b[other]=dom[other][1];for(let j=0;j<20;j+=2){const u=a.map((x,i)=>x+(b[i]-x)*j/20),v=a.map((x,i)=>x+(b[i]-x)*(j+1)/20);line(p2(u),p2(v),'#a16207',.8,.65);}const p=P(a);if(opt.magicGuideLabels!==false)text(p.x,p.y+style.font*.7,labels[axis]+'='+magic,'center',Math.max(9,style.font-2),'#a16207','magicGuide');}}}
+  guide2D(0,1,dom[0],dom[1],(x,y)=>P([x,y,heightInfo.baseline]),{floorBaseline:heightInfo.rawBaseline,floorDisplay:heightInfo.baseline});
   if(opt.mainGeometry!==false){
   for(const b of r.bins){
-   const mx=(b.x0+b.x1)/2,my=(b.y0+b.y1)/2,dx=(b.x1-b.x0)*barWidth/2,dy=(b.y1-b.y0)*barWidth/2,x0=mx-dx,x1=mx+dx,y0=my-dy,y1=my+dy,z1=b.height_display,clr=C.color(b.height,cd,style.palette),z0=heightInfo.baseline,base=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]].map(P);
+   const mx=(b.x0+b.x1)/2,my=(b.y0+b.y1)/2,dx=(b.x1-b.x0)*barWidth/2,dy=(b.y1-b.y0)*barWidth/2,x0=mx-dx,x1=mx+dx,y0=my-dy,y1=my+dy,z1=b.height_display,clr=barColour(b),z0=heightInfo.baseline,base=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]].map(P);
    if(opt.histTiles)poly(base.map(coords),clr,bg,.4,.24);
    if(z1===null){poly(base.map(coords),'none','#9ca3af',.65,.85);const q=P([mx,my,z0]);if(q.x>=frame.x&&q.x<=frame.x+frame.w&&q.y>=frame.y&&q.y<=frame.y+frame.h)r.picks.push({...q,bin:b});continue;}
    const vertices=base.concat([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]].map(P));
    const sourcePoint=b.single_id?pt.find(p=>p.row.id===b.single_id):null,hit=!!sourcePoint&&highlightRow(sourcePoint);if(hit)r.highlightMarks++;
-   const rowDatum=metric==='value'&&b.count===1?pt.find(p=>p.row.id===b.single_id)?.ds[2]:null,estimated=!!(rowDatum?.estimated||rowDatum?.sigmaEstimated);
+   const rowDatum=metric==='value'&&b.count===1?pt.find(p=>p.row.id===b.single_id)?.ds[2]:null,estimated=!!(rowDatum?.estimated||rowDatum?.sigmaEstimated),colourFlag=isBinColourFlagged(b);
    const parts=z1===z0?[[[4,5,6,7],1]]:[[[0,1,5,4],.78],[[1,2,6,5],.88],[[2,3,7,6],.78],[[3,0,4,7],.88],[[4,5,6,7],1]];
-   for(const [f,k] of parts)faces.push({points:f.map(i=>coords(vertices[i])),depth:mean(f.map(i=>vertices[i].depth)),fill:shade(clr,k),stroke:hit?'#dc2626':estimated?'#a16207':opt.barEdges===false?'none':shade(clr,.48),sw:style.line*(hit?1.7:estimated?1.05:.40),opacity:estimated?barOpacity*.60:barOpacity});
-   const q=P([mx,my,z1]);if(q.x>=frame.x&&q.x<=frame.x+frame.w&&q.y>=frame.y&&q.y<=frame.y+frame.h){r.picks.push({...q,bin:b});if(hit&&opt.highlightLabel!==false&&!hiddenLabel(sourcePoint.row)){const caption=pointCaption(sourcePoint.row,rowDatum,2);if(caption)labelsToDraw.push([q,caption,!!labelValue(rowDatum,2),sourcePoint.row.id]);}}
+   for(const [f,k] of parts)faces.push({points:f.map(i=>coords(vertices[i])),depth:mean(f.map(i=>vertices[i].depth)),fill:shade(clr,k),stroke:hit?'#dc2626':colourFlag?colourWarning:estimated?'#a16207':opt.barEdges===false?'none':shade(clr,.48),sw:style.line*(hit?1.7:estimated||colourFlag?1.05:.40),opacity:estimated?barOpacity*.60:barOpacity,colourExtrapolated:colourFlag,colourValue:cv(b),binId:b.bin_id,top:k===1});
+   const q=P([mx,my,z1]);if(q.x>=frame.x&&q.x<=frame.x+frame.w&&q.y>=frame.y&&q.y<=frame.y+frame.h){r.picks.push({...q,bin:b});if(hit&&colourFlag)flagHighlights.push({q,value:cv(b)});if(hit&&opt.highlightLabel!==false&&!hiddenLabel(sourcePoint.row)){const caption=pointCaption(sourcePoint.row,rowDatum,2);if(caption)labelsToDraw.push([q,caption,!!labelValue(rowDatum,2),sourcePoint.row.id]);}}
   }
-  faces.sort((a,b)=>b.depth-a.depth).forEach(f=>poly(f.points,f.fill,f.stroke,f.sw,f.opacity));
+  faces.sort((a,b)=>b.depth-a.depth).forEach(f=>{poly(f.points,f.fill,f.stroke,f.sw,f.opacity);Object.assign(shapes.at(-1),{kind:'columnFace',colourExtrapolated:f.colourExtrapolated,colourValue:f.colourValue,binId:f.binId,top:f.top});});
+  for(const {q,value} of flagHighlights){circle(q.x,q.y,Math.max(3,style.size+1),'none',colourWarning,1.3,1);Object.assign(shapes.at(-1),{kind:'columnColourFlag',colourExtrapolated:true,colourValue:value});}
   for(const [q,caption,withValue,rowId] of labelsToDraw){for(const [dx,dy] of [[0,-24],[35,-24],[-35,-24],[0,30],[48,-48],[-48,-48]]){const x=q.x+dx+safe(opt.labelOffsetX,-120,120,0),y=q.y+dy+safe(opt.labelOffsetY,-120,120,0);if(text(x,y,caption,'center',style.font+1,'#dc2626','highlight',{rowId,withValue})){r.pointLabels++;if(withValue)r.pointValueLabels++;line([q.x,q.y],[x,y+4],'#dc2626',1.2);break;}}}
   if(opt.histMarkers&&opt.markersOn!==false)for(const p of pt){
    const q=P([p.v[0],p.v[1],heightInfo.baseline]);(opt.overlayKeys||[]).filter(k=>p.row.overlays?.includes(k)).forEach((k,i)=>{circle(q.x,q.y,safe(opt.overlayScale,.3,2,1)*(2+i*1.2),'none',overlayColours[k]||ink,Math.max(.5,style.line*.7),safe(opt.overlayOpacity,.1,1,.75));r.overlayMarks++;});
   }
   }
-  finishAxes();legend(cd,heightLabel,metric==='count');r.rendered=heightInfo.valid;
+  finishAxes();if(opt.magicGuideLabels!==false)for(const {q,name,m,caption,colour,kind} of pendingGuideLabels)for(const dy of [-4,-18,14,28]){if(text(q.x,q.y+dy,caption,'center',Math.max(9,style.font-2),colour,kind==='magic'?'magicGuide':'referenceGuide',{halo:bg,nuclearAxis:name,magic:kind==='magic'?m:undefined}))break;}
+  legend(cd,independentColour?colourTitle():heightLabel,!independentColour&&metric==='count',map);r.rendered=heightInfo.valid;
   r.note+=(r.note?' · ':'')+'3D columns: '+heightAxisLabel+'; '+(heightScale==='log'?'positive reference baseline = '+fmt(heightInfo.rawBaseline)+'; '+heightInfo.invalidScale+' nonpositive heights excluded from geometry; ':'baseline is zero; ')+heightInfo.missing+' occupied bins without a defined display height. '+binNote([0,1],hb)+(opt.histMarkers?' · exact overlay coordinates on baseline':'');
   return r;
  }
  let points=pt,limit=Math.max(1,Math.floor(opt.renderLimit||pt.length));if(pt.length>limit){const stride=pt.length/limit;points=Array.from({length:limit},(_,i)=>pt[Math.floor(i*stride)]);r.note='Deterministic display sample; exports include every filtered point';}
- const screen=points.map(point=>({...P(point.v),point})).sort((a,b)=>b.depth-a.depth),colourValue=v=>opt.colourMap?C.mappedColor(v,opt.colourMap,style.palette):C.color(v,prep.colourDomain,style.palette),clr=p=>colourValue(p.colour);
- drawWalls(screen.map(q=>({v:q.point.v,row:q.point.row,colour:clr(q.point)})));
+ const screen=points.map(point=>({...P(point.v),point})).sort((a,b)=>b.depth-a.depth),mapping=opt.colourMap||mapFor(pt.map(p=>p.colour),prep.colourDomain),colourValue=v=>mapping?C.mappedColor(v,mapping,style.palette):C.color(v,prep.colourDomain,style.palette),clr=p=>colourValue(p.colour);
+ r.colourFlagged=points.filter(isColourFlagged).length;r.colourMissing=independentColour?points.filter(p=>!finite(p.colour)).length:0;
+ drawWalls(screen.map(q=>({v:q.point.v,row:q.point.row,colour:clr(q.point),colourExtrapolated:isColourFlagged(q.point)})));
  if(!is3||opt.mainGeometry!==false){
  if((mode==='surface'||mode==='wireframe')&&showPlane==='3d'){
   const faces=C.mesh(points).map(q=>({q,p:q.map(v=>P(v.v))})).sort((a,b)=>mean(b.p.map(v=>v.depth))-mean(a.p.map(v=>v.depth)));
-  for(const {q,p} of faces){const vals=q.map(x=>x.colour).filter(finite),colour=vals.length?colourValue(mean(vals)):'#9ca3af';poly(p.map(coords),mode==='wireframe'?'none':colour,colour,style.line,mode==='wireframe'?.75:.46);}
+  for(const {q,p} of faces){const vals=q.map(x=>x.colour).filter(finite),colour=vals.length?colourValue(mean(vals)):'#9ca3af',flagged=q.some(isColourFlagged);poly(p.map(coords),mode==='wireframe'?'none':colour,flagged&&mode!=='wireframe'?colourWarning:colour,style.line,mode==='wireframe'?.75:.46);Object.assign(shapes.at(-1),{kind:'surfaceFace',colourExtrapolated:flagged});}
   r.note+=(r.note?' · ':'')+'Observed-grid facets only; no missing lattice cells interpolated';
  }
  if(mode==='lines'||opt.connect===true){const group=opt.group||'Z',order=group==='Z'?'N':'Z';for(const [a,b] of C.segments(points,group,order,opt.adjacent!==false))line(p2(a.v),p2(b.v),clr(a),style.line,.66);}
@@ -462,24 +563,26 @@ function build(prep,opt={},width=960,height=560){
    else if(style.marker==='triangle')poly([[q.x,q.y-sz*1.25],[q.x-sz,q.y+sz],[q.x+sz,q.y+sz]],fill,stroke,1,style.opacity);
    else if(style.marker==='diamond')poly([[q.x,q.y-sz],[q.x+sz,q.y],[q.x,q.y+sz],[q.x-sz,q.y]],fill,stroke,1,style.opacity);
    else circle(q.x,q.y,sz,fill,stroke,1,style.opacity);
+   Object.assign(shapes.at(-1),{rowId:point.row.id,colourValue:point.colour,colourExtrapolated:isColourFlagged(point)});
+   if(isColourFlagged(point)){circle(q.x,q.y,sz+1.6,'none',colourWarning,1.1,Math.max(.7,style.opacity));Object.assign(shapes.at(-1),{kind:'colourFlag',rowId:point.row.id});}
    }
    const marked=(opt.markersOn===false?[]:opt.overlayKeys||[]).filter(k=>point.row.overlays?.includes(k));
    if(is3&&highlightRow(point)){circle(q.x,q.y,sz+4,'none','#dc2626',1.6);r.highlightMarks++;if(opt.highlightLabel!==false&&!hiddenLabel(point.row)){const caption=pointCaption(point.row,point.ds[2],2),withValue=!!labelValue(point.ds[2],2);if(caption&&text(q.x+sz+6+safe(opt.labelOffsetX,-120,120,0),q.y-7+safe(opt.labelOffsetY,-120,120,0),caption,'left',style.font,'#dc2626','highlight',{halo:bg,rowId:point.row.id,withValue})){r.pointLabels++;if(withValue)r.pointValueLabels++;}}}
-   if(is3){marked.forEach((k,i)=>{circle(q.x,q.y,sz+safe(opt.overlayScale,.3,2,1)*(1.1+i*1.4),'none',overlayPalette[k]||ink,Math.max(.5,style.line*.75),safe(opt.overlayOpacity,.1,1,.75));r.overlayMarks++;});
+   if(is3){marked.forEach((k,i)=>{circle(q.x,q.y,sz+Math.min(1.25,Math.max(.25,sz*.25))*Math.min(2,i+1)*safe(opt.overlayScale,.3,2,1),'none',overlayPalette[k]||ink,Math.max(.5,style.line*.75),safe(opt.overlayOpacity,.1,1,.75));r.overlayMarks++;});
    if(selected){circle(q.x,q.y,sz+4,'none','#e5484d',1.8);if(opt.labelsVisible!==false&&!hiddenLabel(point.row)&&!(highlightRow(point)&&opt.highlightLabel!==false)){const caption=pointCaption(point.row,point.ds[2],2),withValue=!!labelValue(point.ds[2],2);if(caption&&text(q.x+sz+7+safe(opt.labelOffsetX,-120,120,0),q.y-7+safe(opt.labelOffsetY,-120,120,0),caption,'left',style.font,ink,'selectedPointLabel',{rowId:point.row.id,withValue})){r.pointLabels++;if(withValue)r.pointValueLabels++;}}}}
    q.radius=sz;
    if(q.x>=frame.x&&q.x<=frame.x+frame.w&&q.y>=frame.y&&q.y<=frame.y+frame.h)r.picks.push({...q,radius:sz});
   }
  }
  }
- finishAxes();if(!is3){const [i,j]=axisN;annotation2D(screen,i,j,2);}legend(prep.colourDomain,opt.colourLabel||unitLabel(2),!!opt.colourInteger,opt.colourMap);r.rendered=points.length;const ov=(opt.overlayKeys||[]).filter(k=>points.some(p=>p.row.overlays?.includes(k)));if(ov.length){r.note+=(r.note?' · ':'')+'Overlay markers: '+ov.join(', ');}return r;
+ finishAxes();if(!is3){const [i,j]=axisN;annotation2D(screen,i,j,2);}legend(prep.colourDomain,opt.colourLabel||unitLabel(2),!!opt.colourInteger,mapping);r.rendered=points.length;const ov=(opt.overlayKeys||[]).filter(k=>points.some(p=>p.row.overlays?.includes(k)));if(ov.length){r.note+=(r.note?' · ':'')+'Overlay markers: '+ov.join(', ');}return r;
 }
 
 function standaloneColourBar(meta,vertical=false){
  if(!meta?.domain||meta.domain.length!==2||!meta.domain.every(finite)||meta.domain[0]>=meta.domain[1])throw Error('No defined colour scale for this plot');
  const {domain,title,integer,palette,dark}=meta,w=vertical?320:640,h=vertical?620:180,bg=dark?'#101827':'#ffffff',ink=dark?'#f1f5f9':'#202c3c',shapes=[],ticks=colourBarTicks(meta,5);
  const occupied=[];const rect=(x,y,width,height,fill)=>shapes.push({type:'rect',x,y,width,height,fill,stroke:'none'}),line=(a,b)=>shapes.push({type:'line',a,b,stroke:ink,sw:1}),text=(x,y,text,align='center',size=14)=>{const tw=textWidth(text,size);x=Math.max(8+(align==='left'?0:tw/2),Math.min(w-8-(align==='left'?tw:tw/2),x));const box={x0:x-(align==='left'?0:tw/2),x1:x+(align==='left'?tw:tw/2),y0:y-size*1.1,y1:y+size*.28};if(box.x0<0||box.x1>w||box.y0<0||box.y1>h||occupied.some(p=>p.x0<box.x1+3&&p.x1>box.x0-3&&p.y0<box.y1+2&&p.y1>box.y0-2))return;occupied.push(box);shapes.push({type:'text',x,y,text,align,size,fill:ink,bounds:box});};
- const caption=title+(meta.mapping&&meta.mapping.method!=='continuous'?' · classes (upper bound included)':'');
+ const caption=title+(meta.mapping&&meta.mapping.method!=='continuous'?(meta.mapping.boundary==='lower'?' · classes (lower bound included)':' · classes (upper bound included)'):'');
  rect(0,0,w,h,bg);wrapText(caption,w-32,15,3).forEach((s,i)=>text(w/2,24+i*20,s,'center',15));
  const x=vertical?70:55,y=vertical?100:98,length=vertical?460:530,thick=vertical?35:18;
  for(const b of colourBarBands(meta,128)){if(vertical)rect(x,y+length*(1-b.fraction-b.width),thick,length*b.width+.2,b.colour);else rect(x+b.fraction*length,y,length*b.width+.2,thick,b.colour);Object.assign(shapes.at(-1),{kind:'colourSwatch',classIndex:b.classIndex});}
@@ -582,7 +685,7 @@ function svg(scene){
   }).join('');
  };
  const body=scene.composition?'<rect width="'+scene.width+'" height="'+scene.height+'" fill="'+esc(scene.bg)+'"/>'+scene.composition.layers.map((l,i)=>'<svg data-studio-layer="'+l.id+'" x="'+n(l.x)+'" y="'+n(l.y)+'" width="'+n(l.w)+'" height="'+n(l.h)+'" viewBox="0 0 '+l.scene.width+' '+l.scene.height+'" preserveAspectRatio="xMidYMid meet" overflow="hidden">'+content(l.scene,'studio-data-frame-'+i,l.opacity,l.background)+'</svg>').join(''):content(scene,'studio-data-frame');
- return '<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="'+scene.width+'" height="'+scene.height+'" viewBox="0 0 '+scene.width+' '+scene.height+'" preserveAspectRatio="xMidYMid meet"><title>Nuclear Data 3D Studio</title>'+body+'</svg>';
+ return '<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="'+scene.width+'" height="'+scene.height+'" viewBox="0 0 '+scene.width+' '+scene.height+'" preserveAspectRatio="xMidYMid meet"><title>'+ (scene.mode==='chain1d'?'Nuclear Data 1D Chain':'Nuclear Data 3D Studio') +'</title>'+body+'</svg>';
 }
-return Object.freeze({build,compose,compositeLayout,layerAt,hitTest,canvas,svg,standaloneColourBar,colourBarTable,planeAxes,textWidth,wrapText,fittedProjection,equalNuclearAxes,equalDisplayDomains,equalAspectFrame});
+return Object.freeze({buildChain,build,compose,compositeLayout,layerAt,hitTest,canvas,svg,standaloneColourBar,colourBarTable,planeAxes,textWidth,wrapText,fittedProjection,equalNuclearAxes,equalDisplayDomains,equalAspectFrame});
 });

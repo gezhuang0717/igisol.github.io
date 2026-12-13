@@ -1,0 +1,29 @@
+{
+  "release": "20261213-r12.6-marker-colour-precision",
+  "baseline": "3eb3f0db407f19ca6db90e3ad9e4a2f1ab426cae",
+  "synthetic_viewports": [
+    {
+      "viewport": [
+        320,
+        560
+      ],
+      "passed": 12
+    },
+    {
+      "viewport": [
+        960,
+        760
+      ],
+      "passed": 12
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "passed": 12
+    }
+  ],
+  "checks": 36,
+  "scope": "Candidate core and renderer executed in V8; UI syntax parsed, not browser acceptance. No source data changed."
+}

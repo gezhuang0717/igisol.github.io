@@ -1,0 +1,69 @@
+{
+  "baseline": "d5ffdaf55b1b1197b7922fd65b4dccf5a05f8262",
+  "passes": 3,
+  "assertions": 285,
+  "cases": [
+    {
+      "pass": 1,
+      "label": "1D rendering, independent series, full export and axes 320"
+    },
+    {
+      "pass": 1,
+      "label": "1D rendering, independent series, full export and axes 390"
+    },
+    {
+      "pass": 1,
+      "label": "1D rendering, independent series, full export and axes 960"
+    },
+    {
+      "pass": 1,
+      "label": "1D rendering, independent series, full export and axes 1440"
+    },
+    {
+      "pass": 1,
+      "label": "log domain crossing uncertainty is counted and never drawn at zero"
+    },
+    {
+      "pass": 2,
+      "label": "1D rendering, independent series, full export and axes 320"
+    },
+    {
+      "pass": 2,
+      "label": "1D rendering, independent series, full export and axes 390"
+    },
+    {
+      "pass": 2,
+      "label": "1D rendering, independent series, full export and axes 960"
+    },
+    {
+      "pass": 2,
+      "label": "1D rendering, independent series, full export and axes 1440"
+    },
+    {
+      "pass": 2,
+      "label": "log domain crossing uncertainty is counted and never drawn at zero"
+    },
+    {
+      "pass": 3,
+      "label": "1D rendering, independent series, full export and axes 320"
+    },
+    {
+      "pass": 3,
+      "label": "1D rendering, independent series, full export and axes 390"
+    },
+    {
+      "pass": 3,
+      "label": "1D rendering, independent series, full export and axes 960"
+    },
+    {
+      "pass": 3,
+      "label": "1D rendering, independent series, full export and axes 1440"
+    },
+    {
+      "pass": 3,
+      "label": "log domain crossing uncertainty is counted and never drawn at zero"
+    }
+  ],
+  "scope": "Direct V8 replay of dedicated renderer; Canvas/SVG scene geometry; browser not executed",
+  "sourceDataChanged": false
+}
