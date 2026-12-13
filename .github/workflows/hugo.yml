@@ -160,11 +160,21 @@ jobs:
         if: github.event_name != 'schedule'
         run: |
           python -m pip install playwright==1.58.0
-          python -m playwright install --with-deps chromium
+          python -m playwright install --with-deps chromium webkit
           python tests/nuclear_3d_browser.py --built public --base-url "$SITE_BASE_URL"
+          python tests/nuclear_3d_browser.py --built public --base-url "$SITE_BASE_URL" --browser webkit --actions-only
           python tests/chart_exports_browser.py public "$SITE_BASE_URL"
           python "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py" --built public --base-url "$SITE_BASE_URL"
           python "$RUNNER_TEMP/conpt-common/trap_funs_browser.py" --built public --base-url "$SITE_BASE_URL"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Studio-built-visual-evidence
+          path: |
+            studio-page-evidence/
+            studio-ui-evidence/
+          if-no-files-found: warn
+          retention-days: 90
       - uses: actions/upload-artifact@v4
         with:
           name: validated-website
