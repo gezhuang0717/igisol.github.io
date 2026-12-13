@@ -1016,6 +1016,7 @@ with sync_playwright() as pw:
             assert hub.get_attribute("data-source-rows")=="3"
             loc("inputExampleEnabled").check();loc("inputExample").select_option("weighted")
             action("preview-input-example").click()
+            assert not studio.get_attribute("data-studio-action-error"),"A fresh successful action must clear the previous input error"
             assert hub.get_attribute("data-source-rows")=="3"
             assert hub.get_attribute("data-draft-status")=="draft"
             action("apply-input-example").click();ready(page,4,source="local",mode="heat-weighted")
@@ -1054,6 +1055,18 @@ with sync_playwright() as pw:
             root.locator("[data-nc=mine-clear]").click()
             page.wait_for_function("document.querySelector('[data-nc-studio]').dataset.studioState==='empty'&&document.querySelector('[data-studio-data-hub]').dataset.sourceRows==='0'")
             assert not hub.locator("[data-studio-source-used]").is_checked()
+            # Empty workspace has no source or plot output; examples and import stay usable.
+            for name in ("full-table-csv","full-table-txt","full-table-xlsx","csv","svg","pdf","bins-csv","chain-csv"):
+                assert action(name).is_disabled(),name
+            assert not loc("local-file").is_disabled()
+            loc("outputExampleEnabled").check();assert not action("download-output-example").is_disabled()
+            loc("outputExampleEnabled").uncheck();assert action("download-output-example").is_disabled()
+            loc("inputExampleEnabled").check();loc("inputExample").select_option("weighted");action("apply-input-example").click()
+            ready(page,4,source="local",mode="heat-weighted")
+            assert not action("full-table-csv").is_disabled() and not action("bins-csv").is_disabled()
+            loc("mode").select_option("scatter");ready(page,4,source="local",mode="scatter")
+            assert action("bins-csv").is_disabled() and not action("csv").is_disabled()
+            print("PASS R13.2 output readiness and recovery",path,width,flush=True)
             print("PASS R13.2 actual file chooser, XLSX round trip, weight receipts, stencil filters, learning examples and linked My Data",path,width,flush=True)
             assert not errors,errors
             assert studio.evaluate("(e)=>e.scrollWidth<=e.clientWidth+4"),"Studio horizontal overflow"

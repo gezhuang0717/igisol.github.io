@@ -302,7 +302,7 @@ const opts=(el,items,value)=>{el.replaceChildren(...items.map(([v,label])=>mk('o
 const select=(name,label,items,value,where)=>{const s=mk('select',{'data-studio':name});opts(s,items.map(([value,label])=>[value,localized(label)]),value);control[name]=s;const box=mk('label',{class:'ns-field'},[mk('span',{text:localized(label)}),s]);where.append(box);return s;};
 const num=(name,label,value,min,max,step,where)=>{const s=input(name,'number',value,{min,max,step});control[name]=s;where.append(mk('label',{class:'ns-field'},[mk('span',{text:label}),s]));return s;};
 const check=(name,label,value,where)=>{const s=input(name,'checkbox','1',{checked:value});control[name]=s;where.append(mk('label',{class:'ns-check'},[s,document.createTextNode(localized(label))]));return s;};
-const button=(name,label,where,fn)=>{const b=mk('button',{type:'button',class:'zg-btn zg-btn-ghost','data-studio-action':name,text:label});where.append(b);b.onclick=()=>{try{const p=fn();if(p?.catch)p.catch(actionError);}catch(e){actionError(e);}};return b;};
+const button=(name,label,where,fn)=>{const b=mk('button',{type:'button',class:'zg-btn zg-btn-ghost','data-studio-action':name,text:label});where.append(b);b.onclick=()=>{beginAction();try{const p=fn();if(p?.then)p.then(()=>syncActionAvailability()).catch(actionError);else syncActionAvailability();}catch(e){actionError(e);}};return b;};
 const section=(label,open=false)=>{const d=mk('details',{class:'ns-controls'});d.open=open;const g=mk('div',{class:'ns-grid'});d.append(mk('summary',{text:label}),g);content.append(d);return g;};
 const bar=mk('div',{class:'ns-bar'});content.append(bar);
 const status=mk('p',{class:'ns-status zg-small',role:'status','aria-live':'polite'});content.append(status);
@@ -313,7 +313,9 @@ const on=k=>!!control[k]?.checked;
 const set=(k,x)=>{const a=control[k];if(!a)return;if(a.type==='checkbox')a.checked=!!x;else a.value=String(x);if(k==='weight'&&control.weightEnabled)control.weightEnabled.checked=!!String(x??'');const flag=rangeBoundSwitch[k],toggle=control[flag];if(toggle){if(String(x??'').trim()!=='')toggle.checked=true;else if(C.axisRangeGroups[flag].every(b=>!String(v(b)??'').trim()))toggle.checked=false;}};
 const rangeFor=flag=>C.rangeLimits(on(flag),...C.axisRangeGroups[flag].map(v));
 const cap=(k,d,lo,hi)=>{const x=C.number(v(k));return x===null?d:Math.max(lo,Math.min(hi,x));};
-function state(kind,msg=''){host.dataset.studioState=kind;if(kind==='error')host.dataset.studioError=String(msg);else delete host.dataset.studioError;status.textContent=t({ready:45,loading:46,empty:47,error:48}[kind]??48)+(msg?' · '+msg:'');syncDataHub();}
+let normalStatus='';
+function beginAction(){if(host.dataset.studioActionError!==undefined){delete host.dataset.studioActionError;status.textContent=normalStatus;}}
+function state(kind,msg=''){host.dataset.studioState=kind;if(kind==='error')host.dataset.studioError=String(msg);else delete host.dataset.studioError;normalStatus=t({ready:45,loading:46,empty:47,error:48}[kind]??48)+(msg?' · '+msg:'');status.textContent=normalStatus;syncDataHub();}
 function actionError(e){console.warn('Studio action:',e);host.dataset.studioActionError=String(e?.message||e);status.textContent=t(48)+' · '+host.dataset.studioActionError;}
 function fail(e){console.error('Nuclear Studio:',e);loading=false;dirty=true;prepared=[];scenes=[];selected=null;selectedBin=null;plotHost.replaceChildren();host.dataset.studioPoints='0';host.dataset.studioRendered='0';host.dataset.studioBins='0';showDetail();state('error',String(e?.message||e));}
 function invalidate(){seq++;loading=false;dirty=true;prepared=[];scenes=[];selected=null;selectedBin=null;plotHost.replaceChildren();host.dataset.studioPoints='0';host.dataset.studioRendered='0';host.dataset.studioBins='0';showDetail();state('loading',words('Update required','需要更新'));}
@@ -415,13 +417,13 @@ async function importChosenRaw(raw,name,epoch){
  set('inputExampleEnabled',false);syncInputTeaching();setDraft(raw,name);local.parentElement.open=true;dataTable.open=true;renderDraftPreview();
  if(autoFileApply.checked)await applyDraft({mark:false,fresh:true});
 }
-file.onchange=async()=>{const f=file.files?.[0],epoch=++fileEpoch;if(!f)return;editStatus.textContent=words('Reading file: ','正在读取文件：')+f.name;delete host.dataset.studioActionError;try{
+file.onchange=async()=>{const f=file.files?.[0],epoch=++fileEpoch;if(!f)return;beginAction();editStatus.textContent=words('Reading file: ','正在读取文件：')+f.name;try{
  if(f.size>16000000)throw Error('Table exceeds 16 MB');const bytes=new Uint8Array(await f.arrayBuffer());if(epoch!==fileEpoch)return;
  workbook=null;workbookSheet.closest('label').hidden=true;
  if(/\.xlsx$/i.test(f.name)||bytes[0]===80&&bytes[1]===75){const book=await W.openWorkbook(bytes);if(epoch!==fileEpoch)return;workbook={book,name:f.name};opts(workbookSheet,book.sheets.map((s,i)=>[String(i),s.name]),'0');workbookSheet.closest('label').hidden=book.sheets.length<2;await importChosenRaw(book.read(0),f.name+' · '+book.sheets[0].name,epoch);}
  else await importChosenRaw(W.decodeInputText(bytes),f.name,epoch);
  }catch(e){if(epoch===fileEpoch){editStatus.textContent=words('File not applied: ','文件未应用：')+String(e.message||e);actionError(e);}}finally{if(epoch===fileEpoch)file.value='';}};
-workbookSheet.onchange=async()=>{const epoch=++fileEpoch;if(!workbook)return;try{const i=Number(workbookSheet.value);await importChosenRaw(workbook.book.read(i),workbook.name+' · '+workbook.book.sheets[i].name,epoch);}catch(e){editStatus.textContent=String(e.message||e);actionError(e);}};
+workbookSheet.onchange=async()=>{const epoch=++fileEpoch;if(!workbook)return;beginAction();try{const i=Number(workbookSheet.value);await importChosenRaw(workbook.book.read(i),workbook.name+' · '+workbook.book.sheets[i].name,epoch);}catch(e){editStatus.textContent=String(e.message||e);actionError(e);}};
 function saveInput(format,raw=ta.value,stem='input-data'){const t=W.parse(raw);save(new Blob([W.table(t.header,t.rows,format==='txt'?'\t':',')],{type:'text/plain;charset=utf-8'}),stem+'.'+format);}
 button('copy-current-input',WL('Copy current plotting columns to editor','复制当前输入到编辑区','Kopioi syöte','Eingabe kopieren','入力をコピー','Copier les données'),local,copyInput);
 button('download-original-input',WL('Download original CSV','下载原始 CSV','Lataa alkuperäinen CSV','Original-CSV herunterladen','元のCSVを保存','Télécharger le CSV original'),local,async()=>{const id=values();if(id.startsWith('example:')||id.startsWith('compare:')){const name=id.split(':')[1];if(!/^[A-Za-z0-9_]+\.csv$/.test(name))throw Error('Invalid example filename');const base=root.querySelector('[data-nc-example-base]')?.dataset.ncExampleBase,url=new URL(name,new URL(base,document.baseURI));if(url.origin!==location.origin)throw Error('Source outside website');const response=await fetch(url);if(!response.ok)throw Error('Example data unavailable');save(new Blob([await response.text()],{type:'text/csv;charset=utf-8'}),name);}else{const s=inputSnapshot();saveInput('csv',s.text,'loaded-input-snapshot');}});
@@ -454,7 +456,7 @@ select('massQuantity',words('Quantity to recalculate / compare','重算 / 比较
 select('massCohort',words('Mass scenario rows','质量场景记录'),[['all',words('All complete AME stencils','全部完整 AME 组合')],['affected',words('Affected stencils only','仅受影响组合')],['inputs',words('Changed mass centers only','仅输入质量中心')]],'all',massEditor);
 select('comparisonView',words('Compare / display quantity','比较 / 显示物理量'),[['value',words('New + AME / local value','新值 + AME / 本地值')],['ame_value','AME'],['original_value',words('Saved original source','保存的原始源')],['delta',words('New − reference','新值 − 基准')]],'value',massEditor);
 const massStatus=mk('p',{class:'zg-small ns-editor-status','data-studio-mass-status':'',role:'status'});massEditor.append(massStatus);
-massFile.onchange=async()=>{try{const f=massFile.files?.[0];if(!f)return;if(f.size>2000000)throw Error('Mass input exceeds 2 MB');const bytes=new Uint8Array(await f.arrayBuffer());let raw;if(/\.xlsx$/i.test(f.name)){const book=await W.openWorkbook(bytes);if(book.sheets.length!==1)throw Error('For mass input use a single-sheet workbook or CSV/TXT');raw=book.read(0);}else raw=W.decodeInputText(bytes);const t=W.parse(raw);massText.value=raw;set('massExampleEnabled',false);syncMassTeaching();massStatus.textContent=f.name+' · '+t.rows.length+' '+words('rows loaded; Recalculate to apply','行已载入；重算后应用');}catch(e){massStatus.textContent=String(e.message||e);actionError(e);}finally{massFile.value='';}};
+massFile.onchange=async()=>{try{const f=massFile.files?.[0];if(!f)return;beginAction();if(f.size>2000000)throw Error('Mass input exceeds 2 MB');const bytes=new Uint8Array(await f.arrayBuffer());let raw;if(/\.xlsx$/i.test(f.name)){const book=await W.openWorkbook(bytes);if(book.sheets.length!==1)throw Error('For mass input use a single-sheet workbook or CSV/TXT');raw=book.read(0);}else raw=W.decodeInputText(bytes);const t=W.parse(raw);massText.value=raw;set('massExampleEnabled',false);syncMassTeaching();massStatus.textContent=f.name+' · '+t.rows.length+' '+words('rows loaded; Recalculate to apply','行已载入；重算后应用');}catch(e){massStatus.textContent=String(e.message||e);actionError(e);}finally{massFile.value='';syncActionAvailability();}};
 const massTeaching=mk('div',{class:'ns-teaching','data-studio-mass-teaching':''});massEditor.append(massTeaching);
 check('massExampleEnabled',exampleUseLabel,false,massTeaching);
 select('massExample',words('Mass input example','质量输入示例'),[['me','100Sn · hypothetical ME shift (keV)'],['atomic','100Sn · hypothetical atomic mass shift (u)'],['pair','100Sn and 102Sn · two hypothetical ME shifts']],'me',massTeaching);
@@ -817,7 +819,7 @@ exportBar.append(mk('small',{text:words('Colour-bar export uses the selected fig
 button('save-settings',t(38),exportBar,()=>saveSettings());
 const settingsFile=mk('input',{type:'file',accept:'.txt,.tsv','data-studio':'settings-file','aria-label':t(39)});exportBar.append(settingsFile);
 button('load-settings',t(39),exportBar,()=>settingsFile.click());
-settingsFile.onchange=async()=>{try{const f=settingsFile.files?.[0];if(!f)return;if(f.size>16000000)throw Error('Settings file too large');await restoreSettings(await f.text());}catch(e){actionError(e);}finally{settingsFile.value='';}};
+settingsFile.onchange=async()=>{try{const f=settingsFile.files?.[0];if(!f)return;beginAction();if(f.size>16000000)throw Error('Settings file too large');await restoreSettings(await f.text());}catch(e){actionError(e);}finally{settingsFile.value='';}};
 
 const diff=section(words('Uncertainty & covariance difference calculator','不确定度与协方差差值计算器'));
 num('diffA','x','', '', '', 'any',diff);num('diffSA','σ(x)','',0,'','any',diff);
@@ -1116,7 +1118,7 @@ for(const k of Object.keys(chainDefaults).filter(k=>k!=='chainType'))control[k].
  });
  const formatFile=mk('input',{type:'file',accept:'.txt,.tsv','data-studio':'format-file','aria-label':FT.load});formatGrid.append(formatFile);
  button('load-figure-format',FT.load,formatGrid,()=>formatFile.click());
- formatFile.onchange=async()=>{try{const f=formatFile.files?.[0];if(!f)return;if(f.size>65536)throw Error('Figure format exceeds 64 KiB');applyFigureFormat(C.readFigureFormat(await f.text()));}catch(e){actionError(e);}finally{formatFile.value='';}};
+ formatFile.onchange=async()=>{try{const f=formatFile.files?.[0];if(!f)return;beginAction();if(f.size>65536)throw Error('Figure format exceeds 64 KiB');applyFigureFormat(C.readFigureFormat(await f.text()));}catch(e){actionError(e);}finally{formatFile.value='';}};
  // Reuse a selected visual example without fetching or replacing its dataset.
  button('apply-example-format',WL('Apply selected example layout only','仅应用所选示例的布局','Käytä vain esimerkin asettelua','Nur Beispiellayout anwenden','例の配置のみ適用','Appliquer seulement la disposition'),formatGrid,()=>{
   if(chainActive())throw Error('Example layouts belong to the 3D / 2D workspace');
@@ -1547,7 +1549,7 @@ async function restoreSettings(text){
  selectedView=v('exportView')||'main';showDetail();syncDataHub();scheduleRender();
 }
 root.addEventListener('zg-studio-mine-change',()=>{updateSourceOptions();if(ready&&values()==='mine')changeSource(true);});
-control.source.onchange=()=>{fileEpoch++;resetExampleSelections();if(values()==='local'&&!localData){set('source',dataset?.selectionId||'empty');openEditor();syncDataHub();return;}resetChainDataWindows();return changeSource(true);};
+control.source.onchange=()=>{beginAction();fileEpoch++;resetExampleSelections();if(values()==='local'&&!localData){set('source',dataset?.selectionId||'empty');openEditor();syncDataHub();return;}resetChainDataWindows();return changeSource(true);};
 for(const k of ['x','y','z','xscale','yscale','zscale','xmin','xmax','ymin','ymax','zmin','zmax','colour','sizecol','weight','parity','measured','multi','common','extra1','extra2','extra3',...overlayKeys.map(x=>'ov-'+x[0])])control[k].onchange=requestRefresh;
 for(const k of [...compositeKeys,'symbolLegend','legendFlags','legendErrors','legendHighlights','legendOverlays','legendWalls','legendMissing','legendQuantity','magicPointStyle','magicGuideStyle','magicGuideWidth','magicGuideOpacity','suppressNuclideLabels','customAnnotation','showRowNotes','tickLabels','magicGuideLabels','magicPoints','nuclideLabels','labelNames','labelValues','labelUncertainty','labelBudget','highlightLabel','plotHeight','sideHeight','sideLayout','zAspect','barWidth','columnOpacity','barEdges','autoMarker','overlayScale','overlayOpacity','magicGuides','highlightNuclide','mode','plane','histAxis','palette','marker','group','errorMode','bins','size','opacity','line','font','renderLimit','points','grid','axes','legend','selectedLabel','connect','gaps','dark','ratio','binMode','margin','titleVisible','heatOverlay','mark-3d','mark-walls','histMetric','histBase','histTiles','histMarkers','equalNuclear','sideBasis','sideMode','sideLegend','wallOffset','wallOpacity','wallPoints','barOrientation',...['xy','xz','yz'].flatMap(q=>['wall-'+q,'side-'+q,'mark-'+q,'wall-mark-'+q,'bar-'+q,'labels-'+q,'side-mode-'+q])])control[k].onchange=scheduleRender;
 for(const [flag,bounds] of Object.entries(C.axisRangeGroups)){
@@ -1651,13 +1653,34 @@ const reaction=root.querySelector('[data-nc-reaction-status]');if(reaction)new M
   if(!ta.value.trim()){draftTable.replaceChildren();draftPreviewStatus.textContent=DH.blank;previewCache=null;return;}
   try{const t=previewCache?.raw===ta.value?previewCache.table:C.readTable(ta.value);previewCache={raw:ta.value,table:t};draftPreview.open=true;draftPreviewStatus.textContent=t.rows.length+' '+DH.count+' · '+t.header.length+' '+DH.columns+' · '+words('first 25 rows; Apply for full table','前 25 行；应用后查看全表');draftTable.replaceChildren(mk('thead',{},[mk('tr',{},t.header.map(h=>mk('th',{text:h})))]),mk('tbody',{},t.rows.slice(0,25).map(r=>mk('tr',{},r.map(x=>mk('td',{text:x}))))));}catch(e){draftTable.replaceChildren();draftPreviewStatus.textContent=String(e.message||e);}
  }
+ function syncActionAvailability(){
+  // Source rows, input draft and prepared plot are independent resources.
+  // Don't advertise actions that cannot currently produce their output.
+  const sourceReady=dataLoaded(),draftReady=!!ta.value.trim(),massReady=!!massText.value.trim();
+  const isChain=chainActive(),panel=sourceReady&&!dirty&&!isChain?prepared[active]:null,plotReady=!!panel?.prep?.points?.length;
+  const chainReady=!!(sourceReady&&!dirty&&isChain&&chainData?.points?.length);
+  const view=v('exportView')||'main',mode=view==='main'?v('mode'):sideModeFor(view),binned=mode==='hist3d'||mode==='hist1d'||mode?.startsWith('heat-');
+  const currentScene=view==='main'?scenes[active]:projectionScenes[active]?.[view];
+  const mark=(names,allowed)=>{for(const name of names){const b=host.querySelector('[data-studio-action="'+name+'"]');if(!b)continue;b.disabled=!allowed||b.dataset.chainDisabled==='true';b.dataset.availability=allowed?'ready':'requires-input';}};
+  mark(['full-table-csv','full-table-txt','full-table-xlsx','copy-current-input','copy-all-input','quick-copy-all','download-original-input','download-original-txt','download-all-csv','download-all-txt'],sourceReady);
+  mark(['apply-local','save-input-csv','save-input-txt','save-input-xlsx'],draftReady);
+  mark(['restore-draft'],!!draftOriginal);
+  mark(['save-mass-csv','save-mass-txt','save-mass-xlsx','recalculate-mass-inputs'],massReady);
+  mark(['csv','txt','xlsx','png','svg','pdf'],plotReady);
+  mark(['bins-csv'],plotReady&&binned);
+  // Hidden projection views are generated on demand; don't require them to
+  // have been drawn on screen. A hidden colour bar still has its metadata.
+  mark(['bar-csv','bar-svg','bar-png'],plotReady&&(!currentScene||!!currentScene.colourBar));
+  mark(['chain-csv','chain-txt','chain-xlsx','chain-svg','chain-png','chain-pdf'],chainReady);
+  mark(['chain-bar-csv','chain-bar-svg'],chainReady&&!!chainScene?.colourBar);
+ }
  function syncDataHub(){
   const loaded=dataLoaded(),rows=loaded?dataset.rows?.length||0:0,points=loaded&&!dirty?(dataCohort()?.length||0):0;
   activeCheck.checked=loaded;activeName.textContent=loaded?DH.active+': '+sourceLabel():loading?DH.loading:DH.inactive;
   activeStatus.textContent=loaded?rows+' '+DH.count+' · '+points+' '+DH.selected+(dirty?' · '+words('plot update required','绘图需要更新'):''):'';
   draftStatus.textContent=ta.value.trim()?(loaded&&values()==='local'&&ta.value===localRaw?DH.applied:DH.pending):DH.blank;
   hub.dataset.activeSource=loaded?dataset.selectionId:'';hub.dataset.sourceRows=String(rows);hub.dataset.plotRows=String(points);hub.dataset.draftStatus=!ta.value.trim()?'empty':loaded&&values()==='local'&&ta.value===localRaw?'applied':'draft';
-  const editButton=sourceActions.querySelector('[data-studio-action=quick-copy-all]');if(editButton)editButton.disabled=!loaded||!rows;
+  syncActionAvailability();
  if(loaded&&dirty)activeName.textContent=sourceLabel()+' · '+words('loaded; plot not ready','已载入；绘图尚未就绪');activeCheck.checked=loaded&&!dirty;
   if(!dataTable.open)return;
   if(!loaded||!rows){tableEl.replaceChildren();tableStatus.textContent=loading?DH.loading:DH.inactive;delete dataTable.dataset.totalRows;delete dataTable.dataset.plotRows;delete dataTable.dataset.columns;delete dataTable.dataset.page;return;}
@@ -1693,6 +1716,7 @@ const reaction=root.querySelector('[data-nc-reaction-status]');if(reaction)new M
   if(format==='xlsx'){save(new Blob([C.xlsx([t.header,...t.rows])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'active-source.xlsx');return;}
   save(new Blob([W.table(t.header,t.rows,format==='txt'?'\t':',')],{type:'text/plain;charset=utf-8'}),'active-source.'+format);
  }
+ massText.addEventListener('input',syncActionAvailability);control.exportView.addEventListener('change',syncActionAvailability);
  ta.addEventListener('input',()=>{fileEpoch++;syncDataHub();if(draftPreview.open)renderDraftPreview();});draftPreview.addEventListener('toggle',()=>{if(draftPreview.open)renderDraftPreview();});dataTable.addEventListener('toggle',()=>{if(dataTable.open)syncDataHub();});
  for(const el of [tableSearch,cohortOnly,pageSize])el.addEventListener(el===tableSearch?'input':'change',()=>{tablePageIndex=0;drawSourceTable();});
 
@@ -1735,7 +1759,7 @@ async function init(){
 
 host.addEventListener('toggle',()=>{if(host.open){if(!ready)init();else if(!(chainActive()?chainData:prepared.length)&&!loading)changeSource(false);else scheduleRender();}});
 new MutationObserver(()=>{if(host.open&&!ready)init();}).observe(root,{attributes:true,attributeFilter:['data-chart-ready']});
-syncWorkspaceUI();host.dataset.studioVersion='20261213-r13.2-input-controls';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
+syncWorkspaceUI();syncActionAvailability();host.dataset.studioVersion='20261213-r13.2-input-controls';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
 if(host.open)init();
 }
 function start(){try{mountStudio();}catch(e){const h=document.querySelector('[data-nc-studio]');if(h){h.dataset.studioState='error';h.dataset.studioPhase='mount';h.dataset.studioError=String(e?.message||e);const p=h.querySelector('[data-studio-content]');if(p)p.textContent='Nuclear Studio initialization failed: '+h.dataset.studioError;}console.error('Nuclear Studio mount:',e);}}

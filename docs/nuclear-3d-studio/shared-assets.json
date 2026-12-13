@@ -1,7 +1,7 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "871c505b483cc9b6d8fad1b07f4f41bb00e01050",
+  "canonical_source_commit": "e0e76d29ccbcddb056575ef7e702dba65481edb9",
   "release": "20261213-r13.2-input-controls",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "ef14131f8307a4462d8b91d39c29c381a58a90ed",
@@ -14,13 +14,13 @@
     "static/js/chart-typed-data.js": "3a87cfd110d1f5b15c862021793e1ae8f74f5774",
     "static/js/nuclear-3d-core.js": "03fe688f9de4cfb89258693fec38145f44d6506f",
     "static/js/nuclear-3d-render.js": "d51ce690bef1bea227e2c4405054fd557d9b7c79",
-    "static/js/nuclear-3d-ui.js": "ba48e31d2c8dc70cc59956e45666b18e573dba4f",
+    "static/js/nuclear-3d-ui.js": "730a300cada30c847d21e2989351108b8491021d",
     "static/css/nuclear-3d-studio.css": "2added59d484277ced3ab2345c451a54effef652",
     "static/data/ame2026-mass-full.txt": "599310803ed9103db03ebd3c133d8b5320ded417",
     "static/data/ame2026-mass-rounded.txt": "7014a722b8fd379c80cc8a2ab2a9bd8fade7ab29",
     "static/data/nuclear-references2026-reviewed.json": "67e723ac4e92fe3d6b9307a5cb17016cd19ee9e8",
     "tools/CoN_PT_install.py": "475a011da53c41a396daab25e056816e8361c592",
-    "tests/nuclear_3d_browser.py": "fa768542acc4be3804c36c0352b960afadea7c9b",
+    "tests/nuclear_3d_browser.py": "835d34589340288d516a5f5551bddf67f522b7ff",
     "tests/nuclear_3d_core.test.cjs": "86f2f6d92b183fefa6099a8d1feca0011687129c",
     "tests/nuclear_3d_render.test.cjs": "089c20cde48a190bb335940eb8ce20d98e9add43",
     "tests/nuclear_3d_weighted.test.cjs": "74ef317a90a3182f3f40e92db1cb05885fefabe1",
@@ -257,7 +257,7 @@
     "tests/nuclear_3d_r131_magic_labels.test.cjs": "fb922d63f42f38e60a714e2285c7f5b0a27fd06f",
     "tests/nuclear_3d_r131_ranges.test.cjs": "4702ac6b2f38d5b7ae263d207800e4361c0e3971",
     "docs/nuclear-3d-studio/R131_REGRESSION_RECONCILIATION.json": "daf7ac91b9ff6e626b3325dcac29957049c5a76e",
-    "docs/nuclear-3d-studio/R132_INPUT_LEARNING_FILTERS_EN_ZH.md": "1b43b6493744fa8adb3cadabb33d63aa00169832",
+    "docs/nuclear-3d-studio/R132_INPUT_LEARNING_FILTERS_EN_ZH.md": "e4fed7acff317e2eeb6443490bdbd0adb721d49d",
     "tests/nuclear_3d_r132_filters.test.cjs": "dbfb622bd1fe27e28195ef83d7742274e5038096",
     "tests/nuclear_3d_r132_input.test.cjs": "198aeae48a767eb1730d6c20e79e8679b29e42eb",
     "static/js/chart-user-data.js": "625b141988b082fed06b2226196933714c2cd51d"
