@@ -140,5 +140,68 @@ function compareAME(raw,quantity,reference,edition){
  if(!result.length)throw Error('No compatible AME comparison points');
  return {text:table([...new Set(result.flatMap(Object.keys))],result),matched:result.length,skipped};
 }
-return Object.freeze({quantities,unit,qValue,table,parse,validate,edit,annotate,markEdits,compareOriginal,snapshot,massInputs,massSurface,compareAME});
+
+// Immutable, complete official source files. The browser converts fixed-width
+// fields to a wide CSV/TXT table only on demand; raw lines remain available.
+const evaluationSources=Object.freeze({
+ 'AME2026_full_mass_table.csv':{raw:'ame2026-mass-full.txt',kind:'mass',label:'AME2026 — complete unrounded mass table',rows:3723,reference:'https://amdc.impcas.ac.cn/masstables/Ame2026/mass.mas26'},
+ 'AME2026_rounded_mass_table.csv':{raw:'ame2026-mass-rounded.txt',kind:'rounded',label:'AME2026 — complete rounded mass table',rows:3723,reference:'https://amdc.impcas.ac.cn/masstables/Ame2026/massround.mas26'},
+ 'AME2026_reaction_table_1.csv':{raw:'ame2026-rct1-original.txt',kind:'rct1',label:'AME2026 — complete reaction / separation table 1',rows:3723,reference:'https://amdc.impcas.ac.cn/masstables/Ame2026/rct1.mas26'},
+ 'AME2026_reaction_table_2.csv':{raw:'ame2026-rct2-original.txt',kind:'rct2',label:'AME2026 — complete reaction / separation table 2',rows:3723,reference:'https://amdc.impcas.ac.cn/masstables/Ame2026/rct2.mas26'},
+ 'NUBASE2026_all_states.csv':{raw:'nubase2026-original.txt',kind:'nubase',label:'NUBASE2026 — all evaluated nuclear states',rows:6151,reference:'https://doi.org/10.1088/1674-1137/aebced'}
+});
+const halfLifeSeconds=Object.freeze({ys:1e-24,zs:1e-21,as:1e-18,fs:1e-15,ps:1e-12,ns:1e-9,us:1e-6,ms:1e-3,s:1,m:60,h:3600,d:86400,y:31556926.08,ky:31556926080,My:31556926080000,Gy:31556926080000000,Ty:31556926080000000000,Py:3.155692608e22,Ey:3.155692608e25,Zy:3.155692608e28,Yy:3.155692608e31});
+function decimalToken(s){
+ const t=trim(s);return C.measurement(t)?.v==null?'':t;
+}
+function atomicToken(whole,fraction){
+ const f=trim(fraction),m=/^(\d+)([.#]?)(\d*)(#?)$/.exec(f);if(!m||!/^\d+$/.test(whole))return '';
+ const digits=m[1].padStart(6,'0'),fractionDigits=digits+m[3];
+ if(digits.length!==6)return '';return whole+'.'+fractionDigits+(f.includes('#')?'#':'');
+}
+function microSigma(s){const t=trim(s),m=/^(\d+)([.#]?)(\d*)(#?)$/.exec(t);if(!m)return '';
+ const digits=m[1]+m[3],pos=m[1].length-6;return (pos<=0?'0.'+'0'.repeat(-pos)+digits:digits.slice(0,pos)+'.'+digits.slice(pos)).replace(/\.$/,'')+(t.includes('#')?'#':'');}
+function evaluatedTable(raw,filename){
+ const spec=evaluationSources[filename];if(!spec)throw Error('Unknown evaluation input');
+ const kind=spec.kind,rows=[],seen=new Set(),header=['Z','N','A','nuclide','state','value','sigma','unit','value_raw','sigma_raw','source_line','source_state_index','reference','measurement_id','source_kind','raw_line'];
+ const pair=(r,name,v,s)=>{r[name]=decimalToken(v);r[name+'_sigma']=decimalToken(s);r[name+'_raw']=v;r[name+'_sigma_raw']=s;};
+ const extra=[];
+ const addPair=name=>extra.push(name,name+'_sigma',name+'_raw',name+'_sigma_raw');
+ const names=kind==='rct1'?['S2n [keV]','S2p [keV]','Q(alpha) [keV]','Q(2beta-) [keV]','Q(ECp) [keV]','Q(beta-n) [keV]']:kind==='rct2'?['Sn [keV]','Sp [keV]','Q(4beta-) [keV]','Q(d,alpha) [keV]','Q(p,alpha) [keV]','Q(n,alpha) [keV]']:[];
+ if(names.length)for(const n of names)addPair(n);
+ else if(kind==='nubase'){for(const n of ['Excitation energy [keV]','Half-life [s]'])addPair(n);extra.push('half_life_raw','half_life_unit','half_life_uncertainty_raw','spin_parity','excitation_origin','ordering_uncertain','ordering_reversed','ensdf_year_raw','decay_branches_raw','state_label_raw','assignment_status');}
+ else{for(const n of ['Binding energy per nucleon [keV/nucleon]','Beta-decay energy [keV]','Atomic mass [u]'])addPair(n);extra.push('beta_direction','atomic_whole_raw','atomic_fraction_micro_u_raw','atomic_sigma_micro_u_raw','origin_raw','neutron_excess_raw');}
+ const input=String(raw).split(/\r?\n/);
+ for(const [i,l] of input.entries()){
+  const field=(a,b)=>l.slice(a,b).trim();let Z,N,A,el,state='g',ix=0,v='',s='',r={};
+  if(kind==='nubase'){
+   if(!/^\d{3} \d{4} /.test(l))continue;
+   A=Number(l.slice(0,3));Z=Number(l.slice(4,7));N=A-Z;ix=Number(l.slice(7,8));el=field(11,16).replace(/^\d+/,'');state=ix===0?'g':field(16,17)||String(ix);
+   v=field(18,31);s=field(31,42);
+   pair(r,'Excitation energy [keV]',field(42,54),field(54,65));
+   const life=field(69,78),unit=field(78,80),ds=field(81,88),factor=halfLifeSeconds[unit];
+   const convert=t=>{const d=C.measurement(t);return factor&&d&&d.v>=0&&finite(d.v*factor)?String(d.v*factor)+(d.estimated?'#':''):'';};
+   const lv=convert(life);pair(r,'Half-life [s]',lv,lv?convert(ds):'');
+   Object.assign(r,{half_life_raw:life,half_life_unit:unit,half_life_uncertainty_raw:ds,spin_parity:field(88,102),excitation_origin:field(65,67),ordering_uncertain:field(67,68),ordering_reversed:field(68,69),ensdf_year_raw:field(102,104),decay_branches_raw:l.slice(119),state_label_raw:field(16,17),assignment_status:'NUBASE state index '+ix+(field(67,69)?'; ordering '+field(67,69):'')});
+  }else if(names.length){
+   if(!/^\d+$/.test(field(1,4))||!/^\d+$/.test(field(8,11)))continue;
+   A=Number(field(1,4));Z=Number(field(8,11));N=A-Z;el=field(5,8);
+   for(const [j,n] of names.entries()){const t=field(12+18*j,30+18*j).split(/\s+/),a=t[0]||'',b=t[1]||'';if(t.length>2||a!=='*'&&a!==''&&(!decimalToken(a)||!decimalToken(b)))throw Error('Reaction field mismatch at line '+(i+1));pair(r,n,a,b);if(!j){v=a;s=b;}}
+  }else{
+   if(!/^\d+$/.test(field(4,9))||!/^\d+$/.test(field(9,14))||!/^[A-Za-z]{1,3}$/.test(field(20,23))||kind==='mass'&&!/^\d+$/.test(field(14,19)))continue;
+   N=Number(field(4,9));Z=Number(field(9,14));A=N+Z;el=field(20,23);if(field(14,19)&&Number(field(14,19))!==A)throw Error('Mass number mismatch at line '+(i+1));
+   v=field(28,42);s=field(42,54);pair(r,'Binding energy per nucleon [keV/nucleon]',field(54,65),field(65,72));pair(r,'Beta-decay energy [keV]',field(75,86),field(86,96));
+   const atom=field(96,l.length).split(/\s+/);if(atom.length!==3)throw Error('Atomic mass field mismatch at '+(i+1));
+   pair(r,'Atomic mass [u]',atomicToken(atom[0],atom[1]),microSigma(atom[2]));Object.assign(r,{beta_direction:field(72,75),atomic_whole_raw:atom[0],atomic_fraction_micro_u_raw:atom[1],atomic_sigma_micro_u_raw:atom[2],origin_raw:field(23,28),neutron_excess_raw:field(1,4)});
+  }
+  const key=Z+'-'+N+'-'+ix;if(!Number.isSafeInteger(N)||N<0||Z<0||A<1||!el||seen.has(key))throw Error('Invalid or duplicate evaluation identity at '+(i+1));seen.add(key);
+  Object.assign(r,{Z,N,A,nuclide:A+el,state,value:decimalToken(v),sigma:decimalToken(s),unit:'keV',value_raw:v,sigma_raw:s,source_line:i+1,source_state_index:ix,reference:spec.reference,measurement_id:kind+'-'+key,source_kind:kind==='nubase'?'NUBASE2026 evaluated state':'AME2026 evaluated table',raw_line:l});
+  rows.push(r);
+ }
+ if(rows.length!==spec.rows)throw Error('Evaluation record count '+rows.length+'; expected '+spec.rows);
+ const text=table([...header,...extra],rows);
+ return {text,rows,header:[...header,...extra],spec,observableLabel:kind==='rct1'?'S₂ₙ':kind==='rct2'?'Sₙ':'Mass excess'};
+}
+
+return Object.freeze({quantities,unit,qValue,table,parse,validate,edit,annotate,markEdits,compareOriginal,snapshot,massInputs,massSurface,compareAME,evaluationSources,evaluatedTable});
 });
