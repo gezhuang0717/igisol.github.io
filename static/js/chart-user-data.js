@@ -19,7 +19,8 @@
  const number="[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?";
  const mantissa="[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)";
  const plain=new RegExp("^"+number+"$");
- if(plain.test(s)){const value=Number(s);return Number.isFinite(value)?{value,sigma:null,inline:false}:null;}
+ const plainToken=s.endsWith('#')?s.slice(0,-1):s.includes('#')?s.replace('#','.'):s;
+ if(plain.test(plainToken)){const value=Number(plainToken);return Number.isFinite(value)?{value,sigma:null,inline:false}:null;}
  const p=s.match(new RegExp("^("+mantissa+")([eE][+-]?\\d+)?\\((\\d+|\\?)\\)([eE][+-]?\\d+)?$"));
  if(p){
   if(p[2]&&p[4])return null;
@@ -70,13 +71,14 @@
   function stateChoices(parsed){return [...new Set(parsed.rows.map(r=>r.state||''))].sort((a,b)=>a==='g'?-1:b==='g'?1:a==='coordinate'?-1:b==='coordinate'?1:a.localeCompare(b));}
   function infer(parsed){
     const cols=parsed.valueColumns,normal=x=>String(x).toLowerCase().replace(/[\s_-]/g,'');
-    const chosen=cols.find(x=>normal(x)==='value')||cols.find(x=>!/(sigma|uncertainty|_raw$)/i.test(x))||cols[0]||'';
-    const sigma=cols.find(x=>['sigma','uncertainty','standarduncertainty','uncert','error'].includes(normal(x)))||cols.find(x=>['uncertainty','sigma','error'].some(s=>normal(x)===normal(chosen.replace(/\([^)]*\)$/,''))+s))||'';
+    const stripUnit=x=>String(x).replace(/\s*(?:\[[^\]]+\]|\([^)]*\))\s*$/,'').trim();
+    const chosen=cols.find(x=>normal(stripUnit(x))==='value')||cols.find(x=>!/(sigma|uncertainty|_raw$)/i.test(x))||cols[0]||'';
+    const head=stripUnit(chosen);
+    const sigma=cols.find(x=>['sigma','uncertainty','standarduncertainty','uncert','error'].includes(normal(stripUnit(x))))||cols.find(x=>['uncertainty','sigma','error'].some(s=>[normal(x),normal(stripUnit(x))].some(k=>k===normal(chosen)+s||k===normal(head)+s)))||'';
     const units=[...new Set(parsed.rows.map(r=>r.raw?.unit||r.raw?.Unit||'').filter(Boolean))];
-    const head=chosen.replace(/\([^)]*\)$/,'');
     const h=head.toLowerCase();
     const known=h==='bindingenergy'?'keV/nucleon':h==='bindingenergyldmfit'?'keV/nucleon':/^c?fy\d/i.test(head)?'fraction per fission':/^(thermalneutroncapture|thermalneutronfission)$/.test(h)?'b':/^(first|second).+energy$/.test(h)&&!h.includes('over')?'keV':/^(quadrupoledeformation|be4dbe2|firstfourplusoverfirsttwoplusenergy)$/.test(h)?'1':'';
-    const unit=units.length===1?String(units[0]):known||chosen.match(/\((keV|MeV|eV|keV\/nucleon|MeV\/nucleon|Barns|b|fm|s|u)\)$/i)?.[1]?.replace(/^Barns$/i,'b')||'';
+    const unit=units.length===1?String(units[0]):units.length>1?'':known||chosen.match(/\[([^\]]+)\]\s*$/)?.[1]?.trim()||chosen.match(/\((keV|MeV|eV|keV\/nucleon|MeV\/nucleon|Barns|b|fm|s|u)\)$/i)?.[1]?.replace(/^Barns$/i,'b')||'';
     const scale=/^c?fy\d|thermalneutron|halflife|excitedstateenergy|firsttwoplusenergy|secondtwoplusenergy/i.test(head)?'log':/^q|^deltaalpha|pairinggap|separationenergy|bindingenergyldmfit/i.test(head)?'diverging':'linear';
     return {valueColumn:chosen,sigmaColumn:sigma===chosen?'':sigma,unit,scale,label:head};
   }

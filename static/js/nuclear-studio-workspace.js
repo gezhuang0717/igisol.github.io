@@ -184,5 +184,109 @@ function tablePage(t,flags,{query='',usedOnly=false,page=0,pageSize=25}={}){
  return {indices:matches.slice(index*size,(index+1)*size),total:t.rows.length,matched:matches.length,page:index,pages,size};
 }
 
-return Object.freeze({sourceRowIdentity,cohortFlags,sourceTable,tablePage,compatibleInputColumns,draftContext,quantities,unit,qValue,table,parse,validate,edit,annotate,markEdits,compareOriginal,snapshot,massInputs,massSurface,compareAME});
+
+// Local-only file import. No file leaves the browser.
+function decodeInputText(input){
+ const b=input instanceof Uint8Array?input:new Uint8Array(input);if(b.length>16000000)throw Error('Table exceeds 16 MB');
+ const encoding=b[0]===255&&b[1]===254?'utf-16le':b[0]===254&&b[1]===255?'utf-16be':'utf-8';
+ return new TextDecoder(encoding,{fatal:true}).decode(b);
+}
+function inputDraft(raw,name='Local table'){
+ const t=validate(raw),d=C.importTable(raw,name);return {raw,header:t.header,rows:d.rows,columns:d.columns,count:t.rows.length};
+}
+const inputExamples=Object.freeze({
+ xy:{title:'General X–Y with independent uncertainties (synthetic)',mode:'chain1d',text:'label,X [us],X [us]_sigma,Y [eV],Y [eV]_sigma,comment\nA,1.250,.02,10,.5,synthetic\nB,2.500,.03,20,1,synthetic\nC,3.750,,30,0,unknown X uncertainty\n'},
+ nuclear:{title:'Nuclear N/Z/value and flags (synthetic)',mode:'studio3d',text:'Z,N,A,nuclide,state,measurement_id,value,sigma,unit,weight,source_kind\n28,50,78,78Ni,g,a,2.500#,0.2,keV,1,Synthetic demonstration\n28,51,79,79Ni,g,b,3.500,,keV,2,Synthetic demonstration\n29,50,79,79Cu,g,c,4,0.3,keV,1,Synthetic demonstration\n29,51,80,80Cu,g,d,,,keV,0,Synthetic demonstration\n'},
+ weighted:{title:'Weighted bins, zero and missing weights (synthetic)',mode:'studio3d',text:'X,Y,value,sigma,weight,comment\n1,1,10,1,1,synthetic\n1,1,30,2,3,synthetic\n2,2,100,3,0,invalid weight\n2,2,200,4,,missing weight\n'},
+ columns:{title:'Independent XYZ and colour (synthetic)',mode:'studio3d',text:'label,X,Y,Z [keV],Z [keV]_sigma,Colour [fm],Colour [fm]_sigma,weight\nA,1,2,-2,.1,10,.2,1\nB,2,3,0,0,20#,.4,2\nC,3,4,5,.3,,,3\n'}
+});
+// Keep chart-accepted source fields and all states. The explicitly adapted
+// chart observable is a separate column; do not identify it with other fields.
+function chartInputDataset(parsed,typed,all){
+ if(!parsed?.rows?.length||!typed||!all?.rows?.length)return null;
+ const h=[...parsed.columns],find=k=>h.find(x=>x.toLowerCase()===k),ensure=k=>find(k)||(h.push(k),k);
+ const Z=ensure('z'),N=ensure('n'),A=ensure('a'),state=ensure('state'),id=ensure('measurement_id'),label=ensure('nuclide'),src=ensure('source'),ref=ensure('reference');
+ let name=typed.label||'My Data (chart input)',caption='Chart applied '+(typed.label||typed.valueColumn||'value'),unit=typed.inputUnit||'',applied=caption+(unit?' ['+unit+']':'');let j=2;
+ while(h.includes(applied)||h.includes(applied+'_sigma')){applied=caption+' '+j+++(unit?' ['+unit+']':'');}
+ h.push(applied,applied+'_sigma');
+ const key=r=>JSON.stringify([r.Z,r.N,r.state||'',r.measurementId||'']),lookup=new Map(all.rows.map(r=>[key(r),r]));
+ const rows=parsed.rows.map((r,i)=>{
+  const raw={...r.raw};raw[Z]=r.Z;raw[N]=r.N;raw[A]=r.Z+r.N;raw[state]=r.state||'';raw[id]=r.measurementId||'chart-row-'+(i+1);raw[label]=raw[label]||'Z='+r.Z+' N='+r.N;raw[src]=raw[src]||name;raw[ref]=raw[ref]||typed.reference||'';
+  const t=lookup.get(key(r));if(t){const q=C.measurement(r.raw?.[typed.valueColumn]);raw[applied]=q&&q.v===t.inputValue?String(q.rawV).replace(/#$/,'')+(t.estimated?'#':''):mark(t.inputValue,t.estimated);const sig=typed.sigmaColumn?C.measurement(r.raw?.[typed.sigmaColumn]):null;raw[applied+'_sigma']=sig&&sig.v===t.inputSigma?String(sig.rawV).replace(/#$/,'')+(t.sigmaEstimated?'#':''):mark(t.inputSigma,t.sigmaEstimated);}
+  return raw;
+ });
+ const inputRaw=table(h,rows,'\t'),d=C.importTable(inputRaw,name),preferredObservable=d.columns.find(c=>c.label===applied)?.key;
+ const legacyAxisMap={};for(const k of ['Z','N','A'])legacyAxisMap[k]=d.columns.find(c=>c.label.toLowerCase()===k.toLowerCase())?.key;
+ for(const [i,k] of parsed.valueColumns.entries())legacyAxisMap['mine:'+i]=d.columns.find(c=>c.label===k)?.key;
+ return {...d,inputRaw,preferredObservable,legacyAxisMap,edition:'local',availability:'chart-applied input',precision:'source',note:'Accepted chart input records, all states and original columns; chart-adapted observable separately identified. No mass adoption.'};
+}
+
+
+// Import the browser's own XLSX exports and ordinary value-only worksheets.
+// Bounded decompression and CRC checks prevent silent corrupted data.
+async function zipInputEntries(input,inflate){
+ const b=input instanceof Uint8Array?input:new Uint8Array(input),v=new DataView(b.buffer,b.byteOffset,b.byteLength),u16=i=>v.getUint16(i,true),u32=i=>v.getUint32(i,true),max=32*1024*1024;
+ if(b.length<22||b.length>16000000)throw Error('XLSX archive size invalid or exceeds 16 MB');
+ let end=-1;for(let i=b.length-22;i>=Math.max(0,b.length-65557);i--)if(u32(i)===0x06054b50&&i+22+u16(i+20)===b.length){end=i;break;}
+ if(end<0||u16(end+4)||u16(end+6)||u16(end+8)!==u16(end+10))throw Error('Invalid or multi-volume XLSX archive');
+ const n=u16(end+10),start=u32(end+16),size=u32(end+12);if(!n||n>2048||start+size>end)throw Error('Invalid XLSX central directory');
+ const result=new Map(),utf=new TextDecoder('utf-8',{fatal:true});let i=start,total=0;
+ for(let j=0;j<n;j++){
+  if(i+46>start+size||u32(i)!==0x02014b50)throw Error('Invalid XLSX directory record');
+  const flag=u16(i+8),method=u16(i+10),crc=u32(i+16),compressed=u32(i+20),length=u32(i+24),nl=u16(i+28),xl=u16(i+30),cl=u16(i+32),off=u32(i+42);
+  if(i+46+nl+xl+cl>start+size||flag&1||![0,8].includes(method))throw Error('Unsupported or encrypted XLSX archive');
+  const name=utf.decode(b.subarray(i+46,i+46+nl));i+=46+nl+xl+cl;
+  if(name.startsWith('/')||name.includes('\\')||name.split('/').includes('..')||result.has(name))throw Error('Unsafe or duplicate XLSX path');
+  if(name.endsWith('/'))continue;
+  total+=length;if(total>max||length>max)throw Error('Uncompressed XLSX exceeds 32 MB');
+  if(off+30>start||u32(off)!==0x04034b50)throw Error('Invalid XLSX local header');
+  const p=off+30+u16(off+26)+u16(off+28);if(p+compressed>start)throw Error('Truncated XLSX entry');
+  const raw=b.subarray(p,p+compressed);let data;
+  if(method===0)data=raw;else if(inflate)data=await inflate(raw,length);else{
+   if(typeof DecompressionStream!=='function')throw Error('Compressed XLSX needs a current browser; use CSV/TXT');
+   const reader=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),chunks=[];let count=0;
+   try{while(true){const q=await reader.read();if(q.done)break;count+=q.value.length;if(count>length||count>max)throw Error('XLSX inflated size exceeds declared size');chunks.push(q.value);}}finally{await reader.cancel().catch(()=>{});}
+   data=new Uint8Array(count);let at=0;for(const x of chunks){data.set(x,at);at+=x.length;}
+  }
+  if(data.length!==length||C.crc32(data)!==crc)throw Error('XLSX CRC or size mismatch: '+name);
+  result.set(name,data);
+ }
+ if(i!==start+size)throw Error('XLSX directory size mismatch');return result;
+}
+const xmlAll=(node,name)=>Array.from(node.getElementsByTagNameNS('*',name));
+function xmlDocument(entries,name){
+ const b=entries.get(name);if(!b)throw Error('Missing XLSX part: '+name);
+ const raw=new TextDecoder('utf-8',{fatal:true}).decode(b);
+ if(/<!DOCTYPE|<!ENTITY/i.test(raw))throw Error('Unsafe XLSX XML declaration');
+ const doc=new DOMParser().parseFromString(raw,'application/xml');if(doc.getElementsByTagName('parsererror').length)throw Error('Invalid XLSX XML: '+name);return doc;
+}
+async function openWorkbook(input,inflate){
+ const entries=await zipInputEntries(input,inflate),book=xmlDocument(entries,'xl/workbook.xml'),rels=xmlDocument(entries,'xl/_rels/workbook.xml.rels'),target=new Map();
+ for(const r of xmlAll(rels,'Relationship')){if(r.getAttribute('TargetMode')==='External')continue;const path=r.getAttribute('Target')||'',parts=(path.startsWith('/')?path.slice(1):'xl/'+path).split('/'),clean=[];for(const x of parts){if(x==='..'){if(!clean.length)throw Error('Invalid XLSX relationship');clean.pop();}else if(x&&x!=='.')clean.push(x);}target.set(r.getAttribute('Id'),clean.join('/'));}
+ const sheets=xmlAll(book,'sheet').map(s=>({name:s.getAttribute('name')||'Sheet',path:target.get(s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||s.getAttribute('r:id'))})).filter(s=>s.path&&s.path.startsWith('xl/worksheets/')&&entries.has(s.path));
+ if(!sheets.length)throw Error('No readable XLSX worksheets');
+ const strings=entries.has('xl/sharedStrings.xml')?xmlAll(xmlDocument(entries,'xl/sharedStrings.xml'),'si').map(s=>xmlAll(s,'t').map(t=>t.textContent).join('')):[];
+ return {sheets,read(index=0){
+  const sheet=sheets[index];if(!sheet)throw Error('Choose a worksheet');const rows=[];let width=0;
+  for(const row of xmlAll(xmlDocument(entries,sheet.path),'row')){
+   const cells=[];let next=0;
+   for(const c of xmlAll(row,'c')){
+    const ref=c.getAttribute('r')||'',letters=/^([A-Z]+)\d+$/i.exec(ref)?.[1]?.toUpperCase(),col=letters?Array.from(letters).reduce((a,x)=>a*26+x.charCodeAt(0)-64,0)-1:next;next=col+1;
+    if(col<0||col>=256)throw Error('XLSX input supports up to 256 columns');
+    if(xmlAll(c,'f').length)throw Error('Formula cells are not imported; save calculated values as values or CSV first');
+    const type=c.getAttribute('t')||'n',v=xmlAll(c,'v')[0]?.textContent??'';
+    if(type==='e')throw Error('Excel error cell '+ref+'; correct or leave blank');
+    if(type==='s'){const j=Number(v);if(!Number.isSafeInteger(j)||j<0||j>=strings.length)throw Error('Invalid XLSX shared string');cells[col]=strings[j];}
+    else if(type==='inlineStr')cells[col]=xmlAll(c,'t').map(t=>t.textContent).join('');
+    else if(type==='b')cells[col]=v==='1'?'TRUE':'FALSE';else cells[col]=v;
+   }
+   if(cells.some(x=>x!==undefined&&String(x).trim()!=='')){rows.push(cells);width=Math.max(width,cells.length);if(rows.length>50001||rows.length*width>1000000)throw Error('XLSX input exceeds row/cell limits');}
+  }
+  if(!rows.length)throw Error('Worksheet is empty');const header=Array.from({length:width},(_,i)=>String(rows[0][i]??'').trim());
+  if(header.some(x=>!x)||new Set(header).size!==header.length)throw Error('First nonempty worksheet row must contain unique nonempty column names');
+  return table(header,rows.slice(1).map(r=>Array.from({length:width},(_,i)=>r[i]??'')),'\t');
+ }};
+}
+
+return Object.freeze({zipInputEntries,openWorkbook,decodeInputText,inputDraft,inputExamples,chartInputDataset,sourceRowIdentity,cohortFlags,sourceTable,tablePage,compatibleInputColumns,draftContext,quantities,unit,qValue,table,parse,validate,edit,annotate,markEdits,compareOriginal,snapshot,massInputs,massSurface,compareAME});
 });

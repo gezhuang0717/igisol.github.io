@@ -10,7 +10,9 @@ function field(row,key){return row?.values?.[key]??null;}
 
 function readTable(text){
  const raw=String(text).replace(/^\uFEFF/,'');if(raw.length>16000000)throw Error('Table exceeds 16 MB');
- const first=raw.split(/\r?\n/,1)[0],sep=first.includes('\t')?'\t':',';
+ const first=raw.split(/\r?\n/,1)[0];let quote=false;const counts={'\t':0,',':0,';':0};
+ for(let i=0;i<first.length;i++){const c=first[i];if(c==='"'){if(quote&&first[i+1]==='"'){i++;continue;}quote=!quote;}else if(!quote&&Object.hasOwn(counts,c))counts[c]++;}
+ const sep=counts['\t']?'\t':counts[',']?',':counts[';']?';':',';
  let rows=[],row=[],cell='',quoted=false;
  const push=()=>{row.push(cell);cell='';};
  const line=()=>{push();if(row.some(s=>s.trim()!==''))rows.push(row);row=[];if(rows.length>50001)throw Error('More than 50,000 rows');};
@@ -464,6 +466,41 @@ function filterRecords(rows,opt={}){
  }
  return {rows:out,excluded:counts,total:rows.length};
 }
+
+// Scientific gates operate on existing source rows; they never create a
+// pairing value, infer a missing uncertainty, or delete an input record.
+const stencilNames=Object.freeze({d3n:'Δₙ⁽³⁾',d5n:'Δₙ⁽⁵⁾',d3p:'Δₚ⁽³⁾',d5p:'Δₚ⁽⁵⁾'});
+function stencilKey(columns,id,observableLabel=''){
+ if(!Object.hasOwn(stencilNames,id))return '';
+ const name=stencilNames[id],p=columns.find(c=>c.key===id||String(c.label).trim().toLowerCase()===id||String(c.label).trim()===name||String(c.label).startsWith(name+' (pairing,'));
+ if(p)return p.key;
+ if(String(observableLabel).startsWith(name))return columns.find(c=>c.label==='value'||/^value \[/.test(c.label))?.key||'';
+ return '';
+}
+function scientificCohort(rows,opt={}){
+ const base=filterRecords(rows,opt),out=[],excluded={...base.excluded,stencilUnavailable:0,qualityGate:0,nuclearFamily:0};
+ if(opt.stencil&& !opt.stencilKey)throw Error('Selected pairing stencil is not present in the active source');
+ if(opt.quality&&opt.quality!=='all'&&!opt.qualityKey)throw Error('Choose a column for the quality filter');
+ const magic=new Set([2,8,20,28,50,82,126]);
+ for(const r of base.rows){
+  if(opt.stencil&& !finite(field(r,opt.stencilKey)?.v)){excluded.stencilUnavailable++;continue;}
+  if(opt.quality&&opt.quality!=='all'){
+   const d=field(r,opt.qualityKey),has=finite(d?.v),flag=has&&!!(d.estimated||d.sigmaEstimated),known=has&&finite(d.s)&&d.s>=0;
+   const good={finite:has,measured:has&&!flag,extrapolated:flag,knownSigma:known,unknownSigma:has&&!known,missing:!has}[opt.quality];
+   if(!good){excluded.qualityGate++;continue;}
+  }
+  if(opt.family&&opt.family!=='all'){
+   const n=r.N,z=r.Z,a=r.A,valid=Number.isSafeInteger(n)&&Number.isSafeInteger(z)&&n>=0&&z>=0&&n+z>0&&a===n+z;
+   const pass=valid&&({magicN:magic.has(n),magicZ:magic.has(z),magicEither:magic.has(n)||magic.has(z),nz:n===z,nz1:Math.abs(n-z)===1,nz2:Math.abs(n-z)<=2,protonRich:n<z,neutronRich:n>z,oddA:a%2===1,evenA:a%2===0}[opt.family]);
+   if(!pass){excluded.nuclearFamily++;continue;}
+  }
+  out.push(r);
+ }
+ return {rows:out,excluded,total:rows.length};
+}
+function effectiveWeight(enabled,key){return (enabled===true||enabled==='true')&&typeof key==='string'?key:'';}
+function migrateWeightSettings(raw){const q={...raw};if(q.weightEnabled==null)q.weightEnabled=!!q.weight;return q;}
+
 function classIndex(value,edges,boundary='upper'){
  if(!finite(value))return null;let i=0;while(i<edges.length&&(boundary==='lower'?value>=edges[i]:value>edges[i]))i++;return i;
 }
@@ -648,7 +685,7 @@ function migrateAxisRangeSettings(raw){
 // Allow only explicitly public dataset IDs in a popup. Private rows stay in their original tab.
 function publicStudioSource(id){return typeof id==='string'&&(/^(ame|states|empty)$/.test(id)||/^model:[A-Za-z0-9_-]{1,48}$/.test(id)||/^(example|compare):[A-Za-z0-9_]+\.csv$/.test(id));}
 function sanitizePopupSettings(settings){
- const out=Object.create(null),safeKey=/^(?:source|edition|range[XYZ]|chainRange(?:XYX|X|Y)|[xyz](?:scale|min|max)?|colour|sizecol|weight|parity|measured|multi|common|extra[123]|active|mode|plane|histAxis|palette|marker|group|errorMode|bins|size|opacity|line|font|renderLimit|points|grid|axes|legend|selectedLabel|connect|gaps|dark|template|width|ratio|notation|showSigma|nz_gate|camera\.(?:(?:xy|xz|yz)\.)?(?:az|el|zoom|panX|panY)|ov-[a-z0-9]+|wall-(?:xy|xz|yz)|wall-mark-(?:xy|xz|yz)|bar-(?:xy|xz|yz)|side-mode-(?:xy|xz|yz)|side-(?:xy|xz|yz)|mark-(?:3d|walls|xy|xz|yz)|binMode|margin|titleVisible|heatOverlay|histMetric|histBase|sideMode|sideBasis|sideLegend|wallOffset|wallOpacity|wallPoints|histTiles|histMarkers|equalNuclear|barOrientation|exportView|plotHeight|sideHeight|sideLayout|zAspect|barWidth|barEdges|columnOpacity|autoMarker|overlayScale|overlayOpacity|magicGuides|highlightNuclide|class(?:Method|Count|Edges|Min|Max|Selection|Boundary|Colours)|workspaceMode|chain(?:Type|FixedZ|FixedN|FixedA|Coordinate|Quantity|XColumn|XScale|XErrors|XYConnect|XYXMin|XYXMax|Colour|ColourPalette|ColourMethod|ColourCount|ColourEdges|ColourMin|ColourMax|ColourBoundary|ColourBar|State|Scale|Measured|Connect|Gaps|Errors|Points|Legend|Names|Values|Sigma|XMin|XMax|YMin|YMax|Palette|Font|Size|Line|Dark|Grid|Ticks|TitleVisible)|magicGuide(?:Style|Width|Opacity)|colourStatistic|magicPointStyle|symbolLegend|legend(?:Flags|Errors|Highlights|Overlays|Walls|Missing|Quantity)|gate[12](?:Key|Kind|Min|Max)|stateGate|localNZ|nMin|nMax|zMin|zMax|aMin|aMax|sigmaKey|sigmaMax|composite|compositeLayout|compositeMain|composite-(?:xy|xz|yz)|layer-(?:dx|dy|scale|opacity|bg)-(?:main|xy|xz|yz)|label-[xy]-(?:main|xy|xz|yz)|wallIndependent|wallLabels|wall-(?:offset|opacity)-(?:xy|xz|yz)|side-(?:marker|size|opacity)-(?:xy|xz|yz)|labels-(?:xy|xz|yz)|autoLabelDensity|magicN|magicZ|referenceNZ|deltaGuide|deltaNZ|chainGuide|chainNumber|tickLabels|magicGuideLabels|magicPoints|nuclideLabels|labelNames|labelValues|labelUncertainty|labelBudget|highlightLabel|dragLayers|dragTarget|exportScreenLayout|sharedLegend|mainGeometry|layer-(?:width|height|order|font)-(?:main|xy|xz|yz)|wall-(?:size|line|shape|outline|front|label|label-x|label-y)-(?:xy|xz|yz))$/;
+ const out=Object.create(null),safeKey=/^(?:source|edition|range[XYZ]|chainRange(?:XYX|X|Y)|[xyz](?:scale|min|max)?|colour|sizecol|weight|weightEnabled|filterStencil|nuclearFamily|qualityFilter|qualityKey|sigmaEnabled|gate[12]Enabled|parity|measured|multi|common|extra[123]|active|mode|plane|histAxis|palette|marker|group|errorMode|bins|size|opacity|line|font|renderLimit|points|grid|axes|legend|selectedLabel|connect|gaps|dark|template|width|ratio|notation|showSigma|nz_gate|camera\.(?:(?:xy|xz|yz)\.)?(?:az|el|zoom|panX|panY)|ov-[a-z0-9]+|wall-(?:xy|xz|yz)|wall-mark-(?:xy|xz|yz)|bar-(?:xy|xz|yz)|side-mode-(?:xy|xz|yz)|side-(?:xy|xz|yz)|mark-(?:3d|walls|xy|xz|yz)|binMode|margin|titleVisible|heatOverlay|histMetric|histBase|sideMode|sideBasis|sideLegend|wallOffset|wallOpacity|wallPoints|histTiles|histMarkers|equalNuclear|barOrientation|exportView|plotHeight|sideHeight|sideLayout|zAspect|barWidth|barEdges|columnOpacity|autoMarker|overlayScale|overlayOpacity|magicGuides|highlightNuclide|class(?:Method|Count|Edges|Min|Max|Selection|Boundary|Colours)|workspaceMode|chain(?:Type|FixedZ|FixedN|FixedA|Coordinate|Quantity|XColumn|XScale|XErrors|XYConnect|XYXMin|XYXMax|Colour|ColourPalette|ColourMethod|ColourCount|ColourEdges|ColourMin|ColourMax|ColourBoundary|ColourBar|State|Scale|Measured|Connect|Gaps|Errors|Points|Legend|Names|Values|Sigma|XMin|XMax|YMin|YMax|Palette|Font|Size|Line|Dark|Grid|Ticks|TitleVisible)|magicGuide(?:Style|Width|Opacity)|colourStatistic|magicPointStyle|symbolLegend|legend(?:Flags|Errors|Highlights|Overlays|Walls|Missing|Quantity)|gate[12](?:Key|Kind|Min|Max)|stateGate|localNZ|nMin|nMax|zMin|zMax|aMin|aMax|sigmaKey|sigmaMax|composite|compositeLayout|compositeMain|composite-(?:xy|xz|yz)|layer-(?:dx|dy|scale|opacity|bg)-(?:main|xy|xz|yz)|label-[xy]-(?:main|xy|xz|yz)|wallIndependent|wallLabels|wall-(?:offset|opacity)-(?:xy|xz|yz)|side-(?:marker|size|opacity)-(?:xy|xz|yz)|labels-(?:xy|xz|yz)|autoLabelDensity|magicN|magicZ|referenceNZ|deltaGuide|deltaNZ|chainGuide|chainNumber|tickLabels|magicGuideLabels|magicPoints|nuclideLabels|labelNames|labelValues|labelUncertainty|labelBudget|highlightLabel|dragLayers|dragTarget|exportScreenLayout|sharedLegend|mainGeometry|layer-(?:width|height|order|font)-(?:main|xy|xz|yz)|wall-(?:size|line|shape|outline|front|label|label-x|label-y)-(?:xy|xz|yz))$/;
  for(const [k,v] of Object.entries(settings||{}))if(safeKey.test(k)&&v!=null&&['string','number','boolean'].includes(typeof v)&&String(v).length<=256)out[k]=String(v);
  const privateSource=!publicStudioSource(out.source);
  if(privateSource){for(const k of Object.keys(out))if(!['edition','notation','showSigma','mode','plane','palette','marker','font','size','opacity','line','width','ratio','dark'].includes(k)&&!k.startsWith('wall-')&&!k.startsWith('side-'))delete out[k];out.source='ame';}
@@ -662,5 +699,5 @@ function popupSettingsURL(route,base,settings){
  u.searchParams.set('evaluation',safe.settings.edition);u.searchParams.set('studioSettings',JSON.stringify(safe.settings));return {url:u.href,privateSource:safe.privateSource};
 }
 
-return Object.freeze({axisRangeGroups,rangeLimits,migrateAxisRangeSettings,migrateStudioChainSettings,figureFormatFields,validateFigureFormat,figureFormatText,readFigureFormat,figureRecipe,chainDelimited,chainAxes,chainState,prepareChain,prepareXY,chainExportRows,columnParts,columnCaption,nuclearPairs,nuclearPlane,histogramMetrics,histogramHeight,reorderPrepared,wallPosition,wallDomains,integerColumn,axisTicks,binAxis,numericGate,filterRecords,classIndex,colourMapping,mappedColor,classColour,applyClassGate,enabledPlanes,projectToPlane,publicStudioSource,sanitizePopupSettings,popupSettingsURL,finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,cssColourHex,nearest,uncertainty,compactUncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
+return Object.freeze({stencilNames,stencilKey,scientificCohort,effectiveWeight,migrateWeightSettings,axisRangeGroups,rangeLimits,migrateAxisRangeSettings,migrateStudioChainSettings,figureFormatFields,validateFigureFormat,figureFormatText,readFigureFormat,figureRecipe,chainDelimited,chainAxes,chainState,prepareChain,prepareXY,chainExportRows,columnParts,columnCaption,nuclearPairs,nuclearPlane,histogramMetrics,histogramHeight,reorderPrepared,wallPosition,wallDomains,integerColumn,axisTicks,binAxis,numericGate,filterRecords,classIndex,colourMapping,mappedColor,classColour,applyClassGate,enabledPlanes,projectToPlane,publicStudioSource,sanitizePopupSettings,popupSettingsURL,finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,cssColourHex,nearest,uncertainty,compactUncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
 });

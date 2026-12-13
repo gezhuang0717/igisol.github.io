@@ -963,6 +963,98 @@ with sync_playwright() as pw:
             main_canvas.screenshot(path=str(evdir/(stem+"-r131-NZ-magic.png")),animations="disabled")
             table.evaluate("(e)=>e.open=false")
             print("PASS R13.1 shared data table, empty/draft/apply, visible ranges and independent rotating N/Z labels",path,width,flush=True)
+            # R13.2 regression: actual file input, not simulated textarea insertion.
+            table.evaluate("(e)=>e.open=true")
+            file_input=loc("local-file")
+            loc("autoFileApply").check()
+            loc("workspaceMode").select_option("studio3d")
+            raw=b"Z;N;A;nuclide;state;measurement_id;value;sigma;unit;weight;d3n;d5n;d3p;d5p;comment\n28;50;78;78Ni;g;a;10;1;keV;1;1;2;;3;first\n28;50;78;78Ni;m;b;30;2;keV;3;1;;2;;second\n29;51;80;80Cu;g;c;100;3;keV;0;;;3;;third\n29;51;80;80Cu;m;d;200;;keV;;;;;5;fourth\n"
+            old=revision(studio)
+            file_input.set_input_files({"name":"file-picker.csv","mimeType":"text/csv","buffer":raw})
+            ready(page,4,source="local",after=old)
+            page.wait_for_function("document.querySelector('[data-studio-data-table]').dataset.totalRows==='4'")
+            assert hub.get_attribute("data-draft-status")=="applied"
+            assert hub.locator("[data-studio-source-used]").is_checked()
+            assert table.locator("tbody tr").count()==4
+            assert studio.locator("[data-studio-draft-table] tbody tr").count()==4
+            loc("mode").select_option("heat-weighted");loc("plane").select_option("xy");loc("binMode").select_option("unit")
+            loc("weight").select_option(axis_key("weight","weight"))
+            ready(page,4,source="local",mode="heat-weighted")
+            assert loc("weightEnabled").is_checked()
+            rows=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
+            assert sorted(float(x["weightedMean"]) for x in rows if x["weightedMean"])==[25.0]
+            old=revision(studio);loc("weightEnabled").uncheck();ready(page,4,source="local",after=old)
+            assert loc("weight").input_value()!=""
+            rows=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
+            assert sorted(float(x["weightedMean"]) for x in rows if x["weightedMean"])==[20.,150.]
+            loc("filterStencil").select_option("d5n");ready(page,1,source="local")
+            assert table.get_attribute("data-total-rows")=="4"
+            loc("filterStencil").select_option("");ready(page,4,source="local")
+            loc("sigmaEnabled").check();loc("sigmaKey").select_option(axis_key("sigmaKey","value [keV]"))
+            loc("sigmaMax").fill("2");loc("sigmaMax").press("Tab");ready(page,2,source="local")
+            loc("sigmaEnabled").uncheck();ready(page,4,source="local")
+            source_xlsx=receipt(page,action("full-table-xlsx"))
+            assert zipfile.is_zipfile(io.BytesIO(source_xlsx))
+            old=revision(studio)
+            file_input.set_input_files({"name":"roundtrip.xlsx","mimeType":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","buffer":source_xlsx})
+            ready(page,4,source="local",after=old)
+            assert "fourth" in loc("local-text").input_value()
+            loc("autoFileApply").uncheck()
+            xy=b"X [eV],Y [us],comment\n1,2,alpha\n2,4,beta\n3,6,gamma\n"
+            file_input.set_input_files({"name":"preview.csv","mimeType":"text/csv","buffer":xy})
+            page.wait_for_function("document.querySelector('[data-studio=local-text]').value.includes('gamma')")
+            assert hub.get_attribute("data-source-rows")=="4"
+            assert hub.get_attribute("data-draft-status")=="draft"
+            assert studio.locator("[data-studio-draft-table] tbody tr").count()==3
+            old=revision(studio);action("apply-local").click()
+            ready(page,3,source="local",mode="chain1d",after=old)
+            assert loc("chainType").input_value()=="xy"
+            assert loc("chainXColumn").input_value()!=loc("chainQuantity").input_value()
+            bad=b"X,Y\n1,2,3\n"
+            file_input.set_input_files({"name":"invalid.csv","mimeType":"text/csv","buffer":bad})
+            page.wait_for_function("!!document.querySelector('[data-nc-studio]').dataset.studioActionError")
+            assert hub.get_attribute("data-source-rows")=="3"
+            loc("inputExampleEnabled").check();loc("inputExample").select_option("weighted")
+            action("preview-input-example").click()
+            assert hub.get_attribute("data-source-rows")=="3"
+            assert hub.get_attribute("data-draft-status")=="draft"
+            action("apply-input-example").click();ready(page,4,source="local",mode="heat-weighted")
+            assert loc("weightEnabled").is_checked()
+            loc("inputExampleEnabled").uncheck()
+            assert action("apply-input-example").is_disabled()
+            loc("massExampleEnabled").check();loc("massExample").select_option("atomic")
+            action("mass-load-teaching").click()
+            assert "hypothetical" in loc("mass-input-text").input_value()
+            assert hub.get_attribute("data-source-rows")=="4"
+            loc("outputExampleEnabled").check();loc("outputExample").select_option("session")
+            sample=receipt(page,action("download-output-example"))
+            assert b"nuclear-studio-settings-v1" in sample and b"synthetic" in sample
+            old=revision(studio);loc("settings-file").set_input_files({"name":"teaching-session.txt","mimeType":"text/plain","buffer":sample})
+            ready(page,3,source="local",mode="chain1d",after=old)
+            loc("formatRecipe").select_option("paper")
+            assert loc("formatExampleEnabled").is_checked()
+            assert len(receipt(page,action("download-format-example")))>20
+            loc("formatExampleEnabled").uncheck();assert action("apply-format-recipe").is_disabled()
+            # Chart-owned My Data: exercise real upstream file upload and clear.
+            loc("source").select_option("mine")
+            page.wait_for_function("document.querySelector('[data-nc-studio]').dataset.studioState==='empty'")
+            action("open-chart-my-data").click()
+            chart_file=root.locator("[name=nc-mine-file]")
+            chart_file.evaluate("(e)=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
+            chart_raw=b"Z,N,A,nuclide,state,measurement_id,value [keV],value [keV]_sigma,comment\n28,50,78,78Ni,g,a,2.500#,0.2,first\n28,50,78,78Ni,m,b,3.200,,second\n29,50,79,79Cu,g,c,5.000,0.3,third\n"
+            loc("workspaceMode").select_option("studio3d")
+            chart_file.set_input_files({"name":"chart-linked.csv","mimeType":"text/csv","buffer":chart_raw})
+            ready(page,3,source="mine")
+            page.wait_for_function("document.querySelector('[data-studio-data-table]').dataset.totalRows==='3'")
+            assert "[keV]" in table.locator("thead").inner_text()
+            assert "2.500#" in table.locator("tbody").inner_text()
+            chart_file.set_input_files({"name":"chart-replacement.csv","mimeType":"text/csv","buffer":b"Z,N,value [keV],sigma\n28,50,8,1\n"})
+            ready(page,1,source="mine")
+            page.wait_for_function("document.querySelector('[data-studio-data-table]').dataset.totalRows==='1'")
+            root.locator("[data-nc=mine-clear]").click()
+            page.wait_for_function("document.querySelector('[data-nc-studio]').dataset.studioState==='empty'&&document.querySelector('[data-studio-data-hub]').dataset.sourceRows==='0'")
+            assert not hub.locator("[data-studio-source-used]").is_checked()
+            print("PASS R13.2 actual file chooser, XLSX round trip, weight receipts, stencil filters, learning examples and linked My Data",path,width,flush=True)
             assert not errors,errors
             assert studio.evaluate("(e)=>e.scrollWidth<=e.clientWidth+4"),"Studio horizontal overflow"
             print("PASS Studio browser case",path,width,"3 reversible format cycles, weighted bins, multi-panel cohort, exports and restored local session",flush=True)

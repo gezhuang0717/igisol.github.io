@@ -326,7 +326,7 @@
       uncertainty_model:'Cross-edition covariance unavailable; do not infer significance' };
   };
   const DISPLAY={show:true,notation:'plusminus'};
-  const USER = { map: new Map(), column: "", rows: [], parsed: null, typed: null, byCoordinate:new Map(), selectedByCoordinate:new Map(), isomers:new Set(), resolved:new Set(), scale:"linear", get showUncertainty(){return DISPLAY.show;},set showUncertainty(v){DISPLAY.show=v!==false;},get uncertaintyNotation(){return DISPLAY.notation;},set uncertaintyNotation(v){DISPLAY.notation=v==='parentheses'?'parentheses':'plusminus';}, words:[] };  /* independent typed observable; mass adoption is explicit */
+  const USER = { studioApplied:null, map: new Map(), column: "", rows: [], parsed: null, typed: null, byCoordinate:new Map(), selectedByCoordinate:new Map(), isomers:new Set(), resolved:new Set(), scale:"linear", get showUncertainty(){return DISPLAY.show;},set showUncertainty(v){DISPLAY.show=v!==false;},get uncertaintyNotation(){return DISPLAY.notation;},set uncertaintyNotation(v){DISPLAY.notation=v==='parentheses'?'parentheses':'plusminus';}, words:[] };  /* independent typed observable; mass adoption is explicit */
   let manualRange = null;  /* {lo, hi} set by the visitor; null = default */
   const rangeByQuantity=new Map();  /* restore user-defined bounds on returning to a quantity */
   /* Default scalar colour range: every finite available value, including extrema. The 2–98% window is an explicit opt-in button.
@@ -2556,7 +2556,7 @@
             chainInput('err').checked=true;root.querySelector('[data-series=ame]').checked=true;search.value='116Sn';
           }
         }
-        pq.onchange();if(pin)showCard(pin);return true;
+        pq.onchange();if(pin)showCard(pin);USER.studioApplied={parsed:USER.parsed,typed,all};root.dispatchEvent(new CustomEvent('zg-studio-mine-change'));return true;
       }catch(e){inputError(e);return false;}
     }
     function apply(){
@@ -2603,7 +2603,7 @@
       if(pq.value==='mine'){pq.value='me';root.querySelector('[data-series=ame]').checked=true;}
       if(mode==='mine'){manualRange=null;sel.value=previousColour!=='mine'&&MODES[previousColour]?previousColour:'me';sel.onchange();}else{drawLegend();redraw();syncColourControls();}
       plotChain();if(pin)showCard(pin);
-      status.dataset.mineCleared='true';
+      status.dataset.mineCleared='true';USER.studioApplied=null;root.dispatchEvent(new CustomEvent('zg-studio-mine-change'));
     };
     stateS.onchange=scaleS.onchange=()=>build(true);
     colS.onchange=()=>{if(sigmaS.value===colS.value)sigmaS.value='';build();};sigmaS.onchange=unitS.onchange=()=>build();
@@ -2751,12 +2751,14 @@
 
   /* 3D Studio adapter — read-only snapshot of existing edition-locked surfaces. */
   root.zgNuclearStudio={
+    mineDataset(){const W=window.ZGNuclearStudioWorkspace,a=USER.studioApplied;return W&&a?W.chartInputDataset(a.parsed,a.typed,a.all):null;},
+    mineAvailable(){return !!USER.studioApplied;},
     baseSources(){
       return [{id:'ame',label:EDITION.ame+' / '+EDITION.nubase+' ground states'},
         {id:'states',label:EDITION.nubase+' nuclear-state catalogue'},
         {id:'hybrid',label:EDITION.ame+' + adopted ground-state measurements'},
         {id:'loaded',label:'Loaded experimental mass measurements'},
-        {id:'mine',label:'My Data — all applied numerical columns'},
+        {id:'mine',label:'My Data — linked chart input'},
         {id:'chain',label:'Current chain plot — plotted values'},
         {id:'residual',label:'Current chain plot — residuals'}];
     },

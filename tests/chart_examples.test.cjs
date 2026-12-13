@@ -132,3 +132,11 @@ test('hypothetical separation/excitation tables never become adopted masses, inc
  assert.equal(T.formatMeasurement(32291,557,{notation:'plusminus',estimated:true,sigmaEstimated:true}),'32291# ± 557#');
  assert.equal(T.formatMeasurement(1350,400,{estimated:true,sigmaEstimated:true}),'1350#(400#)');
 });
+
+test('chart bracketed units and flagged numerical tokens preserve values and uncertainty',()=>{
+ const p=U.parse('Z,N,value [keV],value [keV]_sigma,comment\n28,50,2.500#,0.2#,test');
+ const q=U.infer(p);assert.equal(q.unit,'keV');assert.equal(q.label,'value');assert.equal(q.valueColumn,'value [keV]');assert.equal(q.sigmaColumn,'value [keV]_sigma');assert.equal(p.rows[0].raw['value [keV]'],'2.500#');assert.equal(p.rows[0].values[q.valueColumn],2.5);
+ const t=T.adapt(p,{quantity:'custom',unit:'custom',customUnit:q.unit,valueColumn:q.valueColumn,sigmaColumn:q.sigmaColumn});assert.equal(t.rows[0].estimated,true);assert.equal(t.rows[0].sigmaEstimated,true);assert.equal(t.rows[0].sigma,0.2);
+ const mass=T.adapt(p,{quantity:'me',unit:'keV',valueColumn:q.valueColumn,sigmaColumn:q.sigmaColumn});assert.equal(mass.massAdoptable,false);
+ const mixed=U.parse('Z,N,value,unit\n28,50,1,keV\n28,51,2,MeV');assert.equal(U.infer(mixed).unit,'');
+});
