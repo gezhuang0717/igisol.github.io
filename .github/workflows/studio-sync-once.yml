@@ -56,7 +56,7 @@ jobs:
             sync-readback.json
           if-no-files-found: warn
           retention-days: 90
-      - name: Commit only pinned shared files, remove one-shot workflow
+      - name: Commit only hash-pinned shared files
         working-directory: site
         shell: bash
         run: |
@@ -67,9 +67,8 @@ jobs:
           import json, subprocess
           p="docs/nuclear-3d-studio/shared-assets.json"
           paths=list(json.load(open(p))["files"])+[p]
-          subprocess.run(["git","add","--",*paths],check=True)
+          subprocess.run(["git","add","-f","--",*paths],check=True)
           PY
-          git rm -- .github/workflows/studio-sync-once.yml
           git diff --cached --stat
           git commit -m "Synchronize exact R12.9 Studio candidate and canonical classification"
           git push origin HEAD:refs/heads/sync/20261213-r129-import
