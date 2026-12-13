@@ -11,7 +11,10 @@ mode.add_argument("--built",type=Path)
 mode.add_argument("--live",action="store_true")
 parser.add_argument("--base-url",required=True)
 parser.add_argument("--browser-executable",type=Path,help="Use a specified Chromium executable; default is Playwright Chromium")
+parser.add_argument("--browser",choices=("chromium","webkit"),default="chromium")
+parser.add_argument("--actions-only",action="store_true",help="Run the ten independent verified-action sequences only")
 args=parser.parse_args()
+if args.browser_executable and args.browser!="chromium":parser.error("--browser-executable is only supported for Chromium")
 base=args.base_url.rstrip("/")+"/"
 origin=urlsplit(base)
 prefix=origin.path.rstrip("/")+"/"
@@ -74,7 +77,12 @@ def receipt(page, action):
     return Path(d.path()).read_bytes()
 
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path=str(args.browser_executable) if args.browser_executable else None)
+    browser=getattr(pw,args.browser).launch(**({"executable_path":str(args.browser_executable)} if args.browser_executable else {}))
+    from nuclear_3d_action_browser import run_action_audit
+    run_action_audit(browser, base, serve if args.built else None, ready, browser_name=args.browser)
+    if args.actions_only:
+        browser.close()
+        raise SystemExit(0)
     for path,width in [("lab/",1200),("zh-hans/lab/",390),("CoN_PT/",850)]:
         context=browser.new_context(viewport={"width":width,"height":920},has_touch=width<500,accept_downloads=True,service_workers="block")
         if args.built:context.route("**/*",serve)
