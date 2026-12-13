@@ -28,3 +28,11 @@ test('publication axis caption does not change physical axes, source or bin valu
  const a=R.build(p,{...opts,mode:'scatter',plane:'xy'},1000,700),b=R.build(p,{...opts,mode:'scatter',plane:'xy',axisCaptions:['Protons','Neutrons','Mass excess']},1000,700);
  const s=R.svg(b);assert.match(s,/Protons/);assert.match(s,/Neutrons/);assert.equal(b.rendered,a.rendered);assert.deepEqual(b.layout.equalAxes,a.layout.equalAxes);
 });
+
+test('custom captions on all projection walls preserve scientific bins and rendering',()=>{
+ for(const mode of ['scatter','hist3d'])for(const scale of ['linear','log','symlog']){
+  const o={...opts,mode,plane:'3d',wallPlanes:['xy','xz','yz'],wallLabels:true,axisCaptions:['Protons','Neutrons','Mass excess'],histHeightScale:scale};
+  const a=R.build(p,o,1100,800),b=R.build(p,{...o,axisCaptions:undefined},1100,800);
+  assert.deepEqual(a.bins,b.bins);assert.equal(a.rendered,b.rendered);assert.equal(a.projectedPoints,b.projectedPoints);assert.doesNotMatch(R.svg(a),/\b(?:NaN|Infinity|undefined)\b/);
+ }
+});

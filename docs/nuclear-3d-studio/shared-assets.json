@@ -2,7 +2,7 @@
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
   "canonical_source_commit": "f70ca1609a0ed5e9f033a5d55f6bdc50173840db",
-  "release": "20261213-r12.5-publication-controls",
+  "release": "20261213-r12.5.1-publication-controls",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "ef14131f8307a4462d8b91d39c29c381a58a90ed",
     "data/nuclide_chart_labels.yaml": "a61f104b47c86c0a35ffc0c37647a6f7e2784f30",
@@ -13,7 +13,7 @@
     "static/js/measured-masses-ui.js": "ee5655ff07805193441abc0f7479e8e24de9d907",
     "static/js/chart-typed-data.js": "4ecbeca8221574a9f0401e6aae7241d8039f764c",
     "static/js/nuclear-3d-core.js": "d6557ff3adff3a5c30fc7d1a7ce2a8b1b208a620",
-    "static/js/nuclear-3d-render.js": "8bdc1d6e2e2b490aeebafa83d943aded0a7d66a3",
+    "static/js/nuclear-3d-render.js": "afc05719b02088af7511c67027af785c59cab3fa",
     "static/js/nuclear-3d-ui.js": "1067d5fbb18ab2f450d3084d5fc66d2c8419fb99",
     "static/css/nuclear-3d-studio.css": "1eb45698d14cf7ff4b0e6da85d9610f45d03ac27",
     "static/data/ame2026-mass-full.txt": "599310803ed9103db03ebd3c133d8b5320ded417",
@@ -188,6 +188,6 @@
     "tests/nuclear_3d_mass_filter_examples.test.cjs": "80f4a1f5029cc3ec01cf201e27ef46b85a7bcfb9",
     "tests/test_studio_mass_filters.py": "e501229609979394183301f95d881d2feed13966",
     "tools/build_studio_mass_filters.py": "cfdea597a1a3f8ffee45b05a04ff6cbc6d4631b3",
-    "tests/nuclear_3d_publication_controls.test.cjs": "670bd5d54b1b6f2594f313f7338cbfaf2b181e7c"
+    "tests/nuclear_3d_publication_controls.test.cjs": "4c3b5bea72e1a01fdcf1236c8db394f148a918ad"
   }
 }
