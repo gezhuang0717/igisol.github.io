@@ -113,6 +113,21 @@ jobs:
             echo "HUGO_PARAMS_TESTSITE=false" >> "$GITHUB_ENV"
             echo "HUGO_PARAMS_ROBOTS=index, follow" >> "$GITHUB_ENV"
           fi
+      - name: Verify all pinned Studio shared assets
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          manifest = json.loads(Path("docs/nuclear-3d-studio/shared-assets.json").read_text(encoding="utf-8"))
+          mismatches = []
+          for path, expected in manifest["files"].items():
+              actual = subprocess.check_output(["git", "hash-object", "--no-filters", path], text=True).strip() if Path(path).is_file() else None
+              if actual != expected:
+                  mismatches.append((path, expected, actual))
+          if mismatches:
+              raise SystemExit("Studio shared asset mismatch: " + repr(mismatches))
+          print("PASS exact shared assets:", len(manifest["files"]))
+          PY
       - name: Data and recovery tests
         run: |
           python tools/site.py check
