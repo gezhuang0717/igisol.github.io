@@ -1,6 +1,36 @@
 {
   "entries": [
     {
+      "date": "2026-12-13",
+      "type": "news",
+      "title": "Integrated quantum memory crosses the 90% efficiency benchmark",
+      "summary": "Quantum technologies are systems that can process, store, gather or share information by leveraging quantum mechanical effects. Quantum computers and networks of connected quantum devices would greatly benefit from efficient quantum memories, systems that can reliably store…",
+      "url": "https://phys.org/news/2026-12-quantum-memory-efficiency-benchmark.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-13",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-13",
+      "type": "news",
+      "title": "Atomic clocks in space could detect gravitational waves that current observatories miss",
+      "summary": "Microwave atomic clocks were once the world's best timekeepers and are still used to define the second to a precision of 1 part in 10 million billion—16 decimal places.",
+      "url": "https://phys.org/news/2026-12-atomic-clocks-space-gravitational-current.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-13",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-12-12",
       "type": "news",
       "title": "Modeling Fluctuations in Electric Power Grids",
@@ -14308,7 +14338,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-12T23:12:44+00:00",
+    "checked_at": "2026-12-13T06:04:26+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
@@ -14325,7 +14355,7 @@
       {
         "source": "INSPIRE-HEP Jobs — nuclear physics",
         "status": "PASS",
-        "matched": 6,
+        "matched": 3,
         "new": 0
       },
       {
@@ -14338,7 +14368,7 @@
         "source": "Phys.org — nuclear physics",
         "status": "PASS",
         "matched": 30,
-        "new": 5
+        "new": 2
       },
       {
         "source": "Physical Review Letters — Nuclear Physics",
@@ -14372,8 +14402,9 @@
       },
       {
         "source": "GANIL news",
-        "status": "FAILED",
-        "error": "<urlopen error timed out>"
+        "status": "PASS",
+        "matched": 10,
+        "new": 0
       },
       {
         "source": "ECT* news & workshops",

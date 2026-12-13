@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-12T23:12:44+00:00",
+  "checked_at": "2026-12-13T06:04:26+00:00",
   "feeds": [
     {
       "source": "arXiv — ion traps & mass spectrometry",
@@ -16,7 +16,7 @@
     {
       "source": "INSPIRE-HEP Jobs — nuclear physics",
       "status": "PASS",
-      "matched": 6,
+      "matched": 3,
       "new": 0
     },
     {
@@ -29,7 +29,7 @@
       "source": "Phys.org — nuclear physics",
       "status": "PASS",
       "matched": 30,
-      "new": 5
+      "new": 2
     },
     {
       "source": "Physical Review Letters — Nuclear Physics",
@@ -63,8 +63,9 @@
     },
     {
       "source": "GANIL news",
-      "status": "FAILED",
-      "error": "<urlopen error timed out>"
+      "status": "PASS",
+      "matched": 10,
+      "new": 0
     },
     {
       "source": "ECT* news & workshops",
