@@ -791,7 +791,15 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             # The catalogue is append-only; compare every actual option with the exact
             # published CSV, not a hard-coded count that includes the blank placeholder.
             with (PUBLIC/"data/examples/nudat3/catalogue.csv").open(encoding="utf-8-sig",newline="") as stream:
-                expected_examples=[r["filename"] for r in csv.DictReader(stream)]
+                catalogue_rows=list(csv.DictReader(stream))
+            all_examples=[r["filename"] for r in catalogue_rows]
+            # The physical nuclear-coordinate importer deliberately excludes
+            # generic demonstrations without Z/N coordinates. Studio must
+            # still offer the complete catalogue, including these records.
+            expected_examples=[r["filename"] for r in catalogue_rows if r["group"]!="Synthetic demonstration"]
+            studio_only={r["filename"] for r in catalogue_rows if r["group"]=="Synthetic demonstration"}
+            assert len(all_examples)==len(set(all_examples))
+            assert "Synthetic_MRTOF_arbitrary_axes.csv" in studio_only
             assert len(expected_examples)==len(set(expected_examples)) and len(expected_examples)>=47
             assert {"NuDat3_E2plus_first.csv","JYFLTRAP_2021_2026_scope.csv","Literature_E2plus_NuDat3_78Ni_2019.csv"}<=set(expected_examples)
             page.wait_for_function("""expected=>{const s=document.querySelector('[name=nc-mine-example]');
@@ -800,7 +808,20 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
               return values.filter(v=>v==='').length===1
                 && JSON.stringify(values.filter(Boolean).sort())===JSON.stringify([...expected].sort());
             }""",arg=expected_examples,timeout=60000)
-            print("PASS exact example catalogue: "+str(len(expected_examples))+" datasets + placeholder",flush=True)
+            print("PASS exact nuclear-coordinate catalogue: "+str(len(expected_examples))+" datasets + placeholder",flush=True)
+            studio=chart.locator("[data-nc-studio]")
+            was_open=studio.evaluate("(e)=>e.open")
+            if not was_open:
+                studio.locator("summary").first.click()
+            page.wait_for_function("""expected=>{const h=document.querySelector('[data-nc-studio]');
+                const s=h?.querySelector('[data-studio=source]');
+                if(!s||h.dataset.studioExamples!=='ready')return false;
+                const actual=[...s.options].map(o=>o.value).filter(v=>v.startsWith('example:')).map(v=>v.slice(8));
+                return JSON.stringify(actual.sort())===JSON.stringify([...expected].sort());
+            }""",arg=all_examples,timeout=60000)
+            if not was_open:
+                studio.locator("summary").first.click()
+            print("PASS complete Studio catalogue: "+str(len(all_examples))+" datasets; generic examples remain available",flush=True)
             assert quantity.is_disabled() and manual_file.is_disabled()
             chooser.select_option("JYFLTRAP_2021_2026_scope.csv")
             page.wait_for_function("()=>{const s=document.querySelector('.nc-mine-status');return s.dataset.mineReady==='true'&&s.dataset.mineRows==='133'&&s.dataset.mineState==='coordinate'}",timeout=60000)
