@@ -265,12 +265,19 @@
     "docs/nuclear-3d-studio/R132_FINAL_INTERACTION_RECHECK.json": "f98bdcfa86cba5e654e37f9ab6ad207d4b28e26b",
     "static/js/chart-user-data.js": "625b141988b082fed06b2226196933714c2cd51d",
     "docs/nuclear-3d-studio/R132_PAIRING_COLUMN_IDENTITY_EN_ZH.md": "3cacae945cb7feae7e74959b2f7518fa21453126",
-    "tests/nuclear_3d_action_browser.py": "adb5946a300b97bbc76a8f0305ea690367d71aa8",
+    "tests/nuclear_3d_action_browser.py": "7b33fb8063f2d6f9e82fb8a835a347f8a53c2fc7",
     "tests/nuclear_3d_five_pass.test.cjs": "ed6debe24c44d4c939f5e9d8e3a53a0b9dc93911",
     "docs/nuclear-3d-studio/R132_FIVE_PASS_ACTION_ACCEPTANCE_EN_ZH.md": "150ec20b1064c84511971c7c8cf432ac93b7b50e",
     "docs/nuclear-3d-studio/R132_FURTHER_FIVE_ITERATIONS_EN_ZH.md": "f507b4876d4dced94048e9fbd44bca93dddda8e2",
     "docs/nuclear-3d-studio/R132_VISUAL_READABILITY_FOLLOWUP_EN_ZH.md": "f8c0083f0512aa1d54a7f4c736768781492fab45",
     "static/js/zg-export.js": "4d1f5aad3f75db81ad21de96b93cdb370419f526",
     "docs/nuclear-3d-studio/R132_WEBKIT_COMPATIBILITY_EN_ZH.md": "583717919ffa6b4427fa7db84bbb21a3f57ad3f0"
+  },
+  "site_acceptance_override": {
+    "repository": "gezhuang0717/igisol.github.io",
+    "base_canonical": "efb5700b87debe44368c3469074dc8f994073d94",
+    "path": "tests/nuclear_3d_action_browser.py",
+    "reason": "IGISOL WebKit format rejection check: compare actual controls and downloaded source/format bytes; independent resize revision is not a data/format change.",
+    "test_commit": "d33d0c0879866614736d0938890064ff3aa8e0bb"
   }
 }
