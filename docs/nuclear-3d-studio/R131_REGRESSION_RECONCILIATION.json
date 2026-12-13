@@ -1,0 +1,285 @@
+{
+  "failedOriginalRuns": [
+    49116510570,
+    49116510558
+  ],
+  "rootCauses": [
+    "Magic key was appended after the independent scientific legend, shifting the expected legend bounds.",
+    "R13.0 source-string test expected unconditional axis bounds; replaced with verified switched-range contract."
+  ],
+  "passes": 3,
+  "assertions": 12864,
+  "cases": [
+    {
+      "pass": 1,
+      "file": "xy",
+      "label": "general X-Y requires exactly two selected numerical fields, not nuclear identities or a third observable"
+    },
+    {
+      "pass": 1,
+      "file": "xy",
+      "label": "generic line option preserves duplicate X and original row order"
+    },
+    {
+      "pass": 1,
+      "file": "xy",
+      "label": "two-axis raw tokens, X and Y uncertainties, flags and optional colour are exported"
+    },
+    {
+      "pass": 1,
+      "file": "xy",
+      "label": "true XY figure, fractional ticks, independent axes and error bars 320"
+    },
+    {
+      "pass": 1,
+      "file": "xy",
+      "label": "true XY figure, fractional ticks, independent axes and error bars 390"
+    },
+    {
+      "pass": 1,
+      "file": "xy",
+      "label": "true XY figure, fractional ticks, independent axes and error bars 960"
+    },
+    {
+      "pass": 1,
+      "file": "xy",
+      "label": "true XY figure, fractional ticks, independent axes and error bars 1440"
+    },
+    {
+      "pass": 1,
+      "file": "xy",
+      "label": "public settings retain two-axis choices but private popup removes local columns"
+    },
+    {
+      "pass": 1,
+      "file": "xy",
+      "label": "general X gates are independent of nuclear coordinate gates and shared safely"
+    },
+    {
+      "pass": 1,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 320"
+    },
+    {
+      "pass": 1,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 390"
+    },
+    {
+      "pass": 1,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 960"
+    },
+    {
+      "pass": 1,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 1440"
+    },
+    {
+      "pass": 1,
+      "file": "magic",
+      "label": "Both physical magic axes are always readable across camera angles 320"
+    },
+    {
+      "pass": 1,
+      "file": "magic",
+      "label": "Both physical magic axes are always readable across camera angles 960"
+    },
+    {
+      "pass": 1,
+      "file": "magic",
+      "label": "Both physical magic axes are always readable across camera angles 1440"
+    },
+    {
+      "pass": 1,
+      "file": "magic",
+      "label": "N and Z flags remain separate; numeric planes are not mislabeled"
+    },
+    {
+      "pass": 1,
+      "file": "magic",
+      "label": "independent scientific legend never moves the magic key or clips large localized captions"
+    },
+    {
+      "pass": 2,
+      "file": "xy",
+      "label": "general X-Y requires exactly two selected numerical fields, not nuclear identities or a third observable"
+    },
+    {
+      "pass": 2,
+      "file": "xy",
+      "label": "generic line option preserves duplicate X and original row order"
+    },
+    {
+      "pass": 2,
+      "file": "xy",
+      "label": "two-axis raw tokens, X and Y uncertainties, flags and optional colour are exported"
+    },
+    {
+      "pass": 2,
+      "file": "xy",
+      "label": "true XY figure, fractional ticks, independent axes and error bars 320"
+    },
+    {
+      "pass": 2,
+      "file": "xy",
+      "label": "true XY figure, fractional ticks, independent axes and error bars 390"
+    },
+    {
+      "pass": 2,
+      "file": "xy",
+      "label": "true XY figure, fractional ticks, independent axes and error bars 960"
+    },
+    {
+      "pass": 2,
+      "file": "xy",
+      "label": "true XY figure, fractional ticks, independent axes and error bars 1440"
+    },
+    {
+      "pass": 2,
+      "file": "xy",
+      "label": "public settings retain two-axis choices but private popup removes local columns"
+    },
+    {
+      "pass": 2,
+      "file": "xy",
+      "label": "general X gates are independent of nuclear coordinate gates and shared safely"
+    },
+    {
+      "pass": 2,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 320"
+    },
+    {
+      "pass": 2,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 390"
+    },
+    {
+      "pass": 2,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 960"
+    },
+    {
+      "pass": 2,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 1440"
+    },
+    {
+      "pass": 2,
+      "file": "magic",
+      "label": "Both physical magic axes are always readable across camera angles 320"
+    },
+    {
+      "pass": 2,
+      "file": "magic",
+      "label": "Both physical magic axes are always readable across camera angles 960"
+    },
+    {
+      "pass": 2,
+      "file": "magic",
+      "label": "Both physical magic axes are always readable across camera angles 1440"
+    },
+    {
+      "pass": 2,
+      "file": "magic",
+      "label": "N and Z flags remain separate; numeric planes are not mislabeled"
+    },
+    {
+      "pass": 2,
+      "file": "magic",
+      "label": "independent scientific legend never moves the magic key or clips large localized captions"
+    },
+    {
+      "pass": 3,
+      "file": "xy",
+      "label": "general X-Y requires exactly two selected numerical fields, not nuclear identities or a third observable"
+    },
+    {
+      "pass": 3,
+      "file": "xy",
+      "label": "generic line option preserves duplicate X and original row order"
+    },
+    {
+      "pass": 3,
+      "file": "xy",
+      "label": "two-axis raw tokens, X and Y uncertainties, flags and optional colour are exported"
+    },
+    {
+      "pass": 3,
+      "file": "xy",
+      "label": "true XY figure, fractional ticks, independent axes and error bars 320"
+    },
+    {
+      "pass": 3,
+      "file": "xy",
+      "label": "true XY figure, fractional ticks, independent axes and error bars 390"
+    },
+    {
+      "pass": 3,
+      "file": "xy",
+      "label": "true XY figure, fractional ticks, independent axes and error bars 960"
+    },
+    {
+      "pass": 3,
+      "file": "xy",
+      "label": "true XY figure, fractional ticks, independent axes and error bars 1440"
+    },
+    {
+      "pass": 3,
+      "file": "xy",
+      "label": "public settings retain two-axis choices but private popup removes local columns"
+    },
+    {
+      "pass": 3,
+      "file": "xy",
+      "label": "general X gates are independent of nuclear coordinate gates and shared safely"
+    },
+    {
+      "pass": 3,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 320"
+    },
+    {
+      "pass": 3,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 390"
+    },
+    {
+      "pass": 3,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 960"
+    },
+    {
+      "pass": 3,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 1440"
+    },
+    {
+      "pass": 3,
+      "file": "magic",
+      "label": "Both physical magic axes are always readable across camera angles 320"
+    },
+    {
+      "pass": 3,
+      "file": "magic",
+      "label": "Both physical magic axes are always readable across camera angles 960"
+    },
+    {
+      "pass": 3,
+      "file": "magic",
+      "label": "Both physical magic axes are always readable across camera angles 1440"
+    },
+    {
+      "pass": 3,
+      "file": "magic",
+      "label": "N and Z flags remain separate; numeric planes are not mislabeled"
+    },
+    {
+      "pass": 3,
+      "file": "magic",
+      "label": "independent scientific legend never moves the magic key or clips large localized captions"
+    }
+  ],
+  "scope": "Direct V8 rerun of affected R12.7/R13.0/R13.1 tests; full CI required"
+}

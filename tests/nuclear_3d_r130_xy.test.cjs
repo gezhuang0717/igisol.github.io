@@ -37,7 +37,11 @@ test('general X gates are independent of nuclear coordinate gates and shared saf
  assert.equal(pub.settings.chainXYXMin,'1.25');assert.equal(pub.settings.chainXYXMax,'3.5');assert.equal(pub.settings.chainXMin,'40');
  const local=C.sanitizePopupSettings({source:'local',chainXYXMin:'1.25'});assert.equal(local.settings.chainXYXMin,undefined);
  const ui=require('node:fs').readFileSync('static/js/nuclear-3d-ui.js','utf8');
- assert.ok(ui.includes("xMin:v(type==='xy'?'chainXYXMin':'chainXMin')"));
- assert.ok(ui.includes("xMax:v(type==='xy'?'chainXYXMax':'chainXMax')"));
+ assert.ok(ui.includes("rangeFor(type==='xy'?'chainRangeXYX':'chainRangeX')"));
+ assert.deepEqual(C.axisRangeGroups.chainRangeXYX,['chainXYXMin','chainXYXMax']);
+ assert.deepEqual(C.axisRangeGroups.chainRangeX,['chainXMin','chainXMax']);
+ assert.deepEqual(C.rangeLimits(false,'1.25','3.5'),[null,null]);
+ assert.deepEqual(C.rangeLimits(true,'1.25','3.5'),[1.25,3.5]);
+ assert.deepEqual(C.rangeLimits(true,'40',''),[40,null]);
  assert.ok(ui.includes("control.chainXColumn.onchange=()=>{set('chainXYXMin','');set('chainXYXMax','')"));
 });

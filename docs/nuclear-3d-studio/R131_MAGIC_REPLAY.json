@@ -1,0 +1,57 @@
+{
+  "baseline": "597a4f827298e65e706d38ad02188ddad434800f",
+  "passes": 3,
+  "assertions": 12126,
+  "cases": [
+    {
+      "pass": 1,
+      "label": "Both physical magic axes are always readable across camera angles 320"
+    },
+    {
+      "pass": 1,
+      "label": "Both physical magic axes are always readable across camera angles 960"
+    },
+    {
+      "pass": 1,
+      "label": "Both physical magic axes are always readable across camera angles 1440"
+    },
+    {
+      "pass": 1,
+      "label": "N and Z flags remain separate; numeric planes are not mislabeled"
+    },
+    {
+      "pass": 2,
+      "label": "Both physical magic axes are always readable across camera angles 320"
+    },
+    {
+      "pass": 2,
+      "label": "Both physical magic axes are always readable across camera angles 960"
+    },
+    {
+      "pass": 2,
+      "label": "Both physical magic axes are always readable across camera angles 1440"
+    },
+    {
+      "pass": 2,
+      "label": "N and Z flags remain separate; numeric planes are not mislabeled"
+    },
+    {
+      "pass": 3,
+      "label": "Both physical magic axes are always readable across camera angles 320"
+    },
+    {
+      "pass": 3,
+      "label": "Both physical magic axes are always readable across camera angles 960"
+    },
+    {
+      "pass": 3,
+      "label": "Both physical magic axes are always readable across camera angles 1440"
+    },
+    {
+      "pass": 3,
+      "label": "N and Z flags remain separate; numeric planes are not mislabeled"
+    }
+  ],
+  "scope": "Direct V8 scene and SVG replays; actual browser visual acceptance pending",
+  "sourceDataChanged": false
+}

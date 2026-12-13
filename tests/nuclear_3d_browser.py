@@ -324,7 +324,7 @@ with sync_playwright() as pw:
             settings=receipt(page,action("save-settings"))
             assert b"local_table" in settings and b"binMode" in settings and b"wall-yz" in settings
             assert all(k in settings for k in [b"bar-xy",b"wall-mark-yz",b"side-mode-xz"])
-            old=revision(studio);action("clear-local").click();ready(page,source="ame",after=old)
+            old=revision(studio);action("clear-local").click();page.wait_for_function("(old)=>{const h=document.querySelector('[data-nc-studio]');return h.dataset.studioState==='empty'&&h.querySelector('[data-studio=source]').value==='empty'&&Number(h.dataset.studioRevision)>old}",arg=old)
             loc("settings-file").set_input_files({"name":"studio-session.txt","mimeType":"text/plain","buffer":settings})
             ready(page,3,1,source="local")
             # Restoring the source is not equivalent to restoring the saved controls.
@@ -576,7 +576,7 @@ with sync_playwright() as pw:
             scientific=json.loads((Path(__file__).resolve().parents[1]/"static/data/examples/nudat3/scientific-presets.json").read_text(encoding="utf-8"))["presets"]
             page.wait_for_function("(n)=>document.querySelector('[data-studio=scientificExample]').options.length===n",arg=len(scientific)+1,timeout=60000)
             for preset in scientific[:5]+[p for p in scientific if p.get("scenario") or p.get("literature_update") or p.get("chain_layout")]:
-                old=revision(studio);loc("scientificExample").select_option(preset["id"])
+                old=revision(studio);loc("scientificExample").select_option(preset["id"]);action("reapply-scientific").click()
                 ready(page,source="example:"+preset["file"],mode=preset["mode"],plane=preset.get("chain_layout",{}).get("plane","3d"),after=old)
                 page.wait_for_function("(id)=>document.querySelector('[data-nc-studio]').dataset.studioScientificExample===id && document.querySelector('[data-nc-studio]').dataset.studioScientificTarget==='1'",arg=preset["id"],timeout=60000)
                 export=receipt(page,action("csv"))
@@ -615,7 +615,7 @@ with sync_playwright() as pw:
                 assert before==after_settings and revision(studio)==rev
             print("PASS R12 scientific presets, source values and empty no-op",path,width,flush=True)
             # R12: actual built-page input editor, labels and portable session.
-            old=revision(studio);loc("scientificExample").select_option("sn100_s2n")
+            old=revision(studio);loc("scientificExample").select_option("sn100_s2n");action("reapply-scientific").click()
             ready(page,source="example:AME2026_S2n_scientific_example.csv",mode="hist3d",plane="3d",after=old)
             page.wait_for_function("document.querySelector('[data-studio-example-guide]').dataset.example==='sn100_s2n'")
             action("open-input-editor").click()
@@ -890,6 +890,79 @@ with sync_playwright() as pw:
             rr=chain_rows();assert len(rr)==3 and all(not r["Z"] and not r["N"] and not r["A"] for r in rr)
             assert [float(r["x_value"]) for r in rr]==[1,2,3] and [float(r["value"]) for r in rr]==[2,4,6]
             print("PASS R13 arbitrary two-column X-Y, X/Y uncertainty, log and session",path,width,flush=True)
+            # R13.1 shared source/draft/table, visible ranges and N/Z shell families.
+            hub=studio.locator("[data-studio-data-hub]")
+            assert hub.locator("[data-studio-source-used]").is_checked()
+            assert hub.get_attribute("data-active-source")=="local"
+            table=studio.locator("[data-studio-data-table]")
+            table.evaluate("(e)=>e.open=true")
+            page.wait_for_function("document.querySelector('[data-studio-data-table]').dataset.totalRows==='3'")
+            assert table.locator("tbody tr").count()==3
+            assert studio.locator("[data-studio-chain-ranges]").is_visible()
+            assert not loc("chainRangeXYX").is_checked()
+            loc("chainXYXMin").fill("2");loc("chainXYXMin").press("Tab")
+            ready(page,2,source="local",mode="chain1d")
+            assert loc("chainRangeXYX").is_checked()
+            page.wait_for_function("document.querySelector('[data-studio-data-table]').dataset.plotRows==='2'")
+            assert table.get_attribute("data-total-rows")=="3"
+            assert table.locator("tbody tr[data-plot-cohort=false]").count()==1
+            table.locator("[data-studio-cohort-only]").check()
+            assert table.locator("tbody tr").count()==2
+            all_rows=list(csv.DictReader(io.StringIO(receipt(page,action("full-table-csv")).decode("utf-8-sig"))))
+            assert len(all_rows)==3
+            table.locator("[data-studio-cohort-only]").uncheck()
+            old=revision(studio);loc("chainRangeXYX").uncheck();ready(page,3,source="local",mode="chain1d",after=old)
+            assert loc("chainXYXMin").input_value()=="2"
+            page.wait_for_function("document.querySelector('[data-studio-data-table]').dataset.plotRows==='3'")
+            old=revision(studio);action("clear-active-source").click()
+            page.wait_for_function("(old)=>{const h=document.querySelector('[data-nc-studio]');return h.dataset.studioState==='empty'&&Number(h.dataset.studioRevision)>old&&h.querySelector('[data-studio=source]').value==='empty'}",arg=old)
+            assert not hub.locator("[data-studio-source-used]").is_checked()
+            assert hub.get_attribute("data-source-rows")=="0"
+            action("open-input-editor").click()
+            loc("local-text").fill("N,Z,A,nuclide,state,value,sigma,comment\n28,20,48,48Ca,g,1,.1,n1\n50,28,78,78Ni,g,2,.2,n2\n51,29,80,80Cu,g,3,.3,n3\n82,50,132,132Sn,g,4,.4,n4\n83,51,134,134Sb,g,5,.5,n5\n126,82,208,208Pb,g,6,.6,n6\n127,83,210,210Bi,g,,,missing\n")
+            assert hub.get_attribute("data-draft-status")=="draft"
+            assert loc("source").input_value()=="empty"
+            old=revision(studio);action("apply-local").click()
+            page.wait_for_function("(old)=>{const h=document.querySelector('[data-nc-studio]');return ['ready','empty'].includes(h.dataset.studioState)&&Number(h.dataset.studioRevision)>old&&h.querySelector('[data-studio=source]').value==='local'}",arg=old,timeout=60000)
+            assert hub.get_attribute("data-draft-status")=="applied"
+            assert hub.locator("[data-studio-source-used]").is_checked()
+            loc("workspaceMode").select_option("studio3d")
+            loc("multi").uncheck();loc("measured").uncheck();loc("composite").uncheck()
+            for k,name in [("x","N"),("y","Z"),("z","value")]:loc(k).select_option(axis_key(k,name))
+            loc("mode").select_option("scatter");loc("plane").select_option("3d")
+            loc("parity").select_option("all")
+            ready(page,6,source="local",mode="scatter",plane="3d")
+            assert studio.locator("[data-studio-axis-ranges]").is_visible()
+            assert all(not loc(k).is_checked() for k in ("rangeX","rangeY","rangeZ"))
+            loc("xmin").fill("50");loc("xmin").press("Tab")
+            loc("xmax").fill("82");loc("xmax").press("Tab")
+            ready(page,3,source="local",mode="scatter")
+            page.wait_for_function("document.querySelector('[data-studio-data-table]').dataset.plotRows==='3'")
+            assert table.get_attribute("data-total-rows")=="7"
+            assert loc("rangeX").is_checked() and not loc("rangeY").is_checked() and not loc("rangeZ").is_checked()
+            loc("rangeX").uncheck();ready(page,6,source="local",mode="scatter")
+            assert loc("xmin").input_value()=="50" and loc("xmax").input_value()=="82"
+            assert studio.locator("[data-studio-magic-quick]").is_visible()
+            loc("magicGuides").check();loc("magicGuideLabels").check();loc("magicN").check();loc("magicZ").check()
+            for mode in ("scatter","hist3d"):
+                old=revision(studio);loc("mode").select_option(mode)
+                if mode=="hist3d":
+                    loc("histMetric").select_option("value");loc("histBase").select_option("xy");loc("binMode").select_option("unit")
+                for az in (-90,0,90):
+                    old=revision(studio)
+                    loc("az").evaluate("(e,v)=>{e.value=String(v);e.dispatchEvent(new Event('input',{bubbles:true}))}",az)
+                    ready(page,6,source="local",mode=mode,after=old)
+                    page.wait_for_function("""()=>{const c=document.querySelector('[data-studio-canvas="0"]'),m=JSON.parse(c?.dataset.magicLabelsByAxis||'{}');return m.N?.includes(50)&&m.Z?.includes(50)}""")
+                    keys=json.loads(main_canvas.get_attribute("data-magic-labels-by-axis"))
+                    assert keys["N"]==[28,50,82,126] and keys["Z"]==[20,28,50,82]
+                loc("magicN").uncheck()
+                page.wait_for_function("""()=>{const m=JSON.parse(document.querySelector('[data-studio-canvas="0"]').dataset.magicLabelsByAxis||'{}');return m.N?.length===0&&m.Z?.length===4}""")
+                loc("magicN").check();loc("magicZ").uncheck()
+                page.wait_for_function("""()=>{const m=JSON.parse(document.querySelector('[data-studio-canvas="0"]').dataset.magicLabelsByAxis||'{}');return m.Z?.length===0&&m.N?.length===4}""")
+                loc("magicZ").check()
+            main_canvas.screenshot(path=str(evdir/(stem+"-r131-NZ-magic.png")),animations="disabled")
+            table.evaluate("(e)=>e.open=false")
+            print("PASS R13.1 shared data table, empty/draft/apply, visible ranges and independent rotating N/Z labels",path,width,flush=True)
             assert not errors,errors
             assert studio.evaluate("(e)=>e.scrollWidth<=e.clientWidth+4"),"Studio horizontal overflow"
             print("PASS Studio browser case",path,width,"3 reversible format cycles, weighted bins, multi-panel cohort, exports and restored local session",flush=True)
