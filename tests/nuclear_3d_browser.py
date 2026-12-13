@@ -856,6 +856,15 @@ with sync_playwright() as pw:
             xy=chain_rows();assert len(xy)==4 and "z_value" not in xy[0]
             rr={r["id"]:r for r in xy};assert rr["b"]["x_value_raw"]=="2.500#" and rr["b"]["x_sigma"]=="0.2"
             assert rr["e"]["x_value_raw"]=="-1.000" and rr["c"]["sigma"]=="0" and rr["c"]["x_sigma"]==""
+            # Error axes are independent; disabling one never changes data or axis ranges.
+            domain=cv.get_attribute("data-chain-domain")
+            loc("chainXErrors").uncheck()
+            page.wait_for_function("""()=>{const c=document.querySelector('[data-studio-chain-canvas]');return c?.dataset.chainXErrorBars==='0'&&c.dataset.chainYErrorBars==='3'}""")
+            assert cv.get_attribute("data-chain-domain")==domain
+            loc("chainXErrors").check();loc("chainErrors").uncheck()
+            page.wait_for_function("""()=>{const c=document.querySelector('[data-studio-chain-canvas]');return c?.dataset.chainXErrorBars==='3'&&c.dataset.chainYErrorBars==='0'}""")
+            assert cv.get_attribute("data-chain-domain")==domain
+            loc("chainErrors").check()
             loc("chainXScale").select_option("log");ready(page,3,source="local",mode="chain1d")
             assert loc("chainScale").input_value()=="linear"
             xy_session=receipt(page,action("save-portable-session"))
@@ -868,6 +877,18 @@ with sync_playwright() as pw:
             assert loc("chainXScale").input_value()=="log" and loc("chainScale").input_value()=="linear"
             assert loc("chainXColumn").input_value()==axis_key("chainXColumn","Flight time [us]")
             cv.screenshot(path=str(evdir/(stem+"-r130-xy.png")),animations="disabled")
+            # Import from physical-chain mode: a non-nuclear table switches to general XY.
+            loc("chainType").select_option("isotope")
+            action("open-input-editor").click()
+            loc("local-text").fill("X [eV],Y [us]\n1,2\n2,4\n3,6\n")
+            old=revision(studio);action("apply-local").click()
+            ready(page,3,source="local",mode="chain1d",after=old)
+            assert loc("chainType").input_value()=="xy" and not loc("chainXColumn").is_disabled()
+            loc("chainXColumn").select_option(axis_key("chainXColumn","X [eV]"))
+            loc("chainQuantity").select_option(axis_key("chainQuantity","Y [us]"))
+            ready(page,3,source="local",mode="chain1d")
+            rr=chain_rows();assert len(rr)==3 and all(not r["Z"] and not r["N"] and not r["A"] for r in rr)
+            assert [float(r["x_value"]) for r in rr]==[1,2,3] and [float(r["value"]) for r in rr]==[2,4,6]
             print("PASS R13 arbitrary two-column X-Y, X/Y uncertainty, log and session",path,width,flush=True)
             assert not errors,errors
             assert studio.evaluate("(e)=>e.scrollWidth<=e.clientWidth+4"),"Studio horizontal overflow"

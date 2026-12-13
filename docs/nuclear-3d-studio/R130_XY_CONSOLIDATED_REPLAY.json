@@ -1,0 +1,10 @@
+{
+  "baseline": "201b2b3200c7bd148f0ad41ed4f288569d692be1",
+  "comparison": "d5d22c813b7856545f91476d2465619afc59f9d5",
+  "passes": 3,
+  "testsPerPass": 46,
+  "assertionsPerPass": 1385,
+  "assertions": 4155,
+  "scope": "Direct V8 replay of ten regression files, UI syntax, no built-page claim",
+  "sourceDataChanged": false
+}

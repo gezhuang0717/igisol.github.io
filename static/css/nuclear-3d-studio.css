@@ -68,3 +68,6 @@
 [data-nc-studio] [data-studio-detail-bar][hidden]{display:none!important}.ns-inline-help[data-studio-figure-format] .ns-grid{align-items:center}.ns-inline-help[data-studio-figure-format] input[type=file]{max-width:100%;min-width:0}.ns-inline-help[data-studio-figure-format] [data-studio-format-status]{overflow-wrap:anywhere}
 
 [data-nc-studio] .ns-shortcut-bar[hidden]{display:none!important}[data-nc-studio] [data-mode-disabled=true]{opacity:.60}
+
+/* R13.0: retain inactive axis settings without crowding the active controls. */
+[data-nc-studio] [data-studio-chain] label[hidden]{display:none!important}
