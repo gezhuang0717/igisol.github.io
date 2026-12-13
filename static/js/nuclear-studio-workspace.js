@@ -85,7 +85,7 @@ function compareOriginal(raw){
 }
 // A snapshot includes all currently loaded numeric columns, including unplotted rows.
 // The stable key map preserves axes/settings when switching to a local table.
-function snapshot(d){
+function snapshot(d,{includeEmptyColumns=false}={}){
  if(!d?.rows?.length)throw Error('Load data first');
  if(d.inputRaw){
   const old=C.importTable(d.inputRaw);
@@ -93,7 +93,7 @@ function snapshot(d){
    const t=parse(d.inputRaw),map={},extra=[];
    for(const c of d.columns){
     if(old.columns.some(k=>k.key===c.key&&k.label===c.label&&k.unit===c.unit)){map[c.key]=c.key;continue;}
-    if(!d.rows.some(r=>C.field(r,c.key)))continue;
+    if(!includeEmptyColumns&&!d.rows.some(r=>C.field(r,c.key)))continue;
     let name=c.label||c.key;if(c.unit&&!name.endsWith(' ['+c.unit+']'))name+=' ['+c.unit+']';
     const base=name;let i=2;while(t.header.includes(name)||t.header.includes(name+'_sigma'))name=base+' '+i++;
     addCols(t,[name,name+'_sigma']);extra.push([c.key,name]);
@@ -106,7 +106,7 @@ function snapshot(d){
   }
  }
  const h=['Z','N','A','nuclide','state','measurement_id','source','reference','source_state_index','source_line','spin_parity','assignment_status','source_kind','scenario_id','evaluated_value','evaluated_value_sigma','scenario_shift'],spec=[],map={},used=new Set(h);
- for(const c of d.columns){if(!d.rows.some(r=>C.field(r,c.key)))continue;
+ for(const c of d.columns){if(!includeEmptyColumns&&!d.rows.some(r=>C.field(r,c.key)))continue;
   const coord=['Z','N','A'].find(k=>c.label===k&&d.rows.every(r=>finite(r[k])&&C.field(r,c.key)?.v===r[k]));
   if(coord){map[c.key]=coord;continue;}
   let name=c.label||c.key;if(c.unit&&!name.endsWith(' ['+c.unit+']'))name+=' ['+c.unit+']';
@@ -159,5 +159,30 @@ function compareAME(raw,quantity,reference,edition){
  if(!result.length)throw Error('No compatible AME comparison points');
  return {text:table([...new Set(result.flatMap(Object.keys))],result),matched:result.length,skipped};
 }
-return Object.freeze({compatibleInputColumns,draftContext,quantities,unit,qValue,table,parse,validate,edit,annotate,markEdits,compareOriginal,snapshot,massInputs,massSurface,compareAME});
+// Complete source table and plot membership are separate. A plot cohort is
+// an analytical subset, not a promise that every record is an individual glyph.
+function sourceRowIdentity(r){return JSON.stringify([r.id??null,r.source??null,r.state??null,r.Z??null,r.N??null,r.A??null,r.sourceLine??null,r.catalogueState??null]);}
+function cohortFlags(current,full,used){
+ const selected=new Set(used);
+ if(current===full)return current.map(r=>selected.has(r));
+ // Independently read source rows are matched only on unique exact identities.
+ const cur=new Map(),cnt=new Map();for(const r of current){const k=sourceRowIdentity(r),old=cur.get(k)||[];old.push(r);cur.set(k,old);}
+ const keys=full.map(sourceRowIdentity);for(const k of keys)cnt.set(k,(cnt.get(k)||0)+1);
+ return keys.map(k=>cur.get(k)?.length===1&&cnt.get(k)===1?selected.has(cur.get(k)[0]):null);
+}
+function sourceTable(d){
+ if(!d?.rows?.length)return {header:[],rows:[],sourceRows:[]};
+ const s=snapshot(d,{includeEmptyColumns:true}),t=C.readTable(s.text);
+ if(t.rows.length!==d.rows.length)throw Error('Full source table and record census disagree');
+ return {header:t.header,rows:t.rows,sourceRows:d.rows,text:s.text,map:s.map};
+}
+function tablePage(t,flags,{query='',usedOnly=false,page=0,pageSize=25}={}){
+ const q=String(query).trim().toLowerCase(),n=Number(pageSize),size=[10,25,50,100].includes(n)?n:25;
+ if(flags.length!==t.rows.length)throw Error('Table and cohort length mismatch');
+ const matches=[];for(let i=0;i<t.rows.length;i++){if(usedOnly&&flags[i]!==true)continue;if(q&&!t.rows[i].some(v=>String(v).toLowerCase().includes(q)))continue;matches.push(i);}
+ const pages=Math.max(1,Math.ceil(matches.length/size)),index=Math.max(0,Math.min(pages-1,Number.isSafeInteger(page)?page:0));
+ return {indices:matches.slice(index*size,(index+1)*size),total:t.rows.length,matched:matches.length,page:index,pages,size};
+}
+
+return Object.freeze({sourceRowIdentity,cohortFlags,sourceTable,tablePage,compatibleInputColumns,draftContext,quantities,unit,qValue,table,parse,validate,edit,annotate,markEdits,compareOriginal,snapshot,massInputs,massSurface,compareAME});
 });

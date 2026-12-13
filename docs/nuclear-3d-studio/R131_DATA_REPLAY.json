@@ -1,0 +1,45 @@
+{
+  "baseline": "b98ed16cb7c5e565f04c78c4cbb01070148e2ce5",
+  "passes": 3,
+  "assertions": 72,
+  "cases": [
+    {
+      "pass": 1,
+      "label": "all raw source rows and columns are independent of filters and preserve exact strings"
+    },
+    {
+      "pass": 1,
+      "label": "independent source reads use unique identities rather than a coordinate join"
+    },
+    {
+      "pass": 1,
+      "label": "paging never truncates the underlying export and duplicate measurements remain separate"
+    },
+    {
+      "pass": 2,
+      "label": "all raw source rows and columns are independent of filters and preserve exact strings"
+    },
+    {
+      "pass": 2,
+      "label": "independent source reads use unique identities rather than a coordinate join"
+    },
+    {
+      "pass": 2,
+      "label": "paging never truncates the underlying export and duplicate measurements remain separate"
+    },
+    {
+      "pass": 3,
+      "label": "all raw source rows and columns are independent of filters and preserve exact strings"
+    },
+    {
+      "pass": 3,
+      "label": "independent source reads use unique identities rather than a coordinate join"
+    },
+    {
+      "pass": 3,
+      "label": "paging never truncates the underlying export and duplicate measurements remain separate"
+    }
+  ],
+  "scope": "Direct V8 source-table and cohort replays, UI syntax parsed; actual page integration not yet executed",
+  "sourceDataChanged": false
+}
