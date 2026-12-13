@@ -1,0 +1,57 @@
+{
+  "baseline": "6bc03e53ffd1a7587c4f7b8f34d1e306d6fa26e7",
+  "passes": 3,
+  "assertions": 126,
+  "cases": [
+    {
+      "pass": 1,
+      "label": "all four 1D chains use physical coordinates and no hidden axis"
+    },
+    {
+      "pass": 1,
+      "label": "duplicates, independent source/state, unknown state and gaps never fabricate lines"
+    },
+    {
+      "pass": 1,
+      "label": "export retains source state, exact uncertainty, raw flag and missing versus zero"
+    },
+    {
+      "pass": 1,
+      "label": "reject invalid coordinates, filters and settings without changing input"
+    },
+    {
+      "pass": 2,
+      "label": "all four 1D chains use physical coordinates and no hidden axis"
+    },
+    {
+      "pass": 2,
+      "label": "duplicates, independent source/state, unknown state and gaps never fabricate lines"
+    },
+    {
+      "pass": 2,
+      "label": "export retains source state, exact uncertainty, raw flag and missing versus zero"
+    },
+    {
+      "pass": 2,
+      "label": "reject invalid coordinates, filters and settings without changing input"
+    },
+    {
+      "pass": 3,
+      "label": "all four 1D chains use physical coordinates and no hidden axis"
+    },
+    {
+      "pass": 3,
+      "label": "duplicates, independent source/state, unknown state and gaps never fabricate lines"
+    },
+    {
+      "pass": 3,
+      "label": "export retains source state, exact uncertainty, raw flag and missing versus zero"
+    },
+    {
+      "pass": 3,
+      "label": "reject invalid coordinates, filters and settings without changing input"
+    }
+  ],
+  "scope": "Direct V8 replay; pure 1D data/identity/export core; not browser",
+  "sourceDataChanged": false
+}

@@ -40,6 +40,25 @@ function edit(raw,x,operation='update'){
  if(own(r,'scenario_shift')&&trim(r.evaluated_value)){const a=C.measurement(r.evaluated_value);r.scenario_shift=a?str(v.v-a.v):'';}
  const out=table(t.header,t.rows);validate(out);return out;
 }
+// Positional snapshot maps require the original schema and source.
+// Existing columns may retain their positions when editor metadata is appended.
+function compatibleInputColumns(original,edited){
+ if(!original||!edited)return false;
+ const a=C.readTable(original),b=C.readTable(edited);
+ if(a.header.length>b.header.length||a.header.some((k,i)=>b.header[i]!==k))return false;
+ for(const k of ['unit','quantity']){
+  const i=a.header.indexOf(k);if(i<0)continue;
+  const signature=t=>JSON.stringify([...new Set(t.rows.map(r=>String(r[i]??'').trim()))]);
+  if(signature(a)!==signature(b))return false;
+ }
+ return true;
+}
+function draftContext(original,edited,current,map,mapSource,currentSource){
+ const compatible=compatibleInputColumns(original,edited),sameSchema=compatibleInputColumns(current,edited);
+ const validMap=compatible&&map&&mapSource===currentSource?map:null;
+ return {compatible,map:validMap,preserve:!!validMap||sameSchema,sameSchema};
+}
+
 function markEdits(original,edited){
  const t=validate(edited);if(!original||original===edited)return edited;
  const old=parse(original);if(!['Z','N','nuclide','state'].every(k=>t.header.includes(k)&&old.header.includes(k)))return edited;
@@ -140,5 +159,5 @@ function compareAME(raw,quantity,reference,edition){
  if(!result.length)throw Error('No compatible AME comparison points');
  return {text:table([...new Set(result.flatMap(Object.keys))],result),matched:result.length,skipped};
 }
-return Object.freeze({quantities,unit,qValue,table,parse,validate,edit,annotate,markEdits,compareOriginal,snapshot,massInputs,massSurface,compareAME});
+return Object.freeze({compatibleInputColumns,draftContext,quantities,unit,qValue,table,parse,validate,edit,annotate,markEdits,compareOriginal,snapshot,massInputs,massSurface,compareAME});
 });

@@ -1,0 +1,12 @@
+{
+  "baseline": "676da0f7bd19453dbc491816593687d5262de538",
+  "failedRun": 49058554698,
+  "observed": "After local table replacement: 0/11 visible, no page exception",
+  "diagnosis": "Stale positional map and inherited physical filters are consistent with the failure; reproduced on synthetic data. Exact browser retest required.",
+  "passes": 3,
+  "assertions": 51,
+  "testInvocations": 9,
+  "scope": "Direct V8 execution of actual data helpers; unused physics/mass-surface imports stubbed, UI syntax checked",
+  "sourceDataChanged": false,
+  "browser": "pending"
+}

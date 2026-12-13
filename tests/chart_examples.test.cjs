@@ -30,6 +30,7 @@ test('all public example CSVs match catalogue and can be adapted state by state'
   assert.match(m.filename,/^[A-Za-z0-9_]+\.csv$/);const raw=fs.readFileSync(path.join(root,m.filename),'utf8');
   assert.equal(U.table(raw).rows.length,Number(m.rows),m.filename);
   if(m.group==='Synthetic demonstration'){const d=C.importTable(raw);assert.equal(d.rows.length,Number(m.rows));assert.ok(d.columns.length>=6&&d.rows.every(r=>r.Z===null&&r.N===null));assert.equal(W.snapshot({...d,inputRaw:raw}).text,raw);continue;}
+  if(m.group==='Complete evaluated inputs (Studio)'){const d=C.importTable(raw);assert.equal(d.rows.length,Number(m.rows));assert.ok(d.columns.length>=8);assert.ok(d.rows.every(r=>r.A===r.Z+r.N));assert.equal(W.snapshot({...d,inputRaw:raw}).text,raw);continue;}
   const p=U.parse(raw);assert.ok(p.rows.length,m.filename);assert.equal(p.duplicates,0,m.filename);
   let usable=0;
   for(const state of U.stateChoices(p)){
@@ -63,6 +64,7 @@ test('all catalogue example files survive three CSV and TXT session round trips 
   const m=Object.fromEntries(c.header.map((h,i)=>[h,a[i]]));
   const raw=fs.readFileSync(path.join(root,m.filename),'utf8');
   if(m.group==='Synthetic demonstration'){for(let i=0;i<6;i++){const d=C.importTable(raw);assert.equal(W.snapshot({...d,inputRaw:raw}).text,raw);cycles++;}continue;}
+  if(m.group==='Complete evaluated inputs (Studio)'){for(const name of [m.filename,m.filename.replace(/\.csv$/,'.txt')]){const original=fs.readFileSync(path.join(root,name),'utf8'),d=C.importTable(original);assert.deepEqual(C.readTable(original),C.readTable(raw));assert.equal(W.snapshot({...d,inputRaw:original}).text,original);cycles+=3;}continue;}
   const p=U.parse(raw);
   for(const state of U.stateChoices(p)){
    if(!p.rows.some(r=>r.state===state&&Number.isFinite(r.values.value)))continue;

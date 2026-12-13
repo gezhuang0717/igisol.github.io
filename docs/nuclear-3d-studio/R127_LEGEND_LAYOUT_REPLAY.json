@@ -1,0 +1,155 @@
+{
+  "baseline": "93b5c5f19d625d83f50378d9ed96cbc08d9d82bf",
+  "passes": 3,
+  "tests": [
+    {
+      "pass": 1,
+      "file": "colour",
+      "label": "independent colour uncertainty, marker and bin qualification 320",
+      "ok": true
+    },
+    {
+      "pass": 1,
+      "file": "colour",
+      "label": "independent colour uncertainty, marker and bin qualification 960",
+      "ok": true
+    },
+    {
+      "pass": 1,
+      "file": "colour",
+      "label": "independent colour uncertainty, marker and bin qualification 1440",
+      "ok": true
+    },
+    {
+      "pass": 1,
+      "file": "colour",
+      "label": "colour extrapolation gate is independent of axis extrapolation",
+      "ok": true
+    },
+    {
+      "pass": 1,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 320",
+      "ok": true
+    },
+    {
+      "pass": 1,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 390",
+      "ok": true
+    },
+    {
+      "pass": 1,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 960",
+      "ok": true
+    },
+    {
+      "pass": 1,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 1440",
+      "ok": true
+    },
+    {
+      "pass": 2,
+      "file": "colour",
+      "label": "independent colour uncertainty, marker and bin qualification 320",
+      "ok": true
+    },
+    {
+      "pass": 2,
+      "file": "colour",
+      "label": "independent colour uncertainty, marker and bin qualification 960",
+      "ok": true
+    },
+    {
+      "pass": 2,
+      "file": "colour",
+      "label": "independent colour uncertainty, marker and bin qualification 1440",
+      "ok": true
+    },
+    {
+      "pass": 2,
+      "file": "colour",
+      "label": "colour extrapolation gate is independent of axis extrapolation",
+      "ok": true
+    },
+    {
+      "pass": 2,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 320",
+      "ok": true
+    },
+    {
+      "pass": 2,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 390",
+      "ok": true
+    },
+    {
+      "pass": 2,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 960",
+      "ok": true
+    },
+    {
+      "pass": 2,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 1440",
+      "ok": true
+    },
+    {
+      "pass": 3,
+      "file": "colour",
+      "label": "independent colour uncertainty, marker and bin qualification 320",
+      "ok": true
+    },
+    {
+      "pass": 3,
+      "file": "colour",
+      "label": "independent colour uncertainty, marker and bin qualification 960",
+      "ok": true
+    },
+    {
+      "pass": 3,
+      "file": "colour",
+      "label": "independent colour uncertainty, marker and bin qualification 1440",
+      "ok": true
+    },
+    {
+      "pass": 3,
+      "file": "colour",
+      "label": "colour extrapolation gate is independent of axis extrapolation",
+      "ok": true
+    },
+    {
+      "pass": 3,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 320",
+      "ok": true
+    },
+    {
+      "pass": 3,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 390",
+      "ok": true
+    },
+    {
+      "pass": 3,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 960",
+      "ok": true
+    },
+    {
+      "pass": 3,
+      "file": "legend",
+      "label": "all legend lines and simultaneous flags 1440",
+      "ok": true
+    }
+  ],
+  "assertions": 831,
+  "validation": "candidate V8 core/renderer, UI syntax",
+  "browserTestAdded": true,
+  "browserTestExecuted": false,
+  "sourceDataChanged": false
+}

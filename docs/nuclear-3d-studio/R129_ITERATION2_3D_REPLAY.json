@@ -1,0 +1,58 @@
+{
+  "baseline": "253f9f4aeec1475070b9bf5dea8a0905af67ff63",
+  "parallelSource": "000feb3022e7c7c698d65de0d7623f6e2f89fdc0",
+  "passes": 3,
+  "assertions": 1836,
+  "cases": [
+    {
+      "pass": 1,
+      "label": "physical floor, exact colours and independent guides 320"
+    },
+    {
+      "pass": 1,
+      "label": "physical floor, exact colours and independent guides 960"
+    },
+    {
+      "pass": 1,
+      "label": "physical floor, exact colours and independent guides 1440"
+    },
+    {
+      "pass": 1,
+      "label": "N-A and Z-A physical shell guides and nonphysical/log axis suppression"
+    },
+    {
+      "pass": 2,
+      "label": "physical floor, exact colours and independent guides 320"
+    },
+    {
+      "pass": 2,
+      "label": "physical floor, exact colours and independent guides 960"
+    },
+    {
+      "pass": 2,
+      "label": "physical floor, exact colours and independent guides 1440"
+    },
+    {
+      "pass": 2,
+      "label": "N-A and Z-A physical shell guides and nonphysical/log axis suppression"
+    },
+    {
+      "pass": 3,
+      "label": "physical floor, exact colours and independent guides 320"
+    },
+    {
+      "pass": 3,
+      "label": "physical floor, exact colours and independent guides 960"
+    },
+    {
+      "pass": 3,
+      "label": "physical floor, exact colours and independent guides 1440"
+    },
+    {
+      "pass": 3,
+      "label": "N-A and Z-A physical shell guides and nonphysical/log axis suppression"
+    }
+  ],
+  "scope": "Direct V8 replay of actual 3D renderer and scientific core; UI syntax; browser pending",
+  "sourceDataChanged": false
+}
