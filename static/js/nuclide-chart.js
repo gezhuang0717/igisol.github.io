@@ -77,6 +77,7 @@
   const sup = n => String(n).replace(/\d/g, d => SUP[d]);
   let rows = [], M = new Map(), massOrigins=new Map(), EL = [], view = { s: 4, x: 10, y: 0 }, pin = null, hover = null, mode = "precb", filt = "all", anim = null;
   let chain = null, plotPts = [], modPts = [], plotHover = null, plotDomain = null, bands = [], residualPts = [], visibleSeries = [], residualDomain = null;
+  let legendPoints=[],legendSeries=[],legendGroups=[],hiddenLegend=new Set();
   const rc=root.querySelector("canvas.nc-residual"),rg=rc.getContext("2d");
   // Cached standalone HTML may predate the optional figure-style asset/host.
   // Keep the scientific chart and existing exports usable at baseline settings.
@@ -1466,7 +1467,7 @@
     return k==='ame'?{id:k,key:k,name:referenceName(),short:referenceName(),color:'#3b5bdb',shape:'circle'}:{id:k,key:k,name:MOD[k]?.name||modelIndex?.[k]?.name||k,short:(MOD[k]?.name||k).split(' (')[0],color:palette[Object.keys(modelIndex||{}).indexOf(k)%palette.length],shape:'model'};
   };
   const inSeries=(p,s)=>p.styleKey===s.key;
-  const chainColor=group=>{const groups=plotPts.groups||[];return groups.length>1?'hsl('+groups.indexOf(group)/groups.length*300+',75%,45%)':'#3b5bdb';};
+  const chainColor=group=>{const groups=legendGroups;return groups.length>1?'hsl('+groups.indexOf(group)/groups.length*300+',75%,45%)':'#3b5bdb';};
   /* Publication options of the chain plot: line mode, marker offset (dodge) and a grey AME2020 reference. They change only the drawing. */
   const AME_GREY='#8a8f98';
   const chainOpt=()=>({lines:chainInput('lines').checked,mode:chainInput('linemode')?.value||'series',dodge:Math.max(0,Math.min(.4,Number(chainInput('dodge')?.value)||0)),mute:!!chainInput('muteame')?.checked});
@@ -1478,7 +1479,7 @@
   function markerControls(){
     const current=new Set();
     for(const active of inputTable?.active.values()||[])if(!active.state.source_state_index)current.add(labelStyle(MM.labels(active.value,inputTable)).key);
-    for(const s of visibleSeries)if(s.labelKey)current.add(s.labelKey);
+    for(const s of legendSeries)if(s.labelKey)current.add(s.labelKey);
     if(!current.size)current.add(labelStyle().key);
     const entries=[...labelStyles].filter(([key])=>current.has(key)),signature=JSON.stringify(entries.map(([key])=>key));if(signature===markerSignature)return;markerSignature=signature;
     root.querySelector('.nc-marker-rows').innerHTML=entries.map(([key,s])=>'<fieldset class="nc-marker-row" data-marker-key="'+escape(key)+'"><legend>'+escape(s.labels.join(' / '))+'</legend>'+['loaded','hybrid'].map(k=>'<label>'+escape(k==='loaded'?T.marker_new:T.marker_hybrid)+' <select data-marker-kind="'+k+'" aria-label="'+escape(s.labels.join(' / ')+' — '+(k==='loaded'?T.marker_new:T.marker_hybrid))+'">'+Object.keys(CP.markers).map(shape=>'<option value="'+shape+'"'+(s[k]===shape?' selected':'')+'>'+CP.markers[shape][0]+' / '+CP.markers[shape][1]+'# '+escape(T.marker_names[shape])+'</option>').join('')+'</select></label>').join('')+'<label>'+escape(T.marker_color)+' <select data-marker-kind="color" aria-label="'+escape(s.labels.join(' / ')+' — '+T.marker_color)+'">'+labelColors.map((color,i)=>'<option value="'+color+'"'+(s.color===color?' selected':'')+'>'+escape(T.marker_colors[i])+'</option>').join('')+'</select></label></fieldset>').join('');
@@ -1491,10 +1492,10 @@
     root.querySelector('.nc-marker-status').textContent=collision?T.marker_swap:'';plotChain();
   });
   const markerGlyph=s=>s.shape==='model'?'– –':CP.markers[s.shape][s.open?1:0];
-  const hasEstimated=s=>plotPts.concat(modPts,residualPts).some(p=>inSeries(p,s)&&p.est);
+  const hasEstimated=s=>legendPoints.some(p=>inSeries(p,s)&&p.est);
   const legendGlyph=s=>markerGlyph(s)+(hasEstimated(s)?' '+(CP.markers[s.shape]?.[1]||'○')+'#':'');
   function wrapFigureText(text,width,size){pg.save();pg.font=size+'px system-ui';const lines=FS.wrapText(text,Math.max(80,width),size,value=>pg.measureText(value).width);pg.restore();return lines;}
-  const hasMeasured=s=>plotPts.concat(modPts,residualPts).some(p=>inSeries(p,s)&&!p.est);
+  const hasMeasured=s=>legendPoints.some(p=>inSeries(p,s)&&!p.est);
   /* Legend: one line per series (filled and hollow-# glyphs together) or, with "measured and extrapolated (#) on separate lines", one line for the
      filled marker (measured) and one for the hollow marker with # (extrapolated) of every series that has both. */
   function seriesLegendLines(w){
@@ -1506,6 +1507,49 @@
     }
     if(visibleSeries.length>16)out.push({text:T.marker_more.replace('{n}',visibleSeries.length-16)});return out;
   }
+  // This is a separate display mask, not a mass/model source selection.
+  const legendHost=root.querySelector('.nc-series-legend');
+  const legendLang=()=>({
+    en:['Visible series','Show all','Hide all','No available series','Select to show or hide a curve. Point table and figure exports follow the visible series.'],
+    zh:['显示系列','全部显示','全部隐藏','没有可用系列','勾选或取消勾选曲线；点表和图形导出遵循当前显示系列。'],
+    fi:['Näkyvät sarjat','Näytä kaikki','Piilota kaikki','Ei sarjoja','Valitse näytettävät sarjat. Pisteiden vienti seuraa näkyviä sarjoja.'],
+    de:['Sichtbare Reihen','Alle anzeigen','Alle ausblenden','Keine Reihen','Wählen Sie sichtbare Kurven. Der Export folgt der Auswahl.'],
+    ja:['表示系列','すべて表示','すべて非表示','利用可能な系列なし','曲線の表示を切り替えます。点表と図の出力は表示系列に従います。'],
+    fr:['Séries visibles','Tout afficher','Tout masquer','Aucune série','Choisir les courbes visibles. Les exports suivent la sélection.']
+  }[(document.documentElement.lang||'en').split('-')[0]]||['Visible series','Show all','Hide all','No available series','Select to show or hide a curve.']);
+  function renderInteractiveLegend(){
+    const labels=legendLang(),active=document.activeElement,focusKey=legendHost.contains(active)?active.dataset.legendSeries:null,focusAction=legendHost.contains(active)?active.dataset.legendAction:null;
+    const visible=legendSeries.filter(s=>!hiddenLegend.has(CP.legendKey(s.key))).length;
+    legendHost.replaceChildren();
+    const tools=document.createElement('div');tools.className='nc-legend-tools';
+    const title=document.createElement('strong');title.textContent=labels[0]+' '+visible+'/'+legendSeries.length;tools.append(title);
+    for(const [action,label] of [['show',labels[1]],['hide',labels[2]]]){
+      const btn=document.createElement('button');btn.type='button';btn.className='zg-btn zg-btn-ghost';btn.dataset.legendAction=action;btn.textContent=label;btn.disabled=!legendSeries.length;tools.append(btn);
+    }
+    legendHost.append(tools);
+    const entries=document.createElement('div');entries.className='nc-legend-entries';
+    for(const s of legendSeries){
+      const k=CP.legendKey(s.key),lab=document.createElement('label'),check=document.createElement('input'),glyph=document.createElement('b'),caption=document.createElement('span');
+      lab.className='nc-legend-entry';lab.style.setProperty('--series-color',legendColor(s));
+      check.type='checkbox';check.dataset.legendSeries=k;check.checked=!hiddenLegend.has(k);check.setAttribute('aria-label',s.name);
+      lab.classList.toggle('nc-legend-hidden',!check.checked);
+      glyph.setAttribute('aria-hidden','true');glyph.textContent=legendGlyph(s);caption.textContent=s.name+' ('+legendPoints.filter(p=>inSeries(p,s)).length+')';
+      lab.append(check,glyph,caption);entries.append(lab);
+    }
+    if(!legendSeries.length){const empty=document.createElement('span');empty.textContent=labels[3];entries.append(empty);}
+    legendHost.append(entries);const hint=document.createElement('small');hint.className='zg-muted';hint.textContent=labels[4];legendHost.append(hint);
+    const restore=[...legendHost.querySelectorAll('input,button')].find(x=>focusKey?x.dataset.legendSeries===focusKey:focusAction&&x.dataset.legendAction===focusAction);if(restore)restore.focus({preventScroll:true});
+  }
+  legendHost.addEventListener('change',e=>{
+    const item=e.target.closest('input[data-legend-series]');if(!item)return;
+    if(item.checked)hiddenLegend.delete(item.dataset.legendSeries);else hiddenLegend.add(item.dataset.legendSeries);
+    plotChain();
+  });
+  legendHost.addEventListener('click',e=>{
+    const action=e.target.closest('[data-legend-action]')?.dataset.legendAction;if(!action)return;
+    for(const s of legendSeries){const key=CP.legendKey(s.key);if(action==='show')hiddenLegend.delete(key);else if(action==='hide')hiddenLegend.add(key);}
+    plotChain();
+  });
   let inputLegend=[];
   function inputLegendLines(w){
     const lines=inputLegend.slice(0,8).flatMap(entry=>wrapFigureText(entry.text.slice(0,400),w-100,chainStyle().legendSize));
@@ -1716,9 +1760,16 @@
        so the duplicate New marker (and its legend line) is dropped; unequal values are both kept. */
     if(chainInput('merge')?.checked){const kept=CP.mergeDuplicateInputs(plotPts);plotPts.length=0;plotPts.push(...kept);}
     const sort=(a,b)=>a.series.localeCompare(b.series)||a.g-b.g||a.x-b.x;plotPts.sort(sort);modPts.sort(sort);
-    plotPts.groups=[...new Set(plotPts.concat(modPts).map(p=>p.g))];
+    // Retain every available point and exact series identity before applying
+    // display visibility. Hidden series remain available in the legend.
+    legendPoints=plotPts.concat(modPts);
+    legendGroups=[...new Set(legendPoints.map(p=>p.g))];
     const seriesRank=s=>s.id==='ame'?0:s.id==='loaded'?1:s.id==='hybrid'?2:3;
-    visibleSeries=[...new Map(plotPts.concat(modPts).map(p=>[p.styleKey,seriesMeta(p.series,p.labels)])).values()].sort((a,b)=>seriesRank(a)-seriesRank(b)||a.name.localeCompare(b.name));
+    legendSeries=[...new Map(legendPoints.map(p=>[p.styleKey,seriesMeta(p.series,p.labels)])).values()].sort((a,b)=>seriesRank(a)-seriesRank(b)||a.name.localeCompare(b.name));
+    plotPts=CP.visibleLegendPoints(plotPts,hiddenLegend);
+    modPts=CP.visibleLegendPoints(modPts,hiddenLegend);
+    plotPts.groups=[...new Set(plotPts.concat(modPts).map(p=>p.g))];
+    visibleSeries=legendSeries.filter(s=>!hiddenLegend.has(CP.legendKey(s.key)));
     markerControls();
     inputLegend=measured?measured.legend().filter(x=>plotPts.some(p=>['loaded','hybrid','loaded-isomer'].includes(p.series)&&Object.keys((p.dependencyValue||p.valueObj).terms||{}).some(id=>id.startsWith('loaded:'+x.id+':')))):[];
     root.querySelector('.nc-input-legend').textContent=inputLegend.map(x=>x.text).join(' · ');
@@ -1767,7 +1818,7 @@
       seriesFeedback.dataset.bandCount=String(bands.length);
       seriesFeedback.dataset.residualCount=String(residualPts.length);
     }
-    root.querySelector('.nc-series-legend').innerHTML=visibleSeries.map(s=>'<span style="--series-color:'+legendColor(s)+'"><b aria-hidden="true">'+legendGlyph(s)+'</b> '+escape(s.name)+' ('+plotPts.concat(modPts).filter(p=>inSeries(p,s)).length+')</span>').join('');
+    renderInteractiveLegend();
     const label=(ch==='Z'?T.p_iso:ch==='N'?T.p_isot:T.p_isob)+': '+ch+' = '+first+(shown>1?'–'+(first+shown-1):'');
     pinfo.textContent=label+' · '+q[0]+' · '+(plotPts.length+modPts.length)+' '+T.points+' · '+T.chain_count.replace('{shown}',shown).replace('{total}',total)+(modelReason?' · '+modelReason:'')+(!advanced&&modelReason!==T.loaded_cap&&['loaded','hybrid'].some(s=>root.querySelector('[data-series='+s+']').checked)?' · '+T.loaded_cap:'')+' · '+bands.length+' '+T.loaded_band_points+(hasNewGround&&root.querySelector('[data-series=hybrid]').checked&&!plotPts.some(p=>p.series==='hybrid')?' · '+T.loaded_no_mixed:'');
     const fullX=[...centres.values()].map(r=>xv(r[0],r[1])).concat(modelNuclei.map(([z,n])=>xv(z,n)));
@@ -1790,7 +1841,7 @@
   }
   function drawRevised(c,px,py,group,hyb,mode){
     c.save();c.lineJoin='round';c.lineCap='round';c.beginPath();
-    for(const [a,b] of CP.revisedSegments(plotPts.filter(p=>p.series==='ame'&&p.g===group),hyb,mode)){c.moveTo(px(a.x),py(a.y));c.lineTo(px(b.x),py(b.y));}
+    for(const [a,b] of CP.revisedSegments(legendPoints.filter(p=>p.series==='ame'&&p.g===group),hyb,mode)){c.moveTo(px(a.x),py(a.y));c.lineTo(px(b.x),py(b.y));}
     c.stroke();c.restore();
   }
   function drawBands(c,points,px,py,sc=1){
@@ -2519,6 +2570,7 @@
         }
         const parsed=UD.parse(text,{symbolToZ:symbolMap()});if(!parsed.rows.length)throw Error('rows');
         if(settings){
+          hiddenLegend=CP.restoreLegendHidden(settings.series);
           const o=settings.options;quantityS.value=o.quantity||'custom';syncUnits(o.unit);customUnit.value=o.customUnit||'';labelI.value=o.label||'';referenceI.value=o.reference||'';ta.value=text;
           columns(parsed,o.valueColumn,o.sigmaColumn);syncStates(parsed,o.state);scaleS.value=['linear','log','diverging'].includes(o.scale)?o.scale:'linear';
           updateImportDisplay(o.showUncertainty!==false&&o.showUncertainty!=='false',o.uncertaintyNotation);
@@ -2565,6 +2617,7 @@
         const opt=options();TD.adapt(USER.parsed,opt);
         // Saving is read-only: do not rebuild, reset ranges, or re-enable a disabled series.
         const checked={};for(const control of root.querySelectorAll('[data-series],[data-model-series]'))checked[control.dataset.series||'model:'+control.dataset.modelSeries]=control.checked;
+        for(const key of hiddenLegend)checked[key]=false;
         const blob=new Blob([TD.portableDelimited(ta.value,opt,checked,format)],{type:format==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8'});
         if(blob.size>sessionLimit)throw Error('Saved session exceeds the supported file size');
         X.save(blob,'typed-chart-input-'+X.stamp()+'.'+format);

@@ -520,6 +520,7 @@ with sync_playwright() as pw:
             assert b"labelNames" in saved_labels and b"labelUncertainty" in saved_labels
             loc("labelNames").check();old=revision(studio);loc("labelUncertainty").check();ready(page,144,source=example_id,after=old)
             old=revision(studio);loc("labels-xy").uncheck();ready(page,144,source=example_id,after=old)
+            page.wait_for_function("""el => el.dataset.pointLabelsEnabled === 'false' && el.dataset.pointLabels === '0'""", arg=studio.locator("[data-studio-projection='0-xy']").element_handle(), timeout=10000)
             assert studio.locator("[data-studio-projection='0-xy']").get_attribute("data-point-labels")=="0"
             assert int(studio.locator("[data-studio-projection='0-xz']").get_attribute("data-point-labels"))>0
             old=revision(studio);loc("mark-xz").uncheck();ready(page,144,source=example_id,after=old)

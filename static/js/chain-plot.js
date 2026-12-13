@@ -201,7 +201,19 @@
     return out;
   }
 
-  const api = { importedOnlyRows, emptyLattice, coordinateGate, inCoordinateGate, coordinateGateFit, coordinateGateClip, chartCellVisible, chainExtent, geometry, nearest, connects, lineSegments, revisedSegments, seriesShift, mergeDuplicateInputs, rangeFor, zoomExtent, panExtent, chartFit, composition, experimentalFilter, experimentalBands, residualStyle, markers, markerPath, paintMarker };
+  // Display-only legend keys preserve arbitrary source labels in tabular sessions.
+  // Hex UTF-16 code units are reversible and valid in the existing series-key grammar.
+  function legendKey(styleKey){
+    const s=String(styleKey);
+    return 'legend:'+Array.from({length:s.length},(_,i)=>s.charCodeAt(i).toString(16).padStart(4,'0')).join('');
+  }
+  function visibleLegendPoints(points,hidden){
+    return points.filter(p=>!hidden.has(legendKey(p.styleKey)));
+  }
+  function restoreLegendHidden(series){
+    return new Set(Object.entries(series||{}).filter(([k,v])=>v===false&&/^legend:(?:[0-9a-f]{4})+$/.test(k)).map(([k])=>k));
+  }
+  const api = { legendKey, visibleLegendPoints, restoreLegendHidden, importedOnlyRows, emptyLattice, coordinateGate, inCoordinateGate, coordinateGateFit, coordinateGateClip, chartCellVisible, chainExtent, geometry, nearest, connects, lineSegments, revisedSegments, seriesShift, mergeDuplicateInputs, rangeFor, zoomExtent, panExtent, chartFit, composition, experimentalFilter, experimentalBands, residualStyle, markers, markerPath, paintMarker };
   host.ZGChainPlot = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
