@@ -417,13 +417,22 @@ function nuclearPlane(prep,pair,scale='linear'){
  return {...prep,points,domains:[0,1,2].map(i=>extent(points.map(p=>p.v[i]))),excluded:{...prep.excluded,nuclearCoordinates:excluded},coordinatePair:axes.slice(),planeExcluded:excluded};
 }
 const histogramMetrics={value:'Single cell value',count:'Count',mean:'Mean',weightedMean:'Weighted mean',median:'Median',min:'Minimum',max:'Maximum',std:'Sample standard deviation',sum:'Sum'};
-function histogramHeight(bins,metric='count'){
+function histogramHeight(bins,metric='count',scale='linear'){
  if(!Object.hasOwn(histogramMetrics,metric))throw Error('Unknown histogram statistic');
- const finiteBins=bins.filter(b=>finite(b[metric])),values=finiteBins.map(b=>b[metric]);let lo=0,hi=0;
+ if(!['linear','log','symlog'].includes(scale))throw Error('Unknown histogram height scale');
+ const values=bins.map(b=>b[metric]).filter(finite);let lo=0,hi=0;
  for(const x of values){lo=Math.min(lo,x);hi=Math.max(hi,x);}
- // Zero is a real height; a singleton standard deviation or missing weight is not.
- const domain=lo===hi?[0,1]:[lo,hi];
- return {metric,domain,colourDomain:metric==='count'?domain:extent(values),missing:bins.length-finiteBins.length,valid:finiteBins.length};
+ const rawDomain=lo===hi?[0,1]:[lo,hi],displayed=values.map(x=>transform(x,scale)).filter(finite);
+ let baseline=0,domain=rawDomain;
+ if(scale==='symlog')domain=rawDomain.map(x=>transform(x,scale));
+ if(scale==='log'){
+  if(displayed.length){let a=Infinity,b=-Infinity;for(const x of displayed){a=Math.min(a,x);b=Math.max(b,x);}
+   baseline=Math.max(Math.log10(Number.MIN_VALUE),Math.floor(a)-(a===Math.floor(a)?1:0));
+   domain=[baseline,Math.max(b,baseline+1e-6)];
+  }else domain=[0,1];
+ }
+ // Missing and nonpositive log heights are not zero measurements.
+ return {metric,scale,baseline,rawBaseline:inverse(baseline,scale),rawDomain,domain,colourDomain:metric==='count'?rawDomain:extent(values),missing:bins.length-displayed.length,valid:displayed.length,invalidScale:values.length-displayed.length};
 }
 function reorderPrepared(prep,order){
  if(order.length!==3||new Set(order).size!==3||order.some(i=>![0,1,2].includes(i)))throw Error('Invalid axis order');
