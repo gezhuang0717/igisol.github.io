@@ -111,7 +111,43 @@ function chainState(row){
  const state=String(row.state??'').trim(),s=state.toLowerCase();
  return ['g','0','ground','ground state'].includes(s)?'ground':!s||['coordinate','unknown','?','unassigned'].includes(s)?'unknown':'excited';
 }
+// General scientific X-Y: exactly two required numerical columns.
+// Nuclear identities, a third observable and optional colour are not required.
+function prepareXY(rows,opt={}){
+ const xKey=String(opt.xKey||''),quantity=String(opt.quantity||''),colourKey=String(opt.colourKey||''),xScale=opt.xScale||'linear',scale=opt.scale||'linear',state=opt.state||'all';
+ if(!xKey||!quantity||![xScale,scale].every(s=>['linear','log','symlog'].includes(s))||!['all','ground','excited','unknown'].includes(state))throw Error('Select independent X and Y numerical columns and valid scales');
+ const bound=x=>{if(x==null||String(x).trim()==='')return null;const v=number(x);if(v===null)throw Error('Invalid X-Y range');return v;};
+ const xMin=bound(opt.xMin),xMax=bound(opt.xMax),yMin=bound(opt.yMin),yMax=bound(opt.yMax);
+ if(xMin!==null&&xMax!==null&&xMin>xMax||yMin!==null&&yMax!==null&&yMin>yMax)throw Error('Minimum must not exceed maximum');
+ const excluded={coordinate:0,chain:0,state:0,missing:0,flag:0,range:0,log:0},points=[],groups=new Map();
+ for(const row of rows){
+  if(state!=='all'&&chainState(row)!==state){excluded.state++;continue;}
+  const a=field(row,xKey),d=field(row,quantity),cd=colourKey?field(row,colourKey):null;
+  if(!finite(a?.v)||!finite(d?.v)){excluded.missing++;continue;}
+  if(opt.measured&&[a,d,cd].some(q=>q?.estimated||q?.sigmaEstimated)){excluded.flag++;continue;}
+  if(xMin!==null&&a.v<xMin||xMax!==null&&a.v>xMax||yMin!==null&&d.v<yMin||yMax!==null&&d.v>yMax){excluded.range++;continue;}
+  const xDisplay=transform(a.v,xScale),y=transform(d.v,scale);
+  if(!finite(xDisplay)||!finite(y)){excluded.log++;continue;}
+  const source=String(row.source||''),rawState=String(row.state??''),seriesState=chainState(row)==='ground'?'g':rawState,seriesId=JSON.stringify([source,seriesState]);
+  const p={row,x:a.v,xDisplay,xDatum:a,y,datum:d,colour:finite(cd?.v)?cd.v:null,colourDatum:cd||null,seriesId};
+  points.push(p);
+  if(!groups.has(seriesId))groups.set(seriesId,{id:seriesId,source,state:seriesState,label:(source||'Source not supplied')+(seriesState?' · '+seriesState:''),points:[],segments:[],ambiguous:0});
+  groups.get(seriesId).points.push(p);
+ }
+ const series=[...groups.values()].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);let ambiguous=0;
+ for(const s of series){
+  s.points.sort((a,b)=>a.x-b.x||String(a.row.id).localeCompare(String(b.row.id)));
+  const byX=new Map();for(const p of s.points){if(!byX.has(p.x))byX.set(p.x,[]);byX.get(p.x).push(p);}
+  const xs=[...byX.keys()].sort((a,b)=>a-b);s.ambiguous=xs.filter(x=>byX.get(x).length!==1).length;ambiguous+=s.ambiguous;
+  // Explicit opt-in only: lines indicate increasing-X order, not a fit or
+  // an inferred physical trajectory; duplicate X groups interrupt lines.
+  if(opt.connectXY===true)for(let i=1;i<xs.length;i++){const a=byX.get(xs[i-1]),b=byX.get(xs[i]);if(a.length===1&&b.length===1)s.segments.push([a[0],b[0]]);}
+ }
+ return {type:'xy',fixed:null,coordinate:xKey,xKey,xScale,xLabel:opt.xLabel||xKey,xUnit:opt.xUnit||'',xInteger:opt.xInteger===true,quantity,colourKey,scale,state,points,series,excluded,total:rows.length,ambiguous,domains:[extent(points.map(p=>p.xDisplay)),extent(points.map(p=>p.y))]};
+}
+
 function prepareChain(rows,opt={}){
+ if(opt.type==='xy')return prepareXY(rows,opt);
  const type=opt.type||'isotope',axes=chainAxes[type];
  if(!axes)throw Error('Unknown chain type');
  const coordinate=opt.coordinate||axes[0],fixed=type==='nz'?null:number(opt.fixed),scale=opt.scale||'linear',state=opt.state||'all',quantity=String(opt.quantity||''),colourKey=String(opt.colourKey||'');
@@ -147,8 +183,8 @@ function prepareChain(rows,opt={}){
 }
 function chainExportRows(chain,label='',unit='',hiddenSeries=[],colourContext={}){
  const hidden=new Set(hiddenSeries);
- const headers=['source','id','nuclide','state','Z','N','A','source_line','reference','source_kind','chain_type','chain_fixed','x_column','x_value','quantity','unit','value','sigma','value_raw','sigma_raw','value_extrapolated','sigma_extrapolated','uncertainty_basis','display_scale','colour_column','colour_unit','colour_value','colour_sigma','colour_value_raw','colour_sigma_raw','colour_value_extrapolated','colour_sigma_extrapolated','colour_uncertainty_basis','series_id','series_visible'];
- const rows=chain.series.flatMap(s=>s.points.map(p=>{const r=p.row,d=p.datum;return [r.source,r.id,r.label,r.state,r.Z,r.N,r.A,r.sourceLine||'',r.reference||'',r.sourceKind||'',chain.type,chain.fixed,chain.coordinate,p.x,label||chain.quantity,unit,d.v,d.s,d.rawV??String(d.v)+(d.estimated?'#':''),d.rawS??(d.s===null?'':String(d.s)+(d.sigmaEstimated?'#':'')),!!d.estimated,!!d.sigmaEstimated,d.basis,chain.scale,chain.colourKey?(colourContext.label||chain.colourKey):'',chain.colourKey?(colourContext.unit||''):'',p.colour,p.colourDatum?.s??null,p.colourDatum?.rawV??(p.colour===null?'':String(p.colour)+(p.colourDatum?.estimated?'#':'')),p.colourDatum?.rawS??(p.colourDatum?.s==null?'':String(p.colourDatum.s)+(p.colourDatum?.sigmaEstimated?'#':'')),p.colourDatum?!!p.colourDatum.estimated:null,p.colourDatum?!!p.colourDatum.sigmaEstimated:null,p.colourDatum?.basis||'',p.seriesId,!hidden.has(p.seriesId)];}));
+ const headers=['source','id','nuclide','state','Z','N','A','source_line','reference','source_kind','chain_type','chain_fixed','x_column','x_value','quantity','unit','value','sigma','value_raw','sigma_raw','value_extrapolated','sigma_extrapolated','uncertainty_basis','display_scale','colour_column','colour_unit','colour_value','colour_sigma','colour_value_raw','colour_sigma_raw','colour_value_extrapolated','colour_sigma_extrapolated','colour_uncertainty_basis','x_unit','x_sigma','x_value_raw','x_sigma_raw','x_value_extrapolated','x_sigma_extrapolated','x_uncertainty_basis','x_display_scale','series_id','series_visible'];
+ const rows=chain.series.flatMap(s=>s.points.map(p=>{const r=p.row,d=p.datum,xd=p.xDatum||datum(p.x,0,false,false,'Exact nuclear coordinate');return [r.source,r.id,r.label,r.state,r.Z,r.N,r.A,r.sourceLine||'',r.reference||'',r.sourceKind||'',chain.type,chain.fixed,chain.xLabel||chain.coordinate,p.x,label||chain.quantity,unit,d.v,d.s,d.rawV??String(d.v)+(d.estimated?'#':''),d.rawS??(d.s===null?'':String(d.s)+(d.sigmaEstimated?'#':'')),!!d.estimated,!!d.sigmaEstimated,d.basis,chain.scale,chain.colourKey?(colourContext.label||chain.colourKey):'',chain.colourKey?(colourContext.unit||''):'',p.colour,p.colourDatum?.s??null,p.colourDatum?.rawV??(p.colour===null?'':String(p.colour)+(p.colourDatum?.estimated?'#':'')),p.colourDatum?.rawS??(p.colourDatum?.s==null?'':String(p.colourDatum.s)+(p.colourDatum?.sigmaEstimated?'#':'')),p.colourDatum?!!p.colourDatum.estimated:null,p.colourDatum?!!p.colourDatum.sigmaEstimated:null,p.colourDatum?.basis||'',chain.xUnit||'',xd?.s??null,xd?.rawV??String(p.x)+(xd?.estimated?'#':''),xd?.rawS??(xd?.s==null?'':String(xd.s)+(xd.sigmaEstimated?'#':'')),!!xd?.estimated,!!xd?.sigmaEstimated,xd?.basis||'',chain.xScale||'linear',p.seriesId,!hidden.has(p.seriesId)];}));
  return {headers,rows};
 }
 
@@ -578,7 +614,7 @@ function figureRecipe(id,workspace){
 // Preserve exact numeric raw tokens, including negative values and # flags,
 // while protecting spreadsheet formula-like free text in all exported cells.
 function chainDelimited(table,sep=','){
- const raw=new Set(['value_raw','sigma_raw','colour_value_raw','colour_sigma_raw']),safeToken=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?#?$/;
+ const raw=new Set(['value_raw','sigma_raw','x_value_raw','x_sigma_raw','colour_value_raw','colour_sigma_raw']),safeToken=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?#?$/;
  const enc=(v,i)=>{if(v===null||v===undefined)return '';let s=String(v);if(typeof v==='string'&&/^[\t\r\n ]*[=+\-@]/.test(s)&&!(raw.has(table.headers[i])&&safeToken.test(s)))s="'"+s;return /["\r\n,\t]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
  return [table.headers,...table.rows].map(r=>r.map(enc).join(sep)).join('\r\n')+'\r\n';
 }
@@ -597,7 +633,7 @@ function migrateStudioChainSettings(raw){
 // Allow only explicitly public dataset IDs in a popup. Private rows stay in their original tab.
 function publicStudioSource(id){return typeof id==='string'&&(/^(ame|states)$/.test(id)||/^model:[A-Za-z0-9_-]{1,48}$/.test(id)||/^(example|compare):[A-Za-z0-9_]+\.csv$/.test(id));}
 function sanitizePopupSettings(settings){
- const out=Object.create(null),safeKey=/^(?:source|edition|[xyz](?:scale|min|max)?|colour|sizecol|weight|parity|measured|multi|common|extra[123]|active|mode|plane|histAxis|palette|marker|group|errorMode|bins|size|opacity|line|font|renderLimit|points|grid|axes|legend|selectedLabel|connect|gaps|dark|template|width|ratio|notation|showSigma|nz_gate|camera\.(?:(?:xy|xz|yz)\.)?(?:az|el|zoom|panX|panY)|ov-[a-z0-9]+|wall-(?:xy|xz|yz)|wall-mark-(?:xy|xz|yz)|bar-(?:xy|xz|yz)|side-mode-(?:xy|xz|yz)|side-(?:xy|xz|yz)|mark-(?:3d|walls|xy|xz|yz)|binMode|margin|titleVisible|heatOverlay|histMetric|histBase|sideMode|sideBasis|sideLegend|wallOffset|wallOpacity|wallPoints|histTiles|histMarkers|equalNuclear|barOrientation|exportView|plotHeight|sideHeight|sideLayout|zAspect|barWidth|barEdges|columnOpacity|autoMarker|overlayScale|overlayOpacity|magicGuides|highlightNuclide|class(?:Method|Count|Edges|Min|Max|Selection|Boundary|Colours)|workspaceMode|chain(?:Type|FixedZ|FixedN|FixedA|Coordinate|Quantity|Colour|ColourPalette|ColourMethod|ColourCount|ColourEdges|ColourMin|ColourMax|ColourBoundary|ColourBar|State|Scale|Measured|Connect|Gaps|Errors|Points|Legend|Names|Values|Sigma|XMin|XMax|YMin|YMax|Palette|Font|Size|Line|Dark|Grid|Ticks|TitleVisible)|magicGuide(?:Style|Width|Opacity)|colourStatistic|magicPointStyle|symbolLegend|legend(?:Flags|Errors|Highlights|Overlays|Walls|Missing|Quantity)|gate[12](?:Key|Kind|Min|Max)|stateGate|localNZ|nMin|nMax|zMin|zMax|aMin|aMax|sigmaKey|sigmaMax|composite|compositeLayout|compositeMain|composite-(?:xy|xz|yz)|layer-(?:dx|dy|scale|opacity|bg)-(?:main|xy|xz|yz)|label-[xy]-(?:main|xy|xz|yz)|wallIndependent|wallLabels|wall-(?:offset|opacity)-(?:xy|xz|yz)|side-(?:marker|size|opacity)-(?:xy|xz|yz)|labels-(?:xy|xz|yz)|autoLabelDensity|magicN|magicZ|referenceNZ|deltaGuide|deltaNZ|chainGuide|chainNumber|tickLabels|magicGuideLabels|magicPoints|nuclideLabels|labelNames|labelValues|labelUncertainty|labelBudget|highlightLabel|dragLayers|dragTarget|exportScreenLayout|sharedLegend|mainGeometry|layer-(?:width|height|order|font)-(?:main|xy|xz|yz)|wall-(?:size|line|shape|outline|front|label|label-x|label-y)-(?:xy|xz|yz))$/;
+ const out=Object.create(null),safeKey=/^(?:source|edition|[xyz](?:scale|min|max)?|colour|sizecol|weight|parity|measured|multi|common|extra[123]|active|mode|plane|histAxis|palette|marker|group|errorMode|bins|size|opacity|line|font|renderLimit|points|grid|axes|legend|selectedLabel|connect|gaps|dark|template|width|ratio|notation|showSigma|nz_gate|camera\.(?:(?:xy|xz|yz)\.)?(?:az|el|zoom|panX|panY)|ov-[a-z0-9]+|wall-(?:xy|xz|yz)|wall-mark-(?:xy|xz|yz)|bar-(?:xy|xz|yz)|side-mode-(?:xy|xz|yz)|side-(?:xy|xz|yz)|mark-(?:3d|walls|xy|xz|yz)|binMode|margin|titleVisible|heatOverlay|histMetric|histBase|sideMode|sideBasis|sideLegend|wallOffset|wallOpacity|wallPoints|histTiles|histMarkers|equalNuclear|barOrientation|exportView|plotHeight|sideHeight|sideLayout|zAspect|barWidth|barEdges|columnOpacity|autoMarker|overlayScale|overlayOpacity|magicGuides|highlightNuclide|class(?:Method|Count|Edges|Min|Max|Selection|Boundary|Colours)|workspaceMode|chain(?:Type|FixedZ|FixedN|FixedA|Coordinate|Quantity|XColumn|XScale|XYConnect|XYXMin|XYXMax|Colour|ColourPalette|ColourMethod|ColourCount|ColourEdges|ColourMin|ColourMax|ColourBoundary|ColourBar|State|Scale|Measured|Connect|Gaps|Errors|Points|Legend|Names|Values|Sigma|XMin|XMax|YMin|YMax|Palette|Font|Size|Line|Dark|Grid|Ticks|TitleVisible)|magicGuide(?:Style|Width|Opacity)|colourStatistic|magicPointStyle|symbolLegend|legend(?:Flags|Errors|Highlights|Overlays|Walls|Missing|Quantity)|gate[12](?:Key|Kind|Min|Max)|stateGate|localNZ|nMin|nMax|zMin|zMax|aMin|aMax|sigmaKey|sigmaMax|composite|compositeLayout|compositeMain|composite-(?:xy|xz|yz)|layer-(?:dx|dy|scale|opacity|bg)-(?:main|xy|xz|yz)|label-[xy]-(?:main|xy|xz|yz)|wallIndependent|wallLabels|wall-(?:offset|opacity)-(?:xy|xz|yz)|side-(?:marker|size|opacity)-(?:xy|xz|yz)|labels-(?:xy|xz|yz)|autoLabelDensity|magicN|magicZ|referenceNZ|deltaGuide|deltaNZ|chainGuide|chainNumber|tickLabels|magicGuideLabels|magicPoints|nuclideLabels|labelNames|labelValues|labelUncertainty|labelBudget|highlightLabel|dragLayers|dragTarget|exportScreenLayout|sharedLegend|mainGeometry|layer-(?:width|height|order|font)-(?:main|xy|xz|yz)|wall-(?:size|line|shape|outline|front|label|label-x|label-y)-(?:xy|xz|yz))$/;
  for(const [k,v] of Object.entries(settings||{}))if(safeKey.test(k)&&v!=null&&['string','number','boolean'].includes(typeof v)&&String(v).length<=256)out[k]=String(v);
  const privateSource=!publicStudioSource(out.source);
  if(privateSource){for(const k of Object.keys(out))if(!['edition','notation','showSigma','mode','plane','palette','marker','font','size','opacity','line','width','ratio','dark'].includes(k)&&!k.startsWith('wall-')&&!k.startsWith('side-'))delete out[k];out.source='ame';}
@@ -611,5 +647,5 @@ function popupSettingsURL(route,base,settings){
  u.searchParams.set('evaluation',safe.settings.edition);u.searchParams.set('studioSettings',JSON.stringify(safe.settings));return {url:u.href,privateSource:safe.privateSource};
 }
 
-return Object.freeze({migrateStudioChainSettings,figureFormatFields,validateFigureFormat,figureFormatText,readFigureFormat,figureRecipe,chainDelimited,chainAxes,chainState,prepareChain,chainExportRows,columnParts,columnCaption,nuclearPairs,nuclearPlane,histogramMetrics,histogramHeight,reorderPrepared,wallPosition,wallDomains,integerColumn,axisTicks,binAxis,numericGate,filterRecords,classIndex,colourMapping,mappedColor,classColour,applyClassGate,enabledPlanes,projectToPlane,publicStudioSource,sanitizePopupSettings,popupSettingsURL,finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,cssColourHex,nearest,uncertainty,compactUncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
+return Object.freeze({migrateStudioChainSettings,figureFormatFields,validateFigureFormat,figureFormatText,readFigureFormat,figureRecipe,chainDelimited,chainAxes,chainState,prepareChain,prepareXY,chainExportRows,columnParts,columnCaption,nuclearPairs,nuclearPlane,histogramMetrics,histogramHeight,reorderPrepared,wallPosition,wallDomains,integerColumn,axisTicks,binAxis,numericGate,filterRecords,classIndex,colourMapping,mappedColor,classColour,applyClassGate,enabledPlanes,projectToPlane,publicStudioSource,sanitizePopupSettings,popupSettingsURL,finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,cssColourHex,nearest,uncertainty,compactUncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
 });

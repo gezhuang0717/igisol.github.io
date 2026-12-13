@@ -336,7 +336,7 @@ const ta=mk('textarea',{rows:8,placeholder:'Z,N,A,nuclide,state,value,sigma,unit
 const editStatus=mk('p',{class:'zg-small ns-editor-status','data-studio-input-status':'',role:'status'});
 local.append(mk('small',{text:WL('Download the immutable example, or copy all currently loaded numeric input rows (not just visible points). Edit the local copy. Save inputs and the settings TXT separately or use the self-contained session. Raw CSV/TXT is for scientific re-import; open spreadsheet text fields as text.','下载原始示例，或复制全部已载入记录（不仅可见点）；编辑本地副本，分别保存数据和设置，或保存自包含会话。CSV/TXT 原始字段请按文本导入表格。','Lataa alkuperäinen tai kopioi kaikki ladatut rivit; muokkaa paikallista kopiota. Tallenna tiedot ja asetukset.','Original herunterladen oder alle geladenen Zeilen kopieren; lokale Kopie bearbeiten, Daten und Einstellungen speichern.','元データまたは全読み込み行をコピーし、ローカル編集。データと設定を保存。','Télécharger la source ou copier toutes les lignes; modifier la copie locale et enregistrer les données et réglages.')}),file,ta,editStatus);
 let draftOriginal='',draftMap=null,draftMapSource=null,draftLabel='',draftName='Local table',massInputRaw='';
-const axisKeys=['x','y','z','colour','sizecol','weight','extra1','extra2','extra3','chainQuantity','chainColour'];
+const axisKeys=['x','y','z','colour','sizecol','weight','extra1','extra2','extra3','chainQuantity','chainColour','chainXColumn'];
 const localText=(raw,name,label='')=>({...C.importTable(raw,name),inputRaw:raw,observableLabel:label,edition:'local',availability:'local copy',precision:'source',note:words('Local values; original evaluations are unchanged. Numeric columns can be X/Y/Z independently. Check provenance, units, state and uncertainty.','本地数据，原评价不变；检查来源、单位、核态和误差。')});
 function openEditor(){local.parentElement.open=true;local.parentElement.scrollIntoView({block:'nearest'});}
 function setDraft(raw,name,label='',map=null){
@@ -821,15 +821,22 @@ button('clear-my-data',t(58),reset,()=>{api.reset('import');if(values()==='mine'
 
 // Independent 1D workspace. Existing 3D controls remain mounted and retain values.
 const chainColourDefaults={chainColourPalette:'viridis',chainColourMethod:'continuous',chainColourCount:9,chainColourEdges:'',chainColourMin:'',chainColourMax:'',chainColourBoundary:'upper',chainColourBar:true};
-const chainDefaults={...chainColourDefaults,chainType:'isotope',chainFixedZ:50,chainFixedN:50,chainFixedA:100,chainCoordinate:'N',chainState:'all',chainScale:'linear',chainMeasured:false,chainConnect:true,chainGaps:false,chainErrors:true,chainPoints:true,chainLegend:true,chainNames:false,chainValues:false,chainSigma:true,chainXMin:'',chainXMax:'',chainYMin:'',chainYMax:'',chainHighlight:'',chainPalette:'accessible',chainFont:12,chainSize:4,chainLine:1.2,chainDark:false,chainGrid:true,chainTicks:true,chainTitleVisible:true};
-const chainKeys=['workspaceMode',...Object.keys(chainDefaults),'chainQuantity','chainColour'];
+const chainDefaults={...chainColourDefaults,chainType:'isotope',chainFixedZ:50,chainFixedN:50,chainFixedA:100,chainCoordinate:'N',chainState:'all',chainScale:'linear',chainXScale:'linear',chainXYConnect:false,chainMeasured:false,chainConnect:true,chainGaps:false,chainErrors:true,chainPoints:true,chainLegend:true,chainNames:false,chainValues:false,chainSigma:true,chainXMin:'',chainXMax:'',chainXYXMin:'',chainXYXMax:'',chainYMin:'',chainYMax:'',chainHighlight:'',chainPalette:'accessible',chainFont:12,chainSize:4,chainLine:1.2,chainDark:false,chainGrid:true,chainTicks:true,chainTitleVisible:true};
+const chainKeys=['workspaceMode',...Object.keys(chainDefaults),'chainQuantity','chainColour','chainXColumn'];
 let chainData=null,chainScene=null,chainPickIndex=-1,hiddenChainSeries=new Set();
 const disabled3D=new Map();
 const chainActive=()=>v('workspaceMode')==='chain1d';
 const CL={
  workspace:WL('Plot workspace','绘图工作区','Kuvaajatyötila','Diagramm-Arbeitsbereich','描画ワークスペース','Espace de tracé'),
  three:WL('3D / 2D Studio','三维 / 二维工作室','3D / 2D -studio','3D / 2D-Studio','3D / 2D スタジオ','Studio 3D / 2D'),
- one:WL('1D nuclear chains','一维核素链','1D-ydinketjut','1D-Nuklidketten','一次元核種鎖','Chaînes nucléaires 1D'),
+ one:WL('1D / X–Y plots and nuclear chains','一维 / X–Y 图及核素链','1D / X–Y-kuvaajat ja ydinketjut','1D / X–Y-Diagramme und Nuklidketten','1D / X–Y 図と核種鎖','Graphiques 1D / X–Y et chaînes nucléaires'),
+ xy:WL('General X–Y (two independent columns)','通用 X–Y（两个独立数值列）','Yleinen X–Y (kaksi saraketta)','Allgemein X–Y (zwei Spalten)','一般 X–Y（独立した二列）','X–Y général (deux colonnes)'),
+ xColumn:WL('X axis — numerical column','X 轴 — 数值列','X-akseli — numeerinen sarake','X-Achse — numerische Spalte','X 軸 — 数値列','Axe X — colonne numérique'),
+ yColumn:WL('Y axis — observable','Y 轴 — 物理量','Y-akseli — suure','Y-Achse — Messgröße','Y 軸 — 物理量','Axe Y — observable'),
+ xScale:WL('X axis scale','X 轴标度','X-akselin asteikko','X-Achsenskala','X 軸の尺度','Échelle X'),
+ xyConnect:WL('Join points in increasing X order','按 X 递增顺序连线','Yhdistä kasvavan X:n mukaan','Nach steigendem X verbinden','X 昇順に接続','Relier par X croissant'),
+ xyHint:WL('Select any two numerical columns. No Z column or nuclear identity is required. Lines are optional and follow increasing X; duplicate X records remain separate.','选择任意两个数值列，无需 Z 列或核素身份。可选连线按 X 递增排列；重复 X 记录保持独立。','Valitse kaksi numeerista saraketta. Z-saraketta ei tarvita.','Zwei numerische Spalten wählen. Keine Z-Spalte erforderlich.','任意の数値二列を選択。Z 列は不要。','Choisir deux colonnes numériques. Aucune colonne Z requise.'),
+ xyNone:WL('No matching X–Y records','无匹配 X–Y 记录','Ei vastaavia X–Y-tietueita','Keine passenden X–Y-Daten','該当する X–Y データなし','Aucune donnée X–Y correspondante'),
  type:WL('Chain type','核素链类型','Ketjutyyppi','Kettentyp','核種鎖の種類','Type de chaîne'),
  isotope:WL('Isotopic (fixed Z)','同位素链（固定 Z）','Isotooppiketju (Z vakio)','Isotopenkette (Z fest)','同位体鎖（Z 固定）','Isotopes (Z fixe)'),
  isotone:WL('Isotonic (fixed N)','同中子素链（固定 N）','Isotoniketju (N vakio)','Isotonenkette (N fest)','同中性子体鎖（N 固定）','Isotones (N fixe)'),
@@ -858,20 +865,22 @@ select('workspaceMode',CL.workspace,[['studio3d',CL.three],['chain1d',CL.one]],'
 quickGrid.insertBefore(control.workspaceMode.closest('label'),quickGrid.children[1]||null);
 const chainPanel=mk('section',{class:'ns-chain-panel ns-panel','data-studio-chain':''});chainPanel.hidden=true;quick.after(chainPanel);
 const chainSetup=mk('div',{class:'ns-grid'});chainPanel.append(mk('h4',{text:CL.one}),chainSetup);
-select('chainType',CL.type,[['isotope',CL.isotope],['isotone',CL.isotone],['isobar',CL.isobar],['nz','N = Z']],'isotope',chainSetup);
+select('chainType',CL.type,[['xy',CL.xy],['isotope',CL.isotope],['isotone',CL.isotone],['isobar',CL.isobar],['nz','N = Z']],'isotope',chainSetup);
 num('chainFixedZ','Z',50,0,350,1,chainSetup);num('chainFixedN','N',50,0,350,1,chainSetup);num('chainFixedA','A',100,1,700,1,chainSetup);
 select('chainCoordinate',CL.coordinate,[['N','N'],['A','A']],'N',chainSetup);
-select('chainQuantity',CL.quantity,[['','—']],'',chainSetup);
+select('chainXColumn',CL.xColumn,[['','—']],'',chainSetup);
+ select('chainQuantity',CL.yColumn,[['','—']],'',chainSetup);
+ select('chainXScale',CL.xScale,[['linear','Linear'],['log','Logarithmic'],['symlog','Symmetric log']],'linear',chainSetup);
  const chainColourLabel=WL('Independent numeric marker colour','独立数值颜色','Itsenäinen numeerinen merkkiväri','Unabhängige numerische Markerfarbe','独立数値マーカー色','Couleur numérique indépendante');
  const chainSeriesLabel=WL('Source / state colours','来源 / 核态颜色','Lähde / tilavärit','Quellen- / Zustandsfarben','出典・状態の色','Couleurs source / état');
  select('chainColour',chainColourLabel,[['',chainSeriesLabel]],'',chainSetup);
 select('chainState',CL.state,[['all',CL.all],['ground',CL.ground],['excited',CL.excited],['unknown',CL.unknown]],'all',chainSetup);
 select('chainScale',CL.scale,[['linear','Linear'],['log','Logarithmic'],['symlog','Symmetric log']],'linear',chainSetup);
 check('chainMeasured',CL.measured,false,chainSetup);
-chainPanel.append(mk('p',{class:'zg-small',text:CL.hint}));
+const chainHint=mk('p',{class:'zg-small',text:CL.hint});chainPanel.append(chainHint);
 const chainAppearance=mk('details',{class:'ns-controls'});chainAppearance.append(mk('summary',{text:localized('Appearance and markers')}));const ca=mk('div',{class:'ns-grid'});chainAppearance.append(ca);chainPanel.append(chainAppearance);
-for(const [k,l,val] of [['chainConnect',words('Connect points','连接数据点'),true],['chainGaps',CL.gaps,false],['chainErrors',words('Error bars','误差棒'),true],['chainPoints',words('Show points','显示数据点'),true],['chainLegend',words('Show scientific legend','显示科研图例'),true],['chainNames',words('Show nuclide names','显示核素名'),false],['chainValues',words('Show numerical values','显示数值'),false],['chainSigma',words('Show label uncertainty','显示标签误差'),true],['chainDark',words('Dark plot','深色图形'),false],['chainGrid',words('Grid','网格'),true],['chainTicks',words('Show axis tick labels','显示坐标刻度'),true],['chainTitleVisible',words('Show title','显示标题'),true]])check(k,l,val,ca);
-for(const [k,l] of [['chainXMin','X min'],['chainXMax','X max'],['chainYMin','Y min'],['chainYMax','Y max']])textField(ca,k,l,'',32);
+for(const [k,l,val] of [['chainXYConnect',CL.xyConnect,false],['chainConnect',words('Connect points','连接数据点'),true],['chainGaps',CL.gaps,false],['chainErrors',words('Error bars','误差棒'),true],['chainPoints',words('Show points','显示数据点'),true],['chainLegend',words('Show scientific legend','显示科研图例'),true],['chainNames',words('Show nuclide names','显示核素名'),false],['chainValues',words('Show numerical values','显示数值'),false],['chainSigma',words('Show label uncertainty','显示标签误差'),true],['chainDark',words('Dark plot','深色图形'),false],['chainGrid',words('Grid','网格'),true],['chainTicks',words('Show axis tick labels','显示坐标刻度'),true],['chainTitleVisible',words('Show title','显示标题'),true]])check(k,l,val,ca);
+for(const [k,l] of [['chainXMin',words('Chain coordinate min','核素链坐标下限')],['chainXMax',words('Chain coordinate max','核素链坐标上限')],['chainXYXMin',words('X observable min','X 物理量下限')],['chainXYXMax',words('X observable max','X 物理量上限')],['chainYMin','Y min'],['chainYMax','Y max']])textField(ca,k,l,'',32);
 textField(ca,'chainHighlight',words('Highlight nuclide','高亮核素'),' ',100);set('chainHighlight','');
 select('chainPalette',words('Colour palette','颜色方案'),Object.keys(C.palettes).map(k=>[k,k]),'accessible',ca);
 num('chainFont',words('Font size','字体大小'),12,9,24,1,ca);num('chainSize',words('Marker size','标记大小'),4,1,14,.2,ca);num('chainLine',words('Line width','线宽'),1.2,.3,5,.1,ca);
@@ -891,11 +900,14 @@ const chainSeriesDetails=mk('details',{class:'ns-controls'}),chainSeriesList=mk(
 chainSeriesDetails.append(mk('summary',{text:CL.series}));button('chain-show-all',CL.showAll,chainSeriesDetails,()=>{hiddenChainSeries.clear();scheduleRender();});chainSeriesDetails.append(chainSeriesList);chainPanel.append(chainSeriesDetails);
 const chainInspect=mk('div',{class:'ns-detail','data-studio-chain-detail':''}),chainRecord=select('chainRecord',CL.record,[['','—']],'',chainInspect),chainDetail=mk('p',{'aria-live':'polite'});chainInspect.append(chainDetail);chainPanel.append(chainInspect);
 function syncChainType(){
- const type=v('chainType'),axes=C.chainAxes[type]||C.chainAxes.isotope,prior=v('chainCoordinate');opts(control.chainCoordinate,axes.map(k=>[k,k]),axes.includes(prior)?prior:axes[0]);
+ const type=v('chainType'),generic=type==='xy',axes=C.chainAxes[type]||C.chainAxes.isotope,prior=v('chainCoordinate');if(!generic)opts(control.chainCoordinate,axes.map(k=>[k,k]),axes.includes(prior)?prior:axes[0]);
+ for(const k of ['chainCoordinate','chainConnect','chainGaps','chainXMin','chainXMax'])control[k].disabled=generic;
+ for(const k of ['chainXColumn','chainXScale','chainXYConnect','chainXYXMin','chainXYXMax'])control[k].disabled=!generic;
+ chainHint.textContent=generic?CL.xyHint:CL.hint;
  for(const [k,t] of [['chainFixedZ','isotope'],['chainFixedN','isotone'],['chainFixedA','isobar']])control[k].disabled=type!==t;
  for(const k of Object.keys(chainColourDefaults))control[k].disabled=!v('chainColour');
  control.chainColourEdges.disabled=!v('chainColour')||v('chainColourMethod')!=='manual';control.chainColourBoundary.disabled=control.chainColourEdges.disabled;control.chainColourCount.disabled=!v('chainColour')||!['equal','quantile','zero'].includes(v('chainColourMethod'));
- control.chainGaps.disabled=!on('chainConnect');control.chainSigma.disabled=!on('chainValues')||root.dataset.uncertaintyVisible==='false';
+ control.chainGaps.disabled=generic||!on('chainConnect');control.chainSigma.disabled=!on('chainValues')||root.dataset.uncertaintyVisible==='false';
 }
 function syncWorkspaceUI(){
  const active=chainActive();syncFormatOptions();host.dataset.studioWorkspace=active?'chain1d':'studio3d';chainPanel.hidden=!active;plotHost.hidden=active;detail.hidden=active;detailBar.hidden=active;
@@ -909,28 +921,28 @@ function syncWorkspaceUI(){
  syncChainType();shortcutBar.hidden=active;if(!active)syncModeControls();
 }
 function chainOptions(){
- const type=v('chainType'),q=col(v('chainQuantity')),c=col(v('chainColour'));
+ const type=v('chainType'),q=col(v('chainQuantity')),c=col(v('chainColour')),x=col(v('chainXColumn'));
  const colourConfig={method:v('chainColourMethod'),count:v('chainColourCount'),edges:v('chainColourEdges'),lo:v('chainColourMin'),hi:v('chainColourMax'),boundary:v('chainColourBoundary')};
- return {type,fixed:type==='isotope'?v('chainFixedZ'):type==='isotone'?v('chainFixedN'):v('chainFixedA'),coordinate:v('chainCoordinate'),quantity:v('chainQuantity'),colourKey:v('chainColour'),numericPalette:v('chainColourPalette'),colourConfig,colourLabel:v('chainColour')?label(v('chainColour')):'',colourUnit:c.unit||'',colourBar:on('chainColourBar'),scale:v('chainScale'),state:v('chainState'),measured:on('chainMeasured'),connectGaps:on('chainGaps')&&on('chainConnect'),xMin:v('chainXMin'),xMax:v('chainXMax'),yMin:v('chainYMin'),yMax:v('chainYMax'),quantityLabel:displayColumn(q),unit:q.unit||'',connect:on('chainConnect'),errors:on('chainErrors'),points:on('chainPoints'),legend:on('chainLegend'),labelNames:on('chainNames'),labelValues:on('chainValues'),labelSigma:on('chainSigma')&&root.dataset.uncertaintyVisible!=='false',notation:root.dataset.uncertaintyNotation||'plusminus',highlight:v('chainHighlight'),palette:v('chainPalette'),font:cap('chainFont',12,9,24),size:cap('chainSize',4,1,14),line:cap('chainLine',1.2,.3,5),dark:on('chainDark'),grid:on('chainGrid'),tickLabels:on('chainTicks'),titleVisible:on('chainTitleVisible'),hiddenSeries:[...hiddenChainSeries],emptyText:CL.none,flagLegend:CL.flag,duplicateLegend:CL.duplicate};
+ return {type,fixed:type==='isotope'?v('chainFixedZ'):type==='isotone'?v('chainFixedN'):v('chainFixedA'),coordinate:v('chainCoordinate'),xKey:v('chainXColumn'),xScale:v('chainXScale'),xLabel:displayColumn(x),xUnit:x.unit||'',xInteger:C.integerColumn(x.key,x.label),connectXY:on('chainXYConnect'),quantity:v('chainQuantity'),colourKey:v('chainColour'),numericPalette:v('chainColourPalette'),colourConfig,colourLabel:v('chainColour')?label(v('chainColour')):'',colourUnit:c.unit||'',colourBar:on('chainColourBar'),scale:v('chainScale'),state:v('chainState'),measured:on('chainMeasured'),connectGaps:on('chainGaps')&&on('chainConnect'),xMin:v(type==='xy'?'chainXYXMin':'chainXMin'),xMax:v(type==='xy'?'chainXYXMax':'chainXMax'),yMin:v('chainYMin'),yMax:v('chainYMax'),quantityLabel:displayColumn(q),unit:q.unit||'',connect:type==='xy'?on('chainXYConnect'):on('chainConnect'),errors:on('chainErrors'),points:on('chainPoints'),legend:on('chainLegend'),labelNames:on('chainNames'),labelValues:on('chainValues'),labelSigma:on('chainSigma')&&root.dataset.uncertaintyVisible!=='false',notation:root.dataset.uncertaintyNotation||'plusminus',highlight:v('chainHighlight'),palette:v('chainPalette'),font:cap('chainFont',12,9,24),size:cap('chainSize',4,1,14),line:cap('chainLine',1.2,.3,5),dark:on('chainDark'),grid:on('chainGrid'),tickLabels:on('chainTicks'),titleVisible:on('chainTitleVisible'),hiddenSeries:[...hiddenChainSeries],emptyText:type==='xy'?CL.xyNone:CL.none,flagLegend:CL.flag,duplicateLegend:CL.duplicate};
 }
 function chainInspectRecord(i){
  chainPickIndex=Number.isInteger(i)&&i>=0&&i<(chainData?.points.length||0)?i:-1;set('chainRecord',chainPickIndex<0?'':String(chainPickIndex));
- const p=chainData?.points[chainPickIndex];chainDetail.textContent=p?[p.row.label,p.row.state?'['+p.row.state+']':'',p.row.source,p.row.reference,p.row.id,chainData.coordinate+' = '+p.x,label(chainData.quantity)+': '+formatD(p.datum,label(chainData.quantity),true),p.datum.basis,chainData.colourKey?label(chainData.colourKey)+': '+formatD(p.colourDatum,label(chainData.colourKey),true):''].filter(Boolean).join(' · '):CL.record;
+ const p=chainData?.points[chainPickIndex];chainDetail.textContent=p?[p.row.label,p.row.state?'['+p.row.state+']':'',p.row.source,p.row.reference,p.row.id,chainData.type==='xy'?label(chainData.xKey)+': '+formatD(p.xDatum,label(chainData.xKey),true):chainData.coordinate+' = '+p.x,label(chainData.quantity)+': '+formatD(p.datum,label(chainData.quantity),true),p.datum.basis,chainData.colourKey?label(chainData.colourKey)+': '+formatD(p.colourDatum,label(chainData.colourKey),true):''].filter(Boolean).join(' · '):CL.record;
 }
 chainRecord.onchange=()=>chainInspectRecord(chainRecord.value===''?-1:Number(chainRecord.value));
 chainCanvas.onclick=e=>{if(!chainScene)return;const b=chainCanvas.getBoundingClientRect(),p=R.hitTest(chainScene,(e.clientX-b.left)*chainScene.width/b.width,(e.clientY-b.top)*chainScene.height/b.height,18)?.point;chainInspectRecord(p?chainData.points.indexOf(p):-1);};
 function renderChain(){
  if(!chainActive()||!dataset||loading||dirty)return;syncChainType();
  try{
-  const o=chainOptions(),gate=root.zgGetCoordinateGate?.(),all=dataset.rows||[],rows=gate?.enabled?all.filter(r=>Number.isSafeInteger(r.Z)&&Number.isSafeInteger(r.N)&&window.ZGChainPlot.inCoordinateGate(gate,r.Z,r.N)):all;
+  const o=chainOptions(),gate=root.zgGetCoordinateGate?.(),all=dataset.rows||[],nuclear=all.some(r=>Number.isSafeInteger(r.Z)&&Number.isSafeInteger(r.N)&&r.A===r.Z+r.N),gateActive=!!gate?.enabled&&(o.type!=='xy'||nuclear),rows=gateActive?all.filter(r=>Number.isSafeInteger(r.Z)&&Number.isSafeInteger(r.N)&&r.A===r.Z+r.N&&window.ZGChainPlot.inCoordinateGate(gate,r.Z,r.N)):all;
   chainData=C.prepareChain(rows,o);
   const w=Math.max(300,Math.round(chainCanvas.getBoundingClientRect().width)||960),h=Math.max(380,Math.round(w*.48)),dpr=Math.min(2,window.devicePixelRatio||1);
   chainScene=R.buildChain(chainData,o,w,h);chainCanvas.width=Math.round(chainScene.width*dpr);chainCanvas.height=Math.round(chainScene.height*dpr);chainCanvas.style.aspectRatio=chainScene.width+' / '+chainScene.height;R.canvas(chainScene,chainCanvas.getContext('2d'),dpr);
   const focus=document.activeElement?.dataset?.chainSeriesId;
   chainSeriesList.replaceChildren(...chainScene.series.map(s=>{const box=mk('input',{type:'checkbox',checked:s.visible,'data-chain-series-id':s.id}),l=mk('label',{class:'ns-check'},[box,document.createTextNode(s.label+' ('+s.count+')')]);box.onchange=()=>{if(box.checked)hiddenChainSeries.delete(s.id);else hiddenChainSeries.add(s.id);scheduleRender();};if(focus===s.id)queueMicrotask(()=>box.focus());return l;}));
   opts(chainRecord,[['','—'],...chainData.points.map((p,i)=>[String(i),p.row.label+' ['+(p.row.state||'?')+'] · '+p.row.source+' · '+p.row.id])],String(chainPickIndex));chainInspectRecord(chainPickIndex);
-  chainStatus.textContent=chainData.points.length+' / '+all.length+' · '+chainScene.rendered+' visible · '+chainData.series.length+' series · '+chainScene.errorBars+' σ bars · '+chainScene.skippedErrors+' invalid log error intervals · '+chainData.ambiguous+' repeated coordinates'+(gate?.enabled?' · shared N/Z gate active':'');
-  chainCanvas.dataset.chainPoints=String(chainData.points.length);chainCanvas.dataset.chainRendered=String(chainScene.rendered);chainCanvas.dataset.chainSegments=String(chainScene.segments);chainCanvas.dataset.chainErrorBars=String(chainScene.errorBars);chainCanvas.dataset.chainDomain=JSON.stringify(chainScene.domains);chainCanvas.dataset.chainSeries=String(chainData.series.length);chainCanvas.dataset.chainColourMissing=String(chainScene.colourMissing);chainCanvas.dataset.chainColourFlagged=String(chainScene.colourFlagged);chainCanvas.dataset.chainColourDomain=JSON.stringify(chainScene.colourBar?.domain||null);chainCanvas.dataset.chainColourMethod=chainScene.colourBar?.mapping?.method||'';chainCanvas.dataset.chainColourClasses=String(chainScene.colourBar?.mapping?.method&&chainScene.colourBar.mapping.method!=='continuous'?chainScene.colourBar.mapping.edges.length+1:0);chainCanvas.dataset.chainExcluded=JSON.stringify(chainData.excluded);
+  chainStatus.textContent=chainData.points.length+' / '+all.length+' · '+chainScene.rendered+' visible · '+chainData.series.length+' series · '+chainScene.errorBars+' σ bars · '+chainScene.skippedErrors+' invalid log error intervals · '+chainData.ambiguous+' repeated coordinates'+(gateActive?' · shared N/Z gate active':'');
+  chainCanvas.dataset.chainPoints=String(chainData.points.length);chainCanvas.dataset.chainRendered=String(chainScene.rendered);chainCanvas.dataset.chainSegments=String(chainScene.segments);chainCanvas.dataset.chainErrorBars=String(chainScene.errorBars);chainCanvas.dataset.chainXErrorBars=String(chainScene.xErrorBars||0);chainCanvas.dataset.chainYErrorBars=String(chainScene.yErrorBars||0);chainCanvas.dataset.chainType=chainData.type;chainCanvas.dataset.chainXColumn=chainData.coordinate;chainCanvas.dataset.chainYColumn=chainData.quantity;chainCanvas.dataset.chainDomain=JSON.stringify(chainScene.domains);chainCanvas.dataset.chainSeries=String(chainData.series.length);chainCanvas.dataset.chainColourMissing=String(chainScene.colourMissing);chainCanvas.dataset.chainColourFlagged=String(chainScene.colourFlagged);chainCanvas.dataset.chainColourDomain=JSON.stringify(chainScene.colourBar?.domain||null);chainCanvas.dataset.chainColourMethod=chainScene.colourBar?.mapping?.method||'';chainCanvas.dataset.chainColourClasses=String(chainScene.colourBar?.mapping?.method&&chainScene.colourBar.mapping.method!=='continuous'?chainScene.colourBar.mapping.edges.length+1:0);chainCanvas.dataset.chainExcluded=JSON.stringify(chainData.excluded);
   host.dataset.studioPoints=String(chainData.points.length);host.dataset.studioRendered=String(chainScene.rendered);host.dataset.studioBins='0';host.dataset.studioPanels='1';host.dataset.studioMode='chain1d';host.dataset.studioPlane='1d';host.dataset.studioPhase='complete';host.dataset.studioRevision=String(Number(host.dataset.studioRevision||0)+1);host.dataset.studioGate=root.dataset.nzGate||'';host.dataset.studioProjections='';
   state(chainData.points.length?'ready':'empty',CL.one);setModeHint();
  }catch(e){chainData=null;chainScene=null;chainCanvas.getContext('2d')?.clearRect(0,0,chainCanvas.width,chainCanvas.height);chainStatus.textContent=String(e?.message||e);host.dataset.studioPoints='0';host.dataset.studioRendered='0';state('error',chainStatus.textContent);}
@@ -950,7 +962,8 @@ function exportChain(format){
 }
 control.workspaceMode.onchange=()=>{syncWorkspaceUI();chainPickIndex=-1;requestRefresh();};
 control.chainType.onchange=()=>{syncChainType();chainPickIndex=-1;scheduleRender();};
-control.chainQuantity.onchange=()=>{chainPickIndex=-1;requestRefresh();};
+control.chainQuantity.onchange=()=>{if(v('chainType')==='xy'){set('chainYMin','');set('chainYMax','');set('chainScale','linear');}chainPickIndex=-1;requestRefresh();};
+ control.chainXColumn.onchange=()=>{set('chainXYXMin','');set('chainXYXMax','');set('chainXScale','linear');chainPickIndex=-1;requestRefresh();};
  control.chainColour.onchange=()=>{for(const [k,x] of Object.entries(chainColourDefaults))set(k,x);syncChainType();chainPickIndex=-1;requestRefresh();};
 for(const k of Object.keys(chainDefaults).filter(k=>k!=='chainType'))control[k].onchange=()=>{syncChainType();chainPickIndex=-1;scheduleRender();};
 
@@ -1032,13 +1045,13 @@ function clearFilters(){for(const k of ['xmin','xmax','ymin','ymax','zmin','zmax
 function resetStyle(){resetComposite();resetColourConfig();set('symbolLegend',false);for(const k of ['legendFlags','legendErrors','legendHighlights','legendOverlays','legendWalls','legendMissing'])set(k,true);set('legendQuantity',false);set('magicPointStyle','outline');set('magicGuideStyle','dashed');set('magicGuideWidth',.75);set('magicGuideOpacity',.70);set('suppressNuclideLabels','');set('customAnnotation','');set('showRowNotes',false);set('labelNames',true);set('labelUncertainty',true);root.zgSetUncertaintyDisplay?.(true,'plusminus');for(const k of ['mode','plane','palette','marker','size','opacity','line','font','bins','renderLimit','margin','binMode'])set(k,defaults[k]);for(const k of ['points','grid','axes','legend','selectedLabel','tickLabels','highlightLabel','magicGuideLabels'])set(k,true);for(const k of ['connect','gaps','dark','magicPoints','nuclideLabels','labelValues'])set(k,false);set('labelBudget',24);set('template','custom');set('width',2400);set('ratio',1.7);set('titleVisible',true);set('equalNuclear',true);set('exportView','main');set('heatOverlay',false);for(const q of ['xy','xz','yz']){set('side-'+q,false);set('wall-'+q,false);set('mark-'+q,true);set('wall-mark-'+q,true);set('bar-'+q,true);set('labels-'+q,true);set('side-mode-'+q,'inherit');}set('mark-3d',true);set('mark-walls',true);for(const [k,x] of Object.entries({histMetric:'count',histBase:'xy',histTiles:false,histMarkers:false,sideBasis:'axes',sideMode:'scatter',sideLegend:true,wallOffset:0,wallOpacity:.38,wallPoints:true,barOrientation:'horizontal'}))set(k,x);for(const [k,x] of Object.entries({plotHeight:560,sideHeight:480,sideLayout:'wide',zAspect:.85,barWidth:.84,columnOpacity:.98,barEdges:true,autoMarker:true,overlayScale:.65,overlayOpacity:.75,magicGuides:false,highlightNuclide:''}))set(k,x);set('histAxis',2);set('errorMode','selected');set('group','Z');resetCameras();}
 function selections(){return [v('x'),v('y'),v('z')];}
 function enabledExtras(){return on('multi')?[v('extra1'),v('extra2'),v('extra3')].filter(k=>k&&k!==v('z')):[];}
-function allKeys(){return [...new Set(selections().concat(enabledExtras(),v('colour'),v('sizecol'),v('weight'),v('chainQuantity'),v('chainColour')).filter(Boolean))];}
+function allKeys(){return [...new Set(selections().concat(enabledExtras(),v('colour'),v('sizecol'),v('weight'),v('chainQuantity'),v('chainColour'),v('chainXColumn')).filter(Boolean))];}
 function activeOverlays(){return overlayKeys.map(x=>x[0]).filter(k=>on('ov-'+k));}
 function cols(){return dataset?.columns||[];}
 function col(k){return cols().find(c=>c.key===k)||{key:k,label:k,unit:''};}
 function displayColumn(c){const raw=c.label,name=c.unit&&raw.endsWith(' ['+c.unit+']')?raw.slice(0,-c.unit.length-3):c.unit&&raw.endsWith(' ('+c.unit+')')?raw.slice(0,-c.unit.length-3):raw,q=dataset?.observableLabel||'Observable',edition=dataset?.rows?.find(r=>r.referenceEdition)?.referenceEdition||'AME';return name==='value'&&dataset?.observableLabel?q:name==='ame_value'?edition+' · '+q:name==='ame_value_sigma'?'σ('+edition+' · '+q+')':name==='original_value'?words('Saved original','保存的原值')+' · '+q:name==='delta'?words('New − reference','新值 − 基准')+' · '+q:name==='stencil_shift'?words('Same-stencil shift','相同质量组合差值')+' · '+q:name==='baseline_value'?words('Original input','原输入')+' · '+q:name==='sigma'&&dataset?.observableLabel?'σ('+q+')':C.columnParts(name,c.unit).name;}
 function label(k){const c=col(k);return C.columnCaption(displayColumn(c),c.unit,true);}
-function populateColumns(columns,resetAxes=false,priorChainColumn=null,priorChainColour=null){
+function populateColumns(columns,resetAxes=false,priorChainColumn=null,priorChainColour=null,priorChainX=null){
  const choices=columns.map(c=>[c.key,C.columnCaption(displayColumn(c),c.unit,true)]);
  if(!choices.length)throw Error('No columns available');
  const previous=Object.fromEntries(axisKeys.map(k=>[k,v(k)]));
@@ -1050,6 +1063,9 @@ function populateColumns(columns,resetAxes=false,priorChainColumn=null,priorChai
  const compatible=priorChainColumn?columns.find(c=>c.label===priorChainColumn.label&&(c.unit||'')===(priorChainColumn.unit||''))?.key:null;
  const chainKey=!resetAxes&&has(previous.chainQuantity)?previous.chainQuantity:compatible||defZ;
  opts(control.chainQuantity,choices,chainKey);
+ const compatibleX=priorChainX?columns.find(c=>c.label===priorChainX.label&&(c.unit||'')===(priorChainX.unit||''))?.key:null;
+ opts(control.chainXColumn,choices,!resetAxes&&has(previous.chainXColumn)?previous.chainXColumn:compatibleX||defX);
+ if(resetAxes&&priorChainX&&!compatibleX){set('chainXYXMin','');set('chainXYXMax','');set('chainXScale','linear');}
  const compatibleColour=priorChainColour?columns.find(c=>c.label===priorChainColour.label&&(c.unit||'')===(priorChainColour.unit||''))?.key:null;
  opts(control.chainColour,[['',chainSeriesLabel],...choices],!resetAxes&&has(previous.chainColour)?previous.chainColour:compatibleColour||'');
  if(resetAxes&&priorChainColour&&!compatibleColour)for(const [k,x] of Object.entries(chainColourDefaults))set(k,x);
@@ -1133,13 +1149,13 @@ async function loadComparison(id){
 }
 
 async function changeSource(resetAxes=true){
- const priorChainColumn=dataset?.columns?.find(c=>c.key===v('chainQuantity')),priorChainColour=dataset?.columns?.find(c=>c.key===v('chainColour'));const token=++seq,id=values();loading=true;host.dataset.studioPhase='source';state('loading',sourceLabel());selected=null;selectedBin=null;prepared=[];scenes=[];plotHost.replaceChildren();
+ const priorChainColumn=dataset?.columns?.find(c=>c.key===v('chainQuantity')),priorChainColour=dataset?.columns?.find(c=>c.key===v('chainColour')),priorChainX=dataset?.columns?.find(c=>c.key===v('chainXColumn'));const token=++seq,id=values();loading=true;host.dataset.studioPhase='source';state('loading',sourceLabel());selected=null;selectedBin=null;prepared=[];scenes=[];plotHost.replaceChildren();
  try{
   if(id==='local'){if(!localData)throw Error('Apply a local table first');dataset=localData;}
   else if(id.startsWith('example:')||id.startsWith('compare:')){const d=await (id.startsWith('compare:')?loadComparison(id):loadExample(id));if(token!==seq)return;dataset=d;}
   else dataset={columns:api.columns(id),rows:[],source:id};
   if(token!==seq)return;
-  dataset={...dataset,selectionId:id};if(resetAxes)for(const q of layerIds)for(const a of ['x','y','z'])set('axis-caption-'+q+'-'+a,'');populateColumns(dataset.columns,resetAxes,priorChainColumn,priorChainColour);loading=false;await refresh();
+  dataset={...dataset,selectionId:id};if(resetAxes)for(const q of layerIds)for(const a of ['x','y','z'])set('axis-caption-'+q+'-'+a,'');populateColumns(dataset.columns,resetAxes,priorChainColumn,priorChainColour,priorChainX);loading=false;await refresh();
  }catch(e){if(token===seq)fail(e);}
 }
 async function refresh(){
@@ -1371,7 +1387,7 @@ function saveSettings(portable=false){
  if(selected?.row){const row=selected.row;pairs.push(['selected_point',JSON.stringify({id:row.id,source:row.source,state:row.state,Z:row.Z,N:row.N,A:row.A})]);}
  if(portable){
   const s=inputSnapshot();
-  for(const pair of pairs){if(pair[0]==='source')pair[1]='local';else if(axisKeys.includes(pair[0])&&pair[1]){const k=s.map[pair[1]];if(!k){if(['x','y','z'].includes(pair[0])||pair[0]==='chainQuantity'&&chainActive())throw Error('Cannot freeze missing axis '+pair[0]);pair[1]='';}else pair[1]=k;}}
+  for(const pair of pairs){if(pair[0]==='source')pair[1]='local';else if(axisKeys.includes(pair[0])&&pair[1]){const k=s.map[pair[1]];if(!k){if(!chainActive()&&['x','y','z'].includes(pair[0])||chainActive()&&(pair[0]==='chainQuantity'||pair[0]==='chainXColumn'&&v('chainType')==='xy'))throw Error('Cannot freeze missing axis '+pair[0]);pair[1]='';}else pair[1]=k;}}
   pairs.push(['local_table','TABLE\n'+s.text],['local_source_name',dataset.source||sourceLabel()],['local_observable_label',dataset.observableLabel||'']);
  }else if(values()==='local'&&localData&&localRaw)pairs.push(['local_table','TABLE\n'+localRaw],['local_source_name',localData.source||'Local table'],['local_observable_label',localData.observableLabel||'']);
  if(massInputRaw||massText.value)pairs.push(['mass_input_table','TABLE\n'+massText.value],['applied_mass_input_table','TABLE\n'+massInputRaw]);
@@ -1401,7 +1417,7 @@ async function restoreSettings(text){
  for(const [k,value] of Object.entries({suppressNuclideLabels:'',customAnnotation:'',showRowNotes:false,massQuantity:'s2n',massCohort:'all',comparisonView:'value'}))if(!map.has(k))set(k,value);
  for(const [k,x] of Object.entries(chainDefaults))if(!map.has(k))set(k,x);
  if(!map.has('chainColour'))set('chainColour','');
- if(map.has('chainType')&&Object.hasOwn(C.chainAxes,map.get('chainType')))set('chainType',map.get('chainType'));syncChainType();
+ if(map.has('chainType')&&(map.get('chainType')==='xy'||Object.hasOwn(C.chainAxes,map.get('chainType'))))set('chainType',map.get('chainType'));syncChainType();
  hiddenChainSeries=new Set();if(map.has('chain_hidden_series')){const ids=JSON.parse(map.get('chain_hidden_series'));if(!Array.isArray(ids)||ids.length>5000||ids.some(x=>typeof x!=='string'||x.length>1000))throw Error('Invalid saved chain series');hiddenChainSeries=new Set(ids);}
  for(const k of settingsKeys){if(k==='source'||k==='active'||!map.has(k))continue;const a=control[k],value=map.get(k);if(a.type==='checkbox'){if(['true','false'].includes(value))set(k,value==='true');}else if(a.tagName==='SELECT'){if([...a.options].some(o=>o.value===value))set(k,value);}else if(['classEdges','classMin','classMax','classColours','chainColourEdges','chainColourMin','chainColourMax'].includes(k))set(k,value.slice(0,250));else if(k.startsWith('axis-caption-'))set(k,value.slice(0,100));else if(['highlightNuclide','suppressNuclideLabels','customAnnotation','chainHighlight'].includes(k))set(k,value.slice(0,k==='chainHighlight'?100:k==='customAnnotation'?120:512));else if(value===''||C.number(value)!==null)set(k,value);}
  const raw=Object.fromEntries(['az','el','zoom','panX','panY'].map(k=>[k,C.number(map.get('camera.'+k))]));camera=C.validatedSettings({camera:raw},[]).camera;for(const q of ['xy','xz','yz'])sideCameras[q]=C.validatedSettings({camera:Object.fromEntries(['az','el','zoom','panX','panY'].map(k=>[k,C.number(map.get('camera.'+q+'.'+k))]))},[]).camera;syncCamera();
@@ -1457,7 +1473,7 @@ async function init(){
 
 host.addEventListener('toggle',()=>{if(host.open){if(!ready)init();else if(!(chainActive()?chainData:prepared.length)&&!loading)changeSource(false);else scheduleRender();}});
 new MutationObserver(()=>{if(host.open&&!ready)init();}).observe(root,{attributes:true,attributeFilter:['data-chart-ready']});
-syncWorkspaceUI();host.dataset.studioVersion='20261213-r12.9-synchronized';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
+syncWorkspaceUI();host.dataset.studioVersion='20261213-r13.0-synchronized';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
 if(host.open)init();
 }
 function start(){try{mountStudio();}catch(e){const h=document.querySelector('[data-nc-studio]');if(h){h.dataset.studioState='error';h.dataset.studioPhase='mount';h.dataset.studioError=String(e?.message||e);const p=h.querySelector('[data-studio-content]');if(p)p.textContent='Nuclear Studio initialization failed: '+h.dataset.studioError;}console.error('Nuclear Studio mount:',e);}}

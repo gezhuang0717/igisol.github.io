@@ -1,0 +1,25 @@
+{
+  "release": "20261213-r13.0-two-axis",
+  "base": "db8a374299c2003d3a4f268f132ac584a62587ca",
+  "scope": "Direct V8 replay of eight existing and new scientific/renderer/UI regression files, three iterations; no browser execution claimed",
+  "iterations": 3,
+  "test_invocations": 102,
+  "assertions": 3126,
+  "failures": [],
+  "files": [
+    "tests/nuclear_3d_r128_chain_core.test.cjs",
+    "tests/nuclear_3d_r128_chain_render.test.cjs",
+    "tests/nuclear_3d_r128_ui_contract.test.cjs",
+    "tests/nuclear_3d_r128_format.test.cjs",
+    "tests/nuclear_3d_r128_chain_colour.test.cjs",
+    "tests/nuclear_3d_r129_migration.test.cjs",
+    "tests/nuclear_3d_r129_floor.test.cjs",
+    "tests/nuclear_3d_r130_xy.test.cjs"
+  ],
+  "axes": [
+    "X",
+    "Y"
+  ],
+  "z_required": false,
+  "full_browser": "pending CI"
+}

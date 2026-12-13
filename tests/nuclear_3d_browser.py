@@ -831,6 +831,44 @@ with sync_playwright() as pw:
             assert loc("chainColourEdges").input_value()=="25,75" and loc("chainFont").input_value()=="14"
             cv.screenshot(path=str(evdir/(stem+"-r128-chain.png")),animations="disabled")
             print("PASS R12.8 four true 1D families, colour classes, independent series, exact CSV/XLSX/SVG, format-only and portable session",path,width,flush=True)
+            # General scientific 1D means exactly two independently selected columns.
+            loc("chainXMin").fill("3");loc("chainXMin").press("Tab")
+            loc("chainType").select_option("xy")
+            loc("chainXColumn").select_option(axis_key("chainXColumn","Other [eV]"))
+            loc("chainQuantity").select_option(axis_key("chainQuantity","Observable [keV]"))
+            ready(page,10,source="local",mode="chain1d",plane="1d")
+            assert loc("chainCoordinate").is_disabled() and loc("chainFixedZ").is_disabled()
+            assert loc("chainXMin").is_disabled() and loc("chainXMin").input_value()=="3"
+            assert not loc("chainXYXMin").is_disabled()
+            assert not loc("chainXColumn").is_disabled() and not loc("chainQuantity").is_disabled()
+            assert loc("z").is_disabled()
+            action("open-input-editor").click()
+            loc("local-text").fill("label,measurement_id,Flight time [us],Flight time [us]_sigma,Resolving power,Resolving power_sigma\nA,a,1.250,.1,100,2\nB,b,2.500#,.2,200,4\nC,c,3.750,?,300,0\nD,d,,,400,5\nE,e,-1.000,2,500,6\n")
+            old=revision(studio);action("apply-local").click()
+            page.wait_for_function("""old=>{const h=document.querySelector('[data-nc-studio]');return ['ready','empty'].includes(h?.dataset.studioState)&&Number(h.dataset.studioRevision)>old&&h.querySelector('[data-studio=source]').value==='local'}""",arg=old,timeout=60000)
+            loc("chainXColumn").select_option(axis_key("chainXColumn","Flight time [us]"))
+            loc("chainQuantity").select_option(axis_key("chainQuantity","Resolving power"))
+            loc("chainColour").select_option("")
+            loc("chainState").select_option("all");loc("chainMeasured").uncheck()
+            loc("chainXScale").select_option("linear");loc("chainScale").select_option("linear")
+            ready(page,4,source="local",mode="chain1d",plane="1d")
+            assert cv.get_attribute("data-chain-type")=="xy"
+            xy=chain_rows();assert len(xy)==4 and "z_value" not in xy[0]
+            rr={r["id"]:r for r in xy};assert rr["b"]["x_value_raw"]=="2.500#" and rr["b"]["x_sigma"]=="0.2"
+            assert rr["e"]["x_value_raw"]=="-1.000" and rr["c"]["sigma"]=="0" and rr["c"]["x_sigma"]==""
+            loc("chainXScale").select_option("log");ready(page,3,source="local",mode="chain1d")
+            assert loc("chainScale").input_value()=="linear"
+            xy_session=receipt(page,action("save-portable-session"))
+            assert b"chainXColumn" in xy_session and b"chainXScale" in xy_session
+            old=revision(studio);loc("chainXColumn").select_option(axis_key("chainXColumn","Resolving power"))
+            loc("chainQuantity").select_option(axis_key("chainQuantity","Flight time [us]"))
+            ready(page,4,source="local",mode="chain1d",after=old)
+            old=revision(studio);loc("settings-file").set_input_files({"name":"xy-session.txt","mimeType":"text/plain","buffer":xy_session})
+            ready(page,3,source="local",mode="chain1d",after=old)
+            assert loc("chainXScale").input_value()=="log" and loc("chainScale").input_value()=="linear"
+            assert loc("chainXColumn").input_value()==axis_key("chainXColumn","Flight time [us]")
+            cv.screenshot(path=str(evdir/(stem+"-r130-xy.png")),animations="disabled")
+            print("PASS R13 arbitrary two-column X-Y, X/Y uncertainty, log and session",path,width,flush=True)
             assert not errors,errors
             assert studio.evaluate("(e)=>e.scrollWidth<=e.clientWidth+4"),"Studio horizontal overflow"
             print("PASS Studio browser case",path,width,"3 reversible format cycles, weighted bins, multi-panel cohort, exports and restored local session",flush=True)
