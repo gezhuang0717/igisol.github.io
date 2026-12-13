@@ -74,7 +74,7 @@ CHART_JS = (
     "chart-user-data.js", "chart-typed-data.js", "chart-classes.js", "chart-stats.js",
     "chart-export.js", "nuclear-card-expansion.js", "nuclear-reference-evidence.js",
     "ame-display-precision.js", "nuclide-chart.js", "chart-workspace.js",
-    "nuclear-3d-core.js", "nuclear-3d-render.js", "nuclear-3d-ui.js",
+    "nuclear-3d-core.js", "nuclear-3d-render.js", "nuclear-studio-workspace.js", "nuclear-3d-ui.js",
     "decimal-controls.js",
 )
 PT_JS = ("periodic-table-core.js", "periodic-table.js")
