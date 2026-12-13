@@ -94,7 +94,8 @@ function importTable(text,source='Local table'){
  // Never infer that a mixed quantity table or arbitrary value column is d5n.
  const qi=idx.quantity,quantity=qi===undefined?'':String(t.rows[0]?.[qi]||'').trim().toLowerCase();
  const pairingQuantity=/^d[35][np]$/.test(quantity)&&t.rows.every(r=>String(r[qi]||'').trim().toLowerCase()===quantity)?quantity:'';
- return {columns:cols.map(({key,label,unit})=>({key,label,unit})),rows,source,...(pairingQuantity?{pairingQuantity}:{})};
+ const declared=qi===undefined?[]:[...new Set(t.rows.map(r=>String(r[qi]||'').trim().toLowerCase()))];
+ return {columns:cols.map(({key,label,unit})=>({key,label,unit})),rows,source,quantityId:declared.length===1?declared[0]:'',mixedQuantities:declared.length>1,...(pairingQuantity?{pairingQuantity}:{})};
 }
 
 function transform(v,mode='linear',threshold=1){if(!finite(v))return null;if(mode==='log')return v>0?Math.log10(v):null;if(mode==='symlog')return Math.sign(v)*Math.log10(1+Math.abs(v)/threshold);return v;}
@@ -755,5 +756,57 @@ function popupSettingsURL(route,base,settings){
  u.searchParams.set('evaluation',safe.settings.edition);u.searchParams.set('studioSettings',JSON.stringify(safe.settings));return {url:u.href,privateSource:safe.privateSource};
 }
 
-return Object.freeze({pairingRequirements,physicalColumn,weightSummary,scientificCohort,tableDelimiter,axisRangeGroups,rangeLimits,migrateAxisRangeSettings,migrateStudioChainSettings,figureFormatFields,validateFigureFormat,figureFormatText,readFigureFormat,figureRecipe,chainDelimited,chainAxes,chainState,prepareChain,prepareXY,chainExportRows,columnParts,columnCaption,nuclearPairs,nuclearPlane,validNuclearIdentity,plotIntegerColumn,defaultPlotAxes,histogramMetrics,histogramHeight,reorderPrepared,wallPosition,wallDomains,integerColumn,axisTicks,binAxis,numericGate,filterRecords,classIndex,colourMapping,mappedColor,classColour,applyClassGate,enabledPlanes,projectToPlane,publicStudioSource,sanitizePopupSettings,popupSettingsURL,finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,cssColourHex,nearest,uncertainty,compactUncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
+
+/* Read-only reference data: never merge reference rows into the primary cohort. */
+function referenceUnitFactor(from,to){
+ const a=String(from||''),b=String(to||'');if(a===b)return 1;
+ const scale={'eV':1,'keV':1000,'MeV':1000000,'eV/nucleon':1,'keV/nucleon':1000,'MeV/nucleon':1000000};
+ return Object.hasOwn(scale,a)&&Object.hasOwn(scale,b)&&a.endsWith('/nucleon')===b.endsWith('/nucleon')?scale[a]/scale[b]:null;
+}
+function referenceAxisMapping(primary,reference,keys,explicit=''){
+ const canon=s=>String(s||'').trim().toLowerCase();
+ const alias=s=>({mass_excess:'me','mass excess':'me',massexcess:'me','neutral atomic mass':'atomic','binding energy':'be','binding energy per nucleon':'bea','excitation energy':'ex','half-life':'half_life_s','ground-state half-life':'half_life_s','dvpn':'vpn','δvpn':'vpn'})[canon(s)]||canon(s);
+ const declared=alias(primary.quantityId),map={};
+ for(const k of [...new Set(keys.filter(Boolean))]){
+  const p=primary.columns.find(c=>c.key===k);if(!p)continue;
+  const name=columnParts(p.label,p.unit).name,coord=['N','Z','A'].find(x=>canon(name)===canon(x)||k===x);
+  let matches=[];
+  if(coord)matches=reference.filter(r=>r.key===coord&&!p.unit);
+  else if(canon(name)==='value'){
+   if(primary.mixedQuantities)continue;
+   if(declared&&explicit&&declared!==alias(explicit))continue;
+   const q=declared||alias(explicit);
+   if(q)matches=reference.filter(r=>canon(r.key)===q);
+   else if(primary.observableLabel)matches=reference.filter(r=>canon(columnParts(r.label,r.unit).name)===canon(primary.observableLabel)||canon(r.key)===alias(primary.observableLabel));
+  }else{
+   matches=reference.filter(r=>r.key===k||canon(r.key)===alias(name)||canon(columnParts(r.label,r.unit).name)===canon(name));
+   if(!matches.length)matches=reference.filter(r=>/^d[35][np]$/.test(r.key)&&physicalColumn([p],r.key)===p.key);
+  }
+  matches=matches.filter(r=>referenceUnitFactor(r.unit,p.unit)!==null&&(coord||!!p.unit||r.key===k||canon(r.key)===alias(name)));
+  if(matches.length===1){const r=matches[0];map[k]={key:r.key,factor:referenceUnitFactor(r.unit,p.unit),unit:p.unit||''};}
+ }
+ return map;
+}
+function referenceMappedRows(rows,map){
+ return rows.map(row=>{const values=Object.create(null);for(const [k,m] of Object.entries(map)){
+  const d=field(row,m.key);if(!d||!finite(d.v)){values[k]=null;continue;}
+  const f=m.factor,v=d.v*f,s=d.s==null?null:d.s*Math.abs(f);
+  values[k]=f===1?{...d}:{...d,v,s,rawV:String(v)+(d.estimated?'#':''),rawS:s===null?'':String(s)+(d.sigmaEstimated?'#':'')};
+ }return {...row,values};});
+}
+function referenceDomains(primary,layers){
+ return primary.map((d,i)=>{const a=[d,...layers.map(l=>l.domains?.[i])].filter(x=>Array.isArray(x)&&x.every(finite));return a.length?[Math.min(...a.map(x=>x[0])),Math.max(...a.map(x=>x[1]))]:null;});
+}
+function referenceDifferences(primary,reference,key,edition){
+ const ident=(row,ref=false)=>{
+  if(!validNuclearIdentity(row))return null;
+  if(chainState(row)==='ground'||ref&&String(row.catalogueState||'').endsWith('-0'))return row.Z+','+row.N+',g';
+  if(row.catalogueState&&chainState(row)==='excited'&&(ref||row.referenceEdition===edition))return row.Z+','+row.N+','+row.catalogueState;
+  return null;
+ };
+ const index=new Map();for(const r of reference){const k=ident(r,true);if(!k)continue;if(!index.has(k))index.set(k,[]);index.get(k).push(r);}
+ return primary.map(row=>{const k=ident(row),hits=k?index.get(k)||[]:[],r=hits.length===1?hits[0]:null,a=field(row,key),b=r?field(r,key):null;return {row,reference:r,primary:a,baseline:b,delta:finite(a?.v)&&finite(b?.v)?a.v-b.v:null,status:!k?'state/coordinate unresolved':hits.length>1?'ambiguous reference':!r?'no reference state':!finite(a?.v)||!finite(b?.v)?'missing value':'matched'};});
+}
+
+return Object.freeze({referenceUnitFactor,referenceAxisMapping,referenceMappedRows,referenceDomains,referenceDifferences,pairingRequirements,physicalColumn,weightSummary,scientificCohort,tableDelimiter,axisRangeGroups,rangeLimits,migrateAxisRangeSettings,migrateStudioChainSettings,figureFormatFields,validateFigureFormat,figureFormatText,readFigureFormat,figureRecipe,chainDelimited,chainAxes,chainState,prepareChain,prepareXY,chainExportRows,columnParts,columnCaption,nuclearPairs,nuclearPlane,validNuclearIdentity,plotIntegerColumn,defaultPlotAxes,histogramMetrics,histogramHeight,reorderPrepared,wallPosition,wallDomains,integerColumn,axisTicks,binAxis,numericGate,filterRecords,classIndex,colourMapping,mappedColor,classColour,applyClassGate,enabledPlanes,projectToPlane,publicStudioSource,sanitizePopupSettings,popupSettingsURL,finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,cssColourHex,nearest,uncertainty,compactUncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
 });

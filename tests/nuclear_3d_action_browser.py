@@ -633,6 +633,22 @@ def run_action_audit(browser, base, route_handler, ready, browser_name="chromium
                 assert a["delta_sigma"]=="" and a["value_raw"].endswith("#")
                 record("AME-only hypothetical mass recalculation", {"100Sn_S2n_shift_keV":100,"102Sn_S2n_shift_keV":-100,"delta_sigma":"unavailable"},
                        capture("mass-scenario",table),["recalculate-mass-inputs"])
+                # Reference is a separate view layer, never a new active source.
+                before_reference=download("full-table-csv",lambda b:count_csv(b,2))
+                old=rev();loc("ref1Source").select_option("ame");ready(page,source="local",after=old)
+                old=rev();action("reference-scatter").click();ready(page,source="local",mode="scatter",after=old)
+                canvas=studio.locator("[data-studio-canvas='0']")
+                assert int(canvas.get_attribute("data-reference-rendered") or 0)>0
+                assert loc("ref1Color").input_value().lower()=="#808080"
+                assert hub.get_attribute("data-source-rows")=="2"
+                assert download("full-table-csv",lambda b:count_csv(b,2))==before_reference
+                action("reference-compare").click()
+                comparison=csv_rows(loc("local-text").input_value().encode())
+                assert len(comparison)==2 and all(r["match_status"]=="matched" and r["delta_sigma"]=="" for r in comparison)
+                assert download("full-table-csv",lambda b:count_csv(b,2))==before_reference
+                record("independent evaluated reference and comparison draft", {"reference_points":int(canvas.get_attribute("data-reference-rendered")),"primary_rows":2,"comparison_rows":len(comparison),"source_bytes_unchanged":True},
+                       capture("reference-overlay",canvas),["reference-scatter","reference-compare"])
+                old=rev();loc("ref1Source").select_option("");ready(page,source="local",after=old)
                 old=rev();loc("scientificExample").select_option("sn100_s2n")
                 assert rev()==old and loc("source").input_value()=="local"
                 assert action("reapply-scientific").is_enabled()

@@ -147,13 +147,14 @@ function buildChain(chain,opt={},width=960,height=460){
  let top=12;
  if(opt.titleVisible!==false)for(const l of wrapText(title,w-24,font+1,Number.MAX_SAFE_INTEGER)){top+=font*1.55;text(w/2,top,l,'center',{size:font+1,kind:'title'});}
  for(const l of wrapText(caption,w-24,font,Number.MAX_SAFE_INTEGER)){top+=font*1.5;text(12,top,l,'left',{kind:'axisName'});}
- const empty=!chain.points.length||chain.domains.some(d=>!d);
+ const references=(opt.referenceLayers||[]).filter(l=>l.chain?.points?.length),referencePoints=references.flatMap(l=>l.chain.points),referenceDomain=C.referenceDomains(chain.domains,references.map(l=>l.chain));r.referenceRendered=0;
+ const empty=(!chain.points.length&&!referencePoints.length)||referenceDomain.some(d=>!d);
  if(empty){rect(0,0,w,h,bg);const cover=shapes.pop();shapes.unshift(cover);text(w/2,h/2,opt.emptyText||'No matching nuclear records','center',{kind:'empty'});return r;}
  // Keep domains stable when series/legend/error bars are hidden. Include valid
  // uncertainty endpoints even when error bars are off; do not clamp log errors.
- let xd=chain.domains[0].slice(),yd=chain.domains[1].slice();const ox=[Infinity,-Infinity],oy=[Infinity,-Infinity];
+ let xd=referenceDomain[0].slice(),yd=referenceDomain[1].slice();const ox=[Infinity,-Infinity],oy=[Infinity,-Infinity];
  const interval=(d,scale)=>{if(!finite(d?.s)||d.s<=0)return null;const lo=C.transform(d.v-d.s,scale),hi=C.transform(d.v+d.s,scale);return finite(lo)&&finite(hi)?[lo,hi]:null;};
- for(const p of chain.points){includeBound(ox,xCoord(p));includeBound(oy,p.y);const a=interval(p.datum,chain.scale),b=interval(p.xDatum,chain.xScale||'linear');if(a){for(const v of a){includeBound(yd,v);includeBound(oy,v);}}if(b){for(const v of b){includeBound(xd,v);includeBound(ox,v);}}}
+ for(const p of [...chain.points,...referencePoints]){includeBound(ox,xCoord(p));includeBound(oy,p.y);const a=interval(p.datum,chain.scale),b=interval(p.xDatum,chain.xScale||'linear');if(a){for(const v of a){includeBound(yd,v);includeBound(oy,v);}}if(b){for(const v of b){includeBound(xd,v);includeBound(ox,v);}}}
  const pad=(d,frac)=>{const a=(d[1]-d[0])*frac;return [d[0]-a,d[1]+a];};
  xd=pad(xd,.035);yd=pad(yd,.065);if(chain.type!=='xy'&&chain.points.every(p=>p.x>=0)&&(chain.xScale||'linear')==='linear')xd[0]=Math.max(-.45,xd[0]);r.domains=[xd,yd];
  const yt=C.axisTicks(measuredTickDomain(yd,oy,chain.scale),chain.scale,false,w<500?5:7),xt=C.axisTicks(measuredTickDomain(xd,ox,chain.xScale||'linear'),chain.xScale||'linear',chain.type==='xy'?chain.xInteger:true,w<500?5:9),left=Math.min(w*.38,Math.max(42,...yt.map(t=>textWidth(t.label,font-1)+13))),right=14,xLines=wrapText(xCaption,Math.max(40,w-left-right),font,Number.MAX_SAFE_INTEGER),bottom=font*(2.1+1.3*xLines.length)+10;
@@ -176,6 +177,8 @@ function buildChain(chain,opt={},width=960,height=460){
  for(const t of endpointsFirst(yt))tick(f.x-7,py(t.value)+font*.30,t,'right','y');
  for(const t of endpointsFirst(xt))tick(px(t.value),f.y+f.h+font*1.45,t,'center','x');
  if(opt.axes!==false){rect(f.x,f.y,f.w,f.h,'none',ink);for(const [i,l] of xLines.entries())text(f.x+f.w/2,f.y+f.h+font*(2.9+1.3*i),l,'center',{kind:'axisName'});}
+ // Paint reference points before foreground; no reference picks or primary counts.
+ for(const l of references){const opacity=safe(l.opacity,.05,1,.45),colour=/^#[0-9a-f]{6}$/i.test(l.color)?l.color:'#808080';for(const s of l.chain.series){if(l.style!=='points')for(const [a,b] of s.segments)line([px(xCoord(a)),py(a.y)],[px(xCoord(b)),py(b.y)],colour,{clip:true,opacity,kind:'referenceSegment'});for(const p of s.points){const x=px(xCoord(p)),y=py(p.y),flag=!!(p.datum.estimated||p.datum.sigmaEstimated);shapes.push({type:'circle',x,y,r:Math.max(1,size*.72),fill:flag?'none':colour,stroke:colour,sw:1,opacity,clip:true,kind:'referencePoint'});r.referenceRendered++;}}}
  for(const [i,s] of chain.series.entries()){
   const st=series[i];if(!st.visible)continue;
   if(opt.connect!==false)for(const [a,b] of s.segments){line([px(xCoord(a)),py(a.y)],[px(xCoord(b)),py(b.y)],st.colour,{clip:true,kind:'chainSegment',seriesId:s.id});r.segments++;}
@@ -227,6 +230,7 @@ function buildChain(chain,opt={},width=960,height=460){
   if(chain.points.some(p=>p.datum.estimated||p.datum.sigmaEstimated||p.xDatum?.estimated||p.xDatum?.sigmaEstimated))for(const l of wrapText(opt.flagLegend||'Open marker: extrapolated value or uncertainty',w-24,font-1,Number.MAX_SAFE_INTEGER)){y+=font*1.5;text(12,y,l,'left',{size:font-1,kind:'chainLegendFlag'});}
   if(chain.ambiguous)for(const l of wrapText((opt.duplicateLegend||'Repeated coordinates: separate records; connecting lines omitted')+' ('+chain.ambiguous+')',w-24,font-1,Number.MAX_SAFE_INTEGER)){y+=font*1.5;text(12,y,l,'left',{size:font-1,kind:'chainLegendNote'});}
  }
+ for(const l of references){extra=true;for(const label of wrapText('Reference: '+l.label+' · '+l.chain.points.length+' · '+l.color,w-44,font-1,Number.MAX_SAFE_INTEGER)){y+=font*1.5;text(16,y,label,'left',{size:font-1,fill:ink,kind:'referenceLegend'});}}
  r.height=extra?Math.max(baseHeight,Math.ceil(y+font+6)):baseHeight;
  shapes.unshift({type:'rect',x:0,y:0,width:w,height:r.height,fill:bg,stroke:'none'});
  return r;
@@ -253,7 +257,8 @@ function build(prep,opt={},width=960,height=560){
  };
  const line=(a,b,stroke=grid,sw=1,opacity=1)=>add('line',{a,b,stroke,sw,opacity}),poly=(points,fill,stroke,sw=1,opacity=1)=>add('poly',{points,fill,stroke,sw,opacity}),rect=(x,y,width,height,fill,stroke='none',sw=1,opacity=1)=>add('rect',{x,y,width,height,fill,stroke,sw,opacity}),circle=(x,y,radius,fill,stroke='none',sw=1,opacity=1)=>add('circle',{x,y,r:radius,fill,stroke,sw,opacity});
  const explicitColour=opt.colourColumnSelected===true&&mode!=='hist1d',isColourFlagged=p=>explicitColour&&finite(p.colour)&&!!(p.colourDatum?.estimated||p.colourDatum?.sigmaEstimated||C.field(p.row,opt.colourKey)?.estimated||C.field(p.row,opt.colourKey)?.sigmaEstimated),isBinColourFlagged=b=>explicitColour&&finite(b.colour_value)&&!!(b.colour_value_extrapolated||b.colour_sigma_extrapolated),colourWarning='#a16207';
- const symbols=[];if(opt.symbolLegend){const add=(key,condition,fallback)=>{if(condition&&opt[key]!==false)symbols.push(fallback);},raw=!mode.startsWith('heat-')&&mode!=='hist1d'&&mode!=='hist3d';
+ const references=(!mode.startsWith('heat-')&&mode!=='hist1d'&&mode!=='hist3d'?(opt.referenceLayers||[]):[]).filter(l=>l.prep?.points?.length);r.referenceRendered=0;
+ const symbols=references.map(l=>'Reference: '+l.label+' · '+l.color+' · '+l.prep.points.length+' points (display only)');if(opt.symbolLegend){const add=(key,condition,fallback)=>{if(condition&&opt[key]!==false)symbols.push(fallback);},raw=!mode.startsWith('heat-')&&mode!=='hist1d'&&mode!=='hist3d';
  add('legendFlags',raw&&opt.points!==false,'Open marker: extrapolated axis');add('legendFlags',mode==='hist3d'&&opt.histMetric==='value','Amber edge: extrapolated height');add('legendErrors',raw&&opt.errorMode&&opt.errorMode!=='none','Error bars: available symmetric uncertainty');add('legendHighlights',!!opt.highlightNuclide,mode==='hist3d'?'Red edge: highlight':'Red ring: highlight');add('legendOverlays',!!opt.overlayKeys?.length&&opt.markersOn!==false,'Coloured outlines: enabled overlays');add('legendWalls',!!opt.wallPlanes?.length,'Walls: projected points or bin tops');if(opt.magicGuides){const s=[opt.magicN!==false?'Gold: N shell guides':'',opt.magicZ!==false?'Blue: Z shell guides':''].filter(Boolean).join(' · ');if(s)add('legendOverlays',true,s);}else if(opt.magicPoints)add('legendOverlays',true,'Gold: magic-number outlines');
  add('legendFlags',explicitColour&&prep.points.some(isColourFlagged),'Amber outline: extrapolated colour value or uncertainty');
  add('legendMissing',explicitColour,'Grey: missing independent colour');
@@ -276,9 +281,9 @@ function build(prep,opt={},width=960,height=560){
  // Raw 2D scatter/line error bars must fit, including at the first and last
  // isotope. This is display padding only; data, filter and export values stay fixed.
  const rawPlot=!mode.startsWith('heat-')&&mode!=='hist1d'&&mode!=='hist3d',raw2D=rawPlot&&plane!=='3d',fitErrors=rawPlot&&opt.errorMode&&opt.errorMode!=='none';
- const domains=prep.domains.map(d=>d?.slice()||null),hasNuclear=prep.points.some(p=>C.validNuclearIdentity(p.row)),observed=Array.from({length:3},()=>[Infinity,-Infinity]);
+ const domains=C.referenceDomains(prep.domains,references.map(l=>l.prep)),hasNuclear=prep.points.some(p=>C.validNuclearIdentity(p.row)),observed=Array.from({length:3},()=>[Infinity,-Infinity]);
  const errorVertices=[];
- if(raw2D||fitErrors)for(const p of prep.points)for(let i=0;i<3;i++)includeBound(observed[i],p.v[i]);
+ if(raw2D||fitErrors)for(const p of [...prep.points,...references.flatMap(l=>l.prep.points)])for(let i=0;i<3;i++)includeBound(observed[i],p.v[i]);
  if(fitErrors&&domains.every(Boolean)){
   for(const i of (plane==='3d'?[0,1,2]:planeAxes(plane))){
    if(opt.errorMode==='z'&&i!==2)continue;
@@ -546,7 +551,7 @@ function build(prep,opt={},width=960,height=560){
   if(histogram){
    for(const a of dom[0])for(const b of dom[1])fitVertices.push([a,b,heightInfo.baseline]);
    for(const b of hb){const v=C.transform(b[metric],heightScale);if(!finite(v))continue;for(const x of [b.x0,b.x1])for(const y of [b.y0,b.y1])fitVertices.push([x,y,v]);}
-  }else{for(const p of pt)fitVertices.push(p.v);for(const v of errorVertices)fitVertices.push(v);}
+  }else{for(const p of [...pt,...references.flatMap(l=>l.prep.points)])fitVertices.push(p.v);for(const v of errorVertices)fitVertices.push(v);}
   if(!fitVertices.length)fitVertices=null;
  }
  const P=fittedProjection(displayDom,displayCamera,inner,showPlane,fitDom,!is3&&equalAxes.length<2,fitVertices),p2=v=>coords(P(v));
@@ -647,6 +652,7 @@ function build(prep,opt={},width=960,height=560){
  r.colourFlagged=points.filter(isColourFlagged).length;r.colourMissing=independentColour?points.filter(p=>!finite(p.colour)).length:0;
  drawWalls(screen.map(q=>({v:q.point.v,row:q.point.row,colour:clr(q.point),colourExtrapolated:isColourFlagged(q.point)})));
  if(!is3||opt.mainGeometry!==false){
+ for(const l of references){const colour=/^#[0-9a-f]{6}$/i.test(l.color)?l.color:'#808080',opacity=safe(l.opacity,.05,1,.45),points=l.prep.points,limit=Math.max(100,Math.floor(opt.renderLimit||12000)),step=Math.max(1,Math.ceil(points.length/limit));if(l.style==='wireframe'&&is3)for(const q of C.mesh(points))poly(q.map(p=>p2(p.v)),'none',colour,Math.max(.5,style.line*.6),opacity);else if(l.style!=='points')for(const [a,b] of C.segments(points,opt.group||'Z',opt.group==='N'?'Z':'N',true))line(p2(a.v),p2(b.v),colour,Math.max(.5,style.line*.7),opacity);for(let i=0;i<points.length;i+=step){const p=points[i],q=P(p.v),flag=p.ds.some(d=>d.estimated||d.sigmaEstimated);circle(q.x,q.y,Math.max(1,style.size*.65),flag?'none':colour,colour,.7,opacity);Object.assign(shapes.at(-1),{kind:'referencePoint',referenceId:l.id});r.referenceRendered++;}}
  if((mode==='surface'||mode==='wireframe')&&showPlane==='3d'){
   const faces=C.mesh(points).map(q=>({q,p:q.map(v=>P(v.v))})).sort((a,b)=>mean(b.p.map(v=>v.depth))-mean(a.p.map(v=>v.depth)));
   for(const {q,p} of faces){const vals=q.map(x=>x.colour).filter(finite),colour=vals.length?colourValue(mean(vals)):'#9ca3af',flagged=q.some(isColourFlagged);poly(p.map(coords),mode==='wireframe'?'none':colour,flagged&&mode!=='wireframe'?colourWarning:colour,style.line,mode==='wireframe'?.75:.46);Object.assign(shapes.at(-1),{kind:'surfaceFace',colourExtrapolated:flagged});}
