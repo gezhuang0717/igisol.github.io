@@ -61,3 +61,5 @@
 /* R12.1: preserve the scene aspect ratio; no inherited canvas scaling. */
 [data-nc-studio] .ns-panel canvas{display:block;width:100%;height:auto;max-width:100%;max-height:none;object-fit:contain;transform:none;}
 [data-nc-studio] .ns-field>span,[data-nc-studio] .ns-check{overflow-wrap:anywhere;line-height:1.35;}
+
+[data-studio-marker-editor] .ns-check[hidden]{display:none!important}[data-studio-marker-editor]>summary{cursor:pointer;font-weight:650}[data-studio-marker-editor]{margin:.55rem 0}
