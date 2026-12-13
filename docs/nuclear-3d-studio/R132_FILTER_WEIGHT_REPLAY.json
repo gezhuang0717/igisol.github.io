@@ -1,0 +1,32 @@
+{
+  "baseline": "9f83374037e13107a7a76745969eda34ae17ad7c",
+  "passes": 3,
+  "assertions": 72,
+  "passed": [
+    {
+      "pass": 1,
+      "name": "pairing availability, independent quality and numerical gates preserve all source rows"
+    },
+    {
+      "pass": 1,
+      "name": "weight checkbox semantics use unit weights when disabled; invalid weights never fabricate a value"
+    },
+    {
+      "pass": 2,
+      "name": "pairing availability, independent quality and numerical gates preserve all source rows"
+    },
+    {
+      "pass": 2,
+      "name": "weight checkbox semantics use unit weights when disabled; invalid weights never fabricate a value"
+    },
+    {
+      "pass": 3,
+      "name": "pairing availability, independent quality and numerical gates preserve all source rows"
+    },
+    {
+      "pass": 3,
+      "name": "weight checkbox semantics use unit weights when disabled; invalid weights never fabricate a value"
+    }
+  ],
+  "scope": "Direct V8 numerical replay; browser acceptance separate"
+}

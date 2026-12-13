@@ -11,7 +11,10 @@ mode.add_argument("--built",type=Path)
 mode.add_argument("--live",action="store_true")
 parser.add_argument("--base-url",required=True)
 parser.add_argument("--browser-executable",type=Path,help="Use a specified Chromium executable; default is Playwright Chromium")
+parser.add_argument("--browser",choices=("chromium","webkit"),default="chromium")
+parser.add_argument("--actions-only",action="store_true",help="Run the ten independent verified-action sequences only")
 args=parser.parse_args()
+if args.browser_executable and args.browser!="chromium":parser.error("--browser-executable is only supported for Chromium")
 base=args.base_url.rstrip("/")+"/"
 origin=urlsplit(base)
 prefix=origin.path.rstrip("/")+"/"
@@ -74,7 +77,12 @@ def receipt(page, action):
     return Path(d.path()).read_bytes()
 
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path=str(args.browser_executable) if args.browser_executable else None)
+    browser=getattr(pw,args.browser).launch(**({"executable_path":str(args.browser_executable)} if args.browser_executable else {}))
+    from nuclear_3d_action_browser import run_action_audit
+    run_action_audit(browser, base, serve if args.built else None, ready, browser_name=args.browser)
+    if args.actions_only:
+        browser.close()
+        raise SystemExit(0)
     for path,width in [("lab/",1200),("zh-hans/lab/",390),("CoN_PT/",850)]:
         context=browser.new_context(viewport={"width":width,"height":920},has_touch=width<500,accept_downloads=True,service_workers="block")
         if args.built:context.route("**/*",serve)
@@ -963,6 +971,142 @@ with sync_playwright() as pw:
             main_canvas.screenshot(path=str(evdir/(stem+"-r131-NZ-magic.png")),animations="disabled")
             table.evaluate("(e)=>e.open=false")
             print("PASS R13.1 shared data table, empty/draft/apply, visible ranges and independent rotating N/Z labels",path,width,flush=True)
+            # R13.2: actual file input, not a textarea substitute. Demonstrations are explicit.
+            action("open-input-editor").click()
+            file_input=loc("local-file")
+            receipt_box=studio.locator("[data-studio-file-receipt]")
+            draft_table=studio.locator("[data-studio-draft-table]")
+            learn=studio.locator("[data-studio-learning=input]")
+            assert learn.locator("[data-studio-learn=input]").is_visible()
+            old=revision(studio);before_source=loc("source").input_value()
+            learn.locator("[data-studio-example-menu=input]").select_option("weighted")
+            assert learn.locator("[data-studio-learn=input]").is_checked()
+            assert learn.locator("[data-studio-example-help=input]").is_visible()
+            assert revision(studio)==old and loc("source").input_value()==before_source
+            action("load-settings").is_enabled() # settings import remains available
+            sample=receipt(page,action("download-input-example"))
+            assert b"synthetic demonstration" in sample and b"X,Y,Z,w" in sample
+            action("learn-apply-input").click()
+            assert draft_table.locator("tbody tr").count()==4
+            assert hub.get_attribute("data-draft-status")=="draft" and revision(studio)==old
+            # A real CSV selection automatically applies and opens both tables.
+            loc("autoApplyFile").check()
+            file_input.set_input_files({"name":"weights.csv","mimeType":"text/csv","buffer":sample})
+            page.wait_for_function("document.querySelector('[data-studio-file-receipt]').dataset.state==='applied'",timeout=60000)
+            ready(page,4,source="local",after=old)
+            assert hub.locator("[data-studio-source-used]").is_checked()
+            assert table.evaluate("(e)=>e.open")
+            page.wait_for_function("document.querySelector('[data-studio-data-table]').dataset.totalRows==='4'")
+            assert "weights.csv" in receipt_box.inner_text()
+            loc("workspaceMode").select_option("studio3d");loc("multi").uncheck();loc("measured").uncheck();loc("composite").uncheck()
+            for k,name in [("x","X"),("y","Y"),("z","Z")]:loc(k).select_option(axis_key(k,name))
+            loc("mode").select_option("heat-weighted");loc("plane").select_option("xy");loc("binMode").select_option("uniform")
+            loc("weight").select_option(axis_key("weight","w"))
+            ready(page,4,source="local",mode="heat-weighted")
+            assert loc("weightEnabled").is_checked()
+            weighted=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
+            assert abs(float(next(r for r in weighted if r["count"]=="2")["weightedMean"])-1)<1e-12
+            old=revision(studio);loc("weightEnabled").uncheck();ready(page,4,source="local",mode="heat-weighted",after=old)
+            assert loc("weight").input_value()==axis_key("weight","w")
+            unit=list(csv.DictReader(io.StringIO(receipt(page,action("bins-csv")).decode("utf-8-sig"))))
+            assert float(next(r for r in unit if r["count"]=="2")["weightedMean"])==0
+            loc("weightEnabled").check();ready(page,4,source="local",mode="heat-weighted")
+            # File preview only, then explicit Apply: no silent active replacement.
+            loc("autoApplyFile").uncheck();old=revision(studio)
+            tsv="X [eV]\tY [us]\n1\t2\n2\t4\n3\t6\n"
+            file_input.set_input_files({"name":"xy.txt","mimeType":"text/plain","buffer":tsv.encode()})
+            page.wait_for_function("document.querySelector('[data-studio-file-receipt]').dataset.state==='loaded'")
+            assert hub.get_attribute("data-draft-status")=="draft" and revision(studio)==old
+            assert draft_table.locator("tbody tr").count()==3
+            action("apply-local").click();ready(page,3,source="local",mode="chain1d")
+            assert receipt_box.get_attribute("data-state")=="applied"
+            assert loc("chainType").input_value()=="xy"
+            # XLSX emitted by the actual website must re-import.
+            xlsx=receipt(page,action("full-table-xlsx"))
+            assert xlsx[:2]==b"PK"
+            loc("autoApplyFile").check();old=revision(studio)
+            file_input.set_input_files({"name":"roundtrip.xlsx","mimeType":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","buffer":xlsx})
+            page.wait_for_function("document.querySelector('[data-studio-file-receipt]').dataset.state==='applied'",timeout=60000)
+            ready(page,3,source="local",mode="chain1d",after=old)
+            assert loc("inputSheet").is_visible()
+            # A normal deflated workbook with two visible worksheets.
+            import zipfile
+            compressed=io.BytesIO()
+            with zipfile.ZipFile(io.BytesIO(xlsx)) as original, zipfile.ZipFile(compressed,"w",compression=zipfile.ZIP_DEFLATED) as out:
+                for path0 in original.namelist():
+                    body=original.read(path0)
+                    if path0=="xl/workbook.xml":body=body.replace(b"</sheets>",b'<sheet name="Second" sheetId="2" r:id="rId2"/></sheets>')
+                    if path0=="xl/_rels/workbook.xml.rels":body=body.replace(b"</Relationships>",b'<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>')
+                    if path0=="[Content_Types].xml":body=body.replace(b"</Types>",b'<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>')
+                    out.writestr(path0,body)
+                second=original.read("xl/worksheets/sheet1.xml").replace(b">6<",b">9<")
+                assert second!=original.read("xl/worksheets/sheet1.xml")
+                out.writestr("xl/worksheets/sheet2.xml",second)
+            file_input.set_input_files({"name":"compressed.xlsx","mimeType":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","buffer":compressed.getvalue()})
+            page.wait_for_function("document.querySelector('[data-studio-file-receipt]').dataset.state==='applied' && document.querySelector('[data-studio-file-receipt]').textContent.includes('compressed.xlsx')",timeout=60000)
+            loc("inputSheet").select_option("1")
+            page.wait_for_function("document.querySelector('[data-studio-file-receipt]').dataset.state==='applied' && document.querySelector('[data-studio-file-receipt]').textContent.includes('Second')",timeout=60000)
+            assert "9" in loc("local-text").input_value()
+            # The output example dropdown dispatches the same real export.
+            studio.locator("[data-studio-example-menu=quick-output]").select_option("plot-csv")
+            selected_output=receipt(page,action("learn-apply-quick-output"))
+            assert len(list(csv.DictReader(io.StringIO(selected_output.decode("utf-8-sig")))))==3
+            # Closing the preview must not prevent a new valid draft from being applied.
+            draft_table.evaluate("(e)=>e.open=false")
+            loc("local-text").fill("X [eV],Y [us]\n1,2\n2,4\n3,6\n4,8\n")
+            assert action("apply-local").is_enabled()
+            action("apply-local").click();ready(page,4,source="local",mode="chain1d")
+            loc("local-text").fill("X [eV],Y [us]\n1,2\n2,4\n3,6\n")
+            action("apply-local").click();ready(page,3,source="local",mode="chain1d")
+            draft_table.evaluate("(e)=>e.open=true")
+            # Malformed input must preserve the successfully applied source.
+            old=revision(studio)
+            file_input.set_input_files({"name":"broken.csv","mimeType":"text/csv","buffer":b"X,Y\n1,2,3\n"})
+            page.wait_for_function("document.querySelector('[data-studio-file-receipt]').dataset.state==='error'")
+            assert hub.get_attribute("data-source-rows")=="3" and revision(studio)==old
+            # The nuclear demo is explicitly selected, then used for availability/quality gates.
+            learn.locator("[data-studio-example-menu=input]").select_option("nuclear")
+            action("learn-apply-input").click();action("apply-local").click()
+            page.wait_for_function("document.querySelector('[data-studio-data-hub]').dataset.sourceRows==='4'")
+            loc("workspaceMode").select_option("studio3d");loc("multi").uncheck();loc("composite").uncheck();loc("mode").select_option("scatter");loc("plane").select_option("3d")
+            for k,name in [("x","N"),("y","Z"),("z","value [MeV]")]:loc(k).select_option(axis_key(k,name))
+            ready(page,4,source="local",mode="scatter")
+            filters=studio.locator("[data-studio-learning=filters]")
+            filters.locator("[data-studio-example-menu=filters]").select_option("p5both")
+            old=revision(studio);action("learn-apply-filters").click();ready(page,2,source="local",after=old)
+            assert loc("recordFiltersEnabled").is_checked() and loc("pairingGate").input_value()=="p5both"
+            page.wait_for_function("document.querySelector('[data-studio-data-table]').dataset.plotRows==='2'")
+            assert table.get_attribute("data-total-rows")=="4"
+            old=revision(studio);loc("recordFiltersEnabled").uncheck();ready(page,4,source="local",after=old)
+            # Direct chart My Data: empty, actual chart file upload, change while
+            # selected and clear. The Studio's accepted table follows the chart.
+            loc("source").select_option("mine")
+            page.wait_for_function("document.querySelector('[data-nc-studio]').dataset.studioState==='empty'")
+            assert not hub.locator("[data-studio-source-used]").is_checked()
+            action("open-chart-my-data").click()
+            chart_file=root.locator("[name=nc-mine-file]")
+            chart_file.evaluate("(e)=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
+            chart_raw=b"Z,N,A,nuclide,state,measurement_id,value [keV],value [keV]_sigma,Other [fm],comment\n50,66,116,116Sn,g,a,10.000#,0.1#,3.5,test one\n50,67,117,117Sn,g,b,20,0.2,3.6,test two\n"
+            chart_file.set_input_files({"name":"chart-input.csv","mimeType":"text/csv","buffer":chart_raw})
+            page.wait_for_function("document.querySelector('.nc-mine-status').dataset.mineReady==='true'",timeout=60000)
+            ready(page,2,source="mine",mode="scatter")
+            page.wait_for_function("document.querySelector('[data-studio-data-table]').dataset.totalRows==='2'")
+            assert "comment" in table.locator("thead").inner_text() and "test one" in table.locator("tbody").inner_text()
+            assert "value [keV]" in table.locator("thead").inner_text() and "10.000#" in table.locator("tbody").inner_text()
+            assert hub.locator("[data-studio-source-used]").is_checked()
+            chart_file.set_input_files({"name":"chart-new.csv","mimeType":"text/csv","buffer":b"Z,N,value,sigma\n50,66,7,0.2\n"})
+            ready(page,1,source="mine",mode="scatter")
+            page.wait_for_function("document.querySelector('[data-studio-data-table]').dataset.totalRows==='1'")
+            root.locator("[data-nc=mine-clear]").click()
+            page.wait_for_function("document.querySelector('[data-nc-studio]').dataset.studioState==='empty' && document.querySelector('[data-studio=source]').value==='mine'")
+            assert hub.get_attribute("data-source-rows")=="0" and not hub.locator("[data-studio-source-used]").is_checked()
+            # All learning switches act only on help visibility.
+            old=revision(studio)
+            studio.locator("[data-studio-learn-all]").check()
+            assert studio.locator("[data-studio-learning][data-learn=true]").count()==18
+            studio.locator("[data-studio-learn-all]").uncheck()
+            assert revision(studio)==old
+            print("PASS R13.2 real file upload, draft preview, XLSX round trip, My Data update/clear, weight toggle, 5-point filters, tutorial controls",path,width,flush=True)
             assert not errors,errors
             assert studio.evaluate("(e)=>e.scrollWidth<=e.clientWidth+4"),"Studio horizontal overflow"
             print("PASS Studio browser case",path,width,"3 reversible format cycles, weighted bins, multi-panel cohort, exports and restored local session",flush=True)

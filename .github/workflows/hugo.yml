@@ -113,6 +113,21 @@ jobs:
             echo "HUGO_PARAMS_TESTSITE=false" >> "$GITHUB_ENV"
             echo "HUGO_PARAMS_ROBOTS=index, follow" >> "$GITHUB_ENV"
           fi
+      - name: Verify all pinned Studio shared assets
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          manifest = json.loads(Path("docs/nuclear-3d-studio/shared-assets.json").read_text(encoding="utf-8"))
+          mismatches = []
+          for path, expected in manifest["files"].items():
+              actual = subprocess.check_output(["git", "hash-object", "--no-filters", path], text=True).strip() if Path(path).is_file() else None
+              if actual != expected:
+                  mismatches.append((path, expected, actual))
+          if mismatches:
+              raise SystemExit("Studio shared asset mismatch: " + repr(mismatches))
+          print("PASS exact shared assets:", len(manifest["files"]))
+          PY
       - name: Data and recovery tests
         run: |
           python tools/site.py check
@@ -160,11 +175,21 @@ jobs:
         if: github.event_name != 'schedule'
         run: |
           python -m pip install playwright==1.58.0
-          python -m playwright install --with-deps chromium
+          python -m playwright install --with-deps chromium webkit
           python tests/nuclear_3d_browser.py --built public --base-url "$SITE_BASE_URL"
+          python tests/nuclear_3d_browser.py --built public --base-url "$SITE_BASE_URL" --browser webkit --actions-only
           python tests/chart_exports_browser.py public "$SITE_BASE_URL"
           python "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py" --built public --base-url "$SITE_BASE_URL"
           python "$RUNNER_TEMP/conpt-common/trap_funs_browser.py" --built public --base-url "$SITE_BASE_URL"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Studio-built-visual-evidence
+          path: |
+            studio-page-evidence/
+            studio-ui-evidence/
+          if-no-files-found: warn
+          retention-days: 90
       - uses: actions/upload-artifact@v4
         with:
           name: validated-website

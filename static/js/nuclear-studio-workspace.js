@@ -15,11 +15,20 @@ function scalar(s,name,blank=false){if(blank&&!trim(s))return null;const d=C.mea
 function mark(v,f){return finite(v)?str(v)+(f?'#':''):'';}
 function rawToken(d,sigma=false){if(!d)return '';const v=sigma?d.s:d.v,f=sigma?d.sigmaEstimated:d.estimated,raw=sigma?d.rawS:d.rawV,a=C.measurement(raw);return finite(v)?a&&a.v===v&&a.estimated===!!f?str(raw):mark(v,f):'';}
 function validate(raw){const t=parse(raw);if(t.header.includes('value'))for(const [i,r] of t.rows.entries()){
- const v=trim(r.value),s=trim(r.sigma);if(!v||['?','*','NaN'].includes(v))continue;
+ const v=trim(r.value),s=trim(r.sigma);if(!v||/^(?:\?|\*|nan|n\/a|na|null|none|unknown|[—–-])$/i.test(v))continue;
  const d=C.measurement(v,s||null);if(!d)throw Error('Invalid value/sigma at row '+(i+2));
- if(s&&!['?','*'].includes(s)&&scalar(s,'uncertainty').v<0)throw Error('Negative uncertainty at row '+(i+2));
+ if(s&&!/^(?:\?|\*|nan|n\/a|na|null|none|unknown|[—–-])$/i.test(s)&&scalar(s,'uncertainty').v<0)throw Error('Negative uncertainty at row '+(i+2));
  for(const [k,q] of [['value_raw',d.v],['sigma_raw',d.s]])if(trim(r[k])&&!['?','*'].includes(trim(r[k]))){const a=C.measurement(r[k]);if(!a||q===null||Math.abs(a.v-q)>Math.max(1e-10,Math.abs(q)*1e-11))throw Error(k+' disagrees with value/sigma at row '+(i+2)+'; update raw fields or use row editor');}
- }C.importTable(raw);return t;}
+ }
+ // The canonical value/sigma pair is not the only scientific uncertainty.
+ // Reject malformed paired uncertainties on any finite numeric observable.
+ const lower=t.header.map(k=>k.toLowerCase());
+ for(const [j,key] of t.header.entries()){
+  const name=lower[j],si=lower.findIndex(n=>n===name+'_sigma'||n===name+'_uncertainty'||(name==='value'&&['sigma','uncertainty'].includes(n)));
+  if(si<0)continue;const sigmaKey=t.header[si];
+  for(const [i,row] of t.rows.entries()){const value=trim(row[key]),sigma=trim(row[sigmaKey]);if(C.measurement(value)&&!C.measurement(value,sigma||null))throw Error('Invalid paired uncertainty '+sigmaKey+' for '+key+' at row '+(i+2));}
+ }
+ C.importTable(raw);return t;}
 function coords(r){const Z=num(r.Z),N=num(r.N),A=num(r.A);if(!Number.isInteger(Z)||!Number.isInteger(N)||Z<0||N<0||Z+N<1||A!==null&&A!==Z+N)throw Error('Invalid Z,N,A identity');return [Z,N,Z+N];}
 function identity(r){return [r.Z,r.N,r.state,r.measurement_id||r.nuclide].join('|');}
 function preserveBaseline(t,original=t){const old=new Map(original.rows.map(r=>[identity(r),r]));addCols(t,['baseline_value','baseline_sigma','baseline_value_raw','baseline_sigma_raw','baseline_source_kind','source_kind','scenario_id']);for(const r of t.rows){const a=old.get(identity(r));if(a&&!trim(r.baseline_value)){r.baseline_value=a.baseline_value||a.value||'';r.baseline_sigma=a.baseline_sigma||a.sigma||'';r.baseline_value_raw=a.baseline_value_raw||a.value_raw||a.value||'';r.baseline_sigma_raw=a.baseline_sigma_raw||a.sigma_raw||a.sigma||'';r.baseline_source_kind=a.baseline_source_kind||a.source_kind||'Original input table';}}}
@@ -33,7 +42,12 @@ function edit(raw,x,operation='update'){
  const v=scalar(x.value,'value'),s=scalar(x.sigma,'uncertainty',true);
  if(v.estimated||s?.estimated||s&&s.v<0)throw Error('Enter unflagged finite numbers; blank uncertainty means unknown');
  if(x.kind==='reported'&&!trim(x.reference))throw Error('Reported value needs a reference');
- let r=hits[0];if(operation==='add'){const [Z,N,A]=coords(x);if(!trim(x.nuclide)||!trim(x.state)||!trim(x.unit))throw Error('New row requires nuclide, state and unit');r={Z,N,A,nuclide:trim(x.nuclide),state:trim(x.state),unit:trim(x.unit),measurement_id:'local:'+Z+':'+N+':'+trim(x.state)};if(t.rows.some(a=>num(a.Z)===Z&&num(a.N)===N&&trim(a.state)===r.state))throw Error('Duplicate coordinate/state');if(t.rows.some(a=>a.unit&&a.unit!==r.unit))throw Error('New row must use the existing table unit');if(!t.header.includes('measurement_id'))addCols(t,['measurement_id']);t.rows.push(r);}
+ let r=hits[0];if(operation==='update'){
+  // Updates alter the observable, never silently change its identity or units.
+  for(const k of ['Z','N'])if(trim(x[k])&&num(x[k])!==num(r[k]))throw Error('Row '+k+' differs from selected identity; use Add/Delete for a different nucleus');
+  if(trim(x.unit)&&trim(x.unit)!==trim(r.unit))throw Error('Row unit differs from source; convert the value to its existing unit before editing');
+ }
+ if(operation==='add'){const [Z,N,A]=coords(x);if(!trim(x.nuclide)||!trim(x.state)||!trim(x.unit))throw Error('New row requires nuclide, state and unit');r={Z,N,A,nuclide:trim(x.nuclide),state:trim(x.state),unit:trim(x.unit),measurement_id:'local:'+Z+':'+N+':'+trim(x.state)};if(t.rows.some(a=>num(a.Z)===Z&&num(a.N)===N&&trim(a.state)===r.state))throw Error('Duplicate coordinate/state');if(t.rows.some(a=>a.unit&&a.unit!==r.unit))throw Error('New row must use the existing table unit');if(!t.header.includes('measurement_id'))addCols(t,['measurement_id']);t.rows.push(r);}
  r.previous_value_raw=r.value_raw||r.value||'';r.previous_sigma_raw=r.sigma_raw||r.sigma||'';
  r.value=str(v.v);r.sigma=s?str(s.v):'';r.value_raw=r.value;r.sigma_raw=r.sigma;r.reference=trim(x.reference)||HYP;r.source_kind=x.kind==='reported'?REPORTED:HYP;r.scenario_id='local-observable-edit';
  for(const f of ['systematics_raw','extrapolated','value_extrapolated','sigma_extrapolated','value_sigma_extrapolated'])if(own(r,f))r[f]='';
@@ -114,6 +128,7 @@ function snapshot(d,{includeEmptyColumns=false}={}){
   used.add(name);used.add(name+'_sigma');h.push(name,name+'_sigma');spec.push([c.key,name]);map[c.key]=name;
  }
  const rows=d.rows.map(r=>[r.Z,r.N,r.A,r.label,r.state,r.id,r.source,r.reference,trim(r.catalogueState).match(/^\d+-\d+-(\d+)$/)?.[1]||'',r.sourceLine,r.spinParity,r.assignment_status,r.sourceKind,r.scenarioId,r.evaluatedValueRaw,r.evaluatedSigmaRaw,r.scenarioShift,...spec.flatMap(([k])=>{const v=C.field(r,k);return [rawToken(v),rawToken(v,true)];})]);
+ if(d.sourceTableRaw){const t=C.readTable(d.sourceTableRaw);if(t.rows.length!==rows.length)throw Error('Chart source census mismatch');for(const [i,name] of t.header.entries()){let key='original_'+name,k=2;while(h.includes(key))key='original_'+name+' '+k++;h.push(key);for(let j=0;j<rows.length;j++)rows[j].push(t.rows[j][i]);}}
  const raw=table(h,rows),local=C.importTable(raw);
  for(const k of Object.keys(map))map[k]=local.columns.find(c=>c.label===map[k])?.key||'';
  return {text:raw,map};
@@ -159,6 +174,170 @@ function compareAME(raw,quantity,reference,edition){
  if(!result.length)throw Error('No compatible AME comparison points');
  return {text:table([...new Set(result.flatMap(Object.keys))],result),matched:result.length,skipped};
 }
+
+// Small, explicitly synthetic, editable training inputs. No evaluation values.
+const inputExamples=Object.freeze({
+ xy:'Time [us],Time [us]_sigma,Signal [mV],Signal [mV]_sigma,comment\n1.00,0.02,10,1,synthetic demonstration\n2.00,0.02,15,1,synthetic demonstration\n3.00,?,21,2,synthetic demonstration\n4.00,0.02,25,2,synthetic demonstration\n',
+ xyz:'X,Y,Z,colour,weight,comment\n0,0,1,10,1,synthetic demonstration\n1,0,2,20,2,synthetic demonstration\n0,1,3,30,3,synthetic demonstration\n1,1,4,40,4,synthetic demonstration\n',
+ weighted:'X,Y,Z,w,comment\n0,0,-2,1,synthetic demonstration\n0,0,2,3,synthetic demonstration\n1,1,4,-1,invalid negative weight\n2,2,6,,missing weight\n',
+ nuclear:'Z,N,A,nuclide,state,value,sigma,unit,d3n,d3p,d5n,d5p,source_kind\n50,50,100,100Sn,g,1.00,0.10,MeV,1,2,3,4,Synthetic demonstration not measured\n50,51,101,101Sn,g,2.00#,?,MeV,1,,5,,Synthetic demonstration not measured\n50,52,102,102Sn,g,3.00,0.20,MeV,1,2,,4,Synthetic demonstration not measured\n50,53,103,103Sn,m,4.00,0.30,MeV,1,2,6,7,Synthetic demonstration not measured\n',
+ masses:'Z,N,A,nuclide,state,quantity,value,sigma,unit,input_kind,reference\n50,50,100,100Sn,g,me,-57247.859,32,keV,hypothetical,Synthetic tutorial not a measurement\n'
+});
+
+// R13.2: local file decoding; source text stays in the browser.
+const fileLimit=16000000,xmlLimit=32000000,workbookLimit=64000000;
+function normalizeInput(raw){
+ let text=str(raw).replace(/^\uFEFF/,'').replace(/^(?:[ \t]*#[^\r\n]*(?:\r?\n|$))+/,'');
+ if(!text.trim())throw Error('Empty input file');
+ if(text.length>fileLimit)throw Error('Table exceeds 16 MB');
+ const first=text.split(/\r?\n/,1)[0],sep=C.tableDelimiter(first),notes=[];
+ let firstCells=first.split(sep);
+ if(firstCells.length===1&&!/[";]/.test(first)&&first.trim().split(/\s+/).length>1){
+  const lines=text.split(/\r?\n/).filter(l=>l.trim()&&!/^\s*#/.test(l)),rows=lines.map(l=>l.trim().split(/\s+/));
+  if(rows.some(r=>r.length!==rows[0].length))throw Error('Whitespace table has unequal row lengths; use CSV or TSV for columns containing spaces');
+  firstCells=rows[0];text=rows.map(r=>r.join('\t')).join('\n')+'\n';notes.push('Whitespace-delimited table converted to TSV');
+ }
+ if(firstCells.length>0&&firstCells.every(v=>trim(v)&&C.measurement(trim(v)))){
+  const d=C.tableDelimiter(text.split(/\r?\n/,1)[0]);text=firstCells.map((_,i)=>'Column '+(i+1)).join(d)+'\n'+text;
+  notes.push('No header: generic numbered columns; no nuclear identity inferred');
+ }
+ // Normalize delimiters only when needed; preserve source tokens and quoted text.
+ const t=validate(text);
+ return {text,rows:t.rows.length,columns:t.header.length,notes};
+}
+function decodeInputText(bytes){
+ const b=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
+ if(b.length>fileLimit)throw Error('Input exceeds 16 MB');
+ const utf16=b[0]===255&&b[1]===254?'utf-16le':b[0]===254&&b[1]===255?'utf-16be':'utf-8';
+ try{return new TextDecoder(utf16,{fatal:true}).decode(b);}catch(_){throw Error('Invalid text encoding; save as UTF-8 CSV/TXT or UTF-16 with BOM');}
+}
+// Bounded ZIP central directory. No extraction to disk and no external links.
+function zipDirectory(bytes){
+ const b=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes),dv=new DataView(b.buffer,b.byteOffset,b.byteLength);
+ if(b.length>fileLimit||b.length<22)throw Error('Invalid or oversized XLSX archive');
+ const u16=i=>dv.getUint16(i,true),u32=i=>dv.getUint32(i,true);let e=-1;
+ for(let i=b.length-22;i>=Math.max(0,b.length-65557);i--)if(u32(i)===0x06054b50&&i+22+u16(i+20)===b.length){e=i;break;}
+ if(e<0||u16(e+4)||u16(e+6)||u16(e+8)!==u16(e+10))throw Error('Unsupported or invalid ZIP directory');
+ const n=u16(e+10),size=u32(e+12),start=u32(e+16);
+ if(n>4096||start+size!==e)throw Error('Unsupported XLSX directory (ZIP64/multivolume not accepted)');
+ const dec=new TextDecoder('utf-8',{fatal:true}),entries=new Map();let p=start,total=0;
+ for(let i=0;i<n;i++){
+  if(p+46>e||u32(p)!==0x02014b50)throw Error('Invalid ZIP entry');
+  const flag=u16(p+8),method=u16(p+10),crc=u32(p+16),packed=u32(p+20),raw=u32(p+24),nl=u16(p+28),xl=u16(p+30),cl=u16(p+32),offset=u32(p+42);
+  if(p+46+nl+xl+cl>e||offset+30>start||u32(offset)!==0x04034b50)throw Error('Invalid ZIP bounds');
+  const name=dec.decode(b.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+  const pos=offset+30+u16(offset+26)+u16(offset+28);
+  if(flag&1||![0,8].includes(method)||raw>xmlLimit||pos+packed>start||u16(offset+8)!==method||name.startsWith('/')||name.includes('\\')||name.split('/').includes('..')||entries.has(name))throw Error('Unsupported or unsafe ZIP entry');
+  total+=raw;if(total>workbookLimit)throw Error('XLSX expanded size exceeds 64 MB');
+  entries.set(name,{name,method,crc,packed,raw,pos});
+ }
+ if(p!==e)throw Error('Invalid ZIP central directory length');
+ return {bytes:b,entries};
+}
+async function zipPart(z,name){
+ const e=z.entries.get(name);if(!e)throw Error('Missing XLSX part: '+name);
+ let raw=z.bytes.subarray(e.pos,e.pos+e.packed);
+ if(e.method===8){
+  if(typeof DecompressionStream!=='function')throw Error('This browser cannot decompress XLSX; use CSV/TXT or a current browser');
+  let stream;try{stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));}catch(_){throw Error('This browser cannot decompress XLSX; use CSV/TXT');}
+  const reader=stream.getReader(),out=new Uint8Array(e.raw);let p=0;
+  try{while(true){const {done,value}=await reader.read();if(done)break;if(p+value.length>out.length){await reader.cancel();throw Error('XLSX decompression size mismatch');}out.set(value,p);p+=value.length;}}finally{reader.releaseLock();}
+  if(p!==out.length)throw Error('XLSX decompression size mismatch');raw=out;
+ }
+ if(raw.length!==e.raw||C.crc32(raw)!==e.crc)throw Error('XLSX checksum mismatch: '+name);
+ return raw;
+}
+function xmlDocument(text){
+ if(/<!DOCTYPE|<!ENTITY/i.test(text))throw Error('Unsupported XML declaration in workbook');
+ const d=new DOMParser().parseFromString(text,'application/xml');
+ if(d.getElementsByTagNameNS('*','parsererror').length)throw Error('Invalid workbook XML');return d;
+}
+const xmlAll=(node,name)=>Array.from(node.getElementsByTagNameNS('*',name));
+const xmlChild=(node,name)=>Array.from(node.children||[]).find(x=>x.localName===name);
+function workbookPart(base,target){
+ if(!target||target.includes('\\')||/^[a-z][a-z0-9+.-]*:/i.test(target)||target.includes('?')||target.includes('#'))throw Error('Unsupported external workbook relationship');
+ const out=target.startsWith('/')?[]:base.split('/').slice(0,-1);
+ for(const p of target.replace(/^\/+/,'').split('/')){if(!p||p==='.')continue;if(p==='..'){if(!out.length)throw Error('Invalid workbook relationship');out.pop();}else out.push(p);}
+ return out.join('/');
+}
+function xmlStrings(node){return xmlAll(node,'t').filter(x=>!x.parentElement||x.parentElement.localName!=='rPh').map(x=>x.textContent||'').join('');}
+function worksheetText(doc,strings){
+ const rows=[];let width=0,formulas=0;
+ for(const row of xmlAll(doc,'row')){
+  const cells=[];let previous=-1;
+  for(const c of Array.from(row.children||[]).filter(x=>x.localName==='c')){
+   const ref=c.getAttribute('r')||'',m=/^([A-Z]+)[1-9]\d*$/i.exec(ref);let i=previous+1;
+   if(m){i=0;for(const x of m[1].toUpperCase())i=i*26+x.charCodeAt(0)-64;i--;}
+   if(i<0||i>=256||Object.hasOwn(cells,i))throw Error('XLSX supports up to 256 columns and unique cell coordinates');
+   previous=i;const t=c.getAttribute('t')||'',v=xmlChild(c,'v'),f=xmlChild(c,'f');
+   if(f){if(!v)throw Error('Formula cell has no cached value; recalculate and save the workbook');formulas++;}
+   let value=v?.textContent??'';
+   if(t==='s'){const j=Number(value);if(!/^\d+$/.test(value)||!Object.hasOwn(strings,j))throw Error('Invalid shared string index');value=strings[j];}
+   else if(t==='inlineStr')value=xmlStrings(xmlChild(c,'is')||c);
+   else if(t==='b')value=value==='1'?'TRUE':'FALSE';
+   cells[i]=value;
+  }
+  if(cells.some(v=>str(v)!=='')){rows.push(cells);width=Math.max(width,cells.length);}
+  if(rows.length>50001||rows.length*width>1000000)throw Error('XLSX limit: 50,000 rows and 1,000,000 cells');
+ }
+ if(!rows.length)return {text:'',notes:['Empty worksheet']};
+ const t=table(Array.from({length:width},(_,i)=>str(rows[0][i])),rows.slice(1).map(r=>Array.from({length:width},(_,i)=>str(r[i]))),'\t');
+ return {text:t,notes:[...(formulas?[formulas+' formula cells: cached values only; formulas are not evaluated']:[]),'Numeric cells use stored values, not Excel display formats; dates remain stored serials']};
+}
+async function readWorkbook(bytes){
+ const z=zipDirectory(bytes),read=async p=>xmlDocument(new TextDecoder('utf-8',{fatal:true}).decode(await zipPart(z,p)));
+ const wb='xl/workbook.xml',workbook=await read(wb),rel=await read('xl/_rels/workbook.xml.rels'),rels=new Map();
+ for(const x of xmlAll(rel,'Relationship'))if(x.getAttribute('TargetMode')!=='External')rels.set(x.getAttribute('Id'),{target:workbookPart(wb,x.getAttribute('Target')),type:x.getAttribute('Type')||''});
+ const shared=[...rels.values()].find(x=>x.type.endsWith('/sharedStrings')),strings=shared?xmlAll(await read(shared.target),'si').map(xmlStrings):[];
+ const sheets=[];
+ for(const x of xmlAll(workbook,'sheet')){
+  if(['hidden','veryHidden'].includes(x.getAttribute('state')))continue;
+  const id=x.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||x.getAttribute('r:id'),r=rels.get(id);
+  if(!r||!r.type.endsWith('/worksheet'))continue;
+  try{sheets.push({name:x.getAttribute('name')||'Sheet '+(sheets.length+1),...worksheetText(await read(r.target),strings)});}
+  catch(e){sheets.push({name:x.getAttribute('name')||'Worksheet',text:'',error:String(e.message||e),notes:[]});}
+ }
+ if(!sheets.length)throw Error('No visible worksheets');
+ return sheets;
+}
+async function readInputFile(file){
+ if(!file||file.size>fileLimit)throw Error('Input exceeds 16 MB');
+ const bytes=new Uint8Array(await file.arrayBuffer()),zip=bytes[0]===80&&bytes[1]===75;
+ if(/\.xlsx$/i.test(file.name)||zip)return {format:'XLSX',sheets:await readWorkbook(bytes)};
+ if(/\.(xls|xlsm|ods)$/i.test(file.name))throw Error('Save the spreadsheet as XLSX, CSV or TXT');
+ return {format:'text',sheets:[{name:file.name,text:decodeInputText(bytes),notes:[]}]};
+}
+// Chart My Data adapter: only the last successfully applied snapshot is used.
+function chartInputColumns(snapshot){
+ const {parsed,typed}=snapshot||{};
+ return [{key:'Z',label:'Z',unit:''},{key:'N',label:'N',unit:''},{key:'A',label:'A',unit:''},...(parsed?.valueColumns||[]).map((label,i)=>({key:'mine:'+i,label,unit:label===typed?.valueColumn?typed.inputUnit||'':label===typed?.sigmaColumn?typed.inputUnit||'':C.columnParts(label).unit}))];
+}
+function chartInputIdentity(r){return JSON.stringify([r.Z,r.N,r.state||'',r.measurementId||'']);}
+function chartInputDataset(snapshot,labelFor=(z,n)=>'Z='+z+' N='+n){
+ const columns=chartInputColumns(snapshot),p=snapshot?.parsed,typed=snapshot?.typed;
+ if(!p?.rows?.length||!typed)return {columns,rows:[],source:'mine',availability:'No applied chart My Data; apply a chart table or load a Studio file',precision:'source',note:'No source rows'};
+ const exact=new Map((snapshot.all?.rows||typed.rows||[]).map(r=>[chartInputIdentity(r),r])),names=p.valueColumns,lookup=new Map((p.columns||names).map(s=>[s.toLowerCase(),s]));
+ const rows=p.rows.map((r,i)=>{
+  const raw=r.raw||{},t=exact.get(chartInputIdentity(r)),origin=raw.source||typed.label||'My Data',values=Object.create(null);
+  for(const c of columns){if(['Z','N','A'].includes(c.key)){values[c.key]=C.datum(c.key==='A'?r.Z+r.N:r[c.key],0,false,false,'Exact nuclear coordinate');continue;}
+   const name=names[Number(c.key.slice(5))],lc=name.toLowerCase(),sigmaName=lookup.get(lc+'_sigma')||lookup.get(lc+'_uncertainty')||(lc==='value'?(lookup.get('sigma')||lookup.get('uncertainty')):null);
+   if(name===typed.valueColumn){
+    if(!t){values[c.key]=null;continue;}
+    const orig=C.measurement(raw[name],typed.sigmaColumn?raw[typed.sigmaColumn]:r.inlineSigmas?.[name]??null);
+    const d=C.datum(t.inputValue,t.inputSigma,t.estimated,t.sigmaEstimated,t.hypothetical?'Hypothetical input; not a measurement; covariance not supplied':'Imported assigned value; covariance not supplied');
+    if(d&&orig?.v===d.v)d.rawV=orig.rawV;if(d&&orig?.s===d.s)d.rawS=orig.rawS;values[c.key]=d;
+   }else{
+    const sigma=sigmaName?raw[sigmaName]:r.inlineSigmas?.[name]??null;
+    const d=C.measurement(raw[name]??r.values?.[name],sigma,'Imported column; covariance not supplied');
+    values[c.key]=d;
+   }
+  }
+  return {id:'import:'+i,Z:r.Z,N:r.N,A:r.Z+r.N,label:raw.nuclide||raw.label||labelFor(r.Z,r.N),state:r.state||'',source:origin,reference:raw.reference||raw.doi||typed.reference||'',values,sourceKind:raw.source_kind||'',scenarioId:raw.scenario_id||'',evaluatedValueRaw:raw.evaluated_value||'',evaluatedSigmaRaw:raw.evaluated_value_sigma||'',scenarioShift:raw.scenario_shift??'',catalogueState:raw.source_state_index!==undefined&&raw.source_state_index!==''?r.Z+'-'+r.N+'-'+raw.source_state_index:null,sourceLine:raw.source_line||'',spinParity:raw.spin_parity||'',annotation:raw.annotation||''};
+ });
+ const headers=p.columns||names,sourceTableRaw=table(headers,p.rows.map(r=>headers.map(h=>r.raw?.[h]??'')));
+ return {columns,rows,source:'mine',sourceTableRaw,edition:'local',precision:'source',availability:'Applied chart My Data',note:'All accepted chart records; '+(p.errors?.length||0)+' rejected input records and '+(p.duplicates||0)+' duplicate identities reported by chart parser. Active chart quantity and uncertainties retain their input units.'};
+}
+
 // Complete source table and plot membership are separate. A plot cohort is
 // an analytical subset, not a promise that every record is an individual glyph.
 function sourceRowIdentity(r){return JSON.stringify([r.id??null,r.source??null,r.state??null,r.Z??null,r.N??null,r.A??null,r.sourceLine??null,r.catalogueState??null]);}
@@ -172,7 +351,7 @@ function cohortFlags(current,full,used){
 }
 function sourceTable(d){
  if(!d?.rows?.length)return {header:[],rows:[],sourceRows:[]};
- const s=snapshot(d,{includeEmptyColumns:true}),t=C.readTable(s.text);
+ const s=d.sourceTableRaw?{text:d.sourceTableRaw,map:{}}:snapshot(d,{includeEmptyColumns:true}),t=C.readTable(s.text);
  if(t.rows.length!==d.rows.length)throw Error('Full source table and record census disagree');
  return {header:t.header,rows:t.rows,sourceRows:d.rows,text:s.text,map:s.map};
 }
@@ -184,5 +363,5 @@ function tablePage(t,flags,{query='',usedOnly=false,page=0,pageSize=25}={}){
  return {indices:matches.slice(index*size,(index+1)*size),total:t.rows.length,matched:matches.length,page:index,pages,size};
 }
 
-return Object.freeze({sourceRowIdentity,cohortFlags,sourceTable,tablePage,compatibleInputColumns,draftContext,quantities,unit,qValue,table,parse,validate,edit,annotate,markEdits,compareOriginal,snapshot,massInputs,massSurface,compareAME});
+return Object.freeze({inputExamples,normalizeInput,decodeInputText,zipDirectory,zipPart,readWorkbook,readInputFile,chartInputColumns,chartInputDataset,sourceRowIdentity,cohortFlags,sourceTable,tablePage,compatibleInputColumns,draftContext,quantities,unit,qValue,table,parse,validate,edit,annotate,markEdits,compareOriginal,snapshot,massInputs,massSurface,compareAME});
 });

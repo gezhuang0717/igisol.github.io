@@ -74,6 +74,7 @@ def capture(browser,folderjs,case,w,h,before=False):
   assert len(result["compositeFrames"])==4 and result["rows"]==144 and all(x["rendered"]==144 for x in result["compositeFrames"]),result
  if stem=="composite_shared":
   assert result["legendOwners"]=={"main":"main","xy":"main","xz":"main","yz":"main"},result
+  if w<480: assert all(x["scale"]>.99 for x in result["compositeFrames"]),result
  if stem in ("walls_independent","walls_foreground"):
   assert result["projectedPointsByPlane"]=={"xy":144,"xz":144,"yz":144},result
   assert [round(result["wallPositions"][q]["offset"],2) for q in ("xy","xz","yz")]==[.05,.12,.19],result
@@ -117,3 +118,33 @@ with (a.out/"RESULTS.tsv").open("w") as f:
  writer=csv.writer(f,delimiter="\t");writer.writerow(["file","case","before","width","height","source_rows","rendered","occupied_x_px","occupied_y_px","area_gain","78Ni_height_keV","78Ni_sigma_keV"])
  for r in results:writer.writerow([r["file"],r["case"],r["before"],r["width"],r["height"],r["rows"],r["rendered"],*r["span"],r.get("occupied_area_gain",""),(r["ni"] or {}).get("height",""),(r["ni"] or {}).get("height_sigma","")])
 print("PASS",a.browser,len(results),"actual canvas screenshots, no page errors, verified physical fit and literature height")
+
+# Extra targeted screenshots; preserve the historical 63-case comparison.
+followup_program = "({kind,raw,w,h})=>{\n const C=window.ZGNuclear3DCore,R=window.ZGNuclear3DRender,d=C.importTable(raw,kind),key=n=>d.columns.find(c=>c.label===n).key;\n let scene,expected,extra={};\n if(kind==='error3d'){\n  const p=C.prepare(d.rows,{keys:['c0','c1','c2']});\n  scene=R.build(p,{mode:'scatter',plane:'3d',title:'Synthetic 3D uncertainty qualification',labels:['X','Y','Z'],units:['','','arb.'],errorMode:'z',camera:{az:-30,el:22,zoom:1}},w,h);\n  const domain=scene.layout.displayDomains[2];expected=p.points.length;\n  extra={errorBars:scene.errorBars,lower:domain[0],upper:domain[1],visibleIntervals:scene.shapes.filter(x=>x.kind==='uncertaintyInterval').length,aboveAxes:scene.shapes.findIndex(x=>x.kind==='uncertaintyOutline')>scene.shapes.findLastIndex(x=>x.kind==='exteriorAxisLine')};if(extra.visibleIntervals!==2||!extra.aboveAxes)throw Error('Uncertainty foreground visibility failed');\n  if(scene.errorBars!==2||domain[0]>-18||domain[1]<22)throw Error('Uncertainty endpoints missing');\n }else if(kind==='li_endpoint'){\n  const p=C.prepareChain(d.rows,{type:'isotope',fixed:3,quantity:key('value')});\n  scene=R.buildChain(p,{title:'Lithium isotopic chain · S₂ₙ',quantityLabel:'S₂ₙ',unit:'keV',highlight:'11Li',labelNames:true,labelValues:true,labelBudget:1},w,h);\n  const label=scene.shapes.find(x=>x.kind==='chainLabel'&&x.highlight);\n  if(!label||!label.text.includes('11Li'))throw Error('Missing highlighted endpoint');\n  expected=p.points.length;extra={label:label.text,inside:label.bounds.x0>=scene.layout.frame.x&&label.bounds.x1<=scene.layout.frame.x+scene.layout.frame.w};\n  if(!extra.inside)throw Error('Label outside plot');\n }else{\n  const p=C.prepareXY(d.rows,{xKey:'c0',quantity:'c1',colourKey:'c2'});\n  scene=R.buildChain(p,{title:'Synthetic signed colour scale qualification',colourBar:true,colourLabel:'Colour'},w,h);\n  const labels=scene.shapes.filter(x=>x.kind==='colourTick').map(x=>x.raw);expected=p.points.length;extra={colourDomain:scene.colourBar.domain,colourTicks:labels,colourTexts:scene.shapes.filter(x=>x.kind==='colourTick').map(x=>x.text)};if(!scene.colourBar.domain.every(x=>extra.colourTexts.includes(String(x))))throw Error('Displayed colour endpoint precision lost');\n  if(!scene.colourBar.domain.every(x=>labels.includes(x)))throw Error('Missing colour range endpoint');\n }\n if(scene.rendered!==expected||/\\b(?:NaN|Infinity|undefined)\\b/.test(R.svg(scene)))throw Error('Nonfinite scene or incorrect record count');\n const cv=document.querySelector('canvas');cv.width=scene.width;cv.height=scene.height;R.canvas(scene,cv.getContext('2d'));\n return {rendered:scene.rendered,width:scene.width,height:scene.height,...extra};\n}"
+followup_cases = {
+    "error3d": "X,Y,Z,Z_sigma\\n1,1,2,20\\n2,2,4,0.1".replace("\\n", "\n"),
+    "li_endpoint": (folder / "Li6_11_AMe2026_halo_charge_radii.csv").read_text(encoding="utf-8"),
+    "colour_endpoints": "X,Y,Colour\\n1,2,-123456789\\n2,3,100000000\\n3,4,123456789".replace("\\n", "\n"),
+}
+followup_results = []
+with sync_playwright() as pw:
+    browser = getattr(pw, a.browser).launch()
+    for w, h in [(320,560),(850,620),(1440,760)]:
+        for kind, raw in followup_cases.items():
+            page = browser.new_page(viewport={"width":w+24,"height":h+24}, device_scale_factor=1)
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            try:
+                page.set_content('<!doctype html><meta charset="utf-8"><style>body{margin:0;background:white}canvas{display:block}</style><canvas></canvas>')
+                for name in ("nuclear-3d-core.js","nuclear-3d-render.js"):
+                    page.add_script_tag(path=str(root / "static/js" / name))
+                record = page.evaluate(followup_program, {"kind":kind,"raw":raw,"w":w,"h":h})
+                assert not errors, (kind, errors)
+                name = f"{a.browser}_followup_{kind}_{w}.png"
+                page.locator("canvas").screenshot(path=str(a.out / name), animations="disabled")
+                followup_results.append({"file":name,"case":kind,**record})
+            finally:
+                page.close()
+    browser.close()
+(a.out / "FOLLOWUP_RESULTS.json").write_text(json.dumps({"browser":a.browser,"source_commit":subprocess.check_output(["git","rev-parse","HEAD"],cwd=root,text=True).strip(),"cases":followup_results},ensure_ascii=False,indent=2))
+print("PASS",a.browser,len(followup_results),"targeted uncertainty, label and colour-scale screenshots")

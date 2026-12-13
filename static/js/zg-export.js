@@ -7,8 +7,15 @@
   if (window.zgExport) return;
   const save = (blob, name) => {
     if(!(blob instanceof Blob)||blob.size===0)throw Error("Export failed: empty file");
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    // Keep the object URL alive while the browser accepts the download.
+    // The temporary anchor must not participate in responsive page layout.
+    const a=document.createElement("a"),url=URL.createObjectURL(blob);
+    a.href=url;a.download=name;
+    if(a.style)a.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;";
+    const release=()=>{URL.revokeObjectURL(url);a.remove();};
+    try{document.body.appendChild(a);a.click();}
+    catch(error){release();throw error;}
+    setTimeout(release,30000);
   };
   const stamp = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
   let imageFormat = "png";
