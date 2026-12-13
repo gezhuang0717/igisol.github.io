@@ -1011,6 +1011,7 @@ with sync_playwright() as pw:
             assert hub.get_attribute("data-draft-status")=="draft" and revision(studio)==old
             assert draft_table.locator("tbody tr").count()==3
             action("apply-local").click();ready(page,3,source="local",mode="chain1d")
+            assert receipt_box.get_attribute("data-state")=="applied"
             assert loc("chainType").input_value()=="xy"
             # XLSX emitted by the actual website must re-import.
             xlsx=receipt(page,action("full-table-xlsx"))
@@ -1020,6 +1021,36 @@ with sync_playwright() as pw:
             page.wait_for_function("document.querySelector('[data-studio-file-receipt]').dataset.state==='applied'",timeout=60000)
             ready(page,3,source="local",mode="chain1d",after=old)
             assert loc("inputSheet").is_visible()
+            # A normal deflated workbook with two visible worksheets.
+            import zipfile
+            compressed=io.BytesIO()
+            with zipfile.ZipFile(io.BytesIO(xlsx)) as original, zipfile.ZipFile(compressed,"w",compression=zipfile.ZIP_DEFLATED) as out:
+                for path0 in original.namelist():
+                    body=original.read(path0)
+                    if path0=="xl/workbook.xml":body=body.replace(b"</sheets>",b'<sheet name="Second" sheetId="2" r:id="rId2"/></sheets>')
+                    if path0=="xl/_rels/workbook.xml.rels":body=body.replace(b"</Relationships>",b'<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>')
+                    if path0=="[Content_Types].xml":body=body.replace(b"</Types>",b'<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>')
+                    out.writestr(path0,body)
+                second=original.read("xl/worksheets/sheet1.xml").replace(b">6<",b">9<")
+                assert second!=original.read("xl/worksheets/sheet1.xml")
+                out.writestr("xl/worksheets/sheet2.xml",second)
+            file_input.set_input_files({"name":"compressed.xlsx","mimeType":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","buffer":compressed.getvalue()})
+            page.wait_for_function("document.querySelector('[data-studio-file-receipt]').dataset.state==='applied' && document.querySelector('[data-studio-file-receipt]').textContent.includes('compressed.xlsx')",timeout=60000)
+            loc("inputSheet").select_option("1")
+            page.wait_for_function("document.querySelector('[data-studio-file-receipt]').dataset.state==='applied' && document.querySelector('[data-studio-file-receipt]').textContent.includes('Second')",timeout=60000)
+            assert "9" in loc("local-text").input_value()
+            # The output example dropdown dispatches the same real export.
+            studio.locator("[data-studio-example-menu=quick-output]").select_option("plot-csv")
+            selected_output=receipt(page,action("learn-apply-quick-output"))
+            assert len(list(csv.DictReader(io.StringIO(selected_output.decode("utf-8-sig")))))==3
+            # Closing the preview must not prevent a new valid draft from being applied.
+            draft_table.evaluate("(e)=>e.open=false")
+            loc("local-text").fill("X [eV],Y [us]\n1,2\n2,4\n3,6\n4,8\n")
+            assert action("apply-local").is_enabled()
+            action("apply-local").click();ready(page,4,source="local",mode="chain1d")
+            loc("local-text").fill("X [eV],Y [us]\n1,2\n2,4\n3,6\n")
+            action("apply-local").click();ready(page,3,source="local",mode="chain1d")
+            draft_table.evaluate("(e)=>e.open=true")
             # Malformed input must preserve the successfully applied source.
             old=revision(studio)
             file_input.set_input_files({"name":"broken.csv","mimeType":"text/csv","buffer":b"X,Y\n1,2,3\n"})
@@ -1030,7 +1061,7 @@ with sync_playwright() as pw:
             action("learn-apply-input").click();action("apply-local").click()
             page.wait_for_function("document.querySelector('[data-studio-data-hub]').dataset.sourceRows==='4'")
             loc("workspaceMode").select_option("studio3d");loc("multi").uncheck();loc("composite").uncheck();loc("mode").select_option("scatter");loc("plane").select_option("3d")
-            for k,name in [("x","N"),("y","Z"),("z","value")]:loc(k).select_option(axis_key(k,name))
+            for k,name in [("x","N"),("y","Z"),("z","value [MeV]")]:loc(k).select_option(axis_key(k,name))
             ready(page,4,source="local",mode="scatter")
             filters=studio.locator("[data-studio-learning=filters]")
             filters.locator("[data-studio-example-menu=filters]").select_option("p5both")
@@ -1063,7 +1094,7 @@ with sync_playwright() as pw:
             # All learning switches act only on help visibility.
             old=revision(studio)
             studio.locator("[data-studio-learn-all]").check()
-            assert studio.locator("[data-studio-learning][data-learn=true]").count()>=10
+            assert studio.locator("[data-studio-learning][data-learn=true]").count()==18
             studio.locator("[data-studio-learn-all]").uncheck()
             assert revision(studio)==old
             print("PASS R13.2 real file upload, draft preview, XLSX round trip, My Data update/clear, weight toggle, 5-point filters, tutorial controls",path,width,flush=True)

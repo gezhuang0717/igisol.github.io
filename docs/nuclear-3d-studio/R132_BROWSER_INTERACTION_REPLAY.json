@@ -1,0 +1,102 @@
+{
+  "baseline": "cf6a123bc5dc9f29d394c33393e2f04732a1d6a9",
+  "scope": "Isolated Chromium browser: published R13.1 Lab markup with five pinned R13.2 static assets substituted for this test session only; no production mutation. The subsequent status-receipt and test refinements require exact-head recheck.",
+  "initial": {
+    "source": "ame",
+    "points": 3723,
+    "learningGroups": 18
+  },
+  "checks": [
+    {
+      "test": "real CSV file chooser auto-apply",
+      "rows": 4,
+      "previewRows": 4,
+      "sourceRows": 4,
+      "tableRows": 4,
+      "receipt": "applied",
+      "result": "PASS"
+    },
+    {
+      "test": "weight checkbox",
+      "positive": 2,
+      "missing": 1,
+      "nonpositive": 1,
+      "off": "unit weight",
+      "result": "PASS (UI receipt); numerical aggregates independently tested in Node"
+    },
+    {
+      "test": "real TXT file chooser draft only",
+      "oldSourceRows": 4,
+      "previewRows": 3,
+      "sourceRowsAfterApply": 3,
+      "workspace": "chain1d",
+      "result": "PASS; manual receipt label issue found and corrected in follow-up"
+    },
+    {
+      "test": "stored XLSX with shared strings and two worksheets",
+      "selected": "Second",
+      "rows": 3,
+      "value": "9",
+      "result": "PASS"
+    },
+    {
+      "test": "deflated XLSX with shared strings and two worksheets",
+      "selected": "Second",
+      "rows": 3,
+      "value": "9",
+      "result": "PASS"
+    },
+    {
+      "test": "malformed CSV preserves applied source",
+      "error": "Unequal row lengths",
+      "sourceRows": 3,
+      "result": "PASS"
+    },
+    {
+      "test": "input learning dropdown and explicit demo application",
+      "oldSourceRows": 3,
+      "previewRows": 4,
+      "newSourceRows": 4,
+      "result": "PASS"
+    },
+    {
+      "test": "both five-point availability gates",
+      "fullRows": 4,
+      "plotRows": 2,
+      "result": "PASS"
+    },
+    {
+      "test": "Chart My Data actual file selection/replacement/clear",
+      "sourceRows": [
+        0,
+        2,
+        1,
+        0
+      ],
+      "rawCommentPreserved": true,
+      "result": "PASS"
+    },
+    {
+      "test": "master learning switch",
+      "groups": 18,
+      "result": "PASS"
+    },
+    {
+      "test": "download event from full-table-xlsx",
+      "suggestedFilename": "nuclide-studio-active-source.xlsx",
+      "result": "Download event emitted; hosted browser canceled file retrieval; output bytes not independently certified here. Integrated Playwright download acceptance added."
+    }
+  ],
+  "directReplays": {
+    "assertions": 156,
+    "passed": 12,
+    "skipped": 3,
+    "skipReason": "V8 tool host does not supply TextDecoder; ZIP tests run in Node CI"
+  },
+  "previousHeadCI": {
+    "scientific": 49125143563,
+    "visual": 49125143514,
+    "conclusion": "success"
+  },
+  "dataChanged": false
+}

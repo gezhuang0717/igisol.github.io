@@ -475,7 +475,7 @@ function filterRecords(rows,opt={}){
 // observable; never calculate it from unrelated imported columns.
 const pairingRequirements=Object.freeze({p3n:['d3n'],p3p:['d3p'],p5n:['d5n'],p5p:['d5p'],p5both:['d5n','d5p']});
 function physicalColumn(columns,id){
- const exact=columns.find(c=>c.key===id||String(c.label).trim().toLowerCase()===id);
+ const exact=columns.find(c=>c.key===id||String(c.label).trim().toLowerCase()===id||columnParts(c.label,c.unit).name.toLowerCase()===id);
  if(exact)return exact.key;
  const p=/^d([35])([np])$/.exec(id);if(!p)return '';
  const sub=p[2]==='n'?'ₙ':'ₚ',sup=p[1]==='3'?'³':'⁵',tag='Δ'+sub+'⁽'+sup+'⁾';

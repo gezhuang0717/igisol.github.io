@@ -1,0 +1,26 @@
+{
+  "testedCommit": "36af55390dfba30c5b9418f5b353e56c89e7131a",
+  "scope": "Isolated actual Lab browser with candidate static assets substituted. Final follow-up changes receipt text and hidden-preview metadata, not scientific calculations.",
+  "results": [
+    {
+      "test": "Manual file apply",
+      "state": "ready",
+      "fileState": "applied",
+      "rows": 3,
+      "result": "PASS"
+    },
+    {
+      "test": "Apply edited input with closed preview",
+      "state": "ready",
+      "sourceRows": 4,
+      "tableRows": 4,
+      "result": "PASS",
+      "followup": "Update receipt from edited to applied and hidden preview census"
+    },
+    {
+      "test": "All contextual help toggles",
+      "groups": 18,
+      "result": "PASS"
+    }
+  ]
+}
