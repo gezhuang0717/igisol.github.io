@@ -1,0 +1,76 @@
+name: Stage exact R12.9 Studio shared files
+on:
+  push:
+    branches: ['sync/20261213-r129-import']
+permissions:
+  contents: write
+concurrency:
+  group: studio-r129-sync-${{ github.repository }}
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout target branch
+        uses: actions/checkout@v4
+        with:
+          path: site
+          fetch-depth: 1
+      - name: Checkout exact canonical Studio release
+        uses: actions/checkout@v4
+        with:
+          repository: gezhuang0717/gezhuang0717.github.io
+          ref: bafd65440936b98ece393340cadbf2360a29c77b
+          path: canonical
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify sync safety and immutable scientific sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C canonical rev-parse HEAD)" = "bafd65440936b98ece393340cadbf2360a29c77b"
+          python canonical/tests/test_sync_studio_release.py
+          python canonical/tools/sync_studio_release.py --source canonical --target site > sync-result.json
+          cat sync-result.json
+          python canonical/tools/sync_studio_release.py --source canonical --target site --check > sync-readback.json
+          python -c 'import json; d=json.load(open("sync-readback.json")); assert not d["changed"],d; print("PASS exact shared-file readback",d["files"])'
+      - name: Scientific tests on the actual mirror tree
+        working-directory: site
+        run: |
+          set -euo pipefail
+          python tests/test_sync_studio_release.py
+          python tests/test_ame2026_import.py
+          node --test tests/chart_examples.test.cjs tests/chart_typed_data.test.cjs tests/nuclide_card.test.cjs tests/nuclear_3d*.test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r129-shared-source-reconciliation
+          path: |
+            sync-result.json
+            sync-readback.json
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Commit only pinned shared files, remove one-shot workflow
+        working-directory: site
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python - <<'PY'
+          import json, subprocess
+          p="docs/nuclear-3d-studio/shared-assets.json"
+          paths=list(json.load(open(p))["files"])+[p]
+          subprocess.run(["git","add","--",*paths],check=True)
+          PY
+          git rm -- .github/workflows/studio-sync-once.yml
+          git diff --cached --stat
+          git commit -m "Synchronize exact R12.9 Studio candidate and canonical classification"
+          git push origin HEAD:refs/heads/sync/20261213-r129-import
+          git rev-parse HEAD
