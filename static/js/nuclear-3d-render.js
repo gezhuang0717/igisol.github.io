@@ -128,10 +128,16 @@ function measuredTickDomain(display,observed,scale='linear'){
 }
 function includeBound(d,v){if(finite(v)){d[0]=Math.min(d[0],v);d[1]=Math.max(d[1],v);}}
 function buildChain(chain,opt={},width=960,height=460){
- const w=Math.max(300,Math.round(width)),h=Math.max(340,Math.round(height)),font=safe(opt.font,9,24,12),bg=opt.dark?'#101827':'#ffffff',ink=opt.dark?'#f1f5f9':'#202c3c',grid=opt.dark?'#46556c':'#d7e0eb',size=safe(opt.size,1,14,4),sw=safe(opt.line,.3,5,1.2),hidden=new Set(opt.hiddenSeries||[]),palette=C.palettes[opt.palette]||C.palettes.accessible,shapes=[],picks=[],series=chain.series.map((s,i)=>({id:s.id,label:s.label,colour:palette[i%palette.length],marker:['circle','square','diamond','triangle'][Math.floor(i/palette.length)%4],visible:!hidden.has(s.id),count:s.points.length}));
- const numericColour=!!chain.colourKey,numericPalette=opt.numericPalette||opt.palette||'accessible',mapping=numericColour?C.colourMapping(chain.points.map(p=>p.colour),opt.colourConfig||{}):null;
+ const primary=chain,refChains=(opt.referenceChains||[]).filter(l=>l.chain?.points?.length),primaryIndex=new Map(primary.series.map((s,i)=>[s.id,i]));
+ if(refChains.length){
+  const points=[...refChains.flatMap(l=>l.chain.points),...chain.points];
+  const series=[...refChains.flatMap(l=>l.chain.series.map(s=>({...s,referenceStyle:l.style}))),...chain.series];
+  chain={...chain,points,series,domains:[C.extent(points.map(p=>finite(p.xDisplay)?p.xDisplay:p.x)),C.extent(points.map(p=>p.y))]};
+ }
+ const w=Math.max(300,Math.round(width)),h=Math.max(340,Math.round(height)),font=safe(opt.font,9,24,12),bg=opt.dark?'#101827':'#ffffff',ink=opt.dark?'#f1f5f9':'#202c3c',grid=opt.dark?'#46556c':'#d7e0eb',size=safe(opt.size,1,14,4),sw=safe(opt.line,.3,5,1.2),hidden=new Set(opt.hiddenSeries||[]),palette=C.palettes[opt.palette]||C.palettes.accessible,shapes=[],picks=[],series=chain.series.map((s,i)=>({id:s.id,label:s.label,colour:s.referenceStyle?.colour||palette[(primaryIndex.get(s.id)??i)%palette.length],marker:s.referenceStyle?'circle':['circle','square','diamond','triangle'][Math.floor((primaryIndex.get(s.id)??i)/palette.length)%4],referenceStyle:s.referenceStyle,visible:!hidden.has(s.id),count:s.points.length}));
+ const numericColour=!!chain.colourKey,numericPalette=opt.numericPalette||opt.palette||'accessible',mapping=numericColour?C.colourMapping(primary.points.map(p=>p.colour),opt.colourConfig||{}):null;
  const meta=numericColour?colourBarMeta(mapping?.domain,opt.colourLabel||chain.colourKey,false,numericPalette,opt.dark,mapping):null;
- const r={mode:'chain1d',width:w,height:h,bg,shapes,picks,series,rendered:0,errorBars:0,skippedErrors:0,segments:0,pointLabels:0,highlightMarks:0,sourcePoints:chain.points.length,ambiguous:chain.ambiguous,layout:{},domains:null,colourBar:meta,colourMissing:0,colourFlagged:0,xErrorBars:0,yErrorBars:0};
+ const r={mode:'chain1d',width:w,height:h,bg,shapes,picks,series,rendered:0,errorBars:0,skippedErrors:0,segments:0,pointLabels:0,highlightMarks:0,sourcePoints:primary.points.length,referenceRendered:0,ambiguous:primary.ambiguous,layout:{},domains:null,colourBar:meta,colourMissing:0,colourFlagged:0,xErrorBars:0,yErrorBars:0};
  const rect=(x,y,width,height,fill,stroke='none',extra={})=>shapes.push({type:'rect',x,y,width,height,fill,stroke,...extra});
  const text=(x,y,text,align='center',extra={})=>shapes.push({type:'text',x,y,text:String(text),size:font,align,fill:ink,...extra});
  const line=(a,b,stroke=ink,extra={})=>shapes.push({type:'line',a,b,stroke,sw,...extra});
@@ -178,12 +184,13 @@ function buildChain(chain,opt={},width=960,height=460){
  if(opt.axes!==false){rect(f.x,f.y,f.w,f.h,'none',ink);for(const [i,l] of xLines.entries())text(f.x+f.w/2,f.y+f.h+font*(2.9+1.3*i),l,'center',{kind:'axisName'});}
  for(const [i,s] of chain.series.entries()){
   const st=series[i];if(!st.visible)continue;
-  if(opt.connect!==false)for(const [a,b] of s.segments){line([px(xCoord(a)),py(a.y)],[px(xCoord(b)),py(b.y)],st.colour,{clip:true,kind:'chainSegment',seriesId:s.id});r.segments++;}
+  if(st.referenceStyle?(st.referenceStyle.mode!=='points'&&(st.referenceStyle.mode!=='auto'||chain.type!=='xy')):opt.connect!==false)for(const [a,b] of s.segments){line([px(xCoord(a)),py(a.y)],[px(xCoord(b)),py(b.y)],st.colour,{clip:true,kind:st.referenceStyle?'referenceCurve':'chainSegment',seriesId:s.id,opacity:st.referenceStyle?.opacity??1});if(!st.referenceStyle)r.segments++;}
   for(const p of s.points){
    const x=px(xCoord(p)),y=py(p.y),d=p.datum,flag=!!(d.estimated||d.sigmaEstimated||p.xDatum?.estimated||p.xDatum?.sigmaEstimated),a=interval(d,chain.scale),b=interval(p.xDatum,chain.xScale||'linear');
-   if(opt.errors!==false&&finite(d.s)&&d.s>0){if(a){const lo=py(a[0]),hi=py(a[1]);line([x,lo],[x,hi],st.colour,{clip:true,kind:'chainError',seriesId:s.id,rowId:p.row.id});for(const yy of [lo,hi])line([x-3,yy],[x+3,yy],st.colour,{clip:true,kind:'chainErrorCap'});r.errorBars++;r.yErrorBars++;}else r.skippedErrors++;}
-   if((opt.xErrors??opt.errors)!==false&&finite(p.xDatum?.s)&&p.xDatum.s>0){if(b){const lo=px(b[0]),hi=px(b[1]);line([lo,y],[hi,y],st.colour,{clip:true,kind:'chainXError',seriesId:s.id,rowId:p.row.id});for(const xx of [lo,hi])line([xx,y-3],[xx,y+3],st.colour,{clip:true,kind:'chainXErrorCap'});r.errorBars++;r.xErrorBars++;}else r.skippedErrors++;}
-   const colourFlag=!!(p.colourDatum?.estimated||p.colourDatum?.sigmaEstimated),pointColour=numericColour?C.mappedColor(p.colour,mapping,numericPalette):st.colour;
+   if(!st.referenceStyle&&opt.errors!==false&&finite(d.s)&&d.s>0){if(a){const lo=py(a[0]),hi=py(a[1]);line([x,lo],[x,hi],st.colour,{clip:true,kind:'chainError',seriesId:s.id,rowId:p.row.id});for(const yy of [lo,hi])line([x-3,yy],[x+3,yy],st.colour,{clip:true,kind:'chainErrorCap'});r.errorBars++;r.yErrorBars++;}else r.skippedErrors++;}
+   if(!st.referenceStyle&&(opt.xErrors??opt.errors)!==false&&finite(p.xDatum?.s)&&p.xDatum.s>0){if(b){const lo=px(b[0]),hi=px(b[1]);line([lo,y],[hi,y],st.colour,{clip:true,kind:'chainXError',seriesId:s.id,rowId:p.row.id});for(const xx of [lo,hi])line([xx,y-3],[xx,y+3],st.colour,{clip:true,kind:'chainXErrorCap'});r.errorBars++;r.xErrorBars++;}else r.skippedErrors++;}
+   const colourFlag=!!(p.colourDatum?.estimated||p.colourDatum?.sigmaEstimated),pointColour=st.referenceStyle?st.colour:numericColour?C.mappedColor(p.colour,mapping,numericPalette):st.colour;
+   if(st.referenceStyle){glyph(x,y,st.colour,'circle',flag,{kind:'referencePoint',seriesId:s.id,rowId:p.row.id,opacity:st.referenceStyle.opacity});r.referenceRendered++;continue;}
    if(numericColour&&p.colour===null)r.colourMissing++;if(numericColour&&colourFlag)r.colourFlagged++;
    if(opt.points!==false){glyph(x,y,pointColour,st.marker,flag,{seriesId:s.id,rowId:p.row.id,extrapolated:flag,colourExtrapolated:colourFlag,colourValue:p.colour,...(numericColour&&!flag?{stroke:st.colour}:{})});if(numericColour&&colourFlag)shapes.push({type:'circle',x,y,r:size+1.6,fill:'none',stroke:'#a16207',sw:1.1,clip:true,kind:'chainColourFlag',rowId:p.row.id});}
    if(opt.highlight&&String(p.row.label).toLowerCase()===String(opt.highlight).trim().toLowerCase()){shapes.push({type:'circle',x,y,r:size+4,fill:'none',stroke:'#dc2626',sw:1.5,clip:true,kind:'chainHighlight'});r.highlightMarks++;}
@@ -276,9 +283,10 @@ function build(prep,opt={},width=960,height=560){
  // Raw 2D scatter/line error bars must fit, including at the first and last
  // isotope. This is display padding only; data, filter and export values stay fixed.
  const rawPlot=!mode.startsWith('heat-')&&mode!=='hist1d'&&mode!=='hist3d',raw2D=rawPlot&&plane!=='3d',fitErrors=rawPlot&&opt.errorMode&&opt.errorMode!=='none';
- const domains=prep.domains.map(d=>d?.slice()||null),hasNuclear=prep.points.some(p=>C.validNuclearIdentity(p.row)),observed=Array.from({length:3},()=>[Infinity,-Infinity]);
+ const refs=rawPlot?(opt.referenceLayers||[]).filter(l=>l.prep?.points?.length):[],refPoints=refs.flatMap(l=>l.prep.points);
+ const domains=prep.domains.map((d,i)=>refPoints.length?C.extent([...prep.points,...refPoints].map(p=>p.v[i])):d?.slice()||null),hasNuclear=[...prep.points,...refPoints].some(p=>C.validNuclearIdentity(p.row)),observed=Array.from({length:3},()=>[Infinity,-Infinity]);
  const errorVertices=[];
- if(raw2D||fitErrors)for(const p of prep.points)for(let i=0;i<3;i++)includeBound(observed[i],p.v[i]);
+ if(raw2D||fitErrors)for(const p of [...prep.points,...refPoints])for(let i=0;i<3;i++)includeBound(observed[i],p.v[i]);
  if(fitErrors&&domains.every(Boolean)){
   for(const i of (plane==='3d'?[0,1,2]:planeAxes(plane))){
    if(opt.errorMode==='z'&&i!==2)continue;
@@ -302,7 +310,7 @@ function build(prep,opt={},width=960,height=560){
  // neutron/proton/mass-number tick while retaining room for its marker.
  if(hasNuclear&&domains.every(Boolean))for(let i=0;i<3;i++)if(['N','Z','A'].includes(labels[i])&&scales[i]==='linear'&&prep.points.every(p=>p.raw[i]>=0))
    domains[i][0]=Math.max(-.45,domains[i][0]);
- if(!prep.points.length||domains.some(d=>!d)){text(w/2,h/2,opt.emptyText||'No complete points for these axes and filters');return r;}
+ if((!prep.points.length&&!refPoints.length)||domains.some(d=>!d)){text(w/2,h/2,opt.emptyText||'No complete points for these axes and filters');return r;}
  const pt=prep.points,axisPair=planeAxes(plane),histAxis=safe(opt.histAxis,0,2,2)|0,binN=safe(opt.bins,2,80,24)|0;
  const discrete=opt.integerAxes||labels.map(k=>C.plotIntegerColumn(k,k,hasNuclear));
  const independentColour=explicitColour,colourStat=opt.colourStatistic||'single',colourTitle=()=> (colourStat==='mean'?'Mean colour: ':'Single-record colour: ')+(opt.colourLabel||'Selected colour column');
@@ -546,7 +554,7 @@ function build(prep,opt={},width=960,height=560){
   if(histogram){
    for(const a of dom[0])for(const b of dom[1])fitVertices.push([a,b,heightInfo.baseline]);
    for(const b of hb){const v=C.transform(b[metric],heightScale);if(!finite(v))continue;for(const x of [b.x0,b.x1])for(const y of [b.y0,b.y1])fitVertices.push([x,y,v]);}
-  }else{for(const p of pt)fitVertices.push(p.v);for(const v of errorVertices)fitVertices.push(v);}
+  }else{for(const p of [...pt,...refPoints])fitVertices.push(p.v);for(const v of errorVertices)fitVertices.push(v);}
   if(!fitVertices.length)fitVertices=null;
  }
  const P=fittedProjection(displayDom,displayCamera,inner,showPlane,fitDom,!is3&&equalAxes.length<2,fitVertices),p2=v=>coords(P(v));
@@ -642,6 +650,27 @@ function build(prep,opt={},width=960,height=560){
   return r;
  }
  if(is3){const pair=[[0,1],[0,2],[1,2]].find(([i,j])=>physical2D(i,j));if(pair){const [i,j]=pair,k=[0,1,2].find(x=>x!==i&&x!==j);guide2D(i,j,dom[i],dom[j],(x,y)=>{const a=low.slice();a[i]=x;a[j]=y;return P(a);},{floorAxis:k,floorDisplay:low[k],floorBaseline:C.inverse(low[k],scales[k])});}}
+ // References have independent geometry, colour and counts.
+ r.referenceLayers=[];
+ for(const layer of refs){
+  const ps=layer.prep.points,colour=layer.style.colour,opacity=safe(layer.style.opacity,.05,1,.35),mode=layer.style.mode||'auto';
+  const surface=is3&&(mode==='surface'||mode==='auto'),curves=mode==='line'||mode==='auto'&&!is3||surface;
+  let faces=0,segments=0;
+  if(surface)for(const q of C.mesh(ps)){
+   poly(q.map(p=>coords(P(p.v))),colour,colour,.55,opacity*.55);
+   Object.assign(shapes.at(-1),{kind:'referenceSurface',referenceLayer:layer.id});faces++;
+  }
+  if(curves)for(const [a,b] of C.segments(ps,opt.group||'Z',opt.group==='N'?'Z':'N',true)){
+   line(p2(a.v),p2(b.v),colour,Math.max(.7,style.line*.85),opacity);
+   Object.assign(shapes.at(-1),{kind:'referenceCurve',referenceLayer:layer.id});segments++;
+  }
+  for(const p of ps){
+   const q=P(p.v),flag=p.ds.some(d=>d.estimated||d.sigmaEstimated);
+   circle(q.x,q.y,Math.max(1.2,style.size*.58),flag?'none':colour,flag?colour:'none',.8,opacity);
+   Object.assign(shapes.at(-1),{kind:'referencePoint',referenceLayer:layer.id,rowId:p.row.id});
+  }
+  r.referenceLayers.push({id:layer.id,label:layer.label,colour,opacity,points:ps.length,faces,segments});
+ }
  let points=pt,limit=Math.max(1,Math.floor(opt.renderLimit||pt.length));if(pt.length>limit){const stride=pt.length/limit;points=Array.from({length:limit},(_,i)=>pt[Math.floor(i*stride)]);r.note='Deterministic display sample; exports include every filtered point';}
  const screen=points.map(point=>({...P(point.v),point})).sort((a,b)=>b.depth-a.depth),mapping=opt.colourMap||mapFor(pt.map(p=>p.colour),prep.colourDomain),colourValue=v=>mapping?C.mappedColor(v,mapping,style.palette):C.color(v,prep.colourDomain,style.palette),clr=p=>colourValue(p.colour);
  r.colourFlagged=points.filter(isColourFlagged).length;r.colourMissing=independentColour?points.filter(p=>!finite(p.colour)).length:0;
@@ -699,7 +728,7 @@ function build(prep,opt={},width=960,height=560){
   }
  }
  }
- finishAxes();if(r.foreshortenedErrors)r.note+=(r.note?' · ':'')+r.foreshortenedErrors+' uncertainty intervals foreshortened by view; hollow ring indicates interval along line of sight';if(!is3){const [i,j]=axisN;annotation2D(screen,i,j,2);}else{place3DGuideLabels();append3DMagicKey();}legend(prep.colourDomain,opt.colourLabel||unitLabel(2),!!opt.colourInteger,mapping);r.rendered=points.length;const ov=(opt.overlayKeys||[]).filter(k=>points.some(p=>p.row.overlays?.includes(k)));if(ov.length){r.note+=(r.note?' · ':'')+'Overlay markers: '+ov.join(', ');}return r;
+ finishAxes();if(r.foreshortenedErrors)r.note+=(r.note?' · ':'')+r.foreshortenedErrors+' uncertainty intervals foreshortened by view; hollow ring indicates interval along line of sight';if(!is3){const [i,j]=axisN;annotation2D(screen,i,j,2);}else{place3DGuideLabels();append3DMagicKey();}legend(prep.colourDomain,opt.colourLabel||unitLabel(2),!!opt.colourInteger,mapping);r.rendered=points.length;const ov=(opt.overlayKeys||[]).filter(k=>points.some(p=>p.row.overlays?.includes(k)));if(ov.length){r.note+=(r.note?' · ':'')+'Overlay markers: '+ov.join(', ');}if(r.referenceLayers?.length){clipped=false;const sz=Math.max(9,style.font-1),base=r.height,entries=r.referenceLayers.flatMap(l=>wrapText(l.label+' · '+l.points+' reference points',w-44,sz,Number.MAX_SAFE_INTEGER).map((text,i)=>({text,l,i})));r.height=base+(entries.length+1)*sz*1.6;rect(0,base,w,r.height-base,bg);Object.assign(shapes.at(-1),{kind:'sceneBackground'});entries.forEach((e,i)=>{const y=base+(i+1)*sz*1.6;if(!e.i)line([8,y-sz*.3],[26,y-sz*.3],e.l.colour,2,e.l.opacity);add('text',{x:32,y,text:e.text,size:sz,align:'left',fill:ink,kind:'referenceLegend'});});r.note+=(r.note?' · ':'')+'Reference geometry only; primary records unchanged.';}return r;
 }
 
 function standaloneColourBar(meta,vertical=false){

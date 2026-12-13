@@ -1,8 +1,8 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "d36ec430025e515327e0d31cad9bb9217c9f8f9b",
-  "release": "20261213-r13.2-webkit-compatibility",
+  "canonical_source_commit": "70361e876a6c90bedcbe95a4f9b17619c9302577",
+  "release": "20261213-r13.3-reference-layers",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "ef14131f8307a4462d8b91d39c29c381a58a90ed",
     "data/nuclide_chart_labels.yaml": "a61f104b47c86c0a35ffc0c37647a6f7e2784f30",
@@ -12,15 +12,15 @@
     "static/js/chain-plot.js": "f4a878ab53c9f07312f9f54f67fa18797bc9abbf",
     "static/js/measured-masses-ui.js": "ee5655ff07805193441abc0f7479e8e24de9d907",
     "static/js/chart-typed-data.js": "3a87cfd110d1f5b15c862021793e1ae8f74f5774",
-    "static/js/nuclear-3d-core.js": "2ff4d8672a59af58e1d5dbfb4ce28254b32003dc",
-    "static/js/nuclear-3d-render.js": "9289ebcdd0312232642278a6f8335649855bc1cd",
-    "static/js/nuclear-3d-ui.js": "94507d5fe4df6b654288aa30ce6c234d54bf5106",
+    "static/js/nuclear-3d-core.js": "32702f418a22ce83df104f7bf20841de5922a134",
+    "static/js/nuclear-3d-render.js": "1f569fb378d62b1e9ccc5f1901f0ffd91fba38f7",
+    "static/js/nuclear-3d-ui.js": "b4d379525dfa13c0ef7c7086f9d0fab43a2c4efb",
     "static/css/nuclear-3d-studio.css": "391a03299de5e6f5a7b4c19ba840dcf86124febe",
     "static/data/ame2026-mass-full.txt": "599310803ed9103db03ebd3c133d8b5320ded417",
     "static/data/ame2026-mass-rounded.txt": "7014a722b8fd379c80cc8a2ab2a9bd8fade7ab29",
     "static/data/nuclear-references2026-reviewed.json": "67e723ac4e92fe3d6b9307a5cb17016cd19ee9e8",
     "tools/CoN_PT_install.py": "475a011da53c41a396daab25e056816e8361c592",
-    "tests/nuclear_3d_browser.py": "74b385108e0ee8308ff9c8ef946a38b6f7bac0ed",
+    "tests/nuclear_3d_browser.py": "72b0ddde556670a1ee6e5ff20b8fdb00050bf6ae",
     "tests/nuclear_3d_core.test.cjs": "86f2f6d92b183fefa6099a8d1feca0011687129c",
     "tests/nuclear_3d_render.test.cjs": "089c20cde48a190bb335940eb8ce20d98e9add43",
     "tests/nuclear_3d_weighted.test.cjs": "74ef317a90a3182f3f40e92db1cb05885fefabe1",
@@ -271,13 +271,8 @@
     "docs/nuclear-3d-studio/R132_FURTHER_FIVE_ITERATIONS_EN_ZH.md": "f507b4876d4dced94048e9fbd44bca93dddda8e2",
     "docs/nuclear-3d-studio/R132_VISUAL_READABILITY_FOLLOWUP_EN_ZH.md": "f8c0083f0512aa1d54a7f4c736768781492fab45",
     "static/js/zg-export.js": "4d1f5aad3f75db81ad21de96b93cdb370419f526",
-    "docs/nuclear-3d-studio/R132_WEBKIT_COMPATIBILITY_EN_ZH.md": "583717919ffa6b4427fa7db84bbb21a3f57ad3f0"
-  },
-  "site_acceptance_override": {
-    "repository": "gezhuang0717/igisol.github.io",
-    "base_canonical": "efb5700b87debe44368c3469074dc8f994073d94",
-    "path": "tests/nuclear_3d_action_browser.py",
-    "reason": "IGISOL WebKit format rejection check: compare actual controls and downloaded source/format bytes; independent resize revision is not a data/format change.",
-    "test_commit": "d33d0c0879866614736d0938890064ff3aa8e0bb"
+    "docs/nuclear-3d-studio/R132_WEBKIT_COMPATIBILITY_EN_ZH.md": "583717919ffa6b4427fa7db84bbb21a3f57ad3f0",
+    "tests/nuclear_3d_reference_layers.test.cjs": "de1016c279f21a156cdc5304f7b7cd86786ba6b7",
+    "docs/nuclear-3d-studio/R133_REFERENCE_LAYERS_EN_ZH.md": "2e21238ca94cf713772ed12787a3beb0d3104f33"
   }
 }

@@ -293,6 +293,8 @@ const input=(name,type,value,attrs={})=>mk('input',{'data-studio':name,type,valu
 const control={};
 const rangeBoundSwitch=Object.fromEntries(Object.entries(C.axisRangeGroups).flatMap(([flag,keys])=>keys.map(k=>[k,flag])));
 let dataset=null,localData=null,localRaw='',sourceList=[],catalogueList=[],exampleMap=new Map(),seq=0,prepared=[],scenes=[],projectionScenes=[],selected=null,selectedBin=null,selectedBinRow=null,ready=false,loading=false,renderFrame=0,dirty=false,active=0;
+const referenceSettings=new Map(),referenceCache=new Map();
+let mappedReferences=[],referenceQuantity='',referencePanel=null,referenceList=null,referenceStatus=null,referenceQuantitySelect=null;
 const defaults={camera:{az:-30,el:22,zoom:1,panX:0,panY:0},mode:'scatter',plane:'3d',palette:'viridis',marker:'circle',size:2.4,opacity:.90,line:1.0,font:12,bins:24,renderLimit:12000,margin:.03,binMode:'integer'};
 let camera={...defaults.camera};
 let sideCameras=Object.fromEntries(['xy','xz','yz'].map(q=>[q,{...defaults.camera}]));
@@ -403,9 +405,9 @@ async function applyDraft({mark=true,axisName='',mass=false}={}){
   if(!dataset.rows.some(r=>Number.isInteger(r.N)&&Number.isInteger(r.Z)&&r.A===r.N+r.Z)){set('parity','all');set('sideBasis','axes');set('magicGuides',false);set('magicPoints',false);set('referenceNZ',false);set('mode','scatter');set('plane','3d');set('binMode','uniform');set('equalNuclear',false);set('composite',false);}
  }else{
   const k=name=>dataset.columns.find(c=>c.label===name)?.key;
-  for(const [name,field] of [['N','x'],['Z','y'],['value','z']])if(k(name))set(field,k(name));
+  for(const [name,field] of [['N','x'],['Z','y'],['value','z'],['value','chainQuantity']])if(k(name))set(field,k(name));
   for(const k of ['xmin','xmax','ymin','ymax','rangeX','rangeY'])set(k,filters[k]);set('parity',filters.parity);set('measured',false);set('multi',false);set('colour','');set('zmin','');set('zmax','');set('zscale','linear');
-  set('mode','hist3d');set('plane','3d');set('histMetric','value');set('binMode','unit');set('equalNuclear',true);set('palette','coolwarm');
+  set('mode',checkedReferences().length?'scatter':'hist3d');set('plane','3d');set('histMetric','value');set('binMode','unit');set('equalNuclear',true);set('palette','coolwarm');
  }
  if(axisName){const k=dataset.columns.find(c=>c.label===axisName)?.key;if(!k)throw Error('Requested comparison column unavailable: '+axisName);set('z',k);set('colour','');set('zmin','');set('zmax','');set('zscale','linear');}
  await refresh();if(actionEpoch!==fileEpoch||values()!=='local'||dataset?.inputRaw!==raw||localRaw!==raw)return false;
@@ -461,7 +463,7 @@ button('set-row-annotation',words('Add / change / clear row label note','添加 
 rowFields.append(mk('small',{text:words('For arbitrary columns use the full text editor. Value and value_raw (and sigma and sigma_raw) must agree. Add/remove changes only the local copy. A deleted row is not a hidden label.','任意列使用完整文本编辑器；数值和原始数值、误差及原始误差必须一致。增删仅改变本地副本；删除数据行不等于隐藏标签。')}));
 const massEditor=section(WL('Recalculate from new masses · AME only','新质量重算 · 仅与 AME 比较','Laske uusista massoista · vain AME','Neue Massen berechnen · nur AME','新しい質量で再計算・AMEのみ','Recalcul des masses · AME seul'));
 const massText=mk('textarea',{rows:5,'data-studio':'mass-input-text','aria-label':words('Ground-state mass input CSV/TXT','基态质量输入 CSV/TXT'),placeholder:'Z,N,A,nuclide,state,quantity,value,sigma,unit,input_kind,reference\n50,50,100,100Sn,g,me,-57247.859,32,keV,hypothetical,Synthetic example'});
-const massFile=mk('input',{type:'file',accept:'.csv,.txt,.tsv','data-studio':'mass-input-file','aria-label':words('Load mass input file','载入质量输入文件')});
+const massFile=mk('input',{type:'file',accept:'.csv,.txt,.tsv,.xlsx','data-studio':'mass-input-file','aria-label':words('Load mass input file','载入质量输入文件')});
 massEditor.append(mk('small',{text:words('Use neutral ground-state mass excess (me in keV/MeV) or neutral atomic mass (atomic in u). Recalculate all affected stencils using the current AME edition only. Hypothetical inputs are not experimental adoption. Blank uncertainty remains unknown.','使用中性基态质量过剩 me（keV/MeV）或中性原子质量 atomic（u）；仅当前 AME 版本重算全部受影响组合。假设输入不当作实测采用，空误差仍未知。')}),massFile,massText);
 select('massQuantity',words('Quantity to recalculate / compare','重算 / 比较物理量'),Object.entries(W.quantities),'s2n',massEditor);
 select('massCohort',words('Mass scenario rows','质量场景记录'),[['all',words('All complete AME stencils','全部完整 AME 组合')],['affected',words('Affected stencils only','仅受影响组合')],['inputs',words('Changed mass centers only','仅输入质量中心')]],'all',massEditor);
@@ -484,7 +486,7 @@ function syncMassDraft(){
  const table=massDraftTable(),valid=!!table&&!massReading;
  massEditor.dataset.massDraftState=massReading?'reading':!massText.value.trim()?'empty':valid?'draft':'invalid';
  massEditor.dataset.massDraftRows=String(table?.rows.length||0);
- for(const id of ['save-mass-csv','save-mass-txt','recalculate-mass-inputs']){
+ for(const id of ['save-mass-csv','save-mass-txt','save-mass-xlsx','recalculate-mass-inputs']){
   const b=massEditor.querySelector('[data-studio-action="'+id+'"]');
   if(b)b.disabled=!valid||(id==='recalculate-mass-inputs'&&loading);
  }
@@ -502,15 +504,47 @@ massFile.onchange=async()=>{
  const epoch=++massEpoch;massReading=true;clearActionError();syncMassDraft();
  try{
   if(f.size>2000000)throw Error('Mass input exceeds 2 MB');
-  const raw=W.decodeInputText(new Uint8Array(await f.arrayBuffer()));
+  const decoded=await W.readInputFile(f);
   if(epoch!==massEpoch)return;
-  parseMassDraft(raw);
+  const valid=decoded.sheets.filter(s=>{if(s.error)return false;try{parseMassDraft(s.text);return true;}catch(_){return false;}});
+  if(valid.length!==1)throw Error('Select exactly one compatible mass worksheet (or save the required sheet as CSV/TXT)');
+  const raw=valid[0].text;parseMassDraft(raw);
   setMassDraft(raw,words('File loaded as draft, not applied: ','文件载入为草稿，尚未应用：')+f.name);
  }catch(e){if(epoch===massEpoch){massStatus.textContent=String(e?.message||e);actionError(e);}}
  finally{if(epoch===massEpoch){massReading=false;massFile.value='';syncMassDraft();}}
 };
 button('mass-demo-100sn',words('Load 100Sn hypothetical mass template','载入 100Sn 假设质量模板'),massEditor,()=>{const o=api.localMassReference(),a=o.reference(50,50,'me');if(!a)throw Error('100Sn mass unavailable');const header=['Z','N','A','nuclide','state','quantity','value','sigma','unit','input_kind','reference'];setMassDraft(W.table(header,[[50,50,100,'100Sn','g','me',a.v-100,32,'keV','hypothetical','Synthetic −100 keV relative to '+o.edition+'; not measured']]),words('Example only: change value and sigma to your own mass input.','仅示例：将值与误差改为你的质量输入。'));});
+// Manual mass row editor writes a private draft, never the evaluated table.
+const massRowEditor=mk('details',{class:'ns-row-editor','data-mass-row-editor':''});
+massRowEditor.append(mk('summary',{text:WL('Add / edit one new ground-state mass','添加／编辑单个新基态质量','Lisää / muokkaa massaa','Neue Masse hinzufügen / bearbeiten','新しい基底状態質量の編集','Ajouter / modifier une masse')}));
+const massFields=mk('div',{class:'ns-grid'}),massRow={};massRowEditor.append(massFields);massEditor.append(massRowEditor);
+function massField(k,label,el){el.setAttribute('data-mass-row-field',k);el.setAttribute('aria-label',label);massRow[k]=el;massFields.append(mk('label',{class:'ns-field'},[mk('span',{text:label}),el]));return el;}
+massField('Z','Z',mk('input',{type:'number',min:0,step:1,value:50}));
+massField('N','N',mk('input',{type:'number',min:0,step:1,value:50}));
+const mq=massField('quantity',WL('Mass quantity','质量物理量','Suure','Massengröße','質量の種類','Grandeur'),mk('select'));
+opts(mq,[['me',WL('Mass excess','质量过剩','Massaylimäärä','Massenexzess','質量超過','Excès de masse')],['atomic',WL('Neutral atomic mass','中性原子质量','Atomimassa','Neutrale Atommasse','中性原子質量','Masse atomique neutre')]],'me');
+const mu=massField('unit',WL('Unit','单位','Yksikkö','Einheit','単位','Unité'),mk('select'));
+function syncMassRowUnit(){opts(mu,mq.value==='atomic'?[['u','u']]:[['keV','keV'],['MeV','MeV']],mq.value==='atomic'?'u':'keV');}mq.onchange=syncMassRowUnit;syncMassRowUnit();
+massField('value',WL('Value','数值','Arvo','Wert','値','Valeur'),mk('input',{type:'text',placeholder:'-57247.859'}));
+massField('sigma',WL('Standard uncertainty (blank = unknown)','标准不确定度（空白=未知）','Epävarmuus','Standardunsicherheit','標準不確かさ','Incertitude type'),mk('input',{type:'text',placeholder:'32'}));
+const kind=massField('input_kind',WL('Input kind','输入类型','Syötetyyppi','Eingabeart','入力種別','Type de donnée'),mk('select'));
+opts(kind,[['hypothetical',WL('Hypothetical','假设值','Hypoteettinen','Hypothetisch','仮定値','Hypothétique')],['reported',WL('Reported, not independently verified','报告值（未独立核验）','Raportoitu','Berichtet','報告値','Valeur rapportée')]],'hypothetical');
+massField('reference',WL('Reference / DOI / note','文献／DOI／备注','Viite','Referenz','出典','Référence'),mk('input',{type:'text',maxlength:500}));
+function massRowCoordinates(){const Z=C.number(massRow.Z.value),N=C.number(massRow.N.value);if(!Number.isSafeInteger(Z)||!Number.isSafeInteger(N)||Z<0||N<0||Z+N<1)throw Error('Invalid Z,N');return {Z,N};}
+button('load-mass-row',WL('Load existing draft row','读取已有草稿行','Lataa luonnosrivi','Entwurfszeile laden','草稿行を読込','Charger la ligne'),massRowEditor,()=>{
+ const {Z,N}=massRowCoordinates(),t=parseMassDraft(massText.value),hits=t.rows.filter(r=>C.number(r.Z)===Z&&C.number(r.N)===N);if(hits.length!==1)throw Error('Exactly one matching mass draft row required');
+ const r=hits[0];mq.value=String(r.quantity).toLowerCase();syncMassRowUnit();for(const k of ['unit','value','sigma','input_kind','reference'])massRow[k].value=r[k]||(k==='input_kind'?'hypothetical':'');
+});
+button('upsert-mass-row',WL('Add / update mass draft','添加／更新质量草稿','Lisää / päivitä massa','Massenentwurf aktualisieren','質量草稿を追加・更新','Ajouter / mettre à jour'),massRowEditor,()=>{
+ const {Z,N}=massRowCoordinates(),o=api.localMassReference(),label=o.resolve(Z,N);if(!label)throw Error('Evaluated ground-state identity unavailable');
+ const base=massText.value.trim()?parseMassDraft(massText.value):{header:[],rows:[]},hits=base.rows.filter(r=>C.number(r.Z)===Z&&C.number(r.N)===N);if(hits.length>1)throw Error('Duplicate ground-state mass rows');
+ const row={...(hits[0]||{}),Z,N,A:Z+N,nuclide:label,state:'g',quantity:mq.value,value:massRow.value.value.trim(),sigma:massRow.sigma.value.trim(),unit:mu.value,input_kind:kind.value,reference:massRow.reference.value.trim()};
+ delete row.value_raw;delete row.sigma_raw;
+ const header=[...new Set(['Z','N','A','nuclide','state','quantity','value','sigma','unit','input_kind','reference',...base.header])],rows=base.rows.map(r=>r===hits[0]?row:r);if(!hits.length)rows.push(row);
+ const raw=W.table(header,rows);W.massInputs(raw,o.resolve);setMassDraft(raw,words('Validated private mass draft; recalculate to apply.','本地质量草稿已核验；重算后应用。'));
+});
 button('save-mass-csv',words('Save mass inputs CSV','保存质量输入 CSV'),massEditor,()=>saveInput('csv',massText.value,'mass-inputs'));
+button('save-mass-xlsx',WL('Save mass inputs XLSX','保存质量输入 XLSX','Tallenna massat XLSX','Massen XLSX speichern','質量XLSX保存','Enregistrer les masses XLSX'),massEditor,()=>saveInput('xlsx',massText.value,'mass-inputs'));
 button('save-mass-txt',words('Save mass inputs TXT','保存质量输入 TXT'),massEditor,()=>saveInput('txt',massText.value,'mass-inputs'));
 button('recalculate-mass-inputs',WL('Recalculate with AME','与 AME 重算','Laske AME:n kanssa','Mit AME berechnen','AMEで再計算','Recalculer avec AME'),massEditor,async()=>{
  const raw=massText.value,q=v('massQuantity'),res=api.recalculateLocalMasses(raw,q),cohort=v('massCohort');
@@ -1072,6 +1106,86 @@ function syncWorkspaceUI(){
  }else{for(const [a,prior] of disabled3D){a.disabled=prior;delete a.dataset.chainDisabled;}disabled3D.clear();}
  syncChainType();shortcutBar.hidden=active;if(!active)syncModeControls();
 }
+function referenceSources(){return sourceList.filter(s=>s.id==='ame'||s.id==='states'||s.id.startsWith('model:'));}
+function referenceStyle(id){return referenceSettings.get(id)||{enabled:false,colour:id==='ame'?'#9ca3af':id==='states'?'#64748b':'#6b7280',opacity:.38,mode:'auto'};}
+function checkedReferences(){return referenceSources().filter(s=>referenceStyle(s.id).enabled&&s.id!==values());}
+function referenceAliases(){return {...W.quantities,be:W.quantities.BE,bea:W.quantities.BEA,ex:'Excitation energy',half_life_s:'Half-life',me:'Mass excess'};}
+function rebuildReferenceControls(){
+ if(!referenceList)return;
+ referenceList.replaceChildren();
+ for(const s of referenceSources()){
+  const cfg=referenceStyle(s.id),row=mk('div',{class:'ns-grid','data-reference-source':s.id});
+  const box=mk('input',{type:'checkbox',checked:cfg.enabled,'data-reference-check':s.id});
+  const colour=mk('input',{type:'color',value:cfg.colour,'aria-label':s.label+' colour'});
+  const opacity=mk('input',{type:'number',min:'.05',max:'1',step:'.05',value:cfg.opacity,'aria-label':s.label+' opacity'});
+  const mode=mk('select',{'aria-label':s.label+' geometry'});opts(mode,[['auto',WL('Auto: curves / surface','自动：曲线／曲面','Automaattinen','Automatisch','自動','Automatique')],['points',WL('Points','点','Pisteet','Punkte','点','Points')],['line',WL('Curves','曲线','Käyrät','Kurven','曲線','Courbes')],['surface',WL('Surface','曲面','Pinta','Fläche','曲面','Surface')]],cfg.mode);
+  const update=reload=>{referenceSettings.set(s.id,{enabled:box.checked,colour:colour.value,opacity:Math.max(.05,Math.min(1,C.number(opacity.value)??.38)),mode:mode.value});if(reload)requestRefresh();else scheduleRender();};
+  box.onchange=()=>update(true);colour.onchange=opacity.onchange=mode.onchange=()=>update(false);
+  row.append(mk('label',{class:'ns-check'},[box,document.createTextNode(s.label)]),mk('label',{class:'ns-field'},[mk('span',{text:WL('Colour','颜色','Väri','Farbe','色','Couleur')}),colour]),mk('label',{class:'ns-field'},[mk('span',{text:WL('Opacity','透明度','Peittävyys','Deckkraft','不透明度','Opacité')}),opacity]),mode);
+  referenceList.append(row);
+ }
+ const items=[['',WL('Auto — declared quantity only','自动 — 仅已声明物理量','Automaattinen — ilmoitettu suure','Automatisch — deklarierte Größe','自動 — 宣言済み物理量','Auto — grandeur déclarée')],...Object.entries(referenceAliases()).filter(([k])=>k!=='BE'&&k!=='BEA')];
+ opts(referenceQuantitySelect,items,referenceQuantity);
+}
+async function loadReferenceLayers(token){
+ const source=dataset,keys=chainActive()?[v('chainQuantity'),v('chainXColumn')]:[v('x'),v('y'),v('z'),...enabledExtras()];
+ const results=await Promise.all(checkedReferences().map(async s=>{
+  try{
+   const columns=api.columns(s.id),mapping=new Map();
+   for(const k of [...new Set(keys.filter(Boolean))]){
+    const m=C.referenceAxisMapping(source,columns,[k],referenceAliases(),referenceQuantity);
+    if(m)mapping.set(k,m[0]);
+   }
+   const compatible=chainActive()?mapping.has(v('chainQuantity'))&&(v('chainType')!=='xy'||mapping.has(v('chainXColumn'))):[v('z'),...enabledExtras()].some(z=>[v('x'),v('y'),z].every(k=>mapping.has(k)));
+   if(!compatible)throw Error('No compatible plotted quantity / unit');
+   const fields=[...new Set(['Z','N','A',...[...mapping.values()].map(m=>m.source)])].filter(k=>columns.some(c=>c.key===k)).sort(),cacheKey=s.id+'|'+fields.join(',');
+   let promise=referenceCache.get(cacheKey);
+   if(!promise){promise=api.read(s.id,fields,[]);referenceCache.set(cacheKey,promise);if(referenceCache.size>12)referenceCache.delete(referenceCache.keys().next().value);}
+   let d;try{d=await promise;}catch(e){referenceCache.delete(cacheKey);throw e;}
+   if(s.id==='ame'&&d.availability!=='ready')referenceCache.delete(cacheKey);
+   return {id:s.id,label:s.label,mapping,rows:C.referenceRows(d.rows,[...mapping.values()],s.id)};
+  }catch(e){return {id:s.id,label:s.label,error:String(e?.message||e)};}
+ }));
+ if(token!==seq)return false;
+ mappedReferences=results.filter(x=>!x.error);
+ if(referenceStatus)referenceStatus.textContent=results.length?results.map(x=>x.label+': '+(x.error||x.rows.length+' '+WL('source rows','源记录','riviä','Quellzeilen','行','lignes'))).join(' · '):'';
+ return true;
+}
+function referenceGateRows(layer){
+ const gate=root.zgGetCoordinateGate?.();
+ return layer.rows.filter(r=>!gate?.enabled||C.validNuclearIdentity(r)&&window.ZGChainPlot.inCoordinateGate(gate,r.Z,r.N));
+}
+function referencePanels(panel,view){
+ return mappedReferences.filter(l=>referenceStyle(l.id).enabled&&panel.keys.every(k=>l.mapping.has(k))).map(l=>{
+  const p=C.prepare(referenceGateRows(l),{keys:panel.keys,scales:panel.scales,limits:[rangeFor('rangeX'),rangeFor('rangeY'),panel.keys[2]===v('z')?rangeFor('rangeZ'):[]],parity:v('parity'),measured:on('measured'),colourKey:panel.keys[2]});
+  const prep=view!=='main'&&v('sideBasis')==='nuclear'?C.nuclearPlane(p,{xy:'nz',xz:'na',yz:'za'}[view]):p;
+  return {id:l.id,label:l.label,style:referenceStyle(l.id),prep};
+ });
+}
+function chainReferenceLayers(o){
+ return mappedReferences.filter(l=>referenceStyle(l.id).enabled&&l.mapping.has(o.quantity)&&(o.type!=='xy'||l.mapping.has(o.xKey))).map(l=>{
+  const style=referenceStyle(l.id),rows=referenceGateRows(l);
+  const labelled=rows.map(r=>({...r,source:l.label+' · '+r.source}));
+  return {id:l.id,label:l.label,style,chain:C.prepareChain(labelled,{...o,colourKey:'',connectXY:style.mode==='line'||style.mode==='surface'})};
+ });
+}
+function exportReferenceRows(format){
+ let data=[];
+ if(chainActive()){
+  if(!chainData||loading||dirty)throw Error('No prepared chain');
+  const o=chainOptions();for(const l of chainReferenceLayers(o)){
+   const t=C.chainExportRows(l.chain,o.quantityLabel,o.unit,hiddenChainSeries,{});if(!data.length)data.push(['reference_layer',...t.headers]);for(const r of t.rows)data.push([l.id,...r]);
+  }
+ }else{
+  const p=prepared[active],view=v('exportView')||'main';if(!p||loading||dirty)throw Error('No prepared panel');
+  const d=plotViewData(p,view);for(const l of referencePanels(p,view)){
+   const [head,...rows]=C.exportRows(l.prep,d.labels,d.units,d.scales);if(!data.length)data.push(['reference_layer',...head]);for(const r of rows)data.push([l.id,...r]);
+  }
+ }
+ if(data.length<2)throw Error('No compatible reference rows for this view');
+ if(format==='xlsx')save(new Blob([C.xlsx(data)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'reference-rows.xlsx');
+ else save(new Blob([C.delimited(data[0],data.slice(1),format==='txt'?'\t':',')],{type:'text/plain;charset=utf-8'}),'reference-rows.'+format);
+}
 function chainOptions(){
  const type=v('chainType'),q=col(v('chainQuantity')),c=col(v('chainColour')),x=col(v('chainXColumn'));
  const [xMin,xMax]=rangeFor(type==='xy'?'chainRangeXYX':'chainRangeX'),[yMin,yMax]=rangeFor('chainRangeY');
@@ -1090,12 +1204,12 @@ function renderChain(){
   const o=chainOptions(),gate=root.zgGetCoordinateGate?.(),all=dataset.rows||[],nuclear=all.some(validChainNucleus),gateActive=!!gate?.enabled&&(o.type!=='xy'||nuclear),pre=filterSourceRows(all),rows=gateActive?pre.rows.filter(r=>validChainNucleus(r)&&window.ZGChainPlot.inCoordinateGate(gate,r.Z,r.N)):pre.rows;
   chainData=C.prepareChain(rows,o);chainData.excluded={...chainData.excluded,...Object.fromEntries(Object.entries(pre.excluded).map(([k,x])=>['data_'+k,x])),sharedCoordinateGate:pre.rows.length-rows.length};
   const w=Math.max(300,Math.round(chainCanvas.getBoundingClientRect().width)||960),h=Math.max(380,Math.round(w*.48)),dpr=Math.min(2,window.devicePixelRatio||1);
-  chainScene=R.buildChain(chainData,o,w,h);chainCanvas.width=Math.round(chainScene.width*dpr);chainCanvas.height=Math.round(chainScene.height*dpr);chainCanvas.style.aspectRatio=chainScene.width+' / '+chainScene.height;R.canvas(chainScene,chainCanvas.getContext('2d'),dpr);
+  o.referenceChains=chainReferenceLayers(o);chainScene=R.buildChain(chainData,o,w,h);chainCanvas.width=Math.round(chainScene.width*dpr);chainCanvas.height=Math.round(chainScene.height*dpr);chainCanvas.style.aspectRatio=chainScene.width+' / '+chainScene.height;R.canvas(chainScene,chainCanvas.getContext('2d'),dpr);
   const focus=document.activeElement?.dataset?.chainSeriesId;
   chainSeriesList.replaceChildren(...chainScene.series.map(s=>{const box=mk('input',{type:'checkbox',checked:s.visible,'data-chain-series-id':s.id}),l=mk('label',{class:'ns-check'},[box,document.createTextNode(s.label+' ('+s.count+')')]);box.onchange=()=>{if(box.checked)hiddenChainSeries.delete(s.id);else hiddenChainSeries.add(s.id);scheduleRender();};if(focus===s.id)queueMicrotask(()=>box.focus());return l;}));
   opts(chainRecord,[['','—'],...chainData.points.map((p,i)=>[String(i),p.row.label+' ['+(p.row.state||'?')+'] · '+p.row.source+' · '+p.row.id])],String(chainPickIndex));chainInspectRecord(chainPickIndex);
-  chainStatus.textContent=chainData.points.length+' / '+all.length+' · '+chainScene.rendered+' visible · '+chainData.series.length+' series · '+chainScene.errorBars+' σ bars · '+chainScene.skippedErrors+' invalid log error intervals · '+chainData.ambiguous+' repeated coordinates'+(gateActive?' · shared N/Z gate active':gate?.enabled?' · N/Z gate not applied to non-nuclear table':'');
-  chainCanvas.dataset.chainPoints=String(chainData.points.length);chainCanvas.dataset.chainRendered=String(chainScene.rendered);chainCanvas.dataset.chainSegments=String(chainScene.segments);chainCanvas.dataset.chainErrorBars=String(chainScene.errorBars);chainCanvas.dataset.chainXErrorBars=String(chainScene.xErrorBars||0);chainCanvas.dataset.chainYErrorBars=String(chainScene.yErrorBars||0);chainCanvas.dataset.chainType=chainData.type;chainCanvas.dataset.chainXColumn=chainData.coordinate;chainCanvas.dataset.chainYColumn=chainData.quantity;chainCanvas.dataset.chainDomain=JSON.stringify(chainScene.domains);chainCanvas.dataset.chainSeries=String(chainData.series.length);chainCanvas.dataset.chainColourMissing=String(chainScene.colourMissing);chainCanvas.dataset.chainColourFlagged=String(chainScene.colourFlagged);chainCanvas.dataset.chainColourDomain=JSON.stringify(chainScene.colourBar?.domain||null);chainCanvas.dataset.chainColourMethod=chainScene.colourBar?.mapping?.method||'';chainCanvas.dataset.chainColourClasses=String(chainScene.colourBar?.mapping?.method&&chainScene.colourBar.mapping.method!=='continuous'?chainScene.colourBar.mapping.edges.length+1:0);chainCanvas.dataset.chainExcluded=JSON.stringify(chainData.excluded);
+  chainStatus.textContent=chainData.points.length+' / '+all.length+' · '+chainScene.rendered+' visible primary · '+(chainScene.referenceRendered||0)+' reference · '+chainData.series.length+' series · '+chainScene.errorBars+' σ bars · '+chainScene.skippedErrors+' invalid log error intervals · '+chainData.ambiguous+' repeated coordinates'+(gateActive?' · shared N/Z gate active':gate?.enabled?' · N/Z gate not applied to non-nuclear table':'');
+  chainCanvas.dataset.chainReferenceRendered=String(chainScene.referenceRendered||0);chainCanvas.dataset.chainPoints=String(chainData.points.length);chainCanvas.dataset.chainRendered=String(chainScene.rendered);chainCanvas.dataset.chainSegments=String(chainScene.segments);chainCanvas.dataset.chainErrorBars=String(chainScene.errorBars);chainCanvas.dataset.chainXErrorBars=String(chainScene.xErrorBars||0);chainCanvas.dataset.chainYErrorBars=String(chainScene.yErrorBars||0);chainCanvas.dataset.chainType=chainData.type;chainCanvas.dataset.chainXColumn=chainData.coordinate;chainCanvas.dataset.chainYColumn=chainData.quantity;chainCanvas.dataset.chainDomain=JSON.stringify(chainScene.domains);chainCanvas.dataset.chainSeries=String(chainData.series.length);chainCanvas.dataset.chainColourMissing=String(chainScene.colourMissing);chainCanvas.dataset.chainColourFlagged=String(chainScene.colourFlagged);chainCanvas.dataset.chainColourDomain=JSON.stringify(chainScene.colourBar?.domain||null);chainCanvas.dataset.chainColourMethod=chainScene.colourBar?.mapping?.method||'';chainCanvas.dataset.chainColourClasses=String(chainScene.colourBar?.mapping?.method&&chainScene.colourBar.mapping.method!=='continuous'?chainScene.colourBar.mapping.edges.length+1:0);chainCanvas.dataset.chainExcluded=JSON.stringify(chainData.excluded);
   host.dataset.studioPoints=String(chainData.points.length);host.dataset.studioRendered=String(chainScene.rendered);host.dataset.studioBins='0';host.dataset.studioPanels='1';host.dataset.studioMode='chain1d';host.dataset.studioPlane='1d';host.dataset.studioPhase='complete';host.dataset.studioRevision=String(Number(host.dataset.studioRevision||0)+1);host.dataset.studioGate=root.dataset.nzGate||'';host.dataset.studioProjections='';
   state(chainData.points.length?'ready':'empty',CL.one);setModeHint();
  }catch(e){chainData=null;chainScene=null;chainCanvas.getContext('2d')?.clearRect(0,0,chainCanvas.width,chainCanvas.height);chainStatus.textContent=String(e?.message||e);host.dataset.studioPoints='0';host.dataset.studioRendered='0';state('error',chainStatus.textContent);}
@@ -1106,7 +1220,7 @@ function exportChain(format){
  const o=chainOptions(),table=C.chainExportRows(chainData,o.quantityLabel,o.unit,hiddenChainSeries,{label:o.colourLabel,unit:o.colourUnit});
  if(format==='csv'||format==='txt'){save(new Blob([C.chainDelimited(table,format==='csv'?',':'\t')],{type:'text/plain;charset=utf-8'}),'chain-1d.'+format);return;}
  if(format==='xlsx'){save(new Blob([C.xlsx([table.headers,...table.rows])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'chain-1d.xlsx');return;}
- const scene=R.buildChain(chainData,o,960,560);
+ o.referenceChains=chainReferenceLayers(o);const scene=R.buildChain(chainData,o,960,560);
  if(format==='bar-csv'||format==='bar-svg'){if(!scene.colourBar)throw Error('Select a finite independent colour field');if(format==='bar-csv'){const t=R.colourBarTable(scene.colourBar);save(new Blob([C.delimited(t.headers,t.rows)],{type:'text/csv;charset=utf-8'}),'chain-colour-bar.csv');}else save(new Blob([R.svg(R.standaloneColourBar(scene.colourBar,false))],{type:'image/svg+xml;charset=utf-8'}),'chain-colour-bar.svg');return;}
  if(format==='svg'){save(new Blob([R.svg(scene)],{type:'image/svg+xml;charset=utf-8'}),'chain-1d.svg');return;}
  const cv=document.createElement('canvas'),scale=Math.min(3,16384/scene.height,Math.sqrt(64000000/(scene.width*scene.height)));cv.width=Math.round(scene.width*scale);cv.height=Math.round(scene.height*scale);R.canvas(scene,cv.getContext('2d'),scale);
@@ -1325,6 +1439,7 @@ async function refresh(){
  try{const keys=allKeys();if(!keys.length){loading=false;state('empty',words('Choose data columns','选择数据列'));return;}loading=true;host.dataset.studioPhase='read';state('loading',sourceLabel());
   if(id!=='local'&&!id.startsWith('example:')&&!id.startsWith('compare:')){const d=await api.read(id,keys,activeOverlays());if(token!==seq)return;dataset={...d,selectionId:id};}
   if(token!==seq)return;
+  if(!await loadReferenceLayers(token)||token!==seq)return;
   host.dataset.studioPhase='prepare';
   if(chainActive()){loading=false;dirty=false;chainPickIndex=-1;sourceInfo.textContent=[t(68)+': '+sourceLabel(),dataset.edition,dataset.precision||'full',dataset.availability,dataset.note,dataset.reference].filter(Boolean).join(' · ');renderChain();return;}
    const limits=['rangeX','rangeY','rangeZ'].map(rangeFor);
@@ -1354,7 +1469,7 @@ function plotViewData(panel,view='main'){
 function styleOptions(panel,index,view='main'){
  const d=plotViewData(panel,view),{labels,units,scales,integerAxes}=d,mode=view==='main'?v('mode'):sideModeFor(view),plane=mode==='hist3d'?'3d':view==='main'?v('plane'):d.plane,markPlane=view==='main'?(mode==='hist3d'?v('histBase'):mode.startsWith('heat-')&&plane==='3d'?'xy':plane):view;
  const contextTitle=values()==='local'?words('Local input / scenario','本地输入 / 场景'):values().startsWith('example:AME2026_derived_')?'AME2026-derived · diagonal covariance':values().startsWith('example:AME2026_')?'AME2026':values().startsWith('example:NUBASE2026_')?'NUBASE2026':values().startsWith('example:NuDat3_')?'NuDat snapshot':values().startsWith('example:Synthetic_')?'Synthetic demonstration':values().startsWith('example:UserScenario_')?'Hypothetical — not measured':values().startsWith('example:Literature_94Ag_dVpn')?'Literature ft estimate — not direct':values()==='ame'?String(root.dataset.activeEvaluation||'2026').replace(/^AME/,'AME'):'',overlayKeys=activeOverlays(),markersOn=on('mark-'+markPlane),mainView=view==='main',markerOverride=mainView?'inherit':v('side-marker-'+view),sizeMultiplier=mainView?1:cap('side-size-'+view,1,.4,2.5),opacityMultiplier=mainView?1:cap('side-opacity-'+view,1,.1,1);
- return {camera:{...cameraFor(view)},mode,plane,scales,labels,units,integerAxes,colourOptions:colourOptions(),colourColumnSelected:!!v('colour'),colourKey:panel.colourKey,colourStatistic:appliedColour.colourStatistic,symbolLegend:on('symbolLegend')&&mainView,legendFlags:on('legendFlags'),legendErrors:on('legendErrors'),legendHighlights:on('legendHighlights'),legendOverlays:on('legendOverlays'),legendWalls:on('legendWalls'),legendMissing:on('legendMissing'),legendQuantity:on('legendQuantity'),magicPointStyle:v('magicPointStyle'),magicGuideStyle:v('magicGuideStyle'),magicGuideWidth:cap('magicGuideWidth',.75,.4,2.5),magicGuideOpacity:cap('magicGuideOpacity',.7,.15,1),axisCaptions:['x','y','z'].map((a,i)=>i===2&&index!==0?'':v('axis-caption-'+view+'-'+a)),pointLabelsEnabled:mainView||on('labels-'+view),histHeightScale:v('histHeightScale'),colourInteger:isPlotInteger(panel.colourKey,col(panel.colourKey).label),binMode:v('binMode'),histMetric:v('histMetric'),histBase:view==='main'?v('histBase'):d.plane,histTiles:on('histTiles'),histMarkers:on('histMarkers'),equalNuclear:on('equalNuclear'),wallOffset:cap('wallOffset',0,0,.25),wallOpacity:cap('wallOpacity',.38,.05,1),wallOffsets:on('wallIndependent')?Object.fromEntries(projectionIds.map(q=>[q,cap('wall-offset-'+q,0,0,.25)])):null,wallOpacities:on('wallIndependent')?Object.fromEntries(projectionIds.map(q=>[q,cap('wall-opacity-'+q,.38,.05,1)])):null,wallLabels:on('wallLabels'),wallLabelVisible:Object.fromEntries(projectionIds.map(q=>[q,on('wall-label-'+q)])),wallLabelX:Object.fromEntries(projectionIds.map(q=>[q,cap('label-x-'+q,0,-120,120)+cap('wall-label-x-'+q,0,-120,120)])),wallLabelY:Object.fromEntries(projectionIds.map(q=>[q,cap('label-y-'+q,0,-120,120)+cap('wall-label-y-'+q,0,-120,120)])),wallMarkerSize:Object.fromEntries(projectionIds.map(q=>[q,cap('wall-size-'+q,1,.5,5)])),wallLineWidth:Object.fromEntries(projectionIds.map(q=>[q,cap('wall-line-'+q,.8,.2,3)])),wallMarkerShape:Object.fromEntries(projectionIds.map(q=>[q,v('wall-shape-'+q)])),wallMarkerOutline:Object.fromEntries(projectionIds.map(q=>[q,on('wall-outline-'+q)])),wallForeground:Object.fromEntries(projectionIds.map(q=>[q,on('wall-front-'+q)])),mainGeometry:!mainView||on('mainGeometry'),wallPoints:on('wallPoints'),margin:cap('margin',.03,0,.18),zAspect:cap('zAspect',.85,.35,2.5),barWidth:cap('barWidth',.84,.2,1),barEdges:on('barEdges'),columnOpacity:cap('columnOpacity',.98,.15,1),autoMarker:on('autoMarker')&&!on('manual-size-'+view),overlayScale:cap('overlayScale',.65,.3,2),overlayOpacity:cap('overlayOpacity',.75,.1,1),magicGuides:on('magicGuides'),magicGuideLabels:on('magicGuideLabels'),magicNCaption:WL('N magic numbers','N 幻数','N:n maagiset luvut','Magische N-Zahlen','N 魔法数','Nombres magiques N'),magicZCaption:WL('Z magic numbers','Z 幻数','Z:n maagiset luvut','Magische Z-Zahlen','Z 魔法数','Nombres magiques Z'),magicPoints:on('magicPoints'),magicN:on('magicN'),magicZ:on('magicZ'),referenceNZ:on('referenceNZ'),deltaGuide:on('deltaGuide'),deltaNZ:Math.round(cap('deltaNZ',0,-200,300)),chainGuide:v('chainGuide'),chainNumber:Math.round(cap('chainNumber',50,0,350)),autoLabelDensity:on('autoLabelDensity'),labelOffsetX:cap('label-x-'+view,0,-120,120),labelOffsetY:cap('label-y-'+view,0,-120,120),tickLabels:on('tickLabels'),nuclideLabels:on('nuclideLabels')&&(view==='main'||on('labels-'+view)),labelNames:on('labelNames'),labelValues:on('labelValues'),labelBudget:cap('labelBudget',24,1,80),labelNotation:root.dataset.uncertaintyNotation||'plusminus',labelSigma:on('labelUncertainty')&&root.dataset.uncertaintyVisible!=='false',highlightLabel:on('highlightLabel')&&(view==='main'||on('labels-'+view)),highlightNuclide:v('highlightNuclide'),suppressNuclideLabels:v('suppressNuclideLabels'),customAnnotation:mainView?v('customAnnotation'):'',showRowNotes:on('showRowNotes'),metricLabels:Object.fromEntries(Object.entries(C.histogramMetrics).map(([k,s])=>[k,localized(s)])),titleVisible:on('titleVisible'),wallPlanes:view==='main'?['xy','xz','yz'].filter(k=>on('wall-'+k)):[],wallOverlays:on('mark-walls'),wallOverlayPlanes:['xy','xz','yz'].filter(k=>on('wall-mark-'+k)),markersOn,heatOverlay:on('heatOverlay')&&markersOn,palette:v('palette'),marker:markerOverride==='inherit'?v('marker'):markerOverride,opacity:Math.max(.1,cap('opacity',.85,.1,1)*opacityMultiplier),size:Math.min(14,Math.max(1,cap('size',3.8,1,14)*sizeMultiplier)),line:Math.max(.3,Math.min(5,cap('line',1.3,.3,5)*cap('layer-line-'+view,1,.3,3))),font:Math.max(9,Math.min(24,cap('font',12,9,24)*cap('layer-font-'+view,1,.75,2))),bins:cap('bins',24,2,80),histAxis:Number(v('histAxis')),renderLimit:cap('renderLimit',12000,100,50000),group:v('group'),weightKey:effectiveWeightKey(),errorMode:v('errorMode'),axes:on('axes'),grid:on('grid'),points:on('points'),legend:view==='main'?on('legend'):sideBarVisible(view),labelsVisible:on('selectedLabel')&&(view==='main'||on('labels-'+view)),connect:on('connect'),adjacent:!on('gaps'),dark:on('dark'),sizeKey:v('sizecol'),sizeDomain:v('sizecol')?C.extent(panel.prep.points.map(p=>C.field(p.row,v('sizecol'))?.v)):null,selected:index===active?selected?.row.id:null,overlayKeys,title:(view==='main'?'':d.title+' · ')+(mode==='hist3d'?labels[2]:view==='main'?(plane==='3d'?labels:({xy:[labels[0],labels[1]],xz:[labels[0],labels[2]],yz:[labels[1],labels[2]]}[plane]||labels)).join(' / '):labels[2])+(contextTitle?' · '+(values()==='ame'&&!contextTitle.startsWith('AME')?'AME'+contextTitle:contextTitle):''),colourLabel:label(panel.colourKey),emptyText:t(23),countLabel:t(21),meanLabel:t(22)};
+ return {referenceLayers:referencePanels(panel,view),camera:{...cameraFor(view)},mode,plane,scales,labels,units,integerAxes,colourOptions:colourOptions(),colourColumnSelected:!!v('colour'),colourKey:panel.colourKey,colourStatistic:appliedColour.colourStatistic,symbolLegend:on('symbolLegend')&&mainView,legendFlags:on('legendFlags'),legendErrors:on('legendErrors'),legendHighlights:on('legendHighlights'),legendOverlays:on('legendOverlays'),legendWalls:on('legendWalls'),legendMissing:on('legendMissing'),legendQuantity:on('legendQuantity'),magicPointStyle:v('magicPointStyle'),magicGuideStyle:v('magicGuideStyle'),magicGuideWidth:cap('magicGuideWidth',.75,.4,2.5),magicGuideOpacity:cap('magicGuideOpacity',.7,.15,1),axisCaptions:['x','y','z'].map((a,i)=>i===2&&index!==0?'':v('axis-caption-'+view+'-'+a)),pointLabelsEnabled:mainView||on('labels-'+view),histHeightScale:v('histHeightScale'),colourInteger:isPlotInteger(panel.colourKey,col(panel.colourKey).label),binMode:v('binMode'),histMetric:v('histMetric'),histBase:view==='main'?v('histBase'):d.plane,histTiles:on('histTiles'),histMarkers:on('histMarkers'),equalNuclear:on('equalNuclear'),wallOffset:cap('wallOffset',0,0,.25),wallOpacity:cap('wallOpacity',.38,.05,1),wallOffsets:on('wallIndependent')?Object.fromEntries(projectionIds.map(q=>[q,cap('wall-offset-'+q,0,0,.25)])):null,wallOpacities:on('wallIndependent')?Object.fromEntries(projectionIds.map(q=>[q,cap('wall-opacity-'+q,.38,.05,1)])):null,wallLabels:on('wallLabels'),wallLabelVisible:Object.fromEntries(projectionIds.map(q=>[q,on('wall-label-'+q)])),wallLabelX:Object.fromEntries(projectionIds.map(q=>[q,cap('label-x-'+q,0,-120,120)+cap('wall-label-x-'+q,0,-120,120)])),wallLabelY:Object.fromEntries(projectionIds.map(q=>[q,cap('label-y-'+q,0,-120,120)+cap('wall-label-y-'+q,0,-120,120)])),wallMarkerSize:Object.fromEntries(projectionIds.map(q=>[q,cap('wall-size-'+q,1,.5,5)])),wallLineWidth:Object.fromEntries(projectionIds.map(q=>[q,cap('wall-line-'+q,.8,.2,3)])),wallMarkerShape:Object.fromEntries(projectionIds.map(q=>[q,v('wall-shape-'+q)])),wallMarkerOutline:Object.fromEntries(projectionIds.map(q=>[q,on('wall-outline-'+q)])),wallForeground:Object.fromEntries(projectionIds.map(q=>[q,on('wall-front-'+q)])),mainGeometry:!mainView||on('mainGeometry'),wallPoints:on('wallPoints'),margin:cap('margin',.03,0,.18),zAspect:cap('zAspect',.85,.35,2.5),barWidth:cap('barWidth',.84,.2,1),barEdges:on('barEdges'),columnOpacity:cap('columnOpacity',.98,.15,1),autoMarker:on('autoMarker')&&!on('manual-size-'+view),overlayScale:cap('overlayScale',.65,.3,2),overlayOpacity:cap('overlayOpacity',.75,.1,1),magicGuides:on('magicGuides'),magicGuideLabels:on('magicGuideLabels'),magicNCaption:WL('N magic numbers','N 幻数','N:n maagiset luvut','Magische N-Zahlen','N 魔法数','Nombres magiques N'),magicZCaption:WL('Z magic numbers','Z 幻数','Z:n maagiset luvut','Magische Z-Zahlen','Z 魔法数','Nombres magiques Z'),magicPoints:on('magicPoints'),magicN:on('magicN'),magicZ:on('magicZ'),referenceNZ:on('referenceNZ'),deltaGuide:on('deltaGuide'),deltaNZ:Math.round(cap('deltaNZ',0,-200,300)),chainGuide:v('chainGuide'),chainNumber:Math.round(cap('chainNumber',50,0,350)),autoLabelDensity:on('autoLabelDensity'),labelOffsetX:cap('label-x-'+view,0,-120,120),labelOffsetY:cap('label-y-'+view,0,-120,120),tickLabels:on('tickLabels'),nuclideLabels:on('nuclideLabels')&&(view==='main'||on('labels-'+view)),labelNames:on('labelNames'),labelValues:on('labelValues'),labelBudget:cap('labelBudget',24,1,80),labelNotation:root.dataset.uncertaintyNotation||'plusminus',labelSigma:on('labelUncertainty')&&root.dataset.uncertaintyVisible!=='false',highlightLabel:on('highlightLabel')&&(view==='main'||on('labels-'+view)),highlightNuclide:v('highlightNuclide'),suppressNuclideLabels:v('suppressNuclideLabels'),customAnnotation:mainView?v('customAnnotation'):'',showRowNotes:on('showRowNotes'),metricLabels:Object.fromEntries(Object.entries(C.histogramMetrics).map(([k,s])=>[k,localized(s)])),titleVisible:on('titleVisible'),wallPlanes:view==='main'?['xy','xz','yz'].filter(k=>on('wall-'+k)):[],wallOverlays:on('mark-walls'),wallOverlayPlanes:['xy','xz','yz'].filter(k=>on('wall-mark-'+k)),markersOn,heatOverlay:on('heatOverlay')&&markersOn,palette:v('palette'),marker:markerOverride==='inherit'?v('marker'):markerOverride,opacity:Math.max(.1,cap('opacity',.85,.1,1)*opacityMultiplier),size:Math.min(14,Math.max(1,cap('size',3.8,1,14)*sizeMultiplier)),line:Math.max(.3,Math.min(5,cap('line',1.3,.3,5)*cap('layer-line-'+view,1,.3,3))),font:Math.max(9,Math.min(24,cap('font',12,9,24)*cap('layer-font-'+view,1,.75,2))),bins:cap('bins',24,2,80),histAxis:Number(v('histAxis')),renderLimit:cap('renderLimit',12000,100,50000),group:v('group'),weightKey:effectiveWeightKey(),errorMode:v('errorMode'),axes:on('axes'),grid:on('grid'),points:on('points'),legend:view==='main'?on('legend'):sideBarVisible(view),labelsVisible:on('selectedLabel')&&(view==='main'||on('labels-'+view)),connect:on('connect'),adjacent:!on('gaps'),dark:on('dark'),sizeKey:v('sizecol'),sizeDomain:v('sizecol')?C.extent(panel.prep.points.map(p=>C.field(p.row,v('sizecol'))?.v)):null,selected:index===active?selected?.row.id:null,overlayKeys,title:(view==='main'?'':d.title+' · ')+(mode==='hist3d'?labels[2]:view==='main'?(plane==='3d'?labels:({xy:[labels[0],labels[1]],xz:[labels[0],labels[2]],yz:[labels[1],labels[2]]}[plane]||labels)).join(' / '):labels[2])+(contextTitle?' · '+(values()==='ame'&&!contextTitle.startsWith('AME')?'AME'+contextTitle:contextTitle):''),colourLabel:label(panel.colourKey),emptyText:t(23),countLabel:t(21),meanLabel:t(22)};
 }
 function mainScene(panel,index,w,h){
  const main={prep:panel.prep,opt:styleOptions(panel,index)};
@@ -1407,7 +1522,7 @@ function render(){
   const scene=mainScene(p,i,w,h);canvas.width=Math.round(scene.width*scale);canvas.height=Math.round(scene.height*scale);canvas.style.aspectRatio=scene.width+' / '+scene.height;R.canvas(scene,canvas.getContext('2d'),scale);
   const u=p.prep.points.filter(p=>p.ds.some(d=>d.s===null)).length,e=p.prep.points.filter(p=>p.ds.some(d=>d.estimated||d.sigmaEstimated)).length;
   plotHost.querySelector('[data-studio-note="'+i+'"]').textContent=t(49)+': '+p.prep.points.length+'/'+p.prep.total+' · '+t(50)+': '+u+' · '+t(51)+': '+e+' · '+words('Not in selection','未纳入选择')+': '+Math.max(0,p.prep.total-p.prep.points.length)+' · '+localized('Excluded by log domain')+': '+(p.prep.excluded.log||0)+(p.preCommonCount!=null?' · Common cohort '+p.prep.points.length+' of '+p.preCommonCount+' eligible / '+p.sourceCount+' source rows':'')+' · '+scene.note;
-  canvas.dataset.composite=String(!!scene.composition);canvas.dataset.compositeLegendOwners=JSON.stringify(scene.layout?.composite?.legendOwners||{});canvas.dataset.dragLayers=String(on('dragLayers')&&!!scene.composition);canvas.style.cursor=on('dragLayers')&&scene.composition?'move':'';canvas.dataset.compositeLayers=JSON.stringify(scene.layout?.composite?.frames||[]);canvas.dataset.wallPositions=JSON.stringify(scene.wallPositions||{});canvas.dataset.projectedPointsByPlane=JSON.stringify(scene.projectedPointsByPlane||{});canvas.dataset.points=String(p.prep.points.length);canvas.dataset.rendered=String(scene.rendered);canvas.dataset.bins=String(scene.bins.length);canvas.dataset.errorBars=String(scene.errorBars);
+  canvas.dataset.referenceLayers=JSON.stringify(scene.referenceLayers||[]);canvas.dataset.composite=String(!!scene.composition);canvas.dataset.compositeLegendOwners=JSON.stringify(scene.layout?.composite?.legendOwners||{});canvas.dataset.dragLayers=String(on('dragLayers')&&!!scene.composition);canvas.style.cursor=on('dragLayers')&&scene.composition?'move':'';canvas.dataset.compositeLayers=JSON.stringify(scene.layout?.composite?.frames||[]);canvas.dataset.wallPositions=JSON.stringify(scene.wallPositions||{});canvas.dataset.projectedPointsByPlane=JSON.stringify(scene.projectedPointsByPlane||{});canvas.dataset.points=String(p.prep.points.length);canvas.dataset.rendered=String(scene.rendered);canvas.dataset.bins=String(scene.bins.length);canvas.dataset.errorBars=String(scene.errorBars);
   for(const q of ['xy','xz','yz']){
    const side=plotHost.querySelector('[data-studio-projection="'+i+'-'+q+'"]'),box=side?.parentElement;if(!box)continue;box.hidden=!on('side-'+q);if(box.hidden)continue;
    const sw=Math.max(300,Math.round(side.getBoundingClientRect().width)||w),sh=Math.max(cap('sideHeight',480,340,1200),Math.round(sw/cap('ratio',1.7,.8,3)));
@@ -1542,7 +1657,7 @@ function exportBarOnly(format){
 
 const settingsKeys=[...chainKeys,...recordFilterKeys,'weightEnabled','autoApplyFile','rangeX','rangeY','rangeZ',...compositeKeys,...Object.keys(colourDefaults),'symbolLegend','legendFlags','legendErrors','legendHighlights','legendOverlays','legendWalls','legendMissing','legendQuantity','magicPointStyle','magicGuideStyle','magicGuideWidth','magicGuideOpacity','suppressNuclideLabels','customAnnotation','showRowNotes','massQuantity','massCohort','comparisonView','tickLabels','magicGuideLabels','magicPoints','nuclideLabels','labelNames','labelValues','labelUncertainty','labelBudget','highlightLabel','plotHeight','sideHeight','sideLayout','zAspect','barWidth','columnOpacity','barEdges','autoMarker','overlayScale','overlayOpacity','magicGuides','highlightNuclide','source','x','y','z','xscale','yscale','zscale','xmin','xmax','ymin','ymax','zmin','zmax','colour','sizecol','weight','parity','measured','multi','common','extra1','extra2','extra3','active','mode','plane','histAxis','palette','marker','group','errorMode','bins','size','opacity','line','font','renderLimit','points','grid','axes','legend','selectedLabel','connect','gaps','dark','template','width','ratio','binMode','margin','titleVisible','heatOverlay','exportView','mark-3d','mark-walls','histMetric','histBase','histTiles','histMarkers','equalNuclear','sideBasis','sideMode','sideLegend','wallOffset','wallOpacity','wallPoints','barOrientation',...['xy','xz','yz'].flatMap(q=>['wall-'+q,'side-'+q,'mark-'+q,'wall-mark-'+q,'bar-'+q,'labels-'+q,'side-mode-'+q]),...overlayKeys.map(x=>'ov-'+x[0])];
 function saveSettings(portable=false){
- const pairs=[['schema','nuclear-studio-settings-v1'],['edition',root.dataset.activeEvaluation||'2026'],...settingsKeys.map(k=>[k,Object.hasOwn(appliedColour,k)?appliedColour[k]:control[k].type==='checkbox'?String(on(k)):control[k].type==='number'&&v(k)!==''?C.number(v(k)):v(k)]),...Object.entries(camera).map(([k,x])=>['camera.'+k,x]),...Object.entries(sideCameras).flatMap(([q,c])=>Object.entries(c).map(([k,x])=>['camera.'+q+'.'+k,x])),['notation',root.dataset.uncertaintyNotation||'plusminus'],['showSigma',root.dataset.uncertaintyVisible||'true']];
+ const pairs=[['schema','nuclear-studio-settings-v1'],['edition',root.dataset.activeEvaluation||'2026'],['reference_layers',JSON.stringify([...referenceSettings])],['reference_quantity',referenceQuantity],...settingsKeys.map(k=>[k,Object.hasOwn(appliedColour,k)?appliedColour[k]:control[k].type==='checkbox'?String(on(k)):control[k].type==='number'&&v(k)!==''?C.number(v(k)):v(k)]),...Object.entries(camera).map(([k,x])=>['camera.'+k,x]),...Object.entries(sideCameras).flatMap(([q,c])=>Object.entries(c).map(([k,x])=>['camera.'+q+'.'+k,x])),['notation',root.dataset.uncertaintyNotation||'plusminus'],['showSigma',root.dataset.uncertaintyVisible||'true']];
  const gate=root.zgGetCoordinateGate?.();if(gate)pairs.push(['nz_gate',JSON.stringify(gate)]);
  if(hiddenChainSeries.size)pairs.push(['chain_hidden_series',JSON.stringify([...hiddenChainSeries])]);
  if(selected?.row){const row=selected.row;pairs.push(['selected_point',JSON.stringify({id:row.id,source:row.source,state:row.state,Z:row.Z,N:row.N,A:row.A})]);}
@@ -1577,6 +1692,8 @@ async function restoreSettings(text,isCurrent=()=>true){
   const g=JSON.parse(map.get('nz_gate'));if(!g||typeof g.enabled!=='boolean')throw Error('Invalid saved N/Z gate');
   gate=window.ZGChainPlot.coordinateGate(g.enabled,g);
  }
+ let savedReferences=[];
+ if(map.has('reference_layers')){savedReferences=JSON.parse(map.get('reference_layers'));if(!Array.isArray(savedReferences)||savedReferences.length>100||savedReferences.some(x=>!Array.isArray(x)||x.length!==2||!(/^(ame|states|model:[A-Za-z0-9_.-]+)$/.test(x[0]))||typeof x[1]?.enabled!=='boolean'||!/^#[0-9a-f]{6}$/i.test(x[1].colour)||!Number.isFinite(x[1].opacity)||x[1].opacity<.05||x[1].opacity>1||!['auto','points','line','surface'].includes(x[1].mode)))throw Error('Invalid saved reference layers');}
  let savedSeries=[];
  if(map.has('chain_hidden_series')){
   savedSeries=JSON.parse(map.get('chain_hidden_series'));
@@ -1592,6 +1709,7 @@ async function restoreSettings(text,isCurrent=()=>true){
  if(!isCurrent())return;
  // A valid session is an explicit action; cancel older pending input reads.
  cancelFileRead();resetExampleSelections();
+ referenceSettings.clear();for(const [id,cfg] of savedReferences)referenceSettings.set(id,cfg);referenceQuantity=map.get('reference_quantity')||'';rebuildReferenceControls();
  if(nextLocal){localRaw=nextLocal.text;setDraft(nextLocal.text,nextLocal.name,nextLocal.label);localData=nextLocal.data;updateSourceOptions();}
  if(gate&&!root.zgSetCoordinateGate?.(gate.enabled,gate))throw Error('Could not restore N/Z gate');
  set('workspaceMode',map.get('workspaceMode')==='chain1d'?'chain1d':'studio3d');syncWorkspaceUI();
@@ -1647,7 +1765,7 @@ root.addEventListener('zg-studio-my-data-change',()=>{
  }else syncDataHub();
 });
 root.addEventListener('zg-nz-gate-change',()=>{if(ready&&dataset&&dataset.selectionId===values())requestRefresh();});
-const reaction=root.querySelector('[data-nc-reaction-status]');if(reaction)new MutationObserver(()=>{if(host.open&&ready&&values()==='ame')requestRefresh();}).observe(reaction,{attributes:true,attributeFilter:['data-ready']});
+const reaction=root.querySelector('[data-nc-reaction-status]');if(reaction)new MutationObserver(()=>{for(const k of referenceCache.keys())if(k.startsWith('ame|'))referenceCache.delete(k);if(host.open&&ready&&(values()==='ame'||referenceStyle('ame').enabled))requestRefresh();}).observe(reaction,{attributes:true,attributeFilter:['data-ready']});
 
  // R13.1 — one data workspace shared by 1D, 2D and 3D.
  const DH={
@@ -1695,7 +1813,15 @@ const reaction=root.querySelector('[data-nc-reaction-status]');if(reaction)new M
  moveAction('open-input-editor',sourceActions);moveAction('quick-copy-all',sourceActions);sourceActions.querySelector('[data-studio-action=quick-copy-all]').textContent=DH.edit;
  moveAction('open-mass-editor',sourceActions);
  const exampleLoad=mk('details',{class:'ns-controls','data-studio-example-loader':''});exampleLoad.append(mk('summary',{text:DH.example}),exampleControls);exampleControls.append(scientificNote,guidePanel);moveField('examplePreset',exampleControls);moveField('scientificExample',exampleControls);moveAction('apply-example-preset',exampleControls);moveAction('reapply-scientific',exampleControls);
- hub.append(exampleLoad,local.parentElement,massEditor.parentElement,provenance);
+ referencePanel=mk('details',{class:'ns-controls','data-studio-reference-layers':''});referencePanel.open=true;
+ referenceList=mk('div',{'data-studio-reference-list':''});referenceStatus=mk('p',{class:'zg-small','aria-live':'polite','data-studio-reference-status':''});
+ referenceQuantitySelect=mk('select',{'aria-label':WL('Quantity for untyped value column','未声明 value 列的物理量','Suure','Größe','物理量','Grandeur')});
+ referenceQuantitySelect.onchange=()=>{referenceQuantity=referenceQuantitySelect.value;requestRefresh();};
+ const refQuantityLabel=mk('label',{class:'ns-field'},[mk('span',{text:WL('Quantity for generic value column (if not declared)','通用 value 列物理量（若未声明）','Suure yleiselle arvosarakkeelle','Größe für generische Wertespalte','汎用 value 列の物理量','Grandeur pour la colonne value')}),referenceQuantitySelect]);
+ referencePanel.append(mk('summary',{text:WL('Reference curves / surfaces — independent checkboxes','参考曲线／曲面 — 独立复选框','Vertailukäyrät / pinnat','Referenzkurven / Flächen','参照曲線・曲面','Courbes / surfaces de référence')}),mk('p',{class:'zg-small',text:WL('Same observable and compatible units only. Reference layers do not change the primary data, bins, or colour scale. Curves and surfaces are shown in scatter, line, surface and wireframe plots; aggregate histograms/heatmaps omit them.','仅同物理量与兼容单位；参考层不改变主数据、分箱或色标。散点、曲线、曲面及线框显示参考层；统计直方图和热图不叠加。','Sama suure ja yhteensopivat yksiköt; vertailu ei muuta pääaineistoa tai tilastoja.','Gleiche Größe und kompatible Einheiten; Referenzen ändern keine Hauptdaten oder Histogramme.','同じ物理量と互換単位のみ。主データ・集計は変更しません。','Même grandeur et unités compatibles ; aucune modification des données ou agrégats.')}),refQuantityLabel,referenceList,referenceStatus);
+ button('reference-scatter',WL('Switch to scatter to show references','切换散点图以显示参考层','Näytä vertailu pisteinä','Referenzen als Punkte anzeigen','散布図で参照を表示','Afficher en nuage de points'),referencePanel,()=>{if(chainActive()){set('workspaceMode','studio3d');syncWorkspaceUI();set('mode','scatter');requestRefresh();}else{set('mode','scatter');scheduleRender();}});
+ for(const fmt of ['csv','txt','xlsx'])button('reference-download-'+fmt,WL('Save reference data','保存参考数据','Tallenna vertailu','Referenzdaten speichern','参照データ保存','Enregistrer les références')+' '+fmt.toUpperCase(),referencePanel,()=>exportReferenceRows(fmt));
+ hub.append(referencePanel,exampleLoad,local.parentElement,massEditor.parentElement,provenance);
  const dataTable=mk('details',{class:'ns-controls','data-studio-data-table':''});
  const tableTitle=mk('summary',{text:DH.table}),tableNote=mk('p',{class:'zg-small',text:DH.tableHint}),tableStatus=mk('p',{class:'zg-small','data-studio-table-status':'','aria-live':'polite'});
  const tableControls=mk('div',{class:'ns-data-table-controls'});
@@ -1962,10 +2088,10 @@ function updateSourceOptions(){
  const current=values(),s=control.source;const mine=api.myDataStatus?.();
  const option=(id,label)=>mk('option',{value:id,text:label});const group=(label,items)=>mk('optgroup',{label},items.map(([id,text])=>option(id,text)));
  s.replaceChildren(option('empty',DH.empty),group(DH.evaluations,sourceList.map(x=>[x.id,x.id==='mine'?WL('Chart My Data','核图我的数据','Kartan omat tiedot','Karteneigene Daten','核図表マイデータ','Mes données de la carte')+' · '+(mine?.rows||0)+' '+DH.count:x.label])),group(DH.datasets,catalogueList.map(p=>['example:'+p.filename,p.label])),group(DH.comparisons,catalogueList.filter(p=>comparisonSpec[p.filename]).map(p=>['compare:'+p.filename,p.label+' ↔ '+(root.dataset.activeEvaluation==='2020'?'AME2020':'AME2026')])),option('local',localData?WL('My Data / Studio files','我的数据 / 工作台文件','Omat tiedot / Studio','Meine Daten / Studio','マイデータ / Studio','Mes données / Studio')+' · '+localData.source:WL('My Data / Studio files — import','我的数据 / 工作台文件 — 导入','Omat tiedot / tuo','Meine Daten / importieren','マイデータ / 取込','Mes données / importer')));
- s.value=[...s.options].some(o=>o.value===current)?current:'empty';
+ s.value=[...s.options].some(o=>o.value===current)?current:'empty';rebuildReferenceControls();
 }
 function optionalCatalogue(){
- if(!optionalSourcesJob)optionalSourcesJob=Promise.resolve().then(()=>api.sources()).then(list=>{sourceList=list;updateSourceOptions();host.dataset.studioModels='ready';}).catch(e=>{host.dataset.studioModels='error';console.warn('Optional Studio model catalogue:',e);optionalSourcesJob=null;});
+ if(!optionalSourcesJob)optionalSourcesJob=Promise.resolve().then(()=>api.sources()).then(list=>{sourceList=list;updateSourceOptions();host.dataset.studioModels='ready';if(ready&&checkedReferences().some(s=>s.id.startsWith('model:')))requestRefresh();}).catch(e=>{host.dataset.studioModels='error';console.warn('Optional Studio model catalogue:',e);optionalSourcesJob=null;});
  const base=root.querySelector('[data-nc-example-base]')?.dataset.ncExampleBase;
  if(base&&!optionalExamplesJob)optionalExamplesJob=Promise.resolve().then(async()=>{
   const url=new URL('catalogue.csv',new URL(base,document.baseURI)),res=await fetch(url);if(!res.ok)throw Error('catalogue HTTP '+res.status);
@@ -1988,7 +2114,7 @@ async function init(){
 
 host.addEventListener('toggle',()=>{if(host.open){if(!ready)init();else if(!(chainActive()?chainData:prepared.length)&&!loading)changeSource(false);else scheduleRender();}});
 new MutationObserver(()=>{if(host.open&&!ready)init();}).observe(root,{attributes:true,attributeFilter:['data-chart-ready']});
-syncWorkspaceUI();syncMassDraft();host.dataset.studioVersion='20261213-r13.2-webkit-compatibility';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
+syncWorkspaceUI();syncMassDraft();host.dataset.studioVersion='20261213-r13.3-reference-layers';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
 if(host.open)init();
 }
 function start(){try{mountStudio();}catch(e){const h=document.querySelector('[data-nc-studio]');if(h){h.dataset.studioState='error';h.dataset.studioPhase='mount';h.dataset.studioError=String(e?.message||e);const p=h.querySelector('[data-studio-content]');if(p)p.textContent='Nuclear Studio initialization failed: '+h.dataset.studioError;}console.error('Nuclear Studio mount:',e);}}
