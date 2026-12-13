@@ -23,3 +23,20 @@ test('weight checkbox semantics use unit weights when disabled; invalid weights 
  assert.equal(C.migrateAxisRangeSettings({weight:'c3'}).weightEnabled,true);assert.equal(C.migrateAxisRangeSettings({weight:'c3',weightEnabled:'false'}).weightEnabled,'false');
  assert.equal(C.sanitizePopupSettings({source:'ame',weightEnabled:false,recordFiltersEnabled:true,pairingGate:'p5n'}).settings.pairingGate,'p5n');
 });
+
+
+test('pairing identity accepts exact source aliases but never uncertainty/residual columns',()=>{
+ const match=(id,label,unit='')=>C.physicalColumn([{key:'x',label,unit}],id);
+ for(const [id,tag,order] of [['d3n','Δₙ⁽³⁾',3],['d3p','Δₚ⁽³⁾',3],['d5n','Δₙ⁽⁵⁾',5],['d5p','Δₚ⁽⁵⁾',5]]){
+  for(const label of [id,id.toUpperCase(),id+' [keV]',tag,tag+' (pairing)',tag+' (pairing, '+order+'-point)',tag+' [MeV]'])assert.equal(match(id,label),'x',label);
+  for(const label of [tag+' uncertainty',tag+' residual',tag+' model difference',id+'_sigma',id+'_uncertainty','σ('+tag+')',tag+' [s]'])assert.equal(match(id,label),'',label);
+  assert.equal(C.physicalColumn([{key:'a',label:id},{key:'b',label:tag}],id),'');
+  assert.equal(C.physicalColumn([{key:'x',label:'value [keV]'}],id,tag+' (pairing)'),'x');
+  assert.equal(C.physicalColumn([{key:'x',label:'value [keV]'}],id,tag+' residual'),'');
+ }
+ const source='Z,N,value,d5n [keV],Δₙ⁽⁵⁾ uncertainty\n50,50,1,0,9\n50,51,2,,9\n50,52,3,-2#,9\n50,53,4,?,9';
+ const t=C.importTable(source),before=JSON.stringify(t.rows);
+ const key=C.physicalColumn(t.columns,'d5n');assert.equal(key,'c3');
+ assert.deepEqual(C.scientificCohort(t.rows,{pairingKeys:[key]}).rows.map(r=>r.N),[50,52]);
+ assert.equal(JSON.stringify(t.rows),before);
+});
