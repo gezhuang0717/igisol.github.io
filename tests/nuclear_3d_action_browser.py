@@ -560,11 +560,20 @@ def run_action_audit(browser, base, route_handler, ready, browser_name="chromium
                 loc("format-file").set_input_files({"name":"format-utf16.txt","mimeType":"text/plain","buffer":fmt.decode("utf-8-sig").encode("utf-16")})
                 ready(page, 4, source="local", after=old)
                 assert loc("font").input_value() == "14"
+                # A deferred resize may advance the rendering revision without
+                # changing format or scientific data. Test the actual postcondition:
+                # no format-control mutation and unchanged exported source bytes.
+                snapshot = """()=>{const s=document.querySelector('[data-nc-studio]');return Array.from(s.querySelectorAll('[data-studio]')).filter(e=>e.matches('input:not([type=file]):not([type=button]),select,textarea')).map(e=>[e.dataset.studio,e.type==='checkbox'?e.checked:e.value]).filter(([k])=>!['active','chainRecord'].includes(k))}"""
+                before_controls = page.evaluate(snapshot)
                 before = rev()
                 loc("format-file").set_input_files({"name":"invalid-format.txt","mimeType":"text/plain","buffer":b"key\tvalue\nschema\tnuclear-studio-format-v1\nworkspace\tstudio3d\nfont\t-100\n"})
-                page.wait_for_function("!!document.querySelector('[data-nc-studio]').dataset.studioActionError")
-                assert rev()==before and loc("font").input_value()=="14"
-                record("figure-format file roundtrip and invalid-format rejection", {"font":14,"active_source_unchanged":True})
+                page.wait_for_function("document.querySelector('[data-nc-studio]').dataset.studioActionError === 'Invalid figure-format range: font'")
+                after_controls = page.evaluate(snapshot)
+                assert after_controls == before_controls, {"before":before_controls,"after":after_controls,"revision_before":before,"revision_after":rev()}
+                assert loc("font").input_value()=="14" and hub.get_attribute("data-source-rows")=="4"
+                assert download("full-table-csv", lambda b: count_csv(b, 4)) == original
+                assert download("save-figure-format", format_contents) == fmt
+                record("figure-format file roundtrip and invalid-format rejection", {"font":14,"active_source_unchanged":True,"controls_unchanged":True,"format_bytes_unchanged":True,"revision_before":before,"revision_after":rev()})
                 old=rev();loc("pairingGate").select_option("p5n");ready(page,3,source="local",after=old)
                 old=rev();action("reset-style").click();ready(page,3,source="local",mode="scatter",plane="3d",after=old)
                 assert loc("recordFiltersEnabled").is_checked()
