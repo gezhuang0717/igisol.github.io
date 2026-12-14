@@ -830,7 +830,8 @@ with sync_playwright() as pw:
             for k in ("xmin","xmax","ymin","ymax","zmin","zmax"):
                 assert loc(k).input_value()=="",(k,loc(k).input_value())
             assert loc("parity").input_value()=="all" and not loc("measured").is_checked()
-            assert loc("classMethod").input_value()=="continuous"
+            assert loc("classMethod").input_value()=="equal"
+            assert loc("classCount").input_value()=="9"
             loc("multi").uncheck();loc("measured").uncheck();loc("composite").uncheck()
             loc("x").select_option(axis_key("x","N"));loc("y").select_option(axis_key("y","Z"))
             loc("z").select_option(axis_key("z","Other [eV]"))

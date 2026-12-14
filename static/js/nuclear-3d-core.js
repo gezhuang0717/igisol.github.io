@@ -371,7 +371,7 @@ const palettes={viridis:['#440154','#3b528b','#21918c','#5ec962','#fde725'],plas
 function cssColourHex(value){
  if(/^#[0-9a-f]{6}$/i.test(value))return value.toLowerCase();
  const rgb=/^rgb\(\s*(\d+),\s*(\d+),\s*(\d+)\s*\)$/.exec(value),hsl=/^hsl\(\s*([-+.\deE]+),\s*([-+.\deE]+)%,\s*([-+.\deE]+)%\s*\)$/.exec(value);
- let a;if(rgb)a=rgb.slice(1).map(Number);else if(hsl){const h=((Number(hsl[1])%360+360)%360)/60,s=Number(hsl[2])/100,l=Number(hsl[3])/100,b=s*Math.min(l,1-l),f=k=>Math.round(255*(l-b*Math.max(-1,Math.min((k+h)%12-3,9-(k+h)%12,1))));a=[f(0),f(8),f(4)];}else throw Error('Unsupported chart colour');
+ let a;if(rgb)a=rgb.slice(1).map(Number);else if(hsl){const h=((Number(hsl[1])%360+360)%360)/30,s=Number(hsl[2])/100,l=Number(hsl[3])/100,b=s*Math.min(l,1-l),f=k=>Math.round(255*(l-b*Math.max(-1,Math.min((k+h)%12-3,9-(k+h)%12,1))));a=[f(0),f(8),f(4)];}else throw Error('Unsupported chart colour');
  if(a.some(x=>!Number.isFinite(x)||x<0||x>255))throw Error('Invalid chart colour');return '#'+a.map(x=>Math.round(x).toString(16).padStart(2,'0')).join('');
 }
 Object.assign(palettes,{'con-rainbow':['#6035ed','#ed3535'],'con-diverging':['#174ee3','#fafafa','#e31717'],'con-viridis':['#440154','#46327e','#365c8d','#277f8e','#1fa187','#4ac26d','#9fda3a','#fde725']});

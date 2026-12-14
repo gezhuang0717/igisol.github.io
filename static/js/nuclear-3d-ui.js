@@ -297,7 +297,7 @@ const rangeBoundSwitch=Object.fromEntries(Object.entries(C.axisRangeGroups).flat
 let dataset=null,localData=null,localRaw='',sourceList=[],catalogueList=[],exampleMap=new Map(),seq=0,prepared=[],scenes=[],projectionScenes=[],selected=null,selectedBin=null,selectedBinRow=null,ready=false,loading=false,renderFrame=0,dirty=false,active=0;
 const referenceSettings=new Map(),referenceCache=new Map();
 let mappedReferences=[],referenceQuantity='',referencePanel=null,referenceList=null,referenceStatus=null,referenceQuantitySelect=null;
-const defaults={camera:{az:-30,el:22,zoom:1,panX:0,panY:0},mode:'scatter',plane:'3d',palette:'viridis',marker:'circle',size:2.4,opacity:.90,line:1.0,font:12,bins:24,renderLimit:12000,margin:.03,binMode:'integer'};
+const defaults={camera:{az:-30,el:22,zoom:1,panX:0,panY:0},mode:'scatter',plane:'3d',palette:'con-rainbow',marker:'circle',size:2.4,opacity:.90,line:1.0,font:12,bins:24,renderLimit:12000,margin:.03,binMode:'integer'};
 let camera={...defaults.camera};
 let sideCameras=Object.fromEntries(['xy','xz','yz'].map(q=>[q,{...defaults.camera}]));
 const cameraFor=q=>q==='main'?camera:sideCameras[q];
@@ -866,9 +866,9 @@ projectionControls.append(mk('small',{text:words('3D walls follow the current X/
 select('histAxis',t(64),[['0','X'],['1','Y'],['2','Z']],'2',style);
 select('palette',words('Colour palette','颜色方案'),Object.keys(C.palettes).map(k=>[k,k]),defaults.palette,style);
  const colourControls=section(WL('Colour mapping','色标映射','Värikartta','Farbskala','色分け','Échelle de couleurs'));
- const colourDefaults={classMethod:'continuous',classCount:'9',classEdges:'',classMin:'',classMax:'',classBoundary:'upper',classColours:'',colourStatistic:'single'};
+ const colourDefaults={classMethod:'equal',classCount:'9',classEdges:'',classMin:'',classMax:'',classBoundary:'upper',classColours:'',colourStatistic:'single'};
  let appliedColour={...colourDefaults};
- select('classMethod',words('Colour classes','色标分级'),[['continuous','Continuous'],['equal','Equal intervals'],['quantile','Quantiles'],['manual','Manual boundaries'],['zero','Symmetric about zero']],'continuous',colourControls);
+ select('classMethod',words('Colour classes','色标分级'),[['continuous','Continuous'],['equal','Equal intervals'],['quantile','Quantiles'],['manual','Manual boundaries'],['zero','Symmetric about zero']],'equal',colourControls);
  num('classCount',words('Number of classes','分级数'),9,2,20,1,colourControls);
  textField(colourControls,'classEdges',words('Class boundaries in physical units','物理单位分级边界'),'',250);
  textField(colourControls,'classMin',words('Colour minimum (blank = auto)','色标最小值（空白=自动）'),'',32);
@@ -876,8 +876,8 @@ select('palette',words('Colour palette','颜色方案'),Object.keys(C.palettes).
  select('classBoundary',words('Boundary inclusion','边界归属'),[['upper','Upper bound included'],['lower','Lower bound included']],'upper',colourControls);
  textField(colourControls,'classColours',words('Manual class colours (#RRGGBB; blank = palette)','自定义分级颜色（空白=配色方案）'),'',200);
  select('colourStatistic',words('Independent binned colour','独立分箱颜色'),[['single','Single record only'],['mean','Mean of finite colour values']],'single',colourControls);
- function colourOptions(config=appliedColour){const continuous=config.classMethod==='continuous';const q={method:config.classMethod,count:config.classCount,edges:config.classEdges,lo:continuous?config.classMin:'',hi:continuous?config.classMax:'',boundary:config.classBoundary,...(!continuous&&config.classColours.trim()?{colours:config.classColours.trim().split(/[ ,;]+/)}:{})};return continuous&&!q.lo&&!q.hi?null:q;}
- function syncColourMode(){const continuous=v('classMethod')==='continuous';for(const k of ['classMin','classMax'])control[k].disabled=!continuous;for(const k of ['classCount','classEdges','classBoundary','classColours'])control[k].disabled=continuous||(k==='classEdges'&&v('classMethod')!=='manual')||(k==='classCount'&&v('classMethod')==='manual');}
+ function colourOptions(config=appliedColour){const continuous=config.classMethod==='continuous';const q={method:config.classMethod,count:config.classCount,edges:config.classEdges,lo:continuous?config.classMin:'',hi:continuous?config.classMax:'',boundary:config.classBoundary,...(config.classMethod==='manual'&&config.classColours.trim()?{colours:config.classColours.trim().split(/[ ,;]+/)}:{})};return continuous&&!q.lo&&!q.hi?null:q;}
+ function syncColourMode(){const continuous=v('classMethod')==='continuous';for(const k of ['classMin','classMax'])control[k].disabled=!continuous;for(const k of ['classCount','classEdges','classBoundary','classColours'])control[k].disabled=continuous||(['classEdges','classColours'].includes(k)&&v('classMethod')!=='manual')||(k==='classCount'&&v('classMethod')==='manual');}
  function applyColourConfig(redraw=true){const next=Object.fromEntries(Object.keys(colourDefaults).map(k=>[k,v(k)]));const q=colourOptions(next);if(q)C.colourMapping([0,1],q);appliedColour=next;syncColourMode();if(redraw)scheduleRender();}
  function resetColourConfig(){for(const [k,x] of Object.entries(colourDefaults))set(k,x);appliedColour={...colourDefaults};syncColourMode();}
  control.classMethod.addEventListener('change',syncColourMode);syncColourMode();
@@ -887,7 +887,7 @@ select('palette',words('Colour palette','颜色方案'),Object.keys(C.palettes).
  button('copy-chart-colour',WL('Copy chart colour definition','复制核素图色标定义','Kopioi nuklidikartan värit','Farbdefinition der Nuklidkarte kopieren','核種図の色定義をコピー','Copier les couleurs de la carte'),colourControls,()=>{
   const q=root.zgStudioChartColour?.();if(!q||values()!=='ame')throw Error('Select a supported scalar chart quantity and the AME Studio source first.');
   const d=cols().find(c=>c.key===q.key);if(!d||d.unit!==q.unit)throw Error('Incompatible chart and Studio units');
-  resetColourConfig();set('classMin',q.lo);set('classMax',q.hi);set('palette',q.palette);if(q.edges.length){set('classMethod','manual');set('classEdges',q.edges.join(', '));set('classBoundary',q.boundary);set('classColours',q.colours.join(', '));}
+  resetColourConfig();set('classMin',q.lo);set('classMax',q.hi);set('palette',q.palette);if(q.edges.length){set('classMethod','manual');set('classEdges',q.edges.join(', '));set('classBoundary',q.boundary);set('classColours',q.colours.join(', '));}else set('classMethod','continuous');
   set('colour',q.key);applyColourConfig(false);requestRefresh();
  });
  for(const [k,l,z,initial] of [['symbolLegend','Show scientific symbol legend in figure','图中显示科研符号图例',false],['legendFlags','Extrapolation symbols','外推符号',true],['legendErrors','Error bar legend','误差棒图例',true],['legendHighlights','Highlight legend','高亮图例',true],['legendOverlays','Overlay and magic-number legend','叠加层与幻数图例',true],['legendWalls','Projection legend','投影图例',true],['legendMissing','Missing colour legend','缺失颜色图例',true],['legendQuantity','Quantity and unit legend','物理量与单位图例',false]])check(k,k==='legendMissing'?WL('Missing colour legend','缺失颜色图例','Puuttuvan värin selite','Legende fehlender Farbwerte','欠損色の凡例','Légende des couleurs manquantes'):k==='legendQuantity'?WL('Quantity and unit legend','物理量与单位图例','Suureen ja yksikön selite','Legende für Größe und Einheit','物理量と単位の凡例','Légende des grandeurs et unités'):words(l,z),initial,colourControls);
@@ -1100,7 +1100,7 @@ button('clear-my-data',t(58),reset,()=>{api.reset('import');if(values()==='mine'
  if(!bar.children.length)bar.remove();else advanced.append(bar);
 
 // Independent 1D workspace. Existing 3D controls remain mounted and retain values.
-const chainColourDefaults={chainColourPalette:'viridis',chainColourMethod:'continuous',chainColourCount:9,chainColourEdges:'',chainColourMin:'',chainColourMax:'',chainColourBoundary:'upper',chainColourBar:true};
+const chainColourDefaults={chainColourPalette:'con-rainbow',chainColourMethod:'equal',chainColourCount:9,chainColourEdges:'',chainColourMin:'',chainColourMax:'',chainColourBoundary:'upper',chainColourBar:true};
 const chainDefaults={chainExtraZ:'',chainExtraN:'',chainExtraA:'',chainRefErrors:false,chainZoom:1,chainPanX:0,chainPanY:0,chainRing:true,chainPickLabel:false,chainFlagOnly:false,chainParity:'all',chainMaxSigma:'',...chainColourDefaults,chainRangeX:false,chainRangeXYX:false,chainRangeY:false,chainType:'isotope',chainFixedZ:50,chainFixedN:50,chainFixedA:100,chainCoordinate:'N',chainState:'all',chainScale:'linear',chainXScale:'linear',chainXErrors:true,chainXYConnect:false,chainMeasured:false,chainConnect:true,chainGaps:false,chainErrors:true,chainPoints:true,chainLegend:true,chainNames:false,chainValues:false,chainSigma:true,chainXMin:'',chainXMax:'',chainXYXMin:'',chainXYXMax:'',chainYMin:'',chainYMax:'',chainHighlight:'',chainPalette:'accessible',chainFont:12,chainSize:4,chainLine:1.2,chainDark:false,chainGrid:true,chainTicks:true,chainTitleVisible:true};
 const chainKeys=['workspaceMode',...Object.keys(chainDefaults),'chainQuantity','chainColour','chainXColumn'];
 let chainData=null,chainScene=null,chainPickIndex=-1,hiddenChainSeries=new Set();
@@ -1167,8 +1167,8 @@ textField(ca,'chainHighlight',words('Highlight nuclide','高亮核素'),' ',100)
 select('chainPalette',words('Colour palette','颜色方案'),Object.keys(C.palettes).map(k=>[k,k]),'accessible',ca);
 num('chainFont',words('Font size','字体大小'),12,9,24,1,ca);num('chainSize',words('Marker size','标记大小'),4,1,14,.2,ca);num('chainLine',words('Line width','线宽'),1.2,.3,5,.1,ca);
 const chainColours=mk('details',{class:'ns-controls'});chainColours.append(mk('summary',{text:chainColourLabel}));const cc=mk('div',{class:'ns-grid'});chainColours.append(cc);chainPanel.append(chainColours);
- select('chainColourPalette',words('Numeric colour palette','数值颜色配色'),Object.keys(C.palettes).map(k=>[k,k]),'viridis',cc);
- select('chainColourMethod',words('Colour classes','色标分级'),[['continuous','Continuous'],['equal','Equal intervals'],['quantile','Quantiles'],['manual','Manual boundaries'],['zero','Symmetric about zero']],'continuous',cc);
+ select('chainColourPalette',words('Numeric colour palette','数值颜色配色'),Object.keys(C.palettes).map(k=>[k,k]),'con-rainbow',cc);
+ select('chainColourMethod',words('Colour classes','色标分级'),[['continuous','Continuous'],['equal','Equal intervals'],['quantile','Quantiles'],['manual','Manual boundaries'],['zero','Symmetric about zero']],'equal',cc);
  num('chainColourCount',words('Number of classes','分级数'),9,2,20,1,cc);
  textField(cc,'chainColourEdges',words('Class boundaries in physical units','物理单位分级边界'),'',250);
  textField(cc,'chainColourMin',words('Colour minimum (blank = auto)','色标最小值（空白=自动）'),'',32);textField(cc,'chainColourMax',words('Colour maximum (blank = auto)','色标最大值（空白=自动）'),'',32);
