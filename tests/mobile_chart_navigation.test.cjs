@@ -42,3 +42,24 @@ test('zoom controls and whole chart reveal canvas without changing zoom factor; 
  btn['[data-nc=fit]'].onclick();assert.equal(ctx.pin,null);assert.deepEqual(calls.splice(0),[['card',null],['fit'],['reveal']]);
  ctx.chartReady=false;for(const b of Object.values(btn))b.onclick();assert.equal(calls.length,0);
 });
+
+test('periodic and random navigation obey the renderer visibility without selecting dimmed exclusions',()=>{
+ const begin=source.indexOf('  function navigationCandidate(r)'),end=source.indexOf('  function buildPT()',begin);
+ assert.ok(begin>=0&&end>begin);
+ const CP=require('../static/js/chain-plot.js'),r=Object.assign([50,70,'Sn'],{class:'a',coverage:'available'});
+ const ctx={CP,mode:'me',isolation:null,background:true,showMissing:true,USER:{map:new Map()},key:(z,n)=>z*1000+n,activeIso(){return ctx.isolation},pass:x=>x.allowed!==false,classOf:x=>x.class,chartCoverageClass:x=>x.coverage,backgroundOn:()=>ctx.background,missingOn:()=>ctx.showMissing};
+ vm.runInNewContext(source.slice(begin,end),ctx);
+ const eligible=()=>ctx.navigationCandidate(r);
+ assert.equal(eligible(),true);
+ r.allowed=false;assert.equal(eligible(),false);r.allowed=true;
+ ctx.isolation=new Set(['b']);assert.equal(eligible(),false);
+ ctx.isolation=new Set(['a']);assert.equal(eligible(),true);ctx.isolation=null;
+ r.coverage='missing';ctx.showMissing=false;assert.equal(eligible(),false);
+ ctx.showMissing=true;assert.equal(eligible(),true);r.coverage='available';
+ ctx.mode='mine';ctx.background=false;assert.equal(eligible(),false);
+ ctx.USER.map.set(50070,0);assert.equal(eligible(),true);
+ ctx.USER.map.clear();ctx.background=true;ctx.showMissing=false;assert.equal(eligible(),false);
+ ctx.showMissing=true;assert.equal(eligible(),true);
+ assert.match(source,/visible=iso\.filter\(navigationCandidate\)/);
+ assert.match(source,/rows\.filter\(navigationCandidate\), r = p\[/);
+});

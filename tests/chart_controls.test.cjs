@@ -218,10 +218,11 @@ test('automatic numeric range respects selected visible filter, not hidden nucle
 });
 test('random selection is safe when parity and mass filters leave no candidates',()=>{
   const control=new Control();let zooms=0;
-  const ctx={root:{querySelector:()=>control},rows:[],pass:()=>true,pin:null,selectedState:'old',search:{setCustomValidity(){}},resetChainForJump(r){assert.equal(r,ctx.pin)},revealChart(){ctx.revealed=true},zoomTo(){zooms++;},showCard(){},plotChain(){},Math};
+  const ctx={root:{querySelector:()=>control},rows:[],navigationCandidate:r=>r[0]===20,pin:null,selectedState:'old',search:{setCustomValidity(){}},resetChainForJump(r){assert.equal(r,ctx.pin)},revealChart(){ctx.revealed=true},zoomTo(){zooms++;},showCard(){},plotChain(){},Math};
   vm.runInNewContext(cut('  root.querySelector("[data-nc=random]").onclick','  sel.innerHTML ='),ctx);
   control.onclick();assert.equal(zooms,0);assert.equal(ctx.pin,null);
-  ctx.rows=[[20,28,'Ca']];control.onclick();assert.equal(zooms,1);assert.equal(ctx.pin[2],'Ca');assert.equal(ctx.search.value,'48Ca');assert.equal(ctx.selectedState,null);assert.ok(ctx.revealed);
+  ctx.rows=[[19,20,'K']];control.onclick();assert.equal(zooms,0);assert.equal(ctx.pin,null);
+  ctx.rows=[[20,28,'Ca'],[19,20,'K']];control.onclick();assert.equal(zooms,1);assert.equal(ctx.pin[2],'Ca');assert.equal(ctx.search.value,'48Ca');assert.equal(ctx.selectedState,null);assert.ok(ctx.revealed);
 });
 
 test('unchecked overlay paths stay lazy, failed loading reports an error and overlay feedback updates',async()=>{

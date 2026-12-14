@@ -136,8 +136,63 @@ def run_reference_audit(browser):
         print("PASS R13.3 reference checkboxes, simultaneous AME/model geometry, unchanged primary CSV, separate reference CSV, mass row draft",args.browser,flush=True)
     finally:context.close()
 
+def run_navigation_audit(browser):
+    """Check actual element navigation and foldable touch panels on both engines."""
+    for width in (390, 1280):
+        context=browser.new_context(viewport={"width":width,"height":920},has_touch=width<500,service_workers="block")
+        if args.built:context.route("**/*",serve)
+        page=context.new_page();errors=[]
+        page.on("pageerror",lambda e:errors.append(str(e)))
+        try:
+            page.goto(base+"lab/",wait_until="domcontentloaded",timeout=90000)
+            page.wait_for_function("document.querySelector('[data-nuclide-chart]')?.dataset.chartReady==='true'",timeout=120000)
+            root=page.locator("[data-nuclide-chart]").first
+            picker=root.locator(".nc-element-picker")
+            assert picker.count()==1
+            snapshot=lambda:root.evaluate("(e)=>e.zgWorkspaceSnapshot('chart')")
+            picker.select_option("50")
+            assert snapshot()["nuclide"].endswith("Sn") and snapshot()["state"]==0
+            assert root.locator("[name=nc-pchain]").input_value()=="Z"
+            assert not root.locator("[name=nc-range]").is_checked()
+            root.locator(".nc-ptable button[data-z='20']").click()
+            assert snapshot()["nuclide"].endswith("Ca") and snapshot()["state"]==0
+            page.wait_for_function("()=>{const r=document.querySelector('canvas.nc-canvas').getBoundingClientRect();return r.top<innerHeight&&r.bottom>0}",timeout=10000)
+            root.locator("[name=nc-zpar]").select_option("odd")
+            previous=snapshot()
+            picker.select_option("50")
+            assert snapshot()==previous
+            assert "Z = 50" in root.locator(".nc-element-status").inner_text()
+            root.locator("[name=nc-zpar]").select_option("all")
+            for kind in ("chart","chain"):
+                bar=root.locator("[data-mobile-shortcuts="+kind+"]")
+                toggle=bar.locator("[data-fold-shortcuts]")
+                assert bar.get_attribute("data-folded")==("true" if width<500 else "false")
+                bar.locator("[data-shortcut=keyboard]").click()
+                field=bar.locator("[data-shortcut-input]")
+                assert field.is_visible() and bar.get_attribute("data-folded")=="false"
+                toggle.click()
+                assert not field.is_visible() and bar.get_attribute("data-folded")=="true"
+                assert toggle.get_attribute("aria-expanded")=="false"
+                toggle.click()
+                assert bar.get_attribute("data-folded")=="false"
+            studio=root.locator("[data-nc-studio]")
+            if not studio.evaluate("(e)=>e.open"):studio.locator("summary").first.click()
+            ready(page,source="ame")
+            bar=studio.locator(".ns-shortcut-bar").filter(has=page.locator("[data-studio=shortcut-input]"))
+            assert bar.count()==1
+            assert bar.get_attribute("data-folded")==("true" if width<500 else "false")
+            bar.locator("[data-studio-action=keyboard]").click()
+            field=bar.locator("[data-studio=shortcut-input]")
+            assert field.is_visible() and bar.get_attribute("data-folded")=="false"
+            bar.locator("[data-fold-shortcuts]").click()
+            assert not field.is_visible() and bar.get_attribute("data-folded")=="true"
+            assert not errors,errors
+            print("PASS element navigation and three shortcut panels",args.browser,width,flush=True)
+        finally:context.close()
+
 with sync_playwright() as pw:
     browser=getattr(pw,args.browser).launch(**({"executable_path":str(args.browser_executable)} if args.browser_executable else {}))
+    run_navigation_audit(browser)
     run_reference_audit(browser)
     from nuclear_3d_action_browser import run_action_audit
     run_action_audit(browser, base, serve if args.built else None, ready, browser_name=args.browser)

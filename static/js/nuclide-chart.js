@@ -2036,6 +2036,14 @@
     if (Z >= 57 && Z <= 71) return [9, Z - 54]; if (Z >= 89 && Z <= 103) return [10, Z - 86];
     if (Z <= 86) return [6, Z <= 56 ? Z - 54 : Z - 68]; return [7, Z <= 88 ? Z - 86 : Z - 100];
   }
+  // Explicit navigation must select a primary, visible chart cell, not a dimmed
+  // excluded cell or a hidden missing/imported-background cell.
+  function navigationCandidate(r){
+    if(!pass(r))return false;
+    const iso=activeIso();if(iso&&!iso.has(classOf(r)))return false;
+    const mine=mode==='mine',hasImported=mine&&USER.map.has(key(r[0],r[1]));
+    return CP.chartCellVisible({selected:true,mine,hasImported,missing:mine?!hasImported:chartCoverageClass(r)==='missing',background:backgroundOn(),showMissing:missingOn()});
+  }
   function buildPT() {
     const count = {}; rows.forEach(r => { count[r[0]] = (count[r[0]] || 0) + 1; }); const max = Math.max(...Object.values(count));
     ptab.innerHTML = EL.map(([Z, s, n]) => { const [p, gc] = ptPos(Z), c = count[Z] || 0; return `<button type="button" style="grid-row:${p};grid-column:${gc};--k:${(c / max).toFixed(2)}" data-z="${Z}" title="${n} — ${c} ${T.known}"><small>${Z}</small><b>${s}</b><i>${c}</i></button>`; }).join("")
@@ -2056,7 +2064,7 @@
     ptab.before(picker,note);
     function chooseElement(Z){
       if(!Z)return;
-      const iso=rows.filter(r=>r[0]===Z&&gateAllows(Z,r[1])),visible=iso.filter(pass);
+      const iso=rows.filter(r=>r[0]===Z&&gateAllows(Z,r[1])),visible=iso.filter(navigationCandidate);
       picker.value='';
       if(!visible.length){note.textContent='Z = '+Z+' · '+(iso.length?filtered:blocked);return;}
       const st=visible.find(r=>r[6]===99)||visible[Math.floor(visible.length/2)];
@@ -2222,7 +2230,7 @@
   root.querySelector("[data-nc=in]").onclick=()=>zoomBy(1.4);
   root.querySelector("[data-nc=out]").onclick=()=>zoomBy(1/1.4);
   root.querySelector("[data-nc=fit]").onclick = () => { if(!chartReady)return;pin = null; showCard(null); fit(); revealChart(); };
-  root.querySelector("[data-nc=random]").onclick = () => { const p = rows.filter(pass), r = p[Math.floor(Math.random() * p.length)]; if (!r) return; selectedState=null;pin=r;search.value=String(r[0]+r[1])+r[2];search.setCustomValidity("");resetChainForJump(r);zoomTo(r,34,undefined,true);showCard(r);plotChain(r);revealChart(); };
+  root.querySelector("[data-nc=random]").onclick = () => { const p = rows.filter(navigationCandidate), r = p[Math.floor(Math.random() * p.length)]; if (!r) return; selectedState=null;pin=r;search.value=String(r[0]+r[1])+r[2];search.setCustomValidity("");resetChainForJump(r);zoomTo(r,34,undefined,true);showCard(r);plotChain(r);revealChart(); };
   sel.innerHTML = window.ZGMassQuantityMenu.html(Object.fromEntries(Object.entries(MODES).map(([k,m])=>[k,m.label])),T);
   sel.value=mode;
   function changeColourMode() {
