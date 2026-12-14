@@ -294,15 +294,34 @@ with sync_playwright() as pw:
             loc("binMode").select_option("unit")
             loc("mode").select_option("hist3d");loc("histMetric").select_option("weightedMean")
             ready(page,3,mode="hist3d",plane="3d")
+            # R13.9: nine equal classes are now the intentional default.
+            assert loc("classMethod").input_value()=="equal"
+            assert loc("classCount").input_value()=="9"
+            classes=list(csv.DictReader(io.StringIO(receipt(page,action("bar-csv")).decode("utf-8-sig"))))
+            assert len(classes)==9 and all(r["method"]=="equal" for r in classes),classes
+            assert [int(r["class_index"]) for r in classes]==list(range(9)),classes
+            assert len({r["colour_hex"] for r in classes})==9,classes
+            edges=[float(r["upper_bound"]) for r in classes[:-1]]
+            assert all(b>a for a,b in zip(edges,edges[1:])),edges
+            assert [float(r["lower_bound"]) for r in classes[1:]]==edges,classes
+            # Explicitly exercise the continuous export; it is not the default.
+            loc("classMethod").select_option("continuous")
+            old=revision(studio);action("apply-colour-map").click()
+            ready(page,3,mode="hist3d",plane="3d",after=old)
             for _ in range(3):
                 loc("legend").uncheck()
                 page.wait_for_function("()=>document.querySelector('[data-studio-canvas=\"0\"]').dataset.colourBarVisible==='false'",polling=100)
                 assert b'<svg' in receipt(page,action("bar-svg"))
                 scale_rows=list(csv.DictReader(io.StringIO(receipt(page,action("bar-csv")).decode("utf-8-sig"))))
-                assert len(scale_rows)==257
-                assert float(scale_rows[0]["value"])<=float(scale_rows[-1]["value"])
+                assert len(scale_rows)==257 and all(r["method"]=="continuous" for r in scale_rows),scale_rows
+                assert float(scale_rows[0]["value"])<float(scale_rows[-1]["value"])
+                assert float(scale_rows[0]["fraction"])==0 and float(scale_rows[-1]["fraction"])==1
                 loc("legend").check()
                 page.wait_for_function("()=>document.querySelector('[data-studio-canvas=\"0\"]').dataset.colourBarVisible==='true'",polling=100)
+            old=revision(studio);action("reset-colour-map").click()
+            ready(page,3,mode="hist3d",plane="3d",after=old)
+            restored=list(csv.DictReader(io.StringIO(receipt(page,action("bar-csv")).decode("utf-8-sig"))))
+            assert len(restored)==9 and all(r["method"]=="equal" for r in restored),restored
             signed_text=receipt(page,action("bins-csv")).decode("utf-8-sig")
             signed_reader=csv.DictReader(io.StringIO(signed_text));signed=list(signed_reader)
             assert len(signed_reader.fieldnames)==len(set(signed_reader.fieldnames)),signed_reader.fieldnames

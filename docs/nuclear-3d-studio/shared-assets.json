@@ -1,8 +1,8 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "ad348ddf13d96475395c33f2673c0db7024055b5",
-  "release": "20261214-r13.9.1-deployment-repair",
+  "canonical_source_commit": "cb56531493ee5d60281c7a048b2a17068233a969",
+  "release": "20261214-r13.9.2-colour-acceptance",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "cf7e731228d291cd256a3a63ab60811b3ac26e3f",
     "data/nuclide_chart_labels.yaml": "906ca2e275bc312eba14b6abb0852f4b94c1b139",
@@ -20,7 +20,7 @@
     "static/data/ame2026-mass-rounded.txt": "7014a722b8fd379c80cc8a2ab2a9bd8fade7ab29",
     "static/data/nuclear-references2026-reviewed.json": "67e723ac4e92fe3d6b9307a5cb17016cd19ee9e8",
     "tools/CoN_PT_install.py": "475a011da53c41a396daab25e056816e8361c592",
-    "tests/nuclear_3d_browser.py": "51f3578cca9f0783c6a61befef788ee7846a1caa",
+    "tests/nuclear_3d_browser.py": "30fad8de18604afbb8d80230814a87ad5f2a6119",
     "tests/nuclear_3d_core.test.cjs": "86f2f6d92b183fefa6099a8d1feca0011687129c",
     "tests/nuclear_3d_render.test.cjs": "089c20cde48a190bb335940eb8ce20d98e9add43",
     "tests/nuclear_3d_weighted.test.cjs": "74ef317a90a3182f3f40e92db1cb05885fefabe1",
