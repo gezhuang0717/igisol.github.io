@@ -584,3 +584,42 @@ html.dark .zg-cal-pop{background:#1c1c24;color:#e8e8ef}
 .zg-lab,.nc{min-width:0;max-width:100%;box-sizing:border-box}
 .nc .nc-bar>*,.nc .nc-export>*,.nc .nc-ovl{min-width:0;max-width:100%;box-sizing:border-box}
 @media(max-width:640px){.nc .nc-bar select,.nc .nc-bar input:not([type=checkbox]):not([type=radio]),.nc .nc-export button{max-width:100%}.nc .nc-card table{white-space:normal;overflow-wrap:anywhere}.nc .nc-card th{white-space:normal}.zg-learning-links{flex-wrap:wrap}}
+
+/* Responsive navigation: global, page-level and instrument subtabs.
+   Keep the same link destinations, tab state and scientific controls. */
+.zg-learning-links,.zg-topic-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:1rem;min-width:0;max-width:100%}
+.zg-learning-links>a,.zg-topic-nav>a{display:inline-block;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;border:1px solid rgba(127,127,160,.3);border-radius:8px;padding:.4rem .7rem;line-height:1.4}
+@media screen and (max-width:760px){
+  :is(.zg-learning-links,.zg-topic-nav,.zg-local-tabs):not([hidden]),
+  #rfq-workbench .zg-local-tabs:not([hidden]),#tf-tabs:not([hidden]),#conpt-tabs:not([hidden]){
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));align-items:stretch;gap:.5rem;min-width:0;max-width:100%;box-sizing:border-box;
+  }
+  :is(.zg-learning-links,.zg-topic-nav,.zg-local-tabs,#tf-tabs,#conpt-tabs)>:is(a,button):not([hidden]),
+  #rfq-workbench .zg-local-tabs>:is(a,button):not([hidden]){
+    display:block;min-width:0;width:100%;max-width:100%;min-height:44px;height:auto;max-height:none;box-sizing:border-box;margin:0;padding:.55rem .65rem;line-height:1.35;text-align:center;white-space:normal;overflow-wrap:anywhere;word-break:normal;touch-action:manipulation;
+  }
+  a.zg-btn:not([hidden]){display:inline-block;vertical-align:middle}
+  :is(a,button).zg-btn:not([hidden]),button.zg-chip:not([hidden]){
+    min-width:0;max-width:100%;min-height:44px;height:auto;box-sizing:border-box;line-height:1.35;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation;
+  }
+  :is(.zg-row,.wb-actions,.nc-bar,.zg-cal-bar,.zg-cal-filters,.ns-shortcut-bar,.g-opts-row,.dc-bar,.tf-top,.conpt-top){min-width:0;max-width:100%;flex-wrap:wrap;row-gap:.5rem}
+  :is(.zg-row,.wb-actions,.nc-bar,.zg-cal-bar,.zg-cal-filters,.ns-shortcut-bar,.g-opts-row,.dc-bar,.tf-top,.conpt-top)>:is(a,button,label){min-width:0;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
+  :is(.zg-row,.wb-actions,.nc-bar,.zg-cal-bar,.zg-cal-filters,.ns-shortcut-bar,.g-opts-row,.dc-bar,.tf-top,.conpt-top)>:is(a,button):not([hidden]){height:auto;line-height:1.35}
+  .daily-filters{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));min-width:0;max-width:100%}
+  .daily-filters label,.daily-filters input,.daily-filters select{min-width:0;max-width:100%;box-sizing:border-box}
+  .zg-links-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+  :is(.zg-links-box,.zg-reader-contents,.daily-resource-jump,.zg-country-links) a{white-space:normal;overflow-wrap:anywhere}
+  .profile .buttons{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;min-width:0;max-width:100%}
+  .profile .buttons>a{margin:0;max-width:100%;min-width:0;min-height:44px;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+  .profile .button-inner{white-space:normal;overflow-wrap:anywhere}
+  header nav:has(>.zg-nav-right){flex-wrap:wrap;gap:.5rem}
+  header nav:has(>.zg-nav-right)>div:first-child{flex:1 1 8rem;min-width:0;margin-inline-end:0}
+  header .zg-nav-right{min-width:0;max-width:100%;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:.25rem}
+  header .zg-controls{min-width:0;flex-wrap:wrap;gap:.25rem;margin-inline:0}
+  header nav a[rel="me"]{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+  header .zg-lang>summary,header .zg-mode,header #menu-button{min-height:44px;min-width:44px;box-sizing:border-box}
+  header #menu-button{padding:.4rem}
+  header #menu-wrapper li.group>:is(a,button){display:inline-block;min-height:44px;max-width:100%;box-sizing:border-box;padding:.45rem;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+  header .zg-lang-menu{max-width:min(18rem,calc(100vw - 2rem))}
+  header .zg-lang-menu a{min-height:44px;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
+}

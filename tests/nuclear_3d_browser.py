@@ -138,6 +138,8 @@ def run_reference_audit(browser):
 
 with sync_playwright() as pw:
     browser=getattr(pw,args.browser).launch(**({"executable_path":str(args.browser_executable)} if args.browser_executable else {}))
+    from responsive_navigation_browser import run_mobile_navigation_audit
+    run_mobile_navigation_audit(browser, base, serve if args.built else None)
     run_reference_audit(browser)
     from nuclear_3d_action_browser import run_action_audit
     run_action_audit(browser, base, serve if args.built else None, ready, browser_name=args.browser)
