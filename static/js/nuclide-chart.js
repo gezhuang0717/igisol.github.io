@@ -2886,6 +2886,7 @@
         return D(q.seconds,sigma,q.value_extrapolated,q.uncertainty_extrapolated,'NUBASE finite half-life in seconds; original unit and qualifiers in state card');
       };
       const ground=(z,n)=>catalog.states.get(z+'-'+n+'-0');
+      const lifeStatus=(s,row=null)=>{const q=s?.half_life;if(row?.[7]==='stable'||q?.status==='stable'||[q?.raw,q?.qualifier,q?.unit].some(x=>/^(?:stable|stbl)$/i.test(String(x??'').trim())))return 'stable';if(q?.qualifier||q?.status==='particle_unstable')return 'qualified';return q?.seconds>0?'finite':'unknown';};
       if(source==='states'){
         for(const s of catalog.states.values()){if(s.existence==='withdrawn')continue;push(s.id,s.Z,s.N,String(s.A)+s.element,s.label,EDITION.nubase,k=>{
           if(k==='me')return qdatum(s.mass_excess,.001,EDITION.nubase+' published state mass');
@@ -2896,7 +2897,7 @@
           if(k==='ex_sigma')return Number.isFinite(s.excitation?.uncertainty)&&!s.excitation.uncertainty_qualifier?D(s.excitation.uncertainty,null,s.excitation.uncertainty_extrapolated,false,'Published excitation-energy uncertainty'):null;
           if(k==='state_index')return D(s.source_state_index,0);
           return null;
-        },'',{catalogueState:s.id,sourceLine:s.source_line,spinParity:s.spin_parity,assignment_status:s.existence,sourceKind:EDITION.nubase,overlays:[...(s.kind==='isomer'?['isomer']:[]),...(MAGIC.includes(s.Z)||MAGIC.includes(s.N)?['magic']:[])]});}
+        },'',{catalogueState:s.id,sourceLine:s.source_line,spinParity:s.spin_parity,assignment_status:s.existence,stateKind:s.kind,lifeStatus:lifeStatus(s),sourceKind:EDITION.nubase,overlays:[...(s.kind==='isomer'?['isomer']:[]),...(MAGIC.includes(s.Z)||MAGIC.includes(s.N)?['magic']:[])]});}
       }else if(source==='loaded'){
         for(const u of inputTable?.active.values()||[]){const s=u.state;push(s.id,s.Z,s.N,String(s.A)+s.element,s.label,'Loaded: '+(u.raw.label||u.label),k=>k==='me'?D(u.me/1000,u.e===null?null:u.e/1000,u.est,false,'Adopted input; '+inputTable.policy+' policy'):k==='dme'?D(u.e):k==='state_index'?D(s.source_state_index,0):null,String(u.raw.reference||''),{catalogueState:s.id});}
       }else if(source==='chain'||source==='residual'){
@@ -2940,10 +2941,10 @@
             if(k==='model_delta'){const a=get(z,n);return a&&me?D((me.v-a.v)/1000,null,a.est,a.sigmaEst,'Model uncertainty unavailable; no significance inferred'):null;}
             const v=PQ[k]?.[1](derive(),r);
             return v&&Number.isFinite(v.v)?D(v.v/1000,model||v.e==null?null:v.e/1000,v.est,v.sigmaEst,v.uncertainty_model||v.source||(model?'Model uncertainty unavailable':k==='me'?origin+' marginal mass uncertainty':'Derived observable; full covariance unavailable')):null;
-          },'',{catalogueState:g?.id||null,overlays:[...(MAGIC.includes(z)||MAGIC.includes(n)?['magic']:[]),...Object.keys(pathSets).filter(k=>pathSets[k].has(key(z,n))),...Object.keys(drips).filter(k=>drips[k].has(key(z,n))),...(r[11]?.length?['isomer']:[])]});
+          },'',{catalogueState:g?.id||null,stateKind:g?.kind||'ground',assignment_status:g?.existence||'',lifeStatus:lifeStatus(g,r),overlays:[...(MAGIC.includes(z)||MAGIC.includes(n)?['magic']:[]),...Object.keys(pathSets).filter(k=>pathSets[k].has(key(z,n))),...Object.keys(drips).filter(k=>drips[k].has(key(z,n))),...(r[11]?.length?['isomer']:[])]});
         }
       }
-      return {columns:cols,rows:out,source,edition:EDITION.ame,availability:reactionStatus?.dataset.ready||'unknown',precision:'full',note:source==='ame'?'Published reaction-energy uncertainties where loaded; other derived errors use the existing diagonal approximation. Full mass covariance not available.':source.startsWith('model:')?'Theoretical model, not an evaluated measurement. Model uncertainties unavailable.':source==='hybrid'?'Adopted ground-state inputs plus reference masses; shared primitive terms combined, unknown correlations not invented.':'Source rows and state identities kept separate.'};
+      return {columns:cols,rows:out,source,edition:source==='states'?EDITION.nubase:EDITION.ame,availability:reactionStatus?.dataset.ready||'unknown',precision:'full',note:source==='ame'?'Published reaction-energy uncertainties where loaded; other derived errors use the existing diagonal approximation. Full mass covariance not available.':source.startsWith('model:')?'Theoretical model, not an evaluated measurement. Model uncertainties unavailable.':source==='hybrid'?'Adopted ground-state inputs plus reference masses; shared primitive terms combined, unknown correlations not invented.':'Source rows and state identities kept separate.'};
     },
     // A private local overlay is independent of the adopted experimental-mass table.
     localMassReference(){

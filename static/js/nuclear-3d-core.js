@@ -83,12 +83,16 @@ function importTable(text,source='Local table'){
    if(q&&names[c.i]==='value'){
     if(idx.value_raw!==undefined){const token=r[idx.value_raw],d=measurement(token);if(token.includes('#'))q.estimated=true;if(d&&d.v===q.v)q.rawV=token;}
     if(idx.sigma_raw!==undefined){const token=r[idx.sigma_raw],d=measurement(token);if(token.includes('#'))q.sigmaEstimated=true;if(d&&d.v===q.s)q.rawS=token;}
-    if(q.estimated&&!String(q.rawV).includes('#'))q.rawV=String(q.rawV)+'#';if(q.sigmaEstimated&&q.s!==null&&!String(q.rawS).includes('#'))q.rawS=String(q.rawS)+'#';
+    // NuDat systematics is a value-origin flag, not a quoted uncertainty flag.
+    // Preserve the actual source token; do not manufacture a # in a historical CSV.
+    const systematics=String(r[idx.systematics_raw]??'').trim();
+    if(/^(?:true|1|yes)$/i.test(systematics)){q.estimated=true;q.systematicsRaw=systematics;}
+    if(q.estimated&&!q.systematicsRaw&&!String(q.rawV).includes('#'))q.rawV=String(q.rawV)+'#';if(q.sigmaEstimated&&q.s!==null&&!String(q.rawS).includes('#'))q.rawS=String(q.rawS)+'#';
    }
    values[c.key]=q;
   }
   const coord=k=>idx[k]===undefined?null:number(r[idx[k]]),Z=coord('z'),N=coord('n'),A=coord('a')??(Z!==null&&N!==null?Z+N:null);
-  return {id:idx.measurement_id===undefined?'row-'+(i+1):r[idx.measurement_id]||'row-'+(i+1),label:r[idx.nuclide]||r[idx.label]||r[idx.record_id]||'row '+(i+1),Z,N,A,state:idx.state===undefined?'':r[idx.state],source:r[idx.source]||source,reference:r[idx.doi]||r[idx.publication_dois]||r[idx.reference]||'',publication_status:r[idx.evidence]==='provisional_compilation'?'provisional_compilation':r[idx.evidence]==='published_table'?'published_table':'',assignment_status:r[idx.assignment_status]||'',catalogueState:idx.source_state_index!==undefined&&r[idx.source_state_index]!==''&&Z!==null&&N!==null?`${Z}-${N}-${r[idx.source_state_index]}`:null,sourceLine:r[idx.source_line]||'',spinParity:r[idx.spin_parity]||'',sourceKind:r[idx.source_kind]||'',annotation:r[idx.annotation]||'',quantity:r[idx.quantity]||'',referenceEdition:r[idx.reference_edition]||'',scenarioId:r[idx.scenario_id]||'',evaluatedValueRaw:r[idx.evaluated_value]||'',evaluatedSigmaRaw:r[idx.evaluated_value_sigma]||'',scenarioShift:r[idx.scenario_shift]||'',values};
+  return {id:idx.measurement_id===undefined?'row-'+(i+1):r[idx.measurement_id]||'row-'+(i+1),label:r[idx.nuclide]||r[idx.label]||r[idx.record_id]||'row '+(i+1),Z,N,A,state:idx.state===undefined?'':r[idx.state],source:r[idx.source]||source,reference:r[idx.doi]||r[idx.publication_dois]||r[idx.reference]||'',publication_status:r[idx.evidence]==='provisional_compilation'?'provisional_compilation':r[idx.evidence]==='published_table'?'published_table':'',assignment_status:r[idx.assignment_status]||'',stateKind:r[idx.state_kind]||'',systematicsRaw:r[idx.systematics_raw]||'',lifeStatus:/^(?:stable|stbl)$/i.test(r[idx.half_life_raw]||'')?'stable':(r[idx.qualifier]||'')?'qualified':(idx.half_life_raw!==undefined&&number(r[idx.half_life_raw])!==null)?'finite':'unknown',catalogueState:idx.source_state_index!==undefined&&r[idx.source_state_index]!==''&&Z!==null&&N!==null?`${Z}-${N}-${r[idx.source_state_index]}`:null,sourceLine:r[idx.source_line]||'',spinParity:r[idx.spin_parity]||'',sourceKind:r[idx.source_kind]||'',annotation:r[idx.annotation]||'',quantity:r[idx.quantity]||'',referenceEdition:r[idx.reference_edition]||'',scenarioId:r[idx.scenario_id]||'',evaluatedValueRaw:r[idx.evaluated_value]||'',evaluatedSigmaRaw:r[idx.evaluated_value_sigma]||'',scenarioShift:r[idx.scenario_shift]||'',values};
  });
  // A one-observable table may explicitly declare its pairing identity.
  // Never infer that a mixed quantity table or arbitrary value column is d5n.
@@ -232,24 +236,28 @@ function mesh(points){
    A source-pair covariance is not inferred from two marginal uncertainties. */
 function compareRows(reference,external,options){
  const {referenceKey,externalKey,referenceFactor=1,externalFactor=1,edition='AME',externalLabel='External',unit='keV',allowCoordinate=false}=options;
- const idx=new Map(),ambiguous=new Set(),id=r=>Number.isInteger(r.Z)&&Number.isInteger(r.N)&&r.Z>=0&&r.N>=0&&r.Z+r.N>0&&r.A===r.Z+r.N?r.Z+','+r.N:null;
- for(const r of reference){const k=id(r),d=field(r,referenceKey);if(!k||r.state!=='g'||!d||!finite(d.v)||!String(r.source).startsWith(edition))continue;if(idx.has(k))ambiguous.add(k);else idx.set(k,r);}
+ const idx=new Map(),ambiguous=new Set(),externalCount=new Map(),id=r=>Number.isInteger(r.Z)&&Number.isInteger(r.N)&&r.Z>=0&&r.N>=0&&r.Z+r.N>0&&r.A===r.Z+r.N?r.Z+','+r.N:null;
+ for(const r of reference){const k=id(r);if(!k||r.state!=='g'||['questioned','withdrawn'].includes(scienceAssignment(r))||!String(r.source).startsWith(edition))continue;if(idx.has(k))ambiguous.add(k);else idx.set(k,r);}
+ for(const e of external){const k=id(e);if(k&&(e.state==='g'||allowCoordinate&&e.state==='coordinate')&&!['questioned','withdrawn'].includes(scienceAssignment(e)))externalCount.set(k,(externalCount.get(k)||0)+1);}
  const counts={matched:0,unmatched:0,invalidState:0,missing:0,ambiguous:0};
  const rows=[];
- const converted=(d,f)=>datum(d.v*f,d.s===null?null:Math.abs(f)*d.s,d.estimated,d.sigmaEstimated,d.basis);
+ const converted=(d,f)=>{const q=datum(d.v*f,d.s===null?null:Math.abs(f)*d.s,d.estimated,d.sigmaEstimated,d.basis);if(q&&f===1){if(d.rawV!==undefined)q.rawV=d.rawV;if(d.rawS!==undefined)q.rawS=d.rawS;}return q;};
  for(const [i,e] of external.entries()){
-  const k=id(e);if(!k||!(e.state==='g'||allowCoordinate&&e.state==='coordinate')){counts.invalidState++;continue;}
-  if(ambiguous.has(k)){counts.ambiguous++;continue;}const r=idx.get(k);if(!r){counts.unmatched++;continue;}
-  const a=field(r,referenceKey),b=field(e,externalKey);if(!b||!finite(b.v)){counts.missing++;continue;}
+  const k=id(e);if(!k||!(e.state==='g'||allowCoordinate&&e.state==='coordinate')||['questioned','withdrawn'].includes(scienceAssignment(e))){counts.invalidState++;continue;}
+  if(ambiguous.has(k)||externalCount.get(k)!==1){counts.ambiguous++;continue;}const r=idx.get(k);if(!r){counts.unmatched++;continue;}
+  const a=field(r,referenceKey),b=field(e,externalKey);if(!finite(a?.v)||!finite(b?.v)){counts.missing++;continue;}
   const x=converted(a,referenceFactor),y=converted(b,externalFactor);if(!x||!y){counts.missing++;continue;}
+  x.qualityClass=scienceFlag(a,r);y.qualityClass=scienceFlag(b,e);
   const delta=datum(y.v-x.v,null,x.estimated||y.estimated,x.sigmaEstimated||y.sigmaEstimated,'Cross-source covariance unavailable; no significance inferred');
+  delta.qualityClass=x.qualityClass==='nonextrapolated'&&y.qualityClass==='nonextrapolated'?'nonextrapolated':delta.estimated?'extrapolated':'other';
   const values={Z:datum(e.Z,0),N:datum(e.N,0),A:datum(e.A,0),reference:x,external:y,delta,
-    referenceSigma:datum(x.s,null,x.sigmaEstimated),externalSigma:datum(y.s,null,y.sigmaEstimated),
+    referenceSigma:datum(x.s,null,x.sigmaEstimated),externalSigma:datum(y.s,null,y.sigmaEstimated),referenceMinusExternal:datum(-delta.v,null,delta.estimated,delta.sigmaEstimated,delta.basis),
     absDelta:datum(Math.abs(delta.v),null,delta.estimated,delta.sigmaEstimated,delta.basis)};
-  rows.push({id:'comparison:'+i+':'+e.id,Z:e.Z,N:e.N,A:e.A,state:'g',label:e.label||r.label,source:externalLabel+' vs '+edition,reference:e.reference||externalLabel,publication_status:e.publication_status||'',assignment_status:e.assignment_status||'',catalogueState:r.catalogueState||null,values});
+  for(const name of ['referenceSigma','externalSigma','referenceMinusExternal','absDelta']){if(values[name])values[name].qualityClass=name==='referenceSigma'?x.qualityClass:name==='externalSigma'?y.qualityClass:delta.qualityClass;}
+  rows.push({id:'comparison:'+i+':'+e.id,Z:e.Z,N:e.N,A:e.A,state:'g',label:e.label||r.label,source:externalLabel+' vs '+edition,reference:e.reference||externalLabel,publication_status:e.publication_status||'',assignment_status:e.assignment_status||'',catalogueState:r.catalogueState||null,referenceEdition:edition,stateKind:'ground',lifeStatus:r.lifeStatus||'unknown',systematicsRaw:e.systematicsRaw||'',values});
   counts.matched++;
  }
- const columns=[{key:'Z',label:'Z',unit:''},{key:'N',label:'N',unit:''},{key:'A',label:'A',unit:''},{key:'reference',label:edition,unit},{key:'external',label:externalLabel,unit},{key:'delta',label:'External − '+edition,unit},{key:'referenceSigma',label:'σ('+edition+')',unit},{key:'externalSigma',label:'σ(external)',unit},{key:'absDelta',label:'|External − '+edition+'|',unit}];
+ const columns=[{key:'Z',label:'Z',unit:''},{key:'N',label:'N',unit:''},{key:'A',label:'A',unit:''},{key:'reference',label:edition,unit},{key:'external',label:externalLabel,unit},{key:'delta',label:'External − '+edition,unit},{key:'referenceSigma',label:'σ('+edition+')',unit},{key:'externalSigma',label:'σ(external)',unit},{key:'absDelta',label:'|External − '+edition+'|',unit},{key:'referenceMinusExternal',label:edition+' − external',unit}];
  return {rows,columns,counts};
 }
 
@@ -815,5 +823,114 @@ function referenceRows(rows,mapping,id){
   return {...r,id:'reference:'+id+':'+r.id,originalId:r.id,referenceLayer:id,values};
  });
 }
-return Object.freeze({referenceUnitFactor,referenceAxisMapping,referenceRows,pairingRequirements,physicalColumn,weightSummary,scientificCohort,tableDelimiter,axisRangeGroups,rangeLimits,migrateAxisRangeSettings,migrateStudioChainSettings,figureFormatFields,validateFigureFormat,figureFormatText,readFigureFormat,figureRecipe,chainDelimited,chainAxes,chainState,prepareChain,prepareXY,chainExportRows,columnParts,columnCaption,nuclearPairs,nuclearPlane,validNuclearIdentity,plotIntegerColumn,defaultPlotAxes,histogramMetrics,histogramHeight,reorderPrepared,wallPosition,wallDomains,integerColumn,axisTicks,binAxis,numericGate,filterRecords,classIndex,colourMapping,mappedColor,classColour,applyClassGate,enabledPlanes,projectToPlane,publicStudioSource,sanitizePopupSettings,popupSettingsURL,finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,cssColourHex,nearest,chainDisplay,uncertainty,compactUncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
+
+/* Scientific quality gates: non-extrapolated does not imply directly measured. */
+const sciencePrefix='__science:';
+function scienceState(r){
+ const s=String(r.state??'').trim().toLowerCase(),k=String(r.stateKind??'').toLowerCase();
+ if(k==='ground'||['g','ground','0'].includes(s))return 'ground';
+ if(k==='isomer'||(!k&&/^m\d*$/.test(s)))return 'isomer';
+ return s==='coordinate'?'coordinate':'other';
+}
+function scienceAssignment(r){
+ const a=String(r.assignment_status??'').trim().toLowerCase();
+ if(a==='withdrawn')return 'withdrawn';
+ if(/question|tentativ|unresolv|uncertain|ambiguous/.test(a)||String(r.state??'').includes('?'))return 'questioned';
+ return ['confirmed','established','observed','accepted'].includes(a)?'confirmed':'unspecified';
+}
+function scienceLife(r){return ['stable','finite','qualified'].includes(r.lifeStatus)?r.lifeStatus:'unknown';}
+function scienceFlag(d,r){
+ if(!finite(d?.v))return 'missing';
+ if(d.estimated)return 'extrapolated';
+ if(['nonextrapolated','other'].includes(d.qualityClass))return d.qualityClass;
+ const s=[r.sourceKind,r.source,r.publication_status,d.basis].filter(Boolean).join(' ');
+ if(/hypothetical|scenario|theoretical|model uncertainty|synthetic|ft-estimated|not directly measured|provisional/i.test(s))return 'other';
+ // Historical snapshots may omit systematics flags; an absent flag does not establish a measured value.
+ if(/NuDat\s*3/i.test(s)&&!/^(?:false|0|no)$/i.test(String(r.systematicsRaw??'').trim()))return 'other';
+ return /AME20\d\d|NUBASE20\d\d|NuDat\s*3|evaluated|published|JYFLTRAP|measured|experimental/i.test(s)?'nonextrapolated':'other';
+}
+function scienceSigma(d){return !finite(d?.v)||!finite(d?.s)||d.s<0?'unknown':d.sigmaEstimated?'extrapolated':'unflagged';}
+function scienceSelection(rows,opt={}){
+ const q={rows:[],excluded:{valueFlag:0,sigmaFlag:0,assignment:0,lifetime:0,strictState:0},total:rows.length};
+ for(const r of rows){
+  const d=field(r,opt.qualityKey);
+  if(opt.valueFlags&&!opt.valueFlags.includes(scienceFlag(d,r))){q.excluded.valueFlag++;continue;}
+  if(opt.sigmaFlags&&!opt.sigmaFlags.includes(scienceSigma(d))){q.excluded.sigmaFlag++;continue;}
+  if(opt.assignment&&opt.assignment!=='all'&&scienceAssignment(r)!==opt.assignment){q.excluded.assignment++;continue;}
+  if(opt.life&&opt.life!=='all'&&scienceLife(r)!==opt.life){q.excluded.lifetime++;continue;}
+  if(opt.strictState&&opt.strictState!=='all'&&scienceState(r)!==opt.strictState){q.excluded.strictState++;continue;}
+  q.rows.push(r);
+ }
+ return q;
+}
+function scienceAudit(rows,keys=[]){
+ const q={rows:rows.length,coordinateValid:0,coordinateInvalid:0,coordinateAbsent:0,duplicateStateRows:0,states:{ground:0,isomer:0,coordinate:0,other:0},assignments:{confirmed:0,questioned:0,withdrawn:0,unspecified:0},lifetime:{stable:0,finite:0,qualified:0,unknown:0},columns:Object.create(null)};
+ const ids=new Map();
+ for(const k of new Set(keys.filter(Boolean)))q.columns[k]={finite:0,missing:0,nonextrapolated:0,extrapolated:0,other:0,sigmaKnown:0,sigmaUnknown:0,sigmaExtrapolated:0,zeroValue:0,negativeSigma:0};
+ for(const r of rows){
+  q.states[scienceState(r)]++;q.assignments[scienceAssignment(r)]++;q.lifetime[scienceLife(r)]++;
+  if(validNuclearIdentity(r)){q.coordinateValid++;const id=String(r.catalogueState||r.Z+','+r.N+','+(r.state||'?'));ids.set(id,(ids.get(id)||0)+1);}
+  else if([r.Z,r.N,r.A].every(v=>v==null))q.coordinateAbsent++;else q.coordinateInvalid++;
+  for(const [k,c] of Object.entries(q.columns)){const d=field(r,k);if(!finite(d?.v)){c.missing++;continue;}c.finite++;c[scienceFlag(d,r)]++;if(d.v===0)c.zeroValue++;
+   if(finite(d.s)&&d.s<0)c.negativeSigma++;
+   if(scienceSigma(d)==='unknown')c.sigmaUnknown++;else {c.sigmaKnown++;if(d.sigmaEstimated)c.sigmaExtrapolated++;}
+  }
+ }
+ q.duplicateStateRows=[...ids.values()].reduce((s,n)=>s+Math.max(0,n-1),0);
+ return q;
+}
+function scienceColumns(columns){
+ const originals=columns.filter(c=>!c.key.startsWith(sciencePrefix));
+ const eligible=originals.filter(c=>!integerColumn(c.key,c.label)&&!/(?:state.index|discovery|isomer.count|^σ|^sigma$|^uncertainty$|_(?:sigma|uncertainty)$)/i.test(c.label));
+ return [...originals,...eligible.flatMap(c=>[
+  {key:sciencePrefix+'sigma:'+c.key,label:'Absolute uncertainty · '+c.label,unit:c.unit||''},
+  {key:sciencePrefix+'relative:'+c.key,label:'Relative uncertainty σ/|q| · '+c.label,unit:'%'},
+  {key:sciencePrefix+'present:'+c.key,label:'Availability (0 missing / 1 present) · '+c.label,unit:'1'}]),
+  {key:sciencePrefix+'life',label:'Lifetime status (0 unknown / 1 stable / 2 finite / 3 qualified)',unit:'1'}];
+}
+function scienceBaseKeys(keys){return [...new Set(keys.flatMap(k=>k===sciencePrefix+'life'?[]:k.startsWith(sciencePrefix)?[k.split(':').slice(2).join(':')]:[k]).filter(Boolean))];}
+function scienceData(d){
+ const columns=scienceColumns(d.columns||[]),virtual=columns.filter(c=>c.key.startsWith(sciencePrefix));
+ return {...d,columns,rows:(d.rows||[]).map(r=>{
+  const values={...r.values};
+  for(const c of virtual){const [,mode,...rest]=c.key.split(':'),k=rest.join(':'),v=field(r,k);
+   if(mode==='life'){values[c.key]=datum({unknown:0,stable:1,finite:2,qualified:3}[scienceLife(r)],null,false,false,'Categorical code; not a half-life');continue;}
+   if(!Object.hasOwn(r.values||{},k)){delete values[c.key];continue;}
+   if(mode==='present'){values[c.key]=datum(finite(v?.v)?1:0,null,false,false,'Availability code; missing value not imputed');continue;}
+   const ok=finite(v?.v)&&finite(v?.s)&&v.s>=0;
+   const n=mode==='sigma'?(ok?v.s:null):(ok&&v.v!==0?100*(v.s/Math.abs(v.v)):null);
+   values[c.key]=datum(n,null,!!v?.estimated,!!v?.sigmaEstimated,mode==='sigma'?'Source marginal σ; uncertainty of σ not supplied':'100 σ/|q|; undefined at q=0; not relative atomic mass unless q is atomic mass');
+  }
+  return {...r,values};
+ })};
+}
+// General covariance-aware linear observable. Missing covariance never implies zero correlation.
+function scienceLinearCombination(terms,covariance=null,{diagonal=false}={}){
+ if(!Array.isArray(terms)||!terms.length||terms.some(t=>!finite(t.c)||!finite(t.v)))throw Error('Invalid linear-combination terms');
+ const active=terms.map((t,i)=>[t,i]).filter(([t])=>t.c!==0),value=active.reduce((a,[t])=>a+t.c*t.v,0);
+ if(!finite(value))throw Error('Nonfinite linear combination');
+ if(!active.length)return {value,sigma:0,basis:'Exact zero coefficient combination'};
+ if(active.some(([t])=>!finite(t.s)||t.s<0))return {value,sigma:null,basis:'Missing marginal uncertainty'};
+ if(covariance==null&&!diagonal)return {value,sigma:null,basis:'Covariance unavailable; no uncertainty inferred'};
+ const n=terms.length,mode=covariance==null?'Explicit diagonal approximation':'Supplied covariance';
+ if(covariance!=null&&(!Array.isArray(covariance)||covariance.length!==n||covariance.some(row=>!Array.isArray(row)||row.length!==n||row.some(v=>!finite(v)))))throw Error('Invalid covariance dimensions or entries');
+ const m=active.map(([t,i],a)=>active.map(([u,j],b)=>covariance==null?(a===b?t.s*t.s:0):covariance[i][j]));
+ const norm=Math.max(...m.flat().map(Math.abs),Number.MIN_VALUE),tol=1e-10*norm;
+ for(let i=0;i<m.length;i++){if(Math.abs(m[i][i]-active[i][0].s**2)>1e-10*Math.max(Math.abs(m[i][i]),active[i][0].s**2,Number.MIN_VALUE))throw Error('Covariance diagonal disagrees with marginal uncertainty');for(let j=0;j<i;j++)if(Math.abs(m[i][j]-m[j][i])>tol)throw Error('Asymmetric covariance');}
+ const L=m.map(row=>row.map(()=>0));
+ for(let i=0;i<m.length;i++)for(let j=0;j<=i;j++){let v=m[i][j];for(let k=0;k<j;k++)v-=L[i][k]*L[j][k];if(i===j){if(v< -tol)throw Error('Non-PSD covariance');L[i][j]=Math.sqrt(Math.max(0,v));}else if(L[j][j]>0)L[i][j]=v/L[j][j];else if(Math.abs(v)>tol)throw Error('Non-PSD covariance');}
+ const sigma=Math.hypot(...L.map((_,j)=>active.reduce((a,[t],i)=>a+t.c*L[i][j],0)));
+ if(!finite(sigma))throw Error('Nonfinite propagated uncertainty');
+ return {value,sigma,basis:mode};
+}
+function scienceProvenance(scene,lines){
+ const max=Math.max(15,Math.floor((scene.width-16)/7)),strings=lines.flatMap(x=>{const a=Array.from(String(x||'')),q=[];while(a.length)q.push(a.splice(0,max).join(''));return q;}),h=12+strings.length*15;
+ const fg=scene.bg&&/^#[0-9a-f]{6}$/i.test(scene.bg)&&parseInt(scene.bg.slice(1,3),16)<80?'#ffffff':'#20252a';
+ const shapes=[{type:'rect',x:0,y:0,width:scene.width,height:h,fill:scene.bg||'#ffffff',stroke:'none'},...strings.map((text,i)=>({type:'text',x:8,y:15+i*15,text,size:11,align:'left',fill:fg}))];
+ if(scene.composition){const footer={id:'scientific-provenance',x:0,y:scene.height,w:scene.width,h,scale:1,opacity:1,background:1,scene:{width:scene.width,height:h,shapes,bg:scene.bg}};return {...scene,height:scene.height+h,composition:{...scene.composition,layers:[...scene.composition.layers,footer]}};}
+ const translated=shapes.map(a=>({...a,y:a.y+scene.height}));
+ return {...scene,height:scene.height+h,shapes:[...scene.shapes,...translated]};
+}
+
+return Object.freeze({scienceState,scienceAssignment,scienceLife,scienceFlag,scienceSigma,scienceSelection,scienceAudit,scienceColumns,scienceBaseKeys,scienceData,scienceLinearCombination,scienceProvenance,referenceUnitFactor,referenceAxisMapping,referenceRows,pairingRequirements,physicalColumn,weightSummary,scientificCohort,tableDelimiter,axisRangeGroups,rangeLimits,migrateAxisRangeSettings,migrateStudioChainSettings,figureFormatFields,validateFigureFormat,figureFormatText,readFigureFormat,figureRecipe,chainDelimited,chainAxes,chainState,prepareChain,prepareXY,chainExportRows,columnParts,columnCaption,nuclearPairs,nuclearPlane,validNuclearIdentity,plotIntegerColumn,defaultPlotAxes,histogramMetrics,histogramHeight,reorderPrepared,wallPosition,wallDomains,integerColumn,axisTicks,binAxis,numericGate,filterRecords,classIndex,colourMapping,mappedColor,classColour,applyClassGate,enabledPlanes,projectToPlane,publicStudioSource,sanitizePopupSettings,popupSettingsURL,finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,cssColourHex,nearest,chainDisplay,uncertainty,compactUncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
 });

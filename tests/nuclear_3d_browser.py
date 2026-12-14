@@ -830,7 +830,8 @@ with sync_playwright() as pw:
             for k in ("xmin","xmax","ymin","ymax","zmin","zmax"):
                 assert loc(k).input_value()=="",(k,loc(k).input_value())
             assert loc("parity").input_value()=="all" and not loc("measured").is_checked()
-            assert loc("classMethod").input_value()=="continuous"
+            assert loc("classMethod").input_value()=="equal"
+            assert loc("classCount").input_value()=="9"
             loc("multi").uncheck();loc("measured").uncheck();loc("composite").uncheck()
             loc("x").select_option(axis_key("x","N"));loc("y").select_option(axis_key("y","Z"))
             loc("z").select_option(axis_key("z","Other [eV]"))
@@ -844,6 +845,8 @@ with sync_playwright() as pw:
             loc("chainColour").select_option(axis_key("chainColour","Colour [fm]"))
             ready(page,7,panels=1,source="local",mode="chain1d",plane="1d",after=old)
             assert loc("x").is_disabled() and loc("mode").is_disabled()
+            assert loc("chainColourMethod").input_value()=="equal" and loc("chainColourCount").input_value()=="9"
+            assert loc("chainColourPalette").input_value()=="con-rainbow"
             cv=studio.locator("[data-studio-chain-canvas]")
             loc("chainColourMethod").select_option("manual")
             loc("chainColourEdges").fill("25,75");loc("chainColourEdges").press("Tab")
