@@ -1,8 +1,8 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "6c906bd928e2cb6fa48273e1c24a449e2c31a886",
-  "release": "20261213-r13.3-reference-layers",
+  "canonical_source_commit": "188fae728e58bd928c412048a26f6eec0b0215a9",
+  "release": "20261214-r13.3.1-mass-draft",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "ef14131f8307a4462d8b91d39c29c381a58a90ed",
     "data/nuclide_chart_labels.yaml": "a61f104b47c86c0a35ffc0c37647a6f7e2784f30",
@@ -14,13 +14,13 @@
     "static/js/chart-typed-data.js": "3a87cfd110d1f5b15c862021793e1ae8f74f5774",
     "static/js/nuclear-3d-core.js": "32702f418a22ce83df104f7bf20841de5922a134",
     "static/js/nuclear-3d-render.js": "1f569fb378d62b1e9ccc5f1901f0ffd91fba38f7",
-    "static/js/nuclear-3d-ui.js": "580c91dbabf63c71eca6e620ada1dff3e7e18f35",
-    "static/css/nuclear-3d-studio.css": "391a03299de5e6f5a7b4c19ba840dcf86124febe",
+    "static/js/nuclear-3d-ui.js": "6bc270218fc22600986959ef139bb8c0f02d4dd2",
+    "static/css/nuclear-3d-studio.css": "293369e13454399a515047287f3f102a25e2bf62",
     "static/data/ame2026-mass-full.txt": "599310803ed9103db03ebd3c133d8b5320ded417",
     "static/data/ame2026-mass-rounded.txt": "7014a722b8fd379c80cc8a2ab2a9bd8fade7ab29",
     "static/data/nuclear-references2026-reviewed.json": "67e723ac4e92fe3d6b9307a5cb17016cd19ee9e8",
     "tools/CoN_PT_install.py": "475a011da53c41a396daab25e056816e8361c592",
-    "tests/nuclear_3d_browser.py": "72b0ddde556670a1ee6e5ff20b8fdb00050bf6ae",
+    "tests/nuclear_3d_browser.py": "2306a3db6a07d02a93390f6bc2f49b856eb25c6c",
     "tests/nuclear_3d_core.test.cjs": "86f2f6d92b183fefa6099a8d1feca0011687129c",
     "tests/nuclear_3d_render.test.cjs": "089c20cde48a190bb335940eb8ce20d98e9add43",
     "tests/nuclear_3d_weighted.test.cjs": "74ef317a90a3182f3f40e92db1cb05885fefabe1",
@@ -129,7 +129,7 @@
     "static/data/examples/nudat3/Synthetic_MRTOF_arbitrary_axes.txt": "4b13f654e9b726589956f243ebe5ca4e3a5d2658",
     "static/data/examples/nudat3/example-guides.json": "6c289c37ff0fed82669c8ff7e6d07a283b9651fb",
     "static/data/examples/nudat3/primary-evaluated-manifest.json": "04f73a48b58b00cf4ffd4381c70a6a97cb96c345",
-    "static/js/nuclear-studio-workspace.js": "36607588a1e88b6d8214d23c243bb012a368cf8b",
+    "static/js/nuclear-studio-workspace.js": "a1dff816ebc8710ff990472f02ce688d7c0d45c7",
     "tests/nuclear_3d_workspace.test.cjs": "64e7e57d082073e6959ce2f5ea076dd7620ee775",
     "tests/test_studio_primary_evaluated.py": "aa82eb14af8f0cf08aeece0149794864ed9610c2",
     "tools/check_studio_primary_evaluated.py": "648b9143f6994e556767ca1e129eac3009d9e5ea",
@@ -273,6 +273,8 @@
     "static/js/zg-export.js": "4d1f5aad3f75db81ad21de96b93cdb370419f526",
     "docs/nuclear-3d-studio/R132_WEBKIT_COMPATIBILITY_EN_ZH.md": "583717919ffa6b4427fa7db84bbb21a3f57ad3f0",
     "tests/nuclear_3d_reference_layers.test.cjs": "de1016c279f21a156cdc5304f7b7cd86786ba6b7",
-    "docs/nuclear-3d-studio/R133_REFERENCE_LAYERS_EN_ZH.md": "2e21238ca94cf713772ed12787a3beb0d3104f33"
+    "docs/nuclear-3d-studio/R133_REFERENCE_LAYERS_EN_ZH.md": "2e21238ca94cf713772ed12787a3beb0d3104f33",
+    "tests/nuclear_3d_mass_draft_r133.test.cjs": "a6743ce0fa818746d650cd40965f377cc0c65a89",
+    "docs/nuclear-3d-studio/R133_ITERATIONS_20261214_EN_ZH.md": "acd999083ed6666f26a75a2f577a5b0244514be3"
   }
 }

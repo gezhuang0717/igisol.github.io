@@ -122,11 +122,35 @@ def run_reference_audit(browser):
         assert receipt(page,action("csv"))==original
         action("open-mass-editor").click()
         fields=studio.locator("[data-mass-row-editor]");fields.evaluate("(e)=>e.open=true")
-        fields.locator("[data-mass-row-field=value]").fill("-57247.859")
-        fields.locator("[data-mass-row-field=sigma]").fill("32")
-        action("upsert-mass-row").click()
-        assert "100Sn" in loc("mass-input-text").input_value()
-        assert "hypothetical" in loc("mass-input-text").input_value()
+        # Commit text entry and stabilize the scroll target before the genuine pointer click.
+        # Verify the handler receipt AND exact scientific draft; do not retry failed actions.
+        for key,value in (("Z","50"),("N","50"),("value","-57247.859"),("sigma","32")):
+            field=fields.locator("[data-mass-row-field="+key+"]")
+            field.fill(value)
+            assert field.input_value()==value
+        fields.locator("[data-mass-row-field=sigma]").press("Tab")
+        mass_button=action("upsert-mass-row")
+        mass_button.scroll_into_view_if_needed()
+        before_count=int(mass_button.get_attribute("data-studio-action-count") or 0)
+        mass_button.click()
+        mass_receipt=fields.locator("[data-mass-row-receipt]")
+        try:
+            page.wait_for_function("(n)=>Number(document.querySelector('[data-studio-action=upsert-mass-row]').dataset.studioActionCount||0)>n",arg=before_count,timeout=10000)
+            assert mass_button.get_attribute("data-studio-action-state")=="returned"
+            assert mass_receipt.get_attribute("data-state")=="saved"
+            draft=list(csv.DictReader(io.StringIO(loc("mass-input-text").input_value())))
+            assert len(draft)==1 and {k:draft[0][k] for k in ("Z","N","A","nuclide","state","quantity","value","sigma","unit","input_kind")}=={"Z":"50","N":"50","A":"100","nuclide":"100Sn","state":"g","quantity":"me","value":"-57247.859","sigma":"32","unit":"keV","input_kind":"hypothetical"}
+            assert receipt(page,action("csv"))==original
+        except Exception:
+            print("MASS ROW FAILURE DIAGNOSTICS",json.dumps({"action_count":mass_button.get_attribute("data-studio-action-count"),"handler":mass_button.get_attribute("data-studio-action-state"),"error":studio.get_attribute("data-studio-action-error"),"receipt":mass_receipt.text_content(),"draft":loc("mass-input-text").input_value(),"fields":fields.locator("input,select").evaluate_all("(a)=>a.map(e=>[e.dataset.massRowField,e.value])")},ensure_ascii=False),flush=True)
+            raise
+        # The keyboard path is independent of pointer activation and updates, never duplicates.
+        sigma=fields.locator("[data-mass-row-field=sigma]")
+        sigma.fill("35");sigma.press("Enter")
+        assert mass_receipt.get_attribute("data-state")=="saved"
+        draft=list(csv.DictReader(io.StringIO(loc("mass-input-text").input_value())))
+        assert len(draft)==1 and draft[0]["sigma"]=="35"
+        assert receipt(page,action("csv"))==original
         assert not errors,errors
         print("PASS R13.3 reference checkboxes, simultaneous AME/model geometry, unchanged primary CSV, separate reference CSV, mass row draft",args.browser,flush=True)
     finally:context.close()

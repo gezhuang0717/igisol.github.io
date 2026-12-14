@@ -521,7 +521,7 @@ button('mass-demo-100sn',words('Load 100Sn hypothetical mass template','载入 1
 // Manual mass row editor writes a private draft, never the evaluated table.
 const massRowEditor=mk('details',{class:'ns-row-editor','data-mass-row-editor':''});
 massRowEditor.append(mk('summary',{text:WL('Add / edit one new ground-state mass','添加／编辑单个新基态质量','Lisää / muokkaa massaa','Neue Masse hinzufügen / bearbeiten','新しい基底状態質量の編集','Ajouter / modifier une masse')}));
-const massFields=mk('div',{class:'ns-grid'}),massRow={};massRowEditor.append(massFields);massEditor.append(massRowEditor);
+const massFields=mk('div',{class:'ns-grid'}),massRow={},massActions=mk('div',{class:'ns-mass-row-actions ns-bar'}),massRowReceipt=mk('p',{class:'zg-small','data-mass-row-receipt':'',role:'status','aria-live':'polite'});massRowEditor.append(massFields,massActions,massRowReceipt);massEditor.append(massRowEditor);
 function massField(k,label,el){el.setAttribute('data-mass-row-field',k);el.setAttribute('aria-label',label);massRow[k]=el;massFields.append(mk('label',{class:'ns-field'},[mk('span',{text:label}),el]));return el;}
 massField('Z','Z',mk('input',{type:'number',min:0,step:1,value:50}));
 massField('N','N',mk('input',{type:'number',min:0,step:1,value:50}));
@@ -535,18 +535,23 @@ const kind=massField('input_kind',WL('Input kind','输入类型','Syötetyyppi',
 opts(kind,[['hypothetical',WL('Hypothetical','假设值','Hypoteettinen','Hypothetisch','仮定値','Hypothétique')],['reported',WL('Reported, not independently verified','报告值（未独立核验）','Raportoitu','Berichtet','報告値','Valeur rapportée')]],'hypothetical');
 massField('reference',WL('Reference / DOI / note','文献／DOI／备注','Viite','Referenz','出典','Référence'),mk('input',{type:'text',maxlength:500}));
 function massRowCoordinates(){const Z=C.number(massRow.Z.value),N=C.number(massRow.N.value);if(!Number.isSafeInteger(Z)||!Number.isSafeInteger(N)||Z<0||N<0||Z+N<1)throw Error('Invalid Z,N');return {Z,N};}
-button('load-mass-row',WL('Load existing draft row','读取已有草稿行','Lataa luonnosrivi','Entwurfszeile laden','草稿行を読込','Charger la ligne'),massRowEditor,()=>{
+button('load-mass-row',WL('Load existing draft row','读取已有草稿行','Lataa luonnosrivi','Entwurfszeile laden','草稿行を読込','Charger la ligne'),massActions,()=>{
  const {Z,N}=massRowCoordinates(),t=parseMassDraft(massText.value),hits=t.rows.filter(r=>C.number(r.Z)===Z&&C.number(r.N)===N);if(hits.length!==1)throw Error('Exactly one matching mass draft row required');
  const r=hits[0];mq.value=String(r.quantity).toLowerCase();syncMassRowUnit();for(const k of ['unit','value','sigma','input_kind','reference'])massRow[k].value=r[k]||(k==='input_kind'?'hypothetical':'');
 });
-button('upsert-mass-row',WL('Add / update mass draft','添加／更新质量草稿','Lisää / päivitä massa','Massenentwurf aktualisieren','質量草稿を追加・更新','Ajouter / mettre à jour'),massRowEditor,()=>{
- const {Z,N}=massRowCoordinates(),o=api.localMassReference(),label=o.resolve(Z,N);if(!label)throw Error('Evaluated ground-state identity unavailable');
- const base=massText.value.trim()?parseMassDraft(massText.value):{header:[],rows:[]},hits=base.rows.filter(r=>C.number(r.Z)===Z&&C.number(r.N)===N);if(hits.length>1)throw Error('Duplicate ground-state mass rows');
- const row={...(hits[0]||{}),Z,N,A:Z+N,nuclide:label,state:'g',quantity:mq.value,value:massRow.value.value.trim(),sigma:massRow.sigma.value.trim(),unit:mu.value,input_kind:kind.value,reference:massRow.reference.value.trim()};
- delete row.value_raw;delete row.sigma_raw;
- const header=[...new Set(['Z','N','A','nuclide','state','quantity','value','sigma','unit','input_kind','reference',...base.header])],rows=base.rows.map(r=>r===hits[0]?row:r);if(!hits.length)rows.push(row);
- const raw=W.table(header,rows);W.massInputs(raw,o.resolve);setMassDraft(raw,words('Validated private mass draft; recalculate to apply.','本地质量草稿已核验；重算后应用。'));
+const upsertMassButton=button('upsert-mass-row',WL('Add / update mass draft','添加／更新质量草稿','Lisää / päivitä massa','Massenentwurf aktualisieren','質量草稿を追加・更新','Ajouter / mettre à jour'),massActions,()=>{
+ massRowReceipt.dataset.state='validating';massRowReceipt.textContent='';
+ try{
+  const {Z,N}=massRowCoordinates(),o=api.localMassReference();
+  const result=W.upsertMassDraft(massText.value,{Z,N,quantity:mq.value,value:massRow.value.value,sigma:massRow.sigma.value,unit:mu.value,input_kind:kind.value,reference:massRow.reference.value},o.resolve);
+  const message=WL('Validated private mass draft; recalculate to apply.','本地质量草稿已核验；重算后应用。','Validoitu yksityinen massaluonnos.','Validierter privater Massenentwurf.','検証済みの質量下書き。','Brouillon de masse privé validé.');
+  setMassDraft(result.text,message);
+  massRowReceipt.dataset.state='saved';massRowReceipt.dataset.nuclide=result.label;massRowReceipt.dataset.rows=String(result.rows);
+  massRowReceipt.textContent=result.label+' · '+message+' ('+result.rows+')';
+ }catch(e){massRowReceipt.dataset.state='error';delete massRowReceipt.dataset.nuclide;delete massRowReceipt.dataset.rows;massRowReceipt.textContent=String(e?.message||e);throw e;}
 });
+// Native keyboard activation is useful on touch/Safari and does not apply the mass.
+massFields.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!e.repeat&&e.target?.tagName==='INPUT'){e.preventDefault();upsertMassButton.click();}});
 button('save-mass-csv',words('Save mass inputs CSV','保存质量输入 CSV'),massEditor,()=>saveInput('csv',massText.value,'mass-inputs'));
 button('save-mass-xlsx',WL('Save mass inputs XLSX','保存质量输入 XLSX','Tallenna massat XLSX','Massen XLSX speichern','質量XLSX保存','Enregistrer les masses XLSX'),massEditor,()=>saveInput('xlsx',massText.value,'mass-inputs'));
 button('save-mass-txt',words('Save mass inputs TXT','保存质量输入 TXT'),massEditor,()=>saveInput('txt',massText.value,'mass-inputs'));
