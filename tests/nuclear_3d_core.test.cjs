@@ -69,3 +69,13 @@ test('17 an unknown unit cannot be treated as the only known unit',()=>{
  assert.equal(d.rows[0].values.c2u0.v,8.123);assert.equal(d.rows[1].values.c2u0,null);
  assert.equal(d.rows[1].values.c2uunknown.v,.1);assert.equal(d.rows[0].values.c2uunknown,null);
 });
+
+test('reject malformed quoted numerical tokens instead of silently merging characters',()=>{
+ for(const data of ['x,y\n"12"3,4','x,y\n"12" 3,4','x,y\n"12" ,4','x,y\n12"3,4','x,y\n"12,4']){
+  assert.throws(()=>C.readTable(data),/quote/i);
+ }
+ assert.deepEqual(C.readTable('\uFEFFx,y\r\n"12","a""b"\r\n').rows,[['12','a"b']]);
+ assert.deepEqual(C.readTable('"a\nb";c\r\n"1";2'),{header:['a\nb','c'],rows:[['1','2']]});
+ assert.deepEqual(C.readTable('x\ty\r\n"12"\t""').rows,[['12','']]);
+ assert.deepEqual(C.readTable('x,y\n"a\nb",4').rows,[['a\nb','4']]);
+});

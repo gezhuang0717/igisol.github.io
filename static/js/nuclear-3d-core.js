@@ -8,20 +8,36 @@ function datum(value,sigma=null,estimated=false,sigmaEstimated=false,basis=''){c
 function field(row,key){return row?.values?.[key]??null;}
 
 
-// Delimiter detection ignores quoted headers (including commas in units).
+// Delimiter detection uses the first logical record, including quoted newlines.
 function tableDelimiter(line){
  let quote=false;const n={',':0,';':0,'\t':0};
- for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){if(quote&&line[i+1]==='"'){i++;continue;}quote=!quote;}else if(!quote&&Object.hasOwn(n,c))n[c]++;}
+ for(let i=0;i<line.length;i++){
+  const c=line[i];
+  if(c==='"'){if(quote&&line[i+1]==='"'){i++;continue;}quote=!quote;}
+  else if(!quote){if(c==='\r'||c==='\n')break;if(Object.hasOwn(n,c))n[c]++;}
+ }
  return n['\t']>0?'\t':n[';']>n[',']?';':',';
 }
 function readTable(text){
  const raw=String(text).replace(/^\uFEFF/,'');if(raw.length>16000000)throw Error('Table exceeds 16 MB');
- const first=raw.split(/\r?\n/,1)[0],sep=tableDelimiter(first);
- let rows=[],row=[],cell='',quoted=false;
- const push=()=>{row.push(cell);cell='';};
+ const sep=tableDelimiter(raw);
+ let rows=[],row=[],cell='',quoted=false,closed=false;
+ const push=()=>{row.push(cell);cell='';closed=false;};
  const line=()=>{push();if(row.some(s=>s.trim()!==''))rows.push(row);row=[];if(rows.length>50001)throw Error('More than 50,000 rows');};
- for(let i=0;i<raw.length;i++){const c=raw[i];if(c==='"'){if(quoted&&raw[i+1]==='"'){cell+='"';i++;}else if(quoted||cell==='')quoted=!quoted;else throw Error('Unexpected quote');}else if(!quoted&&c===sep)push();else if(!quoted&&(c==='\n'||c==='\r')){if(c==='\r'&&raw[i+1]==='\n')i++;line();}else cell+=c;}
- if(quoted)throw Error('Unclosed quoted field');if(cell||row.length)line();
+ for(let i=0;i<raw.length;i++){
+  const c=raw[i];
+  if(quoted){
+   if(c==='"'){if(raw[i+1]==='"'){cell+='"';i++;}else{quoted=false;closed=true;}}
+   else cell+=c;
+   continue;
+  }
+  if(c===sep){push();continue;}
+  if(c==='\n'||c==='\r'){if(c==='\r'&&raw[i+1]==='\n')i++;line();continue;}
+  if(closed)throw Error('Unexpected character after closing quote');
+  if(c==='"'){if(cell!=='')throw Error('Unexpected quote');quoted=true;}
+  else cell+=c;
+ }
+ if(quoted)throw Error('Unclosed quoted field');if(cell||row.length||closed)line();
  const header=(rows.shift()||[]).map(x=>x.trim());if(!header.length||header.length>256||header.some(x=>!x)||new Set(header).size!==header.length)throw Error('Unique nonempty column headers required');if(rows.some(r=>r.length!==header.length))throw Error('Unequal row lengths');return {header,rows};
 }
 /* Preserve source decimal tokens separately from numerical values. */
