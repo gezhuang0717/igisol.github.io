@@ -2005,8 +2005,18 @@
   function endPlotPointer(e){plotPointers.delete(e.pointerId);plotPinch=null;plotDrag=null;}
   pc.addEventListener('pointerup',endPlotPointer);pc.addEventListener('pointercancel',endPlotPointer);
   pc.addEventListener('dblclick',e=>{e.preventDefault();if(!e.sourceCapabilities?.firesTouchEvents&&performance.now()-Number(pc.dataset.lastShortcutTap||-1000)>450)fitPlot();});
+  function fitChainKey(e){
+    if(!plotDomain||e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.key.toLowerCase()!=='g')return false;
+    e.preventDefault();
+    if(!e.repeat)fitPlot();
+    return true;
+  }
+  root.querySelector('[data-plot=fit]').setAttribute('aria-keyshortcuts','G Home');
+  root.addEventListener('keydown',e=>{
+    if(e.target.closest('.nc-plot-toolbar button,[data-mobile-shortcuts="chain"] button'))fitChainKey(e);
+  });
   pc.addEventListener('keydown',e=>{
-    if(!plotDomain)return;const dx=(plotDomain.x1-plotDomain.x0)*.1,dy=(plotDomain.y1-plotDomain.y0)*.1;
+    if(fitChainKey(e)||!plotDomain)return;const dx=(plotDomain.x1-plotDomain.x0)*.1,dy=(plotDomain.y1-plotDomain.y0)*.1;
     if(['+','=','-','Home','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))e.preventDefault();
     if(e.key==='+'||e.key==='=')zoomPlot(1/1.5);else if(e.key==='-')zoomPlot(1.5);else if(e.key==='Home')fitPlot();
     else if(e.key.startsWith('Arrow'))applyPlotView(CP.panExtent(plotDomain,e.key==='ArrowLeft'?-dx:e.key==='ArrowRight'?dx:0,e.key==='ArrowDown'?-dy:e.key==='ArrowUp'?dy:0));
@@ -3087,7 +3097,8 @@
     ['+','+'],['-','−'],['g','G · fit'],['ArrowLeft','←'],['ArrowRight','→'],['ArrowUp','↑'],['ArrowDown','↓'],['e','E · errors'],['l','L · lines'],['r','R · residuals'],['u','U · uncertainty'],['p','P · ± / ( )']
   ],key=>{
     const k=String(key).toLowerCase();
-    if(['+','=','-','−','g'].includes(k)||key.startsWith('Arrow')){pc.dispatchEvent(new KeyboardEvent('keydown',{key:k==='g'?'Home':k==='−'?'-':key,bubbles:true,cancelable:true}));return true;}
+    if(k==='g'){if(!plotDomain)return false;fitPlot();return true;}
+    if(['+','=','-','−'].includes(k)||key.startsWith('Arrow')){pc.dispatchEvent(new KeyboardEvent('keydown',{key:k==='−'?'-':key,bubbles:true,cancelable:true}));return true;}
     if(['e','l','r'].includes(k)){const a=chainInput({e:'err',l:'lines',r:'residual'}[k]);if(a&&!a.disabled){a.click();return true;}}
     if(k==='u'||k==='p'){root.zgSetUncertaintyDisplay?.(k==='u'?!DISPLAY.show:DISPLAY.show,k==='p'?(DISPLAY.notation==='plusminus'?'parentheses':'plusminus'):DISPLAY.notation);return true;}
     return false;
