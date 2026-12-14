@@ -1,0 +1,148 @@
+{
+  "browser": "chromium",
+  "source_commit": "1f66e2cc7d6548fb6f31a32b2d472af119d0de0a",
+  "cases": [
+    {
+      "file": "chromium_followup_error3d_320.png",
+      "case": "error3d",
+      "rendered": 2,
+      "width": 320,
+      "height": 560,
+      "errorBars": 2,
+      "lower": -18,
+      "upper": 22,
+      "visibleIntervals": 2,
+      "aboveAxes": true
+    },
+    {
+      "file": "chromium_followup_li_endpoint_320.png",
+      "case": "li_endpoint",
+      "rendered": 6,
+      "width": 320,
+      "height": 602,
+      "label": "11Li [g] · 369.28 ± 0.64",
+      "inside": true
+    },
+    {
+      "file": "chromium_followup_colour_endpoints_320.png",
+      "case": "colour_endpoints",
+      "rendered": 3,
+      "width": 320,
+      "height": 692,
+      "colourDomain": [
+        -123456789,
+        123456789
+      ],
+      "colourTicks": [
+        -123456789,
+        123456789,
+        0
+      ],
+      "colourTexts": [
+        "-123456789",
+        "123456789",
+        "0"
+      ]
+    },
+    {
+      "file": "chromium_followup_error3d_850.png",
+      "case": "error3d",
+      "rendered": 2,
+      "width": 850,
+      "height": 620,
+      "errorBars": 2,
+      "lower": -18,
+      "upper": 22,
+      "visibleIntervals": 2,
+      "aboveAxes": true
+    },
+    {
+      "file": "chromium_followup_li_endpoint_850.png",
+      "case": "li_endpoint",
+      "rendered": 6,
+      "width": 850,
+      "height": 662,
+      "label": "11Li [g] · 369.28 ± 0.64",
+      "inside": true
+    },
+    {
+      "file": "chromium_followup_colour_endpoints_850.png",
+      "case": "colour_endpoints",
+      "rendered": 3,
+      "width": 850,
+      "height": 734,
+      "colourDomain": [
+        -123456789,
+        123456789
+      ],
+      "colourTicks": [
+        -123456789,
+        123456789,
+        -88183420.71428572,
+        -52910052.42857143,
+        0,
+        52910052.42857143,
+        88183420.7142857
+      ],
+      "colourTexts": [
+        "-123456789",
+        "123456789",
+        "-88183400",
+        "-52910100",
+        "0",
+        "52910100",
+        "88183400"
+      ]
+    },
+    {
+      "file": "chromium_followup_error3d_1440.png",
+      "case": "error3d",
+      "rendered": 2,
+      "width": 1440,
+      "height": 760,
+      "errorBars": 2,
+      "lower": -18,
+      "upper": 22,
+      "visibleIntervals": 2,
+      "aboveAxes": true
+    },
+    {
+      "file": "chromium_followup_li_endpoint_1440.png",
+      "case": "li_endpoint",
+      "rendered": 6,
+      "width": 1440,
+      "height": 802,
+      "label": "11Li [g] · 369.28 ± 0.64",
+      "inside": true
+    },
+    {
+      "file": "chromium_followup_colour_endpoints_1440.png",
+      "case": "colour_endpoints",
+      "rendered": 3,
+      "width": 1440,
+      "height": 874,
+      "colourDomain": [
+        -123456789,
+        123456789
+      ],
+      "colourTicks": [
+        -123456789,
+        123456789,
+        -88183420.71428572,
+        -52910052.42857143,
+        0,
+        52910052.42857143,
+        88183420.7142857
+      ],
+      "colourTexts": [
+        "-123456789",
+        "123456789",
+        "-88183400",
+        "-52910100",
+        "0",
+        "52910100",
+        "88183400"
+      ]
+    }
+  ]
+}
