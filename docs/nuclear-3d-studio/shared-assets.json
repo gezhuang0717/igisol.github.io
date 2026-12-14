@@ -2,13 +2,13 @@
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
   "canonical_source_commit": "33ce806a7e2e5c3ae12ba4d89b63fd142f4bf330",
-  "release": "20261214-nine-class-default-test-reconciliation",
+  "release": "20261214-con-presentation-r3",
   "files": {
-    "layouts/_shortcodes/nuclide-chart.html": "cf7e731228d291cd256a3a63ab60811b3ac26e3f",
+    "layouts/_shortcodes/nuclide-chart.html": "91b045770221d48a5913d25102d7cc819efb1e57",
     "data/nuclide_chart_labels.yaml": "906ca2e275bc312eba14b6abb0852f4b94c1b139",
-    "static/js/nuclide-chart.js": "fa2d96d2863a489daf004b9a2e52ffcaf9e60835",
+    "static/js/nuclide-chart.js": "71094c4d6db125b5a3c5d0a3fb26bfc18dda592e",
     "static/js/ame-display-precision.js": "f0e17c7dc4287be241fd38380f5670cefc0c804e",
-    "static/js/chart-workspace.js": "21f418722121e47532e005ee851df5c917d47a78",
+    "static/js/chart-workspace.js": "8f8ab568151d5fdea449c3a903e986344a3e3735",
     "static/js/chain-plot.js": "f4a878ab53c9f07312f9f54f67fa18797bc9abbf",
     "static/js/measured-masses-ui.js": "ee5655ff07805193441abc0f7479e8e24de9d907",
     "static/js/chart-typed-data.js": "3a87cfd110d1f5b15c862021793e1ae8f74f5774",
@@ -26,7 +26,7 @@
     "tests/nuclear_3d_weighted.test.cjs": "74ef317a90a3182f3f40e92db1cb05885fefabe1",
     "tests/nuclear_3d_comparison.test.cjs": "3385692cea2d419c8dc3a3dcb0818c741303d36a",
     "tests/chart_coordinate_gate.test.cjs": "71e2effce141de9eb0d7cdb34b49bf08025d7542",
-    "tests/chart_controls.test.cjs": "332b047279a32d666be53d6e134c24945d66f654",
+    "tests/chart_controls.test.cjs": "dbfd9fb54174e66cc2b0997f24e1df445ac357b8",
     "tests/chart_source_provenance.test.cjs": "a1885c850c1c236f0783ddcc9ed1d0b67dfc2738",
     "tests/chain_extent.test.cjs": "687b7f0ed14fa3f3153ab2baa0d64925f103d177",
     "tests/chart_evaluation.test.cjs": "7a4fc271069563fa842c4b12f5c1cf1f631a3d0d",
@@ -275,11 +275,15 @@
     "tests/nuclear_3d_reference_layers.test.cjs": "de1016c279f21a156cdc5304f7b7cd86786ba6b7",
     "tests/plot_display.test.cjs": "6262e340821cc822637bb418e1a5b3cd36320609",
     "static/js/talk-filters.js": "e1e836318d6cd9301772dbd691f9a2ff9be9900f",
-    "layouts/_shortcodes/talks.html": "44cb44677b190d78ea8036bb7a2eedc5b8541906"
+    "layouts/_shortcodes/talks.html": "44cb44677b190d78ea8036bb7a2eedc5b8541906",
+    "tests/chart_workspace.test.cjs": "ab56232fb01d78668cdbf28b8e91feeffe57da3e",
+    "tests/con_presentation.test.cjs": "136f14528a19a42d75b7c83a9d417ae5a65fe79d",
+    "tests/CoN_PT_browser.py": "3be944a0c22cc6d6f870e9b553f5b39de0209bb2"
   },
   "site_revision": {
     "repository": "gezhuang0717/igisol.github.io",
-    "commit": "7bb93faa2b74d88d54c3d5a34390418d97cb4849",
-    "reason": "Local verified chart test alignment; retain independent 3D assets"
+    "commit": "9807d28837aae2e61dbd3d86bd795c4395a57fdd",
+    "shared_con_source": "1e041f1334dc84d9c3e9c7671214176cb2387853",
+    "reason": "Synchronize CoN assets while retaining separate 3D changes"
   }
 }

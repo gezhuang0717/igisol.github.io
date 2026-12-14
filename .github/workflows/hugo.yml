@@ -153,8 +153,8 @@ jobs:
       - name: Add independent six-language CoN_PT sharing page (no data duplication)
         run: |
           mkdir -p "$RUNNER_TEMP/conpt-common"
-          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/355980da216dbc0f8381c993442b4a11b7b5963b/tests/CoN_PT_browser.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py"
-          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py")" = 'a430928941c2b7a0adcb49dd64c4ae56f3ef9b52'
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/1e041f1334dc84d9c3e9c7671214176cb2387853/tests/CoN_PT_browser.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py"
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py")" = '3be944a0c22cc6d6f870e9b553f5b39de0209bb2'
           python tools/CoN_PT_install.py --build-tree --root public --base-url "$SITE_BASE_URL"
           curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/8928a778f5432a64f504fd13d69a5aea4efd8cec/tools/CoN_PT_blog_install.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py"
           test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py")" = 'd6ac96a987181cadd741e799c85a2d6d1e9c3638'
@@ -242,8 +242,8 @@ jobs:
       - name: Verify the deployed six-language mirror against real public assets
         run: |
           mkdir -p "$RUNNER_TEMP/conpt-common"
-          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/355980da216dbc0f8381c993442b4a11b7b5963b/tests/CoN_PT_browser.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py"
-          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py")" = 'a430928941c2b7a0adcb49dd64c4ae56f3ef9b52'
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/1e041f1334dc84d9c3e9c7671214176cb2387853/tests/CoN_PT_browser.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py"
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_browser.py")" = '3be944a0c22cc6d6f870e9b553f5b39de0209bb2'
           owner=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
           repo="${GITHUB_REPOSITORY#*/}"
           base="https://${owner}.github.io/"
