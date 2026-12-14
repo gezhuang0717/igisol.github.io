@@ -161,7 +161,12 @@ function buildChain(chain,opt={},width=960,height=460){
  const interval=(d,scale)=>{if(!finite(d?.s)||d.s<=0)return null;const lo=C.transform(d.v-d.s,scale),hi=C.transform(d.v+d.s,scale);return finite(lo)&&finite(hi)?[lo,hi]:null;};
  for(const p of chain.points){includeBound(ox,xCoord(p));includeBound(oy,p.y);const a=interval(p.datum,chain.scale),b=interval(p.xDatum,chain.xScale||'linear');if(a){for(const v of a){includeBound(yd,v);includeBound(oy,v);}}if(b){for(const v of b){includeBound(xd,v);includeBound(ox,v);}}}
  const pad=(d,frac)=>{const a=(d[1]-d[0])*frac;return [d[0]-a,d[1]+a];};
- xd=pad(xd,.035);yd=pad(yd,.065);if(chain.type!=='xy'&&chain.points.every(p=>p.x>=0)&&(chain.xScale||'linear')==='linear')xd[0]=Math.max(-.45,xd[0]);r.domains=[xd,yd];
+ xd=pad(xd,.035);yd=pad(yd,.065);if(chain.type!=='xy'&&chain.points.every(p=>p.x>=0)&&(chain.xScale||'linear')==='linear')xd[0]=Math.max(-.45,xd[0]);if(opt.viewport&&(opt.viewport.zoom!==1||opt.viewport.x||opt.viewport.y)){
+  const z=safe(opt.viewport.zoom,1,100,1);
+  const windowFor=(d,p)=>{const span=d[1]-d[0],mid=d[0]+span*(.5+safe(p,-.5,.5,0)),half=span/(2*z);return mid-half<mid+half?[mid-half,mid+half]:d;};
+  xd=windowFor(xd,opt.viewport.x);yd=windowFor(yd,opt.viewport.y);
+ }
+ r.domains=[xd,yd];
  const yt=C.axisTicks(measuredTickDomain(yd,oy,chain.scale),chain.scale,false,w<500?5:7),xt=C.axisTicks(measuredTickDomain(xd,ox,chain.xScale||'linear'),chain.xScale||'linear',chain.type==='xy'?chain.xInteger:true,w<500?5:9),left=Math.min(w*.38,Math.max(42,...yt.map(t=>textWidth(t.label,font-1)+13))),right=14,xLines=wrapText(xCaption,Math.max(40,w-left-right),font,Number.MAX_SAFE_INTEGER),bottom=font*(2.1+1.3*xLines.length)+10;
  const f={x:left,y:top+12,w:Math.max(40,w-left-right),h:Math.max(60,h-top-12-bottom)};
  const baseHeight=Math.max(h,f.y+f.h+bottom);
@@ -187,16 +192,19 @@ function buildChain(chain,opt={},width=960,height=460){
   if(st.referenceStyle?(st.referenceStyle.mode!=='points'&&(st.referenceStyle.mode!=='auto'||chain.type!=='xy')):opt.connect!==false)for(const [a,b] of s.segments){line([px(xCoord(a)),py(a.y)],[px(xCoord(b)),py(b.y)],st.colour,{clip:true,kind:st.referenceStyle?'referenceCurve':'chainSegment',seriesId:s.id,opacity:st.referenceStyle?.opacity??1});if(!st.referenceStyle)r.segments++;}
   for(const p of s.points){
    const x=px(xCoord(p)),y=py(p.y),d=p.datum,flag=!!(d.estimated||d.sigmaEstimated||p.xDatum?.estimated||p.xDatum?.sigmaEstimated),a=interval(d,chain.scale),b=interval(p.xDatum,chain.xScale||'linear');
-   if(!st.referenceStyle&&opt.errors!==false&&finite(d.s)&&d.s>0){if(a){const lo=py(a[0]),hi=py(a[1]);line([x,lo],[x,hi],st.colour,{clip:true,kind:'chainError',seriesId:s.id,rowId:p.row.id});for(const yy of [lo,hi])line([x-3,yy],[x+3,yy],st.colour,{clip:true,kind:'chainErrorCap'});r.errorBars++;r.yErrorBars++;}else r.skippedErrors++;}
-   if(!st.referenceStyle&&(opt.xErrors??opt.errors)!==false&&finite(p.xDatum?.s)&&p.xDatum.s>0){if(b){const lo=px(b[0]),hi=px(b[1]);line([lo,y],[hi,y],st.colour,{clip:true,kind:'chainXError',seriesId:s.id,rowId:p.row.id});for(const xx of [lo,hi])line([xx,y-3],[xx,y+3],st.colour,{clip:true,kind:'chainXErrorCap'});r.errorBars++;r.xErrorBars++;}else r.skippedErrors++;}
+   if((!st.referenceStyle||opt.referenceErrors===true)&&opt.errors!==false&&finite(d.s)&&d.s>0){if(a){const lo=py(a[0]),hi=py(a[1]);line([x,lo],[x,hi],st.colour,{clip:true,kind:'chainError',seriesId:s.id,rowId:p.row.id});for(const yy of [lo,hi])line([x-3,yy],[x+3,yy],st.colour,{clip:true,kind:'chainErrorCap'});r.errorBars++;r.yErrorBars++;}else r.skippedErrors++;}
+   if((!st.referenceStyle||opt.referenceErrors===true)&&(opt.xErrors??opt.errors)!==false&&finite(p.xDatum?.s)&&p.xDatum.s>0){if(b){const lo=px(b[0]),hi=px(b[1]);line([lo,y],[hi,y],st.colour,{clip:true,kind:'chainXError',seriesId:s.id,rowId:p.row.id});for(const xx of [lo,hi])line([xx,y-3],[xx,y+3],st.colour,{clip:true,kind:'chainXErrorCap'});r.errorBars++;r.xErrorBars++;}else r.skippedErrors++;}
+   if(opt.viewport&&(x<f.x-1e-6||x>f.x+f.w+1e-6||y<f.y-1e-6||y>f.y+f.h+1e-6))continue;
    const colourFlag=!!(p.colourDatum?.estimated||p.colourDatum?.sigmaEstimated),pointColour=st.referenceStyle?st.colour:numericColour?C.mappedColor(p.colour,mapping,numericPalette):st.colour;
    if(st.referenceStyle){glyph(x,y,st.colour,'circle',flag,{kind:'referencePoint',seriesId:s.id,rowId:p.row.id,opacity:st.referenceStyle.opacity});r.referenceRendered++;continue;}
    if(numericColour&&p.colour===null)r.colourMissing++;if(numericColour&&colourFlag)r.colourFlagged++;
    if(opt.points!==false){glyph(x,y,pointColour,st.marker,flag,{seriesId:s.id,rowId:p.row.id,extrapolated:flag,colourExtrapolated:colourFlag,colourValue:p.colour,...(numericColour&&!flag?{stroke:st.colour}:{})});if(numericColour&&colourFlag)shapes.push({type:'circle',x,y,r:size+1.6,fill:'none',stroke:'#a16207',sw:1.1,clip:true,kind:'chainColourFlag',rowId:p.row.id});}
+   const picked=opt.selectedRow===p.row;
+   if(picked&&opt.selectionRing)shapes.push({type:'circle',x,y,r:size+5,fill:'none',stroke:'#e5484d',sw:1.6,clip:true,kind:'chainSelection'});
    if(opt.highlight&&String(p.row.label).toLowerCase()===String(opt.highlight).trim().toLowerCase()){shapes.push({type:'circle',x,y,r:size+4,fill:'none',stroke:'#dc2626',sw:1.5,clip:true,kind:'chainHighlight'});r.highlightMarks++;}
    picks.push({x,y,point:p,radius:size,seriesId:s.id});r.rendered++;
-   const label=[opt.labelNames===true?String(p.row.label||p.row.id)+(p.row.state?' ['+p.row.state+']':''):'',opt.labelValues===true?(chain.type==='xy'?C.compactUncertainty(p.xDatum,opt.notation||'plusminus',opt.labelSigma!==false)+' / ':'')+C.compactUncertainty(d,opt.notation||'plusminus',opt.labelSigma!==false):''].filter(Boolean).join(' · ');
-   if(label)labelQueue.push({x,y,label,rowId:p.row.id,highlight:!!opt.highlight&&String(p.row.label).toLowerCase()===String(opt.highlight).trim().toLowerCase()});
+   const label=[opt.labelNames===true||picked&&opt.selectionLabel?String(p.row.label||p.row.id)+(p.row.state?' ['+p.row.state+']':''):'',opt.labelValues===true?(chain.type==='xy'?C.compactUncertainty(p.xDatum,opt.notation||'plusminus',opt.labelSigma!==false)+' / ':'')+C.compactUncertainty(d,opt.notation||'plusminus',opt.labelSigma!==false):''].filter(Boolean).join(' · ');
+   if(label)labelQueue.push({x,y,label,rowId:p.row.id,highlight:picked&&opt.selectionLabel||!!opt.highlight&&String(p.row.label).toLowerCase()===String(opt.highlight).trim().toLowerCase()});
   }
  }
  labelQueue.sort((a,b)=>Number(b.highlight)-Number(a.highlight)||a.x-b.x||a.y-b.y||String(a.rowId).localeCompare(String(b.rowId)));

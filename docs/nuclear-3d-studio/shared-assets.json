@@ -1,8 +1,8 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "a955574b1fc2b208939942b717175fbd4b77c927",
-  "release": "20261214-r13.6-projection-controls",
+  "canonical_source_commit": "33ce806a7e2e5c3ae12ba4d89b63fd142f4bf330",
+  "release": "20261214-r13.7-chain-controls",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "7e679b554c25566a03f2f56e0b9e0cb20f196a84",
     "data/nuclide_chart_labels.yaml": "495ac4a980f7b80c0be67cbe8ec559b12ccee075",
@@ -12,9 +12,9 @@
     "static/js/chain-plot.js": "f4a878ab53c9f07312f9f54f67fa18797bc9abbf",
     "static/js/measured-masses-ui.js": "ee5655ff07805193441abc0f7479e8e24de9d907",
     "static/js/chart-typed-data.js": "3a87cfd110d1f5b15c862021793e1ae8f74f5774",
-    "static/js/nuclear-3d-core.js": "92fefcd4333001eadeab2e31e28aa528108e78b5",
-    "static/js/nuclear-3d-render.js": "1f569fb378d62b1e9ccc5f1901f0ffd91fba38f7",
-    "static/js/nuclear-3d-ui.js": "6d0f53efece50e497dd2f9ed526879d8a467762b",
+    "static/js/nuclear-3d-core.js": "67aac77ce57ff7efc6fe33e314cf1b2865d82651",
+    "static/js/nuclear-3d-render.js": "94a38aa8d2a2a738461c9956d3db96bea25cd613",
+    "static/js/nuclear-3d-ui.js": "0907d8b5b7e33efd8924af9d143d5a8145c87a87",
     "static/css/nuclear-3d-studio.css": "4964d11e52b37900e183ee26678993d4ecb6e27a",
     "static/data/ame2026-mass-full.txt": "599310803ed9103db03ebd3c133d8b5320ded417",
     "static/data/ame2026-mass-rounded.txt": "7014a722b8fd379c80cc8a2ab2a9bd8fade7ab29",
