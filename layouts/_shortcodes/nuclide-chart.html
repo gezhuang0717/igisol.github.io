@@ -89,7 +89,7 @@
     <small class="nc-range-note" role="status" aria-live="polite"></small>
   </div>
   <div class="nc-bar nc-classbar">
-    <label class="nc-chk"><input type="checkbox" name="nc-classes"> {{ $t.cl_use }}</label>
+    <label class="nc-chk"><input type="checkbox" name="nc-classes" checked> {{ $t.cl_use }}</label>
     <label>{{ $t.cl_n }} <input type="number" name="nc-class-n" min="3" max="20" step="1" value="9" disabled></label>
     <label>{{ $t.cl_method }} <select name="nc-class-method" disabled><option value="equal">{{ $t.cl_equal }}</option><option value="quantile">{{ $t.cl_quantile }}</option><option value="manual" selected>{{ $t.cl_manual }}</option><option value="nubase26">{{ $t.precision_paper }}</option></select></label>
     <label>{{ $t.cl_edges }} <input type="text" name="nc-class-edges" value="0.1, 1, 2, 5, 10, 50, 100, 200" placeholder="0.1, 1, 2, 5, 10, 50, 100, 200" aria-label="{{ $t.cl_edges }}" spellcheck="false"></label>
