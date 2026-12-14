@@ -975,16 +975,10 @@ button('clear-my-data',t(58),reset,()=>{api.reset('import');if(values()==='mine'
  const weightQuick=mk('section',{class:'ns-range-area','data-studio-weight-controls':''});weightQuick.append(mk('h4',{text:WL('Weights','权重','Painot','Gewichte','重み','Poids')}));const weightGrid=mk('div',{class:'ns-grid'});for(const k of ['weightEnabled','weight'])moveField(k,weightGrid);const weightStatus=mk('p',{class:'zg-small','data-studio-weight-status':'','aria-live':'polite'});weightQuick.append(weightGrid,weightStatus);quick.append(weightQuick,recordFilterPanel);
  const quickActions=mk('div',{class:'ns-quick-actions'});quick.append(quickActions);
  for(const k of ['apply-example-preset','reapply-scientific','refresh','reset-view','reset-filters','save-settings','load-settings'])moveAction(k,quickActions);
- button('show-projections',localized('Show three nuclear projections'),quickActions,()=>{set('sideBasis','nuclear');set('sideLayout','wide');for(const q of ['xy','xz','yz'])set('side-'+q,true);scheduleRender();});
- button('quick-nuclear-scatter',localized('Three 2D scatter planes'),quickActions,()=>nuclearPreset('scatter'));
  moveField('dragLayers',quickGrid);moveField('dragTarget',quickGrid);
- button('quick-composite',localized('Composite 3D + three projections'),quickActions,()=>enableComposite());
- button('quick-free-overlay',localized('Free overlay'),quickActions,()=>enableComposite(true));
- button('quick-3d-walls',localized('Independent 3D wall offsets and opacity'),quickActions,()=>{if(v('mode').startsWith('heat-')||v('mode')==='hist1d')set('mode','scatter');set('plane','3d');set('wallIndependent',true);set('wallLabels',true);for(const q of projectionIds)set('wall-'+q,true);scheduleRender();});
  const compositeQuick=mk('div',{class:'ns-grid','data-studio-composite-quick':''});quick.append(compositeQuick);compositeQuick.hidden=true;compositeQuick.style.display='none';
  for(const k of ['compositeMain','compositeLayout','composite-xy','composite-xz','composite-yz'])moveField(k,compositeQuick);
  button('edit-composite',localized('Composite layer layout'),compositeQuick,()=>{const d=compositeControls.parentElement;d.open=true;d.closest('[data-studio-advanced]').open=true;d.scrollIntoView({block:'nearest'});});
- button('hide-projections',localized('Hide projections'),quickActions,()=>{for(const q of ['xy','xz','yz'])set('side-'+q,false);scheduleRender();});
  button('enlarge-plot',localized('Enlarge plot area'),quickActions,()=>{set('plotHeight',Math.min(1200,Math.max(740,Math.round(window.innerHeight*.84),cap('plotHeight',560,340,1200))));set('sideHeight',Math.min(1200,Math.max(600,cap('sideHeight',480,340,1200))));set('sideLayout','wide');scheduleRender();});
  quick.append(scientificNote,guidePanel);
  quickActions.append(mk('button',{type:'button',class:'zg-btn zg-btn-ghost','data-studio-action':'open-input-editor',text:words('Input data / edit / save','输入数据 / 编辑 / 保存')}));quickActions.lastElementChild.onclick=()=>openEditor();
@@ -1005,6 +999,86 @@ button('clear-my-data',t(58),reset,()=>{api.reset('import');if(values()==='mine'
  const planeCards=mk('div',{class:'ns-plane-cards'});
  for(const q of ['xy','xz','yz']){const card=mk('div',{class:'ns-plane-card'});card.append(mk('strong',{text:q.toUpperCase()+' / '+physicalPair[q]}));for(const p of ['side-','side-mode-','bar-','mark-','labels-','wall-','wall-mark-'])moveField(p+q,card);planeCards.append(card);}
  projectionControls.append(planeCards);
+ // Layout is derived from the saved controls, including imported mixed layouts.
+ const layoutBox=mk('section',{class:'ns-range-area','data-layout-picker':''});
+ const choices=mk('div',{style:'display:flex;flex-wrap:wrap;gap:.45rem'});
+ const summaryLine=mk('p',{class:'zg-small','aria-live':'polite'});
+ layoutBox.append(mk('h4',{text:WL('Projection layout','投影布局','Projektion asettelu','Projektionslayout','投影レイアウト','Disposition des projections')}),choices,summaryLine);
+ quickGrid.after(layoutBox);
+ const layouts={main:WL('Main plot only','仅主图','Vain pääkuva','Nur Hauptgrafik','主図のみ','Graphique principal seul'),side:localized('Show three nuclear projections'),arranged:localized('Composite 3D + three projections'),free:localized('Free overlay'),walls:WL('3D walls','三维投影壁','3D-seinät','3D-Wände','3D 壁面','Parois 3D')};
+ const radios=new Map();
+ function chooseLayout(key){
+  set('composite',false);
+  for(const q of projectionIds){set('side-'+q,key==='side');set('wall-'+q,key==='walls');}
+  if(key==='side'){set('sideBasis','nuclear');set('sideLayout','wide');}
+  if(key==='arranged'||key==='free')enableComposite(key==='free');
+  if(key==='walls'){
+   if(v('mode').startsWith('heat-')||v('mode')==='hist1d')set('mode','scatter');
+   set('plane','3d');set('wallIndependent',true);set('wallLabels',true);
+  }
+  if(key==='main'||key==='walls')set('exportView','main');
+  syncLayout();scheduleRender();
+ }
+ for(const [key,label] of Object.entries(layouts)){
+  const radio=mk('input',{type:'radio',name:'ns-projection-layout',value:key});
+  radio.onchange=()=>{if(radio.checked)chooseLayout(key);};
+  const item=mk('label',{class:'ns-check',style:'cursor:pointer;padding:.4rem .65rem;border:1px solid;border-radius:.55rem'},[radio,document.createTextNode(label)]);
+  choices.append(item);radios.set(key,radio);
+ }
+ const wallBox=mk('div'),sideBox=mk('div',{class:'ns-grid'});
+ layoutBox.append(wallBox,sideBox,compositeQuick);
+ for(const k of ['sideBasis','sideMode'])moveField(k,sideBox);
+ const scatterPreset=button('quick-nuclear-scatter',localized('Three 2D scatter planes'),sideBox,()=>nuclearPreset('scatter'));
+ for(const k of ['sharedLegend','mainGeometry','dragLayers','dragTarget'])moveField(k,compositeQuick);
+ moveField('composite',compositeControls);
+ const wallGrid=mk('div',{class:'ns-plane-cards'}),commonWalls=mk('div',{class:'ns-grid'});
+ wallBox.append(commonWalls,wallGrid);
+ for(const k of ['wallIndependent','wallLabels','wallPoints','wallOffset','wallOpacity','mark-walls'])moveField(k,commonWalls);
+ const cards=new Map();
+ for(const q of projectionIds){
+  const card=mk('div',{class:'ns-plane-card'}),caption=mk('small'),fields=mk('div',{class:'ns-grid'});
+  moveField('wall-'+q,card);card.append(caption,fields);wallGrid.append(card);
+  for(const p of ['wall-offset-','wall-opacity-','wall-mark-','wall-front-'])moveField(p+q,fields);
+  cards.set(q,{caption,fields});
+ }
+ const scope=mk('section',{class:'ns-range-area'});rangeArea.before(scope);
+ scope.append(mk('h4',{text:WL('Data shared by all views','所有视图共用的数据','Kaikkien näkymien tiedot','Daten aller Ansichten','全ビューの共通データ','Données communes aux vues')}));
+ moveField('measured',scope);
+ control.measured.closest('label').lastChild.textContent=WL('Exclude extrapolated values or uncertainties (#)','排除外推值或外推不确定度 (#)','Poista ekstrapoloidut arvot tai epävarmuudet (#)','Extrapolierte Werte oder Unsicherheiten ausschließen (#)','外挿値または外挿不確かさを除外 (#)','Exclure les valeurs ou incertitudes extrapolées (#)');
+ scope.append(mk('small',{text:words('Checks axes, colour, size and active weight. Unchecked allows flagged rows through this filter. Ranges and record gates below still apply.','检查坐标轴、颜色、大小和启用的权重列。不勾选时此项允许外推数据，仍应用下方范围和记录筛选。')}));
+ const visible=(el,yes)=>{el.hidden=!yes;el.style.display=yes?'':'none';};
+ function syncLayout(){
+  const filters=on('recordFiltersEnabled');
+  for(const item of recordGrid.children)if(!item.contains(control.recordFiltersEnabled))visible(item,filters);
+  for(const k of ['gate1Enabled','gate2Enabled','localNZ'])visible(control[k].closest('.ns-record-card').querySelector('.ns-grid'),filters&&on(k));
+  const chain=chainActive();visible(layoutBox,!chain);visible(scope,!chain);if(chain)return;
+  const walls=projectionIds.filter(q=>on('wall-'+q)),side=projectionIds.filter(q=>on('side-'+q)),comp=on('composite');
+  const mixed=Number(!!walls.length)+Number(!!side.length)+Number(comp)>1;
+  const key=mixed?'mixed':comp?v('compositeLayout'):walls.length?'walls':side.length?'side':'main';
+  for(const [k,r] of radios){
+   r.checked=k===key;
+   r.parentElement.style.borderColor=r.checked?'currentColor':'#8896a866';
+   r.parentElement.style.background=r.checked?'#2495bc25':'#89939d0d';
+   r.parentElement.style.fontWeight=r.checked?'700':'400';
+  }
+  for(const k of ['histMetric','histHeightScale'])visible(control[k].closest('label'),[v('mode'),...projectionIds.filter(q=>on('side-'+q)||comp&&on('composite-'+q)).map(sideModeFor)].includes('hist3d'));
+  visible(scatterPreset,!!side.length&&!comp);visible(wallBox,!!walls.length);visible(sideBox,!!side.length||comp);visible(compositeQuick,comp);
+  const title=k=>control[k].selectedOptions?.[0]?.textContent||v(k);
+  const independent=on('wallIndependent');
+  for(const k of ['wallOffset','wallOpacity'])visible(control[k].closest('label'),!independent);
+  for(const [q,{caption,fields}] of cards){
+   caption.textContent=[...q].map(title).join(' × ');visible(fields,on('wall-'+q));
+   for(const p of ['wall-offset-','wall-opacity-'])visible(control[p+q].closest('label'),independent);
+  }
+  const parts=[title('source'),title('mode'),...['x','y','z'].map(a=>a.toUpperCase()+' = '+title(a))];
+  if(mixed)parts.unshift(words('Custom combination','自定义组合'));
+  if(comp)parts.push(title('compositeLayout'));
+  if(side.length||comp)parts.push(title('sideBasis'),...projectionIds.filter(q=>side.includes(q)||comp&&on('composite-'+q)).map(q=>(v('sideBasis')==='nuclear'?physicalPair[q]:q.toUpperCase())+' · '+(v('side-mode-'+q)==='inherit'?title('sideMode'):title('side-mode-'+q))));
+  if(walls.length)parts.push(layouts.walls+' '+walls.join(' + ').toUpperCase()+(v('plane')==='3d'&&!v('mode').startsWith('heat-')&&v('mode')!=='hist1d'?'':words(' (inactive outside 3D)','（非三维视图中无效）')));
+  if(on('measured'))parts.push('# '+words('excluded','已排除'));
+  if(filters)for(const g of ['gate1','gate2'])if(on(g+'Enabled'))parts.push(title(g+'Key')+' · '+title(g+'Kind')+' ['+(v(g+'Min')||'−∞')+', '+(v(g+'Max')||'∞')+']');
+  summaryLine.textContent=parts.join('  ·  ');
+ }
  const advanced=mk('details',{class:'ns-advanced','data-studio-advanced':''});advanced.append(mk('summary',{text:localized('Advanced settings')}));
  for(const group of [axes,panelControls,appearance,columnsStyle,canvasStyle,style,projectionControls,compositeControls,overlay,cameraControls,exportBar,diff,reset]){const d=group.parentElement;d.open=false;advanced.append(d);}
  if(!exampleControls.children.length)exampleControls.parentElement.remove();else advanced.append(exampleControls.parentElement);
@@ -1106,6 +1180,7 @@ function syncChainType(){
  control.chainGaps.disabled=generic||!on('chainConnect');control.chainSigma.disabled=!on('chainValues')||root.dataset.uncertaintyVisible==='false';
 }
 function syncWorkspaceUI(){
+ syncLayout();
  const active=chainActive();rangeArea.hidden=active;magicQuick.hidden=active;weightQuick.hidden=active;syncFormatOptions();host.dataset.studioWorkspace=active?'chain1d':'studio3d';chainPanel.hidden=!active;plotHost.hidden=active;detail.hidden=active;detailBar.hidden=active;
  if(active){
   const keep=new Set([...chainKeys,...recordFilterKeys,'autoApplyFile','source','notation','showSigma','massQuantity','massCohort','comparisonView']);
@@ -1465,7 +1540,7 @@ async function refresh(){
   rebuildPanels();render();showDetail();
  }catch(e){if(token===seq)fail(e);}
 }
-function requestRefresh(){if(!ready||!dataset||values()==='empty'||dataset.selectionId!==values())return;seq++;loading=false;refresh();}
+function requestRefresh(){syncLayout();if(!ready||!dataset||values()==='empty'||dataset.selectionId!==values())return;seq++;loading=false;refresh();}
 
 function plotViewData(panel,view='main'){
  const keys=panel.keys,labels=keys.map(k=>displayColumn(col(k))),units=keys.map(k=>col(k).unit),scales=panel.scales,integerAxes=keys.map(k=>isPlotInteger(k,col(k).label));
@@ -1523,6 +1598,7 @@ function rebuildPanels(){
  });
 }
 function render(){
+ syncLayout();
  if(chainActive()){renderChain();return;}
  if(!prepared.length||dirty||loading)return;
  host.dataset.studioPhase='render';setModeHint();renderGuide();hover.hidden=true;compositeQuick.hidden=!on('composite');compositeQuick.style.display=on('composite')?'flex':'none';
@@ -1889,7 +1965,7 @@ const reaction=root.querySelector('[data-nc-reaction-status]');if(reaction)new M
   cancelFileRead();seq++;loading=false;dirty=false;dataset={source:'empty',selectionId:'empty',rows:[],columns:[]};prepared=[];scenes=[];projectionScenes=[];selected=null;selectedBin=null;chainData=null;chainScene=null;chainPickIndex=-1;plotHost.replaceChildren();
   chainCanvas.getContext('2d')?.clearRect(0,0,chainCanvas.width,chainCanvas.height);chainStatus.textContent=DH.inactive;chainDetail.textContent=DH.inactive;opts(chainRecord,[['','—']],'');chainSeriesList.replaceChildren();
   for(const k of axisKeys)opts(control[k],[['','—']],'');
-  clearFilters();resetChainDataWindows();sourceInfo.textContent=DH.inactive;host.dataset.studioPoints='0';host.dataset.studioRendered='0';host.dataset.studioBins='0';host.dataset.studioPanels='0';host.dataset.studioPhase='complete';host.dataset.studioRevision=String(Number(host.dataset.studioRevision||0)+1);showDetail();state('empty',DH.inactive);
+  clearFilters();syncLayout();resetChainDataWindows();sourceInfo.textContent=DH.inactive;host.dataset.studioPoints='0';host.dataset.studioRendered='0';host.dataset.studioBins='0';host.dataset.studioPanels='0';host.dataset.studioPhase='complete';host.dataset.studioRevision=String(Number(host.dataset.studioRevision||0)+1);showDetail();state('empty',DH.inactive);
  }
  function dataLoaded(){return !!(dataset&&dataset.selectionId===values()&&values()!=='empty'&&!loading&&dataset.rows?.length);}
  function dataCohort(){return chainActive()?chainData?.points:prepared[active]?.prep.points;}
@@ -2132,7 +2208,7 @@ async function init(){
 
 host.addEventListener('toggle',()=>{if(host.open){if(!ready)init();else if(!(chainActive()?chainData:prepared.length)&&!loading)changeSource(false);else scheduleRender();}});
 new MutationObserver(()=>{if(host.open&&!ready)init();}).observe(root,{attributes:true,attributeFilter:['data-chart-ready']});
-syncWorkspaceUI();syncMassDraft();host.dataset.studioVersion='20261213-r13.3-reference-layers';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
+syncWorkspaceUI();syncMassDraft();host.dataset.studioVersion='20261214-projection-layout';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
 if(host.open)init();
 }
 function start(){try{mountStudio();}catch(e){const h=document.querySelector('[data-nc-studio]');if(h){h.dataset.studioState='error';h.dataset.studioPhase='mount';h.dataset.studioError=String(e?.message||e);const p=h.querySelector('[data-studio-content]');if(p)p.textContent='Nuclear Studio initialization failed: '+h.dataset.studioError;}console.error('Nuclear Studio mount:',e);}}
