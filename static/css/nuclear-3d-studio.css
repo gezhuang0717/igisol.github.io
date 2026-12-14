@@ -86,3 +86,11 @@
 [data-nc-studio] .ns-record-card{flex:1 1 100%;min-width:0;border:1px solid var(--zg-border,#8795a744);border-radius:.35rem;padding:.45rem}.ns-record-filters>.ns-grid{align-items:center}.ns-record-filters small{display:block;overflow-wrap:anywhere}.ns-record-card .ns-grid{align-items:end}.ns-record-filters .ns-field{min-width:0}.ns-range-area[data-studio-weight-controls] .ns-grid{align-items:center}
 
 [data-nc-studio] .ns-learning{display:block;flex:1 1 100%;min-width:0;margin:.35rem 0;padding:.4rem;border:1px solid var(--zg-border,#8795a744);border-radius:.35rem}.ns-learning-top{display:flex;flex-wrap:wrap;align-items:end;gap:.45rem;min-width:0}.ns-learning-top .ns-field{flex:1 1 10rem}.ns-learning p{margin:.4rem 0 .1rem;overflow-wrap:anywhere}.ns-learning p[hidden]{display:none!important}.ns-learning-master{margin:.3rem 0}.ns-action-receipt[data-kind=error]{color:#b45309;font-weight:600}.ns-data-status .ns-learning{border-left:0}.ns-quick-grid>.ns-learning{grid-column:1/-1}.ns-learning select{min-width:0;max-width:100%}.ns-file-options>.ns-learning{width:100%;box-sizing:border-box}
+
+.ns-shortcut-bar[data-folded="true"] > :not([data-fold-shortcuts]):not([data-shortcut="keyboard"]):not([data-studio-action="keyboard"]):not([data-jump]) {display:none!important}
+.nc-element-picker{max-width:100%;min-height:44px;font-size:16px}
+.nc-element-status:empty{display:none}
+[data-nuclide-chart] .nc-ptable{overflow-x:auto;grid-template-columns:repeat(18,minmax(44px,1fr));max-width:100%;padding-block:.4rem;scroll-padding-inline:6px}
+[data-nuclide-chart] .nc-ptable button{min-height:44px;min-width:44px;touch-action:manipulation}
+[data-nuclide-chart] .nc-ptable button:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+@media (hover:none){[data-nuclide-chart] .nc-ptable button:hover{transform:none}}

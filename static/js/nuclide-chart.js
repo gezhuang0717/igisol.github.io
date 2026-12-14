@@ -2040,11 +2040,35 @@
     const count = {}; rows.forEach(r => { count[r[0]] = (count[r[0]] || 0) + 1; }); const max = Math.max(...Object.values(count));
     ptab.innerHTML = EL.map(([Z, s, n]) => { const [p, gc] = ptPos(Z), c = count[Z] || 0; return `<button type="button" style="grid-row:${p};grid-column:${gc};--k:${(c / max).toFixed(2)}" data-z="${Z}" title="${n} — ${c} ${T.known}"><small>${Z}</small><b>${s}</b><i>${c}</i></button>`; }).join("")
       + `<span class="nc-pt-note" style="grid-row:8;grid-column:3/19">${T.ptnote}</span>`;
-    ptab.addEventListener("click", e => {
-      const b = e.target.closest("[data-z]"); if (!b) return;
-      const Z = +b.dataset.z, iso = rows.filter(r => r[0] === Z&&gateAllows(r[0],r[1])), st = iso.find(r => r[6] === 99) || iso[Math.floor(iso.length / 2)];
-      if (st) { pin = st; zoomTo(st, 22); showCard(st); pchain.value = "Z"; plotChain(st); cv.scrollIntoView({ behavior: "smooth", block: "center" }); }
-    });
+    const language=document.documentElement.lang.split('-')[0];
+    const [label,blocked,filtered]=({
+      zh:['选择元素','当前 N/Z 范围内没有该元素的同位素。','当前筛选条件隐藏了全部同位素。'],
+      fi:['Valitse alkuaine','Ei isotooppeja N/Z-alueella.','Suodattimet piilottavat kaikki isotoopit.'],
+      de:['Element wählen','Keine Isotope im N/Z-Bereich.','Filter verbergen alle Isotope.'],
+      ja:['元素を選択','N/Z 範囲内に同位体がありません。','フィルターですべての同位体が非表示です。'],
+      fr:['Choisir un élément','Aucun isotope dans la plage N/Z.','Les filtres masquent tous les isotopes.']
+    })[language]||['Choose element','No isotopes inside the N/Z gate.','Current filters hide every isotope.'];
+    const picker=document.createElement('select'),note=document.createElement('p');
+    picker.className='nc-element-picker';picker.setAttribute('aria-label',label);
+    picker.add(new Option(label,''));
+    for(const [z,symbol,name] of EL)picker.add(new Option(z+' · '+symbol+' · '+name,String(z)));
+    note.setAttribute('role','status');note.className='nc-element-status';
+    ptab.before(picker,note);
+    function chooseElement(Z){
+      if(!Z)return;
+      const iso=rows.filter(r=>r[0]===Z&&gateAllows(Z,r[1])),visible=iso.filter(pass);
+      picker.value='';
+      if(!visible.length){note.textContent='Z = '+Z+' · '+(iso.length?filtered:blocked);return;}
+      const st=visible.find(r=>r[6]===99)||visible[Math.floor(visible.length/2)];
+      note.textContent='Z = '+Z+' · '+st[2]+' · '+visible.length+' / '+count[Z];
+      selectedState=null;pin=st;hover=null;
+      search.setCustomValidity('');search.value=String(Z+st[1])+st[2];
+      pchain.value='Z';
+      resetChainForJump(st);
+      zoomTo(st,22,undefined,true);showCard(st);plotChain(st);revealChart();
+    }
+    picker.onchange=()=>chooseElement(+picker.value);
+    ptab.onclick=e=>{const b=e.target.closest('button[data-z]');if(b)chooseElement(+b.dataset.z);};
   }
 
   /* ---------- exports ---------- */
@@ -2198,7 +2222,7 @@
   root.querySelector("[data-nc=in]").onclick=()=>zoomBy(1.4);
   root.querySelector("[data-nc=out]").onclick=()=>zoomBy(1/1.4);
   root.querySelector("[data-nc=fit]").onclick = () => { if(!chartReady)return;pin = null; showCard(null); fit(); revealChart(); };
-  root.querySelector("[data-nc=random]").onclick = () => { const p = rows.filter(pass), r = p[Math.floor(Math.random() * p.length)]; if (!r) return; pin = r; zoomTo(r); showCard(r); plotChain(r); };
+  root.querySelector("[data-nc=random]").onclick = () => { const p = rows.filter(pass), r = p[Math.floor(Math.random() * p.length)]; if (!r) return; selectedState=null;pin=r;search.value=String(r[0]+r[1])+r[2];search.setCustomValidity("");resetChainForJump(r);zoomTo(r,34,undefined,true);showCard(r);plotChain(r);revealChart(); };
   sel.innerHTML = window.ZGMassQuantityMenu.html(Object.fromEntries(Object.entries(MODES).map(([k,m])=>[k,m.label])),T);
   sel.value=mode;
   function changeColourMode() {
@@ -2707,6 +2731,13 @@
     syncRangeControls();
     updateChartCount();
   };
+  function resetChainForJump(r){
+      // Explicit nuclide search must select its chain rather than retain an unrelated manual range.
+      chainInput('range').checked=false;root.querySelector('.nc-prange-in').hidden=true;
+      chainInput('exp-filter').value='all';chainInput('max-sigma').value='';chainInput('xscale').value='data';chainInput('yscale').value='all';
+      if(pq.value==='mine'&&!USER.typed?.rows.some(u=>u.Z===r[0]&&u.N===r[1])){pq.value='me';root.querySelector('[data-series=ame]').checked=true;}
+      for(const k of ['x0','x1','y0','y1'])chainInput('axis-'+k).value='';
+  }
   function searchAndZoom(){
     if(!chartReady||!catalog)return false;
     search.setCustomValidity("");
@@ -2717,10 +2748,7 @@
       if(!gateAllows(r[0],r[1]))throw new Error(document.documentElement.lang.startsWith('zh')?'该核素在 N/Z 范围之外。请调整或关闭范围。':'Nuclide is outside the N/Z gate. Adjust or disable it.');
       selectedState=state.id;pin=r;
       search.blur();zoomTo(r,Math.max(34,view.s),undefined,true);showCard(r);
-      // Explicit nuclide search must select its chain rather than retain an unrelated manual range.
-      chainInput('range').checked=false;root.querySelector('.nc-prange-in').hidden=true;
-      chainInput('exp-filter').value='all';chainInput('max-sigma').value='';chainInput('xscale').value='data';chainInput('yscale').value='all';
-      if(pq.value==='mine'&&!USER.typed?.rows.some(u=>u.Z===r[0]&&u.N===r[1])){pq.value='me';root.querySelector('[data-series=ame]').checked=true;}
+      resetChainForJump(r);
       plotChain(r);
       revealChart();
       return true;
@@ -3010,6 +3038,19 @@
 
   // Touch keyboards require a real, visible editable field and a synchronous user gesture.
   // Hardware shortcuts continue to use the original chart/plot handlers.
+  root.zgFoldShortcuts=(bar,field)=>{
+    const toggle=document.createElement('button');
+    toggle.type='button';toggle.className='zg-btn zg-btn-ghost';toggle.dataset.foldShortcuts='';
+    const labels=({zh:['展开快捷键','收起快捷键'],fi:['Näytä pikanäppäimet','Piilota pikanäppäimet'],de:['Tasten einblenden','Tasten ausblenden'],ja:['キーを表示','キーを隠す'],fr:['Afficher les touches','Masquer les touches']})[document.documentElement.lang.split('-')[0]]||['Show keys','Hide keys'];
+    function fold(closed){
+      if(closed){field.blur();field.hidden=true;field.value='';}
+      bar.dataset.folded=String(closed);
+      toggle.setAttribute('aria-expanded',String(!closed));toggle.textContent=labels[closed?0:1];
+    }
+    toggle.onclick=()=>fold(bar.dataset.folded!=='true');
+    bar.prepend(toggle);fold(matchMedia('(max-width: 640px)').matches);
+    return fold;
+  };
   function touchShortcuts(canvas,anchor,kind,buttons,execute){
     if(!canvas||!anchor)return;
     const zh=(document.documentElement.lang||'en').startsWith('zh'),bar=document.createElement('div');
@@ -3017,7 +3058,8 @@
     const field=document.createElement('input');field.type='text';field.inputMode='text';field.autocomplete='off';field.autocapitalize='off';field.spellcheck=false;field.hidden=true;field.dataset.shortcutInput=kind;field.setAttribute('aria-label',zh?'输入字母快捷键':'Type a letter shortcut');field.placeholder=zh?'输入快捷键':'Type a shortcut';
     const status=document.createElement('span');status.className='zg-small';status.setAttribute('aria-live','polite');
     const run=k=>{if(!chartReady)return false;const ok=execute(k);if(ok){bar.dataset.lastKey=k;status.textContent=(zh?'快捷键：':'Shortcut: ')+k;}return ok;};
-    const open=()=>{field.hidden=false;field.focus();};
+    const fold=root.zgFoldShortcuts(bar,field);
+    const open=()=>{fold(false);field.hidden=false;field.focus();};
     const add=(title,key,fn)=>{const b=document.createElement('button');b.type='button';b.className='zg-btn zg-btn-ghost';b.textContent=title;b.dataset.shortcut=key;b.onclick=fn;bar.append(b);};
     add(zh?'键盘':'Keyboard','keyboard',open);
     for(const [key,name] of buttons)add(name,key,()=>run(key));

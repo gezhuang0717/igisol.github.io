@@ -124,7 +124,12 @@ def run_reference_audit(browser):
         fields=studio.locator("[data-mass-row-editor]");fields.evaluate("(e)=>e.open=true")
         fields.locator("[data-mass-row-field=value]").fill("-57247.859")
         fields.locator("[data-mass-row-field=sigma]").fill("32")
-        action("upsert-mass-row").click()
+        submit=action("upsert-mass-row")
+        # Finish scrolling before the real WebKit click and verify the actual draft.
+        submit.evaluate("(e)=>e.scrollIntoView({block:'center',behavior:'instant'})")
+        submit.click()
+        page.wait_for_function("""()=>document.querySelector("[data-studio=mass-input-text]").value.includes("100Sn")""",timeout=10000)
+        assert submit.get_attribute("data-studio-action-state")=="returned"
         assert "100Sn" in loc("mass-input-text").input_value()
         assert "hypothetical" in loc("mass-input-text").input_value()
         assert not errors,errors

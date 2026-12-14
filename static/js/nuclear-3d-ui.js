@@ -912,7 +912,8 @@ content.append(shortcutBar);
 const keyboard=mk('input',{type:'text',inputmode:'text',autocomplete:'off',autocapitalize:'off',spellcheck:'false','data-studio':'shortcut-input','aria-label':words('Studio letter shortcuts','工作台字母快捷键'),placeholder:words('Type r, x, y, z, v, e, m, +, −','输入 r、x、y、z、v、e、m、+、−')});
 keyboard.hidden=true;
 const keyHelp=mk('span',{class:'zg-small',role:'status','aria-live':'polite'});
-const showKeyboard=()=>{keyboard.hidden=false;keyboard.focus();};
+const foldKeys=root.zgFoldShortcuts?.(shortcutBar,keyboard);
+const showKeyboard=()=>{foldKeys?.(false);keyboard.hidden=false;keyboard.focus();};
 button('keyboard',words('Keyboard shortcuts','键盘快捷键'),shortcutBar,showKeyboard);
 for(const [id,title,key] of [['left','←','ArrowLeft'],['right','→','ArrowRight'],['up','↑','ArrowUp'],['down','↓','ArrowDown'],['plus','+','+'],['minus','−','-'],['home',words('Fit','复位'),'r'],['xy','XY','x'],['xz','XZ','y'],['yz','YZ','z'],['3d','3D','v'],['bar',words('Colour bar','色标'),'b']])button('key-'+id,title,shortcutBar,()=>studioKey(key));
 button('keyboard-close',words('Close keyboard','关闭键盘'),shortcutBar,()=>{keyboard.blur();keyboard.hidden=true;});
@@ -988,7 +989,7 @@ button('clear-my-data',t(58),reset,()=>{api.reset('import');if(values()==='mine'
  quick.append(scientificNote,guidePanel);
  quickActions.append(mk('button',{type:'button',class:'zg-btn zg-btn-ghost','data-studio-action':'open-input-editor',text:words('Input data / edit / save','输入数据 / 编辑 / 保存')}));quickActions.lastElementChild.onclick=()=>openEditor();
  button('quick-copy-all',words('Copy all source columns to editor','复制全部源列到编辑区'),quickActions,copyAllInput);
- button('open-mass-editor',words('New masses / AME comparison','新质量 / AME 比较'),quickActions,()=>{massEditor.parentElement.open=true;massEditor.parentElement.scrollIntoView({block:'nearest'});});
+ button('open-mass-editor',words('New masses / AME comparison','新质量 / AME 比较'),quickActions,()=>{massEditor.parentElement.open=true;massEditor.parentElement.scrollIntoView({block:'nearest',behavior:'instant'});});
  button('save-portable-session',WL('Save portable session TXT','保存可移植会话 TXT','Tallenna siirrettävä istunto','Portierbare Sitzung speichern','再現用セッションを保存','Enregistrer la session portable'),quickActions,()=>saveSettings(true));
  const modeHint=mk('p',{class:'ns-mode-hint','data-studio-mode-hint':'','aria-live':'polite'});quick.append(modeHint);
  const help=mk('details',{class:'ns-inline-help','data-studio-help':''});help.append(mk('summary',{text:localized('Reading and navigating the plots')}));
@@ -1846,7 +1847,7 @@ const reaction=root.querySelector('[data-nc-reaction-status]');if(reaction)new M
  const tableEl=mk('table',{'data-studio-source-table':''});scroll.append(tableEl);
  dataTable.append(tableTitle,tableNote,tableControls,tableStatus,exports,scroll);hub.append(dataTable);
  const jump=(parent,target,label)=>{
-   const link=mk('button',{type:'button',class:'zg-btn',text:localized(label)});
+   const link=mk('button',{type:'button',class:'zg-btn','data-jump':'',text:localized(label)});
    link.onclick=()=>{const dest=target===plotHost && chainActive()?chainCanvas:target;if(dest!==chainCanvas)dest.tabIndex=-1;dest.focus({preventScroll:true});dest.scrollIntoView({block:'start'});};
    parent.prepend(link);
  };
