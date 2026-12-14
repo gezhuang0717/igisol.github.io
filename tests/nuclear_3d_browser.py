@@ -178,6 +178,8 @@ def run_navigation_audit(browser):
             studio=root.locator("[data-nc-studio]")
             if not studio.evaluate("(e)=>e.open"):studio.locator("summary").first.click()
             ready(page,source="ame")
+            assert studio.locator("[data-studio-action=pdf]").count()==1
+            assert studio.locator("[data-pdf-export]").count()==0
             bar=studio.locator(".ns-shortcut-bar").filter(has=page.locator("[data-studio=shortcut-input]"))
             assert bar.count()==1
             assert bar.get_attribute("data-folded")==("true" if width<500 else "false")
@@ -190,9 +192,45 @@ def run_navigation_audit(browser):
             print("PASS element navigation and three shortcut panels",args.browser,width,flush=True)
         finally:context.close()
 
+def run_daily_audit(browser):
+    """Use a deterministic feed on the real Daily page; never mutate production data."""
+    fixture={"entries":[
+        {"item_id":"a","lang":"en","date":"2026-12-14","published":"2026-12-13T23:30:00Z","type":"paper","source":"A","title":"Mass measurement A"},
+        {"item_id":"b","lang":"en","date":"2026-12-14","type":"paper","source":"A","title":"Missing publication date"},
+        {"item_id":"c","lang":"en","date":"2026-12-12","published":"2026-12-12","type":"job","source":"B","title":"Job C"}]}
+    context=browser.new_context(viewport={"width":390,"height":920},has_touch=True,service_workers="block")
+    if args.built:context.route("**/*",serve)
+    page=context.new_page();errors=[]
+    page.on("pageerror",lambda e:errors.append(str(e)))
+    page.route("**/data/daily.json*",lambda route:route.fulfill(json=fixture))
+    try:
+        page.goto(base+"daily/?period=day&date=2026-12-13&group=date&basis=published&tz=utc",wait_until="domcontentloaded",timeout=90000)
+        root=page.locator("[data-daily-hub]").first
+        def count(n):
+            page.wait_for_function("(n)=>document.querySelector('[data-daily-hub] .daily-count')?.textContent.startsWith(n+' entries')",arg=n,timeout=30000)
+        count(1)
+        assert "Mass measurement A" in root.locator(".daily-results").inner_text()
+        assert "Missing publication date" not in root.locator(".daily-results").inner_text()
+        root.locator("[name=tz]").select_option("beijing");count(0)
+        assert root.locator("[name=date]").input_value()=="2026-12-13"
+        root.locator("[name=basis]").select_option("collected")
+        root.locator("[name=date]").fill("2026-12-14");count(2)
+        root.locator("[name=q]").fill("Mass measurement");count(1)
+        cell=root.locator('[data-day="2026-12-14"]')
+        assert cell.locator("small").inner_text()=="1"
+        root.locator("[name=type]").select_option("job");count(0)
+        assert cell.locator("small").count()==0
+        assert "basis=collected" in page.url and "tz=beijing" in page.url
+        assert not errors,errors
+        print("PASS Daily date basis, time zones, missing dates and calendar counts",args.browser,flush=True)
+    finally:context.close()
+
 with sync_playwright() as pw:
     browser=getattr(pw,args.browser).launch(**({"executable_path":str(args.browser_executable)} if args.browser_executable else {}))
+    from responsive_navigation_browser import run_mobile_navigation_audit
+    run_mobile_navigation_audit(browser, base, serve if args.built else None)
     run_navigation_audit(browser)
+    run_daily_audit(browser)
     run_reference_audit(browser)
     from nuclear_3d_action_browser import run_action_audit
     run_action_audit(browser, base, serve if args.built else None, ready, browser_name=args.browser)
