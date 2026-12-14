@@ -1379,6 +1379,22 @@ function publicExampleMeta(p){
  if(name==='JYFLTRAP_2021_2026_scope.csv')return {...p,source:'',note:'Measurement coverage and reported state-resolution flags. A coverage flag is not a mass value.'};
  return p;
 }
+// Explicit physical identifiers for reviewed built-in example files.
+function reviewedReferenceQuantity(filename){
+ const fixed={
+  'AME2026_ground_state_mass_excess.csv':'me','AME2026_binding_energy_per_nucleon.csv':'bea',
+  'AME2026_neutron_separation_energy.csv':'sn','AME2026_proton_separation_energy.csv':'sp',
+  'AME2026_two_neutron_separation_energy.csv':'s2n','AME2026_S2n_scientific_example.csv':'s2n','AME2026_two_proton_separation_energy.csv':'s2p',
+  'AME2026_Q_beta_minus.csv':'qbm','AME2026_Q_electron_capture.csv':'qec','AME2026_Q_beta_plus.csv':'qbp','AME2026_Q_alpha.csv':'qa',
+  'AME2026_Q_double_beta_minus.csv':'q2bm','AME2026_Q_double_EC.csv':'q2ec','AME2026_Q_quadruple_beta_minus.csv':'q4bm',
+  'AME2026_Q_EC_proton.csv':'qep','AME2026_Q_beta_minus_1n.csv':'qbmn','AME2026_Q_d_alpha.csv':'qda','AME2026_Q_p_alpha.csv':'qpa','AME2026_Q_n_alpha.csv':'qna',
+  'NUBASE2026_first_long_lived_isomer.csv':'ex','NUBASE2026_ground_state_half_life.csv':'half_life_s',
+  'AME2026_dVpn_94Ag_region.csv':'vpn','Literature_94Ag_dVpn_ft_2026.csv':'vpn','UserScenario_100Sn_S2n.csv':'s2n','UserScenario_94mAg_Ex.csv':'ex',
+  'Li6_11_AMe2026_halo_charge_radii.csv':'s2n','LiveChart_ground_state_magnetic_moment.csv':'mu','LiveChart_ground_state_charge_radius.csv':'rms'
+ };
+ const derived=scientificPresets.find(x=>x.file===filename&&x.mass_filter)?.mass_filter?.quantity;
+ return comparisonQuantities[filename]||comparisonSpec[filename]?.[0]||fixed[filename]||(derived&&Object.hasOwn(W.quantities,derived)?derived:'');
+}
 async function loadExample(id){
  const p=exampleMap.get(id);if(!p)throw Error('Unknown example');
  const base=root.querySelector('[data-nc-example-base]')?.dataset.ncExampleBase;if(!base)throw Error('Example data unavailable');
@@ -1399,7 +1415,7 @@ async function loadExample(id){
    }
   }catch(e){note+=' · Reference comparison unavailable.';}
  }
- return {...d,edition:'snapshot',availability:'source snapshot',precision:'source',note,reference:p.source||'',observableLabel:(scientificPresets.find(x=>x.mass_filter&&x.file===p.filename)?.observable)|| (p.filename.includes('E2plus')?'E(2₁⁺)':({"AME2026_ground_state_mass_excess.csv":"Mass excess","AME2026_binding_energy_per_nucleon.csv":"Binding energy per nucleon","AME2026_Q_beta_minus.csv":"Q(β⁻)","AME2026_two_proton_separation_energy.csv":"S₂ₚ","AME2026_Q_alpha.csv":"Q(α)","AME2026_Q_double_beta_minus.csv":"Q(2β⁻)","AME2026_Q_EC_proton.csv":"Q(ECp)","AME2026_Q_beta_minus_1n.csv":"Q(β⁻n)","AME2026_neutron_separation_energy.csv":"Sₙ","AME2026_proton_separation_energy.csv":"Sₚ","AME2026_Q_quadruple_beta_minus.csv":"Q(4β⁻)","AME2026_Q_d_alpha.csv":"Q(d,α)","AME2026_Q_p_alpha.csv":"Q(p,α)","AME2026_Q_n_alpha.csv":"Q(n,α)","AME2026_Q_electron_capture.csv":"Q(EC)","AME2026_Q_double_EC.csv":"Q(2EC)","AME2026_Q_beta_plus.csv":"Q(β⁺)","NUBASE2026_ground_state_half_life.csv":"Ground-state half-life",'AME2026_dVpn_94Ag_region.csv':'δVₚₙ · AME2026-derived','Literature_94Ag_dVpn_ft_2026.csv':'δVₚₙ · ft-estimated 94Ag ground-state mass (not directly measured)','UserScenario_100Sn_S2n.csv':'S₂ₙ · user-defined scenario (not measured)','UserScenario_94mAg_Ex.csv':'Eₓ · user-defined scenario (not measured)','Li6_11_AMe2026_halo_charge_radii.csv':'S₂ₙ','AME2026_S2n_scientific_example.csv':'S₂ₙ','NUBASE2026_first_long_lived_isomer.csv':'First eligible isomer Eₓ','LiveChart_ground_state_magnetic_moment.csv':'Magnetic moment μ','LiveChart_ground_state_charge_radius.csv':'RMS charge radius'})[p.filename]||p.label.replace(/^NuDat 3 · /,''))};
+ return {...d,referenceQuantityId:reviewedReferenceQuantity(p.filename),edition:'snapshot',availability:'source snapshot',precision:'source',note,reference:p.source||'',observableLabel:(scientificPresets.find(x=>x.mass_filter&&x.file===p.filename)?.observable)|| (p.filename.includes('E2plus')?'E(2₁⁺)':({"AME2026_ground_state_mass_excess.csv":"Mass excess","AME2026_binding_energy_per_nucleon.csv":"Binding energy per nucleon","AME2026_Q_beta_minus.csv":"Q(β⁻)","AME2026_two_proton_separation_energy.csv":"S₂ₚ","AME2026_Q_alpha.csv":"Q(α)","AME2026_Q_double_beta_minus.csv":"Q(2β⁻)","AME2026_Q_EC_proton.csv":"Q(ECp)","AME2026_Q_beta_minus_1n.csv":"Q(β⁻n)","AME2026_neutron_separation_energy.csv":"Sₙ","AME2026_proton_separation_energy.csv":"Sₚ","AME2026_Q_quadruple_beta_minus.csv":"Q(4β⁻)","AME2026_Q_d_alpha.csv":"Q(d,α)","AME2026_Q_p_alpha.csv":"Q(p,α)","AME2026_Q_n_alpha.csv":"Q(n,α)","AME2026_Q_electron_capture.csv":"Q(EC)","AME2026_Q_double_EC.csv":"Q(2EC)","AME2026_Q_beta_plus.csv":"Q(β⁺)","NUBASE2026_ground_state_half_life.csv":"Ground-state half-life",'AME2026_dVpn_94Ag_region.csv':'δVₚₙ · AME2026-derived','Literature_94Ag_dVpn_ft_2026.csv':'δVₚₙ · ft-estimated 94Ag ground-state mass (not directly measured)','UserScenario_100Sn_S2n.csv':'S₂ₙ · user-defined scenario (not measured)','UserScenario_94mAg_Ex.csv':'Eₓ · user-defined scenario (not measured)','Li6_11_AMe2026_halo_charge_radii.csv':'S₂ₙ','AME2026_S2n_scientific_example.csv':'S₂ₙ','NUBASE2026_first_long_lived_isomer.csv':'First eligible isomer Eₓ','LiveChart_ground_state_magnetic_moment.csv':'Magnetic moment μ','LiveChart_ground_state_charge_radius.csv':'RMS charge radius'})[p.filename]||p.label.replace(/^NuDat 3 · /,''))};
 }
 
 const comparisonSpec={
@@ -2123,7 +2139,7 @@ async function init(){
 
 host.addEventListener('toggle',()=>{if(host.open){if(!ready)init();else if(!(chainActive()?chainData:prepared.length)&&!loading)changeSource(false);else scheduleRender();}});
 new MutationObserver(()=>{if(host.open&&!ready)init();}).observe(root,{attributes:true,attributeFilter:['data-chart-ready']});
-syncWorkspaceUI();syncMassDraft();host.dataset.studioVersion='20261213-r13.3-reference-layers';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
+syncWorkspaceUI();syncMassDraft();host.dataset.studioVersion='20261214-r13.3.2-reference-identity';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
 if(host.open)init();
 }
 function start(){try{mountStudio();}catch(e){const h=document.querySelector('[data-nc-studio]');if(h){h.dataset.studioState='error';h.dataset.studioPhase='mount';h.dataset.studioError=String(e?.message||e);const p=h.querySelector('[data-studio-content]');if(p)p.textContent='Nuclear Studio initialization failed: '+h.dataset.studioError;}console.error('Nuclear Studio mount:',e);}}

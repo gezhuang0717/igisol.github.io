@@ -8,3 +8,8 @@ Factor manual row insertion/update into a pure validated workspace operation. It
 
 ## 中文
 第一轮：个人站点完整候选通过 Chromium/WebKit 和科学验收，270 个共享资产哈希一致后快进 main。IGISOL 与 Traps 在 WebKit 手工新增 100Sn 草稿处失败，之前的参考图层测试已通过；日志不足以确定究竟是点击未触发还是计算未通过，保留其生产版本。第二轮：抽取独立可测试的质量草稿更新函数，拒绝重复与非基态覆盖，保留其他行与原始评价数据，清除已编辑记录的旧外推标识。提供相邻的状态反馈、键盘操作和明确的浏览器断言。新增四个科学输入单元测试；完整浏览器和部署验收仍需实际 CI。
+
+## Iteration 3 — reference identity and cross-site reproducibility / 第三轮
+Reviewed examples with descriptive titles now carry a stable physical quantity ID for AME/NUBASE/model overlays. Unknown descriptive titles no longer block a deliberate quantity selection for otherwise untyped tables; authoritative declared quantities and reviewed identifiers take precedence. Mixed and partially declared quantity inputs, conflicting authoritative metadata and incompatible units are refused. Added three numerical tests, including preservation of NUBASE isomer identity, unknown uncertainty and flags. No official input files changed. The new tests must be included in the three-pass and built-browser gates before release.
+
+第三轮：已核验的示例数据附加明确物理量标识；对无声明的自定义表可显式选择物理量。混合或部分声明的物理量、冲突的元数据和不兼容单位不能叠加。新增三个数值测试，其中包括 NUBASE 异能态身份、未知误差和外推标记保留。原评价数据未修改。正式上线前须通过三轮科学和实际浏览器验收。

@@ -766,14 +766,29 @@ function referenceAxisMapping(primary,reference,keys,aliases={},explicit=''){
  const norm=s=>String(s??'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,'');
  const canonical=s=>({massexcess:'me',atomicmass:'atomic',neutralatomicmass:'atomic',bindingenergy:'be',bindingenergypernucleon:'bea',dvpn:'vpn',excitationenergy:'ex',half_life:'half_life_s',halflife:'half_life_s'})[norm(s)]||norm(s);
  const identity=(s,r)=>[r.key,columnParts(r.label,r.unit).name,aliases[r.key],aliases[r.key.toUpperCase()]].filter(Boolean).some(x=>canonical(x)===canonical(s));
- const declared=[...new Set((primary.rows||[]).map(r=>String(r.quantity||'').trim()).filter(Boolean).map(canonical))],mapped=[];
+ const declarations=(primary.rows||[]).map(r=>canonical(String(r.quantity||'').trim())),declared=[...new Set(declarations.filter(Boolean))],mapped=[];
+ // Source metadata and explicit quantity must be separate from a descriptive
+ // title. A title such as "JYFLTRAP 2021–2026" is not a physical observable.
+ const knownId=s=>{
+  const id=canonical(s);if(!id)return '';
+  const ids=[...new Set(Object.entries(aliases).filter(([k,label])=>canonical(k)===id||canonical(label)===id).map(([k])=>canonical(k)))];
+  if(ids.length===1)return ids[0];
+  const matches=reference.filter(r=>identity(s,r));
+  return matches.length===1?matches[0].key:'';
+ };
+ const metadata=String(primary.referenceQuantityId||primary.pairingQuantity||'').trim();
+ const knownLabel=knownId(primary.observableLabel);
+
  for(const k of [...new Set(keys.filter(Boolean))]){
   const p=primary.columns.find(c=>c.key===k);if(!p)return null;
   const name=columnParts(p.label,p.unit).name,gen=norm(name)==='value';
   let matches;
   if(gen){
-   if(declared.length>1||declared.length===1&&(primary.rows||[]).some(r=>!String(r.quantity||'').trim())&&!primary.observableLabel&&!explicit)return null;
-   const d=declared[0]||primary.pairingQuantity||primary.observableLabel||explicit;
+   if(declared.length>1||declared.length===1&&declarations.some(x=>!x))return null;
+   // An authoritative declared quantity always wins; a fallback must never
+   // turn a typed mass or residual into a different observable.
+   if(declared.length&&metadata&&canonical(metadata)!==declared[0])return null;
+   const d=declared[0]||metadata||knownLabel||explicit;
    if(!d)return null;
    matches=reference.filter(r=>identity(d,r));
   }else{

@@ -1,8 +1,8 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "188fae728e58bd928c412048a26f6eec0b0215a9",
-  "release": "20261214-r13.3.1-mass-draft",
+  "canonical_source_commit": "da72865e32f6abe07aaeafeb8b017df0903e9d2c",
+  "release": "20261214-r13.3.2-reference-identity",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "ef14131f8307a4462d8b91d39c29c381a58a90ed",
     "data/nuclide_chart_labels.yaml": "a61f104b47c86c0a35ffc0c37647a6f7e2784f30",
@@ -12,9 +12,9 @@
     "static/js/chain-plot.js": "f4a878ab53c9f07312f9f54f67fa18797bc9abbf",
     "static/js/measured-masses-ui.js": "ee5655ff07805193441abc0f7479e8e24de9d907",
     "static/js/chart-typed-data.js": "3a87cfd110d1f5b15c862021793e1ae8f74f5774",
-    "static/js/nuclear-3d-core.js": "32702f418a22ce83df104f7bf20841de5922a134",
+    "static/js/nuclear-3d-core.js": "364dfc287aae819835a7b2063ef2c255929d195c",
     "static/js/nuclear-3d-render.js": "1f569fb378d62b1e9ccc5f1901f0ffd91fba38f7",
-    "static/js/nuclear-3d-ui.js": "6bc270218fc22600986959ef139bb8c0f02d4dd2",
+    "static/js/nuclear-3d-ui.js": "0166e585bfda998e4ce857d5e49bf027cbaf16b2",
     "static/css/nuclear-3d-studio.css": "293369e13454399a515047287f3f102a25e2bf62",
     "static/data/ame2026-mass-full.txt": "599310803ed9103db03ebd3c133d8b5320ded417",
     "static/data/ame2026-mass-rounded.txt": "7014a722b8fd379c80cc8a2ab2a9bd8fade7ab29",
@@ -272,9 +272,9 @@
     "docs/nuclear-3d-studio/R132_VISUAL_READABILITY_FOLLOWUP_EN_ZH.md": "f8c0083f0512aa1d54a7f4c736768781492fab45",
     "static/js/zg-export.js": "4d1f5aad3f75db81ad21de96b93cdb370419f526",
     "docs/nuclear-3d-studio/R132_WEBKIT_COMPATIBILITY_EN_ZH.md": "583717919ffa6b4427fa7db84bbb21a3f57ad3f0",
-    "tests/nuclear_3d_reference_layers.test.cjs": "de1016c279f21a156cdc5304f7b7cd86786ba6b7",
+    "tests/nuclear_3d_reference_layers.test.cjs": "5f8ca2805f61f75a2307d5637889e6275581cd7a",
     "docs/nuclear-3d-studio/R133_REFERENCE_LAYERS_EN_ZH.md": "2e21238ca94cf713772ed12787a3beb0d3104f33",
     "tests/nuclear_3d_mass_draft_r133.test.cjs": "a6743ce0fa818746d650cd40965f377cc0c65a89",
-    "docs/nuclear-3d-studio/R133_ITERATIONS_20261214_EN_ZH.md": "acd999083ed6666f26a75a2f577a5b0244514be3"
+    "docs/nuclear-3d-studio/R133_ITERATIONS_20261214_EN_ZH.md": "c4a1bfbab3ba8d9cc8ee964e29f6350a43f125d9"
   }
 }
