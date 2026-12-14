@@ -226,7 +226,7 @@
     "tests/nuclear_3d_r128_chain_core.test.cjs": "102591b9b8b9dce76a47afb6195dddc85df6874f",
     "tests/nuclear_3d_r128_chain_render.test.cjs": "86aee7889d28209e061a7a4864a5d269da1cec89",
     "tests/nuclear_3d_r128_format.test.cjs": "6be1d190661f823b4b00efc1c9ed5c8d03b9dbe2",
-    "tests/nuclear_3d_r128_ui_contract.test.cjs": "815c99831d53a004a92d04d6146e684ed6d94175",
+    "tests/nuclear_3d_r128_ui_contract.test.cjs": "63e692b97a721284fde1b7864f1520c402245b81",
     "tests/nuclear_3d_r129_draft.test.cjs": "f13b73f44d3d3d5a31a137c447904ed04d73805d",
     "docs/nuclear-3d-studio/R129_ITERATION1_DRAFT_REPLAY.json": "151b1321e9de5b77853658b7fda5f6241c0dca23",
     "tests/nuclear_3d_r129_floor.test.cjs": "27a12873df41b9f3c215c953314e6192975f7ec6",
