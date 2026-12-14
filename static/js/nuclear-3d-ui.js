@@ -1082,7 +1082,12 @@ button('clear-my-data',t(58),reset,()=>{api.reset('import');if(values()==='mine'
  const advanced=mk('details',{class:'ns-advanced','data-studio-advanced':''});advanced.append(mk('summary',{text:localized('Advanced settings')}));
  for(const group of [axes,panelControls,appearance,columnsStyle,canvasStyle,style,projectionControls,compositeControls,overlay,cameraControls,exportBar,diff,reset]){const d=group.parentElement;d.open=false;advanced.append(d);}
  if(!exampleControls.children.length)exampleControls.parentElement.remove();else advanced.append(exampleControls.parentElement);
- content.insertBefore(quick,content.firstChild);quick.after(plotHost,detail,detailBar,advanced);
+ content.insertBefore(quick,content.firstChild);quick.after(plotHost,detailBar,detail,advanced);
+ moveField('selectedLabel',detailBar);
+ control.selectedLabel.closest('label').lastChild.textContent=WL('Show selected point label','显示所选核素的标签','Näytä valitun pisteen tunniste','Beschriftung des gewählten Punkts anzeigen','選択点のラベルを表示','Afficher l’étiquette du point sélectionné');
+ control.selectedLabel.title=words('Toggle the label in the plot and saved figure. The selection ring and data are unchanged.','切换图中和导出图中的所选标签。保留选中圆环和数据。');
+ moveField('exportView',detailBar);
+ for(const format of ['png','pdf','svg','csv','txt','xlsx'])moveAction(format,detailBar);
  if(!bar.children.length)bar.remove();else advanced.append(bar);
 
 // Independent 1D workspace. Existing 3D controls remain mounted and retain values.
@@ -2208,7 +2213,7 @@ async function init(){
 
 host.addEventListener('toggle',()=>{if(host.open){if(!ready)init();else if(!(chainActive()?chainData:prepared.length)&&!loading)changeSource(false);else scheduleRender();}});
 new MutationObserver(()=>{if(host.open&&!ready)init();}).observe(root,{attributes:true,attributeFilter:['data-chart-ready']});
-syncWorkspaceUI();syncMassDraft();host.dataset.studioVersion='20261214-projection-layout';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
+syncWorkspaceUI();syncMassDraft();host.dataset.studioVersion='20261214-selection-label';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
 if(host.open)init();
 }
 function start(){try{mountStudio();}catch(e){const h=document.querySelector('[data-nc-studio]');if(h){h.dataset.studioState='error';h.dataset.studioPhase='mount';h.dataset.studioError=String(e?.message||e);const p=h.querySelector('[data-studio-content]');if(p)p.textContent='Nuclear Studio initialization failed: '+h.dataset.studioError;}console.error('Nuclear Studio mount:',e);}}
