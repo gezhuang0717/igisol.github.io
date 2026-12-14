@@ -1603,8 +1603,8 @@ function rebuildPanels(){
  });
 }
 function render(){
- syncLayout();
  if(chainActive()){renderChain();return;}
+ syncLayout();
  if(!prepared.length||dirty||loading)return;
  host.dataset.studioPhase='render';setModeHint();renderGuide();hover.hidden=true;compositeQuick.hidden=!on('composite');compositeQuick.style.display=on('composite')?'flex':'none';
  const n=prepared.length;plotHost.classList.toggle('ns-multi',n>1);plotHost.classList.toggle('ns-wide-projections',v('sideLayout')==='wide');projectionScenes=Array.from({length:n},()=>({}));
