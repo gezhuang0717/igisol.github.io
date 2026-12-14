@@ -1,0 +1,36 @@
+{
+  "entries": [
+    {
+      "date": "2026-12-14",
+      "type": "job",
+      "title": "PhD and MSc positions in Montreal (AJO-33189) — U. Montreal (main)",
+      "summary": "North America · deadline 2027-01-15 · PHD/MASTER. Version français ci dessous. Ph.D. and MSc positions are available at l'Université de Montréal (Sept 2027). The positions are to work with Ryan Plestid with anticipated interactions with senior postdocs in the group, resources…",
+      "url": "https://inspirehep.net/jobs/3241362",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-13",
+      "deadline": "2027-01-15",
+      "collected_at": "2026-12-14",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "news",
+      "title": "Scientists capture the first moments of electron motion in liquids",
+      "summary": "Water is central to chemistry and life, yet how electrons move through it in the first moments after being released by light remains a fundamental scientific challenge. Now, an international research team has found a way to track electrons moving through water and other liquids…",
+      "url": "https://phys.org/news/2026-12-scientists-capture-moments-electron-motion.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-13",
+      "collected_at": "2026-12-14",
+      "verification_status": "feed-collected"
+    }
+  ],
+  "fetched": "2026-12-14T00:34:55+00:00"
+}
