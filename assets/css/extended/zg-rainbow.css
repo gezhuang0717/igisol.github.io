@@ -584,3 +584,39 @@ html.dark .zg-cal-pop{background:#1c1c24;color:#e8e8ef}
 .zg-lab,.nc{min-width:0;max-width:100%;box-sizing:border-box}
 .nc .nc-bar>*,.nc .nc-export>*,.nc .nc-ovl{min-width:0;max-width:100%;box-sizing:border-box}
 @media(max-width:640px){.nc .nc-bar select,.nc .nc-bar input:not([type=checkbox]):not([type=radio]),.nc .nc-export button{max-width:100%}.nc .nc-card table{white-space:normal;overflow-wrap:anywhere}.nc .nc-card th{white-space:normal}.zg-learning-links{flex-wrap:wrap}}
+
+/* Mobile navigation: long labels must reflow without overlapping their neighbours. */
+@media (max-width:760px), (max-width:1000px) and (hover:none) and (pointer:coarse) {
+  :is(.zg-lab,.zg-games,.zg-tool,.zg-card,.wb,.wb-results,.tf-content,.conpt-view){min-width:0;max-width:100%;box-sizing:border-box}
+  :is(.zg-lab,.zg-games,.tf-content)>*{min-width:0;max-width:100%;box-sizing:border-box}
+  main :is(h1,h2,h3,h4),main :is(.prose,.post-content,.zg-home-content) a{overflow-wrap:anywhere}
+  /* Links styled as buttons must occupy their full height in the line box. */
+  a.zg-btn{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:0;max-width:100%;min-height:44px;height:auto;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;line-height:1.35;text-align:center;margin-block:.15rem;touch-action:manipulation}
+  nav.zg-learning-links,nav.zg-topic-nav,.zg-local-tabs[role="tablist"],#rfq-workbench .zg-local-tabs[role="tablist"],.tf-shell #tf-tabs,.conpt-shell #conpt-tabs,.profile .buttons{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));align-items:stretch;gap:.45rem;min-width:0;max-width:100%;width:100%;box-sizing:border-box
+  }
+  nav.zg-learning-links>a,nav.zg-topic-nav>a,.zg-local-tabs[role="tablist"]>button,#rfq-workbench .zg-local-tabs[role="tablist"]>button,.tf-shell #tf-tabs>button,.conpt-shell #conpt-tabs>button,.profile .buttons>a{
+    display:flex;align-items:center;justify-content:center;min-width:0;max-width:100%;width:100%;min-height:44px;height:auto;margin:0;padding:.55rem .65rem;box-sizing:border-box;border-radius:.5rem;white-space:normal;overflow-wrap:anywhere;hyphens:auto;word-break:normal;line-height:1.35;font-size:.95rem;text-align:center;touch-action:manipulation
+  }
+  .profile .buttons .button-inner{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+  :is(.zg-row,.wb-actions,.g-opts-row,.zg-fig-tools,.ns-bar,.ns-view-toolbar,.ns-shortcut-bar,.pt-head,.zg-cal-bar,.zg-cal-filters,.dc-bar){min-width:0;max-width:100%;flex-wrap:wrap;row-gap:.45rem;box-sizing:border-box}
+  :is(.zg-row,.wb-actions,.g-opts-row,.zg-fig-tools,.ns-bar,.ns-view-toolbar,.ns-shortcut-bar,.pt-head,.zg-cal-bar,.zg-cal-filters,.dc-bar)>:is(button,a,.zg-chip){min-width:0;max-width:100%;min-height:44px;height:auto;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;line-height:1.35;touch-action:manipulation}
+  :is(.g-opts-row,.zg-row,.zg-sim-controls,.zg-form,.daily-filters,.atlas-filters)>label{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+  :is(.g-opts-row,.zg-row,.zg-sim-controls,.zg-form,.daily-filters,.atlas-filters) :is(select,input:not([type="checkbox"]):not([type="radio"]):not([type="range"])){min-width:0;max-width:100%;box-sizing:border-box}
+  .zg-sim-controls,.zg-form{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+  .zg-links-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+  [data-daily-hub] .daily-filters>label{flex:1 1 10rem}
+  [data-daily-hub] .dc-bar .dc-title{min-width:0;flex:1 1 8rem;white-space:normal;overflow-wrap:anywhere}
+  [data-daily-hub] .dc-legend{min-width:0;max-width:100%;margin-inline-start:0;flex-basis:100%}
+  .pt-head>.zg-local-tabs{flex-basis:100%}
+  header nav:has(>.zg-nav-right){flex-wrap:wrap;align-items:center;gap:.45rem}
+  header nav:has(>.zg-nav-right)>div:first-child{min-width:0;max-width:100%;flex:1 1 9rem;margin-inline-end:0}
+  header nav a[rel="me"]{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+  header .zg-nav-right{flex:0 1 auto;min-width:0;max-width:100%;flex-wrap:wrap;gap:.25rem;justify-content:flex-end;margin-inline-start:auto}
+  header .zg-controls{min-width:0;max-width:100%;flex-wrap:wrap;gap:.25rem;margin-inline:0}
+  header .zg-lang>summary,header .zg-mode{min-height:44px;max-width:100%;box-sizing:border-box;white-space:normal;line-height:1.25}
+  header #menu-button{min-width:44px;min-height:44px}
+  header #menu-button>div:first-of-type{display:flex;align-items:center;justify-content:center;min-height:44px}
+  header #menu-wrapper li.group :is(a,button){min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+  header .zg-lang-menu{max-width:min(16rem,calc(100vw - 24px));overflow-wrap:anywhere}
+}
