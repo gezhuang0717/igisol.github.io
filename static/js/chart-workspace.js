@@ -3,13 +3,13 @@
 "use strict";
 const keys=[
 ["m","magic"],["p","zpar"],["n","npar"],["i","isomer"],["d","next"],["g","fit"],["s","search"],["c","classes"],
-["shift+d","prev"],["a","axes"],["l","labels"],["b","nz"],["v","precision"],["u","uncertainty"],["shift+u","estimated"],
+["shift+d","prev"],["a","axes"],["l","legend"],["k","labels"],["b","nz"],["v","precision"],["u","uncertainty"],["shift+u","estimated"],
 ["1","me"],["2","bea"],["3","sn"],["4","s2n"],["5","sp"],["6","s2p"],["7","qbm"],["8","qa"],["9","hl"],["0","dme"],
 ["+","zoomIn"],["-","zoomOut"],["home","fit"],["arrowleft","left"],["arrowright","right"],["arrowup","up"],["arrowdown","down"],
 ["f","fullscreen"],["w","popout"],["shift+w","duplicate"],["x","isotopes"],["y","isotones"],["shift+x","isobars"],["shift+y","plot"],
 ["o","import"],["shift+o","examples"],["shift+s","save"],["shift+l","saveTxt"],["shift+p","png"],["shift+c","csv"],
 ["/","palette"],["?","help"]];
-const old=new Set(["m","p","n","i","d","g","s","c"]);
+const old=new Set(["m","p","n","i","d","g","s","c","l"]);
 const names=["magic","zpar","npar","isomer","next","fit","search","classes","prev","axes","labels","nz","precision","uncertainty","estimated","me","bea","sn","s2n","sp","s2p","qbm","qa","hl","dme","zoomIn","zoomOut","left","right","up","down","fullscreen","popout","duplicate","isotopes","isotones","isobars","plot","import","examples","save","saveTxt","png","csv","palette","help"];
 const words={
 en:["Magic-number lines","Proton-number parity","Neutron-number parity","Isomer marks","Next colour quantity","Whole chart","Search nuclide","Colour classes","Previous colour quantity","N / Z axis numbers","Cycle cell labels","N = Z line","Official rounded values","Mass uncertainty","Measured / extrapolated masses","Mass excess","Binding energy per nucleon","Neutron separation energy","Two-neutron separation energy","Proton separation energy","Two-proton separation energy","Q(β−)","Q(α)","Half-life","Mass uncertainty (log scale)","Zoom in","Zoom out","Previous neutron number","Next neutron number","Next proton number","Previous proton number","Full screen","Pop out chart","Duplicate independent chart","Open isotopic-chain window","Open isotonic-chain window","Open isobaric-chain window","Open independent plot window","Load own data","Example datasets","Save imported session CSV","Save imported session TXT","Export chart PNG","Export chart CSV","Command palette","Keyboard shortcuts"],
@@ -34,7 +34,8 @@ function keyOf(e){
  if(k==="/")return "/";
  return (e.shiftKey?"shift+":"")+k;
 }
-function labels(lang){const l=String(lang||"en").toLowerCase().split("-")[0];return {commands:Object.fromEntries(names.map((n,i)=>[n,(words[l]||words.en)[i]])),aux:auxiliary[l]||auxiliary.en};}
+const legendLabels={en:"Show / hide chart legend",zh:"显示／隐藏核素图图例",fi:"Näytä / piilota kartan selite",de:"Kartenlegende ein- / ausblenden",ja:"核図表の凡例を表示／非表示",fr:"Afficher / masquer la légende"};
+function labels(lang){const l=String(lang||"en").toLowerCase().split("-")[0];return {commands:{...Object.fromEntries(names.map((n,i)=>[n,(words[l]||words.en)[i]])),legend:legendLabels[l]||legendLabels.en},aux:auxiliary[l]||auxiliary.en};}
 const valueParams={colour:"nc-colour",quantity:"nc-pq",chain:"nc-pchain",filter:"nc-filter",zpar:"nc-zpar",npar:"nc-npar",labels:"nc-cell-labels"};
 function validStyle(raw){
  if(!raw||typeof raw!=="object")return null;
@@ -138,7 +139,7 @@ async function full(){
 }
 const quantity={me:"me",bea:"bea",sn:"sn",s2n:"s2n",sp:"sp",s2p:"s2p",qbm:"qbm",qa:"qa",hl:"hl",dme:"dme",uncertainty:"dme",estimated:"est"};
 const actions={
- magic:()=>synthetic("m"),zpar:()=>synthetic("p"),npar:()=>synthetic("n"),isomer:()=>synthetic("i"),next:()=>synthetic("d"),fit:()=>click("[data-nc=fit]"),search:()=>{named("nc-search")?.focus();return true;},classes:()=>synthetic("c"),
+ magic:()=>synthetic("m"),zpar:()=>synthetic("p"),npar:()=>synthetic("n"),isomer:()=>synthetic("i"),next:()=>synthetic("d"),fit:()=>click("[data-nc=fit]"),search:()=>{named("nc-search")?.focus();return true;},classes:()=>synthetic("c"),legend:()=>synthetic("l"),
  prev:()=>cycle(named("nc-colour"),-1,true),axes:()=>toggle("[name=nc-axis-scale]"),labels:()=>cycle(named("nc-cell-labels")),
  nz:()=>toggle("[data-opt=nz]"),precision:()=>toggle("[data-nc-precision-toggle]"),
  zoomIn:()=>click("[data-nc=in]"),zoomOut:()=>click("[data-nc=out]"),
@@ -176,7 +177,7 @@ dialog.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.isComposing){e.pre
 dialog.addEventListener("cancel",e=>{e.preventDefault();closeDialog();});
 dialog.addEventListener("close",()=>{if(previous?.isConnected)previous.focus({preventScroll:true});});
 bar.append(workspaceLink(t('popout'),'chart'),workspaceLink(t('plot'),'plot'),btn(t("fullscreen"),full),btn(t("palette"),()=>palette()),btn(t("help"),()=>palette(true)),status,fallback,here,popupNotice);
-if(hotkeys){const extra=mk("p","A · L · B · V · 0–9 · + / − · ↑ ↓ ← → · F · W · X · Y · Shift+X · / · ?","nc-workspace-keys zg-small");extra.setAttribute("aria-label",aux[6]);bar.after(extra);}
+if(hotkeys){const extra=mk("p","A · L · K · B · V · 0–9 · + / − · ↑ ↓ ← → · F · W · X · Y · Shift+X · / · ?","nc-workspace-keys zg-small");extra.setAttribute("aria-label",aux[6]);bar.after(extra);}
 canvas.addEventListener("keydown",e=>{
  const k=keyOf(e);if(!k||old.has(k))return;
  const item=keys.find(pair=>pair[0]===k);

@@ -39,7 +39,7 @@ function harness(initial='decay') {
   if(initial==='precb'){ctx.classOn=true;ctx.classMethod='manual';ctx.classText='0.1, 1, 2, 5, 10, 50, 100, 200';get('nc-classes').checked=true;get('nc-class-method').value='manual';get('nc-class-edges').value=ctx.classText;ctx.rows=[[50,50,'Sn',-1,.03],[50,51,'Sn',-2,.3],[50,52,'Sn',-3,3],[50,53,'Sn',-4,30],[50,54,'Sn',-5,300],[50,55,'Sn',-6,30,1],[50,56,'Sn',null,null]];}
   ctx.draw=()=>{ctx.painted=ctx.rows.map(r=>ctx.colour(r));};ctx.redraw=ctx.draw;
   vm.createContext(ctx);
-  vm.runInContext(cut('  const autoCache = new Map();','  const pick =')+'\n'+cut('  function officialPrecision(){','  /* ---------- drawing')+'\n'+cut('  const rngUnit =','  const darkHex =')+'\n'+cut('  function changeColourMode()','  /* ---- parity filters')+'\n'+cut('  /* ---- divided colour bar (','  if (msel) msel.onchange')+'\nthis.colour=colour;this.bounds=bounds;this.colourGradient=colourGradient;this.syncColourControls=syncColourControls;',vm.createContext(Object.assign(ctx,{syncClassControls:()=>{},syncRangeControls:()=>{},syncColourControls:()=>{ctx.syncClassControls();ctx.syncRangeControls();}})));
+  vm.runInContext(cut('  const autoCache = new Map();','  const pick =')+'\n'+cut('  function officialPrecision(){','  /* ---------- drawing')+'\n'+cut('  const rngUnit =','  const darkHex =')+'\n'+(source.includes('  function conUnit(m){')?cut('  function conUnit(m){','  function conStateNote()'):'')+'\n'+cut('  function changeColourMode()','  /* ---- parity filters')+'\n'+cut('  /* ---- divided colour bar (','  if (msel) msel.onchange')+'\nthis.colour=colour;this.bounds=bounds;this.colourGradient=colourGradient;this.syncColourControls=syncColourControls;',vm.createContext(Object.assign(ctx,{syncClassControls:()=>{},syncRangeControls:()=>{},syncColourControls:()=>{ctx.syncClassControls();ctx.syncRangeControls();}})));
   return {ctx,get,legend,canvas,setMode(name,direct=false){ctx.sel.value=name;if(direct)ctx.sel.onchange();else ctx.sel.fire('change');}};
 }
 
@@ -110,9 +110,13 @@ test('manual ranges recolour actual cells and are restored for each numerical qu
  assert.equal(h.get('nc-range-manual').checked,false,'Cleared range must not return');
 });
 
-test('classes update legend and cells together after manual range and method edits',()=>{
+test('manual range and classes are exclusive, and class edits update legend and cells together',()=>{
   const h=harness();h.setMode('me');h.get('nc-classes').checked=true;h.get('nc-classes').fire('change');
   h.get('nc-range-manual').checked=true;h.get('nc-range-manual').fire('change');h.get('nc-range-min').value='-10';h.get('nc-range-max').value='90';h.get('nc-range-max').fire('input');
+  assert.equal(h.ctx.classState,null);assert.equal(h.ctx.classOn,false);assert.equal(h.get('nc-classes').checked,false);
+  assert.deepEqual({...h.ctx.manualRange},{lo:-10,hi:90});assert.match(h.legend.innerHTML,/linear-gradient/);
+  h.get('nc-classes').checked=true;h.get('nc-classes').fire('change');
+  assert.equal(h.ctx.manualRange,null);assert.equal(h.get('nc-range-manual').checked,false);assert.equal(h.get('nc-range-min').disabled,true);
   assert.ok(h.ctx.classState.edges[0]>-10&&h.ctx.classState.edges.at(-1)<90);assert.ok(h.legend.innerHTML.includes(h.ctx.colour({value:10})));
   h.get('nc-class-method').value='manual';h.get('nc-class-method').fire('change');assert.equal(h.get('nc-class-edges').disabled,false);assert.equal(h.get('nc-class-n').disabled,true);
   h.get('nc-class-edges').value='-5, 5, 50';h.get('nc-class-edges').fire('input');assert.deepEqual([...h.ctx.classState.edges],[-5,5,50]);assert.equal(h.ctx.colour({value:6}),h.ctx.colour({value:49}));
@@ -302,7 +306,7 @@ test('state bibliography preserves raw cutoff and reference and does not invent 
 test('N/Z scale draws unsigned, aligned integers without dash-like tick strokes and can be hidden',()=>{
   const enabled={checked:true};
   const ctx={root:{querySelector:s=>s==='[name=nc-axis-scale]'?enabled:null},ink:'#222'};
-  vm.runInNewContext(cut('  function chartAxisTicks(','  function draw(c = g,')+'\nthis.axes=drawChartAxes;',ctx);
+  vm.runInNewContext(cut('  function chartAxisTicks(',source.includes('  const conLegendModes=')?'  const conLegendModes=':'  function draw(c = g,')+'\nthis.axes=drawChartAxes;',ctx);
   const calls=[],canvas={save(){},restore(){},fillText(value,x,y){calls.push({value,x,y,align:this.textAlign,baseline:this.textBaseline});},
     beginPath(){assert.fail('Axis numbers must not draw dash-like ticks');}};
   const v={s:4,x:10,y:10};
