@@ -47,7 +47,7 @@ test('fresh overlay defaults enable only N = Z and magic-number geometry',()=>{
   const overlays=[...template.matchAll(/<input\b[^>]*data-(drip|opt|path)="([^"]+)"[^>]*>/g)];
   assert.equal(overlays.length,8);
   assert.deepEqual(overlays.filter(m=>/\schecked(?:\s|>)/.test(m[0])).map(m=>m[2]),['nz','magic']);
-  assert.match(template, /name="nc-classes"[^>]*checked/);
+  assert.doesNotMatch(template, /name="nc-classes"[^>]*checked/);
   assert.doesNotMatch(source,/data-(?:drip|path)[^\n]{0,50}\.checked\s*=\s*(?:true|false)/);
 });
 
@@ -110,9 +110,13 @@ test('manual ranges recolour actual cells and are restored for each numerical qu
  assert.equal(h.get('nc-range-manual').checked,false,'Cleared range must not return');
 });
 
-test('classes update legend and cells together after manual range and method edits',()=>{
+test('manual range and classes are exclusive, and class edits update legend and cells together',()=>{
   const h=harness();h.setMode('me');h.get('nc-classes').checked=true;h.get('nc-classes').fire('change');
   h.get('nc-range-manual').checked=true;h.get('nc-range-manual').fire('change');h.get('nc-range-min').value='-10';h.get('nc-range-max').value='90';h.get('nc-range-max').fire('input');
+  assert.equal(h.ctx.classState,null);assert.equal(h.ctx.classOn,false);assert.equal(h.get('nc-classes').checked,false);
+  assert.deepEqual({...h.ctx.manualRange},{lo:-10,hi:90});assert.match(h.legend.innerHTML,/linear-gradient/);
+  h.get('nc-classes').checked=true;h.get('nc-classes').fire('change');
+  assert.equal(h.ctx.manualRange,null);assert.equal(h.get('nc-range-manual').checked,false);assert.equal(h.get('nc-range-min').disabled,true);
   assert.ok(h.ctx.classState.edges[0]>-10&&h.ctx.classState.edges.at(-1)<90);assert.ok(h.legend.innerHTML.includes(h.ctx.colour({value:10})));
   h.get('nc-class-method').value='manual';h.get('nc-class-method').fire('change');assert.equal(h.get('nc-class-edges').disabled,false);assert.equal(h.get('nc-class-n').disabled,true);
   h.get('nc-class-edges').value='-5, 5, 50';h.get('nc-class-edges').fire('input');assert.deepEqual([...h.ctx.classState.edges],[-5,5,50]);assert.equal(h.ctx.colour({value:6}),h.ctx.colour({value:49}));
