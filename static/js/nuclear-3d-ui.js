@@ -1062,12 +1062,17 @@ button('clear-my-data',t(58),reset,()=>{api.reset('import');if(values()==='mine'
    r.parentElement.style.fontWeight=r.checked?'700':'400';
   }
   for(const k of ['histMetric','histHeightScale'])visible(control[k].closest('label'),[v('mode'),...projectionIds.filter(q=>on('side-'+q)||comp&&on('composite-'+q)).map(sideModeFor)].includes('hist3d'));
-  visible(scatterPreset,!!side.length&&!comp);visible(wallBox,!!walls.length);visible(sideBox,!!side.length||comp);visible(compositeQuick,comp);
+  visible(scatterPreset,!!side.length&&!comp);// Keep custom combinations editable in Advanced without duplicating saved controls.
+  for(const [box,active] of [[wallBox,walls.length],[sideBox,side.length||comp]]){
+   const dest=active?layoutBox:projectionControls;
+   if(box.parentElement!==dest)dest.insertBefore(box,active?compositeQuick:null);
+  }
+  visible(compositeQuick,comp);
   const title=k=>control[k].selectedOptions?.[0]?.textContent||v(k);
   const independent=on('wallIndependent');
   for(const k of ['wallOffset','wallOpacity'])visible(control[k].closest('label'),!independent);
   for(const [q,{caption,fields}] of cards){
-   caption.textContent=[...q].map(title).join(' × ');visible(fields,on('wall-'+q));
+   caption.textContent=[...q].map(title).join(' × ');visible(fields,!walls.length||on('wall-'+q));
    for(const p of ['wall-offset-','wall-opacity-'])visible(control[p+q].closest('label'),independent);
   }
   const parts=[title('source'),title('mode'),...['x','y','z'].map(a=>a.toUpperCase()+' = '+title(a))];
