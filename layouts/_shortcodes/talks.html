@@ -6,12 +6,22 @@
 {{- $kind := .Get "kind" -}}
 {{- $list := slice -}}
 {{- range hugo.Data.talks.talks }}{{ if or (not $kind) (eq .kind $kind) }}{{ $list = $list | append . }}{{ end }}{{ end -}}
+<div data-talk-list>
+  <div hidden data-talk-tools style="flex-wrap:wrap;gap:.65rem;align-items:center;margin-bottom:1rem">
+    <label><span data-search-label>Search</span> <input type="search" style="width:12em;max-width:100%;border:1px solid currentColor;border-radius:.35rem;background:transparent;color:inherit;padding:.25rem"></label>
+    <label><span data-year-label>Year</span> <select data-year><option value="">All</option></select></label>
+    <label><span data-type-label>Type</span> <select data-kind><option value="">All</option><option value="invited">Invited</option><option value="contributed">Contributed</option></select></label>
+    <button type="button" style="text-decoration:underline">Reset</button>
+    <output aria-live="polite"></output>
+  </div>
 <ul class="zg-talks">
 {{- range sort $list "date" "desc" }}
-  <li class="zg-talk">
+  <li class="zg-talk" data-year="{{ substr (string .date) 0 4 }}" data-kind="{{ .kind }}">
     <span class="zg-date">{{ substr (string .date) 0 4 }}</span>
     <span class="zg-talk-body"><em>{{ .title | markdownify }}</em>.
       {{ if .url }}<a href="{{ .url }}" target="_blank" rel="noopener">{{ .event }}</a>{{ else }}{{ .event }}{{ end }}{{ with .place }}, {{ . }}{{ end }}{{ if eq .kind "invited" }} <span class="zg-invited">{{ i18n "zg_invited_tag" | default "(invited talk)" }}</span>{{ end }}</span>
   </li>
 {{- end }}
 </ul>
+</div>
+<script defer src="{{ "js/talk-filters.js" | relURL }}"></script>

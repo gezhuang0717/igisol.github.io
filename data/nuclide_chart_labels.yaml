@@ -73,7 +73,7 @@ en:
   fl_p3: "3-point Δ⁽³⁾ available"
   fl_p5: "5-point Δ⁽⁵⁾ available"
   fl_unb: "particle-unbound (Sₙ or Sₚ < 0)"
-  fl_lowq: "low Q: Q(β⁻) or Q(EC) < 1 MeV"
+  fl_lowq: "low Q: 0 < Q(β⁻) < 1 MeV or 0 < Q(EC) < 1 MeV"
   model: "Masses"
   mod_exp: "experiment"
   model_short: "model"
@@ -295,7 +295,7 @@ zh:
   fl_p3: "可算三点 Δ⁽³⁾"
   fl_p5: "可算五点 Δ⁽⁵⁾"
   fl_unb: "粒子不束缚（Sₙ 或 Sₚ < 0）"
-  fl_lowq: "低 Q：Q(β⁻) 或 Q(EC) < 1 MeV"
+  fl_lowq: "低 Q：0 < Q(β⁻) < 1 MeV 或 0 < Q(EC) < 1 MeV"
   model: "质量来源"
   mod_exp: "评价质量"
   model_short: "模型"
@@ -532,7 +532,7 @@ fi:
   fl_p3: "3-pisteen Δ⁽³⁾ saatavilla"
   fl_p5: "5-pisteen Δ⁽⁵⁾ saatavilla"
   fl_unb: "hiukkassitoutumaton (Sₙ tai Sₚ < 0)"
-  fl_lowq: "matala Q: Q(β⁻) tai Q(EC) < 1 MeV"
+  fl_lowq: "matala Q: 0 < Q(β⁻) < 1 MeV tai 0 < Q(EC) < 1 MeV"
   deflist:
     - "S<sub>n</sub> = ME(Z,N−1) + ME(n) − ME(Z,N); S<sub>2n</sub>, S<sub>p</sub>, S<sub>2p</sub> vastaavasti. Tihkumisraja (drip line) on kohta, jossa separaatioenergia muuttuu negatiiviseksi: sen ylitse ydin on sitoutumaton n / 2n / p / 2p -emission suhteen. AME2020:n kanssa viiva piirretään vain siellä, missä sitoutumaton ydin tunnetaan; mallin kanssa se on mallin viimeinen sitoutunut ydin."
     - "δ<sub>2n</sub> = S<sub>2n</sub>(N) − S<sub>2n</sub>(N+2): huiput kuoren sulkeutumisissa (maagisissa luvuissa)."
@@ -754,7 +754,7 @@ de:
   fl_p3: "3-Punkt-Δ⁽³⁾ verfügbar"
   fl_p5: "5-Punkt-Δ⁽⁵⁾ verfügbar"
   fl_unb: "teilchenungebunden (Sₙ oder Sₚ < 0)"
-  fl_lowq: "niedriges Q: Q(β⁻) oder Q(EC) < 1 MeV"
+  fl_lowq: "niedriges Q: 0 < Q(β⁻) < 1 MeV oder 0 < Q(EC) < 1 MeV"
   deflist:
     - "S<sub>n</sub> = ME(Z,N−1) + ME(n) − ME(Z,N); S<sub>2n</sub>, S<sub>p</sub>, S<sub>2p</sub> analog. Eine Drip-Line liegt dort, wo die Separationsenergie negativ wird: jenseits davon ist der Kern gegenüber n / 2n / p / 2p-Emission ungebunden. Mit AME2020 wird eine Linie nur dort gezeichnet, wo ein ungebundener Kern bekannt ist; mit einem Modell ist es der letzte gebundene Kern des Modells."
     - "δ<sub>2n</sub> = S<sub>2n</sub>(N) − S<sub>2n</sub>(N+2): Maxima bei Schalenabschlüssen (magische Zahlen)."
@@ -976,7 +976,7 @@ ja:
   fl_p3: "3 点 Δ⁽³⁾ が利用可能"
   fl_p5: "5 点 Δ⁽⁵⁾ が利用可能"
   fl_unb: "粒子非束縛（Sₙ または Sₚ < 0）"
-  fl_lowq: "低 Q：Q(β⁻) または Q(EC) < 1 MeV"
+  fl_lowq: "低 Q：0 < Q(β⁻) < 1 MeV または 0 < Q(EC) < 1 MeV"
   deflist:
     - "S<sub>n</sub> = ME(Z,N−1) + ME(n) − ME(Z,N)。S<sub>2n</sub>、S<sub>p</sub>、S<sub>2p</sub> も同様です。ドリップラインは分離エネルギーが負になる境界で、その外側では原子核は n / 2n / p / 2p 放出に対して非束縛です。AME2020 では非束縛核が知られている所にだけ線を引き、モデルではモデルが与える最後の束縛核を使います。"
     - "δ<sub>2n</sub> = S<sub>2n</sub>(N) − S<sub>2n</sub>(N+2)：殻閉鎖（魔法数）でピークを示します。"
@@ -1183,7 +1183,7 @@ fr:
   fl_p3: Δ⁽³⁾ à 3 points disponible
   fl_p5: Δ⁽⁵⁾ à 5 points disponible
   fl_unb: non lié aux particules, Sₙ ou Sₚ < 0
-  fl_lowq: 'faible Q : Q(β⁻) ou Q(EC) < 1 MeV'
+  fl_lowq: 'faible Q : 0 < Q(β⁻) < 1 MeV ou 0 < Q(EC) < 1 MeV'
   model: Masses
   mod_exp: expérience
   model_short: modèle

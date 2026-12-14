@@ -88,7 +88,7 @@ function importTable(text,source='Local table'){
    values[c.key]=q;
   }
   const coord=k=>idx[k]===undefined?null:number(r[idx[k]]),Z=coord('z'),N=coord('n'),A=coord('a')??(Z!==null&&N!==null?Z+N:null);
-  return {id:idx.measurement_id===undefined?'row-'+(i+1):r[idx.measurement_id]||'row-'+(i+1),label:r[idx.nuclide]||r[idx.label]||r[idx.record_id]||'row '+(i+1),Z,N,A,state:idx.state===undefined?'':r[idx.state],source:r[idx.source]||source,reference:r[idx.doi]||r[idx.publication_dois]||r[idx.reference]||'',publication_status:r[idx.evidence]==='provisional_compilation'?'provisional_compilation':r[idx.evidence]==='published_table'?'published_table':'',assignment_status:r[idx.assignment_status]||'',catalogueState:idx.source_state_index!==undefined&&r[idx.source_state_index]!==''&&Z!==null&&N!==null?`${Z}-${N}-${r[idx.source_state_index]}`:null,sourceLine:r[idx.source_line]||'',spinParity:r[idx.spin_parity]||'',sourceKind:r[idx.source_kind]||'',annotation:r[idx.annotation]||'',referenceEdition:r[idx.reference_edition]||'',scenarioId:r[idx.scenario_id]||'',evaluatedValueRaw:r[idx.evaluated_value]||'',evaluatedSigmaRaw:r[idx.evaluated_value_sigma]||'',scenarioShift:r[idx.scenario_shift]||'',values};
+  return {id:idx.measurement_id===undefined?'row-'+(i+1):r[idx.measurement_id]||'row-'+(i+1),label:r[idx.nuclide]||r[idx.label]||r[idx.record_id]||'row '+(i+1),Z,N,A,state:idx.state===undefined?'':r[idx.state],source:r[idx.source]||source,reference:r[idx.doi]||r[idx.publication_dois]||r[idx.reference]||'',publication_status:r[idx.evidence]==='provisional_compilation'?'provisional_compilation':r[idx.evidence]==='published_table'?'published_table':'',assignment_status:r[idx.assignment_status]||'',catalogueState:idx.source_state_index!==undefined&&r[idx.source_state_index]!==''&&Z!==null&&N!==null?`${Z}-${N}-${r[idx.source_state_index]}`:null,sourceLine:r[idx.source_line]||'',spinParity:r[idx.spin_parity]||'',sourceKind:r[idx.source_kind]||'',annotation:r[idx.annotation]||'',quantity:r[idx.quantity]||'',referenceEdition:r[idx.reference_edition]||'',scenarioId:r[idx.scenario_id]||'',evaluatedValueRaw:r[idx.evaluated_value]||'',evaluatedSigmaRaw:r[idx.evaluated_value_sigma]||'',scenarioShift:r[idx.scenario_shift]||'',values};
  });
  // A one-observable table may explicitly declare its pairing identity.
  // Never infer that a mixed quantity table or arbitrary value column is d5n.
@@ -381,6 +381,16 @@ function color(v,domain,palette='viridis'){
 
 
 function nearest(screen,x,y,radius=14){let best=null,dist=radius**2;for(const p of screen){const d=(p.x-x)**2+(p.y-y)**2;if(d<=dist){dist=d;best=p;}}return best;}
+// Only for computed chain display. Leave source tokens and numeric exports intact.
+function chainDisplay(token){
+ const raw=String(token), match=/^(-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)(#?)$/i.exec(raw);
+ if(!match)return raw;
+ const n=Number(match[1]);
+ if(!Number.isFinite(n)||Number.isInteger(n))return raw;
+ const candidate=Number(n.toPrecision(15));
+ return Math.abs(n-candidate)<=Math.abs(n)*Number.EPSILON && Number.isFinite(candidate)
+   ? String(candidate)+match[2] : raw;
+}
 function uncertainty(d,notation='plusminus',show=true){
  if(!d)return '—';const v=String(d.v)+(d.estimated?'#':'');if(!show)return v;if(d.s===null)return notation==='plusminus'?v+' ± ?':v+'(?)';
  const s=String(d.s)+(d.sigmaEstimated?'#':'');if(notation==='plusminus')return v+' ± '+s;
@@ -755,5 +765,47 @@ function popupSettingsURL(route,base,settings){
  u.searchParams.set('evaluation',safe.settings.edition);u.searchParams.set('studioSettings',JSON.stringify(safe.settings));return {url:u.href,privateSource:safe.privateSource};
 }
 
-return Object.freeze({pairingRequirements,physicalColumn,weightSummary,scientificCohort,tableDelimiter,axisRangeGroups,rangeLimits,migrateAxisRangeSettings,migrateStudioChainSettings,figureFormatFields,validateFigureFormat,figureFormatText,readFigureFormat,figureRecipe,chainDelimited,chainAxes,chainState,prepareChain,prepareXY,chainExportRows,columnParts,columnCaption,nuclearPairs,nuclearPlane,validNuclearIdentity,plotIntegerColumn,defaultPlotAxes,histogramMetrics,histogramHeight,reorderPrepared,wallPosition,wallDomains,integerColumn,axisTicks,binAxis,numericGate,filterRecords,classIndex,colourMapping,mappedColor,classColour,applyClassGate,enabledPlanes,projectToPlane,publicStudioSource,sanitizePopupSettings,popupSettingsURL,finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,cssColourHex,nearest,uncertainty,compactUncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
+// Read-only reference display: align only identical quantities and compatible units.
+function referenceUnitFactor(from,to){
+ const a=String(from||''),b=String(to||'');if(a===b)return 1;
+ const m=/^(eV|keV|MeV)(\/nucleon)?$/;
+ const x=m.exec(a),y=m.exec(b),f={eV:1,keV:1000,MeV:1000000};
+ return x&&y&&x[2]===y[2]?f[x[1]]/f[y[1]]:null;
+}
+function referenceAxisMapping(primary,reference,keys,aliases={},explicit=''){
+ const norm=s=>String(s??'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,'');
+ const canonical=s=>({massexcess:'me',atomicmass:'atomic',neutralatomicmass:'atomic',bindingenergy:'be',bindingenergypernucleon:'bea',dvpn:'vpn',excitationenergy:'ex',half_life:'half_life_s',halflife:'half_life_s'})[norm(s)]||norm(s);
+ const identity=(s,r)=>[r.key,columnParts(r.label,r.unit).name,aliases[r.key],aliases[r.key.toUpperCase()]].filter(Boolean).some(x=>canonical(x)===canonical(s));
+ const declared=[...new Set((primary.rows||[]).map(r=>String(r.quantity||'').trim()).filter(Boolean).map(canonical))],mapped=[];
+ for(const k of [...new Set(keys.filter(Boolean))]){
+  const p=primary.columns.find(c=>c.key===k);if(!p)return null;
+  const name=columnParts(p.label,p.unit).name,gen=norm(name)==='value';
+  let matches;
+  if(gen){
+   if(declared.length>1||declared.length===1&&(primary.rows||[]).some(r=>!String(r.quantity||'').trim())&&!primary.observableLabel&&!explicit)return null;
+   const d=declared[0]||primary.pairingQuantity||primary.observableLabel||explicit;
+   if(!d)return null;
+   matches=reference.filter(r=>identity(d,r));
+  }else{
+   matches=reference.filter(r=>r.key===k);
+   if(!matches.length)matches=reference.filter(r=>identity(name,r));
+  }
+  matches=matches.map(r=>({target:k,source:r.key,factor:referenceUnitFactor(r.unit,p.unit)})).filter(r=>r.factor!==null);
+  if(matches.length!==1)return null;mapped.push(matches[0]);
+ }
+ return mapped;
+}
+function referenceRows(rows,mapping,id){
+ if(!mapping)return [];
+ return rows.map(r=>{
+  const values=Object.create(null);
+  for(const {target,source,factor} of mapping){
+   const d=field(r,source);if(!d){values[target]=null;continue;}
+   const q={...d,v:d.v*factor,s:d.s===null||d.s===undefined?null:d.s*factor};
+   if(factor!==1){delete q.rawV;delete q.rawS;}values[target]=q;
+  }
+  return {...r,id:'reference:'+id+':'+r.id,originalId:r.id,referenceLayer:id,values};
+ });
+}
+return Object.freeze({referenceUnitFactor,referenceAxisMapping,referenceRows,pairingRequirements,physicalColumn,weightSummary,scientificCohort,tableDelimiter,axisRangeGroups,rangeLimits,migrateAxisRangeSettings,migrateStudioChainSettings,figureFormatFields,validateFigureFormat,figureFormatText,readFigureFormat,figureRecipe,chainDelimited,chainAxes,chainState,prepareChain,prepareXY,chainExportRows,columnParts,columnCaption,nuclearPairs,nuclearPlane,validNuclearIdentity,plotIntegerColumn,defaultPlotAxes,histogramMetrics,histogramHeight,reorderPrepared,wallPosition,wallDomains,integerColumn,axisTicks,binAxis,numericGate,filterRecords,classIndex,colourMapping,mappedColor,classColour,applyClassGate,enabledPlanes,projectToPlane,publicStudioSource,sanitizePopupSettings,popupSettingsURL,finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,cssColourHex,nearest,chainDisplay,uncertainty,compactUncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
 });

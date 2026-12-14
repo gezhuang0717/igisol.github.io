@@ -87,16 +87,18 @@
     if(visible||recording){draw();recordingCaption();}requestAnimationFrame(loop);
   }
 
-  cv.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY, yaw, pitch]; cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener("pointermove", e => { if (drag) { yaw = drag[2] + (e.clientX - drag[0]) * 0.01; pitch = Math.max(-1.5, Math.min(1.5, drag[3] + (e.clientY - drag[1]) * 0.01)); } });
-  cv.addEventListener("pointerup", () => { drag = null; });
-  cv.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.max(0.5, Math.min(3, zoom * (e.deltaY < 0 ? 1.1 : 0.9))); }, { passive: false });
+  cv.addEventListener("pointerdown", e => { if (drag) return; drag = [e.clientX, e.clientY, yaw, pitch, e.pointerId]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", e => { if (drag && drag[4] === e.pointerId) { yaw = drag[2] + (e.clientX - drag[0]) * 0.01; pitch = Math.max(-Math.PI/2, Math.min(Math.PI/2, drag[3] + (e.clientY - drag[1]) * 0.01)); } });
+  for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    cv.addEventListener(event, e => { if (drag?.[4] === e.pointerId) drag = null; });
+  }
+  cv.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.max(0.5, Math.min(3, zoom * (e.deltaY < 0 ? 1.1 : e.deltaY > 0 ? 1 / 1.1 : 1))); }, { passive: false });
   root.addEventListener("click", e => {
     const a = e.target.closest("[data-act]")?.dataset.act; if (!a) return;
     if (a === "pulse") begin("pulse");
     if (a === "dipole") begin("dipole");
     if (a === "reset") { yaw = 0.6; pitch = 0.35; zoom = 1; }
-    if (a === "top") { pitch = 1.5; q("auto").checked = false; }
+    if (a === "top") { pitch = Math.PI / 2; q("auto").checked = false; }
     if (a === "side") { pitch = 0; q("auto").checked = false; }
     if (a === "iso") { pitch = 0.35; yaw = 0.6; }
     if (a === "png" && window.zgExport) {            /* 3× resolution still */

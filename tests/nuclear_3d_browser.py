@@ -76,8 +76,64 @@ def receipt(page, action):
     assert d.failure() is None
     return Path(d.path()).read_bytes()
 
+def run_reference_audit(browser):
+    context=browser.new_context(viewport={"width":1200,"height":920},accept_downloads=True,service_workers="block")
+    if args.built:context.route("**/*",serve)
+    page=context.new_page();errors=[]
+    page.on("pageerror",lambda e:errors.append(str(e)))
+    try:
+        page.goto(base+"lab/",wait_until="domcontentloaded",timeout=90000)
+        page.wait_for_function("document.querySelector('[data-nuclide-chart]')?.dataset.chartReady==='true'",timeout=120000)
+        studio=page.locator("[data-nc-studio]")
+        if not studio.evaluate("(e)=>e.open"):studio.locator("summary").first.click()
+        ready(page,source="ame")
+        def reveal(selector):
+            q=studio.locator(selector);q.evaluate("(e)=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
+            return q
+        loc=lambda n:reveal("[data-studio="+n+"]")
+        action=lambda n:reveal("[data-studio-action="+n+"]")
+        raw="Z,N,A,nuclide,state,quantity,value,sigma,unit,source_kind\n50,70,120,120Sn,g,s2n,12000,20,keV,hypothetical\n50,72,122,122Sn,g,s2n,11000,30,keV,hypothetical\n"
+        loc("local-text").fill(raw);old=revision(studio);action("apply-local").click()
+        ready(page,2,source="local",after=old)
+        for k,val in [("x","c1"),("y","c0"),("z","c6")]:
+            if loc(k).input_value()!=val:
+                old=revision(studio);loc(k).select_option(val);ready(page,2,source="local",after=old)
+        loc("mode").select_option("scatter");loc("plane").select_option("3d")
+        ready(page,2,source="local",mode="scatter",plane="3d")
+        original=receipt(page,action("csv"))
+        ref=reveal("[data-reference-check=ame]");old=revision(studio);ref.check()
+        ready(page,2,source="local",after=old)
+        canvas=studio.locator("[data-studio-canvas='0']")
+        page.wait_for_function("()=>JSON.parse(document.querySelector('[data-studio-canvas=\"0\"]').dataset.referenceLayers||'[]').some(x=>x.id==='ame'&&x.points>0&&x.colour==='#9ca3af')",timeout=60000)
+        assert receipt(page,action("csv"))==original
+        data=receipt(page,action("reference-download-csv"))
+        refs=list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"))))
+        assert refs and all(r["reference_layer"]=="ame" and r["z_unit"]=="keV" for r in refs)
+        page.wait_for_function("document.querySelector('[data-reference-check=\"model:frdm2012\"]')!==null",timeout=60000)
+        frdm=reveal('[data-reference-check="model:frdm2012"]');old=revision(studio);frdm.check()
+        ready(page,2,source="local",after=old)
+        page.wait_for_function("()=>{const a=JSON.parse(document.querySelector('[data-studio-canvas=\"0\"]').dataset.referenceLayers||'[]');return a.some(x=>x.id==='ame'&&x.points>0)&&a.some(x=>x.id==='model:frdm2012'&&x.points>0)}",timeout=60000)
+        assert receipt(page,action("csv"))==original
+        evidence=Path(os.environ.get("STUDIO_EVIDENCE_DIR","studio-ui-evidence"));evidence.mkdir(parents=True,exist_ok=True)
+        canvas.screenshot(path=str(evidence/("reference-layers-"+args.browser+".png")))
+        old=revision(studio);frdm.uncheck();ready(page,2,source="local",after=old)
+        old=revision(studio);ref.uncheck();ready(page,2,source="local",after=old)
+        assert json.loads(canvas.get_attribute("data-reference-layers"))==[]
+        assert receipt(page,action("csv"))==original
+        action("open-mass-editor").click()
+        fields=studio.locator("[data-mass-row-editor]");fields.evaluate("(e)=>e.open=true")
+        fields.locator("[data-mass-row-field=value]").fill("-57247.859")
+        fields.locator("[data-mass-row-field=sigma]").fill("32")
+        action("upsert-mass-row").click()
+        assert "100Sn" in loc("mass-input-text").input_value()
+        assert "hypothetical" in loc("mass-input-text").input_value()
+        assert not errors,errors
+        print("PASS R13.3 reference checkboxes, simultaneous AME/model geometry, unchanged primary CSV, separate reference CSV, mass row draft",args.browser,flush=True)
+    finally:context.close()
+
 with sync_playwright() as pw:
     browser=getattr(pw,args.browser).launch(**({"executable_path":str(args.browser_executable)} if args.browser_executable else {}))
+    run_reference_audit(browser)
     from nuclear_3d_action_browser import run_action_audit
     run_action_audit(browser, base, serve if args.built else None, ready, browser_name=args.browser)
     if args.actions_only:
