@@ -67,6 +67,187 @@
       ]
     },
     {
+      "date": "2026-12-14",
+      "type": "job",
+      "title": "Constrain nuclear structure with exclusive vector meson photoproduction in ultraperipheral AA collisions at LHCb — IJCLab, Orsay",
+      "summary": "Europe · deadline 2027-04-30 · PHD. DOCTORAL POSITION - YEAR (Oct. 2027 - Oct. 2030) LHCb group IJCLab Orsay (CNRS/IN2P3, Université Paris-Saclay) Review of applications will begin immediately, deadline for application 30/04/2027 Thesis title : Constrain nuclear structure with…",
+      "url": "https://inspirehep.net/jobs/3241795",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-14",
+      "deadline": "2027-04-30",
+      "collected_at": "2026-12-14",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "news",
+      "title": "The Dawn of Nuclear Timekeeping",
+      "summary": "Author(s): Sandro Kraemer This year, three teams have demonstrated the first working nuclear clocks, establishing a new platform for precision timekeeping and tests of fundamental physics. [Physics 19, 172] Published Mon Dec 14, 2026",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.172",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-14",
+      "collected_at": "2026-12-14",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "news",
+      "title": "Light changes the color of ultrathin metal surfaces by shifting nanoscale gaps",
+      "summary": "Researchers have discovered a new way to produce structural colors using plasmonic surfaces. These ultrathin surfaces contain nanoscale metal structures that interact with light. Until now, their optical properties have typically been fixed during fabrication. The findings are…",
+      "url": "https://phys.org/news/2026-12-ultrathin-metal-surfaces-shifting-nanoscale.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-14",
+      "collected_at": "2026-12-14",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "news",
+      "title": "Beyond distance: What else shapes energy transfer between fluorescent proteins?",
+      "summary": "When two people talk, proximity helps, but facing each other can make communication even easier. The same may be true for molecules. A new study led by Osaka Metropolitan University has found that how two fluorescent proteins are arranged can change how efficiently they…",
+      "url": "https://phys.org/news/2026-12-distance-energy-fluorescent-proteins.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-14",
+      "collected_at": "2026-12-14",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "news",
+      "title": "Reconfigurable photonic device uses light to reprogram its own optical state",
+      "summary": "Modern photonic chips manipulate light in much the same way that electronic circuits manipulate electricity. But once manufactured, many of their properties are fixed, and tuning them often requires a constant electrical or heat input. As integrated photonic circuit technology…",
+      "url": "https://phys.org/news/2026-12-reconfigurable-photonic-device-reprogram-optical.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-14",
+      "collected_at": "2026-12-14",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "news",
+      "title": "Slime mold rhythms offer clues to how it tackles complex problems without a nervous system",
+      "summary": "More than eight decades ago, Japanese biologist Noburo Kamiya investigated the rhythmic movement of protoplasm within the slime mold Physarum polycephalum. What followed was a beautiful chain of discoveries by a squad of \"slime mold senseis\" and their coworkers about this…",
+      "url": "https://phys.org/news/2026-12-slime-mold-rhythms-clues-tackles.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-14",
+      "collected_at": "2026-12-14",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "news",
+      "title": "Topological vortices in bulk piezoelectric crystals created for the first time",
+      "summary": "A research team at The Hong Kong Polytechnic University (PolyU) has revealed for the first time the existence of topological vortices inside bulk piezoelectric crystals and successfully engineered these microstructures to substantially boost the materials' electromechanical…",
+      "url": "https://phys.org/news/2026-12-topological-vortices-bulk-piezoelectric-crystals.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-14",
+      "collected_at": "2026-12-14",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "paper",
+      "title": "Exploring the shell structure of trapped superfluid gases",
+      "summary": "Author(s): Georgios Palkanoglou, Ryan Curry, and Stefano Gandolfi We provide quantum Monte Carlo calculations of a two-component Fermi system with an attractive interaction, confined in a harmonic trap. We investigate the role of the interaction's scattering length and…",
+      "url": "http://link.aps.org/doi/10.1103/555k-9p7v",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-14",
+      "collected_at": "2026-12-14",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "paper",
+      "title": "Equilibrium shapes of hot superheavy nuclei governed by a Jahn-Teller effect mechanism",
+      "summary": "Author(s): A. Rahmatinejad, T. M. Shneidman, G. G. Adamian, N. V. Antonenko, P. Jachimowicz, and M. Kowal Superheavy nuclei owe their existence to quantum shell effects, which stabilize them against fission. Near the predicted closed shells, the most stable shape is close to a…",
+      "url": "http://link.aps.org/doi/10.1103/6dc4-ptxl",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-14",
+      "collected_at": "2026-12-14",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "news",
+      "title": "20,000 ²³Mg⁺ ions trapped in MORA",
+      "summary": "A production test carried out between 12 and 14 September at the University of Jyväskylä has, for the first time, achieved a number of trapped ²³Mg⁺ ions compatible with the measurement of the D correlation by the MORA experiment, at a precision of 5×10⁻⁴. This campaign paves…",
+      "url": "https://www.ganil-spiral2.eu/2026/12/10/20000-%c2%b2%c2%b3mg%e2%81%ba-ions-trapped-in-mora/",
+      "source": "GANIL news",
+      "tags": [
+        "facility"
+      ],
+      "lang": "en",
+      "published": "2026-12-10",
+      "collected_at": "2026-12-14",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "news",
+      "title": "Probing the “island of inversion”: a new map of proton–neutron interactions in the potassium-47 nucleus",
+      "summary": "An international team led by the University of Surrey (UK) and the LPC Caen (CNRS-ENSICAEN,Université de Caen Normandie, France) has published in Physical Review C a study that maps, with unprecedented detail, how a single proton interacts with the neutrons of an exotic atomic…",
+      "url": "https://www.ganil-spiral2.eu/2026/12/03/probing-the-island-of-inversion-a-new-map-of-proton-neutron-interactions-in-the-potassium-47-nucleus/",
+      "source": "GANIL news",
+      "tags": [
+        "facility"
+      ],
+      "lang": "en",
+      "published": "2026-12-03",
+      "collected_at": "2026-12-14",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "news",
+      "title": "Can Nuclear Science Help Flood-hit Nepal Find Clean Water?",
+      "url": "http://www.iaea.org/newscenter/multimedia/videos/can-nuclear-science-help-flood-hit-nepal-find-clean-water",
+      "source": "IAEA — nuclear science news",
+      "tags": [
+        "facility"
+      ],
+      "lang": "en",
+      "collected_at": "2026-12-14",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-12-13",
       "type": "news",
       "title": "Integrated quantum memory crosses the 90% efficiency benchmark",
@@ -14404,37 +14585,37 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-14T09:23:48+00:00",
+    "checked_at": "2026-12-14T22:16:42+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
         "status": "PASS",
         "matched": 1,
-        "new": 1
+        "new": 0
       },
       {
         "source": "arXiv — nuclear masses, Q-values & astrophysics",
         "status": "PASS",
         "matched": 1,
-        "new": 1
+        "new": 0
       },
       {
         "source": "INSPIRE-HEP Jobs — nuclear physics",
         "status": "PASS",
-        "matched": 4,
-        "new": 0
+        "matched": 5,
+        "new": 1
       },
       {
         "source": "APS Physics — news",
         "status": "PASS",
-        "matched": 23,
-        "new": 0
+        "matched": 22,
+        "new": 1
       },
       {
         "source": "Phys.org — nuclear physics",
         "status": "PASS",
         "matched": 30,
-        "new": 0
+        "new": 5
       },
       {
         "source": "Physical Review Letters — Nuclear Physics",
@@ -14451,8 +14632,8 @@
       {
         "source": "Physical Review C",
         "status": "PASS",
-        "matched": 13,
-        "new": 0
+        "matched": 15,
+        "new": 2
       },
       {
         "source": "Nature Physics",
@@ -14470,7 +14651,7 @@
         "source": "GANIL news",
         "status": "PASS",
         "matched": 10,
-        "new": 0
+        "new": 2
       },
       {
         "source": "ECT* news & workshops",
@@ -14480,8 +14661,8 @@
       {
         "source": "IAEA — nuclear science news",
         "status": "PASS",
-        "matched": 1,
-        "new": 0
+        "matched": 2,
+        "new": 1
       },
       {
         "source": "Ion Traps Newsletter (iontraps.net)",

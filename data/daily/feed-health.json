@@ -1,35 +1,35 @@
 {
-  "checked_at": "2026-12-14T09:23:48+00:00",
+  "checked_at": "2026-12-14T22:16:42+00:00",
   "feeds": [
     {
       "source": "arXiv — ion traps & mass spectrometry",
       "status": "PASS",
       "matched": 1,
-      "new": 1
+      "new": 0
     },
     {
       "source": "arXiv — nuclear masses, Q-values & astrophysics",
       "status": "PASS",
       "matched": 1,
-      "new": 1
+      "new": 0
     },
     {
       "source": "INSPIRE-HEP Jobs — nuclear physics",
       "status": "PASS",
-      "matched": 4,
-      "new": 0
+      "matched": 5,
+      "new": 1
     },
     {
       "source": "APS Physics — news",
       "status": "PASS",
-      "matched": 23,
-      "new": 0
+      "matched": 22,
+      "new": 1
     },
     {
       "source": "Phys.org — nuclear physics",
       "status": "PASS",
       "matched": 30,
-      "new": 0
+      "new": 5
     },
     {
       "source": "Physical Review Letters — Nuclear Physics",
@@ -46,8 +46,8 @@
     {
       "source": "Physical Review C",
       "status": "PASS",
-      "matched": 13,
-      "new": 0
+      "matched": 15,
+      "new": 2
     },
     {
       "source": "Nature Physics",
@@ -65,7 +65,7 @@
       "source": "GANIL news",
       "status": "PASS",
       "matched": 10,
-      "new": 0
+      "new": 2
     },
     {
       "source": "ECT* news & workshops",
@@ -75,8 +75,8 @@
     {
       "source": "IAEA — nuclear science news",
       "status": "PASS",
-      "matched": 1,
-      "new": 0
+      "matched": 2,
+      "new": 1
     },
     {
       "source": "Ion Traps Newsletter (iontraps.net)",
