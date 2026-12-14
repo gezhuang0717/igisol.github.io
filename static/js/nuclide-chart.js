@@ -111,7 +111,14 @@
   function precisionControlHTML(){
     return '<label class="nc-precision-toggle"><input type="checkbox" data-nc-precision-toggle'+(precisionRounded?' checked':'')+(!precisionTables?' disabled':'')+'> <span data-nc-precision-label>'+escape(precisionLabelsUI[0])+'</span></label> <small class="zg-muted" data-nc-precision-status></small>';
   }
+  function ensureMainPrecisionControl(){
+    const bar=root.querySelector('.nc-bar');if(!bar)return;
+    let label=bar.querySelector('.nc-precision-toggle');
+    if(!label){const slot=document.createElement('span');slot.innerHTML=precisionControlHTML();const edition=bar.querySelector('[name="nc-edition"]')?.closest('label');if(edition)edition.after(slot);else bar.prepend(slot);label=slot.querySelector('.nc-precision-toggle');}
+    if(label){label.hidden=false;label.style.display='inline-flex';label.style.alignItems='center';label.style.gap='.35rem';}
+  }
   function syncPrecisionControls(){
+    ensureMainPrecisionControl();
     const available=!!precisionTables;
     root.querySelectorAll('[data-nc-precision-toggle]').forEach(x=>{x.checked=precisionRounded;x.disabled=!available;});
     root.querySelectorAll('[data-nc-precision-label]').forEach(x=>{x.textContent=precisionLabelsUI[0];});
@@ -366,7 +373,7 @@
   /* discrete classes with a fixed legend (ground-state spin, mass precision, model deviation), parity filters and view options */
   const CL = window.ZGChartClasses, WHITE = "#ffffff";
   let emptyColour = "#e5e7eb", zpar = "all", npar = "all", isoMark = false;
-  let classOn = true, classN = 9, classMethod = "manual", classText = "0.1, 1, 2, 5, 10, 50, 100, 200", classScheme = "default", classState = null, isolateMode = "";  /* initial precision scale in physical keV */
+  let classOn = false, classN = 9, classMethod = "manual", classText = "0.1, 1, 2, 5, 10, 50, 100, 200", classScheme = "default", classState = null, isolateMode = "";  /* initial precision scale in physical keV */
   const isolate = new Set();
   let syncClassControls = () => {}, syncRangeControls = () => {};
   const syncColourControls = () => { syncClassControls(); syncRangeControls(); };
@@ -2242,7 +2249,7 @@
     if(mode!==next&&(mode==='precb'||next==='precb')){
       const read=()=>({on:classOn,n:classN,method:classMethod,text:classText,scheme:classScheme});
       if(mode==='precb')changeColourMode.precision=read();else changeColourMode.other=read();
-      const p=next==='precb'?(changeColourMode.precision||{on:true,n:9,method:'manual',text:'0.1, 1, 2, 5, 10, 50, 100, 200',scheme:'default'}):(changeColourMode.other||{on:true,n:9,method:'equal',text:'',scheme:'default'});
+      const p=next==='precb'?(changeColourMode.precision||{on:false,n:9,method:'manual',text:'0.1, 1, 2, 5, 10, 50, 100, 200',scheme:'default'}):(changeColourMode.other||{on:false,n:9,method:'equal',text:'',scheme:'default'});
       classOn=p.on;classN=p.n;classMethod=p.method;classText=p.text;classScheme=p.scheme;
       for(const [name,value] of [['nc-class-n',p.n],['nc-class-method',p.method],['nc-class-edges',p.text],['nc-class-scheme',p.scheme]]){
         const el=root.querySelector('[name="'+name+'"]');if(el)el.value=String(value);
@@ -2253,6 +2260,7 @@
     if(mode!=='mine'&&typeof pin!=='undefined'&&pin?.importOnly){pin=null;selectedState=null;showCard(null);}
     if(mode!=='mine'&&typeof hover!=='undefined'&&hover?.importOnly)hover=null;
     manualRange=rangeByQuantity.has(mode)?{...rangeByQuantity.get(mode)}:null;
+    if(manualRange){classOn=false;classState=null;const toggle=root.querySelector('[name="nc-classes"]');if(toggle)toggle.checked=false;}
     isolate.clear();isolateMode="";
     const refresh = () => { memo.clear(); drawLegend(); draw(); syncColourControls(); };
     if (MODES[mode].need && !MOD[modelKey()]) loadModels().then(refresh).catch(modelFailure);
@@ -2293,7 +2301,8 @@
     const q = n => root.querySelector('[name="' + n + '"]'), cOn = q("nc-classes"), cN = q("nc-class-n"), cM = q("nc-class-method"), cE = q("nc-class-edges"), cS = q("nc-class-scheme"), note = root.querySelector(".nc-class-note");
     if (cOn && cN && cM && cE && cS) {
       const sync = syncClassControls = () => {
-        const m = MODES[mode], off = !!m.f || !m.v, on = cOn.checked && !off, manual = cM.value === "manual", official=!!m.precision&&cM.value==="nubase26";
+        const m = MODES[mode], off = !!m.f || !m.v, on = classOn && !off, manual = cM.value === "manual", official=on&&!!m.precision&&cM.value==="nubase26";
+        cOn.checked=classOn&&!off;
         const opt=cM.querySelector?.('option[value="nubase26"]');if(opt)opt.disabled=!m.precision;
         const preset=root.querySelector("[name=nc-precision-preset]");if(preset)preset.disabled=!m.precision;
         cOn.disabled = off; cN.disabled = !on || manual || official; cM.disabled = !on; cE.hidden = !manual&&!official; cE.disabled = !on || !manual; cS.disabled = !on || !!m.div || official;
@@ -2321,8 +2330,8 @@
         return true;
       };
       const apply=()=>{
-        if(!checkManualEdges())return; 
-        classOn=cOn.checked;classN=Math.max(3,Math.min(20,Math.round(Number(cN.value))||9));
+        if(!checkManualEdges()){cOn.checked=classOn;return;} 
+        classOn=cOn.checked;if(classOn){manualRange=null;rangeByQuantity.delete(mode);}classN=Math.max(3,Math.min(20,Math.round(Number(cN.value))||9));
         classMethod=cM.value;classText=cE.value;classScheme=cS.value;
         if(classMethod==="nubase26"&&MODES[mode].precision){classN=7;cN.value="7";}
         if(classMethod==="manual"&&classOn){classN=CL.parseEdges(classText).length+1;cN.value=String(classN);}
@@ -2384,25 +2393,29 @@
       }
     }
     syncRangeControls = syncRange;
+    function disableClassesForRange(){
+      classOn=false;classState=null;isolate.clear();isolateMode='';
+      const c=root.querySelector('[name="nc-classes"]');if(c)c.checked=false;
+    }
     function applyManual() {
       if (chk.disabled || !chk.checked) return;
       minI.disabled = maxI.disabled = false;
       const lo = Number(minI.value), hi = Number(maxI.value);
       if (minI.value === "" || maxI.value === "" || !Number.isFinite(lo) || !Number.isFinite(hi) || !(lo < hi) || (MODES[mode].precision&&lo<0)) { note.textContent = MODES[mode].precision&&lo<0?(T.precision_help||"Precision range must be nonnegative"):T.range_bad; [minI, maxI].forEach(e => { e.setCustomValidity(T.range_bad); e.setAttribute("aria-invalid", "true"); }); return; }
-      clearValidity(); manualRange={lo,hi};rangeByQuantity.set(mode,{lo,hi});
+      clearValidity(); disableClassesForRange();manualRange={lo,hi};rangeByQuantity.set(mode,{lo,hi});
       syncRange();redraw();syncClassControls();
     }
     chk.onchange=()=>{if(!chk.checked){manualRange=null;rangeByQuantity.delete(mode);syncRange();redraw();}
       else applyManual();};
     minI.oninput = maxI.oninput = applyManual;
     const dataRange = full => {   /* full: the true minimum and maximum; otherwise the 2–98 % window that ignores a few outliers */
-      const m = MODES[mode], vals = []; if (m.f) return;
+      const m = MODES[mode], vals = []; if (m.f||!m.v||officialPrecision()) return;
       for (const r of allRows()) { if (!pass(r)) continue; const v = m.v(r); if (v != null && Number.isFinite(v)) vals.push(v); }
       const rr = full ? UD.range(vals) : UD.robustRange(vals); if (!rr) { note.textContent = T.mine_empty || "no values"; return; }
       let [lo, hi] = rr; if (hi === lo) { lo -= 0.5; hi += 0.5; }
       if(m.precision)lo=Math.max(0,lo);
       if (m.div && !full) { const a = Math.max(Math.abs(lo), Math.abs(hi)); lo = -a; hi = a; }
-      manualRange={lo,hi};rangeByQuantity.set(mode,{lo,hi});
+      disableClassesForRange();manualRange={lo,hi};rangeByQuantity.set(mode,{lo,hi});
       syncRange();redraw();syncClassControls();
     };
     autoB.onclick=()=>dataRange(false);if(fullB)fullB.onclick=()=>dataRange(true);
