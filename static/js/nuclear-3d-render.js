@@ -127,6 +127,10 @@ function measuredTickDomain(display,observed,scale='linear'){
  return d[1]>d[0]?d:display;
 }
 function includeBound(d,v){if(finite(v)){d[0]=Math.min(d[0],v);d[1]=Math.max(d[1],v);}}
+function axisTitleAnchor(start,end,position='middle'){
+ const f=position==='start'?0:position==='end'?1:.5;
+ return start+(end-start)*f;
+}
 function buildChain(chain,opt={},width=960,height=460){
  const primary=chain,refChains=(opt.referenceChains||[]).filter(l=>l.chain?.points?.length),primaryIndex=new Map(primary.series.map((s,i)=>[s.id,i]));
  if(refChains.length){
@@ -152,7 +156,7 @@ function buildChain(chain,opt={},width=960,height=460){
  const xCoord=p=>finite(p.xDisplay)?p.xDisplay:p.x;
  let top=12;
  if(opt.titleVisible!==false)for(const l of wrapText(title,w-24,font+1,Number.MAX_SAFE_INTEGER)){top+=font*1.55;text(w/2,top,l,'center',{size:font+1,kind:'title'});}
- for(const l of wrapText(caption,w-24,font,Number.MAX_SAFE_INTEGER)){top+=font*1.5;text(12,top,l,'left',{kind:'axisName'});}
+ if(opt.axisTitlePosition!=='hidden')for(const l of wrapText(caption,w-24,font,Number.MAX_SAFE_INTEGER)){top+=font*1.5;const pos=opt.axisTitlePosition||'auto';text(pos==='middle'?w/2:pos==='end'?w-12:12,top,l,pos==='middle'?'center':pos==='end'?'right':'left',{kind:'axisName'});}
  const empty=!chain.points.length||chain.domains.some(d=>!d);
  if(empty){rect(0,0,w,h,bg);const cover=shapes.pop();shapes.unshift(cover);text(w/2,h/2,opt.emptyText||'No matching nuclear records','center',{kind:'empty'});return r;}
  // Keep domains stable when series/legend/error bars are hidden. Include valid
@@ -186,7 +190,7 @@ function buildChain(chain,opt={},width=960,height=460){
  for(const t of xt){const x=px(t.value);if(opt.grid!==false)line([x,f.y],[x,f.y+f.h],grid,{sw:.7});}
  for(const t of endpointsFirst(yt))tick(f.x-7,py(t.value)+font*.30,t,'right','y');
  for(const t of endpointsFirst(xt))tick(px(t.value),f.y+f.h+font*1.45,t,'center','x');
- if(opt.axes!==false){rect(f.x,f.y,f.w,f.h,'none',ink);for(const [i,l] of xLines.entries())text(f.x+f.w/2,f.y+f.h+font*(2.9+1.3*i),l,'center',{kind:'axisName'});}
+ if(opt.axes!==false){rect(f.x,f.y,f.w,f.h,'none',ink);if(opt.axisTitlePosition!=='hidden')for(const [i,l] of xLines.entries()){const pos=opt.axisTitlePosition;text(axisTitleAnchor(f.x,f.x+f.w,pos),f.y+f.h+font*(2.9+1.3*i),l,pos==='start'?'left':pos==='end'?'right':'center',{kind:'axisName'});}}
  for(const [i,s] of chain.series.entries()){
   const st=series[i];if(!st.visible)continue;
   if(st.referenceStyle?(st.referenceStyle.mode!=='points'&&(st.referenceStyle.mode!=='auto'||chain.type!=='xy')):opt.connect!==false)for(const [a,b] of s.segments){line([px(xCoord(a)),py(a.y)],[px(xCoord(b)),py(b.y)],st.colour,{clip:true,kind:st.referenceStyle?'referenceCurve':'chainSegment',seriesId:s.id,opacity:st.referenceStyle?.opacity??1});if(!st.referenceStyle)r.segments++;}
@@ -342,6 +346,9 @@ function build(prep,opt={},width=960,height=560){
  const legendReserve=(opt.legend!==false?style.font*5.25+14:8)+symbolReserve;
  const frame={x:Math.max(8,pad),y:top+pad,w:Math.max(20,w-2*Math.max(8,pad)),h:Math.max(30,h-top-legendReserve-2*pad)};
  r.layout={frame,margin,headerBottom:top,legendReserve};
+ const titlePos=opt.axisTitlePosition||'auto';
+ const horizontalTitle=(caption,x0,x1,y,i)=>{if(titlePos==='hidden')return;wrapText(caption,Math.max(40,x1-x0),style.font,2).forEach((s,k)=>text(axisTitleAnchor(x0,x1,titlePos),y+k*style.font*1.4,s,titlePos==='start'?'left':titlePos==='end'?'right':'center',style.font,ink,'axisName',{axis:i}));};
+ const verticalTitle=(caption,x,y0,y1,i)=>{if(titlePos==='hidden')return;const xx=titlePos==='auto'?x:x+8;const lines=wrapText(caption,Math.max(40,w-xx-12),style.font,2);const y=titlePos==='auto'?y1-style.font*.7:axisTitleAnchor(y0-style.font*1.6,y1+style.font*1.8,titlePos);lines.forEach((s,k)=>{for(const dy of [0,style.font*1.5,-style.font*1.5,style.font*3])if(text(xx,y+(titlePos==='auto'?-1:1)*k*style.font*1.4+dy,s,'left',style.font,ink,'axisName',{axis:i,halo:bg}))break;});};
  const tick=(x,y,t,align,i,size=style.font-1)=>opt.tickLabels!==false&&text(x,y,t.label,align,size,ink,'axisTick',{axis:i,integer:i==='count'||!!discrete[i],raw:t.raw});
  const ticks=(d,i,count=5)=>{const scale=i==='count'?'linear':i==='height'?heightScale:scales[i];return C.axisTicks(raw2D&&Number.isInteger(i)?measuredTickDomain(d,observed[i],scale):d,scale,i==='count'||!!discrete[i],count);};
  const binNote=(axes,arr)=>arr.some(b=>Object.values(b).some(v=>typeof v==='string'&&v.startsWith('integer-')))?' · Integer-aligned bins; actual widths and edges in bin table':' · Uniform bins in displayed axis coordinates';
@@ -522,8 +529,8 @@ function build(prep,opt={},width=960,height=560){
    if(opt.axes!==false){for(const t of ticks(d,histAxis,w<500?4:6))tick(px(t.value),y0+style.font*1.5,t,'center',histAxis);
     for(const t of ticks([0,max],'count',5)){if(opt.grid!==false)line([x0,py(t.value)],[x1,py(t.value)],grid,1,.55);tick(x0-8,py(t.value)+style.font*.3,t,'right','count');}
     line([x0,y0],[x1,y0],ink);line([x0,y0],[x0,y1],ink);
-    wrapText(unitLabel(histAxis),w-20,style.font,2).forEach((s,i)=>text((x0+x1)/2,y0+style.font*(3+i*1.4),s));
-    text(x0,y1-style.font*.7,opt.countLabel||'Count','left');}
+    horizontalTitle(unitLabel(histAxis),x0,x1,y0+style.font*3,histAxis);
+    verticalTitle(opt.countLabel||'Count',x0,y0,y1,'count');}
    legend([0,max],opt.countLabel||'Count',true);r.rendered=bins.filter(b=>b.count).length;r.note='Histogram of complete filtered XYZ rows'+binNote([histAxis],bins);return r;
   }
   const [i,j]=axisPair,k=[0,1,2].find(x=>x!==i&&x!==j),bx=C.binAxis(pt,domains[i],binN,i,{mode:binOptions.mode,integer:discrete[i],scale:scales[i]}),by=C.binAxis(pt,domains[j],binN,j,{mode:binOptions.mode,integer:discrete[j],scale:scales[j]}),d0=bx.domain,d1=by.domain,bins=C.bins2D(pt,domains,binN,binN,[i,j],opt.weightKey||'',binOptions),metric=({'heat-value':'value','heat-weighted':'weightedMean','heat-mean':'mean','heat-median':'median','heat-min':'min','heat-max':'max','heat-std':'std','heat-sum':'sum'})[mode]||'count',cv=b=>independentColour?b.colour_value:b[metric],cd=independentColour?C.extent(bins.map(cv)):metric==='count'?[0,Math.max(1,...bins.map(b=>b.count))]:C.extent(bins.map(cv)),map=mapFor(bins.map(cv),cd),cellColour=b=>map?C.mappedColor(cv(b),map,style.palette):C.color(cv(b),cd,style.palette);
@@ -537,8 +544,8 @@ function build(prep,opt={},width=960,height=560){
   if(opt.axes!==false){for(const t of ticks(d0,i,w<500?4:6))tick(px(t.value),y0+style.font*1.5,t,'center',i);
    for(const t of ticks(d1,j,5))tick(x0-8,py(t.value)+style.font*.3,t,'right',j);
    rect(x0,y1,x1-x0,y0-y1,'none',ink);
-   wrapText(unitLabel(i),w-20,style.font,2).forEach((s,k)=>text((x0+x1)/2,y0+style.font*(3+k*1.4),s));
-   wrapText(unitLabel(j),w-20,style.font,2).forEach((s,k)=>text(x0,y1-style.font*(.8+k*1.4),s,'left'));}
+   horizontalTitle(unitLabel(i),x0,x1,y0+style.font*3,i);
+   verticalTitle(unitLabel(j),x0,y0,y1,j);}
   // A binned cell is not a nuclide. Optional overlays are exact row coordinates, drawn as rings, not aggregated values.
   guide2D(i,j,d0,d1,(x,y)=>({x:px(x),y:py(y)}));
   annotation2D(pt.map(p=>({x:px(p.v[i]),y:py(p.v[j]),point:p,radius:Math.max(.5,Math.min(3,style.size,(x1-x0)/(2*bx.count),(y0-y1)/(2*by.count)))})),i,j,k,true);
@@ -577,8 +584,8 @@ function build(prep,opt={},width=960,height=560){
   line(coords(a),coords(px),ink,style.line);line(coords(a),coords(py),ink,style.line);
   for(const t of ticks(dom[i],i,w<500?4:6)){const v=low.slice();v[i]=t.value;const q=P(v),g=v.slice();g[j]=high[j];if(opt.grid!==false)line(coords(q),p2(g),grid,.7,.5);if(q.x>=frame.x&&q.x<=frame.x+frame.w){line(coords(q),[q.x,q.y+4],ink,.8);tick(q.x,q.y+style.font+5,t,'center',i);}}
   for(const t of ticks(dom[j],j,6)){const v=low.slice();v[j]=t.value;const q=P(v),g=v.slice();g[i]=high[i];if(opt.grid!==false)line(coords(q),p2(g),grid,.7,.5);if(q.y>=frame.y&&q.y<=frame.y+frame.h){line(coords(q),[q.x-4,q.y],ink,.8);tick(q.x-7,q.y+style.font*.28,t,'right',j);}}
-  text((a.x+px.x)/2,a.y+style.font*2.5,label(i),'center',style.font,ink,'axisName');
-  text(a.x,py.y-style.font*.7,label(j),'left',style.font,ink,'axisName');
+  horizontalTitle(label(i),a.x,px.x,a.y+style.font*2.5,i);
+  verticalTitle(label(j),a.x,a.y,py.y,j);
  }
  if(!is3){const [i,j]=axisN;guide2D(i,j,dom[i],dom[j],(x,y)=>{const v=low.slice();v[i]=x;v[j]=y;return P(v);});}
  if(opt.axes!==false&&is3){
@@ -591,7 +598,7 @@ function build(prep,opt={},width=960,height=560){
    line(coords(e.pa),coords(e.pb),ink,Math.max(.9,style.line));Object.assign(shapes.at(-1),{kind:'exteriorAxisLine',axis:e.i});
    const size=Math.max(9,style.font-1),align=e.nx>.45?'left':e.nx<-.45?'right':'center';
    const tries=e.i===2?[[e.pb.x+e.nx*10,e.pb.y-8],[e.mx+e.nx*18,e.my],[e.pb.x+e.nx*24,e.pb.y+size]]:[[e.pb.x+e.ux*12+e.nx*11,e.pb.y+e.uy*12+e.ny*11+3],[e.mx+e.nx*28,e.my+e.ny*28+3],[e.pa.x+e.nx*18-e.ux*10,e.pa.y+e.ny*18-e.uy*10+3]];
-   for(const [x,y] of tries){if(text(x,y,label(e.i),align,size,ink,'axisName',{axis:e.i,halo:bg}))break;}
+   if(titlePos!=='hidden'){const f=titlePos==='start'?0:titlePos==='middle'?.5:1;const x=e.pa.x+(e.pb.x-e.pa.x)*f,y=e.pa.y+(e.pb.y-e.pa.y)*f;const positions=titlePos==='auto'?tries:[28,40,52].map(d=>[x+e.nx*d,y+e.ny*d+3]);for(const [x,y] of positions){if(text(x,y,label(e.i),align,size,ink,'axisName',{axis:e.i,halo:bg}))break;}}
   });
   for(const e of projected){
    const i=e.i,axis=histogram&&i===2?(metric==='count'&&heightScale==='linear'?'count':'height'):i;
