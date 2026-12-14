@@ -30,7 +30,42 @@
       "published": "2026-12-13",
       "collected_at": "2026-12-14",
       "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "preprint",
+      "title": "A promising highly charged ion clock based on an orbital crossing in plutonium",
+      "summary": "Anastasia Borschevsky et al. — We propose a highly charged ion optical clock based on the $5f_{5/2}$-$6p_{3/2}$ orbital crossing in Pu$^{11+}$. Using state-of-the-art atomic theory, we predict a narrow clock transition at 1012 nm and a logic transition at 637 nm, and…",
+      "url": "https://arxiv.org/abs/2612.18042v1",
+      "source": "arXiv — ion traps & mass spectrometry",
+      "tags": [
+        "trap"
+      ],
+      "lang": "en",
+      "published": "2026-12-11",
+      "arxiv": "2612.18042v1",
+      "collected_at": "2026-12-14",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "preprint",
+      "title": "Probing the $N=40$ Shell Closure Near $^{60}$Ca with $g_{9/2}$ Particle-Hole Excitations",
+      "summary": "T. J. Gray et al. — A new microsecond isomer in $^{59}_{21}$Sc$_{38}$ has been observed by the decay of three coincident $γ$-ray transitions at the Facility for Rare Isotope Beams (FRIB), and a previously known isomer in $^{58}_{21}$Sc$_{37}$ is reinterpreted using $γ$-$γ$…",
+      "url": "https://arxiv.org/abs/2612.18753v1",
+      "source": "arXiv — nuclear masses, Q-values & astrophysics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-11",
+      "arxiv": "2612.18753v1",
+      "collected_at": "2026-12-14",
+      "verification_status": "feed-collected",
+      "facility_ids": [
+        "frib"
+      ]
     }
   ],
-  "fetched": "2026-12-14T00:34:55+00:00"
+  "fetched": "2026-12-14T09:23:48+00:00"
 }
