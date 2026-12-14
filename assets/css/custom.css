@@ -590,7 +590,7 @@ html.dark .zg-cal-pop{background:#1c1c24;color:#e8e8ef}
    Keep the same link destinations, tab state and scientific controls. */
 .zg-learning-links,.zg-topic-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:1rem;min-width:0;max-width:100%}
 .zg-learning-links>a,.zg-topic-nav>a{display:inline-block;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;border:1px solid rgba(127,127,160,.3);border-radius:8px;padding:.4rem .7rem;line-height:1.4}
-@media screen and (max-width:760px){
+@media screen and (max-width:760px), screen and (max-width:1000px) and (hover:none) and (pointer:coarse){
   :is(.zg-learning-links,.zg-topic-nav,.zg-local-tabs):not([hidden]),
   #rfq-workbench .zg-local-tabs:not([hidden]),#tf-tabs:not([hidden]),#conpt-tabs:not([hidden]){
     display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));align-items:stretch;gap:.5rem;min-width:0;max-width:100%;box-sizing:border-box;
@@ -623,4 +623,10 @@ html.dark .zg-cal-pop{background:#1c1c24;color:#e8e8ef}
   header #menu-wrapper li.group>:is(a,button){display:inline-block;min-height:44px;max-width:100%;box-sizing:border-box;padding:.45rem;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
   header .zg-lang-menu{max-width:min(18rem,calc(100vw - 2rem))}
   header .zg-lang-menu a{min-height:44px;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
+  .dc-bar>button:not([hidden]){min-height:44px;min-width:44px;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
+  .dc-bar .dc-title{min-width:0;flex:1 1 8rem;white-space:normal;overflow-wrap:anywhere}
+  .dc-legend{min-width:0;max-width:100%;margin-inline-start:0;flex-basis:100%}
 }
+
+#menu-wrapper [data-zg-menu-close]{display:inline-flex;min-width:44px;min-height:44px;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+#menu-wrapper [data-zg-menu-close]:focus-visible{outline:2px solid currentColor;outline-offset:3px}

@@ -1,8 +1,8 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "133e37261ab2217e7632354e3ce054b91636a018",
-  "release": "20261214-r13.5.4-integrated-candidate",
+  "canonical_source_commit": "a3bdfe0171896e5f12e02f2e5b7234ffb4a5b31f",
+  "release": "20261214-r13.5.5-phone-menu-and-landscape",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "ef14131f8307a4462d8b91d39c29c381a58a90ed",
     "data/nuclide_chart_labels.yaml": "495ac4a980f7b80c0be67cbe8ec559b12ccee075",
@@ -277,6 +277,9 @@
     "static/js/talk-filters.js": "e1e836318d6cd9301772dbd691f9a2ff9be9900f",
     "layouts/_shortcodes/talks.html": "44cb44677b190d78ea8036bb7a2eedc5b8541906",
     "tests/export_native_format.test.cjs": "b34bec52ca4d994039691c42d3812b2069541fcb",
-    "tests/responsive_navigation_browser.py": "c1c1e8758d792f9ae43e3cbbd7570f2b35abbf65"
+    "tests/responsive_navigation_browser.py": "564b9460756ec3e22d7053d11c90341b8413bc58",
+    "layouts/_partials/header/hybrid.html": "deeca1457a56d40877e154a66471918d41935472",
+    "static/js/site-menu.js": "883786eff6abb1bafa978dd9d001c6242e2f1b69",
+    "static/js/topic-navigation.js": "632f05f953ab014ac024d83775c3fbe085e9316c"
   }
 }

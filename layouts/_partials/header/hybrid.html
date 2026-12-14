@@ -10,8 +10,8 @@
     {{ partial "zg/top-controls.html" . }}
     {{ if or .Site.Menus.main (.Site.Params.enableSearch | default false) }}
       {{/* Hamburger menu */}}
-      <label id="menu-button" for="menu-controller" class="block sm:hidden" tabindex="0" role="button" aria-label="Navigation menu" aria-expanded="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.querySelector('input').click()}" >
-        <input type="checkbox" id="menu-controller" class="hidden" onchange="this.parentNode.setAttribute('aria-expanded',this.checked)" />
+      <label id="menu-button" for="menu-controller" class="block sm:hidden" tabindex="0" role="button" aria-label="{{ index (dict "en" "Navigation menu" "zh" "导航菜单" "zh-hans" "导航菜单" "fi" "Navigointivalikko" "de" "Navigationsmenü" "ja" "ナビゲーションメニュー" "fr" "Menu de navigation") .Language.Lang | default "Navigation menu" }}" aria-expanded="false" aria-controls="menu-wrapper">
+        <input type="checkbox" id="menu-controller" class="hidden" />
         <div class="cursor-pointer hover:text-primary-600 dark:hover:text-primary-400">
           {{ partial "icon.html" "bars" }}
         </div>
@@ -23,7 +23,7 @@
             class="mx-auto flex w-full max-w-7xl list-none flex-col overflow-visible px-6 py-6 text-end sm:px-14 sm:py-10 sm:pt-10 md:px-24 lg:px-32"
           >
             <li class="mb-1">
-              <span class="cursor-pointer hover:text-primary-600 dark:hover:text-primary-400"
+              <span class="cursor-pointer hover:text-primary-600 dark:hover:text-primary-400" data-zg-menu-close role="button" tabindex="0" aria-label="{{ index (dict "en" "Close navigation" "zh" "关闭导航" "zh-hans" "关闭导航" "fi" "Sulje valikko" "de" "Menü schließen" "ja" "メニューを閉じる" "fr" "Fermer le menu") .Language.Lang | default "Close navigation" }}"
                 >{{ partial "icon.html" "xmark" }}</span
               >
             </li>
@@ -97,7 +97,6 @@
                     <a
                       href="{{ .URL }}"
                       title="{{ .Title }}"
-                      onclick="close_menu()"
                       {{ with .Params.rel }}rel="{{ . }}"{{ end }}
                       {{ with .Params.target }}target="{{ . }}"{{ end }}
                       >{{ with .Params.icon }}
@@ -239,3 +238,4 @@
     </div>
   </nav>
 </header>
+<script defer src="{{ "js/site-menu.js" | relURL }}?v={{ readFile "static/js/site-menu.js" | sha256 }}"></script>
