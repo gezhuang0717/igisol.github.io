@@ -51,7 +51,7 @@ function measurement(raw,sigmaRaw=null,basis=''){
 function columnParts(label,unit=''){
  const original=String(label??'').trim(),suffix=/_(sigma|uncertainty)$/i.exec(original);
  let name=suffix?original.slice(0,suffix.index):original;
- const embedded=(/\s*\[([^\]]+)\]\s*$/.exec(name)||/\s*\((keV(?:\/nucleon)?|MeV(?:\/nucleon)?|eV|u|s|ms|ns|µs|μs|us|fm|fm²|b|μN|µN|mrad|rad)\)\s*$/.exec(name));
+ const embedded=(/\s*\[([^\]]+)\]\s*$/.exec(name)||/\s*\((keV(?:\/nucleon)?|MeV(?:\/nucleon)?|eV|u|µu|μu|s|ms|ns|ps|µs|μs|us|min|h|d|fm|fm²|b|μN|µN|mrad|rad)\)\s*$/.exec(name));
  const actual=String(unit||embedded?.[1]||'').trim();
  if(embedded&&embedded[1]===actual)name=name.slice(0,embedded.index).trim();
  if(suffix)name='σ('+name+')';
@@ -767,14 +767,15 @@ function popupSettingsURL(route,base,settings){
 
 // Read-only reference display: align only identical quantities and compatible units.
 function referenceUnitFactor(from,to){
- const a=String(from||''),b=String(to||'');if(a===b)return 1;
- const m=/^(eV|keV|MeV)(\/nucleon)?$/;
- const x=m.exec(a),y=m.exec(b),f={eV:1,keV:1000,MeV:1000000};
- return x&&y&&x[2]===y[2]?f[x[1]]/f[y[1]]:null;
+ const normalize=u=>String(u??'').trim().replace(/[µμ]/g,'u');
+ const a=normalize(from),b=normalize(to);if(a===b)return 1;
+ const groups=[{eV:1,keV:1e3,MeV:1e6},{'eV/nucleon':1,'keV/nucleon':1e3,'MeV/nucleon':1e6},{s:1,ms:1e-3,us:1e-6,ns:1e-9,ps:1e-12,min:60,h:3600,d:86400},{u:1,uu:1e-6}];
+ for(const g of groups)if(Object.hasOwn(g,a)&&Object.hasOwn(g,b))return g[a]/g[b];
+ return null;
 }
 function referenceAxisMapping(primary,reference,keys,aliases={},explicit=''){
  const norm=s=>String(s??'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,'');
- const canonical=s=>({massexcess:'me',atomicmass:'atomic',neutralatomicmass:'atomic',bindingenergy:'be',bindingenergypernucleon:'bea',dvpn:'vpn',excitationenergy:'ex',half_life:'half_life_s',halflife:'half_life_s'})[norm(s)]||norm(s);
+ const canonical=s=>({massexcess:'me',atomicmass:'atomic',neutralatomicmass:'atomic',bindingenergy:'be',bindingenergypernucleon:'bea',dvpn:'vpn',excitationenergy:'ex',half_life:'half_life_s',halflife:'half_life_s','half-life':'half_life_s'})[norm(s)]||norm(s);
  const identity=(s,r)=>[r.key,columnParts(r.label,r.unit).name,aliases[r.key],aliases[r.key.toUpperCase()]].filter(Boolean).some(x=>canonical(x)===canonical(s));
  const declared=[...new Set((primary.rows||[]).map(r=>String(r.quantity||'').trim()).filter(Boolean).map(canonical))],mapped=[];
  for(const k of [...new Set(keys.filter(Boolean))]){

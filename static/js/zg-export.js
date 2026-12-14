@@ -104,6 +104,9 @@
   function addPdfButtons(node) {
     const buttons = node.matches?.("button") ? [node] : Array.from(node.querySelectorAll?.("button") || []);
     for (const source of buttons) {
+      // Studio owns its format-specific actions (including explicit PDF); do not
+      // clone its PNG button into a second control that actually downloads PNG.
+      if (source.closest?.('[data-nc-studio]')) continue;
       if (source.dataset.pdfExport !== undefined || source.dataset.pdfReady || !/\bPNG\b/i.test(source.textContent)) continue;
       source.dataset.pdfReady = "true";
       const button = document.createElement("button"); button.type = "button";

@@ -34,3 +34,14 @@ test('reference rows never enter a count histogram',()=>{
  const o={mode:'hist3d',histMetric:'count'},a=R.build(main,o,900,560),b=R.build(main,{...o,referenceLayers:[layer]},900,560);
  assert.deepEqual(b.bins,a.bins);assert.ok(!b.shapes.some(x=>x.kind==='referencePoint'));
 });
+
+test('reference layers convert compatible time and atomic-mass units, never dimensions',()=>{
+ const half=[{key:'half_life_s',label:'Half-life',unit:'s'}];
+ const h={columns:[{key:'c0',label:'Half-life (ms)',unit:'ms'}],rows:[{}]};
+ const m=C.referenceAxisMapping(h,half,['c0']);assert.equal(m[0].source,'half_life_s');assert.equal(m[0].factor,1000);
+ const x={id:'state',values:{half_life_s:{v:.005,s:.001,rawV:'0.005',rawS:'0.001'}}};
+ const y=C.referenceRows([x],m,'states')[0];assert.equal(y.values.c0.v,5);assert.equal(y.values.c0.s,1);assert.equal(x.values.half_life_s.rawV,'0.005');
+ assert.ok(Math.abs(C.referenceUnitFactor('μs','ns')-1000)<1e-10);assert.equal(C.referenceUnitFactor('min','s'),60);
+ assert.equal(C.referenceUnitFactor('µu','u'),1e-6);
+ for(const [a,b] of [['s','keV'],['MeV','keV/nucleon'],['u','eV'],['ms','fm']])assert.equal(C.referenceUnitFactor(a,b),null);
+});

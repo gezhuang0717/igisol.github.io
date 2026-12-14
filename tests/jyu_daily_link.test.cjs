@@ -19,12 +19,28 @@ test('JYU tries canonical feed then local copy and shows direct link on failure'
   assert.equal(a.href,'https://gezhuang0717.github.io/daily/?period=month&date=2026-12-06&group=date');
   assert.match(a.textContent,/GitHub/);
   assert.equal(root.dataset.mounted,undefined);
-  location.search='?period=week&date=2026-12-01&group=type&q=private';
+  location.search='?period=week&date=2026-12-01&group=type&tz=beijing&basis=published&q=private';
   a.listeners.click();
-  assert.equal(a.href,'https://gezhuang0717.github.io/daily/?period=week&date=2026-12-01&group=type');
+  assert.equal(a.href,'https://gezhuang0717.github.io/daily/?period=week&date=2026-12-01&group=type&tz=beijing&basis=published');
 });
 test('GitHub uses own data and does not insert JYU fallback link',async()=>{
   const {requests,children}=await failure('gezhuang0717.github.io','/daily/');
   assert.deepEqual(requests,['/data/daily.json']);
   assert.equal(children.some(x=>x.tag==='a'),false);
+});
+
+test('Daily date basis and timezone preserve calendar dates and reject missing or ambiguous dates',()=>{
+ const start=source.indexOf('const DAILY_ZONES='),end=source.indexOf('window.mountDaily=',start),ctx={};
+ vm.runInNewContext(source.slice(start,end),ctx);
+ assert.equal(ctx.dailyCalendarDay('2026-12-13T23:30:00Z','utc'),'2026-12-13');
+ assert.equal(ctx.dailyCalendarDay('2026-12-13T23:30:00Z','helsinki'),'2026-12-14');
+ assert.equal(ctx.dailyCalendarDay('2026-12-13T23:30:00Z','beijing'),'2026-12-14');
+ assert.equal(ctx.dailyCalendarDay('2026-12-13','beijing'),'2026-12-13');
+ assert.equal(ctx.dailyCalendarDay('2026-02-29','utc'),null);
+ assert.equal(ctx.dailyCalendarDay('2026-12-13T23:30:00','utc'),null);
+ const e=[{date:'2026-12-14',published:'2026-12-13',type:'paper',source:'A',title:'Mass'},{date:'2026-12-14',type:'paper',source:'A',title:'Missing'},{date:'2026-12-12',published:'2026-12-11',type:'job',source:'B',title:'Mass'}];
+ const f={basis:'published',tz:'utc',type:'paper',source:'A',facility:'all',q:'mass'};
+ assert.deepEqual(Array.from(ctx.dailyCohort(e,f),r=>r.day),['2026-12-13']);
+ assert.equal(ctx.dailyEntryDay(e[1],'published','utc'),null);
+ assert.equal(ctx.dailyEntryDay(e[1],'collected','utc'),'2026-12-14');
 });
