@@ -54,3 +54,25 @@ test('guide coverage and standard evaluated source precedence',()=>{
  for(const q of m.tables)assert.ok(q.git_blob_sha1&&q.txt_git_blob_sha1);
  for(const [id,value,sigma] of [['al22_qbeta_ame2026',-13734.798,54.027],['fe56_bea_ame2026',8790.346,.006],['u238_qa_ame2026',4269.86,2.12]])assert.deepEqual(cfg.presets.find(p=>p.id===id).expected,[value,sigma]);
 });
+
+test('R13.9.1 raw source and portable session round-trip are idempotent with science views',()=>{
+ const raw='X,Y,Z,w,comment\n0,0,-2,1,synthetic\n0,0,2,3,synthetic\n1,1,4,-1,negative\n2,2,6,,missing\n';
+ const d=C.scienceData({...C.importTable(raw),inputRaw:raw});
+ const frozen=W.snapshot(d),restored=C.scienceData({...C.importTable(frozen.text),inputRaw:frozen.text});
+ assert.equal(frozen.text,raw);
+ assert.equal(W.sourceTable(d).text,W.sourceTable(restored).text);
+ assert.equal(W.snapshot(restored).text,raw);
+ assert.equal(frozen.map['__science:present:c3'],'__science:present:c3');
+ assert.equal(C.field(restored.rows[3],frozen.map['__science:present:c3']).v,0);
+ const legacy=C.scienceData(C.importTable('X,Availability (0 missing / 1 present) · X [1]\n2,1\n'));
+ assert.ok(legacy.columns.some(c=>c.key==='c1'));
+ assert.ok(!legacy.columns.some(c=>c.key.startsWith('__science:')&&c.label.includes('· Availability')));
+});
+test('R13.9.1 frozen evaluated source retains lifetime and maps virtual uncertainty axes',()=>{
+ const d=C.scienceData({columns:[{key:'Z',label:'Z',unit:''},{key:'N',label:'N',unit:''},{key:'A',label:'A',unit:''},{key:'me',label:'ME',unit:'keV'}],rows:[{id:'50-50-0',Z:50,N:50,A:100,label:'100Sn',state:'g',source:'AME2026',sourceKind:'AME2026',stateKind:'ground',lifeStatus:'stable',values:{Z:C.datum(50,0),N:C.datum(50,0),A:C.datum(100,0),me:C.datum(-57000,12)}}]});
+ const frozen=W.snapshot(d),restored=C.scienceData({...C.importTable(frozen.text),inputRaw:frozen.text});
+ assert.equal(restored.rows[0].lifeStatus,'stable');
+ assert.equal(C.field(restored.rows[0],frozen.map['__science:life']).v,1);
+ assert.equal(C.field(restored.rows[0],frozen.map['__science:sigma:me']).v,12);
+ assert.equal(C.field(restored.rows[0],frozen.map.me).v,-57000);
+});

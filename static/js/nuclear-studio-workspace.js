@@ -101,37 +101,49 @@ function compareOriginal(raw){
 // The stable key map preserves axes/settings when switching to a local table.
 function snapshot(d,{includeEmptyColumns=false}={}){
  if(!d?.rows?.length)throw Error('Load data first');
+ // Derived scientific fields are views of the original columns, not new input
+ // measurements. Preserve raw tables and remap saved virtual axis identities.
+ const physical=d.columns.filter(c=>!c.key.startsWith('__science:'));
+ const virtual=d.columns.filter(c=>c.key.startsWith('__science:'));
+ const finish=(text,map)=>{
+  for(const c of virtual){
+   if(c.key==='__science:life'){map[c.key]=c.key;continue;}
+   const [,mode,...base]=c.key.split(':'),key=map[base.join(':')];
+   if(key)map[c.key]='__science:'+mode+':'+key;
+  }
+  return {text,map};
+ };
  if(d.inputRaw){
   const old=C.importTable(d.inputRaw);
   if(old.rows.length===d.rows.length&&old.rows.every((r,i)=>r.id===d.rows[i].id&&r.Z===d.rows[i].Z&&r.N===d.rows[i].N&&r.state===d.rows[i].state)){
    const t=parse(d.inputRaw),map={},extra=[];
-   for(const c of d.columns){
+   for(const c of physical){
     if(old.columns.some(k=>k.key===c.key&&k.label===c.label&&k.unit===c.unit)){map[c.key]=c.key;continue;}
     if(!includeEmptyColumns&&!d.rows.some(r=>C.field(r,c.key)))continue;
     let name=c.label||c.key;if(c.unit&&!name.endsWith(' ['+c.unit+']'))name+=' ['+c.unit+']';
     const base=name;let i=2;while(t.header.includes(name)||t.header.includes(name+'_sigma'))name=base+' '+i++;
     addCols(t,[name,name+'_sigma']);extra.push([c.key,name]);
    }
-   if(!extra.length)return {text:d.inputRaw,map};
+   if(!extra.length)return finish(d.inputRaw,map);
    t.rows.forEach((r,i)=>{for(const [k,name] of extra){const q=C.field(d.rows[i],k);r[name]=rawToken(q);r[name+'_sigma']=rawToken(q,true);}});
    const text=table(t.header,t.rows),local=C.importTable(text);
    for(const [k,name] of extra)map[k]=local.columns.find(c=>c.label===name)?.key||'';
-   return {text,map};
+   return finish(text,map);
   }
  }
- const h=['Z','N','A','nuclide','state','measurement_id','source','reference','source_state_index','source_line','spin_parity','assignment_status','source_kind','scenario_id','evaluated_value','evaluated_value_sigma','scenario_shift'],spec=[],map={},used=new Set(h);
- for(const c of d.columns){if(!includeEmptyColumns&&!d.rows.some(r=>C.field(r,c.key)))continue;
+ const h=['Z','N','A','nuclide','state','measurement_id','source','reference','source_state_index','source_line','spin_parity','assignment_status','state_kind','life_status','systematics_raw','evidence','source_kind','scenario_id','evaluated_value','evaluated_value_sigma','scenario_shift'],spec=[],map={},used=new Set(h);
+ for(const c of physical){if(!includeEmptyColumns&&!d.rows.some(r=>C.field(r,c.key)))continue;
   const coord=['Z','N','A'].find(k=>c.label===k&&d.rows.every(r=>finite(r[k])&&C.field(r,c.key)?.v===r[k]));
   if(coord){map[c.key]=coord;continue;}
   let name=c.label||c.key;if(c.unit&&!name.endsWith(' ['+c.unit+']'))name+=' ['+c.unit+']';
   const base=name;let i=2;while(used.has(name)||used.has(name+'_sigma'))name=base+' '+i++;
   used.add(name);used.add(name+'_sigma');h.push(name,name+'_sigma');spec.push([c.key,name]);map[c.key]=name;
  }
- const rows=d.rows.map(r=>[r.Z,r.N,r.A,r.label,r.state,r.id,r.source,r.reference,trim(r.catalogueState).match(/^\d+-\d+-(\d+)$/)?.[1]||'',r.sourceLine,r.spinParity,r.assignment_status,r.sourceKind,r.scenarioId,r.evaluatedValueRaw,r.evaluatedSigmaRaw,r.scenarioShift,...spec.flatMap(([k])=>{const v=C.field(r,k);return [rawToken(v),rawToken(v,true)];})]);
+ const rows=d.rows.map(r=>[r.Z,r.N,r.A,r.label,r.state,r.id,r.source,r.reference,trim(r.catalogueState).match(/^\d+-\d+-(\d+)$/)?.[1]||'',r.sourceLine,r.spinParity,r.assignment_status,r.stateKind,r.lifeStatus,r.systematicsRaw,r.publication_status,r.sourceKind,r.scenarioId,r.evaluatedValueRaw,r.evaluatedSigmaRaw,r.scenarioShift,...spec.flatMap(([k])=>{const v=C.field(r,k);return [rawToken(v),rawToken(v,true)];})]);
  if(d.sourceTableRaw){const t=C.readTable(d.sourceTableRaw);if(t.rows.length!==rows.length)throw Error('Chart source census mismatch');for(const [i,name] of t.header.entries()){let key='original_'+name,k=2;while(h.includes(key))key='original_'+name+' '+k++;h.push(key);for(let j=0;j<rows.length;j++)rows[j].push(t.rows[j][i]);}}
  const raw=table(h,rows),local=C.importTable(raw);
  for(const k of Object.keys(map))map[k]=local.columns.find(c=>c.label===map[k])?.key||'';
- return {text:raw,map};
+ return finish(raw,map);
 }
 function massInputs(raw,resolve){
  const t=parse(raw),seen=new Set(),out=[];if(t.rows.length>2000)throw Error('Maximum 2000 mass rows');

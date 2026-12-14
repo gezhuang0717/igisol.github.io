@@ -366,7 +366,7 @@ function copyInput(){cancelFileRead();const s=inputSnapshot();setDraft(s.text,so
  async function fullSourceDataset(d0=dataset){
   const id=values();if(!d0||d0.selectionId!==id||loading||!d0.rows?.length)throw Error('Load a nonempty source first');
   if(d0.inputRaw||id==='local'||id==='mine'||id.startsWith('example:')||id.startsWith('compare:'))return d0;
-  const d=await api.read(id,d0.columns.map(c=>c.key),activeOverlays());
+  const d=await api.read(id,C.scienceBaseKeys(d0.columns.map(c=>c.key)),activeOverlays());
   if(values()!==id||dataset!==d0||loading)throw Error('Source changed during full input read; retry');
   return d;
  }
@@ -1094,7 +1094,7 @@ button('clear-my-data',t(58),reset,()=>{api.reset('import');if(values()==='mine'
  const visible=(el,yes)=>{el.hidden=!yes;el.style.display=yes?'':'none';};
  function syncLayout(){
   const filters=on('recordFiltersEnabled');
-  for(const item of recordGrid.children)if(!item.contains(control.recordFiltersEnabled))visible(item,filters);
+  for(const item of recordGrid.children)if(!item.contains(control.recordFiltersEnabled))visible(item,filters||item.contains(control.pairingGate));
   for(const k of ['gate1Enabled','gate2Enabled','localNZ'])visible(control[k].closest('.ns-record-card').querySelector('.ns-grid'),filters&&on(k));
   const chain=chainActive();visible(layoutBox,!chain);visible(scope,!chain);if(chain)return;
   const walls=projectionIds.filter(q=>on('wall-'+q)),side=projectionIds.filter(q=>on('side-'+q)),comp=on('composite');
@@ -2004,7 +2004,7 @@ let lastWidth=0;new ResizeObserver(entries=>{const width=Math.round(entries[0].c
 root.addEventListener('zg-studio-my-data-change',()=>{
  updateSourceOptions();if(values()==='mine'&&ready){dataTable.open=true;
   const signature=cols=>JSON.stringify(cols.map(c=>[c.key,c.label,c.unit||'']));
-  const compatible=dataset?.selectionId==='mine'&&signature(dataset.columns||[])===signature(api.columns('mine'));
+  const compatible=dataset?.selectionId==='mine'&&signature(C.scienceColumns(dataset.columns||[]))===signature(C.scienceColumns(api.columns('mine')));
   changeSource(!compatible);
  }else syncDataHub();
 });
@@ -2366,7 +2366,7 @@ async function init(){
 
 host.addEventListener('toggle',()=>{if(host.open){if(!ready)init();else if(!(chainActive()?chainData:prepared.length)&&!loading)changeSource(false);else scheduleRender();}});
 new MutationObserver(()=>{if(host.open&&!ready)init();}).observe(root,{attributes:true,attributeFilter:['data-chart-ready']});
-syncWorkspaceUI();syncMassDraft();host.dataset.studioVersion='20261214-chain-controls';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
+syncWorkspaceUI();syncMassDraft();host.dataset.studioVersion='20261214-r13.9.1-deployment-repair';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
 if(host.open)init();
 }
 function start(){try{mountStudio();}catch(e){const h=document.querySelector('[data-nc-studio]');if(h){h.dataset.studioState='error';h.dataset.studioPhase='mount';h.dataset.studioError=String(e?.message||e);const p=h.querySelector('[data-studio-content]');if(p)p.textContent='Nuclear Studio initialization failed: '+h.dataset.studioError;}console.error('Nuclear Studio mount:',e);}}
