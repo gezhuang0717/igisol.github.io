@@ -30,7 +30,7 @@
     "tests/chart_source_provenance.test.cjs": "a1885c850c1c236f0783ddcc9ed1d0b67dfc2738",
     "tests/chain_extent.test.cjs": "687b7f0ed14fa3f3153ab2baa0d64925f103d177",
     "tests/chart_evaluation.test.cjs": "7a4fc271069563fa842c4b12f5c1cf1f631a3d0d",
-    "tests/nuclide_card.test.cjs": "835ee03b955a1b96f5782c89a1d1a171b1795df0",
+    "tests/nuclide_card.test.cjs": "8e01153360e5bc2f58d03e3108063034da75aac0",
     "tests/chart_overlay_geometry.test.cjs": "89a30ebd9713cfcd9068a209b4eabc951e00afd8",
     "tests/mobile_chart_navigation.test.cjs": "699f9322086fa9569e33de3b01fe730489b15e91",
     "static/data/examples/nudat3/catalogue.csv": "acf5c111d633fc2be76d0cf58603d4126c640ead",

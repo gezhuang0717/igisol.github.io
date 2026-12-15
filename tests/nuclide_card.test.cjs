@@ -11,10 +11,11 @@ function helpers(extra={}){
  assert.ok(start>0&&end>start);
  vm.createContext(context);vm.runInContext(defs+source.slice(start,end),context);return context;
 }
-test('all five localized nuclide cards switch 2020/2026 source labels without mixing evaluations',()=>{
- for(const edition of ['2020','2026'])for(const lang of ['en','zh','fi','de','ja']){
+test('all six localized nuclide cards switch 2020/2026 source labels without mixing evaluations',()=>{
+ for(const edition of ['2020','2026'])for(const lang of ['en','zh','fi','de','ja','fr']){
    const h=helpers({evaluationYear:edition,EDITION:{ame:'AME'+edition,nubase:'NUBASE'+edition}});
    const labels=h.cardLabels(lang);
+   if(lang==='fr')assert.equal(labels.selected,'État NUBASE'+edition+' sélectionné');
    for(const key of ['ame','selected','published','publishedNote','rounding']){
      assert.match(labels[key],new RegExp('(?:AME|NUBASE)'+edition),lang+' / '+key);
      assert.doesNotMatch(labels[key],new RegExp('(?:AME|NUBASE)'+(edition==='2020'?'2026':'2020')),
@@ -138,8 +139,9 @@ test('chain CSV keeps evaluated and independent uncertainty provenance distinct'
  assert.equal(rows[0][header.indexOf('flag')],'#');assert.equal(rows[0][header.indexOf('value_extrapolated')],true);assert.equal(rows[0][header.indexOf('uncertainty_extrapolated')],false);
 });
 function domHarness(language,selected='50-66-1'){
- const empty=()=>({value:'',textContent:'',innerHTML:'',setAttribute(){},appendChild(){},focus(){}});
- const info=empty(),note=empty(),box=empty(),select=empty(),input=empty();select.value='isomer';let buttons=[];
+ const empty=()=>({value:'',textContent:'',innerHTML:'',dataset:{},setAttribute(){},appendChild(){},focus(){}});
+ const info=empty(),note=empty(),box=empty(),select=empty(),input=empty();
+ info.appendChild=node=>{info.stateBookmark=node;};select.value='isomer';let buttons=[];
  Object.defineProperty(box,'innerHTML',{get:()=>box.html||'',set:html=>{box.html=html;buttons=[...html.matchAll(/data-state="([^"]+)"/g)].map(m=>({...empty(),dataset:{state:m[1]}}));}});
  box.querySelectorAll=()=>buttons;
  const slots={'select':select,'input':input,'.nc-state-data':info,'.nc-state-buttons':box,'.nc-state-status':empty(),'.nc-state-reset':empty()};
@@ -166,12 +168,17 @@ for(const language of ['en','zh'])test(language+': selecting an isomer labels th
  assert.match(t.card.innerHTML,/-91525\.979 ± 0\.096 keV/);assert.match(t.card.innerHTML,/MeV\/nucleon/);
  assert.match(t.info.innerHTML,/-89160\.00 ± 0\.10/);assert.match(t.info.innerHTML,/2365\.975 ± 0\.021/);
  assert.match(t.note.textContent,/116Sn \[m\]/);
+ assert.equal(t.info.stateBookmark.dataset.ncStateBookmark,'true');
+ const stateLink=()=>[...new URL(t.info.stateBookmark.href).searchParams.entries()];
+ assert.deepEqual(stateLink(),[['nuclide','116Sn'],['state','1']]);
  assert.match(t.info.innerHTML,/ENSDF:/);assert.match(t.info.innerHTML,/https:\/\/www\.nndc\.bnl\.gov\/nsr\//);
  t.buttons().find(b=>b.dataset.state==='50-66-0').onclick();
  assert.match(t.info.innerHTML,/-91525\.98 ± 0\.10/);assert.match(t.note.textContent,/116Sn \[g\]/);
+ assert.deepEqual(stateLink(),[['nuclide','116Sn'],['state','0']]);
  assert.match(t.card.innerHTML,/-91525\.979 ± 0\.096 keV/);
  t.buttons().find(b=>b.dataset.state==='50-66-2').onclick();
  assert.match(t.info.innerHTML,/-87978\.82 ± 0\.20/);assert.match(t.note.textContent,/116Sn \[n\]/);
+ assert.deepEqual(stateLink(),[['nuclide','116Sn'],['state','2']]);
 });
 
 test('reviewed reference overlay is state- and edition-specific; influence is not fabricated',()=>{
