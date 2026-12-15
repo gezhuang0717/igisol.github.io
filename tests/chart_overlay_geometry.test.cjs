@@ -43,7 +43,7 @@ test('actual colour footer distinguishes imported values, log exclusions, missin
  const start=code.indexOf('  function chartCoverageClass('),end=code.indexOf('  const sourceLabelsByLang=',start);
  const ps=code.indexOf('  function precisionStatus('),pe=code.indexOf('\n  function',ps+12);
  assert.ok(start>=0&&end>start&&ps>=0&&pe>ps);
- vm.runInNewContext(code.slice(ps,pe)+'\n'+code.slice(start,end),ctx);
+ vm.runInNewContext(code.slice(code.indexOf('  function unitCaption('),code.indexOf('  function conLegendHeader('))+'\n'+code.slice(ps,pe)+'\n'+code.slice(start,end),ctx);
  const counts=()=>['colourSelected','colourAvailable','colourSpecial','colourMissing'].map(k=>Number(el.dataset[k]));
  for(let i=0;i<3;i++){
   ctx.mode='mine';USER.scale='log';modeMap.mine.u='log₁₀ (keV)';iso=null;filtered=false;
@@ -59,4 +59,13 @@ test('actual colour footer distinguishes imported values, log exclusions, missin
   }
   ctx.document.documentElement.lang='en';
  }
+});
+
+test('quantity labels retain one unit in legends and axes',()=>{
+ const ctx={};vm.runInNewContext(code.slice(code.indexOf('  function unitCaption('),code.indexOf('  function conLegendHeader(')),ctx);
+ for(const label of ['ME','ME (keV)','ME [keV]','ME keV','ME（keV）','ME (keV) (keV)']){
+  assert.equal(ctx.unitCaption(label,'keV'),'ME (keV)');
+  assert.equal(ctx.unitCaption(label,'keV',true),'ME [keV]');
+ }
+ assert.equal(ctx.unitCaption('BE/A','MeV/nucleon'),'BE/A (MeV/nucleon)');
 });
