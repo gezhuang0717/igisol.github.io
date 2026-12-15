@@ -912,7 +912,7 @@ projectionControls.append(mk('small',{text:words('3D walls follow the current X/
 select('histAxis',t(64),[['0','X'],['1','Y'],['2','Z']],'2',style);
 select('palette',words('Colour palette','颜色方案'),Object.keys(C.palettes).map(k=>[k,k]),defaults.palette,style);
  const colourControls=section(WL('Colour mapping','色标映射','Värikartta','Farbskala','色分け','Échelle de couleurs'));
- const colourDefaults={classRoundOut:true,classMethod:'equal',classCount:'9',classEdges:'',classMin:'',classMax:'',classBoundary:'upper',classColours:'',colourStatistic:'single'};
+ const colourDefaults={classMethod:'equal',classCount:'9',classRoundOut:true,classEdges:'',classMin:'',classMax:'',classBoundary:'upper',classColours:'',colourStatistic:'single'};
  let appliedColour={...colourDefaults};
  select('classMethod',words('Colour classes','色标分级'),[['continuous','Continuous'],['equal','Equal intervals'],['quantile','Quantiles'],['manual','Manual boundaries'],['zero','Symmetric about zero']],colourDefaults.classMethod,colourControls);
  check('classRoundOut',words('Round range outward','范围向外取整'),true,colourControls);
@@ -1189,7 +1189,7 @@ button('clear-my-data',t(58),reset,()=>{api.reset('import');if(values()==='mine'
  if(!bar.children.length)bar.remove();else advanced.append(bar);
 
 // Independent 1D workspace. Existing 3D controls remain mounted and retain values.
-const chainColourDefaults={chainRoundOut:true,chainColourPalette:'con-rainbow',chainColourMethod:'equal',chainColourCount:9,chainColourEdges:'',chainColourMin:'',chainColourMax:'',chainColourBoundary:'upper',chainColourBar:true};
+const chainColourDefaults={chainColourPalette:'con-rainbow',chainColourMethod:'equal',chainColourCount:9,chainRoundOut:true,chainColourEdges:'',chainColourMin:'',chainColourMax:'',chainColourBoundary:'upper',chainColourBar:true};
 const chainDefaults={chainExtraZ:'',chainExtraN:'',chainExtraA:'',chainRefErrors:false,chainZoom:1,chainPanX:0,chainPanY:0,chainRing:true,chainPickLabel:false,chainFlagOnly:false,chainParity:'all',chainMaxSigma:'',...chainColourDefaults,chainRangeX:false,chainRangeXYX:false,chainRangeY:false,chainType:'isotope',chainFixedZ:50,chainFixedN:50,chainFixedA:100,chainCoordinate:'N',chainState:'all',chainScale:'linear',chainXScale:'linear',chainXErrors:true,chainXYConnect:false,chainMeasured:false,chainConnect:true,chainGaps:false,chainErrors:true,chainPoints:true,chainLegend:true,chainNames:false,chainValues:false,chainSigma:true,chainXMin:'',chainXMax:'',chainXYXMin:'',chainXYXMax:'',chainYMin:'',chainYMax:'',chainHighlight:'',chainPalette:'accessible',chainFont:12,chainSize:4,chainLine:1.2,chainDark:false,chainGrid:true,chainTicks:true,chainTitleVisible:true};
 const chainKeys=['workspaceMode',...Object.keys(chainDefaults),'chainQuantity','chainColour','chainXColumn'];
 let chainData=null,chainScene=null,chainPickIndex=-1,hiddenChainSeries=new Set();
