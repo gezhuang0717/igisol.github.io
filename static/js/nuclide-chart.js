@@ -860,7 +860,7 @@
   function conBoxLayout(r,size){
     if(!isoMark||size<42||!r[11].length||!['boxes','both'].includes(conIsomerStyle))return null;
     const rows=conIsomerLines(r),lines=rows.reduce((n,a)=>n+a.length,0);
-    const line=Math.min(16,(size-36)/lines);
+    const line=Math.min(18,(size-(size>=150?58:36))/lines);
     if(size<42||line<7.5)return null;
     return {rows,line,header:Math.max(14,size-lines*line-2)};
   }
@@ -953,8 +953,12 @@
         const halfLife=r.mo?'':r[7]==='stable'?T.stable:(r[7]||'');
         const property=style==='adaptive'&&s>=52*sc?cellProperty(r).replace(/\s*\bkeV\b(?!\s*\/)/gi,''):'';
         if(layout){
-          paintCellLabel(c,identity,x+s/2,y+layout.header*sc*.35,Math.min(14,layout.header*.40),sc,true,s/sc*.84);
-          if(halfLife)paintCellLabel(c,"g: "+conHalfLife(catalog?.states.get(r[0]+'-'+r[1]+'-0'),halfLife),x+s/2,y+layout.header*sc*.73,Math.min(10,layout.header*.31),sc,false,s/sc*.90);
+          const massMode=['precb','dme','me'].includes(mode);
+          const ground=massMode&&style==='adaptive'&&s>=52*sc?cellProperty(r):'';
+          const header=layout.header;
+          paintCellLabel(c,identity,x+s/2,y+header*sc*(ground?.22:.35),Math.min(16,header*.32),sc,true,s/sc*.84);
+          if(ground)paintCellLabel(c,'ME: '+ground,x+s/2,y+header*sc*.54,Math.min(13,header*.255),sc,false,s/sc*.94);
+          if(halfLife)paintCellLabel(c,"g: "+conHalfLife(catalog?.states.get(r[0]+'-'+r[1]+'-0'),halfLife),x+s/2,y+header*sc*(ground?.83:.73),Math.min(12,header*.25),sc,false,s/sc*.90);
         }
         for(const label of layout?[]:cellLabelPlan(s/sc,style,identity,halfLife,property)){
           paintCellLabel(c,label.text,x+s/2,y+s*label.y,label.size,sc,label.bold,s/sc*.88);
@@ -1200,7 +1204,7 @@
   function fit() { cancelAnimationFrame(anim); chartFitted=true;view = CP.coordinateGateFit(nzGate,allRows(), W(), H()); draw(); }
   function zoomTo(r, s = 34, done, immediate=false) {
     if(isoMark&&r[11]?.length&&['boxes','both'].includes(conIsomerStyle)&&s>=34)
-      s=Math.max(s,Math.min(160,Math.max(120,34+21*r[11].length)));
+      s=Math.max(s,Math.min(160,Math.max(156,34+21*r[11].length)));
     chartFitted=false;
     const wide = cv.getBoundingClientRect().width > 640, cxp = wide ? W() * 0.3 : W() / 2;
     const target = { s, x: cxp - (r[1] + 0.5) * s, y: H() / 2 - (r[0] + 0.5) * s }, start = { ...view }, t0 = performance.now();

@@ -2,11 +2,11 @@
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
   "canonical_source_commit": "7346b2b4fc9a1cff034d065d31be003a0ee7e3a8",
-  "release": "20261215-selectable-isomers",
+  "release": "20261215-ground-me-and-isomers",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "91b045770221d48a5913d25102d7cc819efb1e57",
     "data/nuclide_chart_labels.yaml": "46ef4efba3bc3dcb6d3ec89048eb8e15830cede3",
-    "static/js/nuclide-chart.js": "19db296830a93dc0bfed6e320e7c49781b1b98f4",
+    "static/js/nuclide-chart.js": "54498b47c1bed9682084c0bf7f8e9626e9ff2fe8",
     "static/js/ame-display-precision.js": "18f22b3e72a1ecb4fe1bea34507cfb44b5250791",
     "static/js/chart-workspace.js": "3ac79b30f63bd87bd0b849dae5311b85755cf035",
     "static/js/chain-plot.js": "f4a878ab53c9f07312f9f54f67fa18797bc9abbf",
