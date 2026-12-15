@@ -39,7 +39,7 @@ function harness(initial='decay') {
   if(initial==='precb'){ctx.classOn=true;ctx.classMethod='manual';ctx.classText='0.1, 1, 2, 5, 10, 50, 100, 200';get('nc-classes').checked=true;get('nc-class-method').value='manual';get('nc-class-edges').value=ctx.classText;ctx.rows=[[50,50,'Sn',-1,.03],[50,51,'Sn',-2,.3],[50,52,'Sn',-3,3],[50,53,'Sn',-4,30],[50,54,'Sn',-5,300],[50,55,'Sn',-6,30,1],[50,56,'Sn',null,null]];}
   ctx.draw=()=>{ctx.painted=ctx.rows.map(r=>ctx.colour(r));};ctx.redraw=ctx.draw;
   vm.createContext(ctx);
-  vm.runInContext(cut('  const autoCache = new Map();','  const pick =')+'\n'+cut('  function officialPrecision(){','  /* ---------- drawing')+'\n'+cut('  const rngUnit =','  const darkHex =')+'\n'+(source.includes('  function conUnit(m){')?cut('  function conUnit(m){','  function conStateNote()'):'')+'\n'+cut('  function changeColourMode()','  /* ---- parity filters')+'\n'+cut('  /* ---- divided colour bar (','  if (msel) msel.onchange')+'\nthis.colour=colour;this.bounds=bounds;this.colourGradient=colourGradient;this.syncColourControls=syncColourControls;',vm.createContext(Object.assign(ctx,{syncClassControls:()=>{},syncRangeControls:()=>{},syncColourControls:()=>{ctx.syncClassControls();ctx.syncRangeControls();}})));
+  vm.runInContext(cut('  const autoCache = new Map();','  const pick =')+'\n'+cut('  function officialPrecision(){','  /* ---------- drawing')+'\n'+cut('  const rngUnit =','  const darkHex =')+'\n'+(source.includes('  function conUnit(m){')?cut('  function conUnit(m){','  function conLegendHeader()'):'')+'\n'+cut('  function changeColourMode()','  /* ---- parity filters')+'\n'+cut('  /* ---- divided colour bar (','  if (msel) msel.onchange')+'\nthis.colour=colour;this.bounds=bounds;this.colourGradient=colourGradient;this.syncColourControls=syncColourControls;',vm.createContext(Object.assign(ctx,{syncClassControls:()=>{},syncRangeControls:()=>{},syncColourControls:()=>{ctx.syncClassControls();ctx.syncRangeControls();}})));
   return {ctx,get,legend,canvas,setMode(name,direct=false){ctx.sel.value=name;if(direct)ctx.sel.onchange();else ctx.sel.fire('change');}};
 }
 
@@ -365,4 +365,12 @@ test('unchecked example selector starts disabled and manual import remains avail
  assert.equal(h.get('[data-nc=mine-example-load]').disabled,true);
  assert.equal(h.get('nc-mine-file').disabled,false);
  assert.equal(h.get('nc-mine-text').readOnly,false);
+});
+
+test('six language labels and isomer legend remain compact',()=>{
+ const labels=fs.readFileSync(path.join(__dirname,'../data/nuclide_chart_labels.yaml'),'utf8');
+ const lines=labels.match(/^  m_(?:spinb|precb): .+$/gm);
+ assert.equal(lines.length,12);
+ for(const line of lines)assert.doesNotMatch(line,/\((?:classes|Klassen|luokat)\)|（(?:分类|クラス)）/);
+ assert.doesNotMatch(source,/conStateNote\(/);
 });
