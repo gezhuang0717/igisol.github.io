@@ -618,6 +618,26 @@ function scientificCohort(rows,opt={}){
 function classIndex(value,edges,boundary='upper'){
  if(!finite(value))return null;let i=0;while(i<edges.length&&(boundary==='lower'?value>=edges[i]:value>edges[i]))i++;return i;
 }
+// Automatic colour limits only. Keep measured values, quantile breaks and
+// user-specified limits untouched. Refine the grid if padding exceeds 20%.
+function outwardDomain(domain,classes){
+ const [a,b]=domain,span=b-a;
+ if(!finite(span)||span<=0)return domain;
+ for(let step=10**Math.floor(Math.log10(span/10)),k=0;k<5&&step>0;k++,step/=10){
+  const clean=x=>Number(x.toPrecision(15));
+  let i=Math.floor(a/step),j=Math.ceil(b/step);
+  if(!Number.isSafeInteger(i)||!Number.isSafeInteger(j))break;
+  if(clean((i+1)*step)<=a)i++;
+  if(clean((j-1)*step)>=b)j--;
+  const extra=(classes-(j-i)%classes)%classes;
+  let down=Math.floor(extra/2);
+  if(a>=0)down=Math.min(down,i);
+  if(b<=0)down=Math.max(down,extra+j);
+  const lo=clean((i-down)*step),hi=clean((j+extra-down)*step);
+  if(lo<=a&&hi>=b&&hi-lo<=span*1.20000000001)return [lo,hi];
+ }
+ return domain;
+}
 function colourMapping(values,options={},fallbackDomain=null){
  const data=values.filter(finite),method=options.method||'continuous';
  if(!['continuous','equal','quantile','manual','zero'].includes(method))throw Error('Invalid colour class mode');
@@ -636,6 +656,8 @@ function colourMapping(values,options={},fallbackDomain=null){
  if(method==='zero'){
    const a=Math.max(Math.abs(domain[0]),Math.abs(domain[1]),1e-300);domain=[-a,a];
  }
+ const outward=options.roundOut===true&&lo===null&&method!=='manual';
+ if(outward)domain=outwardDomain(domain,method==='equal'?count:method==='zero'?2*count:1);
  if(method==='equal'||method==='zero'){
    edges=Array.from({length:count-1},(_,i)=>domain[0]+(domain[1]-domain[0])*(i+1)/count);
  }else if(method==='quantile'&&data.length>1){
@@ -646,7 +668,7 @@ function colourMapping(values,options={},fallbackDomain=null){
  if(colours&&(!Array.isArray(colours)||method!=='manual'||colours.length!==edges.length+1||colours.some(x=>!/^#[0-9a-f]{6}$/i.test(x))))throw Error('Class colours must match the manual boundaries');
  const counts=method==='continuous'?[]:Array(edges.length+1).fill(0);
  if(counts.length)for(const v of data)counts[classIndex(v,edges,boundary)]++;
- return {method,domain,edges,counts,missing:values.length-data.length,...(boundary==='lower'?{boundary}:{}),...(colours?{colours:colours.slice()}: {})};
+ return {method,domain,edges,counts,...(outward?{outward:true}:{}),missing:values.length-data.length,...(boundary==='lower'?{boundary}:{}),...(colours?{colours:colours.slice()}: {})};
 }
 function mappedColor(v,map,palette='viridis'){
  if(!finite(v)||!map?.domain)return '#9ca3af';

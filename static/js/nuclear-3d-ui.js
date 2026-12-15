@@ -912,9 +912,10 @@ projectionControls.append(mk('small',{text:words('3D walls follow the current X/
 select('histAxis',t(64),[['0','X'],['1','Y'],['2','Z']],'2',style);
 select('palette',words('Colour palette','颜色方案'),Object.keys(C.palettes).map(k=>[k,k]),defaults.palette,style);
  const colourControls=section(WL('Colour mapping','色标映射','Värikartta','Farbskala','色分け','Échelle de couleurs'));
- const colourDefaults={classMethod:'equal',classCount:'9',classEdges:'',classMin:'',classMax:'',classBoundary:'upper',classColours:'',colourStatistic:'single'};
+ const colourDefaults={classRoundOut:true,classMethod:'equal',classCount:'9',classEdges:'',classMin:'',classMax:'',classBoundary:'upper',classColours:'',colourStatistic:'single'};
  let appliedColour={...colourDefaults};
  select('classMethod',words('Colour classes','色标分级'),[['continuous','Continuous'],['equal','Equal intervals'],['quantile','Quantiles'],['manual','Manual boundaries'],['zero','Symmetric about zero']],colourDefaults.classMethod,colourControls);
+ check('classRoundOut',words('Round range outward','范围向外取整'),true,colourControls);
  num('classCount',words('Number of classes','分级数'),9,2,20,1,colourControls);
  textField(colourControls,'classEdges',words('Class boundaries in physical units','物理单位分级边界'),'',250);
  textField(colourControls,'classMin',words('Colour minimum (blank = auto)','色标最小值（空白=自动）'),'',32);
@@ -922,12 +923,14 @@ select('palette',words('Colour palette','颜色方案'),Object.keys(C.palettes).
  select('classBoundary',words('Boundary inclusion','边界归属'),[['upper','Upper bound included'],['lower','Lower bound included']],'upper',colourControls);
  textField(colourControls,'classColours',words('Manual class colours (#RRGGBB; blank = palette)','自定义分级颜色（空白=配色方案）'),'',200);
  select('colourStatistic',words('Independent binned colour','独立分箱颜色'),[['single','Single record only'],['mean','Mean of finite colour values']],'single',colourControls);
- function colourOptions(config=appliedColour){const continuous=config.classMethod==='continuous';const q={method:config.classMethod,count:config.classCount,edges:config.classEdges,lo:continuous?config.classMin:'',hi:continuous?config.classMax:'',boundary:config.classBoundary,...(config.classMethod==='manual'&&config.classColours.trim()?{colours:config.classColours.trim().split(/[ ,;]+/)}:{})};return continuous&&!q.lo&&!q.hi?null:q;}
- function syncColourMode(){const continuous=v('classMethod')==='continuous';for(const k of ['classMin','classMax'])control[k].disabled=!continuous;for(const k of ['classCount','classEdges','classBoundary','classColours'])control[k].disabled=continuous||(['classEdges','classColours'].includes(k)&&v('classMethod')!=='manual')||(k==='classCount'&&v('classMethod')==='manual');}
- function applyColourConfig(redraw=true){const next=Object.fromEntries(Object.keys(colourDefaults).map(k=>[k,v(k)]));const q=colourOptions(next);if(q)C.colourMapping([0,1],q);appliedColour=next;syncColourMode();if(redraw)scheduleRender();}
+ function colourOptions(config=appliedColour){const continuous=config.classMethod==='continuous';const q={roundOut:config.classRoundOut===true,method:config.classMethod,count:config.classCount,edges:config.classEdges,lo:continuous?config.classMin:'',hi:continuous?config.classMax:'',boundary:config.classBoundary,...(config.classMethod==='manual'&&config.classColours.trim()?{colours:config.classColours.trim().split(/[ ,;]+/)}:{})};return continuous&&!q.roundOut&&!q.lo&&!q.hi?null:q;}
+ function syncColourMode(){control.classRoundOut.disabled=v('classMethod')==='manual'||(v('classMethod')==='continuous'&&!!(v('classMin').trim()||v('classMax').trim()));const continuous=v('classMethod')==='continuous';for(const k of ['classMin','classMax'])control[k].disabled=!continuous;for(const k of ['classCount','classEdges','classBoundary','classColours'])control[k].disabled=continuous||(['classEdges','classColours'].includes(k)&&v('classMethod')!=='manual')||(k==='classCount'&&v('classMethod')==='manual');}
+ function applyColourConfig(redraw=true){const next=Object.fromEntries(Object.keys(colourDefaults).map(k=>[k,k==='classRoundOut'?on(k):v(k)]));const q=colourOptions(next);if(q)C.colourMapping([0,1],q);appliedColour=next;syncColourMode();if(redraw)scheduleRender();}
  function resetColourConfig(){for(const [k,x] of Object.entries(colourDefaults))set(k,x);appliedColour={...colourDefaults};syncColourMode();}
+ for(const key of ['classMin','classMax'])control[key].addEventListener('input',syncColourMode);
+ control.classRoundOut.addEventListener('change',()=>{appliedColour={...appliedColour,classRoundOut:on('classRoundOut')};scheduleRender();});
  control.classMethod.addEventListener('change',syncColourMode);syncColourMode();
- colourControls.append(mk('small',{text:words('Choose continuous colour with optional manual limits, OR discrete classes. Class boundaries use the data range; inactive limits are ignored. Apply to update the plot.','选择连续色标（可设范围）或离散分级；分级采用数据范围，停用的范围不参与计算。点击应用更新图形。')}));
+ colourControls.append(mk('small',{text:words('Choose continuous colour with optional manual limits, OR discrete classes. Auto limits round outward. Uncheck for data min and max. Manual bounds take priority. Apply to update the plot.','选择连续色标（可设范围）或离散分级；默认向外取整，取消后采用实际最小值和最大值。手动边界优先。点击应用更新图形。')}));
  button('apply-colour-map',words('Apply colour mapping','应用色标映射'),colourControls,()=>applyColourConfig());
  button('reset-colour-map',words('Reset colour mapping','重置色标'),colourControls,()=>{resetColourConfig();scheduleRender();});
  button('copy-chart-colour',WL('Copy chart colour definition','复制核素图色标定义','Kopioi nuklidikartan värit','Farbdefinition der Nuklidkarte kopieren','核種図の色定義をコピー','Copier les couleurs de la carte'),colourControls,()=>{
@@ -1186,7 +1189,7 @@ button('clear-my-data',t(58),reset,()=>{api.reset('import');if(values()==='mine'
  if(!bar.children.length)bar.remove();else advanced.append(bar);
 
 // Independent 1D workspace. Existing 3D controls remain mounted and retain values.
-const chainColourDefaults={chainColourPalette:'con-rainbow',chainColourMethod:'equal',chainColourCount:9,chainColourEdges:'',chainColourMin:'',chainColourMax:'',chainColourBoundary:'upper',chainColourBar:true};
+const chainColourDefaults={chainRoundOut:true,chainColourPalette:'con-rainbow',chainColourMethod:'equal',chainColourCount:9,chainColourEdges:'',chainColourMin:'',chainColourMax:'',chainColourBoundary:'upper',chainColourBar:true};
 const chainDefaults={chainExtraZ:'',chainExtraN:'',chainExtraA:'',chainRefErrors:false,chainZoom:1,chainPanX:0,chainPanY:0,chainRing:true,chainPickLabel:false,chainFlagOnly:false,chainParity:'all',chainMaxSigma:'',...chainColourDefaults,chainRangeX:false,chainRangeXYX:false,chainRangeY:false,chainType:'isotope',chainFixedZ:50,chainFixedN:50,chainFixedA:100,chainCoordinate:'N',chainState:'all',chainScale:'linear',chainXScale:'linear',chainXErrors:true,chainXYConnect:false,chainMeasured:false,chainConnect:true,chainGaps:false,chainErrors:true,chainPoints:true,chainLegend:true,chainNames:false,chainValues:false,chainSigma:true,chainXMin:'',chainXMax:'',chainXYXMin:'',chainXYXMax:'',chainYMin:'',chainYMax:'',chainHighlight:'',chainPalette:'accessible',chainFont:12,chainSize:4,chainLine:1.2,chainDark:false,chainGrid:true,chainTicks:true,chainTitleVisible:true};
 const chainKeys=['workspaceMode',...Object.keys(chainDefaults),'chainQuantity','chainColour','chainXColumn'];
 let chainData=null,chainScene=null,chainPickIndex=-1,hiddenChainSeries=new Set();
@@ -1255,6 +1258,7 @@ num('chainFont',words('Font size','字体大小'),12,9,24,1,ca);num('chainSize',
 const chainColours=mk('details',{class:'ns-controls'});chainColours.append(mk('summary',{text:chainColourLabel}));const cc=mk('div',{class:'ns-grid'});chainColours.append(cc);chainPanel.append(chainColours);
  select('chainColourPalette',words('Numeric colour palette','数值颜色配色'),Object.keys(C.palettes).map(k=>[k,k]),chainColourDefaults.chainColourPalette,cc);
  select('chainColourMethod',words('Colour classes','色标分级'),[['continuous','Continuous'],['equal','Equal intervals'],['quantile','Quantiles'],['manual','Manual boundaries'],['zero','Symmetric about zero']],chainColourDefaults.chainColourMethod,cc);
+ check('chainRoundOut',words('Round range outward','范围向外取整'),true,cc);
  num('chainColourCount',words('Number of classes','分级数'),9,2,20,1,cc);
  textField(cc,'chainColourEdges',words('Class boundaries in physical units','物理单位分级边界'),'',250);
  textField(cc,'chainColourMin',words('Colour minimum (blank = auto)','色标最小值（空白=自动）'),'',32);textField(cc,'chainColourMax',words('Colour maximum (blank = auto)','色标最大值（空白=自动）'),'',32);
@@ -1353,6 +1357,7 @@ function syncChainType(){
  physicalRangeCard.hidden=generic;generalRangeCard.hidden=!generic;chainHint.textContent=generic?CL.xyHint:CL.hint;
  for(const [k,t] of [['chainFixedZ','isotope'],['chainFixedN','isotone'],['chainFixedA','isobar']]){control[k].disabled=type!==t;control[k].closest('label').hidden=type!==t;control['chainExtra'+k.slice(-1)].closest('label').hidden=type!==t;}
  for(const k of Object.keys(chainColourDefaults))control[k].disabled=!v('chainColour');
+ control.chainRoundOut.disabled=!v('chainColour')||v('chainColourMethod')==='manual'||!!(v('chainColourMin').trim()||v('chainColourMax').trim());
  control.chainColourEdges.disabled=!v('chainColour')||v('chainColourMethod')!=='manual';control.chainColourBoundary.disabled=control.chainColourEdges.disabled;control.chainColourCount.disabled=!v('chainColour')||!['equal','quantile','zero'].includes(v('chainColourMethod'));
  visible(control.chainRefErrors.closest('label'),checkedReferences().length>0);
  const nuclearRows=dataset?.rows?.some(validChainNucleus);
@@ -1464,7 +1469,7 @@ function exportReferenceRows(format){
 function chainOptions(){
  const type=v('chainType'),q=col(v('chainQuantity')),c=col(v('chainColour')),x=col(v('chainXColumn'));
  const [xMin,xMax]=rangeFor(type==='xy'?'chainRangeXYX':'chainRangeX'),[yMin,yMax]=rangeFor('chainRangeY');
- const colourConfig={method:v('chainColourMethod'),count:v('chainColourCount'),edges:v('chainColourEdges'),lo:v('chainColourMin'),hi:v('chainColourMax'),boundary:v('chainColourBoundary')};
+ const colourConfig={roundOut:on('chainRoundOut'),method:v('chainColourMethod'),count:v('chainColourCount'),edges:v('chainColourEdges'),lo:v('chainColourMin'),hi:v('chainColourMax'),boundary:v('chainColourBoundary')};
  return {extraChains:v({isotope:'chainExtraZ',isotone:'chainExtraN',isobar:'chainExtraA'}[type])||'',referenceErrors:on('chainRefErrors'),viewport:chainViewState(),selectionRing:on('chainRing'),selectionLabel:on('chainPickLabel'),selectedRow:chainData?.points[chainPickIndex]?.row,type,fixed:type==='isotope'?v('chainFixedZ'):type==='isotone'?v('chainFixedN'):v('chainFixedA'),coordinate:v('chainCoordinate'),xKey:v('chainXColumn'),xScale:v('chainXScale'),xErrors:type==='xy'&&on('chainXErrors'),xLabel:displayColumn(x),xUnit:x.unit||'',xInteger:isPlotInteger(x.key,x.label),connectXY:on('chainXYConnect'),quantity:v('chainQuantity'),colourKey:v('chainColour'),numericPalette:v('chainColourPalette'),colourConfig,colourLabel:v('chainColour')?label(v('chainColour')):'',colourUnit:c.unit||'',colourBar:on('chainColourBar'),scale:v('chainScale'),state:v('chainState'),measured:on('chainMeasured'),connectGaps:on('chainGaps')&&on('chainConnect'),xMin,xMax,yMin,yMax,quantityLabel:displayColumn(q),unit:q.unit||'',connect:type==='xy'?on('chainXYConnect'):on('chainConnect'),errors:on('chainErrors'),points:on('chainPoints'),legend:on('chainLegend'),labelNames:on('chainNames'),labelValues:on('chainValues'),labelSigma:on('chainSigma')&&root.dataset.uncertaintyVisible!=='false',notation:root.dataset.uncertaintyNotation||'plusminus',highlight:v('chainHighlight'),palette:v('chainPalette'),font:cap('chainFont',12,9,24),size:cap('chainSize',4,1,14),line:cap('chainLine',1.2,.3,5),dark:on('chainDark'),grid:on('chainGrid'),axisTitlePosition:v('axisTitlePosition'),tickLabels:on('chainTicks'),titleVisible:on('chainTitleVisible'),hiddenSeries:[...hiddenChainSeries],emptyText:type==='xy'?CL.xyNone:CL.none,flagLegend:CL.flag,duplicateLegend:CL.duplicate};
 }
 function chainInspectRecord(i){
