@@ -75,6 +75,10 @@
   const sourceBadge=root.querySelector('.nc-evaluation-provenance');
   if(sourceBadge&&evaluationYear==='2020')sourceBadge.textContent='AME2020 + NUBASE2020 (historical evaluation)';
   const T = JSON.parse(root.dataset.labels || "{}");
+  for(const key of ['m_precb','m_spinb']){
+    if(typeof T[key]==='string') T[key]=T[key].replace(/(?: [(](?:classes|Klassen|luokat)[)]|（(?:分类|クラス)）)$/u,'');
+  }
+  root.dataset.labels=JSON.stringify(T);
   for(const key of Object.keys(T)){
     if(typeof T[key]!=='string')continue;
     // This key intentionally names TWO distinct evaluations. Replacing every
@@ -825,9 +829,8 @@
   if(typeof conSaved.isomers==='boolean')isoMark=conSaved.isomers;
   function conSave(){try{localStorage.setItem(conStorageKey,JSON.stringify({legend:conLegendMode,lastLegend:conLastLegend,x:conLegendPosition.x,y:conLegendPosition.y,style:conIsomerStyle,fields:conIsomerFields,isomers:isoMark}));}catch(_){}}
   function conUnit(m){return mode==='mine'&&USER.typed?(USER.scale==='log'?'log₁₀('+USER.typed.unit+')':USER.typed.unit):m.rng?'log₁₀('+rngUnit(m)+')':m.u||'';}
-  function conStateNote(){return conWords[16];}
   function conLegendHeader(){const m=MODES[mode],u=m.rng&&classOn&&classState?.mode===mode?rngUnit(m):conUnit(m);return m.label+(u?' ('+u+')':'');}
-  function syncConLegend(){let title=legend.querySelector('.nc-con-title');if(!title){title=document.createElement('span');title.className='nc-con-title';title.style.fontWeight='600';legend.prepend(title);}const label=conLegendHeader();if(title.textContent!==label)title.textContent=label;let note=legend.querySelector('.nc-con-state-note');if(!note){note=document.createElement('small');note.className='nc-con-state-note';legend.append(note);}note.hidden=!isoMark;if(note.textContent!==conStateNote())note.textContent=conStateNote();}
+  function syncConLegend(){let title=legend.querySelector('.nc-con-title');if(!title){title=document.createElement('span');title.className='nc-con-title';title.style.fontWeight='600';legend.prepend(title);}const label=conLegendHeader();if(title.textContent!==label)title.textContent=label;}
   function conHalfLife(state,fallback=''){
     const q=state?.half_life;
     if(!q)return String(fallback||'?');
@@ -840,7 +843,7 @@
   function conIsomerLines(r){
     const rows=r[11].slice(0,3).map(i=>{
       const state=catalog?.states.get(i[7]),label=String(i[0])+(state?.existence==='questioned'?'?':'');
-      const ex=isomerExcitationText(i,state,unknown),life=conHalfLife(state,i[2]);
+      const ex=String(isomerExcitationText(i,state,unknown)).replace(/\s*keV\s*$/i,''),life=conHalfLife(state,i[2]);
       return conIsomerFields==='energy'?[label+': '+ex]:conIsomerFields==='life'?[label+': '+life]:[label+': '+ex,'T½ '+life];
     });
     if(r[11].length>3)rows.push(['+'+(r[11].length-3)]);
@@ -881,7 +884,7 @@
     c.save();c.font=11*sc+'px system-ui';c.textBaseline='middle';c.textAlign='left';
     const items=(k.items||[]).map(([color,label,meta])=>({color,label:String(label),key:meta?.classKey}));
     const header=conLegendHeader();
-    const notes=isoMark?[conStateNote()]:[];
+    const notes=[];
     const inner=Math.max(1,Math.min(w-2*pad,column?Math.max(145*sc,...items.map(i=>c.measureText(i.label).width+24*sc),c.measureText(header).width,c.measureText(notes[0]||'').width):Math.max(220*sc,Math.min(w*.75,620*sc))));
     const lines=[];let line=[],used=0;
     const useColumn=column&&(items.length+4)*17*sc<h*.94;
@@ -933,7 +936,7 @@
         const identity=sup(r[0]+r[1])+r[2]+(r[5]?"#":"")+(r.mo?"*":"")+(r.importOnly?"†":"")+(measured?.marked(r[0],r[1])?"★":"");
         const style=root.querySelector('[name=nc-cell-labels]')?.value||'adaptive';
         const halfLife=r.mo?'':r[7]==='stable'?T.stable:(r[7]||'');
-        const property=style==='adaptive'&&s>=52*sc?cellProperty(r):'';
+        const property=style==='adaptive'&&s>=52*sc?cellProperty(r).replace(/\s*\bkeV\b(?!\s*\/)/gi,''):'';
         if(layout){
           paintCellLabel(c,identity,x+s/2,y+layout.header*sc*.27,Math.min(14,layout.header*.40),sc,true,s/sc*.84);
           if(halfLife)paintCellLabel(c,"g: "+conHalfLife(catalog?.states.get(r[0]+'-'+r[1]+'-0'),halfLife),x+s/2,y+layout.header*sc*.73,Math.min(10,layout.header*.31),sc,false,s/sc*.90);
@@ -2300,9 +2303,8 @@
     const o=document.createElement('canvas'),ctx=o.getContext('2d'),E=window.ZGChartExport;
     const include=conLegendMode!=='hidden'&&!conLegendMode.startsWith('inside')&&root.querySelector('[name=nc-export-colorbar]')?.checked!==false;
     const includeLines=root.querySelector('[name=nc-export-overlays]')?.checked!==false;
-    const caption=conLegendHeader()+' · '+chartProvenance()+(isoMark?' · '+conStateNote():'');
+    const caption=conLegendHeader()+' · '+chartProvenance();
     const key=E?exportColorKey():{},overlays=exportOverlayKey();
-    if(E&&isoMark&&!conLegendMode.startsWith('inside'))key.items=[...(key.items||[]),['#7c3aed',conStateNote()]];
     // Bound the allocation, including both optional legends, so the two variants
     // retain the same width even on mobile browsers with smaller canvas limits.
     const allHeight=H()+(E?E.drawCaption(ctx,W(),1,caption,false)+conExportKey(E,ctx,W(),1,key,true,false)+
@@ -2452,7 +2454,7 @@
     ls.name='nc-legend-layout';const reset=document.createElement('button');reset.type='button';reset.textContent=conWords[6];reset.dataset.nc='legend-reset';reset.onclick=()=>{conLegendPosition={...conDefaultPosition};conSave();draw();};tools.append(reset);
     const isStyle=makeSelect(conWords[7]+' (I)',conStyles.map((v,i)=>[v,conWords[i+8]]),conIsomerStyle,v=>{conIsomerStyle=v;isoMark=true;if(isoC)isoC.checked=true;conSave();draw();});isStyle.name='nc-isomer-style';
     const isFields=makeSelect(conWords[12],conFields.map((v,i)=>[v,conWords[i+13]]),conIsomerFields,v=>{conIsomerFields=v;conSave();draw();});isFields.name='nc-isomer-fields';
-    const note=document.createElement('small');note.textContent=conStateNote()+' · '+conWords[17];tools.append(note);const clearClass=document.createElement('button');clearClass.type='button';clearClass.textContent=conWords[18];clearClass.dataset.nc='legend-clear-classes';clearClass.onclick=()=>{isolate.clear();isolateMode='';drawStats();draw();};tools.append(clearClass);legend.before(tools);
+    const note=document.createElement('small');note.textContent=conWords[17];tools.append(note);const clearClass=document.createElement('button');clearClass.type='button';clearClass.textContent=conWords[18];clearClass.dataset.nc='legend-clear-classes';clearClass.onclick=()=>{isolate.clear();isolateMode='';drawStats();draw();};tools.append(clearClass);legend.before(tools);
     applyLegend(conLegendMode,false);if(isoC){isoC.checked=isoMark;isoC.onchange=()=>{isoMark=isoC.checked;conSave();draw();};}
     if (emC) emC.oninput = () => { emptyColour = emC.value; memo.clear(); draw(); };
     cv.tabIndex = 0; cv.addEventListener("pointerdown", () => cv.focus({ preventScroll: true }));
