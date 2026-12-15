@@ -425,7 +425,7 @@
   const logPos = x => x > 0 ? Math.log10(x) : null;
   /* discrete classes with a fixed legend (ground-state spin, mass precision, model deviation), parity filters and view options */
   const CL = window.ZGChartClasses, WHITE = "#ffffff";
-  let emptyColour = "#e5e7eb", zpar = "all", npar = "all", isoMark = false;
+  let emptyColour = "#e5e7eb", zpar = "all", npar = "all", isoMark = true;
   let classOn = true, classN = 9, classMethod = "manual", classText = "0.1, 1, 2, 5, 10, 50, 100, 200", classScheme = "default", classState = null, isolateMode = "";  /* initial precision scale in physical keV */
   const isolate = new Set();
   let syncClassControls = () => {}, syncRangeControls = () => {};
@@ -629,6 +629,13 @@
 
 
   // Mass precision is a numerical uncertainty, not a categorical decay mode.
+  const figureEdges="1, 2, 4, 12, 60, 200";
+  const figureNote=()=>{
+    const edited=CL.parseEdges(classText).join(", ")!==figureEdges;
+    const lang=document.documentElement.lang.split("-")[0];
+    const label=({en:["Editable","Custom edges"],zh:["可编辑","自定义边界"],fi:["Muokattava","Omat luokkarajat"],de:["Bearbeitbar","Eigene Grenzen"],fr:["Modifiable","Seuils personnalisés"],ja:["編集可能","カスタム境界"]}[lang]||["Editable","Custom edges"])[Number(edited)];
+    return label+" · NUBASE2026 Fig. 1 · keV · [a, b)";
+  };
   function officialPrecision(){return mode==='precb'&&classOn&&classMethod==='nubase26';}
   function precisionIndex(v,edges,official=false){
     if(!official)return CL.classIndex(v,edges);
@@ -653,7 +660,7 @@
       // Manual class edges define membership, including the open-ended last
       // class. Only an explicitly enabled manual range may clip its colour.
       const i=index??precisionIndex(v,classState.edges,officialPrecision());
-      if(officialPrecision())return ['#000000','#800080','#0000ff','#008000','#ffff00','#ffa500','#a00020'][i];
+      if(officialPrecision()&&classState.edges.length===6)return ['#000000','#800080','#0000ff','#008000','#ffff00','#ffa500','#a00020'][i];
       const effective=manualRange?CL.classIndex(classState.centres[i],classState.edges):i;
       const t=effective/classState.edges.length;
       return classScheme==='viridis'?CL.viridis(t):ramp(t);
@@ -824,10 +831,11 @@
   let conLegendMode=conLegendModes.includes(conSaved.legend)?conSaved.legend:'row',
     conLastLegend=conLegendModes.slice(0,-1).includes(conSaved.lastLegend)?conSaved.lastLegend:'row',
     conLegendPosition={x:Number.isFinite(conSaved.x)?conClamp(conSaved.x):conDefaultPosition.x,y:Number.isFinite(conSaved.y)?conClamp(conSaved.y):conDefaultPosition.y},
-    conLegendRect=null,conLegendDrag=null,conIsomerStyle=conStyles.includes(conSaved.style)?conSaved.style:'triangle',
+    conLegendRect=null,conLegendDrag=null,conIsomerStyle=conStyles.includes(conSaved.style)?conSaved.style:'boxes',
     conIsomerFields=conFields.includes(conSaved.fields)?conSaved.fields:'both';
-  if(typeof conSaved.isomers==='boolean')isoMark=conSaved.isomers;
-  function conSave(){try{localStorage.setItem(conStorageKey,JSON.stringify({legend:conLegendMode,lastLegend:conLastLegend,x:conLegendPosition.x,y:conLegendPosition.y,style:conIsomerStyle,fields:conIsomerFields,isomers:isoMark}));}catch(_){}}
+  if(conSaved.boxVersion!==1)conIsomerStyle="boxes";
+  if(conSaved.boxVersion===1&&typeof conSaved.isomers==='boolean')isoMark=conSaved.isomers;
+  function conSave(){try{localStorage.setItem(conStorageKey,JSON.stringify({boxVersion:1,legend:conLegendMode,lastLegend:conLastLegend,x:conLegendPosition.x,y:conLegendPosition.y,style:conIsomerStyle,fields:conIsomerFields,isomers:isoMark}));}catch(_){}}
   function conUnit(m){return mode==='mine'&&USER.typed?(USER.scale==='log'?'log₁₀('+USER.typed.unit+')':USER.typed.unit):m.rng?'log₁₀('+rngUnit(m)+')':m.u||'';}
   function conLegendHeader(){const m=MODES[mode],u=m.rng&&classOn&&classState?.mode===mode?rngUnit(m):conUnit(m);return m.label+(u?' ('+u+')':'');}
   function syncConLegend(){let title=legend.querySelector('.nc-con-title');if(!title){title=document.createElement('span');title.className='nc-con-title';title.style.fontWeight='600';legend.prepend(title);}const label=conLegendHeader();if(title.textContent!==label)title.textContent=label;}
@@ -841,19 +849,19 @@
     return value+(q.unit?' '+({us:'µs',m:'min'}[q.unit]||q.unit):'');
   }
   function conIsomerLines(r){
-    const rows=r[11].slice(0,3).map(i=>{
+    const rows=r[11].map(i=>{
       const state=catalog?.states.get(i[7]),label=String(i[0])+(state?.existence==='questioned'?'?':'');
-      const ex=String(isomerExcitationText(i,state,unknown)).replace(/\s*keV\s*$/i,''),life=conHalfLife(state,i[2]);
+      const ex=String(isomerExcitationText(i,state,unknown)).replace(/\s*keV\s*$/i,'')+' keV',life=conHalfLife(state,i[2]);
       return conIsomerFields==='energy'?[label+': '+ex]:conIsomerFields==='life'?[label+': '+life]:[label+': '+ex,'T½ '+life];
     });
-    if(r[11].length>3)rows.push(['+'+(r[11].length-3)]);
+
     return rows;
   }
   function conBoxLayout(r,size){
     if(!isoMark||size<42||!r[11].length||!['boxes','both'].includes(conIsomerStyle))return null;
     const rows=conIsomerLines(r),lines=rows.reduce((n,a)=>n+a.length,0);
-    const line=Math.min(13,size*.60/lines);
-    if(size<42||line<8)return null;
+    const line=Math.min(16,(size-36)/lines);
+    if(size<42||line<7.5)return null;
     return {rows,line,header:Math.max(14,size-lines*line-2)};
   }
   function paintConIsomers(c,r,x,y,s,sc,layout=conBoxLayout(r,s/sc)){
@@ -863,16 +871,21 @@
     if(conIsomerStyle==='triangle'||conIsomerStyle==='both'||(conIsomerStyle==='count'?s<24*sc:!layout)){
       c.beginPath();c.moveTo(right-t,y);c.lineTo(right,y);c.lineTo(right,y+t);c.closePath();c.fill();
     }
-    if(conIsomerStyle==='count'&&s>=24*sc){c.fillRect(right-t*1.6,y,t*1.6,t*1.3);c.fillStyle='#fff';c.font=t+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(String(r[11].length),right-t*.8,y+t*.65);}
+    if((conIsomerStyle==='count'||(!layout&&conIsomerStyle==='boxes'))&&s>=24*sc){c.fillRect(right-t*1.6,y,t*1.6,t*1.3);c.fillStyle='#fff';c.font=t+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(String(r[11].length),right-t*.8,y+t*.65);}
     if(layout){
-      const h=layout.line*sc, font=Math.min(10*sc,h*.83);
-      c.font=font+'px system-ui';c.textAlign='right';c.textBaseline='middle';
+      const h=layout.line*sc, font=Math.min(12*sc,h*.80);
+      c.font=font+'px system-ui';c.textAlign='center';c.textBaseline='middle';
       let yy=y+s-sc-layout.rows.reduce((n,a)=>n+a.length,0)*h;
-      for(const entries of layout.rows){
-        const w=Math.min(s-sc,Math.max(...entries.map(v=>c.measureText(v).width))+5*sc);
-        c.fillStyle='#fff';c.fillRect(right-w,yy,w,h*entries.length);
+      for(const [idx,entries] of layout.rows.entries()){
+        const w=s-2*sc,id=r[11][idx][7];
+        if(c===g)conHits.push({r,id,x:right-w,y:yy,w,h:h*entries.length});
+        c.fillStyle=selectedState===id?'#e1ccff':idx%2?'#f1ecff':'#fff';c.fillRect(right-w,yy,w,h*entries.length);
         c.strokeStyle='#7c3aed';c.lineWidth=.6*sc;c.strokeRect(right-w,yy,w,h*entries.length);
-        c.fillStyle='#4c1d95';entries.forEach((v,j)=>c.fillText(v,right-2*sc,yy+(j+.5)*h,Math.max(1,w-4*sc)));
+        c.fillStyle='#4c1d95';c.textBaseline='alphabetic';
+        entries.forEach((v,j)=>{
+          const metrics=c.measureText(v),offset=(metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)/2;
+          c.fillText(v,right-w/2,yy+(j+.5)*h+offset,Math.max(1,w-6*sc));
+        });
         yy+=h*entries.length;
       }
     }
@@ -898,7 +911,9 @@
     for(const note of notes){c.fillStyle='#4c1d95';c.fillText(note,x+pad,yy,inner);yy+=row;}
     c.restore();if(c===g)conLegendRect={x,y,w:boxW,h:boxH,hits};
   }
+  const conHits=[];
   function draw(c = g, Wd = cv._cw, Hd = cv._ch, sc = 1) {
+    if(c===g)conHits.length=0;
     if (c === g) {g.setTransform(cv.width / cv._cw, 0, 0, cv.height / cv._ch, 0, 0);syncConLegend();}
     const v = { s: view.s * sc, x: view.x * sc, y: view.y * sc }, s = v.s;
     const P = (Z, N) => [v.x + N * s, Hd - v.y - (Z + 1) * s];
@@ -938,14 +953,14 @@
         const halfLife=r.mo?'':r[7]==='stable'?T.stable:(r[7]||'');
         const property=style==='adaptive'&&s>=52*sc?cellProperty(r).replace(/\s*\bkeV\b(?!\s*\/)/gi,''):'';
         if(layout){
-          paintCellLabel(c,identity,x+s/2,y+layout.header*sc*.27,Math.min(14,layout.header*.40),sc,true,s/sc*.84);
+          paintCellLabel(c,identity,x+s/2,y+layout.header*sc*.35,Math.min(14,layout.header*.40),sc,true,s/sc*.84);
           if(halfLife)paintCellLabel(c,"g: "+conHalfLife(catalog?.states.get(r[0]+'-'+r[1]+'-0'),halfLife),x+s/2,y+layout.header*sc*.73,Math.min(10,layout.header*.31),sc,false,s/sc*.90);
         }
         for(const label of layout?[]:cellLabelPlan(s/sc,style,identity,halfLife,property)){
           paintCellLabel(c,label.text,x+s/2,y+s*label.y,label.size,sc,label.bold,s/sc*.88);
         }
       }
-      if(ok&&isoMark&&r[11].length&&s>=5*sc){paintConIsomers(c,r,x,y,s,sc,layout);counts.isomerMarkers++;if(layout){counts.isomerStates+=Math.min(3,r[11].length);if(r===pin)selectedIsomerLines=layout.rows;}}
+      if(ok&&isoMark&&r[11].length&&s>=5*sc){paintConIsomers(c,r,x,y,s,sc,layout);counts.isomerMarkers++;if(layout){counts.isomerStates+=r[11].length;if(r===pin)selectedIsomerLines=layout.rows;}}
     }
     c.globalAlpha = 1;
     c.save();
@@ -979,7 +994,7 @@
     const m = MODES[mode]; classState = null;
     if (!classOn || m.f || !m.v) return;
     const bd = bounds(m); let edges;
-    if(m.precision&&officialPrecision())edges=[1,2,4,12,60,200];
+    if(m.precision&&officialPrecision())edges=CL.parseEdges(classText);
     else if (classMethod === "manual") { edges = CL.parseEdges(classText); if (m.rng) edges = edges.filter(e => e > 0).map(Math.log10); }
     else if (classMethod === "quantile") edges = CL.quantileEdges(allRows().filter(pass).map(r => m.v(r)).filter(Number.isFinite), classN);
     else edges = CL.equalEdges(bd.lo, bd.hi, classN, !!m.div);
@@ -992,7 +1007,7 @@
   function classLegend(m) {
     refreshClassState();
     const st = classState; if (!st) return `<span class="nc-mnote">${escape(T.cl_none)}</span>`;
-    const f = v => String(Number((m.rng ? Math.pow(10, v) : v).toPrecision(4))), unit = rngUnit(m), labels = precisionLabels(st.edges,f,m.precision&&officialPrecision());
+    const f = v => m.precision?String(v):String(Number((m.rng ? Math.pow(10, v) : v).toPrecision(4))), unit = rngUnit(m), labels = precisionLabels(st.edges,f,m.precision&&officialPrecision());
     const items=labels.map((l,i)=>({key:i,c:m.precision?precisionClassColour(m,st.centres[i],i):colourOfValue(m,st.centres[i]),l:l+(unit?" "+unit:"")}));
     return legendItems(m.precision?items.concat(precisionSpecialItems()):items.concat([{key:"none",c:emptyColour,l:T.lg_nodata}]));
   }
@@ -1184,6 +1199,8 @@
   const W = () => cv._cw, H = () => cv._ch;
   function fit() { cancelAnimationFrame(anim); chartFitted=true;view = CP.coordinateGateFit(nzGate,allRows(), W(), H()); draw(); }
   function zoomTo(r, s = 34, done, immediate=false) {
+    if(isoMark&&r[11]?.length&&['boxes','both'].includes(conIsomerStyle)&&s>=34)
+      s=Math.max(s,Math.min(160,Math.max(120,34+21*r[11].length)));
     chartFitted=false;
     const wide = cv.getBoundingClientRect().width > 640, cxp = wide ? W() * 0.3 : W() / 2;
     const target = { s, x: cxp - (r[1] + 0.5) * s, y: H() / 2 - (r[0] + 0.5) * s }, start = { ...view }, t0 = performance.now();
@@ -2384,7 +2401,13 @@
     const tap=!cancelled&&!moved&&chartPointers.size===1;
     chartPointers.delete(e.pointerId);pinch=null;
     if(chartPointers.size){drag={p:[...chartPointers.values()][0],v:{...view}};moved=true;}
-    else{drag=null;if(tap&&chartReady){const r=at(e);if(r){pin=r;zoomTo(r,Math.max(34,view.s),undefined,e.pointerType!=='mouse');showCard(r);plotChain(r);}}}
+    else{drag=null;if(tap&&chartReady){const r=at(e);if(r){
+      const p=chartPoint(e),hit=conHits.find(b=>b.r===r&&p.x>=b.x&&p.x<b.x+b.w&&p.y>=b.y&&p.y<b.y+b.h);
+      selectedState=hit?.id??null;pin=r;
+      if(hit){cancelAnimationFrame(anim);draw();}
+      else zoomTo(r,Math.max(34,view.s),undefined,e.pointerType!=='mouse');
+      showCard(r);plotChain(r);
+    }}}
   }
   cv.addEventListener("pointerup",e=>endChartPointer(e));
   cv.addEventListener("pointercancel",e=>endChartPointer(e,true));
@@ -2452,10 +2475,10 @@
     const applyLegend=(v,redraw=true)=>{if(v!=='hidden')conLastLegend=v;conLegendMode=v;legend.hidden=v==='hidden'||v.startsWith('inside');legend.style.display=legend.hidden?'none':v==='column'?'flex':'';legend.style.flexDirection=v==='column'?'column':'';legend.style.alignItems=v==='column'?'flex-start':'';conSave();if(redraw)draw();};
     const ls=makeSelect(conWords[0]+' (L)',conLegendModes.map((v,i)=>[v,conWords[i+1]]),conLegendMode,applyLegend);
     ls.name='nc-legend-layout';const reset=document.createElement('button');reset.type='button';reset.textContent=conWords[6];reset.dataset.nc='legend-reset';reset.onclick=()=>{conLegendPosition={...conDefaultPosition};conSave();draw();};tools.append(reset);
-    const isStyle=makeSelect(conWords[7]+' (I)',conStyles.map((v,i)=>[v,conWords[i+8]]),conIsomerStyle,v=>{conIsomerStyle=v;isoMark=true;if(isoC)isoC.checked=true;conSave();draw();});isStyle.name='nc-isomer-style';
+    const isStyle=makeSelect(conWords[7]+' (I)',conStyles.map((v,i)=>[v,conWords[i+8]]),conIsomerStyle,v=>{conIsomerStyle=v;isoMark=true;if(isoC)isoC.checked=true;conSave();if(pin)zoomTo(pin,Math.max(view.s,34),undefined,true);else draw();});isStyle.name='nc-isomer-style';
     const isFields=makeSelect(conWords[12],conFields.map((v,i)=>[v,conWords[i+13]]),conIsomerFields,v=>{conIsomerFields=v;conSave();draw();});isFields.name='nc-isomer-fields';
     const note=document.createElement('small');note.textContent=conWords[17];tools.append(note);const clearClass=document.createElement('button');clearClass.type='button';clearClass.textContent=conWords[18];clearClass.dataset.nc='legend-clear-classes';clearClass.onclick=()=>{isolate.clear();isolateMode='';drawStats();draw();};tools.append(clearClass);legend.before(tools);
-    applyLegend(conLegendMode,false);if(isoC){isoC.checked=isoMark;isoC.onchange=()=>{isoMark=isoC.checked;conSave();draw();};}
+    applyLegend(conLegendMode,false);if(isoC){isoC.checked=isoMark;isoC.onchange=()=>{isoMark=isoC.checked;conSave();if(pin&&isoMark)zoomTo(pin,Math.max(view.s,34),undefined,true);else draw();};}
     if (emC) emC.oninput = () => { emptyColour = emC.value; memo.clear(); draw(); };
     cv.tabIndex = 0; cv.addEventListener("pointerdown", () => cv.focus({ preventScroll: true }));
     cv.addEventListener("keydown", e => {
@@ -2483,12 +2506,12 @@
         cOn.checked=classOn&&!off;
         const opt=cM.querySelector?.('option[value="nubase26"]');if(opt)opt.disabled=!m.precision;
         const preset=root.querySelector("[name=nc-precision-preset]");if(preset)preset.disabled=!m.precision;
-        cOn.disabled = off; cN.disabled = !on || manual || official; cM.disabled = !on; cE.hidden = !manual&&!official; cE.disabled = !on || !manual; cS.disabled = !on || !!m.div || official;
-        if(official){cN.value="7";cE.value="1, 2, 4, 12, 60, 200";}
-        note.textContent = off ? T.cl_off_mode : official ? (T.precision_paper_note||"NUBASE2026 Figure 1: seven classes, lower edges inclusive; fixed approximate publication palette.") : m.precision ? (T.precision_help||"Precision: σ in keV; extrapolated and unavailable values are separate.") : on && m.div && !manual && classMethod === "equal" ? fill(T.cl_note_zero, { n: classState ? classState.edges.length + 1 : "" }) : "";
+        cOn.disabled = off; cN.disabled = !on || manual || official; cM.disabled = !on; cE.hidden = !manual&&!official; cE.disabled = !on || (!manual&&!official); cS.disabled = !on || !!m.div || official;
+        if(official)cN.value=String(classN);
+        note.textContent = off ? T.cl_off_mode : official ? figureNote() : m.precision ? (T.precision_help||"Precision: σ in keV; extrapolated and unavailable values are separate.") : on && m.div && !manual && classMethod === "equal" ? fill(T.cl_note_zero, { n: classState ? classState.edges.length + 1 : "" }) : "";
       };
       const checkManualEdges=()=>{
-        if(!cOn.checked||cM.value!=='manual'||cOn.disabled){
+        if(!cOn.checked||!['manual','nubase26'].includes(cM.value)||cOn.disabled){
           cE.setCustomValidity('');cE.removeAttribute('aria-invalid');return true;
         }
         // The lower-level parser intentionally tolerates malformed input for
@@ -2508,14 +2531,20 @@
         return true;
       };
       const apply=()=>{
+        if(!cOn.checked&&cE.getAttribute('aria-invalid')){cM.value=classMethod;cE.value=classText;}
         if(!checkManualEdges()){cOn.checked=classOn;return;} 
         classOn=cOn.checked;if(classOn){manualRange=null;rangeByQuantity.delete(mode);classBeforeRange.delete(mode);}classN=Math.max(3,Math.min(20,Math.round(Number(cN.value))||9));
         classMethod=cM.value;classText=cE.value;classScheme=cS.value;
-        if(classMethod==="nubase26"&&MODES[mode].precision){classN=7;cN.value="7";}
+        if(classMethod==="nubase26"&&MODES[mode].precision&&classOn){classN=CL.parseEdges(classText).length+1;cN.value=String(classN);}
         if(classMethod==="manual"&&classOn){classN=CL.parseEdges(classText).length+1;cN.value=String(classN);}
         isolate.clear();isolateMode='';memo.clear();drawLegend();draw();sync();syncRangeControls();
       };
-      [cOn, cM, cS].forEach(e => { e.onchange = apply; }); cN.oninput = cE.oninput = apply;
+      [cOn, cS].forEach(e => { e.onchange = apply; });
+      cM.onchange=()=>{
+        if(cM.value==="nubase26"){cE.value=figureEdges;cS.value="default";}
+        else if(cM.value==="manual"&&classMethod==="nubase26")cE.value="0.1, 1, 2, 5, 10, 50, 100, 200";
+        apply();
+      }; cN.oninput = cE.oninput = apply;
       const preset=root.querySelector('[name=nc-precision-preset]');
       if(preset)preset.onchange=()=>{
         if(!MODES[mode].precision||!preset.value)return;
@@ -2553,7 +2582,7 @@
       chk.checked=!!manualRange&&!off;
       if(off){
         minI.value='';maxI.value='';
-        note.textContent=official?(T.precision_paper_note||"NUBASE2026 Figure 1 uses fixed boundaries. Select an editable precision preset to change the range."):(T.range_off_mode||T.cl_off_mode);
+        note.textContent=official?figureNote():(T.range_off_mode||T.cl_off_mode);
         note.setAttribute('data-range-state',official?'publication-preset':'categorical');
         note.setAttribute('data-range-unit','');
       }else{
