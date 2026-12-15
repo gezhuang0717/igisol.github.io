@@ -58,7 +58,16 @@ function columnParts(label,unit=''){
  return {name,unit:actual};
 }
 function columnCaption(label,unit='',brackets=false){
- const q=columnParts(label,unit);return q.name+(q.unit?(brackets?' ['+q.unit+']':' ('+q.unit+')'):'');
+ const q=columnParts(label,unit);
+ // Display only. Never change column identity or the reference matching rules.
+ if(q.unit){
+  for(;;){
+   const tail=['（'+q.unit+'）','['+q.unit+']','('+q.unit+')',' '+q.unit].find(t=>q.name.endsWith(t));
+   if(!tail)break;
+   q.name=q.name.slice(0,-tail.length).trimEnd();
+  }
+ }
+ return q.name+(q.unit?(brackets?' ['+q.unit+']':' ('+q.unit+')'):'');
 }
 
 function importTable(text,source='Local table'){
