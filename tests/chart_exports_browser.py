@@ -165,8 +165,17 @@ def shared_lab_acceptance(page,temp):
         if kind=="chart":
             chart.locator("[name=nc-search]").fill("116Sn")
             chart.locator("[name=nc-search]").press("Enter")
-        with page.context.expect_page(timeout=15000) as opened:
-            chart.locator("[data-workspace-open="+kind+"]").click()
+        link=chart.locator("[data-workspace-open="+kind+"]")
+        chart.locator("canvas.nc-canvas").evaluate("(e)=>e.scrollIntoView({block:'center',behavior:'instant'})")
+        assert link.count()==1
+        assert chart.locator(".nc-workspace-tools").get_attribute("data-workspace-placement")=="plot"
+        try:
+            link.wait_for(state="visible",timeout=10000)
+            with page.context.expect_page(timeout=15000) as opened:
+                link.click()
+        except Exception:
+            print("WORKSPACE LINK VISIBILITY",kind,json.dumps(link.evaluate("""e=>{const a=[];for(let p=e;p;p=p.parentElement){const s=getComputedStyle(p),r=p.getBoundingClientRect();a.push({tag:p.tagName,cls:String(p.className),hidden:p.hidden,open:p.tagName==='DETAILS'?p.open:null,display:s.display,visibility:s.visibility,contentVisibility:s.contentVisibility,width:r.width,height:r.height})}return a}""")),flush=True)
+            raise
         child=opened.value
         try:
             child.wait_for_load_state("domcontentloaded",timeout=60000)

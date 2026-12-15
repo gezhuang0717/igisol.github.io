@@ -159,6 +159,27 @@ function massInputs(raw,resolve){
   out.push({Z,N,A,label,me,e,reference:reference||HYP,kind});}
  return out;
 }
+// Manual mass row edits are atomic, private and independently testable.
+function upsertMassDraft(raw,x,resolve){
+ const [Z,N,A]=coords(x),label=resolve(Z,N);
+ if(!label)throw Error('Evaluated ground-state identity unavailable');
+ const required=['Z','N','state','quantity','value','unit'];
+ const base=trim(raw)?parse(raw):{header:[],rows:[]};
+ if(trim(raw)&&required.some(k=>!base.header.includes(k)))throw Error('Mass draft requires Z,N,state,quantity,value,unit columns');
+ const hits=base.rows.filter(r=>num(r.Z)===Z&&num(r.N)===N);
+ if(hits.length>1)throw Error('Duplicate ground-state mass rows');
+ if(hits[0]&&trim(hits[0].state)!=='g')throw Error('Cannot replace a non-ground-state record');
+ if(!['hypothetical','reported'].includes(trim(x.input_kind)))throw Error('Select hypothetical or reported input');
+ const row={...(hits[0]||{}),Z,N,A,nuclide:label,state:'g',quantity:trim(x.quantity),value:trim(x.value),sigma:trim(x.sigma),unit:trim(x.unit),input_kind:trim(x.input_kind),reference:trim(x.reference)};
+ // Stale raw tokens and flags must not masquerade as the edited input.
+ for(const k of ['value_raw','sigma_raw','extrapolated','value_extrapolated','sigma_extrapolated','value_sigma_extrapolated','systematics_raw'])if(own(row,k))row[k]='';
+ const columns=['Z','N','A','nuclide','state','quantity','value','sigma','unit','input_kind','reference'];
+ const header=[...new Set([...base.header,...columns])],rows=base.rows.map(r=>r===hits[0]?row:r);
+ if(!hits.length)rows.push(row);
+ const result=table(header,rows);
+ const validated=massInputs(result,resolve);
+ return {text:result,label,rows:validated.length,updated:!!hits.length};
+}
 function massSurface({centres,getMass,constants,reference,inputs,quantity,edition}){
  if(!own(quantities,quantity))throw Error('Unsupported mass observable');
  const updates=new Map(inputs.map(x=>[x.Z+','+x.N,x]));if(updates.size!==inputs.length||!inputs.length)throw Error('Duplicate or empty mass overlay');
@@ -375,5 +396,5 @@ function tablePage(t,flags,{query='',usedOnly=false,page=0,pageSize=25}={}){
  return {indices:matches.slice(index*size,(index+1)*size),total:t.rows.length,matched:matches.length,page:index,pages,size};
 }
 
-return Object.freeze({inputExamples,normalizeInput,decodeInputText,zipDirectory,zipPart,readWorkbook,readInputFile,chartInputColumns,chartInputDataset,sourceRowIdentity,cohortFlags,sourceTable,tablePage,compatibleInputColumns,draftContext,quantities,unit,qValue,table,parse,validate,edit,annotate,markEdits,compareOriginal,snapshot,massInputs,massSurface,compareAME});
+return Object.freeze({inputExamples,normalizeInput,decodeInputText,zipDirectory,zipPart,readWorkbook,readInputFile,chartInputColumns,chartInputDataset,sourceRowIdentity,cohortFlags,sourceTable,tablePage,compatibleInputColumns,draftContext,quantities,unit,qValue,table,parse,validate,edit,annotate,markEdits,compareOriginal,snapshot,massInputs,upsertMassDraft,massSurface,compareAME});
 });
