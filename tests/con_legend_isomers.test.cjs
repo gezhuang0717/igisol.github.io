@@ -12,7 +12,7 @@ function conChecks(round,files,A){
   const g=canvas(),store={value:JSON.stringify(saved)};
   const code=`const document={documentElement:{lang}};const localStorage={getItem:()=>store.value,setItem:(k,v)=>{store.value=v}};
   const window={ZGChartExport:E},root={querySelector:()=>({checked:exportEnabled})};
-  const T={stable:'stable'},unknown='?';let DISPLAY={show:true,notation:'parentheses'},isoMark=false,catalog={states},mode='precb',classOn=true,classState={mode:'precb'},USER={typed:null,scale:'linear'},exportEnabled=true;
+  const T={stable:'stable'},unknown='?';let DISPLAY={show:true,notation:'parentheses'},selectedState=null,isoMark=false,catalog={states},mode='precb',classOn=true,classState={mode:'precb'},USER={typed:null,scale:'linear'},exportEnabled=true;
   const MODES={precb:{label:'Mass precision',u:'keV'},dme:{label:'Mass uncertainty',rng:true},me:{label:'Mass excess',u:'MeV'},mine:{label:'Imported'}};
   const rngUnit=()=> 'keV';const activeIso=()=>null;
   let key={items:Array.from({length:11},(_,i)=>['#123456','class '+i,{classKey:String(i)}])};
@@ -38,11 +38,11 @@ function conChecks(round,files,A){
    const h=harness(states);let c=0,n=0;
    for(const r of rows.filter(r=>r[11].length)){
     c++;coords++;for(const i of r[11]){const st=states.get(i[7]);A.ok(st,"missing "+i[7]);A.equal(st.Z,r[0]);A.equal(st.N,r[1]);A.equal(st.label,i[0]);A.equal(st.kind,"isomer");A.ok(st.existence!=="withdrawn");A.equal(st.excitation.value,i[1]);A.equal(st.excitation.uncertainty,i[4]);n++;statesChecked++;}
-    for(const f of ["both","energy","life"]){h.set({fields:f,isomers:true,style:"boxes"});const lines=h.conIsomerLines(r);A.equal(lines.length,Math.min(3,r[11].length)+(r[11].length>3?1:0));for(let j=0;j<Math.min(3,r[11].length);j++){A.equal(lines[j].length,f==="both"?2:1);A.ok(lines[j][0].startsWith(r[11][j][0]));if(f==="both"){A.equal(lines[j][1],"T½ "+h.conHalfLife(states.get(r[11][j][7]),r[11][j][2]));}fieldChecks++;}if(r[11].length>3)A.equal(lines.at(-1)[0],"+"+(r[11].length-3));}
+    for(const f of ["both","energy","life"]){h.set({fields:f,isomers:true,style:"boxes"});const lines=h.conIsomerLines(r);A.equal(lines.length,r[11].length);for(let j=0;j<r[11].length;j++){A.equal(lines[j].length,f==="both"?2:1);A.ok(lines[j][0].startsWith(r[11][j][0]));if(f==="both"){A.equal(lines[j][1],"T½ "+h.conHalfLife(states.get(r[11][j][7]),r[11][j][2]));}fieldChecks++;}}
     if(r[11].length>3)overflow++;
    }
    editions[year]={coordinates:c,isomerRecords:n};
-   if(year==="2026"){const r=rows.find(r=>r[0]===21&&r[1]===23);h.set({fields:"both",notation:"parentheses"});const ex=h.conIsomerLines(r);A.equal(ex[0][0],"m: 67.8680(14)");A.equal(ex[0][1],"T½ 154.8(8) ns");A.ok(ex[1][1].includes("µs"));h.set({notation:"plusminus"});A.ok(h.conIsomerLines(r)[0][0].includes("±"));h.set({show:false});A.ok(!h.conIsomerLines(r)[0][0].includes("±"));}
+   if(year==="2026"){const r=rows.find(r=>r[0]===21&&r[1]===23);h.set({fields:"both",notation:"parentheses"});const ex=h.conIsomerLines(r);A.equal(ex[0][0],"m: 67.8680(14) keV");A.equal(ex[0][1],"T½ 154.8(8) ns");A.ok(ex[1][1].includes("µs"));h.set({notation:"plusminus"});A.ok(h.conIsomerLines(r)[0][0].includes("±"));h.set({show:false});A.ok(!h.conIsomerLines(r)[0][0].includes("±"));}
   }
   return {editions,statesChecked,coordinates:coords,fieldChecks,overflowCoordinates:overflow};
  }
@@ -50,9 +50,9 @@ function conChecks(round,files,A){
   const states=new Map(JSON.parse(files["static/data/nuclear-states2026.json"]).states.map(s=>[s.id,s])),r=JSON.parse(files["static/data/nubase2026.json"]).rows.find(r=>r[0]===39&&r[1]===59);
   let canvasChecks=0,legendChecks=0,storageChecks=0;const h=harness(states);
   for(const style of ["triangle","count","boxes","both"])for(const f of ["both","energy","life"])for(const size of [4,10,24,42,80,160])for(const scale of [1,6]){
-   h.set({isomers:true,style,fields:f});const c=canvas();h.paintConIsomers(c,r,0,0,size*scale,scale);const layout=h.conBoxLayout(r,size);A.equal(Boolean(layout),["boxes","both"].includes(style)&&size>=42&&Math.min(13,size*.60/(f==="both"?7:4))>=8);
+   h.set({isomers:true,style,fields:f});const c=canvas();h.paintConIsomers(c,r,0,0,size*scale,scale);const layout=h.conBoxLayout(r,size);A.equal(Boolean(layout),["boxes","both"].includes(style)&&size>=42&&(size-36)/(f==="both"?12:6)>=7.5);
    if(size<5)A.equal(c.ops.length,0);else A.ok(c.ops.length>0);
-   if(layout){A.ok(layout.rows.at(-1)[0]==="+3");A.ok(layout.header>=14);for(const op of c.ops.filter(o=>o[0]==="fillRect"||o[0]==="strokeRect")){A.ok(op[1]>=0&&op[2]>=0&&op[3]>0&&op[4]>0&&op[1]+op[3]<=size*scale+1e-8&&op[2]+op[4]<=size*scale+1e-8);}}
+   if(layout){A.equal(layout.rows.length,6);A.ok(layout.header>=14);for(const op of c.ops.filter(o=>o[0]==="fillRect"||o[0]==="strokeRect")){A.ok(op[1]>=0&&op[2]>=0&&op[3]>0&&op[4]>0&&op[1]+op[3]<=size*scale+1e-8&&op[2]+op[4]<=size*scale+1e-8);}}
    canvasChecks++;
   }
   h.set({isomers:false});const off=canvas();h.paintConIsomers(off,r,0,0,160,1);A.equal(off.ops.length,0);

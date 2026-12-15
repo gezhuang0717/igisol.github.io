@@ -15,6 +15,7 @@ class Control {
   addEventListener(type,fn) { (this.listeners[type] ||= []).push(fn); }
   fire(type) { const event={target:this,key:'',preventDefault(){}};this['on'+type]?.(event);for(const fn of this.listeners[type]||[])fn(event); }
   setCustomValidity(text) { this.validationMessage=text; }
+  getAttribute(key){return this.attrs[key]??null;}
   setAttribute(key,v) { this.attrs[key]=v; }
   removeAttribute(key) { delete this.attrs[key]; }
   replaceChildren(...options) { this.options=options;this.value=options[0]?.value||''; }
@@ -39,7 +40,7 @@ function harness(initial='decay') {
   if(initial==='precb'){ctx.classOn=true;ctx.classMethod='manual';ctx.classText='0.1, 1, 2, 5, 10, 50, 100, 200';get('nc-classes').checked=true;get('nc-class-method').value='manual';get('nc-class-edges').value=ctx.classText;ctx.rows=[[50,50,'Sn',-1,.03],[50,51,'Sn',-2,.3],[50,52,'Sn',-3,3],[50,53,'Sn',-4,30],[50,54,'Sn',-5,300],[50,55,'Sn',-6,30,1],[50,56,'Sn',null,null]];}
   ctx.draw=()=>{ctx.painted=ctx.rows.map(r=>ctx.colour(r));};ctx.redraw=ctx.draw;
   vm.createContext(ctx);
-  vm.runInContext(cut('  const autoCache = new Map();','  const pick =')+'\n'+cut('  function officialPrecision(){','  /* ---------- drawing')+'\n'+cut('  const rngUnit =','  const darkHex =')+'\n'+(source.includes('  function conUnit(m){')?cut('  function conUnit(m){','  function conLegendHeader()'):'')+'\n'+cut('  function changeColourMode()','  /* ---- parity filters')+'\n'+cut('  /* ---- divided colour bar (','  if (msel) msel.onchange')+'\nthis.colour=colour;this.bounds=bounds;this.colourGradient=colourGradient;this.syncColourControls=syncColourControls;',vm.createContext(Object.assign(ctx,{syncClassControls:()=>{},syncRangeControls:()=>{},syncColourControls:()=>{ctx.syncClassControls();ctx.syncRangeControls();}})));
+  vm.runInContext(cut('  const autoCache = new Map();','  const pick =')+'\n'+cut('  const figureEdges=','  /* ---------- drawing')+'\n'+cut('  const rngUnit =','  const darkHex =')+'\n'+(source.includes('  function conUnit(m){')?cut('  function conUnit(m){','  function conLegendHeader()'):'')+'\n'+cut('  function changeColourMode()','  /* ---- parity filters')+'\n'+cut('  /* ---- divided colour bar (','  if (msel) msel.onchange')+'\nthis.colour=colour;this.bounds=bounds;this.colourGradient=colourGradient;this.syncColourControls=syncColourControls;',vm.createContext(Object.assign(ctx,{syncClassControls:()=>{},syncRangeControls:()=>{},syncColourControls:()=>{ctx.syncClassControls();ctx.syncRangeControls();}})));
   return {ctx,get,legend,canvas,setMode(name,direct=false){ctx.sel.value=name;if(direct)ctx.sel.onchange();else ctx.sel.fire('change');}};
 }
 
@@ -292,6 +293,11 @@ test('official Fig.1 uses exact lower-inclusive boundaries and distinct publicat
  assert.match(h.legend.innerHTML,/≥ 200 keV/);
  vm.runInNewContext(cut('  function exportColorKey(){','  function exportOverlayKey(){'),h.ctx);
  assert.deepEqual(Array.from(h.ctx.exportColorKey().items.slice(0,7),p=>p[0]),['#000000','#800080','#0000ff','#008000','#ffff00','#ffa500','#a00020']);
+ const editor=h.get('nc-class-edges');assert.equal(editor.disabled,false);
+ editor.value='0.5, 2, 4, 12, 60, 200';editor.fire('input');
+ assert.equal(h.ctx.colour([50,50,'Sn',-1,.5]),'#800080');
+ editor.value='1, 1';editor.fire('input');assert.equal(h.ctx.classState.edges[0],.5);
+ editor.value='1, 2, 3';editor.fire('input');assert.equal(h.ctx.classState.edges.length,3);
  h.get('nc-precision-preset').value='custom';h.get('nc-precision-preset').fire('change');
  assert.equal(h.ctx.classState.edges.length,8);assert.equal(h.get('nc-class-edges').disabled,false);
 });

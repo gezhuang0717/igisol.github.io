@@ -12,8 +12,8 @@ const renderer=slice("  const conLegendModes=","  function draw(c = g");
 const quantity=slice("  function sourceQuantityText(","  function selectedStateContext(");
 const exportKey=slice("  function conExportKey(","  root.querySelector(\"[data-nc=png]\").onclick");
 const build=new Function("document","localStorage","T","catalog","formatGlobalPair","unknown","root","window","g","exportColorKey","activeIso","MODES","USER","rngUnit",
-"let isoMark=true,mode='precb',classOn=true,classState={mode:'precb'};"+quantity+"\n"+renderer+"\n"+exportKey+"\nreturn {conBoxLayout,conHalfLife,conIsomerLines,paintConIsomers,paintConLegend,conSave,conLegendHeader,conExportKey,setup(v){conIsomerStyle=v.style||'both';conIsomerFields=v.fields||'both';conLegendMode=v.legend||'inside-row';conLegendPosition=v.position||{x:.55,y:.08};isoMark=v.on!==false;},rect(){return conLegendRect},words:conWords};");
-function mock(){const calls=[],ctx={calls,measureText:s=>({width:String(s).length*6}),createLinearGradient:()=>({addColorStop(...a){calls.push(['stop',...a]);}})};
+"let selectedState=null,isoMark=true,mode='precb',classOn=true,classState={mode:'precb'};"+quantity+"\n"+renderer+"\n"+exportKey+"\nreturn {conBoxLayout,conHalfLife,conIsomerLines,paintConIsomers,paintConLegend,conSave,conLegendHeader,conExportKey,setup(v){conIsomerStyle=v.style||'both';conIsomerFields=v.fields||'both';conLegendMode=v.legend||'inside-row';conLegendPosition=v.position||{x:.55,y:.08};isoMark=v.on!==false;},rect(){return conLegendRect},words:conWords};");
+function mock(){const calls=[],ctx={calls,measureText:s=>({actualBoundingBoxAscent:8,actualBoundingBoxDescent:2,width:String(s).length*6}),createLinearGradient:()=>({addColorStop(...a){calls.push(['stop',...a]);}})};
  for(const k of ['save','restore','beginPath','moveTo','lineTo','closePath','fill','rect','clip','strokeRect','fillRect','fillText'])ctx[k]=(...a)=>{assert.ok(a.every(v=>typeof v!=='number'||Number.isFinite(v)),k);calls.push([k,...a]);};
  return ctx;
 }
@@ -37,13 +37,13 @@ for(const [pass,lang,notation] of [[1,'en','plusminus'],[2,'zh','parentheses'],[
    assert.ok(r[11].every(i=>states.has(i[7])));
    for(const fields of ['both','energy','life']){
     api.setup({fields});const box=api.conBoxLayout(r,160);
-    assert.ok(box);assert.equal(box.rows.length,Math.min(r[11].length,3)+(r[11].length>3?1:0));
+    assert.ok(box);assert.equal(box.rows.length,r[11].length);
     assert.ok(box.line>=8&&box.header>=14);
     assert.equal(api.conBoxLayout(r,25),null);
     if(fields==='both')assert.ok(box.rows[0][1].includes('T½'));
     g.calls.length=0;api.paintConIsomers(g,r,0,0,160,1);
     assert.ok(g.calls.some(a=>a[0]==='fillText'));
-    if(r[11].length>3)assert.deepEqual(box.rows.at(-1),['+'+(r[11].length-3)]);
+    assert.ok(box.rows.at(-1)[0].startsWith(r[11].at(-1)[0]+':'));
    }
    api.setup({on:false});assert.equal(api.conBoxLayout(r,160),null);
    g.calls.length=0;api.paintConIsomers(g,r,0,0,160,1);assert.equal(g.calls.length,0);
