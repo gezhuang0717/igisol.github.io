@@ -122,16 +122,36 @@ def run_reference_audit(browser):
         assert receipt(page,action("csv"))==original
         action("open-mass-editor").click()
         fields=studio.locator("[data-mass-row-editor]");fields.evaluate("(e)=>e.open=true")
-        fields.locator("[data-mass-row-field=value]").fill("-57247.859")
-        fields.locator("[data-mass-row-field=sigma]").fill("32")
-        submit=action("upsert-mass-row")
-        # Finish scrolling before the real WebKit click and verify the actual draft.
-        submit.evaluate("(e)=>e.scrollIntoView({block:'center',behavior:'instant'})")
-        submit.click()
-        page.wait_for_function("""()=>document.querySelector("[data-studio=mass-input-text]").value.includes("100Sn")""",timeout=10000)
-        assert submit.get_attribute("data-studio-action-state")=="returned"
-        assert "100Sn" in loc("mass-input-text").input_value()
-        assert "hypothetical" in loc("mass-input-text").input_value()
+        # Commit text entry and stabilize the scroll target before the genuine pointer click.
+        # Verify the handler receipt AND exact scientific draft; do not retry failed actions.
+        for key,value in (("Z","50"),("N","50"),("value","-57247.859"),("sigma","32")):
+            field=fields.locator("[data-mass-row-field="+key+"]")
+            field.fill(value)
+            assert field.input_value()==value
+        fields.locator("[data-mass-row-field=sigma]").press("Tab")
+        mass_button=action("upsert-mass-row")
+        mass_button.evaluate("(e)=>e.scrollIntoView({block:'center',behavior:'instant'})")
+        mass_button.scroll_into_view_if_needed()
+        before_count=int(mass_button.get_attribute("data-studio-action-count") or 0)
+        mass_button.click()
+        mass_receipt=fields.locator("[data-mass-row-receipt]")
+        try:
+            page.wait_for_function("(n)=>Number(document.querySelector('[data-studio-action=upsert-mass-row]').dataset.studioActionCount||0)>n",arg=before_count,timeout=10000)
+            assert mass_button.get_attribute("data-studio-action-state")=="returned"
+            assert mass_receipt.get_attribute("data-state")=="saved"
+            draft=list(csv.DictReader(io.StringIO(loc("mass-input-text").input_value())))
+            assert len(draft)==1 and {k:draft[0][k] for k in ("Z","N","A","nuclide","state","quantity","value","sigma","unit","input_kind")}=={"Z":"50","N":"50","A":"100","nuclide":"100Sn","state":"g","quantity":"me","value":"-57247.859","sigma":"32","unit":"keV","input_kind":"hypothetical"}
+            assert receipt(page,action("csv"))==original
+        except Exception:
+            print("MASS ROW FAILURE DIAGNOSTICS",json.dumps({"action_count":mass_button.get_attribute("data-studio-action-count"),"handler":mass_button.get_attribute("data-studio-action-state"),"error":studio.get_attribute("data-studio-action-error"),"receipt":mass_receipt.text_content(),"draft":loc("mass-input-text").input_value(),"fields":fields.locator("input,select").evaluate_all("(a)=>a.map(e=>[e.dataset.massRowField,e.value])")},ensure_ascii=False),flush=True)
+            raise
+        # The keyboard path is independent of pointer activation and updates, never duplicates.
+        sigma=fields.locator("[data-mass-row-field=sigma]")
+        sigma.fill("35");sigma.press("Enter")
+        assert mass_receipt.get_attribute("data-state")=="saved"
+        draft=list(csv.DictReader(io.StringIO(loc("mass-input-text").input_value())))
+        assert len(draft)==1 and draft[0]["sigma"]=="35"
+        assert receipt(page,action("csv"))==original
         assert not errors,errors
         print("PASS R13.3 reference checkboxes, simultaneous AME/model geometry, unchanged primary CSV, separate reference CSV, mass row draft",args.browser,flush=True)
     finally:context.close()
@@ -437,13 +457,29 @@ with sync_playwright() as pw:
                 m.tap(position={"x":35,"y":50});m.tap(position={"x":35,"y":50})
                 assert loc("shortcut-input").is_visible()
             action("keyboard-close").click()
-            root.locator("[data-mobile-shortcuts=chart] [data-shortcut=keyboard]").click()
+            def open_plot_keyboard(kind):
+                bar=root.locator("[data-mobile-shortcuts="+kind+"]")
+                button=bar.locator("[data-shortcut=keyboard]")
+                assert bar.count()==1 and button.count()==1
+                plot=root.locator("canvas.nc-canvas" if kind=="chart" else "canvas.nc-plot:not(.nc-residual)")
+                # Navigate normally to the relevant plot. Never force a click or unhide a control.
+                plot.evaluate("(e)=>e.scrollIntoView({block:'center',behavior:'instant'})")
+                try:
+                    button.wait_for(state="visible",timeout=10000)
+                    assert bar.get_attribute("data-shortcut-placement")=="plot"
+                    button.click()
+                except Exception:
+                    print("SHORTCUT VISIBILITY DIAGNOSTICS",kind,json.dumps(button.evaluate("""e=>{
+                      const a=[];for(let p=e;p;p=p.parentElement){const s=getComputedStyle(p),r=p.getBoundingClientRect();a.push({tag:p.tagName,id:p.id,cls:String(p.className),hidden:p.hidden,open:p.tagName==='DETAILS'?p.open:null,display:s.display,visibility:s.visibility,contentVisibility:s.contentVisibility,width:r.width,height:r.height});}return a;
+                    }"""),ensure_ascii=False),flush=True)
+                    raise
+            open_plot_keyboard("chart")
             field=root.locator("[data-shortcut-input=chart]")
             assert field.evaluate("(e)=>document.activeElement===e")
             magic=root.locator("[data-opt=magic]");prior=magic.is_checked();field.fill("m");assert magic.is_checked()!=prior
             field.fill("m");assert magic.is_checked()==prior
             root.locator("[data-mobile-shortcuts=chart] [data-shortcut=close]").click()
-            root.locator("[data-mobile-shortcuts=chain] [data-shortcut=keyboard]").click()
+            open_plot_keyboard("chain")
             chain_field=root.locator("[data-shortcut-input=chain]");err=root.locator("[name=nc-err]")
             prior=err.is_checked();chain_field.fill("e");assert err.is_checked()!=prior
             chain_field.fill("e");assert err.is_checked()==prior
@@ -654,11 +690,17 @@ with sync_playwright() as pw:
             page.wait_for_function("()=>{const a=JSON.parse(document.querySelector('[data-studio-canvas=\"0\"]').dataset.projectedPointsByPlane||'{}');return a.xy===144&&a.xz===144&&a.yz===144;}",timeout=30000)
             walls=json.loads(main_canvas.get_attribute("data-wall-positions"));assert [round(walls[q]["offset"],2) for q in ["xy","xz","yz"]]==[.05,.12,.19]
             main_canvas.screenshot(path=str(evdir/(stem+"_walls.png")),animations="disabled")
+            # The geometry switch must be actionable in wall-only mode, not hidden under composite.
+            assert not loc("composite").is_checked()
+            assert loc("mainGeometry").is_visible() and loc("mainGeometry").is_checked()
             old=revision(studio);loc("wall-size-xy").fill("3");loc("wall-size-xy").press("Tab");loc("wall-shape-xy").select_option("square");loc("wall-front-xy").check();loc("mainGeometry").uncheck();ready(page,144,source=example_id,after=old)
+            assert not loc("mainGeometry").is_checked()
             page.wait_for_function("()=>JSON.parse(document.querySelector(\'[data-studio-canvas=\"0\"]\').dataset.wallPositions||\'{}\').xy?.foreground===true",timeout=30000)
             assert json.loads(main_canvas.get_attribute("data-wall-positions"))["xy"]["markerShape"]=="square"
             assert studio.get_attribute("data-studio-points")=="144"
             main_canvas.screenshot(path=str(evdir/(stem+"_walls_only.png")),animations="disabled")
+            old=revision(studio);loc("mainGeometry").check();ready(page,144,source=example_id,after=old)
+            assert loc("mainGeometry").is_checked()
             print("PASS R11.4 combined one-canvas layers, controls, vector export, session and walls",path,width,flush=True)
             # R11.6: optional scientific selector, verified target values and no-op empty option.
             scientific=json.loads((Path(__file__).resolve().parents[1]/"static/data/examples/nudat3/scientific-presets.json").read_text(encoding="utf-8"))["presets"]

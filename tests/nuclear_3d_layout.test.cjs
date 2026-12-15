@@ -21,3 +21,16 @@ test('exact overlay locations are independent and countable',()=>{
  assert.equal(wall.overlayMarks,0);assert.equal(wall.wallMarks,2);assert.equal(wall.projectedPoints,points.length*2);
  const heat=R.build(prep,{mode:'heat-count',plane:'xy',overlayKeys:['magic'],heatOverlay:true});assert.equal(heat.overlayMarks,1);assert.equal(heat.bins.reduce((a,b)=>a+b.count,0),points.length);
 });
+
+test('R13.9.3 main geometry is independent of wall projections and scientific bins',()=>{
+ const opts={mode:'hist3d',plane:'3d',binMode:'unit',integerAxes:[true,true,false],wallPlanes:['xy','xz','yz'],histMetric:'value'};
+ // The first two records have distinct nuclear coordinates; all four are retained.
+ const a=R.build(p,{...opts,mainGeometry:true},800,600);
+ const b=R.build(p,{...opts,mainGeometry:false},800,600);
+ assert.ok(a.shapes.some(s=>s.kind==='columnFace'));
+ assert.ok(!b.shapes.some(s=>s.kind==='columnFace'));
+ assert.equal(a.projectedPoints,b.projectedPoints);
+ assert.ok(b.projectedPoints>0);
+ assert.deepEqual(a.bins,b.bins);
+ assert.equal(a.rendered,b.rendered);
+});

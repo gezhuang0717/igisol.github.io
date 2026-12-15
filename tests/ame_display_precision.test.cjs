@@ -30,3 +30,17 @@ test('whole official source tables, identity and 100Sn regression',()=>{
   assert.deepEqual(t.full.get('50,50').me,full.me); assert.deepEqual(t.rounded.get('50,50').me,rounded.me);
   for(const [key,r] of t.full){assert.equal(t.rounded.get(key).element,r.element);assert.ok(P.pair(r,'atomic'));assert.ok(P.pair(t.rounded.get(key),'atomic'));}
 });
+
+test('derived label precision is separate from original numerical data',()=>{
+  const values=Object.freeze([123.456789,0.012345]);
+  assert.deepEqual(P.derivedDisplayPair(...values),['123.457','0.012']);
+  assert.deepEqual(P.derivedDisplayPair(-123.456789,0.012345),['-123.457','0.012']);
+  assert.deepEqual(P.derivedDisplayPair(-0.00001,0.013),['0.000','0.013']);
+  assert.deepEqual(P.derivedDisplayPair(12345,1280),['12300','1300']);
+  assert.deepEqual(P.derivedDisplayPair(12.345,0.0999),['12.35','0.10']);
+  for(const sigma of [0,null,undefined,-1,NaN,Infinity,1e-30])assert.equal(P.derivedDisplayPair(123,sigma),null);
+  assert.equal(P.displayNumber(0.1+0.2),'0.3');
+  assert.equal(P.displayNumber(1.2345678901234567),'1.2345678901234567');
+  assert.deepEqual(values,[123.456789,0.012345]);
+  assert.equal(P.formatDisplayPair(['-57147.859','240.010']),' -57147.859 ± 240.010'.trim());
+});

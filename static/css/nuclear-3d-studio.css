@@ -87,6 +87,9 @@
 
 [data-nc-studio] .ns-learning{display:block;flex:1 1 100%;min-width:0;margin:.35rem 0;padding:.4rem;border:1px solid var(--zg-border,#8795a744);border-radius:.35rem}.ns-learning-top{display:flex;flex-wrap:wrap;align-items:end;gap:.45rem;min-width:0}.ns-learning-top .ns-field{flex:1 1 10rem}.ns-learning p{margin:.4rem 0 .1rem;overflow-wrap:anywhere}.ns-learning p[hidden]{display:none!important}.ns-learning-master{margin:.3rem 0}.ns-action-receipt[data-kind=error]{color:#b45309;font-weight:600}.ns-data-status .ns-learning{border-left:0}.ns-quick-grid>.ns-learning{grid-column:1/-1}.ns-learning select{min-width:0;max-width:100%}.ns-file-options>.ns-learning{width:100%;box-sizing:border-box}
 
+/* R13.3.1: keep the manual mass controls and receipt adjacent; avoid late wrapping at small widths. */
+[data-mass-row-editor]{width:100%;box-sizing:border-box;overflow-anchor:none}[data-mass-row-editor] .ns-mass-row-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem;align-items:center}[data-mass-row-editor] .ns-mass-row-actions button{min-height:44px;max-width:100%;white-space:normal}[data-mass-row-receipt]{min-height:1.6em;overflow-wrap:anywhere}[data-mass-row-receipt][data-state=error]{color:#b45309;font-weight:600}
+
 .ns-shortcut-bar[data-folded="true"] > :not([data-fold-shortcuts]):not([data-shortcut="keyboard"]):not([data-studio-action="keyboard"]):not([data-jump]) {display:none!important}
 .nc-element-picker{max-width:100%;min-height:44px;font-size:16px}
 .nc-element-status:empty{display:none}

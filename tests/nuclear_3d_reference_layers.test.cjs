@@ -34,3 +34,26 @@ test('reference rows never enter a count histogram',()=>{
  const o={mode:'hist3d',histMetric:'count'},a=R.build(main,o,900,560),b=R.build(main,{...o,referenceLayers:[layer]},900,560);
  assert.deepEqual(b.bins,a.bins);assert.ok(!b.shapes.some(x=>x.kind==='referencePoint'));
 });
+
+test('reviewed quantity identity and manual fallback for descriptive imported labels',()=>{
+ const q={columns:[{key:'c0',label:'value',unit:'keV'}],rows:[{},{}],observableLabel:'JYFLTRAP selected measurements'};
+ const refs=[{key:'me',label:'ME',unit:'MeV'},{key:'s2n',label:'S₂ₙ',unit:'MeV'},{key:'ex',label:'Eₓ',unit:'keV'}];
+ const aliases={me:'Mass excess',s2n:'S₂ₙ',ex:'Excitation energy'};
+ assert.equal(C.referenceAxisMapping(q,refs,['c0'],aliases),null);
+ assert.equal(C.referenceAxisMapping(q,refs,['c0'],aliases,'me')[0].source,'me');
+ assert.equal(C.referenceAxisMapping({...q,referenceQuantityId:'ex'},refs,['c0'],aliases,'me')[0].source,'ex');
+ assert.equal(C.referenceAxisMapping({...q,observableLabel:'Excitation energy'},refs,['c0'],aliases,'me')[0].source,'ex');
+ assert.equal(C.referenceAxisMapping({...q,observableLabel:'Excitation energy'},refs.slice(0,2),['c0'],aliases,'me'),null);
+});
+test('partial declarations or conflicting authoritative metadata cannot create an overlay',()=>{
+ const q={columns:[{key:'c0',label:'value',unit:'keV'}],rows:[{quantity:'s2n'},{}],observableLabel:'S₂ₙ'};
+ const refs=[{key:'s2n',label:'S₂ₙ',unit:'MeV'},{key:'me',label:'ME',unit:'MeV'}],aliases={s2n:'S₂ₙ',me:'Mass excess'};
+ assert.equal(C.referenceAxisMapping(q,refs,['c0'],aliases,'s2n'),null);
+ assert.equal(C.referenceAxisMapping({...q,rows:[{quantity:'s2n'}],referenceQuantityId:'me'},refs,['c0'],aliases),null);
+ assert.equal(C.referenceAxisMapping({...q,rows:[{quantity:'s2n'}],observableLabel:'ME'},refs,['c0'],aliases,'me')[0].source,'s2n');
+});
+test('NUBASE state identity and unknown uncertainty survive conversion and remain independent',()=>{
+ const r={...rr(47,47,1),id:'47-47-1',state:'m',catalogueState:'47-47-1',source:'NUBASE2026',values:{ex:{v:1.2,s:null,estimated:true,sigmaEstimated:false,basis:'Evaluated state'}}};
+ const out=C.referenceRows([r],[{target:'c0',source:'ex',factor:1000}],'states')[0];
+ assert.equal(out.state,'m');assert.equal(out.catalogueState,'47-47-1');assert.equal(out.values.c0.v,1200);assert.equal(out.values.c0.s,null);assert.equal(out.values.c0.estimated,true);assert.equal(r.values.ex.v,1.2);
+});

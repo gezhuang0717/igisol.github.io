@@ -1,0 +1,5 @@
+# R13.10 — independent-window reachability and JYU build acceptance
+
+Baseline 360d4a6bad61a669df1130d5deafb0257549176a. Both preceding feature-parity runs (49402833031 and 49402842705) reached chart_exports_browser.py:169, after the Studio action/browser checks, then timed out clicking the independent plot link. Mount the workspace toolbar adjacent to the chart stage, preserve actual popup behavior and add computed visibility diagnostics. No forced click. Add independent chart and plot links to the all-language feature inventory (119 selectors/actions per route). JYU build workflow now also validates the existing consolidated branch and runs Chromium/WebKit mobile and Studio checks plus full CoN_PT acceptance before producing its JYU-base-URL artifact. It does not publish to JYU. Existing data untouched. All CI gates remain mandatory; this source patch has not passed the full browser suite yet.
+
+中文：独立链图窗口按钮在两次验收中不可见；将工作栏移至实际核素图旁，保留真实窗口行为并记录样式诊断。新增独立图表窗口清单验收。JYU 构建在统一分支进行完整浏览器和 CoN_PT 验收后才生成安装包，不自动部署；不改原始数据。

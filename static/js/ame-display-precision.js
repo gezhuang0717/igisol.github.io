@@ -107,11 +107,35 @@
     const digits=(s.whole+s.frac.padEnd(d,'0')).replace(/^0+(?=\d)/,'');
     return normalized(v,d)+'('+digits+s.flag+')';
   }
+  // Computed labels only: two significant digits in a positive uncertainty,
+  // and a central value at the same decimal place. Never use for source tokens
+  // or exported numerical records. Unsupported ranges retain full display.
+  function displayNumber(n) {
+    if (!Number.isFinite(n)) return String(n);
+    const short=Number(n.toPrecision(14));
+    return String(Math.abs(n-short)<=4*Number.EPSILON*Math.abs(n)?short:n);
+  }
+  function derivedDisplayPair(value, sigma) {
+    if (!Number.isFinite(value)||!Number.isFinite(sigma)||sigma<=0) return null;
+    const rounded=Number(sigma.toPrecision(2));
+    if (!Number.isFinite(rounded)||rounded<=0) return null;
+    const places=1-Number(rounded.toExponential().split('e')[1]);
+    if (places<-12||places>20||Math.abs(value)>=1e21) return null;
+    const fixed=n=>{
+      if(places>=0){
+        const s=n.toFixed(places);
+        return Number(s)===0?s.replace(/^-/,''):s;
+      }
+      const step=10**(-places),q=Math.sign(n)*Math.round(Math.abs(n)/step)*step;
+      return String(Object.is(q,-0)?0:q);
+    };
+    return [fixed(value),fixed(rounded)];
+  }
   function matches(record, row) {
     if (!record || !row || !Number.isFinite(row[3])) return false;
     const n = s=>numeric(s)?Number(s.replace('#','.')):null;
     return n(record.me[0])===row[3] && n(record.me[1])===row[4] &&
       record.me[0].includes('#')===!!row[5] && record.me[1].includes('#')===!!row[13];
   }
-  return Object.freeze({parse2026, paired, shift, pair, format, formatDisplayPair, matches});
+  return Object.freeze({parse2026, paired, shift, pair, format, formatDisplayPair, displayNumber, derivedDisplayPair, matches});
 });
