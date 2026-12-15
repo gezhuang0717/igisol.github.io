@@ -1,0 +1,96 @@
+{
+  "entries": [
+    {
+      "date": "2026-12-15",
+      "type": "news",
+      "title": "Newly discovered trick for controlling light in fish could inspire smart materials",
+      "summary": "From the shifting colors of a chameleon's camouflage to the blue stripes of zebrafish turning yellow under stress, color changes in nature have long been known to rely on the movement of light-absorbing or light-reflecting substances within cells. Now, a new study from the…",
+      "url": "https://phys.org/news/2026-12-newly-fish-smart-materials.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-14",
+      "collected_at": "2026-12-15",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-15",
+      "type": "news",
+      "title": "A first-order polarization process as an alternative to antiferroelectricity",
+      "summary": "A research team led by scientists from the Theoretical Materials Physics Group at the University of Liège has demonstrated that double hysteresis loops—characteristic of antiferroelectric materials—can also be achieved in a ferroelectric material, thanks to a mechanism inspired…",
+      "url": "https://phys.org/news/2026-12-polarization-alternative-antiferroelectricity.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-14",
+      "collected_at": "2026-12-15",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-15",
+      "type": "news",
+      "title": "Sweater science: Teaching an old fiber new tricks",
+      "summary": "It's ugly sweater season, and Northwestern University engineers have wool on their minds. While wool is popular for its warmth, durability and natural ability to biodegrade, making it compatible with modern life often requires decidedly unnatural additions. To make wool…",
+      "url": "https://phys.org/news/2026-12-sweater-science-fiber.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-14",
+      "collected_at": "2026-12-15",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-15",
+      "type": "news",
+      "title": "DNA tetrahedra carry controlled numbers of atomically precise gold nanoclusters",
+      "summary": "Imagine trying to place a handful of tiny lights exactly where you want them in three-dimensional space—not approximately but with atomic precision. That is the challenge our team at CEA-Grenoble and the Institute for Advanced Biosciences in Grenoble has taken on. We have…",
+      "url": "https://phys.org/news/2026-12-dna-tetrahedra-atomically-precise-gold.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-14",
+      "collected_at": "2026-12-15",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-15",
+      "type": "news",
+      "title": "TAI-seq reveals factors shaping peripheral T-cell clonal selection during infection",
+      "summary": "Researchers led by Professors Yang Pengyuan and Lou Jizhong from the Institute of Biophysics of the Chinese Academy of Sciences have developed a new method for simultaneous detection of T cell immune recognition and epigenetic regulatory features. Named Transcriptome,…",
+      "url": "https://phys.org/news/2026-12-tai-seq-reveals-factors-peripheral.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-14",
+      "collected_at": "2026-12-15",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-15",
+      "type": "paper",
+      "title": "Double $D$ meson production in ultraperipheral $pp$, $p\\mathrm{Pb}$, and PbPb collisions",
+      "summary": "Author(s): Ya-Ping Xie and Victor P. Gonçalves The production of a ${D}^{+}{D}^{−}$ pair by photon-photon interactions at the CERN Large Hadron Collider (LHC) is investigated considering ultraperipheral proton-proton $(pp)$, proton-lead $(p\\mathrm{Pb})$, and lead-lead…",
+      "url": "http://link.aps.org/doi/10.1103/wstk-kwr8",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-14",
+      "collected_at": "2026-12-15",
+      "verification_status": "feed-collected"
+    }
+  ],
+  "fetched": "2026-12-15T07:01:57+00:00"
+}
