@@ -357,6 +357,15 @@ with sync_playwright() as pw:
     # must not trigger the unsaved-input warning.
     assert page.locator('[name=nc-mass-example-text]').input_value().strip()
     assert page.locator('[name=nc-mass-example-text]').get_attribute("readonly") is not None
+    # Follow the selected source state across all six locales, including
+    # periodic-table navigation. A query string alone is insufficient.
+    from urllib.parse import parse_qs
+    field=page.locator('#nuclide-chart [name=nc-search]')
+    field.fill("102Tc")
+    field.press("Enter")
+    selected=page.locator('#nuclide-chart .nc-ground-context')
+    page.locator('#nuclide-chart .nc-state-buttons [data-state="43-59-1"]').click()
+    assert "102Tc [m]" in selected.inner_text()
     lang_errors=[]
     for code,locale,table_label,filename in languages:
         try:
@@ -375,6 +384,12 @@ with sync_playwright() as pw:
             pt.get_by_role("tab",name=table_label,exact=True).wait_for()
             page.locator("#conpt-tab-chart").click()
             page.wait_for_function("document.querySelector('#nuclide-chart')?.dataset.chartReady==='true'",timeout=90000)
+            if code!="en":
+                query=parse_qs(urlsplit(page.url).query)
+                assert (query.get("nuclide"),query.get("state"))==(["102Tc"],["1"]),page.url
+            assert "102Tc [m]" in selected.inner_text(),(code,selected.inner_text())
+            if code=="fr":
+                assert "État NUBASE2026 sélectionné" in selected.inner_text()
             labels=json.loads(page.locator("#nuclide-chart").get_attribute("data-labels"))
             assert labels["search"],labels
             if code!="en":
@@ -393,7 +408,16 @@ with sync_playwright() as pw:
     assert page.locator("html").get_attribute("lang")=="en-US"
     assert not clean_dialogs,clean_dialogs
     assert page.locator(".conpt-author a").get_attribute("href")==base
-    print("LANG PASS return to English",flush=True)
+    selected.wait_for(state="visible",timeout=60000)
+    assert "102Tc [m]" in selected.inner_text()
+    page.locator('#nuclide-chart .nc-state-buttons [data-state="43-59-0"]').click()
+    assert "102Tc [g]" in selected.inner_text()
+    page.locator("#conpt-language").select_option(base+"CoN_PT/zh.html")
+    page.wait_for_url(lambda u:urlsplit(u).path==prefix+"CoN_PT/zh.html",wait_until="domcontentloaded",timeout=30000)
+    selected.wait_for(state="visible",timeout=60000)
+    assert parse_qs(urlsplit(page.url).query).get("state")==["0"]
+    assert "102Tc [g]" in selected.inner_text()
+    print("LANG PASS English return and ground-state reset",flush=True)
     print("AUTHOR PASS all six languages link to",base,flush=True)
     ctx.close()
     # Test the real guard: user-entered data must cause a confirmation; cancel

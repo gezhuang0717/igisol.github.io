@@ -260,7 +260,17 @@ TABS = """
    const u=new URL(lang.value,location.href);
    u.search=location.search;
    const name=document.querySelector('[name=nc-search]')?.value?.trim();
-   if(name && /^(?:\d{1,3}[a-zA-Z]{1,3}|[a-zA-Z]{1,3}-?\d{1,3})$/.test(name))u.searchParams.set('nuclide',name);
+   // The card link carries the catalogue source index, even for filtered states.
+   // Preserve the pair atomically. Typed text may be stale or still being edited.
+   const link=document.querySelector('#nuclide-chart .nc-card:not([hidden]) a[data-nc-state-bookmark]');
+   const selected=link ? new URL(link.href,location.href).searchParams : null;
+   if(selected?.has('nuclide') && selected.has('state')){
+     u.searchParams.set('nuclide',selected.get('nuclide'));
+     u.searchParams.set('state',selected.get('state'));
+   }else if(name && /^(?:[0-9]{1,3}[a-zA-Z]{1,3}|[a-zA-Z]{1,3}-?[0-9]{1,3})$/.test(name)){
+     if(name!==u.searchParams.get('nuclide'))u.searchParams.delete('state');
+     u.searchParams.set('nuclide',name);
+   }
    u.hash=tabs[1].getAttribute('aria-selected')==='true'?hashes[1]:hashes[0];
    location.assign(u.href);
  });
