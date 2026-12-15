@@ -92,6 +92,113 @@
       "verification_status": "feed-collected"
     },
     {
+      "date": "2026-12-15",
+      "type": "job",
+      "title": "SJTU–Warwick Joint PhD Scholarships in Experimental Neutrino Physics – 2027 Entry — Warwick U.",
+      "summary": "Europe · deadline 2027-01-19 · PHD. SJTU–Warwick Joint PhD Scholarships in Experimental Neutrino Physics – 2027 Entry University of Warwick | Department of Physics | Starting October 2027 Experiments: JUNO, PandaX-20T and WarTPC Warwick supervisor: Dr Xianguo Lu Funding:…",
+      "url": "https://inspirehep.net/jobs/3242675",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-15",
+      "deadline": "2027-01-19",
+      "collected_at": "2026-12-15",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-15",
+      "type": "job",
+      "title": "Postdoctoral Position in Theoretical Particle Physics — GTIIT, Shantou",
+      "summary": "Asia · deadline 2027-03-01 · POSTDOC. The Department of Physics at Guangdong Technion – Israel Institute of Technology (GTIIT) invites applications for a postdoctoral position in theoretical particle physics, starting in 2027, with a flexible start date. The successful…",
+      "url": "https://inspirehep.net/jobs/3242219",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-15",
+      "deadline": "2027-03-01",
+      "collected_at": "2026-12-15",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-15",
+      "type": "news",
+      "title": "X-ray method reveals hidden defects in qubits",
+      "summary": "Quantum computers promise big advances, but their performance depends on their smallest, most fragile components—qubits. In a study published in Physical Review Applied, a team led by the U.S. Department of Energy's (DOE) SLAC National Accelerator Laboratory demonstrated a new…",
+      "url": "https://phys.org/news/2026-12-ray-method-reveals-hidden-defects.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-15",
+      "collected_at": "2026-12-15",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-15",
+      "type": "news",
+      "title": "Nucleus-by-nucleus tracking reveals where reactions compete in the weak r-process",
+      "summary": "Exploring the origin of heavy elements in the universe is a central topic in nuclear astrophysics. The weak rapid neutron-capture process (weak r-process), first proposed about two decades ago, is the only known nucleosynthesis scenario that can explain the enhanced abundances…",
+      "url": "https://phys.org/news/2026-12-nucleus-tracking-reveals-reactions-weak.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-15",
+      "collected_at": "2026-12-15",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-15",
+      "type": "news",
+      "title": "Reading spin waves with simple circuits improves computing while cutting measurements",
+      "summary": "A joint research team from NIMS and Tokyo University of Science developed spectral dynamics reservoir computing (SDRC), a new approach that achieves both higher performance and simpler circuitry in physical reservoir computing, which is a type of AI that uses the complex…",
+      "url": "https://phys.org/news/2026-12-simple-circuits.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-15",
+      "collected_at": "2026-12-15",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-15",
+      "type": "news",
+      "title": "Desktop gyroscope brings Einstein's special relativity into the engineering classroom",
+      "summary": "More than 120 years after Albert Einstein published his first theory of relativity, Flinders University engineering students are getting new insights into this complex concept with a specially designed gyroscope.",
+      "url": "https://phys.org/news/2026-12-desktop-gyroscope-einstein-special-classroom.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-15",
+      "collected_at": "2026-12-15",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-15",
+      "type": "news",
+      "title": "Big brown bats use indirect echoes to detect objects hidden around corners",
+      "summary": "Bats are incredible animals. They are one of the few groups of animals that use echolocation to navigate, emitting ultrasonic pulses of sound that reflect off objects in their environment and give the bat in question a picture of what's ahead. But sometimes, what's ahead could…",
+      "url": "https://phys.org/news/2026-12-big-brown-indirect-echoes-hidden.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-15",
+      "collected_at": "2026-12-15",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-12-14",
       "type": "job",
       "title": "PhD and MSc positions in Montreal (AJO-33189) — U. Montreal (main)",
@@ -14676,7 +14783,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-15T07:01:57+00:00",
+    "checked_at": "2026-12-15T22:29:00+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
@@ -14693,13 +14800,13 @@
       {
         "source": "INSPIRE-HEP Jobs — nuclear physics",
         "status": "PASS",
-        "matched": 4,
-        "new": 0
+        "matched": 6,
+        "new": 2
       },
       {
         "source": "APS Physics — news",
         "status": "PASS",
-        "matched": 23,
+        "matched": 22,
         "new": 0
       },
       {
@@ -14717,14 +14824,14 @@
       {
         "source": "Physical Review Letters — traps, masses & astrophysics",
         "status": "PASS",
-        "matched": 1,
+        "matched": 0,
         "new": 0
       },
       {
         "source": "Physical Review C",
         "status": "PASS",
         "matched": 15,
-        "new": 1
+        "new": 0
       },
       {
         "source": "Nature Physics",
@@ -14752,7 +14859,7 @@
       {
         "source": "IAEA — nuclear science news",
         "status": "PASS",
-        "matched": 2,
+        "matched": 1,
         "new": 0
       },
       {
