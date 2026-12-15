@@ -24,6 +24,22 @@ test('all six localized nuclide cards switch 2020/2026 source labels without mix
  }
 });
 
+test('edition changes keep nuclide identity without reusing an isomer ordinal',()=>{
+ const sourceStart=source.indexOf('  function editionSwitchURL('),sourceEnd=source.indexOf('  let editionStateNotice=',sourceStart);
+ assert.ok(sourceStart>=0&&sourceEnd>sourceStart);
+ const h={URL};
+ vm.runInNewContext(source.slice(sourceStart,sourceEnd),h);
+ const legacy='https://example.test/CoN_PT/?evaluation=2020&nuclide=95Pd&state=1&mode=me#con';
+ const next=h.editionSwitchURL(legacy,'2026');
+ assert.equal(next.href,'https://example.test/CoN_PT/?nuclide=95Pd&state=reselect&mode=me#con');
+ const visible='https://example.test/CoN_PT/?nuclide=58Sc&state=3';
+ const fromVisible=h.editionSwitchURL(next.href,'2020',visible);
+ assert.equal(fromVisible.searchParams.get('nuclide'),'58Sc');
+ assert.equal(fromVisible.searchParams.get('state'),'reselect');
+ assert.equal(fromVisible.searchParams.get('evaluation'),'2020');
+ assert.equal(h.editionSwitchURL(legacy,'2026','?nuclide=95Pd&state=0').searchParams.get('state'),'0');
+ assert.equal(h.editionSwitchURL('https://example.test/?state=1','2020').searchParams.has('state'),false);
+});
 test('AME mass display retains source precision and independent value/uncertainty flags',()=>{
  const h=helpers();
  assert.equal(h.referenceMassText({v:-91525.979,e:.096,est:false,sigmaEst:false}),'-91525.979 ± 0.096');
@@ -151,7 +167,7 @@ function domHarness(language,selected='50-66-1'){
  const T=new Proxy({state_kinds:{ground:'ground',isomer:'isomer'},state_bases:{},state_unknown:'?'},{get:(o,k)=>o[k]??String(k)});
  const ground={me:{v:-91525.979,e:.096},BEA:{v:8523.116587586206,e:.0008646403}};
  // This harness tests exact state rendering, not the native dialog DOM.
- const h=helpers({card,cardExpansion:null,T,unknown:'?',catalog:{groups:new Map([['sn116',group]]),states},selectedState:selected,evaluatedData:null,evaluatedWarning:false,
+ const h=helpers({card,cardExpansion:null,editionStateNotice:null,T,unknown:'?',catalog:{groups:new Map([['sn116',group]]),states},selectedState:selected,evaluatedData:null,evaluatedWarning:false,
   src:'ame',MOD:{},EL:[],key:(z,n)=>z*1000+n,USER:{byCoordinate:new Map(),words:[],typed:null},derived:()=>ground,derivedZN:()=>ground,sup:n=>String(n),facts:()=>[],decayText:()=>'',measured:null,
   fv:(v,d=3,f=1000,u=' MeV')=>v?v.v/f+u:'—',channelItems:()=>'',document:{createElement:tag=>tag==='div'?panel:empty()},window,
   location:{href:'https://example.test/lab/?nuclide=116Sn'},URL,history:{pushState(){}}});

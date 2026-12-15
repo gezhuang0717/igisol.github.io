@@ -25,14 +25,50 @@
       root.dataset[name]=reference;
     }
   }
+  // A state ordinal is valid only in the edition that supplied it.
+  function editionSwitchURL(currentHref,nextYear,activeStateHref){
+    const url=new URL(currentHref);
+    const active=activeStateHref?new URL(activeStateHref,url).searchParams:url.searchParams;
+    const nuclide=active.get('nuclide'),state=active.get('state');
+    if(nextYear==='2020')url.searchParams.set('evaluation','2020');
+    else url.searchParams.delete('evaluation');
+    if(nuclide){
+      url.searchParams.set('nuclide',nuclide);
+      if(state&&state!=='0')url.searchParams.set('state','reselect');
+      else if(state==='0')url.searchParams.set('state','0');
+      else url.searchParams.delete('state');
+    }else url.searchParams.delete('state');
+    return url;
+  }
+  let editionStateNotice=null;
+  function showEditionStateNotice(name,edition,language){
+    const messages={
+      en:'Previous state not carried over. Search for {name} and select a state in {edition}.',
+      zh:'此前选中的核态未沿用。请搜索 {name}，并在 {edition} 中重新选择核态。',
+      fi:'Aiemmin valittua tilaa ei siirretty. Hae {name} ja valitse tila arvioinnista {edition}.',
+      de:'Der zuvor gewählte Zustand wurde nicht übernommen. Suche nach {name} und wähle einen Zustand in {edition}.',
+      ja:'以前選択した核状態は引き継がれていません。{name} を検索し、{edition} で核状態を選び直してください。',
+      fr:'L’état précédent n’a pas été conservé. Recherchez {name} et sélectionnez un état dans {edition}.'
+    };
+    if(!editionStateNotice){
+      editionStateNotice=document.createElement('p');
+      editionStateNotice.setAttribute('role','status');
+      editionStateNotice.setAttribute('data-nc-edition-reselect','');
+      editionStateNotice.className='zg-small';
+      const source=root.querySelector('.nc-evaluation-provenance');
+      if(source)source.after(editionStateNotice);else root.prepend(editionStateNotice);
+    }
+    const label=messages[language.toLowerCase().split('-')[0]]||messages.en;
+    editionStateNotice.textContent=label.replaceAll('{edition}',()=>edition).replaceAll('{name}',()=>name);
+    editionStateNotice.hidden=false;
+  }
   const editionSelect=root.querySelector('[name=nc-edition]');
   if(editionSelect){
     editionSelect.value=evaluationYear;
     editionSelect.addEventListener('change',()=>{
-      const url=new URL(window.location.href);
-      if(editionSelect.value==='2020')url.searchParams.set('evaluation','2020');
-      else url.searchParams.delete('evaluation');
-      window.location.assign(url.href);
+      if(editionSelect.value===evaluationYear)return;
+      const active=root.querySelector('.nc-card:not([hidden]) a[data-nc-state-bookmark]');
+      window.location.assign(editionSwitchURL(window.location.href,editionSelect.value,active?.href).href);
     });
   }
   root.dataset.activeEvaluation=evaluationYear;
@@ -1361,6 +1397,7 @@
     return `<li class="nc-ch nc-ch-${st}" title="${escape(T["ch_" + st])}"><b>${name}</b> = ${o ? fv(o, 1, 1, "") : "—"}</li>`; }).join("");
   function showCard(r) {
     if (!r) { cardExpansion?.collapse(false); card.hidden = true; return; }
+    if(editionStateNotice)editionStateNotice.hidden=true;
     if(r.importOnly){
       cardExpansion?.collapse(false);card.hidden=false;selectedState=null;
       const u=USER.byCoordinate.get(key(r[0],r[1]))||[],zh=document.documentElement.lang.startsWith('zh');
@@ -3189,7 +3226,14 @@
     loadIndex().then(()=>{draw();reportOverlays();}).catch(error=>{modelFailure();reportOverlays();});
     buildPT(); drawLegend(); fit(); fsel.onchange(); reportOverlays();
     function openBookmark(){
-      const params=new URLSearchParams(location.search),name=params.get('nuclide');if(!name)return false;
+      const params=new URLSearchParams(location.search),name=params.get('nuclide');
+      if(editionStateNotice)editionStateNotice.hidden=true;
+      if(!name)return false;
+      if(params.get('state')==='reselect'){
+        selectedState=null;pin=null;search.value=name;showCard(null);draw();
+        showEditionStateNotice(name,EDITION.nubase,document.documentElement.lang);
+        return true;
+      }
       const state=lookupBookmark(catalog,params),r=state&&M.get(key(state.Z,state.N));
       if(!r||!gateAllows(r[0],r[1])){card.hidden=false;card.textContent=T.notfound;return true;}
       search.value=name+(state.source_state_index?'['+state.label+']':'');selectedState=state.id;pin=r;zoomTo(r);showCard(r);plotChain(r);return true;
