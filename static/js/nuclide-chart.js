@@ -2133,7 +2133,10 @@
     legendSeries=[...new Map(legendPoints.map(p=>[p.styleKey,seriesMeta(p.series,p.labels)])).values()].sort((a,b)=>seriesRank(a)-seriesRank(b)||a.name.localeCompare(b.name));
     plotPts=CP.visibleLegendPoints(plotPts,hiddenLegend);
     modPts=CP.visibleLegendPoints(modPts,hiddenLegend);
-    plotPts.foldedX=!!shellX.value;plotPts.groups=[...new Set(plotPts.concat(modPts).map(p=>p.g))];
+    plotPts.foldedX=!!shellX.value;
+    plotPts.xCaption=shellX.value?shellLabel(shellX.value):(ch==='Z'?'N':'Z');
+    plotPts.xGuides=shellX.value?[0]:shells[plotPts.xCaption];
+    plotPts.groups=[...new Set(plotPts.concat(modPts).map(p=>p.g))];
     visibleSeries=legendSeries.filter(s=>!hiddenLegend.has(CP.legendKey(s.key)));
     markerControls();
     inputLegend=measured?measured.legend().filter(x=>plotPts.some(p=>['loaded','hybrid','loaded-isomer'].includes(p.series)&&Object.keys((p.dependencyValue||p.valueObj).terms||{}).some(id=>id.startsWith('loaded:'+x.id+':')))):[];
@@ -2238,11 +2241,11 @@
     const xTicks = Math.max(2, Math.min(12, Math.floor((Wd - L - R) / (45 * sc))));
     niceTicks(x0, x1, xTicks).filter(x => Number.isInteger(x)).forEach(x => { c.fillText(x, px(x), Hd - B + 15 * sc); c.save(); c.strokeStyle = "rgba(127,127,160,.15)"; c.beginPath(); c.moveTo(px(x), Tp); c.lineTo(px(x), Hd - B); c.stroke(); c.restore(); });
     c.font=`${st.axisSize * sc}px system-ui`;
-    const ch = pchain.value; c.fillText(shellX.value?shellLabel(shellX.value):ch === "Z" ? "N" : "Z", (L + Wd - R) / 2, Hd - 8 * sc);
+    const ch = pchain.value; c.fillText(plotPts.xCaption||(ch === "Z" ? "N" : "Z"), (L + Wd - R) / 2, Hd - 8 * sc);
     c.font=`${st.tickSize * sc}px system-ui`;c.textAlign = "right"; niceTicks(y0, y1, 6).forEach(y => { c.fillText(fmtTick(y), L - 6 * sc, py(y) + 4 * sc); c.save(); c.strokeStyle = "rgba(127,127,160,.15)"; c.beginPath(); c.moveTo(L, py(y)); c.lineTo(Wd - R, py(y)); c.stroke(); c.restore(); });
     c.font=`${st.axisSize * sc}px system-ui`;c.save(); c.translate((st.axisSize+3) * sc, (Tp + Hd - B) / 2); c.rotate(-Math.PI / 2); c.textAlign = "center"; if(["RN","RN_OES"].includes(pq.value))quantityText(c,`${unitCaption(comparing()?'R(N), (−1)ᴺ R(N)':PQ[pq.value][0],PQ[pq.value][2])}`, 0, 0);else c.fillText(unitCaption(PQ[pq.value][0],PQ[pq.value][2]),0,0); c.restore();
     c.strokeStyle = "rgba(229,72,77,.35)"; c.setLineDash([4 * sc, 4 * sc]);
-    (shellX.value?[0]:shells[ch==="Z"?"N":"Z"]).forEach(m => { if (m > x0 && m < x1) { c.beginPath(); c.moveTo(px(m), Tp); c.lineTo(px(m), Hd - B); c.stroke(); } }); c.setLineDash([]);
+    (plotPts.xGuides||MAGIC).forEach(m => { if (m > x0 && m < x1) { c.beginPath(); c.moveTo(px(m), Tp); c.lineTo(px(m), Hd - B); c.stroke(); } }); c.setLineDash([]);
     c.save(); c.beginPath(); c.rect(L,Tp,Wd-L-R,Hd-B-Tp); c.clip();
     const groups=plotPts.groups||[],multi=groups.length>1;
     const gcol=chainColor;

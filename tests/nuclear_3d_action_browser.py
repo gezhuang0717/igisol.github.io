@@ -66,9 +66,9 @@ def run_action_audit(browser, base, route_handler, ready, browser_name="chromium
             page.wait_for_function("document.querySelector('[data-nuclide-chart]')?.dataset.chartReady==='true'", timeout=120000)
             root = page.locator("[data-nuclide-chart]")
             studio = root.locator("[data-nc-studio]")
-            page.wait_for_function("document.querySelector('[data-nc-studio]')?.dataset.studioMounted==='true'", timeout=60000)
             if not studio.evaluate("(e)=>e.open"):
                 studio.locator("summary").first.click()
+            page.wait_for_function("document.querySelector('[data-nc-studio]')?.dataset.studioMounted==='true'", timeout=60000)
             ready(page, source="ame")
             hub = studio.locator("[data-studio-data-hub]")
             table = studio.locator("[data-studio-data-table]")
