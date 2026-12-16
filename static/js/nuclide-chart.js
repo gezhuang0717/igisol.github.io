@@ -941,15 +941,23 @@
     c.restore();
   }
   function quantityText(c,label,x,y,max){
-    const token=label.match(/(?:\(−1\)ᴺ )?R\(N\)/);
-    if(!token){if(max==null)c.fillText(label,x,y);else c.fillText(label,x,y,max);return;}
-    const size=Number(c.font.match(/([.0-9]+)px/)?.[1]||12),font=c.font,small=font.replace(/[.0-9]+px/,size*.72+'px');
-    const parts=[[label.slice(0,token.index),font,0],['R',font,0],['N',small,.22],...(token[0].startsWith('(')?[['OES',small,-.35]]:[]),[label.slice(token.index+token[0].length),font,0]];
-    c.save();let width=0;
-    for(const a of parts){c.font=a[1];a[3]=c.measureText(a[0]).width;width+=a[3];}
+    if(!label.includes('R(N)')){if(max==null)c.fillText(label,x,y);else c.fillText(label,x,y,max);return;}
+    const font=c.font,size=Number(font.match(/([.0-9]+)px/)?.[1]||12),small=font.replace(/[.0-9]+px/,size*.68+'px');
+    c.save();
+    const parts=[];let width=0,start=0;
+    function add(text,f,dy){
+      c.font=f;parts.push([text,f,width,size*dy]);return c.measureText(text).width;
+    }
+    for(const token of label.matchAll(/(?:\(−1\)ᴺ )?R\(N\)/g)){
+      width+=add(label.slice(start,token.index),font,0);
+      width+=add('R',font,0);
+      const sub=add('N',small,.25),sup=token[0].startsWith('(')?add('OES',small,-.47):0;
+      width+=Math.max(sub,sup);start=token.index+token[0].length;
+    }
+    width+=add(label.slice(start),font,0);
     c.translate(x,y);if(max&&width>max)c.scale(max/width,1);
-    let left=c.textAlign==='center'?-width/2:c.textAlign==='right'?-width:0;c.textAlign='left';
-    for(const [text,f,offset,w] of parts){c.font=f;c.fillText(text,left,size*offset);left+=w;}
+    const left=c.textAlign==='center'?-width/2:c.textAlign==='right'?-width:0;c.textAlign='left';
+    for(const [text,f,dx,dy] of parts){c.font=f;c.fillText(text,left+dx,dy);}
     c.restore();
   }
   function paintConLegend(c,w,h,sc){
@@ -2201,7 +2209,7 @@
     c.textAlign='center';c.fillStyle=sc>1?'#222':ink;c.font=st.titleSize*sc+'px system-ui';titleLines(Wd/sc).forEach((text,i)=>(typeof quantityText==="function"?quantityText:((ctx,...args)=>ctx.fillText(...args)))(c,text,Wd/2,(st.titleSize+2+i*st.titleSize*1.35)*sc));
     c.textAlign='left';c.font=st.legendSize*sc+'px system-ui';
     const legendLines=seriesLegendLines(Wd/sc);
-    legendLines.forEach((line,i)=>{const y=(titleHeight(Wd/sc)+12+i*legendRow())*sc;if(line.first){c.fillStyle=legendColor(line.style);c.fillText(line.glyph||legendGlyph(line.style),L,y);}c.fillStyle=sc>1?'#222':ink;c.fillText(line.text,L+40*sc,y);});
+    legendLines.forEach((line,i)=>{const y=(titleHeight(Wd/sc)+12+i*legendRow())*sc;if(line.first){c.fillStyle=legendColor(line.style);c.fillText(line.glyph||legendGlyph(line.style),L,y);}c.fillStyle=sc>1?'#222':ink;if(line.text.includes('R(N)'))quantityText(c,line.text,L+40*sc,y);else c.fillText(line.text,L+40*sc,y);});
     c.fillStyle=sc>1?'#222':ink;inputLegendLines(Wd/sc).forEach((text,i)=>c.fillText(text,L,(titleHeight(Wd/sc)+12+legendRow()*(legendLines.length+i))*sc));
     if(c===pg&&pc.dataset){pc.dataset.renderedLoadedCount=String(renderedGround);pc.dataset.renderedIsomerCount=String(renderedIsomer);pc.dataset.renderedPointCount=String(renderedTotal);pc.dataset.plotRect=JSON.stringify({left:L,top:Tp,width:Wd-L-R,height:Hd-B-Tp});}
     if (plotHover && sc === 1 && plotHover.r) {
