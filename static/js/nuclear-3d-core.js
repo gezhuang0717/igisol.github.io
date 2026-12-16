@@ -170,7 +170,7 @@ function prepareXY(rows,opt={}){
 }
 
 const valAxes=['p','n'].flatMap(a=>['near','particle','hole','signed'].map(k=>'val_'+a+'_'+k));
-for(const [type,axes] of Object.entries(chainAxes))axes.push(...valAxes.filter(k=>type==='isotope'?k.startsWith('val_n'):type==='isotone'?k.startsWith('val_p'):true));
+for(const [type,axes] of Object.entries(chainAxes))axes.push('val_product','val_sum','val_casten',...valAxes.filter(k=>type==='isotope'?k.startsWith('val_n'):type==='isotone'?k.startsWith('val_p'):true));
 function prepareChain(rows,opt={}){
  if(opt.type==='xy')return prepareXY(rows,opt);
  const type=opt.type||'isotope',axes=chainAxes[type];
@@ -197,7 +197,7 @@ function prepareChain(rows,opt={}){
   const d=field(row,quantity);if(!d||!finite(d.v)){excluded.missing++;continue;}
   const cd=colourKey?field(row,colourKey):null;
   if(opt.measured&&(d.estimated||d.sigmaEstimated||cd?.estimated||cd?.sigmaEstimated)){excluded.flag++;continue;}
-  const x=valAxes.includes(coordinate)?globalThis.ZGShells?.count(coordinate,row):row[coordinate];if(!finite(x)){excluded.coordinate++;continue;}if(xMin!==null&&x<xMin||xMax!==null&&x>xMax||yMin!==null&&d.v<yMin||yMax!==null&&d.v>yMax){excluded.range++;continue;}
+  const x=coordinate.startsWith("val_")?globalThis.ZGShells?.count(coordinate,row):row[coordinate];if(!finite(x)){excluded.coordinate++;continue;}if(xMin!==null&&x<xMin||xMax!==null&&x>xMax||yMin!==null&&d.v<yMin||yMax!==null&&d.v>yMax){excluded.range++;continue;}
   const y=transform(d.v,scale);if(!finite(y)){excluded.log++;continue;}
   const source=String(row.source||''),rawState=String(row.state??''),seriesState=chainState(row)==='ground'?'g':rawState,seriesId=JSON.stringify(multiple?[source,seriesState,fixedAxis,row[fixedAxis]]:[source,seriesState]);
   const p={row,x,y,chainFixed:fixedAxis?row[fixedAxis]:null,datum:d,colour:finite(cd?.v)?cd.v:null,colourDatum:cd||null,seriesId};points.push(p);
@@ -210,9 +210,9 @@ function prepareChain(rows,opt={}){
   s.points.sort((a,b)=>a.x-b.x||String(a.row.id).localeCompare(String(b.row.id)));
   const byX=new Map();for(const p of s.points){if(!byX.has(p.x))byX.set(p.x,[]);byX.get(p.x).push(p);}
   const xs=[...byX.keys()].sort((a,b)=>a-b);s.ambiguous=xs.filter(x=>byX.get(x).length!==1).length;ambiguous+=s.ambiguous;
-  if(!valAxes.includes(coordinate))for(let i=1;i<xs.length;i++){const a=byX.get(xs[i-1]),b=byX.get(xs[i]);if(a.length===1&&b.length===1&&chainState(a[0].row)!=='unknown'&&(opt.connectGaps||xs[i]-xs[i-1]===step))s.segments.push([a[0],b[0]]);}
+  if(!coordinate.startsWith("val_"))for(let i=1;i<xs.length;i++){const a=byX.get(xs[i-1]),b=byX.get(xs[i]);if(a.length===1&&b.length===1&&chainState(a[0].row)!=='unknown'&&(opt.connectGaps||xs[i]-xs[i-1]===step))s.segments.push([a[0],b[0]]);}
  }
- return {type,xLabel:valAxes.includes(coordinate)?globalThis.ZGShells?.label(coordinate):coordinate,fixed:multiple?[...numbers].join(', '):fixed,coordinate,quantity,colourKey,scale,state,points,series,excluded,total:rows.length,ambiguous,domains:[extent(points.map(p=>p.x)),extent(points.map(p=>p.y))]};
+ return {type,xLabel:coordinate.startsWith("val_")?globalThis.ZGShells?.label(coordinate):coordinate,fixed:multiple?[...numbers].join(', '):fixed,coordinate,quantity,colourKey,scale,state,points,series,excluded,total:rows.length,ambiguous,domains:[extent(points.map(p=>p.x)),extent(points.map(p=>p.y))]};
 }
 function chainExportRows(chain,label='',unit='',hiddenSeries=[],colourContext={}){
  const hidden=new Set(hiddenSeries);
