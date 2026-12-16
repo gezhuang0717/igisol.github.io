@@ -14,9 +14,9 @@ from pathlib import Path, PurePosixPath
 MANIFEST = "docs/nuclear-3d-studio/shared-assets.json"
 RAW = (
     "tools/data/ame2026/mass.mas26",
-    "tools/data/ame2026/rct1.mas26",
-    "tools/data/ame2026/rct2.mas26",
-    "tools/data/ame2026/nubase.mas26",
+    "tools/data/ame2026/rct1_1.mas26",
+    "tools/data/ame2026/rct2_1.mas26",
+    "tools/data/ame2026/nubase_1.mas26",
     "static/data/ame2026-mass-full.txt",
     "static/data/ame2026-mass-rounded.txt",
 )

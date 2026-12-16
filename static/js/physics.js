@@ -31,6 +31,55 @@
     return result;
   }
   const numeric = x => typeof x === "number" && Number.isFinite(x);
+  // AMDC lower triangle in (10^-9 u)^2, ordered by explicit AAAZZZi IDs.
+  const matrixHash = 'eb39dd55d097d0af40326a4498f47b81a5c8c922c148f445495cf352e1e3c84d';
+  let matrix, matrixJob;
+  async function installCovariance(bytes) {
+    if (String.fromCharCode(...new Uint8Array(bytes,0,4)) !== 'AMC1') throw Error('Invalid covariance header');
+    const stream = new Blob([bytes.slice(4)]).stream().pipeThrough(new DecompressionStream('deflate'));
+    const raw = await new Response(stream).arrayBuffer();
+    const hash = Array.from(new Uint8Array(await host.crypto.subtle.digest('SHA-256',raw)), b=>b.toString(16).padStart(2,'0')).join('');
+    if (hash !== matrixHash) throw Error('Invalid AME2026 covariance checksum');
+    const view = new DataView(raw), index = new Map(), count = 1491;
+    for (let i=0;i<count;i++) {
+      const code=view.getUint32(4*i,true), z=Math.floor(code/10)%1000, n=Math.floor(code/10000)-z, state=code%10;
+      index.set('AME2026:'+z+'-'+n+'-'+state,i);
+      if (!state) index.set('AME2026:'+(z*1000+n),i);
+    }
+    matrix={index, at:(i,j)=>view.getFloat64(4*count+8*(Math.max(i,j)*(Math.max(i,j)+1)/2+Math.min(i,j)),true)};
+    return true;
+  }
+  function ensureCovariance(url) {
+    if (!/ame2026\.json(?:[?#]|$)/i.test(url)) return Promise.resolve(false);
+    if (!matrixJob) matrixJob=(async()=>{
+      const file=new URL('ame2026-covariance.bin?v='+matrixHash,new URL(url,host.location.href));
+      const response=await fetch(file);
+      if (!response.ok) throw Error('AME2026 covariance unavailable');
+      return installCovariance(await response.arrayBuffer());
+    })().catch(error=>{host.console?.warn('Using diagonal mass uncertainties',error);return false;});
+    return matrixJob;
+  }
+  function propagate(p) {
+    let v=0, scale=0, independent=false;
+    const covered=[];
+    for (const [id,t] of Object.entries(p)) {
+      if (!numeric(t.e)) return {e:null,uncertainty_model:'Missing input uncertainty'};
+      const i=matrix?.index.get(id);
+      if (i===undefined) {
+        v+=(t.c*t.e)**2;
+        if(t.e) independent=true;
+      } else covered.push([i,t.c]);
+    }
+    const factor=0.00093149410372**2;
+    for (const [i,a] of covered) for (const [j,b] of covered) {
+      const term=a*b*matrix.at(i,j)*factor;
+      v+=term; scale+=Math.abs(term);
+    }
+    if(v < -32*Number.EPSILON*scale) return {e:null,uncertainty_model:'Negative variance in rounded AMDC covariance'};
+    return {e:Math.sqrt(Math.max(0,v)), uncertainty_model: covered.length ?
+      'AME2026 AMDC covariance'+(independent?' + independent uncovered inputs':'') :
+      'diagonal primitive covariance; repeated inputs combined'};
+  }
   function primitive(id, v, e, est = false, sigmaEst = false) { return { v, e, est, sigmaEst, offset: 0, terms: { [id]: { c: 1, e, v, est, sigmaEst } } }; }
   function combine(...terms) {
     if (terms.some(([c]) => !numeric(c))) throw new Error("Combination coefficients must be finite numbers.");
@@ -49,9 +98,9 @@
       if (Math.abs(p[id].c) <= 8 * Number.EPSILON * p[id].scale) delete p[id];
       else delete p[id].scale;
     }
-    const e = Object.values(p).some(t => !numeric(t.e)) ? null : Math.sqrt(Object.values(p).reduce((s, t) => s + (t.c * t.e) ** 2, 0));
+    const {e,uncertainty_model}=propagate(p);
     const v = offset + Object.values(p).reduce((s,t)=>s+t.c*t.v,0), est = Object.values(p).some(t=>t.est);
-    return { v, e, est, sigmaEst:Object.values(p).some(t=>t.sigmaEst), offset, terms: p, uncertainty_model: "diagonal primitive covariance; repeated inputs combined" };
+    return { v, e, est, sigmaEst:Object.values(p).some(t=>t.sigmaEst), offset, terms: p, uncertainty_model };
   }
   const constant = v => ({ v, e: 0, est: false, offset: v, terms: {} });
   // Atomic mass-excess convention: the five-point sign is opposite to B.
@@ -87,6 +136,11 @@
       if (!numeric(me) || (!useAme && gs.mass_excess.qualifier)) throw new Error(`Mass unavailable: ${A}${element}`);
       const src = useAme ? massEdition : stateEdition;
       let value = combine([1, constant(A)], [1 / C.uKeV, primitive(`${src}:${gs.id}`, me, er, useAme ? !!am[5] : gs.mass_excess.value_extrapolated, useAme ? !!am[6] : gs.mass_excess.uncertainty_extrapolated)]);
+      // Preserve the published mass marginal. Subsequent combinations use the original terms.
+      if (!state && useAme) {
+        value.e = numeric(er) ? er / C.uKeV : null;
+        value.uncertainty_model = src + ' published marginal';
+      }
       if (state) value = combine([1, value], [1 / C.uKeV, primitive(`${stateEdition}:Ex:${st.id}`, st.excitation.value, st.excitation.uncertainty, st.excitation.value_extrapolated, st.excitation.uncertainty_extrapolated)]);
       return { value, state: st, A, Z: gs.Z, label: `${A}${gs.element}${state ? `[${st.label}]` : ""}`, source: src + (state ? " + " + stateEdition + " excitation" : "") };
     }
@@ -118,7 +172,7 @@
       const variants = readings(s);
       if (!variants.length) throw new Error(`Unknown, unavailable or nonnumeric ion/state: ${text}`);
       if (variants.length > 1) throw new Error(`Ambiguous molecular input: ${text}; use an explicit isotope composition.`);
-      const atoms = variants[0], value = combine(...atoms.map(a => [a.count, a.value]));
+      const atoms = variants[0], value = atoms.length===1 && atoms[0].count===1 ? atoms[0].value : combine(...atoms.map(a => [a.count, a.value]));
       const M = value.v, ionMassU = M - q * C.electronU;
       if (!(ionMassU > 0) || q > atoms.reduce((z, a) => z + a.count * a.Z, 0)) throw new Error("Charge exceeds the ion's electron count.");
       return { M, e: value.e == null ? null : value.e * C.uKeV, value, est: value.est, uncertainty_extrapolated:value.sigmaEst, q, w, ionMassU,
@@ -138,7 +192,7 @@
   const loads = new Map();
   function load(catalogueUrl, ameUrl) {
     const k = catalogueUrl + "|" + ameUrl;
-    if (!loads.has(k)) loads.set(k, Promise.all([catalogueUrl, ameUrl].map(async u => { const r = await fetch(u); if (!r.ok) throw new Error(`Nuclear data unavailable (${r.status})`); return r.json(); })).then(([d, a]) => catalogue(d, a)).catch(error => { loads.delete(k); throw error; }));
+    if (!loads.has(k)) loads.set(k, Promise.all([... [catalogueUrl, ameUrl].map(async u => { const r = await fetch(u); if (!r.ok) throw new Error(`Nuclear data unavailable (${r.status})`); return r.json(); }),ensureCovariance(ameUrl)]).then(([d, a]) => catalogue(d, a)).catch(error => { loads.delete(k); throw error; }));
     return loads.get(k);
   }
   function frequency(ion, B) { if (!(B > 0)) throw new Error("B must be positive"); return ion.q * C.e * B / (2 * Math.PI * ion.ionMassU * C.uKg); }
@@ -379,6 +433,6 @@
       periodsUs: t2 && t2.nz > 0 && t2.np > 0 && t2.nm > 0 ? { axial: 1e6 / t2.nz, cyclotron: 1e6 / t2.np, magnetron: 1e6 / t2.nm } : null,
       keVperHz: t2 ? t2.keVperHz : t1 ? t1.keVperHz : null };
   }
-  const api = { C, FWHM, evaluationYear, evaluationLabel, evaluationSources, loadEvaluation, numeric, primitive, combine, constant, pairingIndicator, catalogue, load, frequency, penning, mrtof, calibration, conversion, tof, tofMean, tofShape, mixture, rng, gaussian, acquire, fitSingle, wrapPhase, phaseResolution, mathieuA0: MA0, mathieuB1: MB1, mathieuStable, mathieuParameters, rfqCutoffs, shortestPhaseTime, phaseTiming, phaseEnergyStep, trapCalibration, calibratedPenning, tofScale, doubleTrapCalibration, doubleTrapFrequencies };
+  const api = { ensureCovariance, installCovariance, covarianceReady:()=>!!matrix, C, FWHM, evaluationYear, evaluationLabel, evaluationSources, loadEvaluation, numeric, primitive, combine, constant, pairingIndicator, catalogue, load, frequency, penning, mrtof, calibration, conversion, tof, tofMean, tofShape, mixture, rng, gaussian, acquire, fitSingle, wrapPhase, phaseResolution, mathieuA0: MA0, mathieuB1: MB1, mathieuStable, mathieuParameters, rfqCutoffs, shortestPhaseTime, phaseTiming, phaseEnergyStep, trapCalibration, calibratedPenning, tofScale, doubleTrapCalibration, doubleTrapFrequencies };
   host.ZGPhysics = api; if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

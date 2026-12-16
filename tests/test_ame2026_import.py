@@ -12,9 +12,9 @@ import import_ame2026 as imp
 
 OFFICIAL={
  "mass_1.mas26":"475e2b8e092ccb12855a2e0f56e51bbc72af797aaa385f173ad5afb4ec0ebe45",
- "rct1.mas26":"90d8aef2ea23a16c3816212976b67c3492d83bcea79f9d8a074e6f5fb12a3461",
- "rct2.mas26":"2a03bb7795d98a1dc209a01ed0a0e79bccc67fa5e9fbeef3dc78d2748a4a49ac",
- "nubase.mas26":"799a9f44904ddb83ef0e44e4313d1058f514195707aca616ed7e6789f683bd9f"
+ "rct1_1.mas26":"666c5cb193a06f30b1de4af74daeaa4a9788b66245326f46d4355b9db54d5ea3",
+ "rct2_1.mas26":"8cccee9f7a92b4f5755fc7b702188de3d0932d1015f9e5429748762d40da9c18",
+ "nubase_1.mas26":"ba2a259fac030247542495f1c76b5c69f78e998e9a8ada517d66afb5f6a0ece5"
 }
 
 class OfficialAME2026Tests(unittest.TestCase):

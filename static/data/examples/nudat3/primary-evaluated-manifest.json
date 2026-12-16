@@ -3,9 +3,9 @@
   "edition": "2026",
   "source_blobs": {
     "mass_1.mas26": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1",
-    "rct1.mas26": "a7065bc1a215556b1a1219d6f0d51c51ceefc120",
-    "rct2.mas26": "bc7e994f732b4f0e30bb6c2a17e6e9c465b455cc",
-    "nubase.mas26": "e8f6a92a8668543a1a2fcd92d9ed6f4d04056dbf"
+    "rct1_1.mas26": "143b2147ed0e0127a3e434fe81afb7d2d25a69ba",
+    "rct2_1.mas26": "6ebe46ced76519f84d650cf7049ea0d65b2bab7f",
+    "nubase_1.mas26": "1d428d6b306416767e52673017e7361b21b65adb"
   },
   "tables": [
     {
@@ -51,10 +51,10 @@
       "unit": "keV",
       "rows": 3365,
       "numeric_sigma": 3365,
-      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct1.mas26",
+      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct1_1.mas26",
       "note": "Unrounded published AME2026 values and marginal uncertainties; original # flags preserved.",
-      "git_blob_sha1": "ea330c11d6bb1874ed055be17abf72559f171724",
-      "txt_git_blob_sha1": "942baa3bdede7ef0df5542216bf9d2484f7cd555"
+      "git_blob_sha1": "f6ef9d0605f69f1f78451831ecbe9b97980245ae",
+      "txt_git_blob_sha1": "99bb6ff4777ae3bedbe683ecd1fe35d05e3618f4"
     },
     {
       "id": "qa",
@@ -63,10 +63,10 @@
       "unit": "keV",
       "rows": 3565,
       "numeric_sigma": 3565,
-      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct1.mas26",
+      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct1_1.mas26",
       "note": "Unrounded published AME2026 values and marginal uncertainties; original # flags preserved.",
-      "git_blob_sha1": "ac24e6fe064d31749d115bff47918cec66f294e1",
-      "txt_git_blob_sha1": "f3cd7f5432fec18c87ed314681ebad8aa196d532"
+      "git_blob_sha1": "acf29642853491198cc32b8cbc02f4d3abef9c65",
+      "txt_git_blob_sha1": "9acd0f6f206a5dab7cf858eda1f98b49e9016338"
     },
     {
       "id": "q2bm",
@@ -75,10 +75,10 @@
       "unit": "keV",
       "rows": 3135,
       "numeric_sigma": 3135,
-      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct1.mas26",
+      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct1_1.mas26",
       "note": "Unrounded published AME2026 values and marginal uncertainties; original # flags preserved.",
-      "git_blob_sha1": "c703e5f37c1df3379b5e8ebb1c6c9b535a929ac1",
-      "txt_git_blob_sha1": "72dd27a6eb71fc7c0d0b9cecc87b43ea9d2216fc"
+      "git_blob_sha1": "32bb968d931e7a5854cb1acad261627efbd9cef9",
+      "txt_git_blob_sha1": "24c28a7ef6a34fe4b85d20e892414a60369d393f"
     },
     {
       "id": "qep",
@@ -87,10 +87,10 @@
       "unit": "keV",
       "rows": 3250,
       "numeric_sigma": 3250,
-      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct1.mas26",
+      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct1_1.mas26",
       "note": "Unrounded published AME2026 values and marginal uncertainties; original # flags preserved.",
-      "git_blob_sha1": "9b51e826d2bd978c8ef225b545395c3573341c44",
-      "txt_git_blob_sha1": "e9732c36f8d7031eb4e26b3df19ae4610ce01d1f"
+      "git_blob_sha1": "fecae3d20aafd3a25d01c82b378dac9f73428c1c",
+      "txt_git_blob_sha1": "e419f0f16e041ce283dd31504c99efc9e8d89519"
     },
     {
       "id": "qbmn",
@@ -99,10 +99,10 @@
       "unit": "keV",
       "rows": 3310,
       "numeric_sigma": 3310,
-      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct1.mas26",
+      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct1_1.mas26",
       "note": "Unrounded published AME2026 values and marginal uncertainties; original # flags preserved.",
-      "git_blob_sha1": "0516528925438fe02a3694d7835ef4b5c24e4604",
-      "txt_git_blob_sha1": "09da24af40936b6057732c424a105b103962cc15"
+      "git_blob_sha1": "4ae0054c9525c6be5bd8aae03dbc271ee01aaf9f",
+      "txt_git_blob_sha1": "d46d9c46af425f4301ce2b2afda8719b95339bbf"
     },
     {
       "id": "sn",
@@ -111,10 +111,10 @@
       "unit": "keV",
       "rows": 3605,
       "numeric_sigma": 3605,
-      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct2.mas26",
+      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct2_1.mas26",
       "note": "Unrounded published AME2026 values and marginal uncertainties; original # flags preserved.",
-      "git_blob_sha1": "2ced3a60f6b39bec3ee796f725394c1d1afd243f",
-      "txt_git_blob_sha1": "0ab5e2428da0d5feff027b56785bfcd429ae187a"
+      "git_blob_sha1": "8ca8e16e1c3ab5dc5becdce4deaacff6125be0ac",
+      "txt_git_blob_sha1": "31493ef662441080d37351503675639231786c00"
     },
     {
       "id": "sp",
@@ -123,10 +123,10 @@
       "unit": "keV",
       "rows": 3543,
       "numeric_sigma": 3543,
-      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct2.mas26",
+      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct2_1.mas26",
       "note": "Unrounded published AME2026 values and marginal uncertainties; original # flags preserved.",
-      "git_blob_sha1": "a5f6839c12e98dd5672e4efeb30adc8c6f5f1d11",
-      "txt_git_blob_sha1": "f82ea9fb00c84ecca16bbbcf1465bc83ddd5d468"
+      "git_blob_sha1": "59ca07c0dec427d99d27cb22cb85301fcef29b7e",
+      "txt_git_blob_sha1": "331de27165091f5aae9efc463c4794fedd2c8ed7"
     },
     {
       "id": "q4bm",
@@ -135,10 +135,10 @@
       "unit": "keV",
       "rows": 2557,
       "numeric_sigma": 2557,
-      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct2.mas26",
+      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct2_1.mas26",
       "note": "Unrounded published AME2026 values and marginal uncertainties; original # flags preserved.",
-      "git_blob_sha1": "6452746dd0eb0bfe477f35ecd734b3d3ac4fb1f2",
-      "txt_git_blob_sha1": "2aa9fe149532a9d49a6b31140cdb3721ab4abe25"
+      "git_blob_sha1": "36107c0be9c80eb4e1e5bfe28031b173789a87a4",
+      "txt_git_blob_sha1": "80e5cfeda87b9fe033684accb26dbfff19fa5791"
     },
     {
       "id": "qda",
@@ -147,10 +147,10 @@
       "unit": "keV",
       "rows": 3635,
       "numeric_sigma": 3635,
-      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct2.mas26",
+      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct2_1.mas26",
       "note": "Unrounded published AME2026 values and marginal uncertainties; original # flags preserved.",
-      "git_blob_sha1": "ac4ba91345609726c24db2b2e3fe5a867afe4d2a",
-      "txt_git_blob_sha1": "b18a63e03d51c3e8db9035d93aaf6cf9f940a1ae"
+      "git_blob_sha1": "57ce990ad9311a7654b487004990098b06afd07f",
+      "txt_git_blob_sha1": "dd24d67b0252bcfe7acfd143f16279192799e2ee"
     },
     {
       "id": "qpa",
@@ -159,10 +159,10 @@
       "unit": "keV",
       "rows": 3604,
       "numeric_sigma": 3604,
-      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct2.mas26",
+      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct2_1.mas26",
       "note": "Unrounded published AME2026 values and marginal uncertainties; original # flags preserved.",
-      "git_blob_sha1": "1271b0d6d43cc992bda707d006fdcdaca86e7a5b",
-      "txt_git_blob_sha1": "b09f5631922376c3e2491c370ac23ce9a8bb9530"
+      "git_blob_sha1": "f037b741226d2987670b8150368f813704fd2cc9",
+      "txt_git_blob_sha1": "ed05dbcd5ec51e279aaa935c6f1d9e1603eb1a16"
     },
     {
       "id": "qna",
@@ -171,10 +171,10 @@
       "unit": "keV",
       "rows": 3474,
       "numeric_sigma": 3474,
-      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct2.mas26",
+      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct2_1.mas26",
       "note": "Unrounded published AME2026 values and marginal uncertainties; original # flags preserved.",
-      "git_blob_sha1": "c3d6c2d278ccea79585cc4e2d64329bb50d768bd",
-      "txt_git_blob_sha1": "e307c00b550f5cd57c7e2918ad4057a922662246"
+      "git_blob_sha1": "e5510471208536b86ec6786f9c349f4cdb16ad07",
+      "txt_git_blob_sha1": "3929c3734b4ec2cadd5cd0fe1d6c5cd4f8c4a926"
     },
     {
       "id": "qec",
@@ -195,10 +195,10 @@
       "unit": "keV",
       "rows": 3135,
       "numeric_sigma": 3135,
-      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct1.mas26",
+      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct1_1.mas26",
       "note": "Reverse of identical published β− mass difference; evaluated marginal uncertainty retained.",
-      "git_blob_sha1": "cad953c7fc9e6d0b2d9badaa0007917ed18b2c7b",
-      "txt_git_blob_sha1": "da004fa72e5527ad4b9c6a69f5612019cdfa574f"
+      "git_blob_sha1": "c2e9b9e4b25df119b26bfad7a32713972406ac24",
+      "txt_git_blob_sha1": "4d668980b6c07ab056a38593a0809b5a6517b1f8"
     },
     {
       "id": "qbp",
@@ -219,15 +219,15 @@
       "unit": "s",
       "rows": 3387,
       "numeric_sigma": 2916,
-      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/nubase.mas26",
+      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/nubase_1.mas26",
       "note": "Finite positive unqualified ground-state half-lives only, converted to seconds. Stable, limited and missing states not assigned zero; original half-life tokens and Jπ retained.",
       "excluded": {
         "stable": 250,
         "qualified": 19,
         "missing": 69
       },
-      "git_blob_sha1": "77764cf5cc82e695518be2519116189b4bcff966",
-      "txt_git_blob_sha1": "e4b74690803d28f8973a23813f2eda89c496b653"
+      "git_blob_sha1": "99be7dc71aa2292ee29a00a5182d44346b7d99f6",
+      "txt_git_blob_sha1": "4e8e14f24692eaed804e6a28dacbbd32ac724407"
     },
     {
       "id": "s2n",
@@ -235,10 +235,10 @@
       "label": "AME2026 · S₂ₙ",
       "unit": "keV",
       "existing": true,
-      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct1.mas26",
+      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct1_1.mas26",
       "note": "Existing exact evaluated S₂ₙ dataset retained.",
-      "git_blob_sha1": "a1ae28a609be6f2b59e8b58510027bd94ad71adb",
-      "txt_git_blob_sha1": "ce8043c8e459fd06031a86a12cd912d30c0b724a",
+      "git_blob_sha1": "409dac6b54372b5844275dbf63651d1bcd70328b",
+      "txt_git_blob_sha1": "ad72363f3fbf4912f36b8d1f258939e5bf979c0b",
       "rows": 3486,
       "numeric_sigma": 3486
     }
@@ -248,10 +248,10 @@
     {
       "id": "u238_qa",
       "k": "qa",
-      "v": "4269.86",
-      "s": "2.12",
+      "v": "4269.8581",
+      "s": "2.1157",
       "line": 3361,
-      "file": "rct1.mas26",
+      "file": "rct1_1.mas26",
       "preferred_preset": "u238_qa_ame2026"
     },
     {

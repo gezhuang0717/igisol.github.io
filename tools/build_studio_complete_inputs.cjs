@@ -10,20 +10,20 @@ const INPUTS={
     "git_blob_sha1": "7014a722b8fd379c80cc8a2ab2a9bd8fade7ab29"
   },
   "rct1": {
-    "path": "tools/data/ame2026/rct1.mas26",
-    "git_blob_sha1": "a7065bc1a215556b1a1219d6f0d51c51ceefc120"
+    "path": "tools/data/ame2026/rct1_1.mas26",
+    "git_blob_sha1": "143b2147ed0e0127a3e434fe81afb7d2d25a69ba"
   },
   "rct2": {
-    "path": "tools/data/ame2026/rct2.mas26",
-    "git_blob_sha1": "bc7e994f732b4f0e30bb6c2a17e6e9c465b455cc"
+    "path": "tools/data/ame2026/rct2_1.mas26",
+    "git_blob_sha1": "6ebe46ced76519f84d650cf7049ea0d65b2bab7f"
   },
   "nubase": {
-    "path": "tools/data/ame2026/nubase.mas26",
-    "git_blob_sha1": "e8f6a92a8668543a1a2fcd92d9ed6f4d04056dbf"
+    "path": "tools/data/ame2026/nubase_1.mas26",
+    "git_blob_sha1": "1d428d6b306416767e52673017e7361b21b65adb"
   },
   "states": {
     "path": "static/data/nuclear-states2026.json",
-    "git_blob_sha1": "cc21891a001e29c4fcaa95112e5e9fe5ee1140f7"
+    "git_blob_sha1": "199c5e10928fa0d9ea370a2ca8f1964423c7b4d3"
   }
 };
 const BASE='static/data/examples/nudat3/';
@@ -44,7 +44,7 @@ function reaction(raw){
  const a=l.slice(1,4).trim(),z=l.slice(8,11).trim();
  if(!/^\d+$/.test(a)||!/^\d+$/.test(z))return;
  const k=Number(z)+','+(Number(a)-Number(z));if(map.has(k))throw Error('Duplicate reaction coordinate '+k);
- const fields=Array.from({length:6},(_,j)=>l.slice(12+j*18,12+(j+1)*18).trim().split(/\s+/));
+ const fields=Array.from({length:6},(_,j)=>l.slice(12+j*22,12+(j+1)*22).trim().split(/\s+/));
  if(fields.some(t=>t[0]!=='*'&&(t.length!==2||!token(t[0])||!token(t[1]))))throw Error('Unexpected reaction token at '+(i+1));
  map.set(k,{line:i+1,values:fields.flatMap(t=>t[0]==='*'?['','']:pair(...t))});
  });if(map.size!==3723)throw Error('Reaction record count');return map;
@@ -57,7 +57,7 @@ function mass(raw,rounded,prec,r1,r2){
  if(!rounded){const x=r1.get(k),y=r2.get(k);if(!x||!y)throw Error('Unmatched reaction coordinate '+k);row.push(...x.values,...y.values);}
  row.push(q.line,lines[q.line-1].slice(23,28).trim(),q.direction,...q.me,...q.bea,...q.beta,...q.atom);
  if(!rounded)row.push(r1.get(k).line,r2.get(k).line);
- row.push(rounded?'AME2026 published rounded mass table':'AME2026 unrounded mass and published reaction tables',rounded?'AME2026 massround.mas26':'AME2026 mass_1.mas26; rct1.mas26; rct2.mas26');
+ row.push(rounded?'AME2026 published rounded mass table':'AME2026 unrounded mass and published reaction tables',rounded?'AME2026 massround.mas26':'AME2026 mass_1.mas26; rct1_1.mas26; rct2_1.mas26');
  rows.push(row);
  }return {headers,rows};
 }

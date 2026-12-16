@@ -17,8 +17,8 @@ test('lithium exact source join, unbound 10Li, no inferred radius or mass adopti
   assert.equal(r['S_n [keV]'],b.value);assert.equal(r['S_n [keV]_sigma'],b.sigma);
   assert.equal(r['RMS charge radius [fm]'],c?.value||'');assert.equal(r['RMS charge radius [fm]_sigma'],c?.sigma||'');
  }
- const unbound=p.rows.find(r=>r.A==='10');assert.equal(+unbound['S_n [keV]'],-26.4);assert.equal(unbound['RMS charge radius [fm]'],'');assert.equal(unbound['RMS charge radius [fm]_sigma'],'');
- const li11=p.rows.at(-1);assert.equal(+li11.value,369.28);assert.equal(+li11.sigma,.64);assert.equal(+li11['RMS charge radius [fm]'],2.482);assert.equal(+li11['RMS charge radius [fm]_sigma'],.043);
+ const unbound=p.rows.find(r=>r.A==='10');assert.equal(+unbound['S_n [keV]'],-26.4045);assert.equal(unbound['RMS charge radius [fm]'],'');assert.equal(unbound['RMS charge radius [fm]_sigma'],'');
+ const li11=p.rows.at(-1);assert.equal(+li11.value,369.2826);assert.equal(+li11.sigma,.6424);assert.equal(+li11['RMS charge radius [fm]'],2.482);assert.equal(+li11['RMS charge radius [fm]_sigma'],.043);
  assert.equal(T.adapt(U.parse(raw),{quantity:'me',unit:'keV',valueColumn:'value',sigmaColumn:'sigma',state:'g'}).massAdoptable,false);
 });
 test('three replays: both input formats, two marginal-error panels, five widths; labels show actual plotted Z quantity',()=>{

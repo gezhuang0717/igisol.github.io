@@ -23,7 +23,7 @@ from make_state_catalogue import parse as parse_states
 
 VERSION="2026"
 BASE="https://amdc.impcas.ac.cn/masstables/Ame2026/"
-FILES=("mass_1.mas26","rct1.mas26","rct2.mas26","nubase.mas26")
+FILES=("mass_1.mas26","rct1_1.mas26","rct2_1.mas26","nubase_1.mas26")
 RAW_DIR=ROOT/"tools/data/ame2026"
 DATA_DIR=ROOT/"static/data"
 CITATIONS=[
@@ -36,9 +36,9 @@ CITATIONS=[
 ]
 EXPECTED={
  "mass_1.mas26":("A T O M I C M A S S A D J U S T M E N T","f14.6,f12.6,f13.5","MASS EXCESS"),
- "rct1.mas26":("A T O M I C M A S S A D J U S T M E N T","6(f12.4,f10.4)","S(2n)"),
- "rct2.mas26":("A T O M I C M A S S A D J U S T M E N T","6(f12.4,f10.4)","S(n)"),
- "nubase.mas26":("NUBASE2026","Data FORMAT","Mass Excess")
+ "rct1_1.mas26":("A T O M I C M A S S A D J U S T M E N T","6(f12.4,f10.4)","S(2n)"),
+ "rct2_1.mas26":("A T O M I C M A S S A D J U S T M E N T","6(f12.4,f10.4)","S(n)"),
+ "nubase_1.mas26":("NUBASE2026","Data FORMAT","Mass Excess")
 }
 
 # AMDC mass_1.mas26 retains the old internal name but follows the wider fixed fields.
@@ -48,7 +48,7 @@ MASS_FIELDS_26={
  "qbm":(81,94,94,105)
 }
 REACTION_BLOCK_START=12
-REACTION_BLOCK_WIDTH=18
+REACTION_BLOCK_WIDTH=22
 REACTION_BLOCKS=6
 
 def parse_mass_2026(source):
@@ -92,8 +92,13 @@ def parse_reaction_2026(source,table):
             tokens=block.split()
             if len(tokens) not in (1,2):
                 raise ValueError("AME2026 "+table+" line "+str(line_number)+
-                   ", "+key+", 18-column block="+repr(block))
-            try:values[key]=cell(tokens[0],tokens[1] if len(tokens)>1 else "")
+                   ", "+key+", 22-column block="+repr(block))
+            try:
+                error=tokens[1] if len(tokens)>1 else ""
+                # AMDC uses tokens such as 4.E-05 for the smallest uncertainties.
+                normalized=format(float(error),".12f").rstrip("0") if re.fullmatch(r"\d+\.E-0[1-9]",error) else error
+                values[key]=cell(tokens[0],normalized)
+                values[key]["raw_uncertainty"]=error
             except ValueError as error:
                 raise ValueError("AME2026 "+table+" line "+str(line_number)+
                    ", "+key+", block="+repr(block)) from error
@@ -117,15 +122,15 @@ def validate_original(filename,raw):
     # authoritative filename/year, fixed-width signature and scientific column.
     required={
       "mass_1.mas26":("mass.mas26","2026","f14.6","MASS EXCESS"),
-      "rct1.mas26":("rct1.mas26","2026","6(f12.4,f10.4)","S(2n)"),
-      "rct2.mas26":("rct2.mas26","2026","6(f12.4,f10.4)","S(n)"),
-      "nubase.mas26":("NUBASE2026","Data FORMAT","Mass Excess"),
+      "rct1_1.mas26":("rct1.mas26","2026","6(f12.4,f10.4)","S(2n)"),
+      "rct2_1.mas26":("rct2.mas26","2026","6(f12.4,f10.4)","S(n)"),
+      "nubase_1.mas26":("NUBASE2026","Data FORMAT","Mass Excess"),
     }[filename]
     missing=[term for term in required if term.lower() not in header.lower()]
     if missing:
         raise ValueError(filename+" official 2026 header mismatch: "+repr(missing)+
           "; prefix="+repr(text[:160]))
-    if filename!="nubase.mas26" and "# in" not in text[:6200] and "decimal point" not in text[:6200]:
+    if filename!="nubase_1.mas26" and "# in" not in text[:6200] and "decimal point" not in text[:6200]:
         raise ValueError(filename+" is missing source-estimation notation")
     if "\r" in text.replace("\r\n",""):
         raise ValueError("Unexpected line endings")
@@ -191,7 +196,7 @@ def combine_reactions(parsed,amejson,raws):
     keys=[*TABLES["rct1"][1],*TABLES["rct2"][1],*MASS_FIELDS_26,"BE"]
     sources=[{"table":key,"filename":name,"url":BASE+name,"sha256":sha(raws[name]),
               "bytes":len(raws[name]),"format":"AME2026 published fixed-width, unrounded"}
-             for key,name in (("mass","mass_1.mas26"),("rct1","rct1.mas26"),("rct2","rct2.mas26"))]
+             for key,name in (("mass","mass_1.mas26"),("rct1","rct1_1.mas26"),("rct2","rct2_1.mas26"))]
     return {"schema":"zg-ame2026-reactions-v1","unit":"keV",
        "metadata":{"name":"AME2026 evaluated ground-state reaction energies",
            "version":"AME2026, Oct 24 2026 unrounded tables",
@@ -201,7 +206,7 @@ def combine_reactions(parsed,amejson,raws):
            "quantity_sources":{**{k:t for t,(_,ks) in TABLES.items() for k in ks},
                               **{k:"mass" for k in MASS_FIELDS_26},"BE":"mass"},
            "quantity_transformations":{"BE":"A × published BEA; not independently read from AME"},
-           "value_columns":"A[1:4], element[5:8], Z[8:11]; reactions six 18-character blocks; each includes value and uncertainty tokens; * denotes missing",
+           "value_columns":"A[1:4], element[5:8], Z[8:11]; reactions six 22-character blocks; each includes value and uncertainty tokens; * denotes missing",
            "mass_value_columns":{k:list(v) for k,v in MASS_FIELDS_26.items()},
            "flags":"# is source-estimated and replaces decimal point; * missing never equals zero",
            "uncertainty_scope":"Official evaluated marginal 1-sigma uncertainties with AME mass correlations retained; no diagonal-error substitution",
@@ -226,7 +231,7 @@ def classify_2026(state):
 def nubase_catalogue(raw,state_text,ame,raw_ame,raw_dir):
     # State reader respects original fixed-width columns 1..209 and all
     # separate Z-N-index identities, excitation, decay, spin and lifetime fields.
-    states=parse_states(raw_dir/"nubase.mas26")
+    states=parse_states(raw_dir/"nubase_1.mas26")
     gs={};iso={};counts=Counter()
     masses={(r[0],r[1]-r[0]):r for r in ame["rows"]}
     for state in states:
@@ -257,7 +262,7 @@ def nubase_catalogue(raw,state_text,ame,raw_ame,raw_dir):
        "edition":"2026","elements":elements,"rows":sorted(gs.values())}
     meta={"schema_version":2,
       "source":{"name":"NUBASE2026","doi":"10.1088/1674-1137/aebced",
-        "url":BASE+"nubase.mas26","sha256":sha(raw),
+        "url":BASE+"nubase_1.mas26","sha256":sha(raw),
         "mass_reference":"AME2026 mass_1.mas26","mass_sha256":sha(raw_ame),
         "uncertainty":"published uncertainties when given, qualifiers and # flags preserved",
         "transformation":"Fixed-width NUBASE2026 states; distinct Z-N-index; conservative state classification",
@@ -271,11 +276,11 @@ def build(raw_dir):
     raws={name:(raw_dir/name).read_bytes() for name in FILES}
     text={name:validate_original(name,raw) for name,raw in raws.items()}
     parsed={"mass":parse_mass_2026(text["mass_1.mas26"]),
-            "rct1":parse_reaction_2026(text["rct1.mas26"],"rct1"),
-            "rct2":parse_reaction_2026(text["rct2.mas26"],"rct2")}
+            "rct1":parse_reaction_2026(text["rct1_1.mas26"],"rct1"),
+            "rct2":parse_reaction_2026(text["rct2_1.mas26"],"rct2")}
     mass=mass_catalogue(parsed["mass"],raws["mass_1.mas26"])
     reaction=combine_reactions(parsed,mass,raws)
-    chart,states=nubase_catalogue(raws["nubase.mas26"],text["nubase.mas26"],mass,raws["mass_1.mas26"],raw_dir)
+    chart,states=nubase_catalogue(raws["nubase_1.mas26"],text["nubase_1.mas26"],mass,raws["mass_1.mas26"],raw_dir)
     if len(mass["rows"])>len(chart["rows"])+80:raise ValueError("Unexplained AME/NUBASE catalogue coverage mismatch")
     files={"ame2026.json":mass,"ame2026-reactions.json":reaction,
            "nubase2026.json":chart,"nuclear-states2026.json":states}

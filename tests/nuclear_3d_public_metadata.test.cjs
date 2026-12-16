@@ -17,9 +17,9 @@ test('public scientific catalogue uses official citations without exposing perso
  const base='static/data/examples/nudat3/';
  for(const name of ['scientific-presets.json','catalogue.csv','catalogue.txt'])assert.doesNotMatch(fs.readFileSync(base+name,'utf8'),/github\.com\/gezhuang0717/i,name);
  const cfg=JSON.parse(fs.readFileSync(base+'scientific-presets.json','utf8'));
- assert.equal(cfg.inputs['tools/data/ame2026/rct1.mas26'].source_url,'https://www.anl.gov/phy/reference/ame-2026-rct1mas26');
- assert.equal(cfg.inputs['tools/data/ame2026/nubase.mas26'].source_url,'https://www.anl.gov/phy/reference/nubase-2026-nubasemas26');
+ assert.equal(cfg.inputs['tools/data/ame2026/rct1_1.mas26'].source_url,'https://amdc.impcas.ac.cn/masstables/Ame2026/rct1_1.mas26');
+ assert.equal(cfg.inputs['tools/data/ame2026/nubase_1.mas26'].source_url,'https://amdc.impcas.ac.cn/masstables/Ame2026/nubase_1.mas26');
  const scenarios=cfg.presets.filter(p=>p.scenario);assert.equal(scenarios.length,2);
  const cat=C.readTable(fs.readFileSync(base+'catalogue.csv','utf8')),ix=Object.fromEntries(cat.header.map((k,i)=>[k,i]));
- for(const p of scenarios){const row=cat.rows.find(r=>r[ix.filename]===p.file);assert.ok(row);assert.equal(row[ix.source],p.scenario.baseline_url);assert.match(p.scenario.baseline_url,/^https:\/\/www\.anl\.gov\/phy\/reference\//);}
+ for(const p of scenarios){const row=cat.rows.find(r=>r[ix.filename]===p.file);assert.ok(row);assert.equal(row[ix.source],p.scenario.baseline_url);assert.match(p.scenario.baseline_url,/^https:\/\/amdc\.impcas\.ac\.cn\/masstables\/Ame2026\//);}
 });

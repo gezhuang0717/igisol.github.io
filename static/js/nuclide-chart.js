@@ -254,22 +254,14 @@
   function updateReactionStatus(state,detail=''){
     if(!reactionStatus)return;
     reactionStatus.dataset.ready=state;
-    const titles=zhReaction?{
-      loading:'核质量/核态先显示；AME 原始反应能与评价不确定度仍在载入。当前重新计算值仅是临时独立质量近似，不是正式评价协方差。',
-      ready:EDITION.ame+' 官方 rct1/rct2 反应能及表列评价误差已载入；完整质量协方差矩阵未载入。',
-      error:EDITION.ame+' 反应表载入失败：差分反应能使用独立质量近似，不能当作已评价协方差。'
-    }:{
-      loading:'Mass/state chart available; evaluated AME reaction energies and uncertainties are still loading. Recalculated quantities in the meantime are provisional diagonal-mass approximations.',
-      ready:EDITION.ame+' rct1/rct2 reaction energies and published marginal uncertainties loaded. The full mass covariance matrix is not available here.',
-      error:EDITION.ame+' reaction tables unavailable; recalculated reaction energies use diagonal-mass approximations, not official covariance.'
-    };
-    const translated={
-      fi:['AME-reaktiotiedot ja arvioidut epävarmuudet ladattu. Täyttä kovarianssimatriisia ei sovelleta uusiin massoihin.','Reaktiotietoja ei voitu ladata. Uudelleenlaskennassa massat oletetaan riippumattomiksi.'],
-      de:['AME-Reaktionsdaten und evaluierte Unsicherheiten geladen. Für neue Massen wird die volle Kovarianzmatrix nicht verwendet.','Reaktionsdaten fehlen. Die Neuberechnung nimmt unabhängige Massen an.'],
-      fr:['Données de réaction et incertitudes AME chargées. La matrice de covariance complète ne s’applique pas aux nouvelles masses.','Données de réaction indisponibles. Les masses sont supposées indépendantes pour le recalcul.'],
-      ja:['AME 反応データと評価不確かさを読み込みました。新しい質量に完全な共分散行列は適用しません。','反応データを読み込めません。再計算では質量を独立と仮定します。']
-    }[precisionLanguage];
-    reactionStatus.textContent=(state==='loading'?reactionNote:translated?translated[state==='ready'?0:1]:titles[state])+(detail?' '+detail:'');
+    const words=({
+      zh:['正在载入反应表','反应表已载入，优先使用表列不确定度','反应表不可用','已覆盖的质量采用 AMDC 协方差，其余假设独立','独立质量近似'],
+      fi:['Ladataan','Taulukon epävarmuudet ensisijaisia','Taulukko puuttuu','AMDC-kovarianssi saatavilla oleville massoille, muut riippumattomia','Riippumattomat massat'],
+      de:['Lädt','Tabellierte Unsicherheiten haben Vorrang','Tabelle fehlt','AMDC-Kovarianz für erfasste Massen, übrige unabhängig','Unabhängige Massen'],
+      fr:['Chargement','Priorité aux incertitudes publiées','Table indisponible','Covariance AMDC pour les masses couvertes, autres indépendantes','Masses indépendantes'],
+      ja:['読み込み中','表の不確かさを優先','表を取得できません','収録質量には AMDC 共分散を使用、他は独立と仮定','独立質量近似']
+    })[zhReaction?'zh':precisionLanguage]||['Loading reactions','Published reaction uncertainties take precedence','Reaction tables unavailable','AMDC covariance for covered masses, other inputs assumed independent','Independent mass approximation'];
+    reactionStatus.textContent=EDITION.ame+' rct1/rct2 · '+words[state==='ready'?1:state==='error'?2:0]+' · '+words[root.dataset.covarianceStatus==='AMDC'?3:4]+(detail?' '+detail:'');
   }
   const sharedPage=!!root.closest('#conpt-chart');
   const reactionNote=reactionStatus?.textContent;
@@ -2049,7 +2041,7 @@
     const act=e.target.closest('[data-impact]')?.dataset.impact;if(act==='close')impact.close();
     if(act==='csv'){
       const models=impactModels(),out=[];
-      for(const r of impactFiltered())for(const k of (models.length?models:[''])){const v=k&&!r.state?derivedZN(r.r[0],r.r[1],k)[r.quantity]:null;out.push([r.r[0]+r.r[1]+r.r[2],r.state||'g',r.r[0],r.r[1],r.quantity,r.unit,r.before?.v??'',r.before?.e??'',r.after.v,r.after.e??'',r.delta?.v??'',r.delta?.e??'',k,MOD[k]?.name||'',v?.v??'',v?r.after.v-v.v:'','unknown model uncertainty; diagonal approximation (covariance not supplied), shared terms cancelled',JSON.stringify(MM.provenance(r.after,inputTable)),measured.hash()]);}
+      for(const r of impactFiltered())for(const k of (models.length?models:[''])){const v=k&&!r.state?derivedZN(r.r[0],r.r[1],k)[r.quantity]:null;out.push([r.r[0]+r.r[1]+r.r[2],r.state||'g',r.r[0],r.r[1],r.quantity,r.unit,r.before?.v??'',r.before?.e??'',r.after.v,r.after.e??'',r.delta?.v??'',r.delta?.e??'',k,MOD[k]?.name||'',v?.v??'',v?r.after.v-v.v:'','unknown model uncertainty; '+(r.after.uncertainty_model||'local inputs assumed independent')+', shared terms cancelled',JSON.stringify(MM.provenance(r.after,inputTable)),measured.hash()]);}
       X.csv(['nuclide','state','Z','N','quantity','unit','reference_value','reference_sigma','recalculated','recalculated_sigma','new_minus_reference','delta_sigma','model','model_name','model_value','new_minus_model','uncertainty_basis','input_provenance','input_table_sha256'],out,'affected-mass-quantities');
     }
   });
@@ -3175,8 +3167,9 @@
       if(pq.value==='mine'&&!USER.typed?.rows.some(u=>u.Z===r[0]&&u.N===r[1])){pq.value='me';root.querySelector('[data-series=ame]').checked=true;}
       for(const k of ['x0','x1','y0','y1'])chainInput('axis-'+k).value='';
   }
+  let queuedSearch='';
   function searchAndZoom(){
-    if(!chartReady||!catalog)return false;
+    if(!chartReady||!catalog){queuedSearch=search.value;return false;}
     search.setCustomValidity("");
     if(!search.value.trim()){if(pin){search.blur();zoomTo(pin,Math.max(34,view.s),undefined,true);revealChart();return true;}search.focus();return false;}
     try {
@@ -3380,7 +3373,7 @@
           },'',{catalogueState:g?.id||null,stateKind:g?.kind||'ground',assignment_status:g?.existence||'',lifeStatus:lifeStatus(g,r),overlays:[...(MAGIC.includes(z)||MAGIC.includes(n)?['magic']:[]),...Object.keys(pathSets).filter(k=>pathSets[k].has(key(z,n))),...Object.keys(drips).filter(k=>drips[k].has(key(z,n))),...(r[11]?.length?['isomer']:[])]});
         }
       }
-      return {columns:cols,rows:out,source,edition:source==='states'?EDITION.nubase:EDITION.ame,availability:reactionStatus?.dataset.ready||'unknown',precision:'full',note:source==='ame'?'Published reaction-energy uncertainties where loaded; other derived errors use the existing diagonal approximation. Full mass covariance not available.':source.startsWith('model:')?'Theoretical model, not an evaluated measurement. Model uncertainties unavailable.':source==='hybrid'?'Adopted ground-state inputs plus reference masses; shared primitive terms combined, unknown correlations not invented.':'Source rows and state identities kept separate.'};
+      return {columns:cols,rows:out,source,edition:source==='states'?EDITION.nubase:EDITION.ame,availability:reactionStatus?.dataset.ready||'unknown',precision:'full',note:source==='ame'?'Published uncertainties take precedence. Derived uncertainties use '+(root.dataset.covarianceStatus==='AMDC'?'AMDC covariance for covered masses and independent remaining inputs':'independent inputs')+'.':source.startsWith('model:')?'Theoretical model, not an evaluated measurement. Model uncertainties unavailable.':source==='hybrid'?'Adopted ground-state inputs plus reference masses; shared primitive terms combined, unknown correlations not invented.':'Source rows and state identities kept separate.'};
     },
     // A private local overlay is independent of the adopted experimental-mass table.
     localMassReference(){
@@ -3488,7 +3481,9 @@
     }
     root.addEventListener('click',e=>{if(e.target.closest('[data-nc=csv],[data-nc=pcsv],[data-nc=ppng],[data-nc-studio],.nc-plot-toolbar'))watch();},true);
   }
-  Promise.all([fetch(root.dataset.src).then(r=>{if(!r.ok)throw new Error("Nuclear data unavailable");return r.json();}),loadChartCatalogue()]).then(([d,c]) => {
+  Promise.all([fetch(root.dataset.src).then(r=>{if(!r.ok)throw new Error("Nuclear data unavailable");return r.json();}),loadChartCatalogue(),P.ensureCovariance?.(root.dataset.ame)]).then(([d,c,ok]) => {
+    root.dataset.covarianceStatus=ok?"AMDC":"diagonal";
+    if(reactionStatus)updateReactionStatus(evaluated?'ready':evaluatedWarning?'error':'loading');
     if(c.metadata.mass_edition!==EDITION.ame||c.metadata.state_edition!==EDITION.nubase)throw Error('Mass and state catalogue do not match selected evaluation');
     validateChartPair(d,c,EDITION,null);
     if(evaluated){try{validateChartPair(d,c,EDITION,{data:evaluatedData,adapter:evaluated});}catch(error){evaluated=null;evaluatedData=null;evaluatedWarning=true;updateReactionStatus('error',error.message);}}
@@ -3536,6 +3531,7 @@
     addEventListener('popstate',openBookmark);
     if(!openBookmark()){const sn=rows.find(r=>r[0]===50&&r[1]===50);pchain.value='Z';plotChain(sn);}
     root.dataset.chartReady='true';
+    if(queuedSearch && search.value===queuedSearch)searchAndZoom();
     if(EDITION.year==='2026')loadDiscoveryYears().then(()=>{if(mode==='year'){drawLegend();draw();syncColourControls();}if(pin)showCard(pin);}).catch(error=>{console.warn(error);if(mode==='year')draw();});
   }).catch(error => { chartReady=false;root.dataset.chartReady='false';root.dataset.chartError=String(error.message||error);console.error('Nuclear chart initialization failed',error);card.hidden = false; card.textContent = "Chart data could not load. "+String(error.message||error); });
 

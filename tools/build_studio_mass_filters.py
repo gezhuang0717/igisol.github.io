@@ -3,13 +3,28 @@
 
 Never replace an AME evaluation. Published reaction uncertainties are not
 recreated by quadrature. Only AME2026_derived_* files are generated here.
-The supplied marginal mass errors are treated diagonally after collecting
-identical primitive coordinates; unknown cross-mass covariance is not inferred.
+Use the AMDC submatrix for covered masses and independent remaining inputs.
 """
 from pathlib import Path
 from decimal import Decimal as D, localcontext
 from collections import defaultdict
 import argparse, csv, hashlib, json, math
+
+if __package__:
+    from .build_ame_covariance import read
+else:
+    from build_ame_covariance import read
+INDEX, COV = read()
+
+def code(k):
+    return sum(k)*10000+10*k[0]
+
+def model(c,masses):
+    covered=sum(code(k) in INDEX for k in c)
+    if not covered:
+        return "Diagonal primitive covariance; repeated inputs combined"
+    extra=any(code(k) not in INDEX and masses[k]["sigma"] for k in c)
+    return "AME2026 AMDC covariance" + (" + independent uncovered inputs" if extra else "")
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = Path("static/data/examples/nudat3")
@@ -100,7 +115,10 @@ def calculate(masses,q,z,n,constants):
     with localcontext() as ctx:
         ctx.prec=40
         value=offset+sum((x*masses[k]["value"] for k,x in c.items()),D(0))
-        sigma=sum(((x*masses[k]["sigma"])**2 for k,x in c.items()),D(0)).sqrt()
+        covered={code(k):x for k,x in c.items() if code(k) in INDEX}
+        variance=sum(((x*masses[k]["sigma"])**2 for k,x in c.items() if code(k) not in INDEX),D(0))
+        variance+=D("0.00093149410372")**2*sum(x*y*D(str(COV(i,j))) for i,x in covered.items() for j,y in covered.items())
+        sigma=variance.sqrt()
     return value,sigma,any("#" in masses[k]["raw"] for k in c),any("#" in masses[k]["sigma_raw"] for k in c),c,offset
 def rounded(x,unit):
     v=x.quantize(D("0.000000000001" if unit=="u" else "0.000001"))
@@ -117,7 +135,7 @@ def make_rows(masses,p,constants):
             yield dict(zip(HEADER,[z,n,z+n,center["label"],"g",val,err,unit,
                 val+("#" if vf else ""),err+("#" if sf else ""),center["line"],0,
                 "AME2026 mass_1.mas26","Derived from AME2026 unrounded ground-state masses",
-                q,"derived-AME2026-"+q,"Diagonal primitive covariance; repeated inputs combined",
+                q,"derived-AME2026-"+q,model(c,masses),
                 ";".join(masses[k]["label"] for k in c),";".join(str(x) for x in c.values()),
                 ";".join(masses[k]["raw"] for k in c),";".join(masses[k]["sigma_raw"] for k in c),
                 ";".join(str(masses[k]["line"]) for k in c),str(offset)]))

@@ -3,13 +3,13 @@
   "source_commit": "a6a5488b386ce1665e11b8d2562f1b11bedf1fe8",
   "selection": "Inclusive N/Z regions. No interpolation. Explicit m/index 1 teaching cut >=100 ns. Property rows labelled g only.",
   "inputs": {
-    "tools/data/ame2026/rct1.mas26": {
-      "git_blob_sha1": "a7065bc1a215556b1a1219d6f0d51c51ceefc120",
-      "source_url": "https://www.anl.gov/phy/reference/ame-2026-rct1mas26"
+    "tools/data/ame2026/rct1_1.mas26": {
+      "git_blob_sha1": "143b2147ed0e0127a3e434fe81afb7d2d25a69ba",
+      "source_url": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct1_1.mas26"
     },
-    "tools/data/ame2026/nubase.mas26": {
-      "git_blob_sha1": "e8f6a92a8668543a1a2fcd92d9ed6f4d04056dbf",
-      "source_url": "https://www.anl.gov/phy/reference/nubase-2026-nubasemas26"
+    "tools/data/ame2026/nubase_1.mas26": {
+      "git_blob_sha1": "1d428d6b306416767e52673017e7361b21b65adb",
+      "source_url": "https://amdc.impcas.ac.cn/masstables/Ame2026/nubase_1.mas26"
     },
     "static/data/research-cache/nuclear-properties-compact.json": {
       "git_blob_sha1": "e6a4daf3db171ce600208ef87cb7e45c89537a38",
@@ -212,8 +212,8 @@
       "composite": true,
       "magic": true,
       "expected": [
-        14105.66,
-        0.11
+        14105.6554,
+        0.1083
       ],
       "flags": [
         false,
@@ -243,8 +243,8 @@
       "composite": false,
       "magic": false,
       "expected": [
-        369.28,
-        0.64
+        369.2826,
+        0.6424
       ],
       "flags": [
         false,
@@ -341,8 +341,8 @@
       "composite": true,
       "magic": true,
       "expected": [
-        369.28,
-        0.64
+        369.2826,
+        0.6424
       ],
       "flags": [
         false,
@@ -407,10 +407,10 @@
       "composite": true,
       "magic": true,
       "expected": [
-        4269.86,
-        2.12
+        4269.8581,
+        2.1157
       ],
-      "note": "AME2026 rct1.mas26 line 3361; evaluated marginal uncertainty. The NuDat example remains available as a historical comparison.",
+      "note": "AME2026 rct1_1.mas26 line 3361; evaluated marginal uncertainty. The NuDat example remains available as a historical comparison.",
       "flags": [
         false,
         false
@@ -424,7 +424,7 @@
         "fr": "²³⁸U · AME2026 · Q(α)"
       },
       "notes": {
-        "en": "AME2026 rct1.mas26 line 3361; evaluated marginal uncertainty. The NuDat example remains available as a historical comparison.",
+        "en": "AME2026 rct1_1.mas26 line 3361; evaluated marginal uncertainty. The NuDat example remains available as a historical comparison.",
         "zh": "AME2026 rct1 第 3361 行，评价边际误差；NuDat 旧示例仍可比较。"
       },
       "primary_evaluated": true
@@ -720,8 +720,8 @@
           557
         ],
         "state": "g",
-        "baseline_url": "https://www.anl.gov/phy/reference/ame-2026-rct1mas26",
-        "baseline_label": "AME2026 rct1.mas26 line 1205",
+        "baseline_url": "https://amdc.impcas.ac.cn/masstables/Ame2026/rct1_1.mas26",
+        "baseline_label": "AME2026 rct1_1.mas26 line 1205",
         "input_date": "2026-12-12",
         "kind": "user_defined_hypothetical",
         "quantity": "s2n"
@@ -780,8 +780,8 @@
           400
         ],
         "state": "m",
-        "baseline_url": "https://www.anl.gov/phy/reference/nubase-2026-nubasemas26",
-        "baseline_label": "NUBASE2026 nubase.mas26 line 1632",
+        "baseline_url": "https://amdc.impcas.ac.cn/masstables/Ame2026/nubase_1.mas26",
+        "baseline_label": "NUBASE2026 nubase_1.mas26 line 1632",
         "input_date": "2026-12-12",
         "kind": "user_defined_hypothetical",
         "quantity": "ex"
@@ -816,7 +816,7 @@
         true,
         true
       ],
-      "note": "Parity-adaptive ground-state mass filter derived from unrounded AME2026 masses, not an official evaluated δVpn table. Odd–odd N=Z=47 uses −ME(94Ag)+ME(93Ag)+ME(93Pd)−ME(92Pd). Diagonal primitive covariance only; # propagated from inputs.",
+      "note": "Parity-adaptive ground-state mass filter derived from unrounded AME2026 masses, not an official evaluated δVpn table. Odd–odd N=Z=47 uses −ME(94Ag)+ME(93Ag)+ME(93Pd)−ME(92Pd). AMDC covariance for covered masses, independent remaining inputs; # propagated from inputs.",
       "labels": {
         "en": "⁹⁴Ag · δVₚₙ · AME2026-derived",
         "zh": "⁹⁴Ag · δVₚₙ · AME2026 质量推导",
@@ -826,12 +826,12 @@
         "fr": "⁹⁴Ag · δVₚₙ · AME2026"
       },
       "notes": {
-        "en": "Parity-adaptive ground-state mass filter derived from unrounded AME2026 masses, not an official evaluated δVpn table. Odd–odd N=Z=47 uses −ME(94Ag)+ME(93Ag)+ME(93Pd)−ME(92Pd). Diagonal primitive covariance only; # propagated from inputs.",
-        "zh": "由 AME2026 未舍入基态质量推导四点 δVₚₙ，非官方评价 δVₚₙ 表。对角协方差近似，保留输入外推标志。",
-        "fi": "Johdettu AME2026-massoista; diagonaalinen kovarianssi.",
-        "de": "Aus AME2026-Massen abgeleitet; diagonale Kovarianz.",
-        "ja": "AME2026 質量から算出。対角共分散近似。",
-        "fr": "Dérivé des masses AME2026 ; covariance diagonale."
+        "en": "Parity-adaptive ground-state mass filter derived from unrounded AME2026 masses, not an official evaluated δVpn table. Odd–odd N=Z=47 uses −ME(94Ag)+ME(93Ag)+ME(93Pd)−ME(92Pd). AMDC covariance for covered masses, independent remaining inputs; # propagated from inputs.",
+        "zh": "由 AME2026 未舍入基态质量推导四点 δVₚₙ，非官方评价 δVₚₙ 表。使用 AMDC 协方差，其余假设独立，保留输入外推标志。",
+        "fi": "Johdettu AME2026-massoista; AMDC-kovarianssi, muut riippumattomia.",
+        "de": "Aus AME2026-Massen abgeleitet; AMDC-Kovarianz, übrige unabhängig.",
+        "ja": "AME2026 質量から算出。AMDC 共分散、他は独立。",
+        "fr": "Dérivé des masses AME2026 ; covariance AMDC, autres indépendantes."
       },
       "literature_update": {
         "role": "ame_baseline",
@@ -887,7 +887,7 @@
       },
       "notes": {
         "en": "Only the 94Ag (0+) ground-state mass is substituted: −52399# ± 400# → −53430 ± 100 keV (Virtanen et al., arXiv:2611.34355, superallowed ft estimate, NOT a direct ground-state measurement). δVpn: 1559.086 → 2590.086 keV. All other AME2026 mass inputs unchanged. 93Ag remains extrapolated; both derived flags remain #. Diagonal covariance only; no significance on the shift.",
-        "zh": "仅将 94Ag (0+) 基态质量替换为 arXiv:2611.34355 的 ft 估计 −53430(100) keV；非直接质量测量。93Ag 仍为外推值，保留 #。其余输入不变；对角协方差近似。",
+        "zh": "仅将 94Ag (0+) 基态质量替换为 arXiv:2611.34355 的 ft 估计 −53430(100) keV；非直接质量测量。93Ag 仍为外推值，保留 #。其余输入不变；使用 AMDC 协方差，其余假设独立。",
         "fi": "ft-arvio −53430(100) keV; 93Ag edelleen ekstrapoloitu.",
         "de": "ft-Schätzung −53430(100) keV; 93Ag bleibt extrapoliert.",
         "ja": "ft 推定 −53430(100) keV。93Ag の外挿を保持。",
@@ -930,13 +930,13 @@
       "composite": true,
       "expected": [
         131.917823912356,
-        0.00000212025
+        2.120249e-06
       ],
       "flags": [
         false,
         false
       ],
-      "note": "M(A,Z)=A+ME/(uc²). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Atomic mass in u; CODATA2018 conversion, not the independent AME atomic-mass column. No interpolation or incomplete-stencil fill.",
+      "note": "M(A,Z)=A+ME/(uc²). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Atomic mass in u; CODATA2018 conversion, not the independent AME atomic-mass column. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "132Sn · Neutral atomic mass from ME · AME2026-derived",
         "zh": "132Sn · 中性原子质量（由质量过剩换算） · AME2026 质量推导",
@@ -946,8 +946,8 @@
         "fr": "132Sn · Neutral atomic mass from ME · AME2026-derived"
       },
       "notes": {
-        "en": "M(A,Z)=A+ME/(uc²). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Atomic mass in u; CODATA2018 conversion, not the independent AME atomic-mass column. No interpolation or incomplete-stencil fill.",
-        "zh": "M(A,Z)=A+ME/(uc²)；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "M(A,Z)=A+ME/(uc²). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Atomic mass in u; CODATA2018 conversion, not the independent AME atomic-mass column. No interpolation or incomplete-stencil fill.",
+        "zh": "M(A,Z)=A+ME/(uc²)；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "atomic",
@@ -979,13 +979,13 @@
       "composite": true,
       "expected": [
         1102843.17689,
-        1.97533
+        1.975329
       ],
       "flags": [
         false,
         false
       ],
-      "note": "B=Z·ME(¹H)+N·ME(n)−ME. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Total binding energy, not binding energy per nucleon. No interpolation or incomplete-stencil fill.",
+      "note": "B=Z·ME(¹H)+N·ME(n)−ME. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Total binding energy, not binding energy per nucleon. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "132Sn · Binding energy B · AME2026-derived",
         "zh": "132Sn · 总结合能 · AME2026 质量推导",
@@ -995,8 +995,8 @@
         "fr": "132Sn · Binding energy B · AME2026-derived"
       },
       "notes": {
-        "en": "B=Z·ME(¹H)+N·ME(n)−ME. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Total binding energy, not binding energy per nucleon. No interpolation or incomplete-stencil fill.",
-        "zh": "B=Z·ME(¹H)+N·ME(n)−ME；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "B=Z·ME(¹H)+N·ME(n)−ME. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Total binding energy, not binding energy per nucleon. No interpolation or incomplete-stencil fill.",
+        "zh": "B=Z·ME(¹H)+N·ME(n)−ME；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "BE",
@@ -1028,13 +1028,13 @@
       "composite": true,
       "expected": [
         1753.3871,
-        1.484925
+        0.102351
       ],
       "flags": [
         false,
         false
       ],
-      "note": "Q(ECβ⁺)=ME(Z,N)−ME(Z−2,N+2)−2mₑc². Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Total neutral-atom energy allowance; shell-specific binding and branching are not inferred. No interpolation or incomplete-stencil fill.",
+      "note": "Q(ECβ⁺)=ME(Z,N)−ME(Z−2,N+2)−2mₑc². Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Total neutral-atom energy allowance; shell-specific binding and branching are not inferred. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "106Cd · Q(ECβ⁺) · AME2026-derived",
         "zh": "106Cd · 电子俘获伴正电子发射 Q 值 · AME2026 质量推导",
@@ -1044,8 +1044,8 @@
         "fr": "106Cd · Q(ECβ⁺) · AME2026-derived"
       },
       "notes": {
-        "en": "Q(ECβ⁺)=ME(Z,N)−ME(Z−2,N+2)−2mₑc². Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Total neutral-atom energy allowance; shell-specific binding and branching are not inferred. No interpolation or incomplete-stencil fill.",
-        "zh": "Q(ECβ⁺)=ME(Z,N)−ME(Z−2,N+2)−2mₑc²；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "Q(ECβ⁺)=ME(Z,N)−ME(Z−2,N+2)−2mₑc². Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Total neutral-atom energy allowance; shell-specific binding and branching are not inferred. No interpolation or incomplete-stencil fill.",
+        "zh": "Q(ECβ⁺)=ME(Z,N)−ME(Z−2,N+2)−2mₑc²；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "qecbp",
@@ -1077,13 +1077,13 @@
       "composite": true,
       "expected": [
         731.3892,
-        1.484925
+        0.102351
       ],
       "flags": [
         false,
         false
       ],
-      "note": "Q(2β⁺)=ME(Z,N)−ME(Z−2,N+2)−4mₑc². Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed threshold, not a decay observation. No interpolation or incomplete-stencil fill.",
+      "note": "Q(2β⁺)=ME(Z,N)−ME(Z−2,N+2)−4mₑc². Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed threshold, not a decay observation. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "106Cd · Q(2β⁺) · AME2026-derived",
         "zh": "106Cd · 双正电子衰变 Q 值 · AME2026 质量推导",
@@ -1093,8 +1093,8 @@
         "fr": "106Cd · Q(2β⁺) · AME2026-derived"
       },
       "notes": {
-        "en": "Q(2β⁺)=ME(Z,N)−ME(Z−2,N+2)−4mₑc². Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed threshold, not a decay observation. No interpolation or incomplete-stencil fill.",
-        "zh": "Q(2β⁺)=ME(Z,N)−ME(Z−2,N+2)−4mₑc²；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "Q(2β⁺)=ME(Z,N)−ME(Z−2,N+2)−4mₑc². Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed threshold, not a decay observation. No interpolation or incomplete-stencil fill.",
+        "zh": "Q(2β⁺)=ME(Z,N)−ME(Z−2,N+2)−4mₑc²；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "q2bp",
@@ -1126,13 +1126,13 @@
       "composite": true,
       "expected": [
         6529.702,
-        5.205196
+        5.2052
       ],
       "flags": [
         false,
         false
       ],
-      "note": "δ₂ₙ=S₂ₙ(Z,N)−S₂ₙ(Z,N+2). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Two-neutron shell-gap indicator; includes correlations and deformation effects, not a single-particle gap. No interpolation or incomplete-stencil fill.",
+      "note": "δ₂ₙ=S₂ₙ(Z,N)−S₂ₙ(Z,N+2). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Two-neutron shell-gap indicator; includes correlations and deformation effects, not a single-particle gap. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "132Sn · δ₂ₙ · AME2026-derived",
         "zh": "132Sn · 双中子壳隙 · AME2026 质量推导",
@@ -1142,8 +1142,8 @@
         "fr": "132Sn · δ₂ₙ · AME2026-derived"
       },
       "notes": {
-        "en": "δ₂ₙ=S₂ₙ(Z,N)−S₂ₙ(Z,N+2). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Two-neutron shell-gap indicator; includes correlations and deformation effects, not a single-particle gap. No interpolation or incomplete-stencil fill.",
-        "zh": "δ₂ₙ=S₂ₙ(Z,N)−S₂ₙ(Z,N+2)；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "δ₂ₙ=S₂ₙ(Z,N)−S₂ₙ(Z,N+2). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Two-neutron shell-gap indicator; includes correlations and deformation effects, not a single-particle gap. No interpolation or incomplete-stencil fill.",
+        "zh": "δ₂ₙ=S₂ₙ(Z,N)−S₂ₙ(Z,N+2)；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "d2n",
@@ -1175,13 +1175,13 @@
       "composite": true,
       "expected": [
         9441.73,
-        22.867745
+        22.86779
       ],
       "flags": [
         false,
         false
       ],
-      "note": "δ₂ₚ=S₂ₚ(Z,N)−S₂ₚ(Z+2,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Two-proton shell-gap indicator, not a direct single-particle energy. No interpolation or incomplete-stencil fill.",
+      "note": "δ₂ₚ=S₂ₚ(Z,N)−S₂ₚ(Z+2,N). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Two-proton shell-gap indicator, not a direct single-particle energy. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "132Sn · δ₂ₚ · AME2026-derived",
         "zh": "132Sn · 双质子壳隙 · AME2026 质量推导",
@@ -1191,8 +1191,8 @@
         "fr": "132Sn · δ₂ₚ · AME2026-derived"
       },
       "notes": {
-        "en": "δ₂ₚ=S₂ₚ(Z,N)−S₂ₚ(Z+2,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Two-proton shell-gap indicator, not a direct single-particle energy. No interpolation or incomplete-stencil fill.",
-        "zh": "δ₂ₚ=S₂ₚ(Z,N)−S₂ₚ(Z+2,N)；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "δ₂ₚ=S₂ₚ(Z,N)−S₂ₚ(Z+2,N). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Two-proton shell-gap indicator, not a direct single-particle energy. No interpolation or incomplete-stencil fill.",
+        "zh": "δ₂ₚ=S₂ₚ(Z,N)−S₂ₚ(Z+2,N)；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "d2p",
@@ -1224,13 +1224,13 @@
       "composite": true,
       "expected": [
         2470.424,
-        2.390038
+        2.390095
       ],
       "flags": [
         false,
         false
       ],
-      "note": "Δₙ⁽³⁾=(-1)^N[ME(N−1)−2ME(N)+ME(N+1)]/2. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed three-point mass indicator; retain both parities and avoid interpreting it as pure pairing. No interpolation or incomplete-stencil fill.",
+      "note": "Δₙ⁽³⁾=(-1)^N[ME(N−1)−2ME(N)+ME(N+1)]/2. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed three-point mass indicator; retain both parities and avoid interpreting it as pure pairing. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "132Sn · Δₙ⁽³⁾ · AME2026-derived",
         "zh": "132Sn · 三点中子奇偶质量差 · AME2026 质量推导",
@@ -1240,8 +1240,8 @@
         "fr": "132Sn · Δₙ⁽³⁾ · AME2026-derived"
       },
       "notes": {
-        "en": "Δₙ⁽³⁾=(-1)^N[ME(N−1)−2ME(N)+ME(N+1)]/2. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed three-point mass indicator; retain both parities and avoid interpreting it as pure pairing. No interpolation or incomplete-stencil fill.",
-        "zh": "Δₙ⁽³⁾=(-1)^N[ME(N−1)−2ME(N)+ME(N+1)]/2；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "Δₙ⁽³⁾=(-1)^N[ME(N−1)−2ME(N)+ME(N+1)]/2. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed three-point mass indicator; retain both parities and avoid interpreting it as pure pairing. No interpolation or incomplete-stencil fill.",
+        "zh": "Δₙ⁽³⁾=(-1)^N[ME(N−1)−2ME(N)+ME(N+1)]/2；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "d3n",
@@ -1273,13 +1273,13 @@
       "composite": true,
       "expected": [
         3073.91,
-        2.324412
+        2.324463
       ],
       "flags": [
         false,
         false
       ],
-      "note": "Δₚ⁽³⁾=(-1)^Z[ME(Z−1)−2ME(Z)+ME(Z+1)]/2. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed three-point mass indicator; not a direct pairing matrix element. No interpolation or incomplete-stencil fill.",
+      "note": "Δₚ⁽³⁾=(-1)^Z[ME(Z−1)−2ME(Z)+ME(Z+1)]/2. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed three-point mass indicator; not a direct pairing matrix element. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "132Sn · Δₚ⁽³⁾ · AME2026-derived",
         "zh": "132Sn · 三点质子奇偶质量差 · AME2026 质量推导",
@@ -1289,8 +1289,8 @@
         "fr": "132Sn · Δₚ⁽³⁾ · AME2026-derived"
       },
       "notes": {
-        "en": "Δₚ⁽³⁾=(-1)^Z[ME(Z−1)−2ME(Z)+ME(Z+1)]/2. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed three-point mass indicator; not a direct pairing matrix element. No interpolation or incomplete-stencil fill.",
-        "zh": "Δₚ⁽³⁾=(-1)^Z[ME(Z−1)−2ME(Z)+ME(Z+1)]/2；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "Δₚ⁽³⁾=(-1)^Z[ME(Z−1)−2ME(Z)+ME(Z+1)]/2. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed three-point mass indicator; not a direct pairing matrix element. No interpolation or incomplete-stencil fill.",
+        "zh": "Δₚ⁽³⁾=(-1)^Z[ME(Z−1)−2ME(Z)+ME(Z+1)]/2；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "d3p",
@@ -1322,13 +1322,13 @@
       "composite": true,
       "expected": [
         1654.21125,
-        2.045804
+        2.045876
       ],
       "flags": [
         false,
         false
       ],
-      "note": "Δₙ⁽⁵⁾=(-1)^N[-ME(N−2)+4ME(N−1)−6ME(N)+4ME(N+1)−ME(N+2)]/8. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed five-point indicator; requires all five primitive masses. No interpolation or incomplete-stencil fill.",
+      "note": "Δₙ⁽⁵⁾=(-1)^N[-ME(N−2)+4ME(N−1)−6ME(N)+4ME(N+1)−ME(N+2)]/8. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed five-point indicator; requires all five primitive masses. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "132Sn · Δₙ⁽⁵⁾ · AME2026-derived",
         "zh": "132Sn · 五点中子奇偶质量差 · AME2026 质量推导",
@@ -1338,8 +1338,8 @@
         "fr": "132Sn · Δₙ⁽⁵⁾ · AME2026-derived"
       },
       "notes": {
-        "en": "Δₙ⁽⁵⁾=(-1)^N[-ME(N−2)+4ME(N−1)−6ME(N)+4ME(N+1)−ME(N+2)]/8. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed five-point indicator; requires all five primitive masses. No interpolation or incomplete-stencil fill.",
-        "zh": "Δₙ⁽⁵⁾=(-1)^N[-ME(N−2)+4ME(N−1)−6ME(N)+4ME(N+1)−ME(N+2)]/8；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "Δₙ⁽⁵⁾=(-1)^N[-ME(N−2)+4ME(N−1)−6ME(N)+4ME(N+1)−ME(N+2)]/8. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed five-point indicator; requires all five primitive masses. No interpolation or incomplete-stencil fill.",
+        "zh": "Δₙ⁽⁵⁾=(-1)^N[-ME(N−2)+4ME(N−1)−6ME(N)+4ME(N+1)−ME(N+2)]/8；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "d5n",
@@ -1371,13 +1371,13 @@
       "composite": true,
       "expected": [
         1893.69375,
-        3.409314
+        3.409355
       ],
       "flags": [
         false,
         false
       ],
-      "note": "Δₚ⁽⁵⁾=(-1)^Z[-ME(Z−2)+4ME(Z−1)−6ME(Z)+4ME(Z+1)−ME(Z+2)]/8. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed five-point indicator; requires all five primitive masses. No interpolation or incomplete-stencil fill.",
+      "note": "Δₚ⁽⁵⁾=(-1)^Z[-ME(Z−2)+4ME(Z−1)−6ME(Z)+4ME(Z+1)−ME(Z+2)]/8. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed five-point indicator; requires all five primitive masses. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "132Sn · Δₚ⁽⁵⁾ · AME2026-derived",
         "zh": "132Sn · 五点质子奇偶质量差 · AME2026 质量推导",
@@ -1387,8 +1387,8 @@
         "fr": "132Sn · Δₚ⁽⁵⁾ · AME2026-derived"
       },
       "notes": {
-        "en": "Δₚ⁽⁵⁾=(-1)^Z[-ME(Z−2)+4ME(Z−1)−6ME(Z)+4ME(Z+1)−ME(Z+2)]/8. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed five-point indicator; requires all five primitive masses. No interpolation or incomplete-stencil fill.",
-        "zh": "Δₚ⁽⁵⁾=(-1)^Z[-ME(Z−2)+4ME(Z−1)−6ME(Z)+4ME(Z+1)−ME(Z+2)]/8；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "Δₚ⁽⁵⁾=(-1)^Z[-ME(Z−2)+4ME(Z−1)−6ME(Z)+4ME(Z+1)−ME(Z+2)]/8. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed five-point indicator; requires all five primitive masses. No interpolation or incomplete-stencil fill.",
+        "zh": "Δₚ⁽⁵⁾=(-1)^Z[-ME(Z−2)+4ME(Z−1)−6ME(Z)+4ME(Z+1)−ME(Z+2)]/8；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "d5p",
@@ -1420,13 +1420,13 @@
       "composite": true,
       "expected": [
         1188.917406,
-        0.709817
+        0.716891
       ],
       "flags": [
         false,
         false
       ],
-      "note": "W=δVₚₙ(Z,N)−[δVₚₙ(Z,N−2)+δVₚₙ(Z,N+2)]/2. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Finite-difference indicator near N=Z; not an extracted microscopic Wigner energy. No interpolation or incomplete-stencil fill.",
+      "note": "W=δVₚₙ(Z,N)−[δVₚₙ(Z,N−2)+δVₚₙ(Z,N+2)]/2. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Finite-difference indicator near N=Z; not an extracted microscopic Wigner energy. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "40Ca · Wigner mass-filter indicator · AME2026-derived",
         "zh": "40Ca · Wigner 质量滤波指标 · AME2026 质量推导",
@@ -1436,8 +1436,8 @@
         "fr": "40Ca · Wigner mass-filter indicator · AME2026-derived"
       },
       "notes": {
-        "en": "W=δVₚₙ(Z,N)−[δVₚₙ(Z,N−2)+δVₚₙ(Z,N+2)]/2. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Finite-difference indicator near N=Z; not an extracted microscopic Wigner energy. No interpolation or incomplete-stencil fill.",
-        "zh": "W=δVₚₙ(Z,N)−[δVₚₙ(Z,N−2)+δVₚₙ(Z,N+2)]/2；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "W=δVₚₙ(Z,N)−[δVₚₙ(Z,N−2)+δVₚₙ(Z,N+2)]/2. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Finite-difference indicator near N=Z; not an extracted microscopic Wigner energy. No interpolation or incomplete-stencil fill.",
+        "zh": "W=δVₚₙ(Z,N)−[δVₚₙ(Z,N−2)+δVₚₙ(Z,N+2)]/2；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "wig",
@@ -1469,13 +1469,13 @@
       "composite": true,
       "expected": [
         4940.848,
-        4.780076
+        4.78019
       ],
       "flags": [
         false,
         false
       ],
-      "note": "Sₙ(Z,N) − Sₙ(Z,N+1). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "note": "Sₙ(Z,N) − Sₙ(Z,N+1). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "132Sn · D1nS1n · AME2026-derived",
         "zh": "132Sn · 单中子分离能差 · AME2026 质量推导",
@@ -1485,8 +1485,8 @@
         "fr": "132Sn · D1nS1n · AME2026-derived"
       },
       "notes": {
-        "en": "Sₙ(Z,N) − Sₙ(Z,N+1). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
-        "zh": "Sₙ(Z,N) − Sₙ(Z,N+1)；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "Sₙ(Z,N) − Sₙ(Z,N+1). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "Sₙ(Z,N) − Sₙ(Z,N+1)；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "D1nS1n",
@@ -1518,13 +1518,13 @@
       "composite": true,
       "expected": [
         6147.82,
-        4.648824
+        4.648925
       ],
       "flags": [
         false,
         false
       ],
-      "note": "Sₚ(Z,N) − Sₚ(Z+1,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "note": "Sₚ(Z,N) − Sₚ(Z+1,N). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "132Sn · D1pS1p · AME2026-derived",
         "zh": "132Sn · 单质子分离能差 · AME2026 质量推导",
@@ -1534,8 +1534,8 @@
         "fr": "132Sn · D1pS1p · AME2026-derived"
       },
       "notes": {
-        "en": "Sₚ(Z,N) − Sₚ(Z+1,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
-        "zh": "Sₚ(Z,N) − Sₚ(Z+1,N)；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "Sₚ(Z,N) − Sₚ(Z+1,N). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "Sₚ(Z,N) − Sₚ(Z+1,N)；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "D1pS1p",
@@ -1567,13 +1567,13 @@
       "composite": true,
       "expected": [
         -2821.372,
-        3.550906
+        3.5511
       ],
       "flags": [
         false,
         false
       ],
-      "note": "S₂ₙ(Z,N+1) − S₂ₙ(Z,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "note": "S₂ₙ(Z,N+1) − S₂ₙ(Z,N). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "132Sn · D1nS2n · AME2026-derived",
         "zh": "132Sn · 双中子分离能一步差 · AME2026 质量推导",
@@ -1583,8 +1583,8 @@
         "fr": "132Sn · D1nS2n · AME2026-derived"
       },
       "notes": {
-        "en": "S₂ₙ(Z,N+1) − S₂ₙ(Z,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
-        "zh": "S₂ₙ(Z,N+1) − S₂ₙ(Z,N)；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "S₂ₙ(Z,N+1) − S₂ₙ(Z,N). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "S₂ₙ(Z,N+1) − S₂ₙ(Z,N)；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "D1nS2n",
@@ -1616,13 +1616,13 @@
       "composite": true,
       "expected": [
         -4532.421,
-        22.576546
+        22.57657
       ],
       "flags": [
         false,
         false
       ],
-      "note": "S₂ₚ(Z+1,N) − S₂ₚ(Z,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "note": "S₂ₚ(Z+1,N) − S₂ₚ(Z,N). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "132Sn · D1pS2p · AME2026-derived",
         "zh": "132Sn · 双质子分离能一步差 · AME2026 质量推导",
@@ -1632,8 +1632,8 @@
         "fr": "132Sn · D1pS2p · AME2026-derived"
       },
       "notes": {
-        "en": "S₂ₚ(Z+1,N) − S₂ₚ(Z,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
-        "zh": "S₂ₚ(Z+1,N) − S₂ₚ(Z,N)；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "S₂ₚ(Z+1,N) − S₂ₚ(Z,N). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "S₂ₚ(Z+1,N) − S₂ₚ(Z,N)；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "D1pS2p",
@@ -1665,13 +1665,13 @@
       "composite": true,
       "expected": [
         634.392,
-        5.844461
+        5.844462
       ],
       "flags": [
         false,
         false
       ],
-      "note": "¼[S₂ₙ(Z,N) − S₂ₙ(Z−2,N)]. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "note": "¼[S₂ₙ(Z,N) − S₂ₙ(Z−2,N)]. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "132Sn · D2pS2n · AME2026-derived",
         "zh": "132Sn · 双质子步长双中子差 · AME2026 质量推导",
@@ -1681,8 +1681,8 @@
         "fr": "132Sn · D2pS2n · AME2026-derived"
       },
       "notes": {
-        "en": "¼[S₂ₙ(Z,N) − S₂ₙ(Z−2,N)]. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
-        "zh": "¼[S₂ₙ(Z,N) − S₂ₙ(Z−2,N)]；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "¼[S₂ₙ(Z,N) − S₂ₙ(Z−2,N)]. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "¼[S₂ₙ(Z,N) − S₂ₙ(Z−2,N)]；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "D2pS2n",
@@ -1714,13 +1714,13 @@
       "composite": true,
       "expected": [
         1150.358,
-        3.948184
+        3.948408
       ],
       "flags": [
         false,
         false
       ],
-      "note": "Sₙ(Z,N) − Sₙ(Z−1,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "note": "Sₙ(Z,N) − Sₙ(Z−1,N). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "132Sn · D1pS1n · AME2026-derived",
         "zh": "132Sn · 单质子步长单中子差 · AME2026 质量推导",
@@ -1730,8 +1730,8 @@
         "fr": "132Sn · D1pS1n · AME2026-derived"
       },
       "notes": {
-        "en": "Sₙ(Z,N) − Sₙ(Z−1,N). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
-        "zh": "Sₙ(Z,N) − Sₙ(Z−1,N)；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "Sₙ(Z,N) − Sₙ(Z−1,N). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "Sₙ(Z,N) − Sₙ(Z−1,N)；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "D1pS1n",
@@ -1763,13 +1763,13 @@
       "composite": true,
       "expected": [
         613.7145,
-        1.878896
+        1.879086
       ],
       "flags": [
         false,
         false
       ],
-      "note": "½[S₂ₙ(Z,N) − S₂ₙ(Z−1,N)]. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "note": "½[S₂ₙ(Z,N) − S₂ₙ(Z−1,N)]. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "132Sn · D1pS2n · AME2026-derived",
         "zh": "132Sn · 单质子步长双中子差 · AME2026 质量推导",
@@ -1779,8 +1779,8 @@
         "fr": "132Sn · D1pS2n · AME2026-derived"
       },
       "notes": {
-        "en": "½[S₂ₙ(Z,N) − S₂ₙ(Z−1,N)]. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
-        "zh": "½[S₂ₙ(Z,N) − S₂ₙ(Z−1,N)]；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "½[S₂ₙ(Z,N) − S₂ₙ(Z−1,N)]. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "½[S₂ₙ(Z,N) − S₂ₙ(Z−1,N)]；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "D1pS2n",
@@ -1812,13 +1812,13 @@
       "composite": true,
       "expected": [
         636.371,
-        11.570532
+        11.570547
       ],
       "flags": [
         false,
         false
       ],
-      "note": "½[Sₙ(Z,N) − Sₙ(Z−2,N)]. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "note": "½[Sₙ(Z,N) − Sₙ(Z−2,N)]. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "132Sn · D2pS1n · AME2026-derived",
         "zh": "132Sn · 双质子步长单中子差 · AME2026 质量推导",
@@ -1828,8 +1828,8 @@
         "fr": "132Sn · D2pS1n · AME2026-derived"
       },
       "notes": {
-        "en": "½[Sₙ(Z,N) − Sₙ(Z−2,N)]. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
-        "zh": "½[Sₙ(Z,N) − Sₙ(Z−2,N)]；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "½[Sₙ(Z,N) − Sₙ(Z−2,N)]. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "½[Sₙ(Z,N) − Sₙ(Z−2,N)]；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "D2pS1n",
@@ -1861,13 +1861,13 @@
       "composite": true,
       "expected": [
         6282.714,
-        31.255538
+        31.255537
       ],
       "flags": [
         false,
         false
       ],
-      "note": "δ₂ₙ(Z,N) − δ₂ₙ(Z,N+2). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "note": "δ₂ₙ(Z,N) − δ₂ₙ(Z,N+2). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "132Sn · Gplus · AME2026-derived",
         "zh": "132Sn · 前向高阶壳隙差 · AME2026 质量推导",
@@ -1877,8 +1877,8 @@
         "fr": "132Sn · Gplus · AME2026-derived"
       },
       "notes": {
-        "en": "δ₂ₙ(Z,N) − δ₂ₙ(Z,N+2). Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
-        "zh": "δ₂ₙ(Z,N) − δ₂ₙ(Z,N+2)；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "δ₂ₙ(Z,N) − δ₂ₙ(Z,N+2). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "δ₂ₙ(Z,N) − δ₂ₙ(Z,N+2)；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "Gplus",
@@ -1910,13 +1910,13 @@
       "composite": true,
       "expected": [
         6209.314,
-        18.046511
+        18.046453
       ],
       "flags": [
         false,
         false
       ],
-      "note": "½[2δ₂ₙ(Z,N) − δ₂ₙ(Z,N−2) − δ₂ₙ(Z,N+2)]. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+      "note": "½[2δ₂ₙ(Z,N) − δ₂ₙ(Z,N−2) − δ₂ₙ(Z,N+2)]. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "132Sn · Gsym · AME2026-derived",
         "zh": "132Sn · 对称高阶壳隙差 · AME2026 质量推导",
@@ -1926,8 +1926,8 @@
         "fr": "132Sn · Gsym · AME2026-derived"
       },
       "notes": {
-        "en": "½[2δ₂ₙ(Z,N) − δ₂ₙ(Z,N−2) − δ₂ₙ(Z,N+2)]. Derived from unrounded AME2026 masses; diagonal primitive covariance only; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
-        "zh": "½[2δ₂ₙ(Z,N) − δ₂ₙ(Z,N−2) − δ₂ₙ(Z,N+2)]；由 AME2026 未舍入基态质量推导，仅对角原始误差，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
+        "en": "½[2δ₂ₙ(Z,N) − δ₂ₙ(Z,N−2) − δ₂ₙ(Z,N+2)]. Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Signed finite-difference mass filter; retain complete stencils and do not infer a microscopic interaction. No interpolation or incomplete-stencil fill.",
+        "zh": "½[2δ₂ₙ(Z,N) − δ₂ₙ(Z,N−2) − δ₂ₙ(Z,N+2)]；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
         "quantity": "Gsym",
@@ -2008,8 +2008,8 @@
       "magic": true,
       "composite": true,
       "expected": [
-        7339.52,
-        2.74
+        7339.5168,
+        2.7429
       ],
       "flags": [
         false,
@@ -2058,8 +2058,8 @@
       "magic": true,
       "composite": true,
       "expected": [
-        3015.43,
-        240.11
+        3015.4338,
+        240.1079
       ],
       "flags": [
         false,
@@ -2108,8 +2108,8 @@
       "magic": true,
       "composite": true,
       "expected": [
-        4065.06,
-        240.26
+        4065.0649,
+        240.2585
       ],
       "flags": [
         false,
@@ -2208,8 +2208,8 @@
       "magic": true,
       "composite": true,
       "expected": [
-        6008.0021,
-        240
+        6008.002099999705,
+        240.0
       ],
       "flags": [
         false,
@@ -2258,8 +2258,8 @@
       "magic": true,
       "composite": true,
       "expected": [
-        2039.06,
-        0.01
+        2039.0613,
+        0.0074
       ],
       "flags": [
         false,
@@ -2308,8 +2308,8 @@
       "magic": true,
       "composite": true,
       "expected": [
-        2856.74,
-        0.13
+        2856.7369,
+        0.1304
       ],
       "flags": [
         false,
@@ -2358,8 +2358,8 @@
       "magic": true,
       "composite": true,
       "expected": [
-        12732.43,
-        1.97
+        12732.4332,
+        1.975
       ],
       "flags": [
         false,
@@ -2408,8 +2408,8 @@
       "magic": true,
       "composite": true,
       "expected": [
-        5494.8,
-        240.01
+        5494.7999,
+        240.0148
       ],
       "flags": [
         false,
@@ -2508,8 +2508,8 @@
       "magic": true,
       "composite": true,
       "expected": [
-        5662.53,
-        1.05
+        5662.5342,
+        1.0524
       ],
       "flags": [
         false,
@@ -2558,8 +2558,8 @@
       "magic": true,
       "composite": true,
       "expected": [
-        -1052.24,
-        0.42
+        -1052.2403,
+        0.4249
       ],
       "flags": [
         false,
@@ -2608,8 +2608,8 @@
       "magic": true,
       "composite": true,
       "expected": [
-        327.5,
-        0.33
+        327.5004,
+        0.3278
       ],
       "flags": [
         false,

@@ -8,7 +8,7 @@ FOLDER=Path("static/data/examples/nudat3")
 HEADER=["Z","N","A","nuclide","state","value","sigma","unit","value_raw","sigma_raw","source_line","source_state_index","half_life_raw","half_life_unit","spin_parity","assignment_status","reference","measurement_id","source_kind"]
 SYMBOLS="n H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split()
 FACTORS={"ys":1e-24,"zs":1e-21,"as":1e-18,"fs":1e-15,"ps":1e-12,"ns":1e-9,"us":0.000001,"ms":0.001,"s":1,"m":60,"h":3600,"d":86400,"y":31556926.08,"ky":31556926080,"My":31556926080000,"Gy":31556926080000000,"Ty":31556926080000000000,"Py":3.155692608e+22,"Ey":3.155692608e+25,"Zy":3.155692608e+28,"Yy":3.155692608e+31}
-SOURCES=["tools/data/ame2026/rct1.mas26","tools/data/ame2026/nubase.mas26","static/data/research-cache/nuclear-properties-compact.json"]
+SOURCES=["tools/data/ame2026/rct1_1.mas26","tools/data/ame2026/nubase_1.mas26","static/data/research-cache/nuclear-properties-compact.json"]
 def num(raw):
     s=str(raw or "").strip()
     return s.removesuffix("#").replace("#",".") if re.fullmatch(r"[+-]?(?:\d+(?:[.#]\d*)?|[.#]\d+)",s) else ""
@@ -27,11 +27,11 @@ def generate(root):
     s2n=[];seen=set()
     for i,l in enumerate(rct.read_text().splitlines(),1):
         if not (l[1:4].strip().isdigit() and l[8:11].strip().isdigit()):continue
-        a,z=int(l[1:4]),int(l[8:11]);n=a-z;el=l[5:8].strip();t=l[12:30].split()
+        a,z=int(l[1:4]),int(l[8:11]);n=a-z;el=l[5:8].strip();t=l[12:34].split()
         v=num(t[0]) if t else ""
         if not v:continue
         s=num(t[1]);assert len(t)==2 and a>=1 and n>=0 and z>=0 and s and Decimal(s)>=0 and (z,n) not in seen;seen.add((z,n))
-        s2n.append(row(Z=z,N=n,A=a,nuclide=f"{a}{el}",state="g",value=v,sigma=s,unit="keV",value_raw=t[0],sigma_raw=t[1],source_line=i,source_state_index=0,reference="AME2026 rct1.mas26",measurement_id=f"AME2026-{z}-{n}-s2n",source_kind="AME2026"))
+        s2n.append(row(Z=z,N=n,A=a,nuclide=f"{a}{el}",state="g",value=v,sigma=s,unit="keV",value_raw=t[0],sigma_raw=t[1],source_line=i,source_state_index=0,reference="AME2026 rct1_1.mas26",measurement_id=f"AME2026-{z}-{n}-s2n",source_kind="AME2026"))
     iso=[]
     for i,l in enumerate(nub.read_text().splitlines(),1):
         if not re.match(r"^\d{3} \d{3}1 ",l) or l[16]!="m":continue
