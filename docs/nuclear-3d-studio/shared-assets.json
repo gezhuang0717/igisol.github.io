@@ -20,7 +20,7 @@
     "static/data/ame2026-mass-rounded.txt": "7014a722b8fd379c80cc8a2ab2a9bd8fade7ab29",
     "static/data/nuclear-references2026-reviewed.json": "67e723ac4e92fe3d6b9307a5cb17016cd19ee9e8",
     "tools/CoN_PT_install.py": "cd45068f6dbaf0a84780222f2ed0666ae737ea13",
-    "tests/nuclear_3d_browser.py": "1f973366de4cfc6ec2e55dcc64b2fd6a510de29b",
+    "tests/nuclear_3d_browser.py": "3c14018ef8605a2ac79267353c3a483be9dd766d",
     "tests/nuclear_3d_core.test.cjs": "86f2f6d92b183fefa6099a8d1feca0011687129c",
     "tests/nuclear_3d_render.test.cjs": "089c20cde48a190bb335940eb8ce20d98e9add43",
     "tests/nuclear_3d_weighted.test.cjs": "74ef317a90a3182f3f40e92db1cb05885fefabe1",

@@ -179,9 +179,9 @@ with sync_playwright() as pw:
             assert studio.count()==1
             assert root.get_attribute("data-uncertainty-notation")=="plusminus"
             assert root.get_attribute("data-mass-display-precision")=="full"
+            if not studio.evaluate('(e)=>e.open'):studio.locator('summary').first.click()
             page.wait_for_function("document.querySelector('[data-nc-studio]')?.dataset.studioMounted==='true' || document.querySelector('[data-nc-studio]')?.dataset.studioState==='error'",timeout=30000)
             assert studio.get_attribute('data-studio-mounted')=='true',diagnostics(page)
-            if not studio.evaluate('(e)=>e.open'):studio.locator('summary').first.click()
             assert studio.evaluate('(e)=>e.open'),diagnostics(page)
             ready(page,source="ame")
             print('PASS Studio initial source',path,json.dumps(diagnostics(page),ensure_ascii=False),flush=True)
