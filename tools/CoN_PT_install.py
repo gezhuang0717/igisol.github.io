@@ -268,6 +268,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const independent=document.querySelector('#conpt-chart [data-independent-panels]');
  if(independent)more.append(independent);
  stage.before(main,more);if(save)stage.before(save);
+ const keys=q('[data-mobile-shortcuts=chart]');if(keys)stage.before(keys);
  q('.nc-ptable')?.previousElementSibling?.classList.add('nc-picker-title');
  more.addEventListener('toggle',()=>window.dispatchEvent(new Event('resize')));
  const modules=JSON.parse(shell.dataset.modules);let job;
