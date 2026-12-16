@@ -1,8 +1,8 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "490d59dde5fd342a79700b84ff32bac09259757a",
-  "release": "20261216-AMDC-covariance",
+  "canonical_source_commit": "0cf6273ecf48e16c649e721f4f76ba4817f8bf2e",
+  "release": "20261216-AMDC-covariance-mobile-touch",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "4a3ccdf835559dfa403429485378383561a66a21",
     "data/nuclide_chart_labels.yaml": "31fadfca4cf5a35dbca348abf37adb6826fa96a6",
@@ -281,7 +281,7 @@
     "tools/jyu_science_preflight.py": "0357c3268655fb507f616aa1c3bca97528d532f6",
     "tests/nuclear_3d_nine_defaults.test.cjs": "6ec77a75470afa8f0a8df97adc6929bb2abcf7cc",
     "docs/nuclear-3d-studio/R139_NINE_CLASS_RELEASE_EN_ZH.md": "a18766961a08ad781d4194e5eaa62171bc2ac15f",
-    "tests/mobile_navigation_browser.py": "4fc656776a312284893ac6aa39064302e0ddcd8a",
+    "tests/mobile_navigation_browser.py": "a8e44b13767ea6bb67c33b32e2219fc02d742718",
     "docs/nuclear-3d-studio/R1391_DEPLOYMENT_REPAIR_EN_ZH.md": "a0c08f63e0a0fc68b3d9a63f5b278f945cada380",
     "docs/nuclear-3d-studio/R1393_GEOMETRY_ACCEPTANCE_EN_ZH.md": "e0905aaf03837890c9149e89ab119575764be284",
     "tests/CoN_PT_browser.py": "62d2ce634252922f2d76310efb0e3c8efa251838",

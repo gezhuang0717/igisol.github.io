@@ -38,6 +38,7 @@ import re
 import shutil
 import sys
 import textwrap
+import html
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -294,6 +295,17 @@ def fetch_arxiv(feed, day):
     return out
 
 
+def _public_job_summary(desc: str, metadata: str = "") -> str:
+    """Keep the original job link; omit compensation fields from imported text.
+
+    This is deliberately fail-closed rather than relaxing the publication gate.
+    """
+    plain = html.unescape(re.sub(r"<[^>]+>", " ", desc or ""))
+    if re.search(r"(?i)\b(salary|remuneration|compensation|pay range|personal identity code|passport no)|(?:€|£|\$|\beur\b)\s*\d|\d(?:[ ,.\d])*\s*(?:€|£|\beur\b)", plain):
+        return _short(f"{metadata}. See the original job announcement for details." if metadata else "See the original job announcement for details.")
+    return _short(f"{metadata}. {desc}" if metadata else desc)
+
+
 def fetch_inspire_jobs(feed, day):
     q = urllib.parse.urlencode({"sort": "mostrecent", "size": feed.get("max", 50), "q": feed.get("query", "status:open")})
     doc = json.loads(http_get("https://inspirehep.net/api/jobs?" + q))
@@ -316,7 +328,7 @@ def fetch_inspire_jobs(feed, day):
                                         f"deadline {md['deadline_date']}" if md.get("deadline_date") else "",
                                         "/".join(md.get("ranks", []))] if x)
         out.append({"date": day, "type": "job", "title": f"{position} — {inst}" if inst else position,
-                    "summary": _short(f"{extra}. {desc}" if extra else desc),
+                    "summary": _public_job_summary(desc, extra),
                     "url": f"https://inspirehep.net/jobs/{md.get('control_number', hit.get('id'))}",
                     "source": feed["name"], "tags": feed.get("tags", []), **({"published":created} if created else {}), **({"deadline":md["deadline_date"][:10]} if md.get("deadline_date") else {})})
     return out
@@ -366,7 +378,7 @@ def fetch_rss(feed, day):
                 except (ValueError, TypeError):
                     published = ""
         out.append({"date": day, "type": feed.get("type", "news"), "title": _short(title, 300),
-                    "summary": _short(desc), "url": link, "source": feed["name"], "tags": feed.get("tags", []),
+                    "summary": _public_job_summary(desc) if feed.get("type") == "job" else _short(desc), "url": link, "source": feed["name"], "tags": feed.get("tags", []),
                     **({"published": published} if published else {})})
     return out
 
