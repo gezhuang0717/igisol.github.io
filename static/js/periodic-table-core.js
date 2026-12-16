@@ -233,16 +233,22 @@
 
   // ---- cell layout: positions and font sizes of Z, symbol, name and value so that nothing overlaps -----------------
   // Used by the table on the page, the PNG/SVG export and (same numbers) the desktop version of this table. Sizes are in pixels for a cell of edge c.
-  const CELL_TEXT = Object.freeze({lineHeight: 1.18, symbolEm: 0.66, nameEm: 0.58, digitEm: 0.58, valueEm: 0.56, flagEm: 1.3, inset: 0.1});
-  // The glyphs fill about 80 % of their line box (leading, side bearings): overlap tests use this inner box.
-  const visualBox = r => ({x: r.x + r.w * CELL_TEXT.inset, y: r.y + r.h * CELL_TEXT.inset, w: r.w * (1 - 2 * CELL_TEXT.inset), h: r.h * (1 - 2 * CELL_TEXT.inset)});
+  const CELL_TEXT = Object.freeze({lineHeight: 1.18, symbolEm: 0.72, nameEm: 0.6, digitEm: 0.6, valueEm: 0.6, flagEm: 1.3, wideEm: 1.02, inset: 0.1, insetX: 0.03});
+  // Widths in em of the bold symbol letters (measured in a common system sans font, rounded up by about 4 %); other characters use symbolEm.
+  const SYMBOL_EM = {A: .72, B: .67, C: .74, D: .73, E: .59, F: .57, G: .76, H: .76, I: .27, J: .58, K: .68, L: .56, M: .89, N: .74, O: .78, P: .65, Q: .78, R: .67, S: .66, T: .62, U: .74, V: .71, W: 1.01, X: .72, Y: .70, Z: .66,
+    a: .57, b: .62, c: .56, d: .62, e: .58, f: .37, g: .61, h: .60, i: .25, j: .25, k: .56, l: .25, m: .89, n: .60, o: .59, p: .61, q: .61, r: .37, s: .53, t: .37, u: .60, v: .55, w: .82, x: .55, y: .56, z: .53};
+  const WIDE = /[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/; // Chinese, Japanese, Korean and full-width characters are about one em wide
+  const symbolWidth = sym => Array.from(sym).reduce((s, ch) => s + (SYMBOL_EM[ch] || CELL_TEXT.symbolEm), 0);
+  const textWidth = (text, em) => Array.from(text).reduce((s, ch) => s + (WIDE.test(ch) ? CELL_TEXT.wideEm : em), 0);
+  // The glyphs fill about 80 % of the line height (leading) and almost all of the width: overlap tests use this inner box.
+  const visualBox = r => ({x: r.x + r.w * CELL_TEXT.insetX, y: r.y + r.h * CELL_TEXT.inset, w: r.w * (1 - 2 * CELL_TEXT.insetX), h: r.h * (1 - 2 * CELL_TEXT.inset)});
   function cellLayout(c, o = {}) {
-    const s = Math.max(0.3, Math.min(3, o.textScale || 1)), K = CELL_TEXT, symLen = Math.max(1, String(o.sym || 'X').length), zLen = Math.max(1, String(o.z || 0).length);
-    const name = o.name || '', value = o.value || '', nameLen = Array.from(name).length, valLen = Array.from(value).length;
-    const valueEmWidth = o.flag ? Math.max(1, valLen / 2) * K.flagEm : valLen * K.valueEm, more = !!(name || value);
+    const s = Math.max(0.3, Math.min(3, o.textScale || 1)), K = CELL_TEXT, symW = symbolWidth(String(o.sym || 'X')), zLen = Math.max(1, String(o.z || 0).length);
+    const name = o.name || '', value = o.value || '', nameW = textWidth(name, K.nameEm), valLen = Array.from(value).length;
+    const valueEmWidth = o.flag ? Math.max(1, valLen / 2) * K.flagEm : textWidth(value, K.valueEm), more = !!(name || value);
     const base = {
-      sym: Math.min(c * (more ? 0.34 : 0.40) * s, c * 0.90 / (K.symbolEm * symLen)), z: Math.min(c * 0.20 * s, c * 0.26),
-      name: name ? Math.min(c * 0.17 * s, c * 0.94 / (K.nameEm * nameLen)) : 0, val: value ? Math.min(c * (o.flag ? 0.30 : 0.18) * s, c * 0.94 / valueEmWidth) : 0};
+      sym: Math.min(c * (more ? 0.34 : 0.40) * s, c * 0.90 / symW), z: Math.min(c * 0.20 * s, c * 0.26),
+      name: name ? Math.min(c * (/^\p{Script=Han}$/u.test(name) ? 0.32 : 0.17) * s, c * 0.94 / nameW) : 0, val: value ? Math.min(c * (o.flag ? 0.30 : 0.18) * s, c * 0.94 / valueEmWidth) : 0};
     const intersect = (p, q) => { const a = visualBox(p), b = visualBox(q); return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; };
     function place(mode, f) { // f: common shrink factor
       const px = {sym: base.sym * f, z: base.z * f, name: base.name * f, val: base.val * f}, h = {z: px.z * K.lineHeight, sym: px.sym * K.lineHeight, name: px.name * K.lineHeight, val: px.val * K.lineHeight};
@@ -250,13 +256,14 @@
       let y = (c - total) / 2;
       const out = {mode, total, px, rects: {}, centres: {}};
       if (mode === 'row') { out.rects.z = {x: (c - zLen * K.digitEm * px.z) / 2, y, w: zLen * K.digitEm * px.z, h: h.z}; y += h.z; } else out.rects.z = {x: 0.06 * c, y: 0.04 * c, w: zLen * K.digitEm * px.z, h: h.z};
-      out.rects.sym = {x: (c - symLen * K.symbolEm * px.sym) / 2, y, w: symLen * K.symbolEm * px.sym, h: h.sym}; y += h.sym;
-      if (name) { const w = Math.min(c * 0.94, nameLen * K.nameEm * px.name); out.rects.name = {x: (c - w) / 2, y, w, h: h.name}; y += h.name; }
+      out.rects.sym = {x: (c - symW * px.sym) / 2, y, w: symW * px.sym, h: h.sym}; y += h.sym;
+      if (name) { const w = Math.min(c * 0.94, nameW * px.name); out.rects.name = {x: (c - w) / 2, y, w, h: h.name}; y += h.name; }
       if (value) { const w = Math.min(c * 0.94, valueEmWidth * px.val); out.rects.val = {x: (c - w) / 2, y, w, h: h.val}; }
       return out;
     }
     let f = 1, lay = place('corner', 1);
-    const clash = l => ['sym', 'name', 'val'].some(k => l.rects[k] && intersect(l.rects.z, l.rects[k]));
+    const gap = 0.03 * c; // clearance between the atomic number and the texts next to it (glyph edges are not exact)
+    const clash = l => ['sym', 'name', 'val'].some(k => l.rects[k] && intersect({...l.rects.z, w: l.rects.z.w + gap}, l.rects[k]));
     if (clash(lay)) lay = place('row', 1);
     if (lay.total > c * 0.94) { f = (c * 0.94) / lay.total; lay = place(lay.mode, f); if (lay.mode === 'corner' && clash(lay)) lay = place('row', f); }
     const R = lay.rects, put = (key, px) => (R[key] ? {x: R[key].x, y: R[key].y, w: R[key].w, h: R[key].h, cx: R[key].x + R[key].w / 2, cy: R[key].y + R[key].h / 2, px} : null);
@@ -264,8 +271,49 @@
     return {mode: lay.mode, shrink: f, z: put('z', lay.px.z), sym: put('sym', lay.px.sym), name: hide(put('name', lay.px.name), lay.px.name), val: hide(put('val', lay.px.val), lay.px.val)};
   }
 
+
+  // ---- legend and descriptions for saved images; comment rows for CSV ---------------------------------------
+  // Legend of a colour scheme as data: chips [{key, label, fills, count}] or, for the heat map, a bar {lo, hi, unit, log, ramp}.
+  function legendItems(m, scheme, lang, o = {}) {
+    if (scheme === 'heat') {
+      const key = o.heatKey || 'mass', sc = o.scale || heatScale(m, key, o.unit, o.log);
+      return {chips: [], bar: {lo: sc.min, hi: sc.max, unit: unitFor(m, key, o.unit), log: sc.log, ramp: RAMP.slice(), key}};
+    }
+    if (scheme === 'origin') { const n = legendCounts(m); return {chips: m.i18n.origins.order.map(c => ({key: c, label: originLabel(m, lang, c), fills: [m.i18n.origins.color[c]], count: n[c]})), bar: null}; }
+    if (scheme === 'country') { const n = countryCounts(m); return {chips: m.i18n.countries.order.map(c => ({key: c, label: `${m.i18n.countries.flag[c]} ${countryLabel(m, lang, c)}`, fills: [m.i18n.countries.color[c]], count: n[c]})), bar: null}; }
+    if (scheme === 'state') return {chips: m.i18n.states.order.map(c => ({key: c, label: stateLabel(m, lang, c), fills: [m.i18n.states.color[c]], count: m.elements.filter(e => e.state === c).length})), bar: null};
+    return {chips: m.i18n.groups.order.map(b => ({key: b, label: groupLabel(m, lang, b), fills: [m.i18n.groups.color[b]], count: m.elements.filter(e => e.block === b).length})), bar: null};
+  }
+  // Greedy line wrap of legend chips: measure(text) gives the text width in px; a chip = dot + gap + text (+ count) + padding.
+  function layoutChips(chips, maxWidth, font, measure, gap = 10) {
+    const dot = font * 0.9, pad = font * 0.5, rowH = font * 1.7, rows = [];
+    let x = 0, y = 0;
+    for (const chip of chips) {
+      const text = chip.count === undefined ? chip.label : `${chip.label}  ${chip.count}`, w = dot + pad * 0.6 + measure(text) + pad;
+      if (x > 0 && x + w > maxWidth) { x = 0; y += rowH; }
+      rows.push({x, y, w, h: rowH, dot, chip, text}); x += w + gap;
+    }
+    return {items: rows, height: chips.length ? y + rowH : 0, rowH};
+  }
+  // Greedy wrap of a paragraph into lines no wider than maxWidth.
+  function wrapText(text, maxWidth, measure) {
+    const words = String(text).split(/\s+/).filter(Boolean), lines = []; let line = '';
+    for (const w of words) { const t = line ? line + ' ' + w : w; if (line && measure(t) > maxWidth) { lines.push(line); line = w; } else line = t; }
+    if (line) lines.push(line);
+    return lines;
+  }
+  // Description rows (starting with "#") for a CSV file: language, units and the definition of every listed property.
+  function csvComments(m, lang, keys, extra = []) {
+    const rows = ['# Periodic table data (language: ' + lang + ')', ...extra.map(x => '# ' + x)];
+    for (const k of keys) { const unit = m.i18n.properties.unit[k]; rows.push(`# ${label(m, lang, k)}${unit ? ' [' + (k === 'ie' || k === 'ea' ? 'eV; kJ/mol = eV x ' + m.evToKj.toFixed(4) : unit) + ']' : ''}: ${definition(m, lang, k)}`); }
+    rows.push('# Sources: ' + m.data.meta.sources.map(x => x.text).join(' | '));
+    return rows;
+  }
+
   // ---- discovery timeline, comparison, export geometry and CSV -----------------------------------
   // Elements known by a year; elements without a numeric year ("Ancient") are always known.
+  // Years shown by Play and by the timeline video: from, from+step, ... and always the final year.
+  function timelineYears(from = 1650, to = 2020, step = 3) { const out = []; for (let y = from; y < to; y += step) out.push(y); out.push(to); return out; }
   const knownBy = (m, year) => new Set(m.elements.filter(e => typeof e.year !== 'number' || e.year <= year).map(e => e.sym));
   // Both elements' values for every numeric property with the difference (b - a); null when either is missing.
   function compareRows(m, a, b, unit) {
@@ -284,18 +332,26 @@
   }
   const CSV_HEADER = ['Z', 'symbol', 'name', 'name_en', 'block', 'state', 'mass_u', 'configuration', 'oxidation_states', 'electronegativity', 'radius_pm',
     'ionization_energy_eV', 'ionization_energy_kJ_mol', 'electron_affinity_eV', 'electron_affinity_kJ_mol', 'melting_point_K', 'boiling_point_K',
-    'density_g_cm3', 'year', 'country', 'origin_codes', 'origin_labels', 'trace_only', 'natural_isotopes'];
+    'density_g_cm3', 'year', 'country', 'origin_codes', 'origin_labels', 'trace_only', 'stable_isotopes'];
   // Rows of the data export (header + 118 elements): names in the chosen language, energies in eV and kJ/mol.
-  function csvRows(m, lang) {
+  // Colour class (label in the language) and fill colours (hex, ';'-separated) of one element in a colour scheme.
+  function colourInfo(m, e, scheme, lang, o = {}) {
+    const st = cellStyle(m, e, scheme, o);
+    const cls = scheme === 'origin' ? e.origin.map(c => originLabel(m, lang, c)).join(' + ') : scheme === 'country' ? e.cc.map(c => countryLabel(m, lang, c)).join(' + ')
+      : scheme === 'state' ? stateLabel(m, lang, e.state) : scheme === 'heat' ? (st.missing ? '' : formatValue(m, e, o.key || 'mass', lang, o.unit)) : groupLabel(m, lang, e.block);
+    return [cls, st.fills.join(';')];
+  }
+  // o.nameLang: language of the 'name' column (default: lang); o.colour: {scheme, key, unit, scale} adds the columns colour_scheme / colour_class / colour_hex.
+  function csvRows(m, lang, o = {}) {
     const n = (e, key, unit) => { const v = value(m, e, key, unit); return v === null ? '' : String(v); };
-    const rows = [CSV_HEADER.slice()]; // column 'name' is in the panel language, 'name_en' always English
-    for (const e of m.elements) rows.push([e.z, e.sym, displayName(e, lang), e.names.en, e.block, e.state, n(e, 'mass'), e.config || '', e.ox || '', n(e, 'chi'), n(e, 'radius'),
+    const rows = [CSV_HEADER.concat(o.colour ? ['colour_scheme', 'colour_class', 'colour_hex'] : [])]; // column 'name' is in the chosen language, 'name_en' always English
+    for (const e of m.elements) rows.push([e.z, e.sym, displayName(e, o.nameLang || lang), e.names.en, e.block, e.state, n(e, 'mass'), e.config || '', e.ox || '', n(e, 'chi'), n(e, 'radius'),
       n(e, 'ie', 'eV'), n(e, 'ie', 'kJ/mol'), n(e, 'ea', 'eV'), n(e, 'ea', 'kJ/mol'), n(e, 'mp'), n(e, 'bp'), n(e, 'density'), e.year, e.country || '',
-      e.origin.join(''), e.origin.map(c => originLabel(m, lang, c)).join('; '), e.trace ? 'yes' : 'no', e.iso.map(i => `${i.a}${e.sym} ${i.pct}%`).join('; ')].map(String));
+      e.origin.join(''), e.origin.map(c => originLabel(m, lang, c)).join('; '), e.trace ? 'yes' : 'no', e.iso.map(i => `${i.a}${e.sym} ${i.pct}%`).join('; '), ...(o.colour ? [o.colour.scheme, ...colourInfo(m, e, o.colour.scheme, lang, o.colour)] : [])].map(String));
     return rows;
   }
   // RFC 4180 quoting; lines end with CRLF.
-  const toCsv = rows => rows.map(r => r.map(c => (/[",\r\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c)).join(',')).join('\r\n') + '\r\n';
+  const toCsv = (rows, comments = []) => [...comments, ...rows.map(r => r.map(c => (/[",\r\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c)).join(','))].join('\r\n') + '\r\n';
 
 
   // ---- property-vs-property scatter, keyboard navigation, sortable data table -------------------------
@@ -356,5 +412,5 @@
 
   return {seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
     unitFor, value, formatNumber, formatValue, rampColor, textColor, originGradient, heatScale, cellStyle, legendCounts, search, trend, niceTicks,
-    makeRng, createFindGame, createOriginGame, knownBy, compareRows, bondClass, LAYOUT, rowOffset, tableLayout, CSV_HEADER, csvRows, toCsv, scatter, neighbor, DATA_COLUMNS, dataRows, sortRows, subshells, orbitalFill, electronCount, countryLabel, countryText, countryCounts, CELL_EXTRAS, cellText, fitFont, CELL_TEXT, visualBox, cellLayout};
+    makeRng, createFindGame, createOriginGame, knownBy, timelineYears, compareRows, bondClass, LAYOUT, rowOffset, tableLayout, CSV_HEADER, csvRows, colourInfo, toCsv, scatter, neighbor, DATA_COLUMNS, dataRows, sortRows, subshells, orbitalFill, electronCount, countryLabel, countryText, countryCounts, CELL_EXTRAS, cellText, fitFont, CELL_TEXT, visualBox, cellLayout, legendItems, layoutChips, wrapText, csvComments};
 });
