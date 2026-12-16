@@ -178,7 +178,8 @@
       for (const p of splitRefs(text)) { if (p.ref) { const b = make('b', 'zg-ref', ''); b.dataset.ref = p.ref; li.append(b); } else li.append(doc().createTextNode(p.text)); }
       list.append(li);
     }
-    const key = 'zg-steps-' + id, block = fold(s.title, list, openState(id, key));
+    const nodeTitle=()=>id.replace(/-/g,' ').toUpperCase();
+    const key = 'zg-steps-' + id, block = fold(/^(How to use|Mode d’emploi|Näin käytät|So benutzen|このツール|使用步骤)/.test(s.title) ? (nodeTitle()+' · '+s.title) : s.title, list, openState(id, key));
     block.className += ' zg-steps'; block.dataset.stepsId = id;
     block.addEventListener('toggle', () => { try { host.localStorage.setItem(key, block.open ? 'open' : 'closed'); } catch (_) { /* private mode */ } });
     return block;

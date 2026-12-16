@@ -54,6 +54,8 @@ LANGS = {
     "ja": ("ja/", "ja-JP", "日本語", "言語", "核図表", "周期表と元素の起源"),
     "fr": ("fr/", "fr-FR", "Français", "Langue", "Carte des nucléides", "Tableau périodique et origine des éléments"),
 }
+PAGE_TEXT = {'en': ['Explore nuclear masses, decay data and isotope chains alongside the periodic table and the origins of the elements.', 'Scientific tools', 'Enable JavaScript to use these interactive tools.', 'More options', 'Periodic table', 'Author'], 'zh': ['探索核质量、衰变数据、同位素链、元素周期表及元素起源。', '科学工具', '请启用 JavaScript 以使用交互式工具。', '更多选项', '元素周期表', '作者'], 'fi': ['Tutki ydinmassoja, hajoamistietoja, isotooppiketjuja ja alkuaineiden alkuperää.', 'Tutkimustyökalut', 'Ota JavaScript käyttöön käyttääksesi näitä työkaluja.', 'Lisäasetukset', 'Jaksollinen järjestelmä', 'Tekijä'], 'de': ['Kernmassen, Zerfallsdaten, Isotopenketten und die Herkunft der Elemente im Periodensystem erkunden.', 'Wissenschaftliche Werkzeuge', 'Aktivieren Sie JavaScript für diese interaktiven Werkzeuge.', 'Weitere Optionen', 'Periodensystem', 'Autor'], 'ja': ['核質量、崩壊データ、同位体列、周期表と元素の起源を調べます。', '科学ツール', '操作には JavaScript を有効にしてください。', 'その他の設定', '周期表', '作成者'], 'fr': ['Explorez les masses nucléaires, les désintégrations, les chaînes isotopiques et l’origine des éléments.', 'Outils scientifiques', 'Activez JavaScript pour utiliser ces outils interactifs.', 'Plus d’options', 'Tableau périodique', 'Auteur']}
+
 def page_name(lang):
     return "index.html" if lang == "en" else lang + ".html"
 
@@ -186,6 +188,29 @@ def normalize(fragment, source, deps, lang):
     return fragment
 
 CSS = """
+.conpt-h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#conpt-tabs button{hyphens:manual;word-break:normal;overflow-wrap:normal;min-inline-size:0}
+#conpt-chart .nc-more{margin:.35rem 0;border:1px solid var(--zg-line,#9aabbc66);border-radius:.65rem;background:var(--zg-soft,#6789ab08);padding:0 .7rem}
+.nc-more>summary{cursor:pointer;line-height:2.4;font-weight:600}
+#conpt-chart .nc-primary{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.nc-primary [name=nc-search]{flex:1 1 11rem;min-width:0}
+.nc-primary label{flex:1 1 16rem}
+.nc-primary select{min-width:0;max-width:100%}
+#conpt-chart .nc-ptable,#conpt-chart .nc-picker-title{display:none}
+#conpt-chart .nc>h2{margin-block:.35rem .65rem}
+#conpt-chart [data-figure-save]{display:flex;align-items:center}
+@media(max-width:480px){
+ #conpt-tabs button{min-height:44px;hyphens:manual}
+ #conpt-tab-periodic[data-short]{font-size:0}
+ #conpt-tab-periodic[data-short]::after{content:attr(data-short);font-size:.89rem}
+ #conpt-chart .nc-primary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem}
+ #conpt-chart .nc-primary [type=search]{grid-column:span 2}
+ #conpt-chart .nc-primary label{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr)}
+ #conpt-chart .nc-primary button{font-size:.79rem;line-height:1.2;padding:.4rem .25rem;white-space:normal;min-width:0}
+ #conpt-chart [data-figure-save] strong{display:none}
+ #conpt-chart [data-figure-save] select{flex:1 1 6rem;min-width:0}
+}
+
 *{box-sizing:border-box}
 html{scroll-behavior:auto}
 body{margin:0;color:var(--zg-ink,#172334);background:var(--zg-soft,#f7f9fc);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -226,6 +251,38 @@ Object.defineProperty(window,'ZGIndependentPanels',{configurable:true,set(api){
 }});
 """
 TABS = """
+document.addEventListener('DOMContentLoaded',()=>{
+ const shell=document.querySelector('.conpt-shell'),root=document.querySelector('[data-nuclide-chart]'),stage=root.querySelector('.nc-stage'),studio=root.querySelector('[data-nc-studio]');
+ const q=x=>root.querySelector(x);
+ const main=document.createElement('div'),more=document.createElement('details'),summary=document.createElement('summary');
+ main.className='nc-bar nc-primary';more.className='nc-more';summary.textContent=shell.dataset.more;more.append(summary);
+ for(const selector of ['[name=nc-search]','[data-nc=search-zoom]','[data-nc=in]','[data-nc=out]','[data-nc=fit]','[name=nc-colour]']){
+  const el=q(selector);if(el)main.append(el.closest('label')||el);
+ }
+ const save=q('[data-figure-save]'),h=root.querySelector('h2');
+ for(const el of [...root.children]){
+  if(el===stage)break;
+  if(el===h||el===save||el.matches('script,style,link,dialog'))continue;
+  more.append(el);
+ }
+ const independent=document.querySelector('#conpt-chart [data-independent-panels]');
+ if(independent)more.append(independent);
+ stage.before(main,more);if(save)stage.before(save);
+ q('.nc-ptable')?.previousElementSibling?.classList.add('nc-picker-title');
+ more.addEventListener('toggle',()=>window.dispatchEvent(new Event('resize')));
+ const modules=JSON.parse(shell.dataset.modules);let job;
+ const boot=()=>{
+  if(!studio?.open||job)return;
+  job=(async()=>{
+   for(const src of modules){
+    if(document.querySelector('script[data-loaded-studio][src="'+src+'"]'))continue;
+    await new Promise((ok,bad)=>{const a=document.createElement('script');a.src=src;a.onload=()=>{a.dataset.loadedStudio='';ok()};a.onerror=()=>{a.remove();bad(Error(src))};document.head.append(a)});
+   }
+  })().catch(e=>{job=null;studio.dataset.studioState='error';console.error(e);});
+ };
+ studio?.addEventListener('toggle',boot);boot();
+});
+
 (function(){
  const tabs=[document.getElementById('conpt-tab-chart'),document.getElementById('conpt-tab-periodic')];
  const views=[document.getElementById('conpt-chart'),document.getElementById('conpt-periodic')];
@@ -328,7 +385,7 @@ class FrenchChart(HTMLParser):
         if text in self.words:return self.words[text]
         t=text.strip()
         if t in self.words:return text.replace(t,self.words[t],1)
-        for prefix in ("＋ ","− ","⤓ ","💡 ","# "):
+        for prefix in ("＋ ","− ","⤓ ","💡 ","# ","📈 ","🗂 "):
             if t.startswith(prefix) and t[len(prefix):] in self.words:
                 return text.replace(t,prefix+self.words[t[len(prefix):]],1)
         return text
@@ -361,6 +418,10 @@ class FrenchChart(HTMLParser):
 def make_page(sources, lang="en"):
     pages=source_pages(lang)
     _, locale, _, label, chart_title, pt_title=LANGS[lang]
+    desc,tools_label,nojs,more,short,author=map(html.escape,PAGE_TEXT[lang])
+    title=html.escape(chart_title+' · '+short+' — Zhuang Ge')
+    alternates=['<link rel="alternate" hreflang="'+LANGS[k][1]+'" href="'+mirror_url(k)+'">' for k in LANGS]
+    alternates.append('<link rel="alternate" hreflang="x-default" href="'+mirror_url('en')+'">')
     docs={r:Extract(sources[r].decode("utf-8-sig")) for r in pages}
     lab,games,panel=(docs[r] for r in pages)
     if not {"nuclide-chart","independent"}<=lab.blocks.keys() or "g-ptable" not in games.blocks:
@@ -381,13 +442,15 @@ def make_page(sources, lang="en"):
         for a in doc.links:
             url=attr_url(a["href"],source);rel=shared_path(url)
             if not rel or rel in seen:continue
-            if source!=pages[2] and "/main.bundle." in rel:continue
+            if not (re.fullmatch(r'css/extended/zg-rainbow(?:[.][a-zA-Z0-9_-]+)*[.]css',rel) or rel in {
+                'css/chart-user-data.css','css/chart-workspace.css','css/figure-style.css',
+                'css/nuclear-3d-studio.css','css/nuclear-card-expansion.css','css/workbenches.css'}):continue
             seen.add(rel);deps.add(rel)
             attrs=[("rel","stylesheet"),("href",url)]
             if a.get("integrity"):attrs.append(("integrity",a["integrity"]))
             styles.append(asset_tag("link",attrs))
     if not any("zg-rainbow" in x for x in seen):raise ValueError("Shared standalone tool stylesheet missing")
-    scripts=[]
+    scripts=[];lazy=[]
     for name in CHART_JS+PT_JS:
         source=pages[1] if name in PT_JS else pages[0]
         doc=docs[source];a=doc.scripts.get(name)
@@ -402,6 +465,9 @@ def make_page(sources, lang="en"):
         deps.add(rel)
         attrs=[("defer",None),("src",url)]
         if a.get("integrity"):attrs.append(("integrity",a["integrity"]))
+        if name in ('nuclear-3d-core.js','nuclear-3d-render.js','nuclear-studio-workspace.js','nuclear-3d-ui.js'):
+            lazy.append(url)
+            continue
         scripts.append(asset_tag("script",attrs)+"</script>")
     metadata="".join(lab.blocks.get(k,"") for k in ("zg-gloss-data","zg-figure-notes","zg-tool-steps"))
     warnings={
@@ -418,18 +484,21 @@ def make_page(sources, lang="en"):
         "<!doctype html>",MARKER,'<html lang="'+locale+'"><head><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width,initial-scale=1">',
         '<meta name="author" content="Zhuang Ge">',
-        '<meta name="description" content="Interactive chart of nuclides and periodic table, with nuclear data, element origins and scientific plots.">',
+        '<meta name="description" content="'+desc+'">',
+        '<meta property="og:title" content="'+title+'"><meta property="og:description" content="'+desc+'">',
+        '<meta property="og:image" content="'+BASE+'apple-touch-icon.png"><meta property="og:url" content="'+mirror_url(lang)+'">',
+        '<meta name="twitter:card" content="summary"><link rel="icon" href="'+BASE+'favicon-32x32.png">',*alternates,
         '<title>'+html.escape(chart_title+' | '+pt_title)+'</title>',
         '<link rel="canonical" href="'+mirror_url(lang)+'">',
         *styles,'<style>'+CSS+'</style>','<script>'+INIT.replace("'CoN-PT'",json.dumps(storage_scope()))+'</script>',*scripts,
-        '</head><body><main class="conpt-shell">',
-        '<div class="conpt-top">'+selector+'<p class="conpt-author"><a href="'+html.escape(BASE,quote=True)+'" target="_blank" rel="noopener">Author: Zhuang Ge</a></p></div>',
-        '<div id="conpt-tabs" role="tablist" aria-label="Scientific tools">',
+        '</head><body><main class="conpt-shell" data-more="'+more+'" data-modules="'+html.escape(json.dumps(lazy),quote=True)+'"><h1 class="conpt-h1">'+title+'</h1>',
+        '<div class="conpt-top">'+selector+'<p class="conpt-author"><a href="'+html.escape(BASE,quote=True)+'">'+author+': Zhuang Ge</a></p></div>',
+        '<div id="conpt-tabs" role="tablist" aria-label="'+tools_label+'">',
         '<button type="button" id="conpt-tab-chart" role="tab" aria-controls="conpt-chart" aria-selected="true">'+html.escape(chart_title)+'</button>',
-        '<button type="button" id="conpt-tab-periodic" role="tab" aria-controls="conpt-periodic" aria-selected="false" tabindex="-1">'+html.escape(pt_title)+'</button></div>',
+        '<button type="button" id="conpt-tab-periodic" role="tab" aria-controls="conpt-periodic" aria-selected="false" tabindex="-1" data-short="'+short+'">'+html.escape(pt_title)+'</button></div>',
         '<div id="conpt-chart" class="conpt-view" role="tabpanel" aria-labelledby="conpt-tab-chart">'+chart+'</div>',
         '<div id="conpt-periodic" class="conpt-view" role="tabpanel" aria-labelledby="conpt-tab-periodic" hidden>'+periodic+'</div>',
-        '<noscript>JavaScript is required for these interactive scientific tools.</noscript>',
+        '<noscript>'+nojs+'</noscript>',
         metadata,'<script>'+TABS+'</script>','</main></body></html>',''
     ))).encode("utf-8")
     if len(result)>MAX_OUTPUT:raise ValueError("Standalone page exceeds 512 KiB budget")
@@ -486,6 +555,32 @@ def atomic(path,data,mode=0o644):
     finally:
         if os.path.exists(tmp):os.unlink(tmp)
 
+def state_parts(raw):
+    """Split by state class, preserve order and prove round-trip equality."""
+    import base64
+    source=json.loads(decoded(raw))
+    ground=[];excited=[]
+    for i,record in enumerate(source["states"]):
+        (excited if record["source_state_index"] else ground).append([i,record])
+    out={};links=[]
+    for k,data in (("ground",dict(source,states=ground)),("excited",excited)):
+        b=gzip.compress(json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode(),mtime=0)
+        if json.loads(gzip.decompress(b))!=data:raise ValueError("State round-trip failed")
+        path="data/chart-states2026-"+k+".json"
+        out[path]=json.dumps(base64.b64encode(b).decode()).encode()
+        links.append([BASE+path+"?v="+sha(out[path])[:16],sha(b)])
+    if [v for i,v in sorted(ground+excited)]!=source["states"]:raise ValueError("State ordering")
+    return out,html.escape(json.dumps(links),quote=True).encode()
+
+def add_parts(pages,attrs):
+    result={}
+    for name,b in pages.items():
+        key=b'data-nuclide-chart'
+        if key not in b:raise ValueError("Missing chart")
+        result[name]=b.replace(key,key+b' data-state-parts="'+attrs+b'"',1)
+    return result
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     mode=parser.add_mutually_exclusive_group(required=True)
@@ -502,6 +597,9 @@ def main():
         sources=disk_sources(root)
         pages,deps=build_all(sources)
         check_shared(root,deps)
+        packed,attrs=state_parts(path_under(root,'data/nuclear-states2026.json').read_bytes())
+        for name,payload in packed.items():atomic(path_under(root,name),payload)
+        pages=add_parts(pages,attrs)
         folder=path_under(root,FOLDER)
         # Never replace an unrelated route or copy any dependency.
         destinations={n:path_under(root,FOLDER+"/"+n) for n in pages}

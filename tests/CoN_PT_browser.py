@@ -65,6 +65,7 @@ def route_context(ctx):
 def con_presentation_acceptance(page, width, target, iteration):
     """Check actual canvas input and download using existing evaluated state data."""
     chart=page.locator("#nuclide-chart")
+    chart.locator(".nc-more").evaluate("e=>e.open=true")
     canvas=chart.locator("canvas.nc-canvas")
     control=lambda key:chart.locator("[name=nc-"+key+"]")
     classes=control("classes")
@@ -141,6 +142,7 @@ def con_presentation_acceptance(page, width, target, iteration):
     expected=page.evaluate("JSON.parse(localStorage.getItem('zg-con-presentation-v2'))")
     page.reload(wait_until="domcontentloaded")
     page.wait_for_function("document.querySelector('#nuclide-chart')?.dataset.chartReady==='true'",timeout=90000)
+    chart.locator(".nc-more").evaluate("e=>e.open=true")
     assert control("legend-layout").input_value()==expected["legend"]
     assert control("isomer-style").input_value()==expected["style"]
     assert control("isomer-fields").input_value()==expected["fields"]
@@ -153,7 +155,7 @@ def con_presentation_acceptance(page, width, target, iteration):
 
 # Feature parity is intentionally independent of the detailed scientific action suite.
 # Check every language and both published entry-point families, not just HTTP/HTML markers.
-FEATURE_CHART = ["[name=nc-edition]","[data-chart-quick] [data-nc-precision-toggle]","[data-chart-quick] [data-nc-precision-status]","[data-chart-quick] [name=nc-mine-show-uncertainty]","[name=nc-classes]","[name=nc-class-method]","[name=nc-class-n]","[name=nc-class-edges]","[name=nc-nz-gate]","[name=nc-colour]","[name=nc-filter]","[name=nc-zpar]","[name=nc-npar]","[name=nc-legend-layout]","[name=nc-isomer-style]","[name=nc-isomer-fields]","[name=nc-isomark]","[name=nc-search]","[name=nc-mine-text]","[name=nc-pchain]","[name=nc-pq]","[name=nc-max-sigma]","[data-series=ame]","[data-nc=png]","[data-nc=csv]","[data-nc=pcsv]","[data-nc=ppng]","[data-mobile-shortcuts=chart] [data-shortcut=keyboard]","[data-mobile-shortcuts=chain] [data-shortcut=keyboard]","[data-chart-quick]","[data-quick-plot=chart]","[data-quick-plot=chain]","[data-number-format=plusminus]","[data-number-format=parentheses]","[data-open-studio]","[data-workspace-open=chart]","[data-workspace-open=plot]"]
+FEATURE_CHART = ["[name=nc-edition]","[data-chart-quick] [data-nc-precision-toggle]","[data-chart-quick] [data-nc-precision-status]","[data-chart-quick] [name=nc-mine-show-uncertainty]","[name=nc-classes]","[name=nc-class-method]","[name=nc-class-n]","[name=nc-class-edges]","[name=nc-nz-gate]","[name=nc-colour]","[name=nc-filter]","[name=nc-zpar]","[name=nc-npar]","[name=nc-legend-layout]","[name=nc-isomer-style]","[name=nc-isomer-fields]","[name=nc-isomark]","[name=nc-search]","[name=nc-mine-text]","[name=nc-pchain]","[name=nc-pq]","[name=nc-max-sigma]","[data-series=ame]","[data-nc=png]","[data-nc=csv]","[data-nc=pcsv]","[data-nc=ppng]","[data-mobile-shortcuts=chart] [data-shortcut=keyboard]","[data-mobile-shortcuts=chain] [data-shortcut=keyboard]","[data-chart-quick]","[data-quick-plot=chart]","[data-quick-plot=chain]","[name=nc-mine-uncertainty-notation]","[data-figure-save]","[data-open-studio]","[data-workspace-open=chart]","[data-workspace-open=plot]"]
 FEATURE_STUDIO = ["source","workspaceMode","x","y","z","colour","mode","plane","mainGeometry","classMethod","classCount","recordFiltersEnabled","scienceNonExtrapolated","scienceExtrapolated","scienceOther","scienceMissing","scienceSigmaFlag","scienceStateGate","scienceAssignmentGate","scienceLifeGate","pairingGate","qualityFilter","sigmaMax","projectionLineMode","projectionSelectedGroups","projectionGroupColour","projectionGroupErrors","chainType","chainQuantity","chainXColumn","chainColour","chainColourMethod","chainColourCount","chainXScale","chainScale","massQuantity","comparisonView","diffRho","side-xy","wall-xy","projectionSideGroup-xy","projectionSideLines-xy","projectionWallGroup-xy","projectionWallLines-xy","projectionScale-xy-x","projectionScale-xy-y","projectionScale-xy-z","side-xz","wall-xz","projectionSideGroup-xz","projectionSideLines-xz","projectionWallGroup-xz","projectionWallLines-xz","projectionScale-xz-x","projectionScale-xz-y","projectionScale-xz-z","side-yz","wall-yz","projectionSideGroup-yz","projectionSideLines-yz","projectionWallGroup-yz","projectionWallLines-yz","projectionScale-yz-x","projectionScale-yz-y","projectionScale-yz-z"]
 FEATURE_ACTIONS = ["save-settings","save-portable-session","full-table-csv","full-table-txt","full-table-xlsx","upsert-mass-row","recalculate-mass-inputs","difference-calculate","png","pdf","svg","csv","txt","xlsx","chain-csv","chain-txt","chain-xlsx","chain-bar-csv","chain-bar-svg"]
 
@@ -186,7 +188,12 @@ def feature_inventory(browser):
                 return len(counts)
             rec["chart_controls"]=inventory(chart,FEATURE_CHART)
             quick=chart.locator("[data-chart-quick]")
-            assert quick.evaluate("(e)=>e.previousElementSibling?.tagName==='H2'")
+            if route.startswith('CoN_PT/'):
+                assert not chart.locator('.nc-more').evaluate('e=>e.open')
+                assert chart.locator('.nc-canvas').bounding_box()['y'] < 850
+                chart.locator('.nc-more > summary').click()
+            else:
+                assert quick.evaluate("(e)=>e.previousElementSibling?.tagName==='H2'")
             precision=quick.locator("[data-nc-precision-toggle]")
             card_precision=chart.locator(".nc-card [data-nc-precision-toggle]")
             assert card_precision.count()<=1
@@ -194,6 +201,7 @@ def feature_inventory(browser):
             page.wait_for_function("!document.querySelector('[data-chart-quick] [data-nc-precision-toggle]')?.disabled",timeout=90000)
             assert chart.get_attribute("data-mass-display-precision")=="full"
             precision.check()
+            page.wait_for_function("""document.querySelector("[data-nuclide-chart]").dataset.massDisplayPrecision==="official-rounded" """)
             assert chart.get_attribute("data-mass-display-precision")=="official-rounded"
             assert all(x.is_checked() for x in card_precision.all())
             precision.uncheck()
@@ -207,12 +215,10 @@ def feature_inventory(browser):
             show.check()
             assert chart.get_attribute("data-uncertainty-visible")=="true"
             assert chart.locator("[data-nc-global-show]").is_checked()
-            assert quick.locator("[data-number-format=plusminus]").get_attribute("data-example")=="8.123 ± 0.045"
-            assert quick.locator("[data-number-format=parentheses]").get_attribute("data-example")=="8.123(45)"
             studio=chart.locator("[data-nc-studio]")
             assert studio.count()==1
-            page.wait_for_function("document.querySelector('[data-nc-studio]')?.dataset.studioMounted==='true'",timeout=30000)
             chart.locator("[data-open-studio]").click()
+            page.wait_for_function("""document.querySelector("[data-nc-studio]")?.dataset.studioMounted==="true" """,timeout=90000)
             assert studio.evaluate("(e)=>e.open")
             def ready_mode(mode,after=0):
                 page.wait_for_function("""([mode,after])=>{
@@ -249,10 +255,10 @@ def feature_inventory(browser):
             plot.press("e");assert control.is_checked()!=before
             plot.press("e");assert control.is_checked()==before
             for notation in ["parentheses","plusminus"]:
-                button=chart.locator("[data-number-format="+notation+"]")
-                button.click()
+                button=chart.locator("[name=nc-mine-uncertainty-notation]")
+                button.select_option(notation)
                 assert chart.get_attribute("data-uncertainty-notation")==notation
-                assert button.get_attribute("aria-pressed")=="true"
+                assert button.input_value()==notation
             chart.locator("[data-quick-plot=chart]").click()
             assert chart.locator("canvas.nc-canvas").evaluate("(e)=>document.activeElement===e")
             # Actual 1D/3D round trip, not a feature claim based on DOM presence.
@@ -429,6 +435,7 @@ with sync_playwright() as pw:
     page.goto(base+"CoN_PT/",wait_until="domcontentloaded")
     page.wait_for_function("document.querySelector('#nuclide-chart')?.dataset.chartReady==='true'",timeout=90000)
     chart=page.locator("#nuclide-chart")
+    chart.locator(".nc-more").evaluate("e=>e.open=true")
     chart.locator(".nc-mine").evaluate("(e)=>e.open=true")
     mine=chart.locator("[name=nc-mine-text]")
     sample="Z,N,value,sigma\n50,66,8,1"
@@ -469,6 +476,7 @@ with sync_playwright() as pw:
     old=card.locator('[data-state="46-49-1"]')
     old.wait_for(timeout=60000)
     assert old.get_attribute("aria-pressed")=="true" and "1875.13" in old.inner_text()
+    chart.locator(".nc-more").evaluate("e=>e.open=true")
     edition.select_option("2026")
     page.wait_for_url(lambda u:parse_qs(urlsplit(u).query).get("state")==["reselect"],wait_until="domcontentloaded",timeout=30000)
     note.wait_for(state="visible",timeout=90000)
@@ -483,6 +491,7 @@ with sync_playwright() as pw:
     assert moved.get_attribute("aria-pressed")=="true" and "1875.13" in moved.inner_text()
     wrong=card.locator('[data-state="46-49-1"]')
     assert wrong.get_attribute("aria-pressed")=="false" and "800" in wrong.inner_text()
+    chart.locator(".nc-more").evaluate("e=>e.open=true")
     edition.select_option("2020")
     page.wait_for_url(lambda u:parse_qs(urlsplit(u).query).get("evaluation")==["2020"],wait_until="domcontentloaded",timeout=30000)
     note.wait_for(state="visible",timeout=90000)
@@ -490,6 +499,7 @@ with sync_playwright() as pw:
     field.press("Enter")
     ground=card.locator('[data-state="46-49-0"]')
     ground.click()
+    chart.locator(".nc-more").evaluate("e=>e.open=true")
     edition.select_option("2026")
     page.wait_for_url(lambda u:parse_qs(urlsplit(u).query).get("state")==["0"],wait_until="domcontentloaded",timeout=30000)
     ground.wait_for(state="visible",timeout=90000)

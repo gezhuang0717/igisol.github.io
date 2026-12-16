@@ -2,84 +2,84 @@
 # {name:X} / {act:X} / {sel:CSS} are replaced in the page by the visible label of that control, so the text quotes the real button or field in the page language.
 en:
   tof-hunt:
-    title: How to use this tool
+    title: TOF-ICR guide
     steps:
     - Choose the ion {name:ion}, the field {name:bfield}, the excitation time {name:trf} and the excitation scheme {name:scheme}. They fix where the dip lies and how wide and deep it is.
     - 'Move the ν_rf slider (the frequency offset from the reference, in Hz) and press {act:shot}: ions are sent at that frequency and one point (mean time of flight) appears. {act:scan} takes 15 points at once.'
     - The ions arrive earliest on resonance. Once you have at least three frequencies, press {act:fit} to fit the dip.
     - 'Press {act:guess} when you think you have found the resonance: the true value is shown and you score points (fewer shots and a closer guess score more). {act:new} starts a new round.'
   mr-classic:
-    title: How to use this tool
+    title: MR-TOF guide
     steps:
     - Choose an isobar pair {name:pair} (the dice button gives a random pair; tick {name:manual} to type the nuclei yourself) and the {name:ratio} of the two ions.
     - 'Raise {name:laps}: the two peaks move apart, but each peak also gets wider. {act:auto} finds the number of laps needed.'
     - In the lower plot the violet curve is the resolving power R you reach and the red dashed line the resolving power the pair needs. The peaks are separated when the violet curve lies above the red line.
     - Change {name:dt0}, {name:dlap} and {name:tlap} to see what limits the separation. {act:new} starts a new round.
   pi-icr:
-    title: How to use this tool
+    title: PI-ICR guide
     steps:
     - Find the ion with {name:iso-search} (for example 133Xe) and pick its state in {name:iso}; tick {name:multi} to type several species yourself. Choose the field {name:B-preset}.
     - Set the accumulation time {name:tacc}. The spot of each species turns around the centre at its own cyclotron frequency, so after t_acc the spots sit at different angles.
     - The result line says whether the spots are separated by the chosen {name:separation-preset}, a multiple of the spot width σ.
     - '{act:auto} finds the shortest t_acc that reaches the target; {act:shot} simulates the detector hits; {act:clear} starts a new round. Save the plots with the buttons below them.'
   rfq-game:
-    title: How to use this tool
+    title: RFQ guide
     steps:
     - Choose the beam in {name:set} and the mass you want to let through in {name:A}.
     - Set {name:V} and {name:U}. The diagram on the right shows the working point (q, a) of every ion, the green region of stable motion and the scan line a/q = 2U/V.
     - 'On the left the four rods are drawn with the ions between them: ions that stay between the rods are transmitted, ions that hit a rod are lost (sparks).'
     - 'The aim: the target passes, the others hit the rods. The score line shows how well you did. {act:tip} sets the mass-filter tip and {act:cool} the cooler mode as a starting point.'
   mathieu:
-    title: How to use this tool
+    title: Mathieu guide
     steps:
     - 'Choose the {name:ms-geometry} and how the point is given in {name:ms-mode}: from the RFQ voltages (ion, rod voltages, r₀ and frequency) or directly as a and q.'
     - Pick or type the ion in {name:ms-species}; you can also enter {name:ms-mass} and {name:ms-charge} yourself. The black dot on the map is your operating point.
     - 'Read the three result groups under the map (read-only): operating point, first plane and second plane. The point is confined when it lies in the stable region of both planes.'
     - Zoom the map, change {name:ms-bands} and the axis ranges, or open “Independent RFQ sections” (cooler, mass filter, buncher) to add their operating lines. Save the figure with the buttons below it.
   rfq-design:
-    title: How to use this tool
+    title: RFQ design guide
     steps:
     - Set {name:ms-rod-count} and the rod-radius rule {name:ms-rod-rule} (the optimal rule cancels the first unwanted field harmonic). r₀, the frequency and the RF peak voltage are the fields {name:ms-r0}, {name:ms-f} and {name:ms-V} of the point form above.
     - Set the {name:ms-eta-target} and the {name:ms-radial-fraction}; list voltages in {name:ms-vscan} to compare several.
     - 'Read the results (read-only): the rod-geometry group opens with its triangle; the RF group says whether η is within the target and gives the lowest frequency and the highest RF peak that still meet it. For four rods the suggested-RF rows have a button that copies a voltage into the form.'
     - The folds “What the design inputs mean” and “Symbols and formulas” give the definitions. Save the geometry as SVG or the design log as CSV or JSON.
   wb-mr:
-    title: How to use this tool
+    title: MR-TOF workbench guide
     steps:
     - Set {name:number} (up to ten) and choose the {name:preset}. Type each ion in “Ion species” (the fold “How to type a species” lists the accepted notations), choose its nuclear state (ground state or isomer) and give each species its {name:weight-0}.
     - Set {name:laps}, {name:width} and {name:broadening}. The spectrum, the resolving power and the separation plots update at once.
     - 'Read the tables under the plots (read-only): flight time, width and population of each species and the time difference of neighbouring peaks. To turn a flight time into a mass, open the reference-ion calibration and press {sel:[data-wb=calibrate]}.'
     - Zoom into a figure with the buttons, Ctrl/⌘ + wheel or by dragging; change legend and sizes under “Figure style”; save PNG, PDF, SVG or CSV.
   wb-tof:
-    title: How to use this tool
+    title: TOF-ICR workbench guide
     steps:
     - Set {name:number} and choose the {name:preset}, type each ion (see “How to type a species”), choose its nuclear state and give it a {name:weight-0}. {name:target} chooses the species the frequency axis is centred on.
     - Set the field {name:B}, the excitation time {name:T} and the {name:scheme} (rectangular pulse or Ramsey). The plots show each species’ resonance and their sum.
     - 'Press {sel:[data-wb=generate]} and then {sel:[data-wb=fit]}: the summary (read-only) gives the fitted centre and its bias from the true frequency of the target. {sel:[data-wb=clear-fit]} removes the fit.'
     - Zoom and save the figures as in the MR-TOF workbench.
   wb-penning:
-    title: How to use this tool
+    title: Penning trap guide
     steps:
     - Type the ion in “Ion species” (see “How to type a species”; negative ions need a negative trap voltage), choose its nuclear state and the charge.
     - Set the field {name:B}, the trap voltage {name:voltage} and the {name:d}.
     - Open “Advanced parameters and assumptions” for the starting point, the radii of the cyclotron and magnetron motions, the axial amplitude, the duration and the playback speed. The results groups (read-only) give the frequencies νc, ν₊, ν₋ and νz.
     - Switch the plot between top, side and 3D view; use {sel:[data-wb=pause]}, {sel:[data-wb=step]} and {sel:[data-wb=reset]} for the animation; record a video or save the plot.
   penning-sim:
-    title: How to use this tool
+    title: Penning simulation guide
     steps:
     - 'Watch the red ion: a fast small circle (modified cyclotron motion, ν₊) rides on a slow large circle (magnetron motion, ν₋). The right-hand view shows the axial oscillation.'
     - Change {sel:#zg-ratio}, {sel:#zg-rp}, {sel:#zg-rm} and {sel:#zg-az} with the sliders or by typing numbers; the radii are percentages of the display scale, not millimetres.
     - '{sel:#zg-convert} turns the magnetron motion into cyclotron motion (a π pulse of quadrupole excitation at νc). {sel:#zg-clear} erases the trail.'
     - Save a PNG, or choose the recording process and press {sel:#zg-sim-video} to save a short video.
   king:
-    title: How to use this tool
+    title: King plot guide
     steps:
     - 'Fill the table: one row per isotope pair, with the modified isotope shifts of two transitions (x and y) in GHz·u. The uncertainties σx, σy and the correlation ρ are optional, but give σx and σy on every row or on none.'
     - No data at hand? Load the example with the button under the table, or open the calcium builder (“Build the input from published masses and radii”) and press {sel:[data-king-build]}.
     - Press {sel:[data-sp-calculate]}. The text (read-only) gives slope, intercept and χ² of the straight-line fit, and the plot shows the points, the fit and its ±1σ band.
     - Save the figure or the numbers. The text form of the table is folded away under “Paste or edit as text”.
   laser-molasses:
-    title: How to use this tool
+    title: Laser cooling guide
     steps:
     - Choose the atom or ion in {name:species} (or type your own ion by hand).
     - Set the {name:delta} (negative values are red-detuned, which cools) and the {name:s0}. {name:n} is the size of the cloud.

@@ -33,5 +33,5 @@
     "ja" (dict "wiki" "ウィキペディア" "wikien" "英語版ウィキペディア" "baike" "百度百科" "close" "閉じる" "more" "参考")
 -}}
 <script type="application/json" id="zg-gloss-data" data-lang="{{ $k }}" data-labels="{{ index $L $k | default (index $L "en") | jsonify }}">{{ $list | jsonify | safeJS }}</script>
-<script src="{{ "js/glossary.js" | relURL }}" defer></script>
+<script src="{{ "js/glossary.js" | relURL }}?v={{ readFile "static/js/glossary.js" | sha256 }}" defer></script>
 {{- end -}}

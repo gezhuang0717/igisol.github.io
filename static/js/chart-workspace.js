@@ -108,7 +108,7 @@ const cycle=(el,d=1,skipMine=false)=>{
  return unavailable();
 };
 const toggle=s=>click(s);
-const scroll=s=>{const el=q(s);if(!el)return unavailable();if(el.tagName==="DETAILS")el.open=true;el.scrollIntoView({block:"start"});return true;};
+const scroll=s=>{const el=q(s);if(!el)return unavailable();if(el.closest(".nc-more"))el.closest(".nc-more").open=true;if(el.tagName==="DETAILS")el.open=true;el.scrollIntoView({block:"start"});return true;};
 const synthetic=k=>{canvas.dispatchEvent(new KeyboardEvent("keydown",{key:k,bubbles:true,cancelable:true}));return true;};
 function snapshot(kind){
  const s={evaluation:root.dataset.activeEvaluation||"2026",...(root.zgWorkspaceSnapshot?.(kind)||{}),models:[...root.querySelectorAll('[data-model-series]:checked')].map(e=>e.dataset.modelSeries),ame:!!q('[data-series=ame]')?.checked};
@@ -179,7 +179,11 @@ dialog.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.isComposing){e.pre
 dialog.addEventListener("cancel",e=>{e.preventDefault();closeDialog();});
 dialog.addEventListener("close",()=>{if(previous?.isConnected)previous.focus({preventScroll:true});});
 bar.append(workspaceLink(t('popout'),'chart'),workspaceLink(t('plot'),'plot'),btn(t("fullscreen"),full),btn(t("palette"),()=>palette()),btn(t("help"),()=>palette(true)),status,fallback,here,popupNotice);
-if(hotkeys){const extra=mk("p","A · L · K · B · V · 0–9 · + / − · ↑ ↓ ← → · F · W · X · Y · Shift+X · / · ?","nc-workspace-keys zg-small");extra.setAttribute("aria-label",aux[6]);bar.after(extra);}
+if(hotkeys){
+ const details=mk('details',null,'nc-key-guide'),summary=mk('summary',t('help')),list=mk('dl',null,'nc-workspace-keys');
+ for(const [key,id] of keys)list.append(mk('dt',pretty(key)),mk('dd',t(id)));
+ hotkeys.before(details);details.append(summary,hotkeys,list);
+}
 canvas.addEventListener("keydown",e=>{
  const k=keyOf(e);if(!k||old.has(k))return;
  const item=keys.find(pair=>pair[0]===k);

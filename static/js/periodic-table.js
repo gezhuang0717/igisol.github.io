@@ -108,6 +108,8 @@
       const size = S.cell || autoCell(), scale = opts.scheme === 'heat' ? P.heatScale(m, opts.heatKey || 'mass', opts.unit, S.log) : null;
       const g = h('div', {class: 'pt-grid', style: {'--pt-cell': size + 'px'}, role: 'group', 'aria-label': t('tab_table')});
       for (let c = 1; c <= 18; c++) g.append(h('span', {class: 'pt-axis', style: {gridRow: 1, gridColumn: c + 1}}, c));
+      for(const [period,range] of P.seriesMarkers||[])if(!m.elements.some(e=>e.row===period&&e.col===3))
+        g.append(h('span',{class:'pt-axis pt-series',style:{gridRow:period+1,gridColumn:4,fontSize:Math.max(7,Math.min(12,size/5.1))+'px'}},range));
       for (const [r, label] of [[2, 1], [3, 2], [4, 3], [5, 4], [6, 5], [7, 6], [8, 7], [10, '6*'], [11, '7*']]) g.append(h('span', {class: 'pt-axis', style: {gridRow: r, gridColumn: 1}}, label));
       for (const e of m.elements) {
         const base = opts.plain && !(opts.found && opts.found.has(e.sym)) ? {background: 'var(--zg-soft)', color: 'var(--zg-ink)', striped: false, dim: false}

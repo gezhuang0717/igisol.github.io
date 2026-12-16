@@ -620,3 +620,25 @@ html.dark .zg-cal-pop{background:#1c1c24;color:#e8e8ef}
   header #menu-wrapper li.group :is(a,button){min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
   header .zg-lang-menu{max-width:min(16rem,calc(100vw - 24px));overflow-wrap:anywhere}
 }
+
+/* Chart controls and periodic-table cards */
+.nc .nc-bar label,.nc .nc-plot-toolbar label,.nc .nc-prange-inputs label,.nc .nc-chain-controls label{
+ display:inline-flex;align-items:center;gap:.35rem;flex-wrap:wrap;max-width:100%;vertical-align:middle}
+.nc .nc-bar,.pt-root .pt-bar-row{align-items:center;row-gap:.45rem}
+.nc .nc-gesture-note{padding:.65rem .85rem;border:1px solid var(--zg-line,#98aabc66);border-inline-start:3px solid var(--zg-blue,#1971be);border-radius:.5rem;background:var(--zg-soft,#5588bb0c)}
+.nc .nc-workspace-keys{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.5rem 0}
+.nc .nc-workspace-keys dt{font-family:monospace;font-weight:650}
+.nc .nc-workspace-keys dd{margin:0}
+.pt-card .pt-big,.pt-card .pt-big.striped{box-sizing:border-box;display:grid;grid-template-rows:1rem 1.65rem;gap:.12rem;width:3.65rem;height:3.65rem;padding:.28rem .3rem;justify-content:stretch;align-content:center;justify-items:center;line-height:1}
+.pt-card .pt-big small{position:static;justify-self:start;align-self:center;font-size:.73rem;line-height:1}
+.pt-card .pt-big b{position:static;font-size:1.16rem;line-height:1.15;align-self:center}
+.pt-root .pt-series{display:flex;align-items:center;justify-content:center;border:1px dashed currentColor;border-radius:.28rem;letter-spacing:-.05em;line-height:1.1;white-space:normal;text-align:center;overflow-wrap:anywhere;min-width:0}
+@media(max-width:480px){
+ :is(.nc,.pt-root) :is(.zg-btn,select,input:not([type=hidden]):not([type=checkbox]):not([type=radio]),button:not(.pt-cell):not(.nc-pt-cell):not(.nc-lg)){min-height:40px;box-sizing:border-box}
+ :is(.nc,.pt-root) :is(input[type=checkbox],input[type=radio]){min-width:24px;min-height:24px;accent-color:var(--zg-blue,#1965ae)}
+ :is(.nc,.pt-root) label:has(input:is([type=checkbox],[type=radio])){min-height:40px}
+ .pt-root .pt-bar-row .pt-field:has(select),.pt-root .pt-bar-row .pt-search,.nc .nc-bar [name=nc-search]{flex:1 1 100%;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+ .pt-root .pt-field select,.nc .nc-bar select{min-width:0;max-width:100%;width:100%;box-sizing:border-box;font-size:16px}
+ .pt-root .pt-field:has(select){display:grid;grid-template-columns:minmax(0,1fr)}
+ .pt-root input.pt-search{font-size:16px;padding-inline:.6rem}
+}
