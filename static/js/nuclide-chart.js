@@ -139,7 +139,7 @@
   // Display-only switch: never change M, mass surfaces, covariance, or point coordinates.
   const precisionAPI=window.ZGAMEPrecision;
   let precisionTables=null, precisionRounded=false, precisionFailed=false;
-  let fullText='',roundedJob=null,wantsRounded=false;
+  let fullText='',roundedJob=null,wantsRounded=evaluationYear==='2026';
   const readPrecision=url=>fetch(url).then(r=>{if(!r.ok)throw Error('Official mass table unavailable');return r.text();});
   function requestPrecision(checked){
     wantsRounded=checked;
@@ -183,7 +183,7 @@
   function syncPrecisionControls(){
     ensureMainPrecisionControl();
     const available=!!precisionTables;
-    root.querySelectorAll('[data-nc-precision-toggle]').forEach(x=>{x.checked=precisionRounded||!!roundedJob&&wantsRounded;x.disabled=!available;});
+    root.querySelectorAll('[data-nc-precision-toggle]').forEach(x=>{x.checked=precisionRounded||(!precisionFailed&&wantsRounded);x.disabled=!available;});
     root.querySelectorAll('[data-nc-precision-label]').forEach(x=>{x.textContent=precisionLabelsUI[0];});
     const note=available?precisionLabelsUI[precisionRounded?2:1]+' · '+precisionLabelsUI[5]:
       precisionLabelsUI[evaluationYear!=='2026'||precisionFailed?3:4];
@@ -422,7 +422,7 @@
     return { v: r[3] - m[0], e:null, est: !!(r[5] || m[2]),
       uncertainty_model:'Cross-edition covariance unavailable; do not infer significance' };
   };
-  const DISPLAY={show:true,notation:'plusminus'};
+  const DISPLAY={show:true,notation:'parentheses'};
   const USER = { map: new Map(), column: "", rows: [], parsed: null, typed: null, studioApplied:null, byCoordinate:new Map(), selectedByCoordinate:new Map(), isomers:new Set(), resolved:new Set(), scale:"linear", get showUncertainty(){return DISPLAY.show;},set showUncertainty(v){DISPLAY.show=v!==false;},get uncertaintyNotation(){return DISPLAY.notation;},set uncertaintyNotation(v){DISPLAY.notation=v==='parentheses'?'parentheses':'plusminus';}, words:[] };  /* independent typed observable; mass adoption is explicit */
   let manualRange = null;  /* {lo, hi} set by the visitor; null = default */
   const rangeByQuantity=new Map(),classBeforeRange=new Map();  /* restore per-quantity manual bounds and prior class toggle */
@@ -1045,7 +1045,7 @@
     c.restore();
     if(c===g){cv.dataset.visibleCells=String(counts.cells);cv.dataset.visibleImportedOnly=String(counts.importOnly);cv.dataset.visibleEmptyLattice=String(counts.lattice);cv.dataset.visibleImported=String(counts.imported);cv.dataset.visibleBackground=String(counts.background);cv.dataset.visibleMissing=String(counts.missing);cv.dataset.backgroundBoxes=String(background);cv.dataset.missingBoxes=String(showMissing);cv.dataset.dripMaster=String(dripOn());cv.dataset.selectedDrips=[...ovl?.querySelectorAll('input[data-drip]:checked')||[]].map(b=>b.dataset.drip).join(',');cv.dataset.renderedDrips=dripOn()&&(src==='ame'||MOD[src])?[...ovl?.querySelectorAll('input[data-drip]:checked')||[]].map(b=>b.dataset.drip).filter(q=>dripLine(q).length>0).join(','):'';
       cv.dataset.chartLayerMode=foreground?"evaluated-foreground":src==="ame"?"evaluated-only":"pure-model";cv.dataset.renderedMassSource=src;cv.dataset.theoryOpacity=String(opacity);const slider=root.querySelector('[name=nc-cell-zoom]');if(slider)slider.value=String(Math.max(.15,Math.min(160,view.s)));chartProvenance();cv.dataset.renderedGeometry=[...ovl?.querySelectorAll('input[data-opt]:checked')||[]].map(b=>b.dataset.opt).join(',');}
-    [[hover, ink], [pin, "#e5484d"]].forEach(([r, col]) => { if (!r || sc > 1 && r === hover || !gateAllows(r[0],r[1]) || (mode==='mine'&&!USER.map.has(key(r[0],r[1]))&&(!background||!showMissing)) || (!showMissing&&chartCoverageClass(r)==='missing')) return; const [x, y] = P(r[0], r[1]); c.strokeStyle = col; c.lineWidth = 2 * sc; c.strokeRect(x - sc, y - sc, s + sc, s + sc); });
+    if(c===g) [[hover, ink], [pin, "#e5484d"]].forEach(([r, col]) => { if (!r || sc > 1 && r === hover || !gateAllows(r[0],r[1]) || (mode==='mine'&&!USER.map.has(key(r[0],r[1]))&&(!background||!showMissing)) || (!showMissing&&chartCoverageClass(r)==='missing')) return; const [x, y] = P(r[0], r[1]); c.strokeStyle = col; c.lineWidth = 2 * sc; c.strokeRect(x - sc, y - sc, s + sc, s + sc); });
     c.fillStyle = sc > 1 ? '#222' : ink; c.font = `${12 * sc}px system-ui`; c.textAlign = "left"; c.fillText("N →", Wd - 36 * sc, Hd - 8 * sc); c.fillText("Z ↑", 6 * sc, 14 * sc);
     drawChartAxes(c,v,Wd,Hd,sc);
     paintConLegend(c,Wd,Hd,sc);
@@ -2523,7 +2523,7 @@
   }
   root.querySelector("[data-nc=png]").onclick = () => X.png(requestedScale => {
     const o=document.createElement('canvas'),ctx=o.getContext('2d'),E=window.ZGChartExport;
-    const include=conLegendMode!=='hidden'&&!conLegendMode.startsWith('inside')&&root.querySelector('[name=nc-export-colorbar]')?.checked!==false;
+    const include=!conLegendMode.startsWith('inside')&&root.querySelector('[name=nc-export-colorbar]')?.checked!==false;
     const includeLines=root.querySelector('[name=nc-export-overlays]')?.checked!==false;
     const caption=conLegendHeader()+' · '+chartProvenance();
     const key=E?exportColorKey():{},overlays=exportOverlayKey();
@@ -2971,7 +2971,7 @@
       refreshImportDisplay(show,notation);return true;
     };
     const resetDisplay=root.querySelector('[data-nc-reset-display]');
-    if(resetDisplay)resetDisplay.onclick=()=>root.zgSetUncertaintyDisplay(true,'plusminus');
+    if(resetDisplay)resetDisplay.onclick=()=>root.zgSetUncertaintyDisplay(true,'parentheses');
     updateImportDisplay(DISPLAY.show,DISPLAY.notation);
     function inputError(e){delete status.dataset.mineReady;status.textContent=(T.error_prefix||'Check input: ')+(T['mine_error_'+e.message]||e.message);appendB.disabled=replaceB.disabled=true;}
     function columns(parsed,value=colS.value,sigma=sigmaS.value){
@@ -3423,6 +3423,15 @@
     }
   };
 
+  // Clear transient emphasis while retaining zoom, data gates and overlays.
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||e.isComposing||e.defaultPrevented||!root.isConnected||!root.getClientRects().length||!chartReady)return;
+    if(document.querySelector('dialog[open]')||(!root.contains(e.target)&&e.target!==document.body))return;
+    if(e.target.closest?.('[data-nc-studio],textarea,[contenteditable=true]'))return;
+    if(!pin&&!hover&&!isolate.size)return;
+    e.preventDefault();pin=null;hover=null;selectedState=null;search.value='';
+    isolate.clear();isolateMode='';memo.clear();showCard(null);drawLegend();draw();
+  });
   syncPrecisionControls();
   if(evaluationYear==='2026'&&precisionAPI&&root.dataset.massFull&&root.dataset.massRounded){
     readPrecision(root.dataset.massFull).then(f=>{

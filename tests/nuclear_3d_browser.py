@@ -177,7 +177,7 @@ with sync_playwright() as pw:
             root=page.locator("[data-nuclide-chart]")
             studio=root.locator("[data-nc-studio]")
             assert studio.count()==1
-            assert root.get_attribute("data-uncertainty-notation")=="plusminus"
+            assert root.get_attribute("data-uncertainty-notation")=="parentheses"
             page.wait_for_function("document.querySelector('[data-nuclide-chart]')?.dataset.massDisplayPrecision==='official-rounded'",timeout=90000)
             assert root.locator("[data-nc-precision-toggle]").first.is_checked()
             if not studio.evaluate('(e)=>e.open'):studio.locator('summary').first.click()
@@ -186,7 +186,7 @@ with sync_playwright() as pw:
             assert studio.evaluate('(e)=>e.open'),diagnostics(page)
             ready(page,source="ame")
             print('PASS Studio initial source',path,json.dumps(diagnostics(page),ensure_ascii=False),flush=True)
-            assert studio.locator("[data-studio=notation]").input_value()=="plusminus"
+            assert studio.locator("[data-studio=notation]").input_value()=="parentheses"
             assert studio.locator("[data-studio=showSigma]").is_checked()
             assert studio.locator("[data-studio=source]").input_value()=="ame"
             assert studio.locator("[data-studio=scientificExample]").input_value()==""
