@@ -834,7 +834,7 @@
     c.globalAlpha=.92;c.fillRect?.(0,height-22*sc,width,22*sc);c.fillRect?.(0,0,33*sc,height-22*sc);
     c.globalAlpha=1;c.fillStyle=sc>1||c.fillStyle==='#ffffff'?'#222':tickInk;
     c.textAlign='center';c.textBaseline='bottom';
-    for(const n of ticks.n){const x=v.x+(n+.5)*v.s;if(x<42*sc||x>width-36*sc)continue;
+    for(const n of ticks.n){const x=v.x+(n+.5)*v.s;if(x<42*sc||x>width-48*sc)continue;
       c.fillText(String(n),x,height-5*sc);}
     c.textAlign='right';c.textBaseline='middle';
     for(const z of ticks.z){const y=height-v.y-(z+.5)*v.s;if(y<24*sc||y>height-28*sc)continue;
@@ -1001,7 +1001,7 @@
       if(!CP.chartCellVisible({inside:true,selected:ok,dim:dimExcluded,mine:mode==='mine',hasImported,missing,background,showMissing}))continue;
       counts.cells++;if(r.importOnly)counts.importOnly++;if(hasImported)counts.imported++;if(mode==='mine'&&!hasImported)counts.background++;if(missing)counts.missing++;
       c.globalAlpha = chartLayerAlpha(ok,!!r.mo&&!hasImported,foreground,opacity);
-      const fill = r.mo && (mode === "decay" || MODES[mode].f) ? "#cbd5e1" : colour(r); c.fillStyle = fill; c.fillRect(x, y, s - (s > 3 ? sc : 0.3), s - (s > 3 ? sc : 0.3));
+      const fill = r.mo && (mode === "decay" || MODES[mode].f) ? "#cbd5e1" : colour(r); c.fillStyle = fill; const gap=Math.min(sc,s*0.16); c.fillRect(x+gap/2,y+gap/2,s-gap,s-gap);
       if(r.importOnly&&s>=4*sc){c.strokeStyle=darkHex(fill)?'#ffffff':'#1f2937';c.lineWidth=Math.min(sc,s*.15);c.setLineDash([2*sc,2*sc]);c.strokeRect(x+.5*sc,y+.5*sc,Math.max(0,s-2*sc),Math.max(0,s-2*sc));c.setLineDash([]);}
       // Isomer annotations are painted after ordinary cell labels.
       if(mode==='mine'&&ok&&s>=6*sc&&(USER.isomers.has(key(r[0],r[1]))||USER.resolved?.has(key(r[0],r[1])))){c.save();c.font='bold '+Math.min(11*sc,s*.45)+'px system-ui';c.fillStyle='#111827';c.strokeStyle='#ffffff';c.lineWidth=1.3*sc;c.textAlign='right';c.textBaseline='top';c.strokeText('☆',x+s-sc,y+sc);c.fillText('☆',x+s-sc,y+sc);c.restore();}
@@ -1038,8 +1038,11 @@
     if(c===g){cv.dataset.visibleCells=String(counts.cells);cv.dataset.visibleImportedOnly=String(counts.importOnly);cv.dataset.visibleEmptyLattice=String(counts.lattice);cv.dataset.visibleImported=String(counts.imported);cv.dataset.visibleBackground=String(counts.background);cv.dataset.visibleMissing=String(counts.missing);cv.dataset.backgroundBoxes=String(background);cv.dataset.missingBoxes=String(showMissing);cv.dataset.dripMaster=String(dripOn());cv.dataset.selectedDrips=[...ovl?.querySelectorAll('input[data-drip]:checked')||[]].map(b=>b.dataset.drip).join(',');cv.dataset.renderedDrips=dripOn()&&(src==='ame'||MOD[src])?[...ovl?.querySelectorAll('input[data-drip]:checked')||[]].map(b=>b.dataset.drip).filter(q=>dripLine(q).length>0).join(','):'';
       cv.dataset.chartLayerMode=foreground?"evaluated-foreground":src==="ame"?"evaluated-only":"pure-model";cv.dataset.renderedMassSource=src;cv.dataset.theoryOpacity=String(opacity);const slider=root.querySelector('[name=nc-cell-zoom]');if(slider)slider.value=String(Math.max(.15,Math.min(160,view.s)));chartProvenance();cv.dataset.renderedGeometry=[...ovl?.querySelectorAll('input[data-opt]:checked')||[]].map(b=>b.dataset.opt).join(',');}
     if(c===g) [[hover, ink], [pin, "#e5484d"]].forEach(([r, col]) => { if (!r || sc > 1 && r === hover || !gateAllows(r[0],r[1]) || (mode==='mine'&&!USER.map.has(key(r[0],r[1]))&&(!background||!showMissing)) || (!showMissing&&chartCoverageClass(r)==='missing')) return; const [x, y] = P(r[0], r[1]); c.strokeStyle = col; c.lineWidth = 2 * sc; c.strokeRect(x - sc, y - sc, s + sc, s + sc); });
-    c.fillStyle = sc > 1 ? '#222' : ink; c.font = `${12 * sc}px system-ui`; c.textAlign = "left"; c.fillText("N →", Wd - 36 * sc, Hd - 8 * sc); c.fillText("Z ↑", 6 * sc, 14 * sc);
     drawChartAxes(c,v,Wd,Hd,sc);
+    // Axis titles must be painted after the tick backgrounds on screen and in exports.
+    c.save();c.globalAlpha=1;c.fillStyle=sc>1?'#222':ink;c.font=(12*sc)+'px system-ui';
+    c.textAlign='right';c.textBaseline='bottom';c.fillText("N →",Wd-5*sc,Hd-5*sc);
+    c.textAlign='left';c.textBaseline='middle';c.fillText("Z ↑",5*sc,10*sc);c.restore();
     paintConLegend(c,Wd,Hd,sc);
     if(c===g){cv.dataset.conView=JSON.stringify(view);cv.dataset.conLegendMode=conLegendMode;cv.dataset.conLegendRect=JSON.stringify(conLegendRect);cv.dataset.conIsomerMarkers=String(counts.isomerMarkers);cv.dataset.conIsomerStates=String(counts.isomerStates);cv.dataset.conSelectedIsomerLines=JSON.stringify(selectedIsomerLines);}
   }
@@ -1264,7 +1267,18 @@
   }
   let chartFitted=true;
   const W = () => cv._cw, H = () => cv._ch;
-  function fit() { cancelAnimationFrame(anim); chartFitted=true;view = CP.coordinateGateFit(nzGate,allRows(), W(), H()); draw(); }
+  function fittedChartView(gate,data,w,h,numbered){
+    // Fit full cell edges inside the plot. The screen-space gutters also
+    // scale with the canvas when exporting, independently of cell size.
+    const left=numbered?45:6, bottom=numbered?30:6, top=8, right=8;
+    const v=CP.coordinateGateFit(gate,data,Math.max(1,w-left-right),Math.max(1,h-top-bottom));
+    return {s:v.s,x:v.x+left,y:v.y+bottom};
+  }
+  function fit() {
+    cancelAnimationFrame(anim); chartFitted=true;
+    view=fittedChartView(nzGate,allRows(),W(),H(),root.querySelector('[name=nc-axis-scale]')?.checked);
+    draw();
+  }
   function zoomTo(r, s = 34, done, immediate=false) {
     if(isoMark&&r[11]?.length&&['boxes','both'].includes(conIsomerStyle)&&s>=34)
       s=Math.max(s,Math.min(160,Math.max(156,34+21*r[11].length)));
@@ -2616,7 +2630,7 @@
   const zoomBy=f=>{if(!chartReady)return;cancelAnimationFrame(anim);chartFitted=false;view=chartZoomAt(view,view.s*f,W()/2,H()/2,H());draw();revealChart();};
   root.querySelector('[name=nc-cell-labels]')?.addEventListener('change',()=>draw());
   root.querySelector('[name=nc-dim-excluded]')?.addEventListener('change',()=>draw());
-  root.querySelector('[name=nc-axis-scale]')?.addEventListener('change',()=>draw());
+  root.querySelector('[name=nc-axis-scale]')?.addEventListener('change',()=>{if(chartFitted)fit();else draw();});
   const conZoomSlider=root.querySelector('[name=nc-cell-zoom]');if(conZoomSlider)conZoomSlider.max='160';
   conZoomSlider?.addEventListener('input',e=>{
     if(!chartReady)return;const scale=Number(e.target.value);
