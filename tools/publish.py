@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import html.parser
 import json
 import os
@@ -262,7 +263,11 @@ def inspect_public(g):
         rel = str(f.relative_to(PUBLIC))
         size = f.stat().st_size
         total += size
-        if f.suffix.lower() not in WEB_SUFFIXES:
+        if rel == "data/ame2026-covariance.bin":
+            # The only public binary matrix is the reviewed AMDC release.
+            if size != 7558646 or hashlib.sha256(f.read_bytes()).hexdigest() != "465f12dd11f09659f2816e78a13392f7d4eba9e94040a8194f5169e54e1525db":
+                bad.append(f"{rel}: unexpected AMDC covariance payload")
+        elif f.suffix.lower() not in WEB_SUFFIXES:
             bad.append(f"{rel}: unexpected file type")
         if FORBIDDEN_NAMES.search(rel) and not rel.endswith(".html"):
             bad.append(f"{rel}: source or private file name")
