@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-15T22:29:01+00:00",
+  "generated": "2026-12-16T07:27:38+00:00",
   "config": {
     "live_theme": "congo",
     "base_url": "https://gezhuang0717.github.io/igisol.github.io/",
@@ -5920,6 +5920,112 @@
     }
   ],
   "daily": [
+    {
+      "date": "2026-12-16",
+      "type": "preprint",
+      "title": "Are neutrinos their own antiparticles? The quest for neutrinoless double beta decay",
+      "summary": "Frank F. Deppisch — The Standard Model is astonishingly successful, yet incomplete. It cannot explain neutrino masses or the universe's matter-antimatter asymmetry. The search for neutrinoless double beta decay is our most promising path to unlock these mysteries. In probing…",
+      "url": "https://arxiv.org/abs/2612.24755v1",
+      "source": "arXiv — nuclear masses, Q-values & astrophysics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-15",
+      "arxiv": "2612.24755v1",
+      "collected_at": "2026-12-16",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-16",
+      "type": "news",
+      "title": "Filling a Vessel with Ultracold Neutrons",
+      "summary": "Author(s): Rachel Berkowitz A new facility’s first production run breaks the record for accumulating and storing the low-energy particles. [Physics 19, s152] Published Tue Dec 15, 2026",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.s152",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-15",
+      "collected_at": "2026-12-16",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-16",
+      "type": "news",
+      "title": "Real-time look at cable bacteria's wiring could inform future bioelectronics",
+      "summary": "From pacemakers and cochlear implants to implantable infusion pumps, modern medicine is equipped to treat illness using tools once seen only in science fiction. While equally groundbreaking and lifesaving, those devices are made with artificial materials—metals and plastics…",
+      "url": "https://phys.org/news/2026-12-real-cable-bacteria-wiring-future.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-15",
+      "collected_at": "2026-12-16",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-16",
+      "type": "news",
+      "title": "Team harnesses tiny chipmaking defects to build 4-bit memory cells",
+      "summary": "Tiny gaps once regarded as defects in semiconductor manufacturing could hold the key to storing more information in memory devices. An international team involving KAIST researchers has harnessed gaps in an oxide layer—a thin insulating layer that helps prevent current…",
+      "url": "https://phys.org/news/2026-12-team-harnesses-tiny-chipmaking-defects.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-15",
+      "collected_at": "2026-12-16",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-16",
+      "type": "news",
+      "title": "Light and mechanical activation work together to break ferrocene nanohoops",
+      "summary": "At the heart of new research from the University of Amsterdam is ferrocene, a molecule with a ferrous (Fe(II)) ion sandwiched between two cyclopentadienyl rings. It is a chemically robust, photostable molecule. However, when inserted in a polymer, ferrocene can rupture when the…",
+      "url": "https://phys.org/news/2026-12-mechanical-ferrocene-nanohoops.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-15",
+      "collected_at": "2026-12-16",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-16",
+      "type": "news",
+      "title": "Designing an acoustically intimate Shakespeare theater outdoors",
+      "summary": "Theater has a way of pulling the audience into the scene and creating a sense of intimacy that feels like an actor is talking directly to you, even if you're seated all the way across the room.",
+      "url": "https://phys.org/news/2026-12-acoustically-intimate-shakespeare-theater-outdoors.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-15",
+      "collected_at": "2026-12-16",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-16",
+      "type": "news",
+      "title": "How spotted lanternflies eject sticky honeydew",
+      "summary": "A study published in PNAS Nexus investigates the waste-launching capabilities of a notorious insect pest. Animals that subsist on plant sap take in a lot of fluid along with the nutrients they need, and the droplets of sweet, sticky waste fluid they excrete are known as…",
+      "url": "https://phys.org/news/2026-12-lanternflies-eject-sticky-honeydew.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-15",
+      "collected_at": "2026-12-16",
+      "verification_status": "feed-collected"
+    },
     {
       "date": "2026-12-15",
       "type": "news",
