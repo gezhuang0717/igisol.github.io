@@ -56,7 +56,7 @@
       editionStateNotice.setAttribute('data-nc-edition-reselect','');
       editionStateNotice.className='zg-small';
       const source=root.querySelector('.nc-evaluation-provenance');
-      if(source)source.after(editionStateNotice);else root.prepend(editionStateNotice);
+      const more=root.querySelector('.nc-more');if(more)more.before(editionStateNotice);else if(source)source.after(editionStateNotice);else root.prepend(editionStateNotice);
     }
     const label=messages[language.toLowerCase().split('-')[0]]||messages.en;
     editionStateNotice.textContent=label.replaceAll('{edition}',()=>edition).replaceAll('{name}',()=>name);
@@ -1720,8 +1720,8 @@
   pairControls.hidden=true;
   linked.onchange=()=>linkCurvature(!curvature(pq.value));
   compare.onchange=()=>plotChain();
-  sel.addEventListener('change',()=>linkCurvature(true));
-  pq.addEventListener('change',()=>linkCurvature(false));
+
+
   const palette=['#167d45','#b94e00','#0095a8','#7352bd','#96610b','#0d807b','#c54646','#525d76','#668100','#874d70','#566bba','#8b651f'];
   const labelStyles=new Map(),labelColors=['#b41c81','#008080','#d2691e','#6a5acd','#228b22','#dc143c','#4682b4'];
   const markerPairs=[['diamond','square'],['triangle','down'],['circle','hexagon'],['star','diamond'],['hexagon','triangle'],['square','star']];
@@ -2305,7 +2305,7 @@
     if(e.key==='+'||e.key==='=')zoomPlot(1/1.5);else if(e.key==='-')zoomPlot(1.5);else if(e.key==='Home')fitPlot();
     else if(e.key.startsWith('Arrow'))applyPlotView(CP.panExtent(plotDomain,e.key==='ArrowLeft'?-dx:e.key==='ArrowRight'?dx:0,e.key==='ArrowDown'?-dy:e.key==='ArrowUp'?dy:0));
   });
-  pq.onchange = () => { if (["beta2", "dmod"].includes(pq.value) && !Object.keys(MOD).length) loadModels().then(() => plotChain()); const au = EXPQ.includes(pq.value) && MODES[pq.value].aux; if (au && !AUX[au]) loadAux(au).then(() => plotChain()).catch(() => plotChain()); plotChain(); };
+  pq.onchange = () => { linkCurvature(false); if (["beta2", "dmod"].includes(pq.value) && !Object.keys(MOD).length) loadModels().then(() => plotChain()); const au = EXPQ.includes(pq.value) && MODES[pq.value].aux; if (au && !AUX[au]) loadAux(au).then(() => plotChain()).catch(() => plotChain()); plotChain(); };
   root.querySelectorAll(".nc-prange input, [name=nc-lines], [name=nc-gap-lines], [name=nc-import-lines], [name=nc-err], [name=nc-reference-ring], [name=nc-linemode], [name=nc-dodge], [name=nc-muteame], [name=nc-merge], [name=nc-legendsplit], [name=nc-show-isomer-me]").forEach(el => el.addEventListener("input", () => plotChain()));
   /* One choice that sets the options together: "publication" = revised curve in colour over a grey AME2020 line, markers offset, error bars, no reference ring. */
   chainInput('pubpreset')?.addEventListener('change',e=>{
@@ -2566,7 +2566,7 @@
     if (au && !AUX[au]) loadAux(au).then(refresh).catch(() => {});
     refresh();
   }
-  sel.onchange = changeColourMode;
+  sel.onchange = function(){changeColourMode();if(typeof linkCurvature==='function')linkCurvature(true);};
 
   /* ---- parity filters, hotkeys, isomer marks and the colour of empty cells ---- */
   {
