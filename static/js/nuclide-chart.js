@@ -1699,26 +1699,13 @@
   // underlying mass separate for filtering, input labels and CSV provenance.
   // Coordinate counts. Zero is the empty-shell boundary.
   const valenceDefs = {}, shells={Z:[2,8,20,28,50,82],N:[2,8,20,28,50,82,126]};
+  const shellKey='zg-shell-closures-v1';
+  const validEdges=l=>Array.isArray(l)&&l.length>0&&l.length<=350&&l.every((n,i)=>Number.isInteger(n)&&n>=1&&n<=350&&(!i||n>l[i-1]));
+  try{
+    const saved=JSON.parse(localStorage.getItem(shellKey));
+    if(validEdges(saved?.Z)&&validEdges(saved?.N))Object.assign(shells,{Z:saved.Z,N:saved.N});
+  }catch{}
   const shellLabel=k=>valenceDefs[k][0]+' ['+shells[k.startsWith('val_p')?'Z':'N'].join(',')+']';
-  const shellX=document.createElement('select');
-  shellX.setAttribute('aria-label','Chain X coordinate');
-  shellX.add(new Option('X · automatic',''));
-  const panels=[];
-  function shellPanel(parent){
-    const box=document.createElement('details');
-    box.innerHTML='<summary>Shell closures · Z / N</summary><label>Z <input size="22"></label> <label>N <input size="24"></label> <button type="button">Apply</button> <button type="button">Reset</button> <output></output><small> Closed = 0. Ties use particles. Above last closure only particles are defined. Folded X uses markers only.</small>';
-    const fields=[...box.querySelectorAll('input')],sync=()=>fields.forEach((f,i)=>f.value=shells[i?'N':'Z'].join(','));
-    panels.push(sync);sync();parent.append(box);
-    box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
-      const lists=i?[MAGIC.slice(0,-1),MAGIC.slice()]:fields.map(f=>f.value.trim().split(/[,，\s]+/).map(Number));
-      const msg=box.querySelector('output');
-      if(lists.some(l=>l.some((v,j)=>!Number.isInteger(v)||v<1||v>350||j&&v<=l[j-1]))){msg.textContent='Use increasing integers 1–350';return;}
-      [shells.Z,shells.N]=lists;panels.forEach(fn=>fn());msg.textContent='Applied';
-      for(const k in valenceDefs){PQ[k][0]=shellLabel(k);pq.querySelector('[value="'+k+'"]').textContent=PQ[k][0];}
-      plotChain();document.querySelector('[data-studio-action=refresh]')?.click();
-    });
-  }
-  window.ZGShells={shells,panel:shellPanel,count:(k,r)=>valenceDefs[k]?.[1]([r.Z,r.N]),label:shellLabel};
   for (const [axis,symbol,limit] of [[0,'Nₚ',82],[1,'Nₙ',126]]) {
     
     for(const [kind,label] of Object.entries({
@@ -1752,6 +1739,30 @@
     const f=formulaDefinitions[pq.value],box=root.querySelector('.nc-filter-formula');box.hidden=!f;
     box.textContent=f?(curvature(pq.value)?PQ[pq.value][0]:pq.value)+': '+f.formula+' · '+T.mf_neighbours+': '+offsets(f):'';
   }
+  const shellX=document.createElement('select');
+  shellX.setAttribute('aria-label','Chain X coordinate');
+  shellX.add(new Option('X · automatic',''));
+  const panels=[];
+  function shellPanel(parent){
+    const box=document.createElement('details');
+    box.innerHTML='<summary>Shell closures · Z / N</summary><label>Z <input size="22"></label> <label>N <input size="24"></label> <button type="button">Apply</button> <button type="button">Reset</button> <output></output><small> Closed = 0. Ties use particles. Above last closure only particles are defined. Folded X uses markers only.</small>';
+    const fields=[...box.querySelectorAll('input')],sync=()=>fields.forEach((f,i)=>f.value=shells[i?'N':'Z'].join(','));
+    panels.push(sync);sync();parent.append(box);
+    box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+      const lists=i?[MAGIC.slice(0,-1),MAGIC.slice()]:fields.map(f=>f.value.trim().split(/[,，\s]+/).map(Number));
+      const msg=box.querySelector('output');
+      if(!lists.every(validEdges)){msg.textContent='Use increasing integers 1–350';return;}
+      [shells.Z,shells.N]=lists;panels.forEach(fn=>fn());try{
+        if(i)localStorage.removeItem(shellKey);
+        else localStorage.setItem(shellKey,JSON.stringify(shells));
+        msg.textContent=i?'Defaults restored':'Saved in this browser';
+      }catch{msg.textContent='Applied for this page only. Browser storage unavailable.';}
+      for(const opt of document.querySelectorAll('select[data-studio=chainCoordinate] option'))if(valenceDefs[opt.value])opt.textContent=shellLabel(opt.value);
+      for(const k in valenceDefs){PQ[k][0]=shellLabel(k);pq.querySelector('[value="'+k+'"]').textContent=PQ[k][0];}
+      plotChain();document.querySelector('[data-studio-action=refresh]')?.click();
+    });
+  }
+  window.ZGShells={shells,panel:shellPanel,count:(k,r)=>valenceDefs[k]?.[1]([r.Z,r.N]),label:shellLabel};
   pq.innerHTML = window.ZGMassQuantityMenu.html(Object.fromEntries(Object.entries(PQ).map(([k,v])=>[k,v[0]])),T);
   const groupValence=document.createElement('optgroup');
   groupValence.label='Valence · closed = 0 · ties → particles';
@@ -1760,7 +1771,7 @@
     groupValence.append(new Option(shellLabel(key),key));shellX.add(new Option(label,key));
   }
   pq.append(groupValence);
-  pchain.after(shellX);shellPanel(pchain.closest('label')?.parentElement||pchain.parentElement);
+  (pchain.closest('label')||pchain).after(shellX);shellPanel(pchain.closest('label')?.parentElement||pchain.parentElement);
   shellX.onchange=()=>{for(const k of ['x0','x1'])chainInput(k).value='';plotChain();};
   pq.value = "s2n";
   const curvature=k=>k==='RN'||k==='RN_OES';
@@ -2122,7 +2133,7 @@
     legendSeries=[...new Map(legendPoints.map(p=>[p.styleKey,seriesMeta(p.series,p.labels)])).values()].sort((a,b)=>seriesRank(a)-seriesRank(b)||a.name.localeCompare(b.name));
     plotPts=CP.visibleLegendPoints(plotPts,hiddenLegend);
     modPts=CP.visibleLegendPoints(modPts,hiddenLegend);
-    plotPts.groups=[...new Set(plotPts.concat(modPts).map(p=>p.g))];
+    plotPts.foldedX=!!shellX.value;plotPts.groups=[...new Set(plotPts.concat(modPts).map(p=>p.g))];
     visibleSeries=legendSeries.filter(s=>!hiddenLegend.has(CP.legendKey(s.key)));
     markerControls();
     inputLegend=measured?measured.legend().filter(x=>plotPts.some(p=>['loaded','hybrid','loaded-isomer'].includes(p.series)&&Object.keys((p.dependencyValue||p.valueObj).terms||{}).some(id=>id.startsWith('loaded:'+x.id+':')))):[];
@@ -2138,7 +2149,7 @@
         residualPts.push({...p,y:d.v,e:model?a.e:d.e,...CP.residualStyle(d,a,model),valueObj:d,dependencyValue:d,unit:pq.value==='bea'?'keV/nucleon':'keV',panel:'residual',source:p.source+' − '+EDITION.ame});
       }
     }
-    root.querySelector('.nc-residual-panel').hidden=!chainInput('residual').checked;
+    root.querySelector('.nc-residual-panel').hidden=!!valenceDefs[pq.value]||!chainInput('residual').checked;
     const seriesFeedback=root.querySelector('[data-nc-series-feedback]');
     if(seriesFeedback){
       const zh=document.documentElement.lang.startsWith('zh'),messages=[];
@@ -2235,7 +2246,7 @@
     c.save(); c.beginPath(); c.rect(L,Tp,Wd-L-R,Hd-B-Tp); c.clip();
     const groups=plotPts.groups||[],multi=groups.length>1;
     const gcol=chainColor;
-    const showLine=!shellX.value&&chainInput('lines').checked,showErr=chainInput('err').checked;
+    const showLine=!plotPts.foldedX&&chainInput('lines').checked,showErr=chainInput('err').checked;
     const modeSetting=chainInput('linemode').value||'series',dodge=Math.max(0,Math.min(.4,Number(chainInput('dodge').value)||0)),shiftOf=series=>CP.seriesShift(series,dodge);   /* publication options: line mode and marker offset */
     drawBands(c,plotPts,px,py,sc);
     // Mixed calculations first, then the reference and new input centres.
@@ -2299,7 +2310,7 @@
     niceTicks(domain.x0,domain.x1,Math.max(2,Math.floor((width-L-R)/50))).filter(Number.isInteger).forEach(x=>c.fillText(x,px(x),height-B+15));
     c.font=st.titleSize+'px system-ui';c.fillText('Δ ('+(pq.value==='bea'?'keV/nucleon':'keV')+') = series − '+EDITION.ame,(L+width-R)/2,Math.max(12,st.titleSize+1));c.beginPath();c.moveTo(L,py(0));c.lineTo(width-R,py(0));c.stroke();
     c.save();c.beginPath();c.rect(L,top,width-L-R,height-B-top);c.clip();
-    const showLine=!shellX.value&&chainInput('lines').checked,showErr=chainInput('err').checked;
+    const showLine=!plotPts.foldedX&&chainInput('lines').checked,showErr=chainInput('err').checked;
     drawBands(c,residualPts,px,py);
     for(const s of visibleSeries.filter(s=>s.id!=='ame'))for(const group of plotPts.groups||[]){
       const ps=residualPts.filter(p=>inSeries(p,s)&&p.g===group);c.strokeStyle=s.color;c.fillStyle=s.color;c.setLineDash(s.shape==='model'?[5,3]:s.id==='hybrid'?[2,3]:[]);
@@ -2643,10 +2654,10 @@
     const applyLegend=(v,redraw=true)=>{if(v!=='hidden')conLastLegend=v;conLegendMode=v;legend.hidden=v==='hidden'||v.startsWith('inside');legend.style.display=legend.hidden?'none':v==='column'?'flex':'';legend.style.flexDirection=v==='column'?'column':'';legend.style.alignItems=v==='column'?'flex-start':'';conSave();if(redraw)draw();};
     const ls=makeSelect(conWords[0]+' (L)',conLegendModes.map((v,i)=>[v,conWords[i+1]]),conLegendMode,applyLegend);
     ls.name='nc-legend-layout';const reset=document.createElement('button');reset.type='button';reset.className='zg-btn zg-btn-ghost';reset.textContent=conWords[6];reset.dataset.nc='legend-reset';reset.onclick=()=>{conLegendPosition={...conDefaultPosition};conSave();draw();};tools.append(reset);
-    const isStyle=makeSelect(conWords[7]+' (I)',conStyles.map((v,i)=>[v,conWords[i+8]]),conIsomerStyle,v=>{conIsomerStyle=v;isoMark=true;if(isoC)isoC.checked=true;conSave();if(pin)zoomTo(pin,Math.max(view.s,34),undefined,true);else draw();});isStyle.name='nc-isomer-style';
+    const isStyle=makeSelect(conWords[7]+' (I)',[['off',({zh:'不显示',fi:'Älä näytä',ja:'表示しない',de:'Nicht anzeigen',fr:'Ne pas afficher'})[document.documentElement.lang.split('-')[0]]||'Not show'],...conStyles.map((v,i)=>[v,conWords[i+8]])],isoMark?conIsomerStyle:'off',v=>{isoMark=v!=='off';if(isoMark)conIsomerStyle=v;if(isoC)isoC.checked=isoMark;conSave();if(pin&&isoMark)zoomTo(pin,Math.max(view.s,34),undefined,true);else draw();});isStyle.name='nc-isomer-style';
     const isFields=makeSelect(conWords[12],conFields.map((v,i)=>[v,conWords[i+13]]),conIsomerFields,v=>{conIsomerFields=v;conSave();draw();});isFields.name='nc-isomer-fields';
     const note=document.createElement('small');note.textContent=conWords[17];tools.append(note);const clearClass=document.createElement('button');clearClass.type='button';clearClass.className='zg-btn zg-btn-ghost';clearClass.textContent=conWords[18];clearClass.dataset.nc='legend-clear-classes';clearClass.onclick=()=>{isolate.clear();isolateMode='';drawStats();draw();};tools.append(clearClass);legend.before(tools);
-    applyLegend(conLegendMode,false);if(isoC){isoC.checked=isoMark;isoC.onchange=()=>{isoMark=isoC.checked;conSave();if(pin&&isoMark)zoomTo(pin,Math.max(view.s,34),undefined,true);else draw();};}
+    applyLegend(conLegendMode,false);if(isoC){isoC.checked=isoMark;isoC.onchange=()=>{isoMark=isoC.checked;isStyle.value=isoMark?conIsomerStyle:'off';conSave();if(pin&&isoMark)zoomTo(pin,Math.max(view.s,34),undefined,true);else draw();};}
     if (emC) emC.oninput = () => { emptyColour = emC.value; memo.clear(); draw(); };
     cv.tabIndex = 0; cv.addEventListener("pointerdown", () => cv.focus({ preventScroll: true }));
     cv.addEventListener("keydown", e => {
@@ -2656,7 +2667,7 @@
       else if (k === "p") { zpar = CL.nextParity(zpar); if (zS) zS.value = zpar; refresh(); say("hk_zpar", T["par_" + zpar]); }
       else if (k === "n") { npar = CL.nextParity(npar); if (nS) nS.value = npar; refresh(); say("hk_npar", T["par_" + npar]); }
       else if (k === "l") { if(!e.repeat){ls.value=conLegendMode==="hidden"?conLastLegend:"hidden";applyLegend(ls.value);} }
-      else if (k === "i") { if(e.repeat)return;isoMark = !isoMark; if (isoC) isoC.checked = isoMark; conSave();draw(); say("hk_iso", onoff(isoMark)); }
+      else if (k === "i") { if(e.repeat)return;isoMark = !isoMark; if (isoC) isoC.checked = isoMark; isStyle.value=isoMark?conIsomerStyle:'off'; conSave();draw(); say("hk_iso", onoff(isoMark)); }
       else if (k === "d") { let i = sel.selectedIndex, n = sel.options.length; do { i = (i + 1) % n; } while (sel.options[i].value === "mine" && !USER.map.size && n > 1); sel.selectedIndex = i; sel.onchange(); say("hk_mode", sel.options[i].text); }
       else if (k === "g") { if(chartReady){pin = null; showCard(null); fit(); revealChart();} }
       else if (k === "s") search.focus();
