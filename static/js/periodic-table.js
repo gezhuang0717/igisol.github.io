@@ -321,7 +321,7 @@
       note(t('downloaded') + ': ' + filename);
     }
     const attempt = fn => { try { fn(); } catch (err) { note(t('dl_failed') + ': ' + err.message); } };
-    const dlBtn = (label, title, fn) => h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', title, onclick: () => attempt(fn)}, label);
+    const dlBtn = (label, title, fn) => h('button', {type: 'button', 'data-pdf-ready':label==='PNG'?'true':null, class: 'zg-btn zg-btn-ghost', title, onclick: () => attempt(fn)}, label);
     const stamp = () => `${S.lang}`;
     function cellData(e, snap) { // style, texts and layout of one cell for the export (cell edge 48 logical px)
       const st = P.cellStyle(m, e, snap.scheme, {key: snap.heatKey || 'mass', unit: snap.unit, scale: snap.scale, highlight: snap.hl}), nameTxt = snap.full ? P.displayName(e, snap.nameLang || S.lang) : '';
@@ -441,14 +441,14 @@
       if (keyG) clone.append(keyG);
       return {text: new XMLSerializer().serializeToString(clone), w: vb.width, h: vb.height + extra};
     }
-    function svgPng(svg, scale, filename) { // chart -> PNG with (viewBox width x scale) pixels
+    function svgPng(svg, scale, filename, pdf=false) { // chart -> PNG with (viewBox width x scale) pixels
       const {text, w, h: hh} = inlineSvg(svg, S.exKey), img = new Image();
-      img.onload = () => { const cv = document.createElement('canvas'); cv.width = Math.round(w * scale); cv.height = Math.round(hh * scale); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); cv.toBlob(b => (b ? download(b, filename) : note(t('dl_failed'))), 'image/png'); };
+      img.onload = () => { const cv = document.createElement('canvas'); cv.width = Math.round(w * scale); cv.height = Math.round(hh * scale); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); if(pdf){window.zgExport.pdf(cv,filename);return;} cv.toBlob(b => (b ? download(b, filename) : note(t('dl_failed'))), 'image/png'); };
       img.onerror = () => note(t('dl_failed'));
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text);
     }
     const scaleSelect = after => select(t('image_scale'), S.imgScale, [1, 2, 3, 4, 6, 8].map(x => [x, x + '×']), v => { S.imgScale = Number(v); if (after) after(); });
-    const chartButtons = (svg, stem) => [scaleSelect(), svg.getAttribute('data-key') ? check(t('ex_key'), S.exKey, v => { S.exKey = v; }) : null, dlBtn('PNG', 'PNG', () => svgPng(svg, S.imgScale, `${stem}-${stamp()}.png`)), dlBtn('SVG', 'SVG', () => download(new Blob([inlineSvg(svg, S.exKey).text], {type: 'image/svg+xml'}), `${stem}-${stamp()}.svg`))];
+    const chartButtons = (svg, stem) => [scaleSelect(), svg.getAttribute('data-key') ? check(t('ex_key'), S.exKey, v => { S.exKey = v; }) : null, dlBtn('PNG', 'PNG', () => svgPng(svg, S.imgScale, `${stem}-${stamp()}.png`)), window.zgExport?.pdf ? dlBtn('PDF', 'PDF', () => svgPng(svg,S.imgScale,stem,true)) : null, dlBtn('SVG', 'SVG', () => download(new Blob([inlineSvg(svg, S.exKey).text], {type: 'image/svg+xml'}), `${stem}-${stamp()}.svg`))];
     const csvDownload = (rows, stem, comments = []) => download(new Blob(['﻿' + P.toCsv(rows, comments)], {type: 'text/csv;charset=utf-8'}), `${stem}-${stamp()}.csv`);
     // Description lines for the colour columns of the CSV: scheme, its explanation and the colour of every class.
     function colourNotes(snap) {
@@ -543,6 +543,7 @@
           compareBox(),
           h('div', {class: 'pt-bar-row pt-export'}, scaleSelect(updateSize), sizeLabel,
             dlBtn('PNG', t('image_scale'), () => tableCanvas({...S.snap,sel:'',mark:''}, S.imgScale, S.exKey).toBlob(b => (b ? download(b, `periodic-table-${S.scheme}-${stamp()}.png`) : note(t('dl_failed'))), 'image/png')),
+            window.zgExport?.pdf ? dlBtn('PDF','PDF',()=>window.zgExport.pdf(tableCanvas({...S.snap,sel:'',mark:''},S.imgScale,S.exKey),'periodic-table-'+S.scheme)) : null,
             dlBtn('SVG', 'SVG', () => download(new Blob([tableSvg({...S.snap,sel:'',mark:''}, S.exKey)], {type: 'image/svg+xml'}), `periodic-table-${S.scheme}-${stamp()}.svg`)),
             dlBtn('CSV', 'CSV', tableCsv)),
           h('div', {class: 'pt-bar-row pt-export'}, check(t('ex_key'), S.exKey, v => { S.exKey = v; updateSize(); }), check(t('ex_csv_desc'), S.exCsvDesc, v => { S.exCsvDesc = v; }), check(t('ex_csv_col'), S.exCsvColour, v => { S.exCsvColour = v; })),
