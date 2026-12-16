@@ -3227,7 +3227,17 @@
 
 
   /* 3D Studio adapter — read-only snapshot of existing edition-locked surfaces. */
-  root.zgNuclearStudio={
+  // Coordinate-only grids are separate from all evaluated sources.
+  const shellCases=[];
+  for(const a of ['N','Z']){
+    const standard=a==='N'?[2,8,20,28,50,82,126]:[2,8,20,28,50,82];
+    const centres=a==='N'?{2:2,8:8,14:8,16:10,20:14,28:20,32:20,34:22,40:28,50:38,64:48,82:60,100:70,126:82,184:114}:{2:2,8:8,14:16,16:18,20:24,28:32,32:40,34:44,40:50,50:66,64:88,82:126,100:154};
+    for(const [k,f] of Object.entries(centres)){
+      const c=Number(k),candidate=!standard.includes(c);
+      shellCases.push({a,c,f,candidate,id:'geometry_'+a+c,label:'Geometry · '+a+' = '+c+(candidate?' · hypothesis':'')});
+    }
+  }
+  root.zgNuclearStudio={shellCases,
     baseSources(){
       return [{id:'ame',label:EDITION.ame+' / '+EDITION.nubase+' ground states'},
         {id:'states',label:EDITION.nubase+' nuclear-state catalogue'},
@@ -3235,7 +3245,7 @@
         {id:'loaded',label:'Loaded experimental mass measurements'},
         {id:'mine',label:'Chart My Data — '+(USER.studioApplied?.parsed?.rows?.length||0)+' applied records'},
         {id:'chain',label:'Current chain plot — plotted values'},
-        {id:'residual',label:'Current chain plot — residuals'}];
+        {id:'residual',label:'Current chain plot — residuals'},...shellCases];
     },
     myDataStatus(){return {rows:USER.studioApplied?.parsed?.rows?.length||0,label:USER.studioApplied?.typed?.label||'',errors:USER.studioApplied?.parsed?.errors?.length||0};},
     async sources(){
@@ -3245,6 +3255,8 @@
     },
     columns(source){
       const ids=[{key:'Z',label:'Z',unit:''},{key:'N',label:'N',unit:''},{key:'A',label:'A',unit:''}];
+      const grid=shellCases.find(o=>o.id===source);
+      if(grid)return ids.concat([{key:'radius',label:'Distance to '+grid.a+'='+grid.c+' at '+(grid.a==='N'?'Z':'N')+'='+grid.f,unit:'count'},{key:'offset',label:grid.a+' − '+grid.c,unit:'count'}]);
       const qcols=keys=>keys.filter(k=>PQ[k]).map(k=>({key:k,label:PQ[k][0],unit:PQ[k][2]}));
       const mass=[{key:'me',label:'ME',unit:'MeV'},{key:'dme',label:'σ(ME)',unit:'keV'},{key:'relmass',label:'σ(M)/M',unit:''}];
       if(source==='mine')return window.ZGNuclearStudioWorkspace.chartInputColumns(USER.studioApplied);
@@ -3269,6 +3281,16 @@
         const values=Object.create(null);for(const k of requested)values[k]=k==='Z'?D(z,0):k==='N'?D(n,0):k==='A'?D(z+n,0):read(k);
         out.push({id,Z:z,N:n,A:z+n,label,state,source:origin,reference,values,...meta});
       };
+      const grid=shellCases.find(o=>o.id===source);
+      if(grid){
+        const {a,c,f}=grid;
+        for(let i=-8;i<=8;i++)for(let j=-8;j<=8;j++){
+          const z=a==='Z'?c+i:f+j,n=a==='N'?c+i:f+j;
+          if(z<1||n<0||!gateAllows(z,n))continue;
+          push(source+'_'+z+'_'+n,z,n,'Z='+z+' N='+n,'coordinate','Coordinate grid only',k=>D(k==='offset'?i:Math.hypot(i,j),0,false,false,'Analytical coordinate only'));
+        }
+        return {columns:cols,rows:out,source,edition:'Coordinate geometry only',precision:'full',availability:'No measured masses',notes:[]};
+      }
       const life=s=>{
         const q=s?.half_life;if(!q||!(q.seconds>0)||q.qualifier)return null;
         const sigma=Number.isFinite(q.uncertainty)&&q.uncertainty>=0&&!q.uncertainty_qualifier&&q.value>0?q.uncertainty*(q.seconds/q.value):null;

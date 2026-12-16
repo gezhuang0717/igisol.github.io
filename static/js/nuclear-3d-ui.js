@@ -317,6 +317,56 @@ const button=(name,label,where,fn)=>{const b=mk('button',{type:'button',class:'z
  };return b;};
 const section=(label,open=false)=>{const d=mk('details',{class:'ns-controls'});d.open=open;const g=mk('div',{class:'ns-grid'});d.append(mk('summary',{text:label}),g);content.append(d);return g;};
 const bar=mk('div',{class:'ns-bar'});content.append(bar);window.ZGShells?.panel(content);
+function shellGallery(){
+ const items=api.shellCases;if(!items)return;
+ const box=mk('details',{class:'ns-controls'});box.dataset.shellGallery='';
+ box.style.cssText='padding:.65rem 1rem;margin:.5rem 0;border-radius:12px;border:1px solid #4698aa77;background:linear-gradient(115deg,#109d9b10,#617fe41a)';
+ box.append(mk('summary',{text:'Shell explorer · 3D / 2D / chains'}));
+ const row=mk('div',{class:'ns-bar'});box.append(row);
+ function picker(name,pairs){
+  const lab=mk('label',{text:name+' '}),s=mk('select',{'aria-label':name});
+  for(const [k,t] of pairs)s.add(new Option(t,k));lab.append(s);row.append(lab);return s;
+ }
+ const pick=picker('Closure',items.map(o=>[o.id,o.a+' = '+o.c+(o.candidate?' · hypothesis':' · standard')]));
+ const kind=picker('Quantity',[['gap','Two-nucleon gap'],['sep','Two-nucleon separation'],['pair','Three-point pairing'],['RN','R(N)'],['RN_OES','R(N) · OES'],['bea','Binding energy / A'],['radius','Geometry · distance to centre'],['offset','Geometry · signed offset']]);
+ const view=picker('Example view',[['surface','3D surface'],['hist3d','3D columns'],['stems','3D stems'],['heat-value','2D map'],['project','3D + side projections'],['xz','N projection'],['yz','Z projection'],['chain','Single chain'],['family','Three chains'],['fold','Valence X · markers']]);
+ const go=mk('button',{type:'button',class:'zg-btn',text:'Plot example'}),note=mk('p',{'aria-live':'polite',class:'zg-small'});
+ row.append(go);box.append(note);content.append(box);
+ const current=()=>items.find(o=>o.id===pick.value);
+ function explain(){
+  const {a,c,f,candidate}=current(),b=a==='N'?'Z':'N';
+  note.textContent=(candidate?'Hypothesis':'Standard reference')+' · '+a+' = '+c+' · '+b+' ≈ '+f+'. '+(kind.value==='radius'?'Euclidean distance in (N,Z) counts from the selected centre. No mass data.':kind.value==='offset'?'Signed coordinate '+a+' − '+c+'. No mass data.':'Uses available evaluation rows, including flagged estimates. A gap alone does not establish a closure.')+' Display settings change. Saved closures stay unchanged.';
+ }
+ pick.value='geometry_N50';pick.onchange=()=>{kind.value=current().c===184?'radius':'gap';explain()};kind.onchange=view.onchange=explain;explain();
+ go.onclick=async()=>{
+  if(loading||!ready){note.textContent='Wait for the current dataset to finish loading.';return;}
+  go.disabled=true;
+  try{
+   const {a,c,f,id}=current(),n=a==='N',b=n?'Z':'N',layout=view.value,chain=['chain','family','fold'].includes(layout);
+   const geo=['radius','offset'].includes(kind.value),q=geo?kind.value:kind.value==='gap'?(n?'d2n':'d2p'):kind.value==='sep'?(n?'s2n':'s2p'):kind.value==='pair'?(n?'d3n':'d3p'):kind.value;
+   if(!n&&['RN','RN_OES'].includes(q)){note.textContent='Select a neutron closure for R(N).';return;}
+   if(!geo&&c===184){note.textContent='No evaluated N = 184 example. Choose geometry to explore the proposed coordinate.';return;}
+   if(layout==='fold'&&(geo||!window.ZGShells.shells[a].includes(c))){note.textContent='For valence X use a mass quantity and apply '+a+' = '+c+' in Shell closures first.';return;}
+   const source=geo?id:'ame';
+   set('workspaceMode',chain?'chain1d':'studio3d');set('examplePreset','');set('scientificExample','');setGuide(null,null);
+   resetStyle();clearFilters();set('multi',false);for(const x of overlayKeys)set('ov-'+x[0],false);
+   set('source',source);await changeSource(true,false);if(dataset?.selectionId!==source)throw Error('Source unavailable');
+   const setAll=o=>Object.entries(o).forEach(([k,x])=>set(k,x));
+   const N=n?c:f,Z=n?f:c;
+   setAll({x:'N',y:'Z',z:q,colour:'',sizecol:'',xmin:Math.max(0,N-8),xmax:N+8,ymin:Math.max(1,Z-8),ymax:Z+8,rangeX:true,rangeY:true,mode:chain||['xz','yz','project'].includes(layout)?'scatter':layout,plane:['xz','yz'].includes(layout)?layout:layout==='heat-value'?'xy':'3d',histMetric:'value',binMode:'unit',palette:'coolwarm',magicGuides:true,magicPoints:true,magicN:true,magicZ:true,sideBasis:'axes',sideMode:'scatter','side-xz':layout==='project','side-yz':layout==='project','side-xy':layout==='project',equalNuclear:true,zAspect:.7,barWidth:.84});
+   if(chain){
+    setAll(chainDefaults);hiddenChainSeries.clear();fitChain();set('chainType',n?'isotope':'isotone');syncChainType();
+    setAll({chainQuantity:q,chainColour:'',chainCoordinate:layout==='fold'?(n?'val_n_signed':'val_p_signed'):a,['chainFixed'+b]:f,['chainExtra'+b]:layout==='family'?[Math.max(1,f-2),f+2].join(','):'',chainXMin:Math.max(0,c-10),chainXMax:c+10,chainConnect:true,chainGaps:false,chainRangeX:layout!=='fold'});
+   }
+   syncWorkspaceUI();syncLayout();await refresh();explain();
+   if(host.dataset.studioState==='error')throw Error(host.dataset.studioError||'Plot unavailable');
+   note.textContent+=' See the plot status for the current row count and any exclusions.';
+   if(root.zgGetCoordinateGate?.()?.enabled)note.textContent+=' Shared N/Z gate active.';
+  }catch(e){note.textContent=e.message;}finally{go.disabled=false;}
+ };
+}
+shellGallery();
+
 const status=mk('p',{class:'ns-status zg-small',role:'status','aria-live':'polite'});content.append(status);
 const sourceInfo=mk('p',{class:'zg-small zg-muted'});content.append(sourceInfo);
 const values=()=>control.source?.value||'ame';

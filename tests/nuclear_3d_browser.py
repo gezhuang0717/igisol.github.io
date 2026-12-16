@@ -489,6 +489,8 @@ with sync_playwright() as pw:
             loc("bar-xy").check();loc("wall-mark-yz").check();loc("side-mode-xz").select_option("inherit")
             print("PASS Studio saved figure options, independent per-plane controls, publication SVG and touch/keyboard controls",path,flush=True)
             # Overall coordinate gate: exact inclusive selection, three reversible cycles.
+            if path=="CoN_PT/" and not root.locator(".nc-more").evaluate("e=>e.open"):
+                root.locator(".nc-more > summary").click()
             gate=root.locator("[name=nc-nz-gate]")
             canvas=root.locator("canvas.nc-canvas")
             assert not gate.is_checked()
