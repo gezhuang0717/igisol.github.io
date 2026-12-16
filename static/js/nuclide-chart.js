@@ -512,7 +512,7 @@
   };
   for(const [name,q]of Object.entries(reactionDefinitions))MODES[name]={label:q.label,v:r=>mv(D(r)[name]),lo:-40,hi:40,u:'MeV',div:true};
   const extraFilters=window.ZGMassSurface.filters;
-  const filterLabel=(name,f)=>name+' · '+T['mf_'+f.kind];
+  const filterLabel=(name,f)=>f.label||name+' · '+T['mf_'+f.kind];
   for(const [name,f]of Object.entries(extraFilters))MODES[name]={label:filterLabel(name,f),v:r=>mv(D(r)[name]),lo:-3,hi:3,u:'MeV',div:true};
   const FILTERS = {
     all: [T.fl_all, () => true], missing: [T.fl_missing,r=>r[3]==null], unknown_unc: [T.fl_unknown_unc,r=>r[4]==null], known_unc: [T.fl_known_unc,r=>r[3]!=null&&r[4]!=null], state_hash: [T.fl_state_hash,r=>catalog && (catalog.groups.get(r[2].toLowerCase()+(r[0]+r[1]))||[]).some(s=>s.excitation.value_extrapolated)], meas: [T.fl_meas, r => r[3] != null && !r[5]], extr: [T.fl_extr, r => !!r[5]],
@@ -853,7 +853,7 @@
     return name+(square?' ['+u+']':' ('+u+')');
   }
   function conLegendHeader(){const m=MODES[mode],u=m.rng&&classOn&&classState?.mode===mode?rngUnit(m):conUnit(m);return unitCaption(mode==='mine'&&USER.typed?USER.typed.label||T.m_mine:m.label,u);}
-  function syncConLegend(){let title=legend.querySelector('.nc-con-title');if(!title){title=document.createElement('span');title.className='nc-con-title';title.style.fontWeight='600';legend.prepend(title);}const label=conLegendHeader();if(title.textContent!==label)title.textContent=label;}
+  function syncConLegend(){let title=legend.querySelector('.nc-con-title');if(!title){title=document.createElement('span');title.className='nc-con-title';title.style.fontWeight='600';legend.prepend(title);}title.classList.toggle('nc-mine-unit-legend',mode==='mine'&&!!USER.typed);const label=conLegendHeader();if(title.textContent!==label)title.textContent=label;}
   function conHalfLife(state,fallback=''){
     const q=state?.half_life;
     if(!q)return String(fallback||'?');

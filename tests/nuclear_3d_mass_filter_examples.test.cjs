@@ -1,10 +1,12 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const C=require('../static/js/nuclear-3d-core.js'),W=require('../static/js/nuclear-studio-workspace.js'),U=require('../static/js/chart-user-data.js'),T=require('../static/js/chart-typed-data.js');
 const folder=path.join(__dirname,'../static/data/examples/nudat3'),read=n=>fs.readFileSync(path.join(folder,n),'utf8'),manifest=JSON.parse(read('mass-filter-recipes.json')),cfg=JSON.parse(read('scientific-presets.json')),g=JSON.parse(read('example-guides.json'));
-test('one AME2026-first preset per engine mass quantity, plus NUBASE half-life',()=>{
+test('one static or live preset per engine mass quantity, plus NUBASE half-life',()=>{
  assert.equal(cfg.presets.length,58);
  assert.equal(manifest.coverage.mass_columns,40);
- assert.deepEqual(Object.keys(manifest.coverage.quantity_to_preset).filter(k=>k!=='half_life').sort(),Object.keys(W.quantities).sort());
+ assert.deepEqual(Object.keys(W.liveCurvature),['RN','RN_OES']);
+ assert.deepEqual([...Object.keys(manifest.coverage.quantity_to_preset).filter(k=>k!=='half_life'),...Object.keys(W.liveCurvature)].sort(),Object.keys(W.quantities).sort());
+ for(const key of Object.keys(W.liveCurvature))assert.equal(W.liveCurvature[key].z,key);
  for(const [q,id] of Object.entries(manifest.coverage.quantity_to_preset)){
   const p=cfg.presets.find(x=>x.id===id);assert.ok(p,q);assert.ok(g.scientific[id]?.hint?.en&&g.scientific[id]?.hint?.zh,q);assert.ok(/^AME2026_|^NUBASE2026_/.test(p.file),q);
  }

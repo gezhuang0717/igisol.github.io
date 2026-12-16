@@ -4,6 +4,9 @@
   const P=host.ZGPhysics || (typeof require==='function' ? require('./physics.js') : null);
   const evaluatedAdapter=host.ZGAMEEvaluated || (typeof require==='function' ? require('./ame-evaluated.js') : null);
   // Coefficients of atomic ME(Z+dz,N+dn), in keV. Linear nucleon/electron terms cancel.
+  // Three adjacent S2n values require five contiguous masses. M(N-1)
+  // cancels exactly, including its uncertainty. Keep it as a continuity check.
+  const curvature=[[0,-3,-.5],[0,-2,1],[0,0,-1],[0,1,.5]];
   const filters={
     D1nS1n:{kind:'gap',formula:'Sₙ(Z,N) − Sₙ(Z,N+1)',terms:[[0,-1,1],[0,0,-2],[0,1,1]]},
     D1pS1p:{kind:'gap',formula:'Sₚ(Z,N) − Sₚ(Z+1,N)',terms:[[-1,0,1],[0,0,-2],[1,0,1]]},
@@ -14,6 +17,8 @@
     D1pS2n:{kind:'pn',formula:'½[S₂ₙ(Z,N) − S₂ₙ(Z−1,N)]',terms:[[0,0,-.5],[0,-2,.5],[-1,0,.5],[-1,-2,-.5]]},
     D2pS1n:{kind:'pn',formula:'½[Sₙ(Z,N) − Sₙ(Z−2,N)]',terms:[[0,0,-.5],[0,-1,.5],[-2,0,.5],[-2,-1,-.5]]},
     Gplus:{kind:'third',formula:'δ₂ₙ(Z,N) − δ₂ₙ(Z,N+2)',terms:[[0,-2,1],[0,0,-3],[0,2,3],[0,4,-1]]},
+    RN:{kind:'third',label:'R_N · S₂ₙ local curvature',formula:'R_N = S₂ₙ(Z,N) − ½[S₂ₙ(Z,N−1) + S₂ₙ(Z,N+1)]',terms:curvature},
+    RN_OES:{kind:'third',label:'R_N^OES · (−1)ᴺ R_N',formula:'R_N^OES = (−1)ᴺ R_N',terms:curvature,neutronParity:true},
     Gsym:{kind:'fourth',formula:'½[2δ₂ₙ(Z,N) − δ₂ₙ(Z,N−2) − δ₂ₙ(Z,N+2)]',terms:[[0,-4,-.5],[0,-2,2],[0,0,-3],[0,2,2],[0,4,-.5]]},
   };
   function create(getter, constants, beta=()=>null, evaluated=null) {
@@ -53,7 +58,11 @@
     out.d5n = P.pairingIndicator(get, Z, N, "N", 5);
     out.d5p = P.pairingIndicator(get, Z, N, "Z", 5);
     out.d2p = comb([1, get(Z - 2, N)], [-2, m], [1, get(Z + 2, N)]);   /* δ2p = S2p(Z) − S2p(Z+2) */
-    for(const [name,{terms}] of Object.entries(filters))out[name]=comb(...terms.map(([dz,dn,c])=>[c,get(Z+dz,N+dn)]));
+    for(const [name,{terms,neutronParity}] of Object.entries(filters)){
+      if(terms===curvature&&!Number.isFinite(get(Z,N-1)?.v)){out[name]=null;continue;}
+      const sign=neutronParity && N%2!==0 ? -1 : 1;
+      out[name]=comb(...terms.map(([dz,dn,c])=>[sign*c,get(Z+dz,N+dn)]));
+    }
     /* proton–neutron interaction δVpn (Zhang et al. 1989; Cakirli & Casten 2005) from binding energies B = Z·ME(¹H) + N·ME(n) − ME */
     const B = (z, n) => comb([z, MEH], [n, MEn], [-1, get(z, n)]);
     const ze = Z % 2 === 0, ne = N % 2 === 0;

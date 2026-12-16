@@ -1,7 +1,7 @@
 /* Explicit observable adapter. Parsing identities never implies a mass measurement. */
 (function(host){
   'use strict';
-  const energy=['me','be','sn','s2n','sp','s2p','qbm','qec','qa','d2n','d2p','d3n','d3p','d5n','d5p','vpn','wig','q2bm','q2ec','qecbp','q2bp','q4bm','qep','qbmn','qda','qpa','qna','D1nS1n','D1pS1p','D1nS2n','D1pS2p','D2pS2n','D1pS1n','D1pS2n','D2pS1n','Gplus','Gsym'];
+  const energy=['me','be','sn','s2n','sp','s2p','qbm','qec','qa','d2n','d2p','d3n','d3p','d5n','d5p','vpn','wig','q2bm','q2ec','qecbp','q2bp','q4bm','qep','qbmn','qda','qpa','qna','D1nS1n','D1pS1p','D1nS2n','D1pS2p','D2pS2n','D1pS1n','D1pS2n','D2pS1n','Gplus','Gsym','RN','RN_OES'];
   const specs=Object.fromEntries(energy.map(k=>[k,{unit:'MeV',units:{MeV:1,keV:.001,eV:.000001}}]));
   Object.assign(specs,{
     bea:{unit:'MeV/nucleon',units:{'MeV/nucleon':1,'keV/nucleon':.001}},

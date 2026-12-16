@@ -344,6 +344,17 @@ function formatD(d,descriptor='',detailed=false){
 }
 select('source',t(0),[['ame','AME / NUBASE']], 'ame',bar);
 button('refresh',t(1),bar,()=>changeSource(false));
+for(const {z,label} of Object.values(W.liveCurvature||{})){
+ button('map-'+z,'AME · '+label,bar,async()=>{
+  if(!ready||loading)return;
+  resetExampleSelections();set('source','ame');set('workspaceMode','studio3d');syncWorkspaceUI();
+  await changeSource(true,false);
+  if(values()!=='ame'||!dataset?.columns.some(c=>c.key===z))return;
+  clearFilters();resetColourConfig();
+  for(const [k,val] of Object.entries({x:'N',y:'Z',z,colour:'',xscale:'linear',yscale:'linear',zscale:'linear',mode:'heat-value',plane:'xy',binMode:'unit',equalNuclear:true,palette:'coolwarm',classMethod:'zero'}))set(k,val);
+  applyColourConfig(false);syncModeControls();await refresh();
+ });
+}
 button('reset-view',t(18),bar,()=>{resetCameras();scheduleRender();});
 button('reset-filters',t(19),bar,()=>{clearFilters();resetChainDataWindows();requestRefresh();});
 // Input editor and local mass overlay: no automatic upload/adoption.

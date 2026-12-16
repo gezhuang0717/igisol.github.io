@@ -8,9 +8,9 @@
     gap:['d2n','d2p','D1nS1n','D1pS1p'],
     pairing:['d3n','d3p','d5n','d5p'],
     pn:['vpn','wig','D2pS2n','D1pS1n','D1pS2n','D2pS1n'],
-    higher:['D1nS2n','D1pS2p','Gplus','Gsym'],
+    higher:['D1nS2n','D1pS2p','Gplus','Gsym','RN','RN_OES'],
   };
-  // Experimental overlays and edition comparisons: kept apart from `groups`, which is the contract of the 38 physical mass quantities.
+  // Experimental overlays and edition comparisons: kept apart from `groups`, which is the contract of the 40 physical mass quantities.
   const overlay={experimental:['rms','mu','qmom','e2p','be2','beta2e'],editions:['dame20','dame16','dame12','dame03','dame95'],classes:['spinb','precb','dmodb'],user:['mine']};
   const aliases={BE:'be',BEA:'bea'};
   const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

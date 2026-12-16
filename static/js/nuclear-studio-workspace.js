@@ -396,5 +396,9 @@ function tablePage(t,flags,{query='',usedOnly=false,page=0,pageSize=25}={}){
  return {indices:matches.slice(index*size,(index+1)*size),total:t.rows.length,matched:matches.length,page:index,pages,size};
 }
 
-return Object.freeze({inputExamples,normalizeInput,decodeInputText,zipDirectory,zipPart,readWorkbook,readInputFile,chartInputColumns,chartInputDataset,sourceRowIdentity,cohortFlags,sourceTable,tablePage,compatibleInputColumns,draftContext,quantities,unit,qValue,table,parse,validate,edit,annotate,markEdits,compareOriginal,snapshot,massInputs,upsertMassDraft,massSurface,compareAME});
+// Recompute on the active chart edition rather than shipping a fixed table.
+const liveCurvature=Object.freeze({
+ RN:{z:'RN',label:'R_N · S₂ₙ'},RN_OES:{z:'RN_OES',label:'(−1)ᴺ R_N'}
+});
+return Object.freeze({liveCurvature,inputExamples,normalizeInput,decodeInputText,zipDirectory,zipPart,readWorkbook,readInputFile,chartInputColumns,chartInputDataset,sourceRowIdentity,cohortFlags,sourceTable,tablePage,compatibleInputColumns,draftContext,quantities,unit,qValue,table,parse,validate,edit,annotate,markEdits,compareOriginal,snapshot,massInputs,upsertMassDraft,massSurface,compareAME});
 });
