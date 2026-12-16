@@ -1,6 +1,6 @@
-AME2026 Influences in Table III
+﻿AME2026 Influences in Table II
 
-The earlier version of Table III capped the displayed influence of an input datum on a primary mass at 100%, and displays only the data with positive influences.
+The earlier version of Table II capped the displayed influence of an input datum on a primary mass at 100%, and displays only the data with positive influences.
 
 Input datum         Primary nuclide  Former Table III  Calculated influence  
 162Dy(n,g)163Dy     162Dy                      100.0%               100.84%              
