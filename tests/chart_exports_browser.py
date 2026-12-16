@@ -79,6 +79,9 @@ def shared_lab_acceptance(page,temp):
     chart=page.locator("#nuclide-chart")
     assert chart.get_attribute("data-uncertainty-visible")=="true"
     assert chart.get_attribute("data-uncertainty-notation")=="plusminus"
+    page.wait_for_function("document.querySelector('[data-nuclide-chart]')?.dataset.massDisplayPrecision==='official-rounded'",timeout=90000)
+    assert chart.locator("[data-nc-precision-toggle]").first.is_checked()
+    chart.locator("[data-nc-precision-toggle]").first.uncheck()
     assert chart.get_attribute("data-mass-display-precision")=="full"
     assert not chart.locator("[data-nc-precision-toggle]").first.is_checked()
     # Three repeated display cycles without loading My Data.

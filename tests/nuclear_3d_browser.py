@@ -178,7 +178,8 @@ with sync_playwright() as pw:
             studio=root.locator("[data-nc-studio]")
             assert studio.count()==1
             assert root.get_attribute("data-uncertainty-notation")=="plusminus"
-            assert root.get_attribute("data-mass-display-precision")=="full"
+            page.wait_for_function("document.querySelector('[data-nuclide-chart]')?.dataset.massDisplayPrecision==='official-rounded'",timeout=90000)
+            assert root.locator("[data-nc-precision-toggle]").first.is_checked()
             if not studio.evaluate('(e)=>e.open'):studio.locator('summary').first.click()
             page.wait_for_function("document.querySelector('[data-nc-studio]')?.dataset.studioMounted==='true' || document.querySelector('[data-nc-studio]')?.dataset.studioState==='error'",timeout=30000)
             assert studio.get_attribute('data-studio-mounted')=='true',diagnostics(page)

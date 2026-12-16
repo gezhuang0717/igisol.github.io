@@ -199,6 +199,9 @@ def feature_inventory(browser):
             assert card_precision.count()<=1
             assert chart.locator("[data-nc-precision-toggle]").count()==1+card_precision.count()
             page.wait_for_function("!document.querySelector('[data-chart-quick] [data-nc-precision-toggle]')?.disabled",timeout=90000)
+            page.wait_for_function("document.querySelector('[data-nuclide-chart]')?.dataset.massDisplayPrecision==='official-rounded'",timeout=90000)
+            assert precision.is_checked()
+            precision.uncheck()
             assert chart.get_attribute("data-mass-display-precision")=="full"
             precision.check()
             page.wait_for_function("""document.querySelector("[data-nuclide-chart]").dataset.massDisplayPrecision==="official-rounded" """)
