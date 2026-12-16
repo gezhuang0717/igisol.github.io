@@ -231,9 +231,47 @@
     const numProps = P.NUMERIC;
 
     // ---- shared pieces -----------------------------------------------------------------------
+    const mobile=matchMedia('(max-width:760px), (max-width:960px) and (pointer:coarse)');
+    const phoneLabels={
+      en:['Display','Save','Clear','Groups','Swipe across · tap a cell','Find'],
+      zh:['显示设置','保存','清除','族','左右滑动，点按元素查看详情','查找'],
+      de:['Anzeige','Speichern','Löschen','Gruppen','Wischen und Element antippen','Suche'],
+      fi:['Näyttö','Tallenna','Tyhjennä','Ryhmät','Pyyhkäise ja napauta alkuainetta','Hae'],
+      ja:['表示設定','保存','解除','族','左右にスワイプして元素をタップ','検索'],
+      fr:['Affichage','Exporter','Effacer','Groupes','Balayez puis touchez un élément','Chercher']
+    };
+    root.append(h('style',{},`
+    @media(max-width:350px){.pt-root .pt-phone-row.pt-phone-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:760px),(max-width:960px) and (pointer:coarse){
+      .pt-root,.pt-root .pt-app,.pt-root .pt-panel,.pt-root .pt-body,.pt-root .pt-head{min-width:0;max-width:100%;box-sizing:border-box}
+      .pt-root .pt-head .zg-local-tabs{display:flex;flex-flow:row nowrap;overflow:auto;width:100%;max-width:100%;gap:5px}
+      .pt-root .pt-head .zg-local-tabs button{flex:none}
+      .pt-root .pt-head .pt-field{flex-direction:row;align-items:center;justify-content:space-between}
+      .pt-root .pt-head .pt-field select{width:auto}
+      .pt-root :is(.zg-btn,select,.pt-search,.pt-check,summary){min-height:44px!important;box-sizing:border-box;touch-action:manipulation}
+      .pt-root :is(select,.pt-search){font-size:16px;min-width:0}
+      .pt-root .pt-scroll{overscroll-behavior-x:contain;max-width:100%;scrollbar-width:thin}
+      .pt-root .pt-cell:hover{transform:none}
+      .pt-root .pt-phone-row{display:flex;gap:5px;align-items:center;margin:5px 0;flex-wrap:wrap}
+      .pt-root .pt-phone-row .pt-search{flex:1 1 5rem;width:0;min-width:0}
+      .pt-root .pt-phone-row .zg-btn,.pt-root .pt-export .zg-btn{padding:6px 9px;font-size:14px}
+      .pt-root .pt-phone-nav .zg-btn{flex:1;min-width:44px!important}
+      .pt-root .pt-phone-nav .zg-btn[aria-pressed=true]{color:var(--zg-card);background:var(--zg-ink)}
+      .pt-root .pt-phone-head{display:flex;align-items:center;gap:6px;margin:.45rem 0}
+      .pt-root .pt-phone-head strong{flex:1;overflow-wrap:anywhere}
+      .pt-root .pt-phone-head .zg-btn{font-size:13px;padding:5px 8px}
+      .pt-root .pt-export{scroll-margin-top:6rem}
+      .pt-root .pt-check{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+      .pt-root .pt-field{min-width:0}
+      .pt-root .pt-card{display:none}
+      .pt-root .pt-phone-settings summary{display:flex;align-items:center;cursor:pointer;font-weight:600}
+      .pt-root .pt-phone-settings summary::before{content:'＋';margin-right:.45rem}
+      .pt-root .pt-phone-settings[open] summary::before{content:'−'}
+    }`));
+    mobile.addEventListener?.('change',()=>{if(S.tab==='table')show()});
     function autoCell() { const w = app.clientWidth || 640; return Math.max(26, Math.min(64, Math.floor((w - 26) / 18) - 2)); }
     function grid(opts) { // opts: scheme, prop, unit, full, highlight(Set), onPick, selected, plain, found(Set), flash(sym, cls)
-      const size = opts.full && nameLang()==='zh' ? Math.max(50,S.cell || autoCell()) : S.cell || autoCell(), scale = opts.scheme === 'heat' ? P.heatScale(m, opts.heatKey || 'mass', opts.unit, S.log) : null;
+      const size = mobile.matches ? Math.max(50,S.cell || 54) : opts.full && nameLang()==='zh' ? Math.max(50,S.cell || autoCell()) : S.cell || autoCell(), scale = opts.scheme === 'heat' ? P.heatScale(m, opts.heatKey || 'mass', opts.unit, S.log) : null;
       const g = h('div', {class: 'pt-grid', style: {'--pt-cell': size + 'px'}, role: 'group', 'aria-label': t('tab_table')});
       for (let c = 1; c <= 18; c++) g.append(h('span', {class: 'pt-axis', style: {gridRow: 1, gridColumn: c + 1}}, c));
       for(const [period,range] of P.seriesMarkers||[])if(!m.elements.some(e=>e.row===period&&e.col===3))
@@ -466,6 +504,10 @@
     const tabs = {};
     tabs.table = () => {
       const host = h('div'), bar = h('div', {class: 'pt-bar-row'}), body = h('div', {class: 'pt-body'}), cardEl = h('div', {class: 'pt-card'}), narrow = h('div', {class: 'pt-card pt-card-narrow'});
+      const phone=mobile.matches, words=phoneLabels[S.lang]||phoneLabels.en;
+      const phoneRow=h('div',{class:'pt-phone-row'});
+      const button=(label,fn)=>h('button',{type:'button',class:'zg-btn zg-btn-ghost',onclick:fn},label);
+      let offset=S.scrollLeft||0;
       let yearIn = null, yearOut = null;
       S.drawTable = () => draw();
       const selectSearch=()=>{const r=P.search(m,S.query);if(!S.query.trim()||!r.length)return;S.sel=r[0];search.blur();draw();const cell=body.querySelector('[data-sym="'+S.sel+'"]');cell?.scrollIntoView({block:'nearest',inline:'center',behavior:'auto'});};
@@ -515,7 +557,12 @@
           check(t('timeline'), S.timeline, v => { S.timeline = v; if (!v) stopPlay(); rebuildBar(); draw(); }), yearIn, yearOut, S.timeline ? h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: togglePlay}, '▶ ' + t('play')) : null, videoBtn,
           h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', 'data-clear-selection': '', title: t('clear_sel'), onclick: clearSelection}, '✕ ' + t('clear_sel')),
           h('label', {class: 'pt-field'}, t('cell'), h('input', {type: 'range', min: 24, max: 80, step: 1, value: S.cell || autoCell(), oninput: ev => { S.cell = Number(ev.target.value); draw(); }})),
-          h('label', {class: 'pt-field'}, `${t('cell_text')} (${Math.round(S.textScale * 100)} %)`, h('input', {type: 'range', min: 50, max: 200, step: 5, value: Math.round(S.textScale * 100), 'aria-label': t('cell_text'), oninput: ev => { S.textScale = Number(ev.target.value) / 100; rebuildBar(); draw(); }})), search,pickSearch);
+          h('label', {class: 'pt-field'}, `${t('cell_text')} (${Math.round(S.textScale * 100)} %)`, h('input', {type: 'range', min: 50, max: 200, step: 5, value: Math.round(S.textScale * 100), 'aria-label': t('cell_text'), oninput: ev => { S.textScale = Number(ev.target.value) / 100; rebuildBar(); draw(); }})), phone?null:search,phone?null:pickSearch);
+        if(phone){
+          pickSearch.textContent=words[5];
+          fill(phoneRow,search,pickSearch,button(words[2],clearSelection),
+            button(words[1],()=>body.querySelector('.pt-export')?.scrollIntoView({block:'center'})));
+        }
       }
       function compareBox() { // second element: Shift/Ctrl/Cmd+click in the table
         if (!S.mark) return h('p', {class: 'zg-small zg-muted'}, t('compare_hint'));
@@ -537,7 +584,27 @@
         const sizeLabel = h('span', {class: 'zg-small zg-muted'}, sizeText()), updateSize = () => { sizeLabel.textContent = sizeText(); }; // pixel size of the image follows scale and colour-key option
         fill(cardEl, ...elementCard(e, true)); fill(narrow, ...elementCard(e));
         g.el.append(cardEl);
-        fill(body, narrow, h('div', {class: 'pt-scroll'}, g.el), legend(S.scheme, g.scale, heatKey, S.unit, c => { S.filter = S.filter === c ? null : c; draw(); }, S.filter),
+        const oldScroll=body.querySelector('.pt-scroll');
+        if(oldScroll)offset=oldScroll.scrollLeft;
+        const scroller=h('div',{class:'pt-scroll',tabindex:0,'aria-label':t('tab_table')},g.el);
+        const nav=h('div',{class:'pt-phone-row pt-phone-nav'});
+        if(phone){
+          const jump=col=>{scroller.scrollLeft=col===1?0:g.el.querySelector('[data-sym="'+m.elements.find(x=>x.col===col).sym+'"]').offsetLeft-4};
+          for(const [a,b] of [[1,3],[4,6],[7,9],[10,12],[13,15],[16,18]]){
+            const btn=button(a+'–'+b,()=>jump(a));btn.setAttribute('aria-label',words[3]+' '+a+'–'+b);btn.style.padding='4px 2px';btn.style.fontSize='12px';nav.append(btn);
+          }
+          function remember(){
+            if(!scroller.isConnected)return;
+            offset=S.scrollLeft=scroller.scrollLeft;
+            const pitch=parseFloat(g.el.style.getPropertyValue('--pt-cell'))+2;
+            const current=offset>0 && offset+scroller.clientWidth>=scroller.scrollWidth-2 ? 5 : Math.min(5,Math.round(offset/(pitch*3)));
+            [...nav.children].forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===current)));
+          }
+          scroller.addEventListener('scroll',remember,{passive:true});
+          requestAnimationFrame(()=>{if(scroller.isConnected){scroller.scrollLeft=offset;remember()}});
+        }
+        const info=phone?h('div',{class:'pt-phone-head'},h('strong',{},S.showSel?e.z+' · '+e.sym+' · '+name(e):words[4]),S.showSel?button(t('all_props'),()=>openDialog(e)):null):narrow;
+        fill(body, info,phone?nav:null,scroller, legend(S.scheme, g.scale, heatKey, S.unit, c => { S.filter = S.filter === c ? null : c; draw(); }, S.filter),
           (S.scheme === 'block' || S.scheme === 'origin' || S.scheme === 'country') ? h('p', {class: 'zg-small zg-muted'}, S.scheme === 'origin' ? t('legend_hint') + ' · ' + t('src_caveat') : t('legend_hint')) : null, found ? h('p', {class: 'zg-small'}, t('n_el', {n: found.size})) : null,
           h('p', {class: 'zg-small zg-muted'}, t('kbd_hint')),
           compareBox(),
@@ -549,7 +616,10 @@
           h('div', {class: 'pt-bar-row pt-export'}, check(t('ex_key'), S.exKey, v => { S.exKey = v; updateSize(); }), check(t('ex_csv_desc'), S.exCsvDesc, v => { S.exCsvDesc = v; }), check(t('ex_csv_col'), S.exCsvColour, v => { S.exCsvColour = v; })),
           h('p', {class: 'zg-small zg-muted', role: 'status', 'data-pt-note': ''}, S.note));
       }
-      rebuildBar(); draw(); host.append(bar, body); return host;
+      rebuildBar(); draw();
+      if(phone)host.append(phoneRow,h('details',{class:'pt-phone-settings'},h('summary',{},words[0]),bar),body);
+      else host.append(bar,body);
+      return host;
     };
 
     tabs.origins = () => {
@@ -696,6 +766,8 @@
       const head = h('div', {class: 'pt-head'}, h('div', {class: 'zg-local-tabs', role: 'tablist'}, TABS.map(k => h('button', {type: 'button', role: 'tab', class: 'zg-btn' + (S.tab === k ? '' : ' zg-btn-ghost'), 'aria-selected': String(S.tab === k), onclick: () => { S.tab = k; show(); }}, t('tab_' + k)))),
         select(t('language'), S.lang, LANGS, v => { S.lang = v; if(v==='zh'){S.full=true;S.localNames=true;} show(); }));
       fill(app, head, h('div', {class: 'pt-panel', role: 'tabpanel'}, tabs[S.tab]()));
+      const active=head.querySelector('[aria-selected=true]');
+      if(mobile.matches&&active)active.parentNode.scrollLeft=Math.max(0,active.offsetLeft-active.parentNode.offsetLeft-12);
     }
     function clearSelection() { S.showSel = false; S.mark = ''; S.query=''; S.filter=null;
       const searchBox=root.querySelector('.pt-search');if(searchBox)searchBox.value='';
