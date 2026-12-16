@@ -384,10 +384,10 @@ function build(prep,opt={},width=960,height=560){
 
  // R11.3: annotations are display-only and use exact row coordinates.
  // N/Z shell guides on N-A and Z-A follow A=N+Z, not constant A.
- const magicNumbers=[2,8,20,28,50,82,126],magicSet=new Set(magicNumbers);
+ const magicNumbers=[2,8,20,28,50,82,126],closures=globalThis.ZGShells?.shells||{N:magicNumbers,Z:magicNumbers};
  const validNucleus=row=>Number.isSafeInteger(row.N)&&Number.isSafeInteger(row.Z)&&Number.isSafeInteger(row.A)&&row.N>=0&&row.Z>=0&&row.A===row.N+row.Z&&row.A>0;
  const physical2D=(i,j)=>hasNuclear&&discrete[i]&&discrete[j]&&scales[i]==='linear'&&scales[j]==='linear'&&['N','Z','A'].includes(labels[i])&&['N','Z','A'].includes(labels[j])&&labels[i]!==labels[j];
- const magicRow=p=>validNucleus(p.row)&&((opt.magicN!==false&&magicSet.has(p.row.N))||(opt.magicZ!==false&&magicSet.has(p.row.Z)));
+ const magicRow=p=>validNucleus(p.row)&&((opt.magicN!==false&&closures.N.includes(p.row.N))||(opt.magicZ!==false&&closures.Z.includes(p.row.Z)));
  const normNuclide=s=>String(s||'').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,x=>String('⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(x))).replace(/[^a-z0-9]/gi,'').toLowerCase();
  const tokens=s=>String(s||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).slice(0,32);
  const matches=(row,list)=>tokens(list).some(x=>{if(x.startsWith('id:'))return row.id===x.slice(3);const m=/^(.*?)\[([^\]]+)\]$/.exec(x);return m?normNuclide(row.label)===normNuclide(m[1])&&String(row.state||'').toLowerCase()===m[2].toLowerCase():normNuclide(row.label)===normNuclide(x);});
@@ -425,7 +425,7 @@ function build(prep,opt={},width=960,height=560){
   };
   if(opt.magicGuides)for(const name of ['N','Z']){
    if(name==='N'&&opt.magicN===false||name==='Z'&&opt.magicZ===false)continue;
-   const [a,b]=coef(name);for(const m of magicNumbers)draw(a,b,m,name+'='+m,shellColours[name],'magic',name);
+   const [a,b]=coef(name);for(const m of closures[name])draw(a,b,m,name+'='+m,shellColours[name],'magic',name);
   }
   const N=coef('N'),Z=coef('Z'),delta=N.map((v,k)=>v-Z[k]),refColour=opt.dark?'#67e8f9':'#087b8c';
   if(opt.referenceNZ===true)draw(...delta,0,'N=Z',refColour,'reference','N-Z');
@@ -485,7 +485,7 @@ function build(prep,opt={},width=960,height=560){
    if(!inFrame(q))continue;const p=q.point,row=p.row,selected=opt.selected===row.id,highlight=highlightRow(p),magic=eligible&&opt.markersOn!==false&&opt.magicPoints===true&&magicRow(p),marked=opt.markersOn===false||heat&&opt.heatOverlay!==true?[]:(opt.overlayKeys||[]).filter(key=>row.overlays?.includes(key));
    const radius=Math.max(.5,q.radius||style.size),increment=Math.min(1.25,Math.max(.25,radius*.25));
    marked.forEach((key,n)=>{r.overlayMarks++;if(key==='magic'&&magic)return;ring(q,radius+increment*Math.min(2,n+1)*safe(opt.overlayScale,.3,2,1),overlayColours[key]||ink,'overlayMark',row,safe(opt.overlayOpacity,.1,1,.75));});
-   if(magic){if(opt.magicPointStyle==='double')ring(q,radius+increment,guideColour,'magicMarkOuter',row);ring(q,radius,guideColour,'magicMark',row);Object.assign(shapes.at(-1),{magicN:opt.magicN!==false&&magicSet.has(row.N),magicZ:opt.magicZ!==false&&magicSet.has(row.Z),combinedOverlay:marked.includes('magic')});r.magicMarks++;}
+   if(magic){if(opt.magicPointStyle==='double')ring(q,radius+increment,guideColour,'magicMarkOuter',row);ring(q,radius,guideColour,'magicMark',row);Object.assign(shapes.at(-1),{magicN:opt.magicN!==false&&closures.N.includes(row.N),magicZ:opt.magicZ!==false&&closures.Z.includes(row.Z),combinedOverlay:marked.includes('magic')});r.magicMarks++;}
    if(highlight){ring(q,radius+Math.min(2,radius*.5+.5),'#dc2626','highlightMark',row);r.highlightMarks++;}
    if(selected)ring(q,radius+Math.min(3,radius*.75+1),'#e5484d','selectedMark',row);
    const priority=selected&&opt.labelsVisible!==false?0:highlight&&opt.highlightLabel!==false?1:opt.nuclideLabels===true&&(heat||opt.points!==false||magic||marked.length)?(magic||marked.length?2:3):99;

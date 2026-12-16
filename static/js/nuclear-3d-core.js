@@ -169,6 +169,8 @@ function prepareXY(rows,opt={}){
  return {type:'xy',fixed:null,coordinate:xKey,xKey,xScale,xLabel:opt.xLabel||xKey,xUnit:opt.xUnit||'',xInteger:opt.xInteger===true,quantity,colourKey,scale,state,points,series,excluded,total:rows.length,ambiguous,domains:[extent(points.map(p=>p.xDisplay)),extent(points.map(p=>p.y))]};
 }
 
+const valAxes=['p','n'].flatMap(a=>['near','particle','hole','signed'].map(k=>'val_'+a+'_'+k));
+for(const [type,axes] of Object.entries(chainAxes))axes.push(...valAxes.filter(k=>type==='isotope'?k.startsWith('val_n'):type==='isotone'?k.startsWith('val_p'):true));
 function prepareChain(rows,opt={}){
  if(opt.type==='xy')return prepareXY(rows,opt);
  const type=opt.type||'isotope',axes=chainAxes[type];
@@ -195,7 +197,7 @@ function prepareChain(rows,opt={}){
   const d=field(row,quantity);if(!d||!finite(d.v)){excluded.missing++;continue;}
   const cd=colourKey?field(row,colourKey):null;
   if(opt.measured&&(d.estimated||d.sigmaEstimated||cd?.estimated||cd?.sigmaEstimated)){excluded.flag++;continue;}
-  const x=row[coordinate];if(xMin!==null&&x<xMin||xMax!==null&&x>xMax||yMin!==null&&d.v<yMin||yMax!==null&&d.v>yMax){excluded.range++;continue;}
+  const x=valAxes.includes(coordinate)?globalThis.ZGShells?.count(coordinate,row):row[coordinate];if(!finite(x)){excluded.coordinate++;continue;}if(xMin!==null&&x<xMin||xMax!==null&&x>xMax||yMin!==null&&d.v<yMin||yMax!==null&&d.v>yMax){excluded.range++;continue;}
   const y=transform(d.v,scale);if(!finite(y)){excluded.log++;continue;}
   const source=String(row.source||''),rawState=String(row.state??''),seriesState=chainState(row)==='ground'?'g':rawState,seriesId=JSON.stringify(multiple?[source,seriesState,fixedAxis,row[fixedAxis]]:[source,seriesState]);
   const p={row,x,y,chainFixed:fixedAxis?row[fixedAxis]:null,datum:d,colour:finite(cd?.v)?cd.v:null,colourDatum:cd||null,seriesId};points.push(p);
@@ -208,9 +210,9 @@ function prepareChain(rows,opt={}){
   s.points.sort((a,b)=>a.x-b.x||String(a.row.id).localeCompare(String(b.row.id)));
   const byX=new Map();for(const p of s.points){if(!byX.has(p.x))byX.set(p.x,[]);byX.get(p.x).push(p);}
   const xs=[...byX.keys()].sort((a,b)=>a-b);s.ambiguous=xs.filter(x=>byX.get(x).length!==1).length;ambiguous+=s.ambiguous;
-  for(let i=1;i<xs.length;i++){const a=byX.get(xs[i-1]),b=byX.get(xs[i]);if(a.length===1&&b.length===1&&chainState(a[0].row)!=='unknown'&&(opt.connectGaps||xs[i]-xs[i-1]===step))s.segments.push([a[0],b[0]]);}
+  if(!valAxes.includes(coordinate))for(let i=1;i<xs.length;i++){const a=byX.get(xs[i-1]),b=byX.get(xs[i]);if(a.length===1&&b.length===1&&chainState(a[0].row)!=='unknown'&&(opt.connectGaps||xs[i]-xs[i-1]===step))s.segments.push([a[0],b[0]]);}
  }
- return {type,fixed:multiple?[...numbers].join(', '):fixed,coordinate,quantity,colourKey,scale,state,points,series,excluded,total:rows.length,ambiguous,domains:[extent(points.map(p=>p.x)),extent(points.map(p=>p.y))]};
+ return {type,xLabel:valAxes.includes(coordinate)?globalThis.ZGShells?.label(coordinate):coordinate,fixed:multiple?[...numbers].join(', '):fixed,coordinate,quantity,colourKey,scale,state,points,series,excluded,total:rows.length,ambiguous,domains:[extent(points.map(p=>p.x)),extent(points.map(p=>p.y))]};
 }
 function chainExportRows(chain,label='',unit='',hiddenSeries=[],colourContext={}){
  const hidden=new Set(hiddenSeries);
@@ -607,7 +609,7 @@ function scientificCohort(rows,opt={}){
   if(pair.some(k=>!k||!finite(field(r,k)?.v))){counts.pairing++;continue;}
   if(category!=='all'){
    const z=r.Z,n=r.N,a=z+n,valid=Number.isSafeInteger(z)&&Number.isSafeInteger(n)&&z>=0&&n>=0&&a>0&&r.A===a,magic=[2,8,20,28,50,82,126];
-   const ok=valid&&({nz:n===z,nz1:Math.abs(n-z)===1,nz2:Math.abs(n-z)<=2,prich:n<z,nrich:n>z,magicN:magic.includes(n),magicZ:magic.includes(z),magic:magic.includes(n)||magic.includes(z),evenA:a%2===0,oddA:a%2===1,ee:z%2===0&&n%2===0,eo:z%2===0&&n%2===1,oe:z%2===1&&n%2===0,oo:z%2===1&&n%2===1})[category];
+   const ok=valid&&({nz:n===z,nz1:Math.abs(n-z)===1,nz2:Math.abs(n-z)<=2,prich:n<z,nrich:n>z,magicN:(globalThis.ZGShells?.shells.N||magic).includes(n),magicZ:(globalThis.ZGShells?.shells.Z||magic).includes(z),magic:(globalThis.ZGShells?.shells.N||magic).includes(n)||(globalThis.ZGShells?.shells.Z||magic).includes(z),evenA:a%2===0,oddA:a%2===1,ee:z%2===0&&n%2===0,eo:z%2===0&&n%2===1,oe:z%2===1&&n%2===0,oo:z%2===1&&n%2===1})[category];
    if(!ok){counts.nuclearCategory++;continue;}
   }
   result.push(r);

@@ -1698,19 +1698,39 @@
   // A plotted standard uncertainty is not a linear mass expression. Keep its
   // underlying mass separate for filtering, input labels and CSV provenance.
   // Coordinate counts. Zero is the empty-shell boundary.
-  const valenceDefs = {};
+  const valenceDefs = {}, shells={Z:[2,8,20,28,50,82],N:[2,8,20,28,50,82,126]};
+  const shellLabel=k=>valenceDefs[k][0]+' ['+shells[k.startsWith('val_p')?'Z':'N'].join(',')+']';
+  const shellX=document.createElement('select');
+  shellX.setAttribute('aria-label','Chain X coordinate');
+  shellX.add(new Option('X · automatic',''));
+  const panels=[];
+  function shellPanel(parent){
+    const box=document.createElement('details');
+    box.innerHTML='<summary>Shell closures · Z / N</summary><label>Z <input size="22"></label> <label>N <input size="24"></label> <button type="button">Apply</button> <button type="button">Reset</button> <output></output><small> Closed = 0. Ties use particles. Above last closure only particles are defined. Folded X uses markers only.</small>';
+    const fields=[...box.querySelectorAll('input')],sync=()=>fields.forEach((f,i)=>f.value=shells[i?'N':'Z'].join(','));
+    panels.push(sync);sync();parent.append(box);
+    box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+      const lists=i?[MAGIC.slice(0,-1),MAGIC.slice()]:fields.map(f=>f.value.trim().split(/[,，\s]+/).map(Number));
+      const msg=box.querySelector('output');
+      if(lists.some(l=>l.some((v,j)=>!Number.isInteger(v)||v<1||v>350||j&&v<=l[j-1]))){msg.textContent='Use increasing integers 1–350';return;}
+      [shells.Z,shells.N]=lists;panels.forEach(fn=>fn());msg.textContent='Applied';
+      for(const k in valenceDefs){PQ[k][0]=shellLabel(k);pq.querySelector('[value="'+k+'"]').textContent=PQ[k][0];}
+      plotChain();document.querySelector('[data-studio-action=refresh]')?.click();
+    });
+  }
+  window.ZGShells={shells,panel:shellPanel,count:(k,r)=>valenceDefs[k]?.[1]([r.Z,r.N]),label:shellLabel};
   for (const [axis,symbol,limit] of [[0,'Nₚ',82],[1,'Nₙ',126]]) {
-    const edges=[0,...MAGIC.filter(x=>x<=limit)];
+    
     for(const [kind,label] of Object.entries({
       near:'nearest', particle:'particles', hole:'holes', signed:'signed (+p/−h)'
     })){
       const key='val_'+(axis?'n':'p')+'_'+kind;
-      valenceDefs[key]=[symbol+' · '+label+' ['+edges.join(',')+']',r=>{
+      valenceDefs[key]=[symbol+' · '+label,r=>{const edges=[0,...shells[axis?'N':'Z']];
         const x=r[axis];
         if(!Number.isInteger(x)||x<0)return null;
         const upper=edges.find(y=>y>=x);
         if(upper===x)return 0;
-        if(upper===undefined)return kind==='particle'?x-limit:null;
+        if(upper===undefined)return kind==='particle'?x-edges.at(-1):null;
         const p=x-edges[edges.indexOf(upper)-1],h=upper-x;
         return kind==='particle'?p:kind==='hole'?h:kind==='signed'&&h<p?-h:Math.min(p,h);
       }];
@@ -1718,9 +1738,9 @@
   }
   for(const [key,[label,count]] of Object.entries(valenceDefs)){
     // Existing chain adapter divides all ordinate values by 1000.
-    PQ[key]=[label,(_,r)=>{
+    PQ[key]=[shellLabel(key),(_,r)=>{
       const v=count(r);
-      return v==null?null:{v:1000*v,e:null,est:false,uncertainty_model:label};
+      return v==null?null:{v:1000*v,e:null,est:false,uncertainty_model:shellLabel(key)};
     },'count'];
   }
   const EXPQ = ["rms", "mu", "qmom", "e2p", "be2", "beta2e", "dame20", "dame16", "dame12", "dame03", "dame95", "mine"];
@@ -1737,9 +1757,11 @@
   groupValence.label='Valence · closed = 0 · ties → particles';
   for(const [key,[label]] of Object.entries(valenceDefs)){
     pq.querySelector('option[value="'+key+'"]')?.remove();
-    groupValence.append(new Option(label,key));
+    groupValence.append(new Option(shellLabel(key),key));shellX.add(new Option(label,key));
   }
   pq.append(groupValence);
+  pchain.after(shellX);shellPanel(pchain.closest('label')?.parentElement||pchain.parentElement);
+  shellX.onchange=()=>{for(const k of ['x0','x1'])chainInput(k).value='';plotChain();};
   pq.value = "s2n";
   const curvature=k=>k==='RN'||k==='RN_OES';
   const opposite=k=>k==='RN'?'RN_OES':'RN';
@@ -2008,9 +2030,9 @@
     const cfrom=on&&axisNumber('c0')!=null?axisNumber('c0'):own,cto=on&&axisNumber('c1')!=null?axisNumber('c1'):cfrom;
     const xlo=on?axisNumber('x0'):null,xhi=on?axisNumber('x1'):null;
     const first=Math.max(0,Math.ceil(Math.min(cfrom,cto))),last=Math.min(400,Math.floor(Math.max(cfrom,cto))),total=Math.max(0,last-first+1),shown=Math.min(total,40);
-    const group=(z,n)=>ch==='Z'?z:ch==='N'?n:z+n, xv=(z,n)=>ch==='Z'?n:z;
+    const group=(z,n)=>ch==='Z'?z:ch==='N'?n:z+n, xv=(z,n)=>shellX.value?valenceDefs[shellX.value][1]([z,n]):ch==='Z'?n:z;
     const belongs=(z,n)=>gateAllows(z,n)&&group(z,n)>=first&&group(z,n)<first+shown;
-    const inX=(z,n)=>(xlo==null||xv(z,n)>=xlo)&&(xhi==null||xv(z,n)<=xhi);
+    const inX=(z,n)=>Number.isFinite(xv(z,n))&&(xlo==null||xv(z,n)>=xlo)&&(xhi==null||xv(z,n)<=xhi);
     const advanced=shown<=6,filter=chainInput('exp-filter').value,maxSigma=axisNumber('max-sigma');
     const ownMatches=!!USER.typed&&(USER.typed.quantity==='custom'?'mine':USER.typed.quantity)===pq.value;
     const ownControl=root.querySelector('[data-series=mine]');ownControl.disabled=!ownMatches;
@@ -2105,10 +2127,10 @@
     markerControls();
     inputLegend=measured?measured.legend().filter(x=>plotPts.some(p=>['loaded','hybrid','loaded-isomer'].includes(p.series)&&Object.keys((p.dependencyValue||p.valueObj).terms||{}).some(id=>id.startsWith('loaded:'+x.id+':')))):[];
     root.querySelector('.nc-input-legend').textContent=inputLegend.map(x=>x.text).join(' · ');
-    if(chainInput('band').checked){
+    if(!shellX.value&&chainInput('band').checked){
       bands=CP.experimentalBands(plotPts);
     }
-    if(chainInput('residual').checked&&!['hl','dme','dmod','beta2','atomic',...EXPQ].includes(pq.value)){
+    if(!valenceDefs[pq.value]&&chainInput('residual').checked&&!['hl','dme','dmod','beta2','atomic',...EXPQ].includes(pq.value)){
       for(const p of plotPts.concat(modPts).filter(p=>!['ame','paired','mine','loaded-isomer'].includes(p.series))){
         const a=q[1](derived(p.r),p.r);if(!a)continue;
         const d=P.combine([1,p.valueObj],[-1,a]),model=!['loaded','hybrid'].includes(p.series);
@@ -2123,7 +2145,7 @@
       if(pq.value==='mine')messages.push(zh?'自定义物理量无 AME 或质量模型参比；选择质量过剩等物理量恢复比较。':'Custom observable: no AME or mass-model reference. Select mass excess or another supported quantity to restore comparison.');
       if(!plotPts.length&&!modPts.length)messages.push(zh?'无绘图点：请检查核素链、范围、筛选和数据系列。':'No plot points: check chain selection, ranges, filters and enabled series.');
       const activeModels=selectedModels();
-      if(chainInput('band').checked){
+      if(!shellX.value&&chainInput('band').checked){
         messages.push((zh?'实验/导入不确定度带':'Imported/experimental uncertainty bands')+': '+bands.length+
           (bands.length?'':(zh?'（当前没有适用点，请先导入带不确定度的数据）':
             ' (no applicable points; add data with reported uncertainties)')));
@@ -2154,7 +2176,7 @@
     const label=(ch==='Z'?T.p_iso:ch==='N'?T.p_isot:T.p_isob)+': '+ch+' = '+first+(shown>1?'–'+(first+shown-1):'');
     pinfo.textContent=label+' · '+q[0]+' · '+(plotPts.length+modPts.length)+' '+T.points+' · '+T.chain_count.replace('{shown}',shown).replace('{total}',total)+(modelReason?' · '+modelReason:'')+(!advanced&&modelReason!==T.loaded_cap&&['loaded','hybrid'].some(s=>root.querySelector('[data-series='+s+']').checked)?' · '+T.loaded_cap:'')+' · '+bands.length+' '+T.loaded_band_points+(hasNewGround&&root.querySelector('[data-series=hybrid]').checked&&!plotPts.some(p=>p.series==='hybrid')?' · '+T.loaded_no_mixed:'');
     const fullX=[...centres.values()].map(r=>xv(r[0],r[1])).concat(modelNuclei.map(([z,n])=>xv(z,n)));
-    plotDomain=CP.chainExtent(plotPts,modPts,{xMode:chainInput('xscale').value,yMode:chainInput('yscale').value,fullX,errors:chainInput('axis-errors').checked,manual:Object.fromEntries(['x0','x1','y0','y1'].map(k=>[k,axisNumber('axis-'+k)]))});
+    plotDomain=CP.chainExtent(plotPts,modPts,{xMode:chainInput('xscale').value,yMode:chainInput('yscale').value,fullX:fullX.filter(Number.isFinite),errors:chainInput('axis-errors').checked,manual:Object.fromEntries(['x0','x1','y0','y1'].map(k=>[k,axisNumber('axis-'+k)]))});
     root.querySelector('.nc-axis-note').textContent=(plotDomain.warnings.length?T.axis_invalid+' · ':'')+T.axis_offscale;
     root.querySelector('.nc-manual-x').hidden=chainInput('xscale').value!=='manual';root.querySelector('.nc-manual-y').hidden=chainInput('yscale').value!=='manual';
     pc.dataset.amePoints=String(plotPts.filter(p=>p.series==='ame').length);pc.dataset.modelPoints=String(modPts.length);pc.dataset.selectedNuclide=String(Z+N)+chain[2];pc.dataset.selectedAmePoint=String(plotPts.some(p=>p.series==='ame'&&p.r[0]===Z&&p.r[1]===N));
@@ -2205,15 +2227,15 @@
     const xTicks = Math.max(2, Math.min(12, Math.floor((Wd - L - R) / (45 * sc))));
     niceTicks(x0, x1, xTicks).filter(x => Number.isInteger(x)).forEach(x => { c.fillText(x, px(x), Hd - B + 15 * sc); c.save(); c.strokeStyle = "rgba(127,127,160,.15)"; c.beginPath(); c.moveTo(px(x), Tp); c.lineTo(px(x), Hd - B); c.stroke(); c.restore(); });
     c.font=`${st.axisSize * sc}px system-ui`;
-    const ch = pchain.value; c.fillText(ch === "Z" ? "N" : "Z", (L + Wd - R) / 2, Hd - 8 * sc);
+    const ch = pchain.value; c.fillText(shellX.value?shellLabel(shellX.value):ch === "Z" ? "N" : "Z", (L + Wd - R) / 2, Hd - 8 * sc);
     c.font=`${st.tickSize * sc}px system-ui`;c.textAlign = "right"; niceTicks(y0, y1, 6).forEach(y => { c.fillText(fmtTick(y), L - 6 * sc, py(y) + 4 * sc); c.save(); c.strokeStyle = "rgba(127,127,160,.15)"; c.beginPath(); c.moveTo(L, py(y)); c.lineTo(Wd - R, py(y)); c.stroke(); c.restore(); });
     c.font=`${st.axisSize * sc}px system-ui`;c.save(); c.translate((st.axisSize+3) * sc, (Tp + Hd - B) / 2); c.rotate(-Math.PI / 2); c.textAlign = "center"; if(["RN","RN_OES"].includes(pq.value))quantityText(c,`${unitCaption(comparing()?'R(N), (−1)ᴺ R(N)':PQ[pq.value][0],PQ[pq.value][2])}`, 0, 0);else c.fillText(unitCaption(PQ[pq.value][0],PQ[pq.value][2]),0,0); c.restore();
     c.strokeStyle = "rgba(229,72,77,.35)"; c.setLineDash([4 * sc, 4 * sc]);
-    MAGIC.forEach(m => { if (m > x0 && m < x1) { c.beginPath(); c.moveTo(px(m), Tp); c.lineTo(px(m), Hd - B); c.stroke(); } }); c.setLineDash([]);
+    (shellX.value?[0]:shells[ch==="Z"?"N":"Z"]).forEach(m => { if (m > x0 && m < x1) { c.beginPath(); c.moveTo(px(m), Tp); c.lineTo(px(m), Hd - B); c.stroke(); } }); c.setLineDash([]);
     c.save(); c.beginPath(); c.rect(L,Tp,Wd-L-R,Hd-B-Tp); c.clip();
     const groups=plotPts.groups||[],multi=groups.length>1;
     const gcol=chainColor;
-    const showLine=chainInput('lines').checked,showErr=chainInput('err').checked;
+    const showLine=!shellX.value&&chainInput('lines').checked,showErr=chainInput('err').checked;
     const modeSetting=chainInput('linemode').value||'series',dodge=Math.max(0,Math.min(.4,Number(chainInput('dodge').value)||0)),shiftOf=series=>CP.seriesShift(series,dodge);   /* publication options: line mode and marker offset */
     drawBands(c,plotPts,px,py,sc);
     // Mixed calculations first, then the reference and new input centres.
@@ -2277,7 +2299,7 @@
     niceTicks(domain.x0,domain.x1,Math.max(2,Math.floor((width-L-R)/50))).filter(Number.isInteger).forEach(x=>c.fillText(x,px(x),height-B+15));
     c.font=st.titleSize+'px system-ui';c.fillText('Δ ('+(pq.value==='bea'?'keV/nucleon':'keV')+') = series − '+EDITION.ame,(L+width-R)/2,Math.max(12,st.titleSize+1));c.beginPath();c.moveTo(L,py(0));c.lineTo(width-R,py(0));c.stroke();
     c.save();c.beginPath();c.rect(L,top,width-L-R,height-B-top);c.clip();
-    const showLine=chainInput('lines').checked,showErr=chainInput('err').checked;
+    const showLine=!shellX.value&&chainInput('lines').checked,showErr=chainInput('err').checked;
     drawBands(c,residualPts,px,py);
     for(const s of visibleSeries.filter(s=>s.id!=='ame'))for(const group of plotPts.groups||[]){
       const ps=residualPts.filter(p=>inSeries(p,s)&&p.g===group);c.strokeStyle=s.color;c.fillStyle=s.color;c.setLineDash(s.shape==='model'?[5,3]:s.id==='hybrid'?[2,3]:[]);
@@ -3292,7 +3314,7 @@
             if(k==='isomer_count')return D(r[11]?.length??0,0);
             if(k==='discovery')return D(discoveryYear(r),null,false,false,'Discovery-year source on chart');
             if(k==='model_delta'){const a=get(z,n);return a&&me?D((me.v-a.v)/1000,null,a.est,a.sigmaEst,'Model uncertainty unavailable; no significance inferred'):null;}
-            if(Object.hasOwn(valenceDefs,k)){const [label,count]=valenceDefs[k],v=count(r);return v==null?null:D(v,null,false,false,label);}
+            if(Object.hasOwn(valenceDefs,k)){const [label,count]=valenceDefs[k],v=count(r);return v==null?null:D(v,null,false,false,shellLabel(k));}
             const v=PQ[k]?.[1](derive(),r);
             return v&&Number.isFinite(v.v)?D(v.v/1000,model||v.e==null?null:v.e/1000,v.est,v.sigmaEst,v.uncertainty_model||v.source||(model?'Model uncertainty unavailable':k==='me'?origin+' marginal mass uncertainty':'Derived observable; full covariance unavailable')):null;
           },'',{catalogueState:g?.id||null,stateKind:g?.kind||'ground',assignment_status:g?.existence||'',lifeStatus:lifeStatus(g,r),overlays:[...(MAGIC.includes(z)||MAGIC.includes(n)?['magic']:[]),...Object.keys(pathSets).filter(k=>pathSets[k].has(key(z,n))),...Object.keys(drips).filter(k=>drips[k].has(key(z,n))),...(r[11]?.length?['isomer']:[])]});

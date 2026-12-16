@@ -316,7 +316,7 @@ const button=(name,label,where,fn)=>{const b=mk('button',{type:'button',class:'z
  try{const p=fn();if(p&&typeof p.then==='function')p.then(()=>finish('returned'),reject);else finish('returned');}catch(e){reject(e);}
  };return b;};
 const section=(label,open=false)=>{const d=mk('details',{class:'ns-controls'});d.open=open;const g=mk('div',{class:'ns-grid'});d.append(mk('summary',{text:label}),g);content.append(d);return g;};
-const bar=mk('div',{class:'ns-bar'});content.append(bar);
+const bar=mk('div',{class:'ns-bar'});content.append(bar);window.ZGShells?.panel(content);
 const status=mk('p',{class:'ns-status zg-small',role:'status','aria-live':'polite'});content.append(status);
 const sourceInfo=mk('p',{class:'zg-small zg-muted'});content.append(sourceInfo);
 const values=()=>control.source?.value||'ame';
@@ -1362,7 +1362,7 @@ function prepareStudioChain(rows,o){
 function validChainNucleus(r){return C.validNuclearIdentity(r);}
 function isPlotInteger(key,label){return C.plotIntegerColumn(key,label,!!dataset?.rows?.some(C.validNuclearIdentity));}
 function syncChainType(){
- const type=v('chainType'),generic=type==='xy',axes=C.chainAxes[type]||C.chainAxes.isotope,prior=v('chainCoordinate');if(!generic)opts(control.chainCoordinate,axes.map(k=>[k,k]),axes.includes(prior)?prior:axes[0]);
+ const type=v('chainType'),generic=type==='xy',axes=C.chainAxes[type]||C.chainAxes.isotope,prior=v('chainCoordinate');if(!generic)opts(control.chainCoordinate,axes.map(k=>[k,k.startsWith('val_')&&window.ZGShells?window.ZGShells.label(k):k]),axes.includes(prior)?prior:axes[0]);
  for(const k of ['chainCoordinate','chainConnect','chainGaps','chainRangeX','chainXMin','chainXMax']){control[k].disabled=generic;control[k].closest('label').hidden=generic;}
  for(const k of ['chainXColumn','chainXScale','chainXErrors','chainXYConnect','chainRangeXYX','chainXYXMin','chainXYXMax']){control[k].disabled=!generic;control[k].closest('label').hidden=!generic;}
  physicalRangeCard.hidden=generic;generalRangeCard.hidden=!generic;chainHint.textContent=generic?CL.xyHint:CL.hint;
