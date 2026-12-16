@@ -158,13 +158,13 @@
   }
   const precisionLanguage=(document.documentElement.lang||'en').split('-')[0];
   const precisionLabelsUI=({
-    en:['Show official rounded AME values','Full precision (default)','Official rounded values where tabulated','Rounded table unavailable for this evaluation','Loading official mass tables…','Only matching AME ground-state columns switch; other quantities retain their own source precision.'],
-    zh:['显示 AME 官方舍入数值','完整精度（默认）','官方舍入表（适用列）','本评价版本的舍入表不可用','正在载入官方质量表…','仅切换同核态的 AME 基态原表列；其他物理量保留自身来源精度。'],
-    fi:['Näytä AME:n viralliset pyöristetyt arvot','Täysi tarkkuus (oletus)','Viralliset pyöristetyt taulukkoarvot','Pyöristetty taulukko ei ole saatavilla','Ladataan massataulukoita…','Vain vastaavat perustilan AME-arvot vaihtuvat; muut suureet säilyttävät lähdetarkkuutensa.'],
-    de:['Offiziell gerundete AME-Werte anzeigen','Volle Genauigkeit (Standard)','Offiziell gerundete Tabellenwerte','Gerundete Tabelle nicht verfügbar','Massentabellen werden geladen…','Nur passende AME-Grundzustandswerte wechseln; andere Größen behalten ihre Quellengenauigkeit.'],
-    ja:['AME の公式丸め値を表示','完全精度（既定）','公式丸め表の値','この評価版の丸め表は利用不可','公式質量表を読み込み中…','対応する基底状態の AME 値のみ切り替えます。他の物理量は元の精度を保持します。'],
-    fr:['Afficher les valeurs AME officiellement arrondies','Précision complète (par défaut)','Valeurs arrondies officielles tabulées','Table arrondie indisponible','Chargement des tables de masses…','Seules les valeurs AME correspondantes changent ; les autres grandeurs gardent leur précision source.']
-  })[precisionLanguage]||['Show official rounded AME values','Full precision (default)','Official rounded values where tabulated','Rounded table unavailable for this evaluation','Loading official mass tables…','Only matching AME ground-state columns switch; other quantities retain their own source precision.'];
+    en:['Show official rounded AME values','Full precision','Official rounded values where tabulated','Rounded table unavailable for this evaluation','Loading official mass tables…','Only matching AME ground-state columns switch; other quantities retain their own source precision.'],
+    zh:['显示 AME 官方舍入数值','完整精度','官方舍入表（适用列）','本评价版本的舍入表不可用','正在载入官方质量表…','仅切换同核态的 AME 基态原表列；其他物理量保留自身来源精度。'],
+    fi:['Näytä AME:n viralliset pyöristetyt arvot','Täysi tarkkuus','Viralliset pyöristetyt taulukkoarvot','Pyöristetty taulukko ei ole saatavilla','Ladataan massataulukoita…','Vain vastaavat perustilan AME-arvot vaihtuvat; muut suureet säilyttävät lähdetarkkuutensa.'],
+    de:['Offiziell gerundete AME-Werte anzeigen','Volle Genauigkeit','Offiziell gerundete Tabellenwerte','Gerundete Tabelle nicht verfügbar','Massentabellen werden geladen…','Nur passende AME-Grundzustandswerte wechseln; andere Größen behalten ihre Quellengenauigkeit.'],
+    ja:['AME の公式丸め値を表示','完全精度','公式丸め表の値','この評価版の丸め表は利用不可','公式質量表を読み込み中…','対応する基底状態の AME 値のみ切り替えます。他の物理量は元の精度を保持します。'],
+    fr:['Afficher les valeurs AME officiellement arrondies','Précision complète','Valeurs arrondies officielles tabulées','Table arrondie indisponible','Chargement des tables de masses…','Seules les valeurs AME correspondantes changent ; les autres grandeurs gardent leur précision source.']
+  })[precisionLanguage]||['Show official rounded AME values','Full precision','Official rounded values where tabulated','Rounded table unavailable for this evaluation','Loading official mass tables…','Only matching AME ground-state columns switch; other quantities retain their own source precision.'];
   function precisionControlHTML(){
     return '<label class="nc-precision-toggle"><input type="checkbox" data-nc-precision-toggle'+(precisionRounded?' checked':'')+(!precisionTables?' disabled':'')+'> <span data-nc-precision-label>'+escape(precisionLabelsUI[0])+'</span></label> <small class="zg-muted" data-nc-precision-status></small>';
   }
@@ -1705,7 +1705,7 @@
     const saved=JSON.parse(localStorage.getItem(shellKey));
     if(validEdges(saved?.Z)&&validEdges(saved?.N))Object.assign(shells,{Z:saved.Z,N:saved.N});
   }catch{}
-  const shellLabel=k=>valenceDefs[k][0]+' ['+shells[k.startsWith('val_p')?'Z':'N'].join(',')+']';
+  const shellLabel=k=>valenceDefs[k][0]+' ['+(k.startsWith('val_p_')?shells.Z.join(','):k.startsWith('val_n_')?shells.N.join(','):'Z '+shells.Z.join(',')+' / N '+shells.N.join(','))+']';
   for (const [axis,symbol,limit] of [[0,'Nₚ',82],[1,'Nₙ',126]]) {
     
     for(const [kind,label] of Object.entries({
@@ -1722,6 +1722,14 @@
         return kind==='particle'?p:kind==='hole'?h:kind==='signed'&&h<p?-h:Math.min(p,h);
       }];
     }
+  }
+  // Collective coordinates use unsigned nearest-shell counts.
+  for(const [key,label] of Object.entries({val_product:'Nₚ × Nₙ',val_sum:'Nₚ + Nₙ',val_casten:'P = NₚNₙ / (Nₚ + Nₙ)'})){
+    valenceDefs[key]=[label,r=>{
+      const p=valenceDefs.val_p_near[1](r),n=valenceDefs.val_n_near[1](r);
+      if(p==null||n==null)return null;
+      return key==='val_product'?p*n:key==='val_sum'?p+n:p+n===0?null:p*n/(p+n);
+    }];
   }
   for(const [key,[label,count]] of Object.entries(valenceDefs)){
     // Existing chain adapter divides all ordinate values by 1000.
@@ -1745,8 +1753,24 @@
   const panels=[];
   function shellPanel(parent){
     const box=document.createElement('details');
-    box.innerHTML='<summary>Shell closures · Z / N</summary><label>Z <input size="22"></label> <label>N <input size="24"></label> <button type="button">Apply</button> <button type="button">Reset</button> <output></output><small> Closed = 0. Ties use particles. Above last closure only particles are defined. Folded X uses markers only.</small>';
+    box.innerHTML='<summary>Shell closures · Z / N</summary><label>Z <input size="22"></label> <label>N <input size="24"></label> <button type="button">Apply</button> <button type="button">Reset</button> <output></output><small> Closed = 0. Ties use particles. Above last closure only particles are defined. Nₚ × Nₙ, sum and P use nearest counts. P is omitted for 0/0. Folded X uses markers only.</small>';
     const fields=[...box.querySelectorAll('input')],sync=()=>fields.forEach((f,i)=>f.value=shells[i?'N':'Z'].join(','));
+    const examples=document.createElement('select');
+    examples.setAttribute('aria-label','Try a candidate closure');
+    examples.add(new Option('Add candidate…',''));
+    for(const a of ['Z','N'])for(const c of [14,16,32,34,40,64,100,184]){
+      if(a==='Z'&&c===184)continue;
+      examples.add(new Option(a+' = '+c,a+c));
+    }
+    examples.onchange=()=>{
+      if(!examples.value)return;
+      const f=fields[examples.value[0]==='Z'?0:1];
+      const list=f.value.trim().split(/[,，\s]+/).map(Number);
+      if(validEdges(list))f.value=[...new Set([...list,Number(examples.value.slice(1))])].sort((a,b)=>a-b).join(',');
+      box.querySelector('output').textContent=validEdges(list)?'Review and press Apply':'Correct the closure list first';
+      examples.value='';
+    };
+    box.querySelector('button').before(examples);
     panels.push(sync);sync();parent.append(box);
     box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
       const lists=i?[MAGIC.slice(0,-1),MAGIC.slice()]:fields.map(f=>f.value.trim().split(/[,，\s]+/).map(Number));
@@ -3402,7 +3426,7 @@
   syncPrecisionControls();
   if(evaluationYear==='2026'&&precisionAPI&&root.dataset.massFull&&root.dataset.massRounded){
     readPrecision(root.dataset.massFull).then(f=>{
-      fullText=f;precisionTables={full:precisionAPI.parse2026(f,false),rounded:null};refreshPrecisionDisplays();
+      fullText=f;precisionTables={full:precisionAPI.parse2026(f,false),rounded:null};refreshPrecisionDisplays();requestPrecision(true);
     }).catch(error=>{precisionFailed=true;precisionRounded=false;syncPrecisionControls();console.warn('AME precision tables unavailable',error);});
   }else if(evaluationYear==='2026'){precisionFailed=true;syncPrecisionControls();}
   function loadReactions(){
