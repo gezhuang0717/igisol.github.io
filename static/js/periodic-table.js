@@ -251,8 +251,8 @@
     @media(max-width:350px){.pt-root .pt-phone-row.pt-phone-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(max-width:760px),(max-width:960px) and (pointer:coarse){
       .pt-root,.pt-root .pt-app,.pt-root .pt-panel,.pt-root .pt-body,.pt-root .pt-head{min-width:0;max-width:100%;box-sizing:border-box}
-      .pt-root .pt-head .zg-local-tabs{display:flex;flex-flow:row nowrap;overflow:auto;width:100%;max-width:100%;gap:5px}
-      .pt-root .pt-head .zg-local-tabs button{flex:none}
+      .pt-root .pt-head .zg-local-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));width:100%;max-width:100%;gap:5px}
+      .pt-root .pt-head .zg-local-tabs button{min-width:0;width:100%;margin:0;white-space:normal;overflow-wrap:anywhere}
       .pt-root .pt-head .pt-field{flex-direction:row;align-items:center;justify-content:space-between}
       .pt-root .pt-head .pt-field select{width:auto}
       .pt-root :is(.zg-btn,select,.pt-search,.pt-check,summary){min-height:44px!important;box-sizing:border-box;touch-action:manipulation}
