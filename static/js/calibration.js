@@ -159,7 +159,48 @@
     el.zgCal = { get: active, double: () => (on() ? dt : null), resolve, state: () => ({ dt, error }), ready: loading, record };
     loading.then(update);
   }
+  // In calibrated mode these inputs are inactive; keep their manual values for switching back.
+  function syncManualControls(panel, scope, names) {
+    if (!panel) return;
+    const locked = !!panel.querySelector("[name=cal-on]")?.checked;
+    const lang = document.documentElement.lang.split("-")[0];
+    const messages = {
+      en: "Calibrant mode: manual inputs are inactive. Disable calibrant frequencies to edit them.",
+      zh: "标定模式：手动参数不生效。取消使用标定频率后即可编辑。",
+      fi: "Kalibrointitila: manuaaliset arvot eivät ole käytössä. Poista kalibrointitaajuudet käytöstä muokataksesi niitä.",
+      de: "Kalibriermodus: manuelle Werte sind inaktiv. Deaktivieren Sie die Kalibrierfrequenzen, um sie zu ändern.",
+      ja: "校正モード：手動入力は無効です。校正周波数を無効にすると編集できます。",
+      fr: "Mode étalonné : les valeurs manuelles sont inactives. Désactivez les fréquences d’étalonnage pour les modifier."
+    };
+    const inputs = new Set();
+    for (const name of names) {
+      for (const input of scope.querySelectorAll(`input[name="${name}"], input[data-for="${name}"]`)) {
+        inputs.add(input);
+        input.closest("label")?.querySelectorAll(".wb-paired-range").forEach(range => inputs.add(range));
+      }
+    }
+    let note = scope.querySelector("[data-cal-manual-note]");
+    if (!note && inputs.size) {
+      note = document.createElement("p");
+      note.className = "zg-muted";
+      note.dataset.calManualNote = "";
+      note.setAttribute("role", "status");
+      note.textContent = messages[lang] || messages.en;
+      const first = inputs.values().next().value;
+      (first.closest("label") || first).before(note);
+    }
+    if (note) note.hidden = !locked;
+    for (const input of inputs) {
+      if (locked && !input.hasAttribute("data-cal-manual-lock")) {
+        input.dataset.calManualLock = input.disabled ? "disabled" : "enabled";
+        input.disabled = true;
+      } else if (!locked && input.hasAttribute("data-cal-manual-lock")) {
+        input.disabled = input.dataset.calManualLock === "disabled";
+        delete input.dataset.calManualLock;
+      }
+    }
+  }
   function boot() { document.querySelectorAll("[data-cal-panel]").forEach(init); }
-  window.ZGCal = { init, boot, active: (el, trap) => el && el.zgCal ? el.zgCal.get(trap) : null };
+  window.ZGCal = { init, boot, syncManualControls, active: (el, trap) => el && el.zgCal ? el.zgCal.get(trap) : null };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

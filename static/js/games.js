@@ -550,7 +550,9 @@
     const calEl = box.querySelector("[data-cal-panel]"), calOf = () => {if(!calEl?.querySelector("[name=cal-on]")?.checked)return null;const c=window.ZGCal?.active(calEl);if(!c||calEl.dataset.activeEvaluation!==evaluation.edition)throw Error(calEl.zgCal?.state()?.error||"Calibration loading or evaluation mismatch");return c;};
     const fieldB = () => { const c = calOf(); return c ? c.B : V("B"); };
     function freqs(sp) { const ion={...sp,ionMassU:sp.M-sp.q*P.C.electronU}, c=calOf(); return c ? P.calibratedPenning(ion,c) : P.penning(ion,V("B"),V("u0"),V("dch")/1000); }
-    if (calEl) calEl.addEventListener("zg-cal-change", () => { hits = []; phaseOffsets = []; try { draw(); } catch (e) { /* redrawn on next input */ } });
+    const syncCalibrationInputs = () => window.ZGCal?.syncManualControls(calEl, box, ["B", "u0", "dch"]);
+    syncCalibrationInputs();
+    if (calEl) calEl.addEventListener("zg-cal-change", () => { syncCalibrationInputs(); hits = []; phaseOffsets = []; try { draw(); } catch (e) { /* redrawn on next input */ } });
     const ph = P.wrapPhase;
     const adist = (a, b) => { let d = Math.abs(a - b) % (2 * Math.PI); return Math.min(d, 2 * Math.PI - d); };
     let plottedOrigin = 90;
