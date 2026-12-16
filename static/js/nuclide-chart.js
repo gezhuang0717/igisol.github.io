@@ -1697,6 +1697,32 @@
         uncertainty_model:x.uncertainty_model}:null;}, "keV"];
   // A plotted standard uncertainty is not a linear mass expression. Keep its
   // underlying mass separate for filtering, input labels and CSV provenance.
+  // Coordinate counts. Zero is the empty-shell boundary.
+  const valenceDefs = {};
+  for (const [axis,symbol,limit] of [[0,'Nₚ',82],[1,'Nₙ',126]]) {
+    const edges=[0,...MAGIC.filter(x=>x<=limit)];
+    for(const [kind,label] of Object.entries({
+      near:'nearest', particle:'particles', hole:'holes', signed:'signed (+p/−h)'
+    })){
+      const key='val_'+(axis?'n':'p')+'_'+kind;
+      valenceDefs[key]=[symbol+' · '+label+' ['+edges.join(',')+']',r=>{
+        const x=r[axis];
+        if(!Number.isInteger(x)||x<0)return null;
+        const upper=edges.find(y=>y>=x);
+        if(upper===x)return 0;
+        if(upper===undefined)return kind==='particle'?x-limit:null;
+        const p=x-edges[edges.indexOf(upper)-1],h=upper-x;
+        return kind==='particle'?p:kind==='hole'?h:kind==='signed'&&h<p?-h:Math.min(p,h);
+      }];
+    }
+  }
+  for(const [key,[label,count]] of Object.entries(valenceDefs)){
+    // Existing chain adapter divides all ordinate values by 1000.
+    PQ[key]=[label,(_,r)=>{
+      const v=count(r);
+      return v==null?null:{v:1000*v,e:null,est:false,uncertainty_model:label};
+    },'count'];
+  }
   const EXPQ = ["rms", "mu", "qmom", "e2p", "be2", "beta2e", "dame20", "dame16", "dame12", "dame03", "dame95", "mine"];
   const dependencyValue=(quantity,derived,value)=>quantity==='dme'||EXPQ.includes(quantity)?derived.me:value;
   const formulaDefinitions={...extraFilters,...reactionDefinitions};
@@ -1707,6 +1733,13 @@
     box.textContent=f?(curvature(pq.value)?PQ[pq.value][0]:pq.value)+': '+f.formula+' · '+T.mf_neighbours+': '+offsets(f):'';
   }
   pq.innerHTML = window.ZGMassQuantityMenu.html(Object.fromEntries(Object.entries(PQ).map(([k,v])=>[k,v[0]])),T);
+  const groupValence=document.createElement('optgroup');
+  groupValence.label='Valence · closed = 0 · ties → particles';
+  for(const [key,[label]] of Object.entries(valenceDefs)){
+    pq.querySelector('option[value="'+key+'"]')?.remove();
+    groupValence.append(new Option(label,key));
+  }
+  pq.append(groupValence);
   pq.value = "s2n";
   const curvature=k=>k==='RN'||k==='RN_OES';
   const opposite=k=>k==='RN'?'RN_OES':'RN';
@@ -3259,6 +3292,7 @@
             if(k==='isomer_count')return D(r[11]?.length??0,0);
             if(k==='discovery')return D(discoveryYear(r),null,false,false,'Discovery-year source on chart');
             if(k==='model_delta'){const a=get(z,n);return a&&me?D((me.v-a.v)/1000,null,a.est,a.sigmaEst,'Model uncertainty unavailable; no significance inferred'):null;}
+            if(Object.hasOwn(valenceDefs,k)){const [label,count]=valenceDefs[k],v=count(r);return v==null?null:D(v,null,false,false,label);}
             const v=PQ[k]?.[1](derive(),r);
             return v&&Number.isFinite(v.v)?D(v.v/1000,model||v.e==null?null:v.e/1000,v.est,v.sigmaEst,v.uncertainty_model||v.source||(model?'Model uncertainty unavailable':k==='me'?origin+' marginal mass uncertainty':'Derived observable; full covariance unavailable')):null;
           },'',{catalogueState:g?.id||null,stateKind:g?.kind||'ground',assignment_status:g?.existence||'',lifeStatus:lifeStatus(g,r),overlays:[...(MAGIC.includes(z)||MAGIC.includes(n)?['magic']:[]),...Object.keys(pathSets).filter(k=>pathSets[k].has(key(z,n))),...Object.keys(drips).filter(k=>drips[k].has(key(z,n))),...(r[11]?.length?['isomer']:[])]});

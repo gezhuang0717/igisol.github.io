@@ -2,11 +2,11 @@
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
   "canonical_source_commit": "7346b2b4fc9a1cff034d065d31be003a0ee7e3a8",
-  "release": "20261216-linked-curvature",
+  "release": "20261216-valence",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "39d1a5c2f05045bd4bdbd46d44f86eded04203a0",
     "data/nuclide_chart_labels.yaml": "46ef4efba3bc3dcb6d3ec89048eb8e15830cede3",
-    "static/js/nuclide-chart.js": "49e4401ddac139545c9cfc43e79f47417ec4a5e3",
+    "static/js/nuclide-chart.js": "794c1b987a44d112d6a63f0b58be5cf3253e901b",
     "static/js/ame-display-precision.js": "18f22b3e72a1ecb4fe1bea34507cfb44b5250791",
     "static/js/chart-workspace.js": "979270d4b0cdd9c770700735e469b2acc7984e5e",
     "static/js/chain-plot.js": "f4a878ab53c9f07312f9f54f67fa18797bc9abbf",
