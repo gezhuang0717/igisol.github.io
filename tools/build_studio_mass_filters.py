@@ -13,7 +13,7 @@ import argparse, csv, hashlib, json, math
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = Path("static/data/examples/nudat3")
-MASS = Path("tools/data/ame2026/mass.mas26")
+MASS = Path("tools/data/ame2026/mass_1.mas26")
 HEADER = ["Z","N","A","nuclide","state","value","sigma","unit","value_raw","sigma_raw",
           "source_line","source_state_index","reference","source_kind","quantity","scenario_id",
           "uncertainty_model","input_nuclides","input_coefficients","input_mass_raw",
@@ -116,7 +116,7 @@ def make_rows(masses,p,constants):
             center=masses[z,n]
             yield dict(zip(HEADER,[z,n,z+n,center["label"],"g",val,err,unit,
                 val+("#" if vf else ""),err+("#" if sf else ""),center["line"],0,
-                "AME2026 mass.mas26","Derived from AME2026 unrounded ground-state masses",
+                "AME2026 mass_1.mas26","Derived from AME2026 unrounded ground-state masses",
                 q,"derived-AME2026-"+q,"Diagonal primitive covariance; repeated inputs combined",
                 ";".join(masses[k]["label"] for k in c),";".join(str(x) for x in c.values()),
                 ";".join(masses[k]["raw"] for k in c),";".join(masses[k]["sigma_raw"] for k in c),

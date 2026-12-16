@@ -2,7 +2,7 @@
   "schema": "studio-primary-evaluated-v1",
   "edition": "2026",
   "source_blobs": {
-    "mass.mas26": "599310803ed9103db03ebd3c133d8b5320ded417",
+    "mass_1.mas26": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1",
     "rct1.mas26": "a7065bc1a215556b1a1219d6f0d51c51ceefc120",
     "rct2.mas26": "bc7e994f732b4f0e30bb6c2a17e6e9c465b455cc",
     "nubase.mas26": "e8f6a92a8668543a1a2fcd92d9ed6f4d04056dbf"
@@ -15,10 +15,10 @@
       "unit": "keV",
       "rows": 3723,
       "numeric_sigma": 3723,
-      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/mass.mas26",
+      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/mass_1.mas26",
       "note": "Unrounded published AME2026 values and marginal uncertainties; original # flags preserved.",
-      "git_blob_sha1": "39c4167358397e3220309285e15cd8a0d5e627b5",
-      "txt_git_blob_sha1": "02d409aeed422ec3f50aca65945efcbb1238e07c"
+      "git_blob_sha1": "0118a65871b3eaaee78110f06eeb3362881e815e",
+      "txt_git_blob_sha1": "b9070999face8cbfd187c5c8937d8947eacbf990"
     },
     {
       "id": "BEA",
@@ -27,10 +27,10 @@
       "unit": "keV/nucleon",
       "rows": 3723,
       "numeric_sigma": 3723,
-      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/mass.mas26",
+      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/mass_1.mas26",
       "note": "Unrounded published AME2026 values and marginal uncertainties; original # flags preserved.",
-      "git_blob_sha1": "63b92bdf5190f2b4863a0ebd0735092d101ac8a2",
-      "txt_git_blob_sha1": "fa07a0d40e2e7d31ac223c977c957e9048cca691"
+      "git_blob_sha1": "ec9c99a6296ccc71d3bd9166ab6006dbe8edafef",
+      "txt_git_blob_sha1": "586e101ccecfe46bc47133779db8cdf43a4c94a7"
     },
     {
       "id": "qbm",
@@ -39,10 +39,10 @@
       "unit": "keV",
       "rows": 3428,
       "numeric_sigma": 3428,
-      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/mass.mas26",
+      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/mass_1.mas26",
       "note": "Unrounded published AME2026 values and marginal uncertainties; original # flags preserved.",
-      "git_blob_sha1": "adc6abeb4603d9e724e3ce8507e3769a7bc396c9",
-      "txt_git_blob_sha1": "055823a38ab76930317c933d4c2f1d9ad9d3f03d"
+      "git_blob_sha1": "f7c6c9ccd81806ba579cd98b8f8aabb9e9f01ad6",
+      "txt_git_blob_sha1": "2f1b51e015072037c87a703896488cd929395731"
     },
     {
       "id": "s2p",
@@ -183,10 +183,10 @@
       "unit": "keV",
       "rows": 3428,
       "numeric_sigma": 3428,
-      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/mass.mas26",
+      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/mass_1.mas26",
       "note": "Reverse of identical published β− mass difference; evaluated marginal uncertainty retained.",
-      "git_blob_sha1": "ff385054d1a499c435134aba756e217d45f26500",
-      "txt_git_blob_sha1": "2beaebdb1e92e2f4702043924b03ee3a806c843e"
+      "git_blob_sha1": "8d42271ca558311908d5ed12bd84aa83c1dd944f",
+      "txt_git_blob_sha1": "46c67e0c75cc5e236716c70d23131d3281c3a76e"
     },
     {
       "id": "q2ec",
@@ -207,10 +207,10 @@
       "unit": "keV",
       "rows": 3428,
       "numeric_sigma": 3428,
-      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/mass.mas26",
+      "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/mass_1.mas26",
       "note": "Derived from reverse published Q(β⁻) minus 2mₑc²; evaluated marginal uncertainty retained; not a separate published table.",
-      "git_blob_sha1": "cef76d971d277ac9bc4a111a84ad4b8ca480661e",
-      "txt_git_blob_sha1": "40de20845693da72ac5ce11a6ee7c8de8ba179bc"
+      "git_blob_sha1": "049087fe4add10d02fe929b1905affa526a93a25",
+      "txt_git_blob_sha1": "abdf254503cf346f6d0ef6294b4bd1968b5c61dc"
     },
     {
       "id": "half_life",
@@ -257,19 +257,19 @@
     {
       "id": "fe56_bea",
       "k": "BEA",
-      "v": "8790.346",
-      "s": "0.006",
+      "v": "8790.3457",
+      "s": "0.0056",
       "line": 553,
-      "file": "mass.mas26",
+      "file": "mass_1.mas26",
       "preferred_preset": "fe56_bea_ame2026"
     },
     {
       "id": "al22_qbeta",
       "k": "qbm",
       "v": "-13734.798",
-      "s": "54.027",
+      "s": "54.0273",
       "line": 165,
-      "file": "mass.mas26",
+      "file": "mass_1.mas26",
       "preferred_preset": "al22_qbeta_ame2026"
     }
   ]

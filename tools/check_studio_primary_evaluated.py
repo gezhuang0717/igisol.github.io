@@ -28,7 +28,7 @@ def check():
     m=json.loads((FOLDER/"primary-evaluated-manifest.json").read_text())
     source=ROOT/"tools/data/ame2026"
     for name,sha in m["source_blobs"].items():assert blob(source/name)==sha,name
-    parsed={"mass.mas26":parse_mass_2026((source/"mass.mas26").read_text()),"rct1.mas26":parse_reaction_2026((source/"rct1.mas26").read_text(),"rct1"),"rct2.mas26":parse_reaction_2026((source/"rct2.mas26").read_text(),"rct2")}
+    parsed={"mass_1.mas26":parse_mass_2026((source/"mass_1.mas26").read_text()),"rct1.mas26":parse_reaction_2026((source/"rct1.mas26").read_text(),"rct1"),"rct2.mas26":parse_reaction_2026((source/"rct2.mas26").read_text(),"rct2")}
     nub=(source/"nubase.mas26").read_text().splitlines()
     total=0
     for t in m["tables"]:
@@ -50,7 +50,7 @@ def check():
                 assert close(v,token(raw)*UNITS[unit]) and ("#" in raw)==("#" in row["value_raw"])
                 if s is not None:assert close(s,token(err)*UNITS[unit])
             else:
-                file="mass.mas26" if k in ("me","BEA","qbm","qec","qbp") else "rct2.mas26" if k in ("sn","sp","q4bm","qda","qpa","qna") else "rct1.mas26"
+                file="mass_1.mas26" if k in ("me","BEA","qbm","qec","qbp") else "rct2.mas26" if k in ("sn","sp","q4bm","qda","qpa","qna") else "rct1.mas26"
                 reverse=k in ("qec","qbp","q2ec")
                 step=2 if k=="q2ec" else 1
                 item=parsed[file][f"{z-step},{n+step}" if reverse else f"{z},{n}"]
@@ -60,7 +60,7 @@ def check():
                 assert close(v,val) and close(s,q["uncertainty"]),(path,row["nuclide"],v,val,s,q)
                 assert ("#" in row["value_raw"])==q["value_extrapolated"]
                 assert ("#" in row["sigma_raw"])==q["uncertainty_extrapolated"]
-                assert line==item["source_lines"][file.split(".")[0]]
+                assert line==item["source_lines"][file.split(".")[0].split("_")[0]]
         assert sum(token(r["sigma"]) is not None for r in rows)==t["numeric_sigma"],path
         total+=len(rows)
         print("PASS",path.name,len(rows))

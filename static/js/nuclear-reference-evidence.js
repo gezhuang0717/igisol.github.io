@@ -106,6 +106,327 @@ function validateShard(shard,id,edition="2026"){
  if(!shard||shard.schema!=="ame2026-published-reference-shard-v1"||shard.edition!=="2026"||!shard.states||!shard.equations||!shard.bibliography)throw Error("Invalid AME2026 evidence shard");
  return Object.hasOwn(shard.states,id)?shard.states[id]:null;
 }
+// The printed Table II is immutable. Join the AMDC supplement by ground state and equation.
+const signedInputs={
+ "1H": [
+  [
+   "C2 H4-28Si",
+   "-0.12",
+   "2008Re16"
+  ],
+  [
+   "31P-28Si H3",
+   "-0.07",
+   "2008Re16"
+  ],
+  [
+   "13C H-14N",
+   "-0.02",
+   "2004Ra33"
+  ],
+  [
+   "O2-31P H",
+   "-0.02",
+   "2008Re16"
+  ],
+  [
+   "C D H-15N",
+   "-0.01",
+   "1995Di08"
+  ],
+  [
+   "C10 H10-129Xe",
+   "-0.01",
+   "2009Re03"
+  ],
+  [
+   "132Xe-C10 H10",
+   "-0.01",
+   "2009Re03"
+  ]
+ ],
+ "2H": [
+  [
+   "32S-C2 D4",
+   "-0.04",
+   "2005Sh38"
+  ],
+  [
+   "17O2-28Si D3",
+   "-0.01",
+   "2010Mo29"
+  ]
+ ],
+ "13C": [
+  [
+   "13C D3-19F",
+   "-0.37",
+   "2009Re15"
+  ]
+ ],
+ "35Cl": [
+  [
+   "204Hg 35Cl2-200Hg 37Cl2",
+   "-0.02",
+   "1980Ko25"
+  ],
+  [
+   "204Hg 35Cl-202Hg 37Cl",
+   "-0.02",
+   "1980Ko25"
+  ]
+ ],
+ "40Ca": [
+  [
+   "40Ca(n,g)41Ca",
+   "-0.03",
+   "average"
+  ],
+  [
+   "40Ca(p,g)41Sc",
+   "-0.03",
+   "1987Zi02"
+  ]
+ ],
+ "46Ti": [
+  [
+   "46V-46Ti",
+   "-5.66",
+   "2011Er02"
+  ],
+  [
+   "46Ti(3He,t)46V-48Ti()48Vxi",
+   "-0.01",
+   "2009Fa15"
+  ]
+ ],
+ "48Ti": [
+  [
+   "48Ti(n,g)49Ti",
+   "-6.19",
+   "1983Ru08"
+  ],
+  [
+   "47Ti-48Ti.979",
+   "-2.15",
+   "2017Ka53"
+  ],
+  [
+   "46Ti-48Ti.958",
+   "-0.2",
+   "2017Ka53"
+  ]
+ ],
+ "56Fe": [
+  [
+   "58Fe(p,g)59Co-56Fe()57Co",
+   "-0.09",
+   "1975Br29"
+  ]
+ ],
+ "58Ni": [
+  [
+   "58Ni(p,g)59Cu",
+   "-0.36",
+   "1963Bo07"
+  ]
+ ],
+ "76Se": [
+  [
+   "76Ge-76Se",
+   "-0.03",
+   "2010Mo03"
+  ],
+  [
+   "76Se(n,g)77Se",
+   "-0.03",
+   "average"
+  ]
+ ],
+ "143Nd": [
+  [
+   "143Nd(3He,d)144Pm-142Nd()143Pm",
+   "-0.13",
+   "1975Ma04"
+  ]
+ ],
+ "144Nd": [
+  [
+   "144Nd(3He,d)145Pm-143Nd()144Pm",
+   "-0.19",
+   "1975Ma04"
+  ]
+ ],
+ "148Sm": [
+  [
+   "148Gd(p,d)147Gd-148Sm()147Sm",
+   "-0.19",
+   "average"
+  ]
+ ],
+ "156Gd": [
+  [
+   "156Gd(a,t)157Tb-158Gd()159Tb",
+   "-2.89",
+   "1975Bu02"
+  ],
+  [
+   "158Gd(t,a)157Eu-156Gd()155Eu",
+   "-0.51",
+   "1979Bu05"
+  ]
+ ],
+ "158Gd": [
+  [
+   "160Gd(t,a)159Eu-158Gd()157Eu",
+   "-0.52",
+   "1979Bu05"
+  ],
+  [
+   "157Gd(a,t)158Tb-158Gd()159Tb",
+   "-0.21",
+   "1984Bu14"
+  ],
+  [
+   "158Gd(d,t)157Gd-159Tb()158Tb",
+   "-0.09",
+   "1984Bu14"
+  ]
+ ],
+ "159Tb": [
+  [
+   "160Gd(a,t)161Tb-158Gd()159Tb",
+   "-3.41",
+   "1975Bu02"
+  ]
+ ],
+ "162Dy": [
+  [
+   "162Dy(3He,d)163Ho-164Dy()165Ho",
+   "-19.1",
+   "1975Bu02"
+  ]
+ ],
+ "163Dy": [
+  [
+   "162Dy(n,g)163Dy",
+   "-1.05",
+   "average"
+  ],
+  [
+   "159Tb(d,t)158Tb-164Dy()163Dy",
+   "-0.11",
+   "1984Bu14"
+  ]
+ ],
+ "164Er": [
+  [
+   "164Er(n,g)165Er",
+   "-0.13",
+   "1970Bo29"
+  ]
+ ],
+ "165Ho": [
+  [
+   "163Dy(3He,d)164Ho-164Dy()165Ho",
+   "-0.03",
+   "1975Bu02"
+  ]
+ ],
+ "168Er": [
+  [
+   "166Er(a,t)167Tm-168Er()169Tm",
+   "-0.01",
+   "1975Bu02"
+  ]
+ ],
+ "178Hf": [
+  [
+   "179Hf(t,a)178Lu-178Hf()177Lu",
+   "-0.04",
+   "1993Bu02"
+  ]
+ ],
+ "182W": [
+  [
+   "186W(p,t)184W-184W()182W",
+   "-6.02",
+   "2009Le.A"
+  ]
+ ],
+ "183W": [
+  [
+   "182W(n,g)183W",
+   "-2.74",
+   "average"
+  ]
+ ],
+ "192Pt": [
+  [
+   "192Pt(p,d)191Pt",
+   "-3",
+   "1980Ka19"
+  ]
+ ],
+ "193Ir": [
+  [
+   "193Ir(t,a)192Os-191Ir()190Os",
+   "-1.42",
+   "1982La22"
+  ]
+ ],
+ "204Hg": [
+  [
+   "202Hg(d,p)203Hg-204Hg()205Hg",
+   "-0.16",
+   "1972Mo12"
+  ]
+ ],
+ "220Rn": [
+  [
+   "212Pb-220Rn.964",
+   "-0.63",
+   "2023Ya.A"
+  ]
+ ],
+ "236U": [
+  [
+   "236U(a)232Th",
+   "-1.88",
+   "average"
+  ]
+ ]
+};
+const noteURL=base+"AME2026_influence_note.txt",negativeURL=base+"AME2026_negative_influences.csv";
+const signedLabels={
+ en:["AMDC signed influences","Positive","Negative","Signed subtotal","Printed subset","Only the complete column sums to 100%. A term may exceed 100% because other terms can be negative.","Correction","Examples"],
+ zh:["AMDC 带符号的影响度","正贡献","负贡献","已列项代数和","论文原表节选","全部输入对同一质量的影响度之和为 100%。由于存在负贡献，单项可以超过 100%。","勘误说明","示例"],
+ de:["AMDC-Einflüsse mit Vorzeichen","Positiv","Negativ","Teilsumme","Gedruckter Auszug","Nur die vollständige Spalte ergibt 100 %. Negative Beiträge ermöglichen Werte über 100 %.","Korrektur","Beispiele"],
+ fi:["AMDC-vaikutukset","Positiiviset","Negatiiviset","Osasumma","Painettu ote","Koko sarakkeen summa on 100 %. Negatiivisten osuuksien vuoksi yksittäinen osuus voi ylittää 100 %.","Korjaus","Esimerkit"],
+ fr:["Influences signées AMDC","Positives","Négatives","Sous-total signé","Extrait imprimé","La colonne complète donne 100 %. Les contributions négatives permettent des valeurs supérieures à 100 %.","Correction","Exemples"],
+ ja:["AMDC 符号付き寄与率","正の寄与","負の寄与","小計","掲載分","全項の和は100%です。負の寄与があるため、単独の寄与率が100%を超える場合があります。","訂正","例"]
+};
+function signedEvidence(r){
+ const name=r[0].replace(/\[g\]$/,"");
+ if(r[0]!==name+"[g]"||!Object.hasOwn(signedInputs,name))return null;
+ const terms=r[6].map(([eq,printed,p])=>{
+  const corrected=name==="162Dy"&&eq==="162Dy(n,γ)163Dy"?"100.84":name==="182W"&&eq==="182W(n,γ)183W"?"102.69":null;
+  return {eq,printed,value:corrected||printed,ref:corrected?"average":"",url:corrected?noteURL:page("ame2",p)};
+ });
+ for(const [eq,value,ref] of signedInputs[name])terms.push({eq,value,ref,printed:"",url:negativeURL});
+ const sum=fn=>(terms.filter(fn).reduce((a,t)=>a+Math.round(Number(t.value)*100),0)/100).toFixed(2);
+ return {terms,positive:sum(t=>+t.value>0),negative:sum(t=>+t.value<0),subtotal:sum(()=>true)};
+}
+function signedPanel(r,lang){
+ const x=signedEvidence(r);if(!x)return "";
+ const l=signedLabels[String(lang).split("-")[0]]||signedLabels.en;
+ const bars=x.terms.map(t=>{
+  const v=Number(t.value),c=v<0?"#bc512f":"#078678";
+  return '<details style="margin:.45rem 0;overflow-wrap:anywhere"><summary style="cursor:pointer"><b>'+v.toFixed(2)+'%</b> · '+esc(t.eq)+'<span style="display:block;height:9px;background:linear-gradient(to right,#8494a52b 19.8%,currentColor 19.8% 20%,#8494a52b 20%)"><span style="display:block;position:relative;height:100%;background:'+c+';left:'+(20+Math.min(v,0)/1.3)+'%;width:'+Math.abs(v)/1.3+'%"></span></span></summary>'+anchor(t.url,t.url===negativeURL?"AMDC CSV":t.url===noteURL?l[6]:"AME II · II")+' '+esc(t.ref)+(t.printed?' · '+esc(l[4])+' '+esc(t.printed)+'%':'')+'</details>';
+ }).join("");
+ return '<section data-ame-signed style="padding:.65rem;border:1px solid #8798a888;border-radius:.5rem;min-width:0"><h4>'+l[0]+'</h4>'+l[1]+' '+x.positive+'% · '+l[2]+' '+x.negative+'%<br><b>'+l[3]+' '+x.subtotal+'%</b>'+bars+'<p>'+l[5]+'</p>'+anchor(noteURL,l[6])+' · '+anchor(negativeURL,'AMDC CSV')+'<details><summary>'+l[7]+'</summary>¹⁶²Dy · 100.84 + 18.30 − 19.10 = 100.04 %<br>¹⁸²W · 102.69 + 3.30 − 6.02 = 99.97 %</details></section><h4>'+l[4]+' · AME II, Table II</h4>';
+}
+
 function render(shard,id,lang="en",edition="2026"){
  if(edition!=="2026")return "";
  const t=L(lang),r=validateShard(shard,id,edition);
@@ -115,20 +436,21 @@ function render(shard,id,lang="en",edition="2026"){
  const summary=paperSummary(shard,r),groups=summary.groups.map(x=>[publication(shard,x.key),esc(x.percent.toFixed(1))+"%",esc(x.equations.join(" · "))]);
  const keys=evidenceKeys(shard,r),inputrows=[];
  for(const k of keys)for(const a of shard.equations[k]||[])inputrows.push([esc(k),esc(a[1]),esc(a[2]),esc(a[3]),esc(a[6]),esc(a[4]),rowReferenceHtml(shard,a,lang),anchor(page("ame1",a[0]),"AME I p. "+a[0])]);
- return '<details class="nc-explanation nc-full-reference-evidence" open data-ref-state="'+esc(id)+'">'+responsiveStyle+'<summary>'+esc(t[0])+'</summary><p class="zg-small">'+esc(t[1])+'</p><p><b>'+esc(r[0])+' · '+esc(id)+'</b><br>'+esc(t[2])+': '+esc(r[2])+' · '+anchor(page("nubase",r[1]),"NUBASE p. "+r[1])+'</p><h4>'+esc(t[3])+'</h4>'+table([t[23],t[21],t[15],t[22],t[16]],refrows,t[8])+'<h4>'+esc(t[4])+'</h4>'+table([t[13],t[14],t[15],t[22],t[16]],infrows,t[7])+'<p><strong>'+esc(X(lang)[2])+': '+esc(influenceCoverage(shard,r).listed_influence_percent||t[7])+(influenceCoverage(shard,r).listed_influence_percent!==''?'%':'')+'</strong><br>'+esc(X(lang)[3])+'</p><h4>'+esc(t[5])+'</h4>'+table([t[15],t[14],t[13]],groups,t[8])+'<p>'+esc(t[9])+': '+summary.unassigned+'</p><h4>'+esc(t[6])+'</h4>'+table([t[13],t[17],t[18],t[19],t[20],t[21],t[15],t[16]],inputrows,t[8])+'</details>';
+ return '<details class="nc-explanation nc-full-reference-evidence" open data-ref-state="'+esc(id)+'">'+responsiveStyle+'<summary>'+esc(t[0])+'</summary><p class="zg-small">'+esc(t[1])+'</p><p><b>'+esc(r[0])+' · '+esc(id)+'</b><br>'+esc(t[2])+': '+esc(r[2])+' · '+anchor(page("nubase",r[1]),"NUBASE p. "+r[1])+'</p><h4>'+esc(t[3])+'</h4>'+table([t[23],t[21],t[15],t[22],t[16]],refrows,t[8])+'<h4>'+esc(t[4])+'</h4>'+signedPanel(r,lang)+table([t[13],t[14],t[15],t[22],t[16]],infrows,t[7])+'<p><strong>'+esc(X(lang)[2])+': '+esc(influenceCoverage(shard,r).listed_influence_percent||t[7])+(influenceCoverage(shard,r).listed_influence_percent!==''?'%':'')+'</strong><br>'+esc(X(lang)[3])+'</p><h4>'+esc(t[5])+'</h4>'+table([t[15],t[14],t[13]],groups,t[8])+'<p>'+esc(t[9])+': '+summary.unassigned+'</p><h4>'+esc(t[6])+'</h4>'+table([t[13],t[17],t[18],t[19],t[20],t[21],t[15],t[16]],inputrows,t[8])+'</details>';
 }
 function selectedEvidence(shard,id){
  const r=validateShard(shard,id);if(!r)return null;
  const keys=evidenceKeys(shard,r),eq={},bib={},bkeys=new Set(r[5].map(x=>x[3]));
  for(const k of keys){eq[k]=shard.equations[k]||[];for(const a of eq[k])for(const x of a[5])bkeys.add(x)}
  for(const k of bkeys)if(shard.bibliography[k])bib[k]=shard.bibliography[k];
- return {schema:shard.schema,edition:"2026",review_status:"machine_extracted_pending_individual_review",state_id:id,state:r,published_equation_influences:r[6],candidate_publication_sums:paperSummary(shard,r),input_candidates:eq,bibliography:bib,sources};
+ return {schema:shard.schema,edition:"2026",review_status:"machine_extracted_pending_individual_review",state_id:id,state:r,published_equation_influences:r[6],amdc_signed:signedEvidence(r),candidate_publication_sums:paperSummary(shard,r),input_candidates:eq,bibliography:bib,sources};
 }
 // Spreadsheet-readable evidence: one row per distinct scientific record.
 // Influence is only on equation rows; publication sums have a separate column.
 // Missing numerical quantities are blank, not zero. Preserve the printed strings.
 const evidenceColumns=["section","edition","state_id","nuclide","equation","degree_status","input_printed","adjusted_printed","laboratory","property_codes","reference_field","reference_key","reference_role","join_resolution","published_influence_percent","candidate_publication_sum_percent","citation","nsr_url","doi_url","source_pdf_url","bibliography_pdf_url","related_equations","notes",
  "export_schema","record_id","Z","N","A","state_index","state_label","source_table","source_pdf_page","equation_match_key","ame1_candidate_equation","degree_explanation","input_value","input_sigma_1s","input_value_tms_flag","input_sigma_tms_flag","input_parse_status","adjusted_value","adjusted_sigma_1s","adjusted_value_tms_flag","adjusted_sigma_tms_flag","adjusted_parse_status","adjusted_availability","value_unit","unit_basis","reference_status","nsr_lookup_candidate_key","nsr_lookup_candidate_url","publication_attribution_status","listed_equation_count","listed_influence_percent","candidate_attributed_percent","unassigned_influence_percent","unassigned_equation_count","unknown_percentage_count","ensdf_year_printed","ensdf_cutoff_year","catalogue_agreement","associated_reference_role","associated_reference_keys","associated_nsr_urls","associated_nsr_candidate_urls","associated_doi_urls","associated_bibliography_urls","associated_source_urls","related_resource_urls","doi_verification_sources","associated_printed_references","publication_urls","associated_publication_urls","publication_verification_sources","unresolved_reference_tokens","associated_unresolved_reference_tokens"];
+evidenceColumns.push("signed_influence_percent","positive_subset_percent","negative_subset_percent","signed_subtotal_percent","amdc_source_url");
 const exportLabels={
  en:["Save evidence CSV","Save evidence TXT"],zh:["保存依据 CSV","保存依据 TXT"],
  fi:["Tallenna tiedot CSV","Tallenna tiedot TXT"],de:["Belege als CSV speichern","Belege als TXT speichern"],
@@ -188,7 +510,7 @@ function evidenceFilename(shard,id,format){
 }
 function presentationRow(row,r,coverage,index){
  const [Z,N,state_index]=row.state_id.split("-").map(Number),state_label=(String(row.nuclide).match(/\[([^\]]+)\]$/)||[])[1]||"";
- const table={state:"NUBASE2026 Table I",state_property_reference:"NUBASE2026 Table I / comments",published_equation_influence:"AME2026 II Table II",candidate_publication_sum:"Derived candidate aggregation",input_equation_candidate:"AME2026 I Table I",note:"Export interpretation"}[row.section];
+ const table={amdc_negative_influence:"AMDC negative CSV",state:"NUBASE2026 Table I",state_property_reference:"NUBASE2026 Table I / comments",published_equation_influence:"AME2026 II Table II",candidate_publication_sum:"Derived candidate aggregation",input_equation_candidate:"AME2026 I Table I",note:"Export interpretation"}[row.section];
  const out={...row,Z,N,A:Z+N,state_index,state_label,record_id:row.section+"-"+String(index+1).padStart(3,"0"),export_schema:exportSchema,source_table:table,source_pdf_page:(String(row.source_pdf_url||"").match(/#page=(\d+)$/)||[])[1]||""};
  if(row.equation)out.equation_match_key=normalizedEquation(row.equation);
  if(row.section==="state")Object.assign(out,coverage,{ensdf_year_printed:r[3]??"",ensdf_cutoff_year:cutoffYear(r[3]),catalogue_agreement:String(r[4]??"")});
@@ -230,6 +552,10 @@ function reportText(rows){
  section("2. NUBASE PROPERTY / COMMENT REFERENCES","state_property_reference",(x,i)=>{lines.push(i+". Property codes: "+show(x.property_codes)+"; role: "+show(x.reference_role)+"; match: "+show(x.join_resolution));refs(x)});
  section("3. AME II — PUBLISHED EQUATION INFLUENCES","published_equation_influence",(x,i)=>{lines.push(i+". "+x.equation+"  |  published influence: "+show(x.published_influence_percent,"unknown")+" %","  Attribution: "+x.publication_attribution_status+"; match: "+x.join_resolution);
   if(x.ame1_candidate_equation)lines.push("  AME I candidate equation: "+x.ame1_candidate_equation);refs(x)});
+ if(r.signed_subtotal_percent){
+  lines.push("AMDC SIGNED INFLUENCES (%)");
+  for(const x of rows.filter(x=>x.signed_influence_percent))lines.push(x.equation+"  "+x.signed_influence_percent+"%  "+(x.reference_field||"")+"  "+x.amdc_source_url);
+ }
  section("4. CANDIDATE PUBLICATION SUMS (NOT INDEPENDENT PAPER WEIGHTS)","candidate_publication_sum",(x,i)=>{lines.push(i+". Candidate sum: "+x.candidate_publication_sum_percent+" %","  Related equations: "+show(x.related_equations));refs(x)});
  const pair=(x,p)=>{const status=x[p+"_parse_status"],raw=x[p+"_printed"];if(status!=="parsed_pair")return show(raw,"not printed")+" ["+status+"]";return x[p+"_value"]+(x[p+"_value_tms_flag"]||"")+" ± "+x[p+"_sigma_1s"]+(x[p+"_sigma_tms_flag"]||"")+" "+show(x.value_unit,"[unit unclassified]")+" (printed: "+raw+")"};
  section("5. AME I — INPUT EQUATION CANDIDATES","input_equation_candidate",(x,i)=>{lines.push(i+". "+x.equation,"  Input: "+pair(x,"input"),"  Adjusted: "+pair(x,"adjusted"),"  Adjusted availability: "+x.adjusted_availability,"  Unit basis: "+x.unit_basis,"  Degree/status: "+show(x.degree_status)+" — "+x.degree_explanation,"  Laboratory: "+show(x.laboratory)+"; selection role: "+show(x.reference_role),"  Match: "+show(x.join_resolution)+"; no allocated publication influence on this row");refs(x)});
@@ -272,7 +598,16 @@ function evidenceTable(shard,id){
  for(const k of keys)for(const a of shard.equations[k]||[])add("input_equation_candidate",{equation:k,degree_status:a[1],input_printed:a[2],adjusted_printed:a[3],laboratory:a[6],reference_field:a[4],...pub(a[5]),source_pdf_url:page("ame1",a[0]),reference_role:[r[7].includes(k)?"explicit_state_mention":"",joined.has(k)?"published_influence_join":""].filter(Boolean).join(" / "),join_resolution:"candidate",notes:"Printed input and adjusted strings; verify units and attribution in AME I. No percentage allocated to this row."});
  if(!r[6].length)add("note",{notes:"No published influence listed for this state; not zero influence."});
  add("note",{notes:"Unassigned published equation terms: "+summary.unassigned+". A blank field does not imply absence of measurements; do not infer missing weights or renormalize listed percentages."});
- const coverage=influenceCoverage(shard,r);
+ const coverage=influenceCoverage(shard,r),signed=signedEvidence(r);
+ if(signed){
+  Object.assign(coverage,{positive_subset_percent:signed.positive,negative_subset_percent:signed.negative,signed_subtotal_percent:signed.subtotal});
+  for(const t of signed.terms){
+   const fields={signed_influence_percent:Number(t.value).toFixed(2),amdc_source_url:t.url};
+   if(t.printed)Object.assign(rows.find(x=>x.section==="published_equation_influence"&&x.equation===t.eq),fields);
+   else add("amdc_negative_influence",{...fields,equation:t.eq,reference_field:t.ref,notes:"AMDC negative contribution. Reference as supplied."});
+  }
+  add("note",{notes:"AMDC signed subset, without normalization. Positive "+signed.positive+"%, negative "+signed.negative+"%, subtotal "+signed.subtotal+"%. "+noteURL+" "+negativeURL});
+ }
  return rows.map((row,i)=>presentationRow(row,r,coverage,i));
 }
 function serializeEvidence(shard,id,format="csv"){
@@ -321,6 +656,6 @@ function mount(node,indexUrl,stateId,edition,lang){
   node.appendChild(actions);
  }).catch(e=>{if(node.isConnected&&node.dataset.refState===id){node.textContent=t[11]+" ("+e.message+")";node.dataset.refReady="false"}});
 }
-const api={render,paperSummary,primaryKey,selectedEvidence,validateShard,nsr,mount,evidenceTable,serializeEvidence,evidenceColumns,evidenceFilename,parsePrinted,equationUnit,normalizedEquation,degreeExplanation,influenceCoverage,candidateEquationKeys,association,doiFor};
+const api={signedEvidence,render,paperSummary,primaryKey,selectedEvidence,validateShard,nsr,mount,evidenceTable,serializeEvidence,evidenceColumns,evidenceFilename,parsePrinted,equationUnit,normalizedEquation,degreeExplanation,influenceCoverage,candidateEquationKeys,association,doiFor};
 if(typeof module==="object"&&module.exports)module.exports=api;else host.ZGNuclearReferenceEvidence=api;
 })(typeof window==="undefined"?globalThis:window);

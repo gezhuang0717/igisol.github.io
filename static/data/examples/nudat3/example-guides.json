@@ -556,7 +556,7 @@
         "zh": "AME2026 mass 第 553 行；每核子结合能及评价边际误差，不宣称全局最大。"
       },
       "caution": {
-        "en": "AME2026 mass.mas26 line 553; binding energy per nucleon and evaluated marginal uncertainty. No claim of global maximum.",
+        "en": "AME2026 mass_1.mas26 line 553; binding energy per nucleon and evaluated marginal uncertainty. No claim of global maximum.",
         "zh": "AME2026 mass 第 553 行；每核子结合能及评价边际误差，不宣称全局最大。"
       }
     },
@@ -584,7 +584,7 @@
         "zh": "AME2026 mass 第 165 行，保留负 Qβ−；可比较独立保留的 NuDat −15439(641) keV。"
       },
       "caution": {
-        "en": "AME2026 mass.mas26 line 165; signed negative Qβ− retained. Compare the separately retained NuDat snapshot −15439(641) keV.",
+        "en": "AME2026 mass_1.mas26 line 165; signed negative Qβ− retained. Compare the separately retained NuDat snapshot −15439(641) keV.",
         "zh": "AME2026 mass 第 165 行，保留负 Qβ−；可比较独立保留的 NuDat −15439(641) keV。"
       }
     },

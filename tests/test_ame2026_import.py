@@ -11,7 +11,7 @@ sys.path.insert(0,str(ROOT/"tools"))
 import import_ame2026 as imp
 
 OFFICIAL={
- "mass.mas26":"31b5d160f0680dc1df4eafa36f01bfcb7777d5144a7e37321244b42c330b2f39",
+ "mass_1.mas26":"475e2b8e092ccb12855a2e0f56e51bbc72af797aaa385f173ad5afb4ec0ebe45",
  "rct1.mas26":"90d8aef2ea23a16c3816212976b67c3492d83bcea79f9d8a074e6f5fb12a3461",
  "rct2.mas26":"2a03bb7795d98a1dc209a01ed0a0e79bccc67fa5e9fbeef3dc78d2748a4a49ac",
  "nubase.mas26":"799a9f44904ddb83ef0e44e4313d1058f514195707aca616ed7e6789f683bd9f"
@@ -51,7 +51,7 @@ class OfficialAME2026Tests(unittest.TestCase):
         mass=self.result["ame2026.json"]
         me={(z,a-z):v for z,a,el,v,*extra in mass["rows"]}
         self.assertAlmostEqual(me[(0,1)],8071.31807,places=4)
-        self.assertAlmostEqual(me[(1,0)],7288.97108,places=4)
+        self.assertAlmostEqual(me[(1,0)],7288.971083,places=6)
         self.assertTrue(all(isinstance(v,(int,float)) for v in me.values()))
 
     def test_reactions_and_evaluated_uncertainty(self):

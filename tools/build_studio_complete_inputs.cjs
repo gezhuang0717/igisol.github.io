@@ -2,8 +2,8 @@
 'use strict';
 const INPUTS={
   "full": {
-    "path": "tools/data/ame2026/mass.mas26",
-    "git_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+    "path": "tools/data/ame2026/mass_1.mas26",
+    "git_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
   },
   "rounded": {
     "path": "static/data/ame2026-mass-rounded.txt",
@@ -23,7 +23,7 @@ const INPUTS={
   },
   "states": {
     "path": "static/data/nuclear-states2026.json",
-    "git_blob_sha1": "841196826761228547122a141579339f0164b326"
+    "git_blob_sha1": "cc21891a001e29c4fcaa95112e5e9fe5ee1140f7"
   }
 };
 const BASE='static/data/examples/nudat3/';
@@ -57,7 +57,7 @@ function mass(raw,rounded,prec,r1,r2){
  if(!rounded){const x=r1.get(k),y=r2.get(k);if(!x||!y)throw Error('Unmatched reaction coordinate '+k);row.push(...x.values,...y.values);}
  row.push(q.line,lines[q.line-1].slice(23,28).trim(),q.direction,...q.me,...q.bea,...q.beta,...q.atom);
  if(!rounded)row.push(r1.get(k).line,r2.get(k).line);
- row.push(rounded?'AME2026 published rounded mass table':'AME2026 unrounded mass and published reaction tables',rounded?'AME2026 massround.mas26':'AME2026 mass.mas26; rct1.mas26; rct2.mas26');
+ row.push(rounded?'AME2026 published rounded mass table':'AME2026 unrounded mass and published reaction tables',rounded?'AME2026 massround.mas26':'AME2026 mass_1.mas26; rct1.mas26; rct2.mas26');
  rows.push(row);
  }return {headers,rows};
 }

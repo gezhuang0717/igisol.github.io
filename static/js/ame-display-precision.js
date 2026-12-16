@@ -11,6 +11,7 @@
     const filename = rounded ? 'massround.mas26' : 'mass.mas26';
     if (!text.includes('file : ' + filename) || !text.includes('24 Oct 2026'))
       throw Error('Wrong AME2026 precision source: ' + filename);
+    const wide = !rounded && text.split(/\r?\n/).some(l => l.includes("MASS EXCESS") && l.indexOf("BETA-DECAY ENERGY") === 78);
     const records = new Map();
     text.split(/\r?\n/).forEach((line, i) => {
       const n = line.slice(4, 9).trim(), z = line.slice(9, 14).trim(),
@@ -22,9 +23,11 @@
       if (A < 1 || (a && Number(a) !== A) || records.has(key))
         throw Error('Invalid/duplicate AME identity at line ' + (i + 1));
       const field = (start, end) => line.slice(start, end).trim();
-      const me = [field(28, 42), field(42, 54)], bea = [field(54, 65), field(65, 72)],
-        beta = [field(75, 86), field(86, 96)], direction = field(72, 75),
-        atom = line.slice(96).trim().split(/\s+/);
+      const [me, bea, beta, direction, atom] = wide
+        ? [[field(28,42),field(42,54)], [field(54,67),field(67,78)],
+           [field(81,94),field(94,105)],field(78,81),line.slice(105).trim().split(/\s+/)]
+        : [[field(28,42),field(42,54)], [field(54,65),field(65,72)],
+           [field(75,86),field(86,96)],field(72,75),line.slice(96).trim().split(/\s+/)];
       if (![...me, ...bea, ...beta, ...atom].every(allowed) || atom.length !== 3 || !/^\d+$/.test(atom[0]))
         throw Error('Unexpected AME data token at line ' + (i + 1));
       records.set(key, {Z:Number(z), N:Number(n), A, element, line:i+1, me, bea, beta, direction, atom});

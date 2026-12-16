@@ -23,7 +23,7 @@ from make_state_catalogue import parse as parse_states
 
 VERSION="2026"
 BASE="https://amdc.impcas.ac.cn/masstables/Ame2026/"
-FILES=("mass.mas26","rct1.mas26","rct2.mas26","nubase.mas26")
+FILES=("mass_1.mas26","rct1.mas26","rct2.mas26","nubase.mas26")
 RAW_DIR=ROOT/"tools/data/ame2026"
 DATA_DIR=ROOT/"static/data"
 CITATIONS=[
@@ -35,20 +35,17 @@ CITATIONS=[
    "doi":"10.1088/1674-1137/aebced","journal":"Chinese Physics C 50, 120001 (2026)"}
 ]
 EXPECTED={
- "mass.mas26":("A T O M I C M A S S A D J U S T M E N T","f14.6,f12.6,f13.5","MASS EXCESS"),
+ "mass_1.mas26":("A T O M I C M A S S A D J U S T M E N T","f14.6,f12.6,f13.5","MASS EXCESS"),
  "rct1.mas26":("A T O M I C M A S S A D J U S T M E N T","6(f12.4,f10.4)","S(2n)"),
  "rct2.mas26":("A T O M I C M A S S A D J U S T M E N T","6(f12.4,f10.4)","S(n)"),
  "nubase.mas26":("NUBASE2026","Data FORMAT","Mass Excess")
 }
 
-# Source table declares one older Fortran format in its commentary, but the
-# authoritative 2026 *data rows* are rendered at these observed positions.
-# Measured against exact AMDC bytes, not the whitespace-normalized HTML view.
-# Source mass lines 37+ are 118-123 chars, NOT the 135-char legacy layout.
+# AMDC mass_1.mas26 retains the old internal name but follows the wider fixed fields.
 MASS_FIELDS_26={
  "me":(28,42,42,54),
- "BEA":(54,65,65,72),
- "qbm":(75,86,86,96)
+ "BEA":(54,67,67,78),
+ "qbm":(81,94,94,105)
 }
 REACTION_BLOCK_START=12
 REACTION_BLOCK_WIDTH=18
@@ -57,6 +54,7 @@ REACTION_BLOCKS=6
 def parse_mass_2026(source):
     if "MASS EXCESS" not in source or "mass.mas26" not in source:
         raise ValueError("Unexpected official 2026 mass table")
+    if not any(l.find("BETA-DECAY ENERGY")==78 for l in source.splitlines()[:36]):raise ValueError("Expected wide mass_1.mas26")
     out={}
     for line_number,line in enumerate(source.splitlines(),1):
         identity=row_identity(line,False)
@@ -118,7 +116,7 @@ def validate_original(filename,raw):
     # AME listings occasionally vary in decorative header whitespace. Require
     # authoritative filename/year, fixed-width signature and scientific column.
     required={
-      "mass.mas26":("mass.mas26","2026","f14.6","MASS EXCESS"),
+      "mass_1.mas26":("mass.mas26","2026","f14.6","MASS EXCESS"),
       "rct1.mas26":("rct1.mas26","2026","6(f12.4,f10.4)","S(2n)"),
       "rct2.mas26":("rct2.mas26","2026","6(f12.4,f10.4)","S(n)"),
       "nubase.mas26":("NUBASE2026","Data FORMAT","Mass Excess"),
@@ -167,8 +165,8 @@ def mass_catalogue(records,raw):
                          int(v["value_extrapolated"]),int(v["uncertainty_extrapolated"])])
     rows.sort(key=lambda x:(x[1],x[0]))
     if len(rows)<3300:raise ValueError("Too few AME2026 ground masses")
-    return {"source":"AME2026 unrounded mass.mas26 (Huang et al., Chinese Phys. C 50, 120002/120003, 2026)",
-     "metadata":{"name":"AME2026","version":"mass.mas26","url":BASE+"mass.mas26",
+    return {"source":"AME2026 unrounded mass_1.mas26 (Huang et al., Chinese Phys. C 50, 120002/120003, 2026)",
+     "metadata":{"name":"AME2026","version":"mass_1.mas26","url":BASE+"mass_1.mas26",
        "sha256":sha(raw),"edition":"2026",
        "transformation":"Official ground-state mass excess and 1-sigma uncertainty in keV; independent value/uncertainty estimated flags",
        "columns":["Z","A","element","mass_excess_keV","uncertainty_keV","value_extrapolated","uncertainty_extrapolated"],
@@ -193,7 +191,7 @@ def combine_reactions(parsed,amejson,raws):
     keys=[*TABLES["rct1"][1],*TABLES["rct2"][1],*MASS_FIELDS_26,"BE"]
     sources=[{"table":key,"filename":name,"url":BASE+name,"sha256":sha(raws[name]),
               "bytes":len(raws[name]),"format":"AME2026 published fixed-width, unrounded"}
-             for key,name in (("mass","mass.mas26"),("rct1","rct1.mas26"),("rct2","rct2.mas26"))]
+             for key,name in (("mass","mass_1.mas26"),("rct1","rct1.mas26"),("rct2","rct2.mas26"))]
     return {"schema":"zg-ame2026-reactions-v1","unit":"keV",
        "metadata":{"name":"AME2026 evaluated ground-state reaction energies",
            "version":"AME2026, Oct 24 2026 unrounded tables",
@@ -260,7 +258,7 @@ def nubase_catalogue(raw,state_text,ame,raw_ame,raw_dir):
     meta={"schema_version":2,
       "source":{"name":"NUBASE2026","doi":"10.1088/1674-1137/aebced",
         "url":BASE+"nubase.mas26","sha256":sha(raw),
-        "mass_reference":"AME2026 mass.mas26","mass_sha256":sha(raw_ame),
+        "mass_reference":"AME2026 mass_1.mas26","mass_sha256":sha(raw_ame),
         "uncertainty":"published uncertainties when given, qualifiers and # flags preserved",
         "transformation":"Fixed-width NUBASE2026 states; distinct Z-N-index; conservative state classification",
         "half_life_year_seconds":31556926.08},
@@ -272,12 +270,12 @@ def nubase_catalogue(raw,state_text,ame,raw_ame,raw_dir):
 def build(raw_dir):
     raws={name:(raw_dir/name).read_bytes() for name in FILES}
     text={name:validate_original(name,raw) for name,raw in raws.items()}
-    parsed={"mass":parse_mass_2026(text["mass.mas26"]),
+    parsed={"mass":parse_mass_2026(text["mass_1.mas26"]),
             "rct1":parse_reaction_2026(text["rct1.mas26"],"rct1"),
             "rct2":parse_reaction_2026(text["rct2.mas26"],"rct2")}
-    mass=mass_catalogue(parsed["mass"],raws["mass.mas26"])
+    mass=mass_catalogue(parsed["mass"],raws["mass_1.mas26"])
     reaction=combine_reactions(parsed,mass,raws)
-    chart,states=nubase_catalogue(raws["nubase.mas26"],text["nubase.mas26"],mass,raws["mass.mas26"],raw_dir)
+    chart,states=nubase_catalogue(raws["nubase.mas26"],text["nubase.mas26"],mass,raws["mass_1.mas26"],raw_dir)
     if len(mass["rows"])>len(chart["rows"])+80:raise ValueError("Unexplained AME/NUBASE catalogue coverage mismatch")
     files={"ame2026.json":mass,"ame2026-reactions.json":reaction,
            "nubase2026.json":chart,"nuclear-states2026.json":states}

@@ -51,9 +51,9 @@ test('evaluated reaction metadata is required, coherent, and survives inverse ch
   const now=editions['2026'];
   assert.equal(now.adapter.edition,'AME2026');
   assert.equal(now.adapter.get(63,92,'qbm').evaluation_edition,'AME2026');
-  assert.equal(now.adapter.get(63,92,'qbm').source_file,'mass.mas26');
-  assert.equal(now.adapter.get(64,91,'qec').value,-251.233);
-  assert.equal(now.adapter.get(64,91,'qec').uncertainty,.793);
+  assert.equal(now.adapter.get(63,92,'qbm').source_file,'mass_1.mas26');
+  assert.equal(now.adapter.get(64,91,'qec').value,-251.2332);
+  assert.equal(now.adapter.get(64,91,'qec').uncertainty,.7933);
   assert.equal(now.adapter.get(64,91,'qec').evaluation_edition,'AME2026');
   assert.throws(()=>E.fromData({...now.reactions,metadata:{}}),/edition metadata/);
   assert.throws(()=>E.fromData({...now.reactions,schema:'zg-ame2020-reactions-v1'}),/disagree/);
@@ -81,7 +81,7 @@ test('2026 CSV contains the new 155Eu evaluated value, evaluated error and editi
  vm.runInNewContext(source.slice(layerStart,layerEnd)+'\n'+source.slice(start,end)+'\n'+source.slice(source.indexOf('  const importedExportHead='),source.indexOf('  root.querySelector("[data-nc=csv]").onclick'))+'\n'+click,context);button.onclick();
   const [header,rows,filename]=saved[0],value=key=>rows[0][header.indexOf(key)];
   assert.equal(rows[0].length,header.length);assert.equal(new Set(header).size,header.length);
-  assert.equal(Number(value('Qbeta-_MeV')),.251233);assert.ok(Math.abs(Number(value('dQbeta-_MeV'))-.000793)<1e-15);
+  assert.equal(Number(value('Qbeta-_MeV')),.2512332);assert.ok(Math.abs(Number(value('dQbeta-_MeV'))-.0007933)<1e-15);
   assert.equal(value('Qbeta-_source'),'AME2026 published table');
   assert.equal(value('Qbeta-_uncertainty_basis'),'AME2026 evaluated table; mass correlations retained');
   assert.equal(value('mass_evaluation'),'AME2026');assert.equal(value('state_evaluation'),'NUBASE2026');

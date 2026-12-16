@@ -1,0 +1,13 @@
+AME2026 Influences in Table III
+
+The earlier version of Table III capped the displayed influence of an input datum on a primary mass at 100%, and displays only the data with positive influences.
+
+Input datum         Primary nuclide  Former Table III  Calculated influence  
+162Dy(n,g)163Dy     162Dy                      100.0%               100.84%              
+182W(n,g)183W       182W                       100.0%               102.69%             
+
+Both inputs remain the most influential for their respective primary masses.
+
+The signed influences of all input data on a given primary mass sum to 100%. Because some contributions are negative, the positive influences listed in Table III can sum to more than 100%. The accompanying Excel-readable supplement, AME2026_negative_influences.csv, lists the 46 negative influences reported in the equation-by-equation output, covering 29 primary nuclides. Each entry identifies the nuclide, input equation, signed influence, and input reference.
+
+We thank Ge ZHUANG from the University of Jyväskylä for pointing out the cap.

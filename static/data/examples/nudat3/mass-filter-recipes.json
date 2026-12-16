@@ -1,8 +1,8 @@
 {
   "schema": "studio-mass-filter-recipes-v1",
   "edition": "AME2026",
-  "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417",
-  "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/mass.mas26",
+  "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1",
+  "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/mass_1.mas26",
   "constants": {
     "uKeV": 931494.10242,
     "electronU": 0.000548579909065,
@@ -27,7 +27,7 @@
       "target": "132Sn",
       "expected": [
         131.917823912356,
-        0.00000212025
+        2.12025e-06
       ],
       "flags": [
         false,
@@ -54,7 +54,7 @@
       "parity": "all",
       "target": "132Sn",
       "expected": [
-        1102843.17674,
+        1102843.17689,
         1.97533
       ],
       "flags": [

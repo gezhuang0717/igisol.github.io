@@ -483,10 +483,10 @@
       "composite": true,
       "magic": true,
       "expected": [
-        8790.346,
-        0.006
+        8790.3457,
+        0.0056
       ],
-      "note": "AME2026 mass.mas26 line 553; binding energy per nucleon and evaluated marginal uncertainty. No claim of global maximum.",
+      "note": "AME2026 mass_1.mas26 line 553; binding energy per nucleon and evaluated marginal uncertainty. No claim of global maximum.",
       "flags": [
         false,
         false
@@ -500,7 +500,7 @@
         "fr": "⁵⁶Fe · AME2026 · BE/A"
       },
       "notes": {
-        "en": "AME2026 mass.mas26 line 553; binding energy per nucleon and evaluated marginal uncertainty. No claim of global maximum.",
+        "en": "AME2026 mass_1.mas26 line 553; binding energy per nucleon and evaluated marginal uncertainty. No claim of global maximum.",
         "zh": "AME2026 mass 第 553 行；每核子结合能及评价边际误差，不宣称全局最大。"
       },
       "primary_evaluated": true
@@ -560,9 +560,9 @@
       "magic": true,
       "expected": [
         -13734.798,
-        54.027
+        54.0273
       ],
-      "note": "AME2026 mass.mas26 line 165; signed negative Qβ− retained. Compare the separately retained NuDat snapshot −15439(641) keV.",
+      "note": "AME2026 mass_1.mas26 line 165; signed negative Qβ− retained. Compare the separately retained NuDat snapshot −15439(641) keV.",
       "flags": [
         false,
         false
@@ -576,7 +576,7 @@
         "fr": "²²Al · AME2026 · signed Q(β⁻)"
       },
       "notes": {
-        "en": "AME2026 mass.mas26 line 165; signed negative Qβ− retained. Compare the separately retained NuDat snapshot −15439(641) keV.",
+        "en": "AME2026 mass_1.mas26 line 165; signed negative Qβ− retained. Compare the separately retained NuDat snapshot −15439(641) keV.",
         "zh": "AME2026 mass 第 165 行，保留负 Qβ−；可比较独立保留的 NuDat −15439(641) keV。"
       },
       "primary_evaluated": true
@@ -953,7 +953,7 @@
         "quantity": "atomic",
         "kind": "derived",
         "formula": "M(A,Z)=A+ME/(uc²)",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -978,7 +978,7 @@
       "magic": true,
       "composite": true,
       "expected": [
-        1102843.17674,
+        1102843.17689,
         1.97533
       ],
       "flags": [
@@ -1002,7 +1002,7 @@
         "quantity": "BE",
         "kind": "derived",
         "formula": "B=Z·ME(¹H)+N·ME(n)−ME",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -1051,7 +1051,7 @@
         "quantity": "qecbp",
         "kind": "derived",
         "formula": "Q(ECβ⁺)=ME(Z,N)−ME(Z−2,N+2)−2mₑc²",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -1100,7 +1100,7 @@
         "quantity": "q2bp",
         "kind": "derived",
         "formula": "Q(2β⁺)=ME(Z,N)−ME(Z−2,N+2)−4mₑc²",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -1149,7 +1149,7 @@
         "quantity": "d2n",
         "kind": "derived",
         "formula": "δ₂ₙ=S₂ₙ(Z,N)−S₂ₙ(Z,N+2)",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -1198,7 +1198,7 @@
         "quantity": "d2p",
         "kind": "derived",
         "formula": "δ₂ₚ=S₂ₚ(Z,N)−S₂ₚ(Z+2,N)",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -1247,7 +1247,7 @@
         "quantity": "d3n",
         "kind": "derived",
         "formula": "Δₙ⁽³⁾=(-1)^N[ME(N−1)−2ME(N)+ME(N+1)]/2",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -1296,7 +1296,7 @@
         "quantity": "d3p",
         "kind": "derived",
         "formula": "Δₚ⁽³⁾=(-1)^Z[ME(Z−1)−2ME(Z)+ME(Z+1)]/2",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -1345,7 +1345,7 @@
         "quantity": "d5n",
         "kind": "derived",
         "formula": "Δₙ⁽⁵⁾=(-1)^N[-ME(N−2)+4ME(N−1)−6ME(N)+4ME(N+1)−ME(N+2)]/8",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -1394,7 +1394,7 @@
         "quantity": "d5p",
         "kind": "derived",
         "formula": "Δₚ⁽⁵⁾=(-1)^Z[-ME(Z−2)+4ME(Z−1)−6ME(Z)+4ME(Z+1)−ME(Z+2)]/8",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -1443,7 +1443,7 @@
         "quantity": "wig",
         "kind": "derived",
         "formula": "W=δVₚₙ(Z,N)−[δVₚₙ(Z,N−2)+δVₚₙ(Z,N+2)]/2",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -1492,7 +1492,7 @@
         "quantity": "D1nS1n",
         "kind": "derived",
         "formula": "Sₙ(Z,N) − Sₙ(Z,N+1)",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -1541,7 +1541,7 @@
         "quantity": "D1pS1p",
         "kind": "derived",
         "formula": "Sₚ(Z,N) − Sₚ(Z+1,N)",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -1590,7 +1590,7 @@
         "quantity": "D1nS2n",
         "kind": "derived",
         "formula": "S₂ₙ(Z,N+1) − S₂ₙ(Z,N)",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -1639,7 +1639,7 @@
         "quantity": "D1pS2p",
         "kind": "derived",
         "formula": "S₂ₚ(Z+1,N) − S₂ₚ(Z,N)",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -1688,7 +1688,7 @@
         "quantity": "D2pS2n",
         "kind": "derived",
         "formula": "¼[S₂ₙ(Z,N) − S₂ₙ(Z−2,N)]",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -1737,7 +1737,7 @@
         "quantity": "D1pS1n",
         "kind": "derived",
         "formula": "Sₙ(Z,N) − Sₙ(Z−1,N)",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -1786,7 +1786,7 @@
         "quantity": "D1pS2n",
         "kind": "derived",
         "formula": "½[S₂ₙ(Z,N) − S₂ₙ(Z−1,N)]",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -1835,7 +1835,7 @@
         "quantity": "D2pS1n",
         "kind": "derived",
         "formula": "½[Sₙ(Z,N) − Sₙ(Z−2,N)]",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -1884,7 +1884,7 @@
         "quantity": "Gplus",
         "kind": "derived",
         "formula": "δ₂ₙ(Z,N) − δ₂ₙ(Z,N+2)",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {
@@ -1933,7 +1933,7 @@
         "quantity": "Gsym",
         "kind": "derived",
         "formula": "½[2δ₂ₙ(Z,N) − δ₂ₙ(Z,N−2) − δ₂ₙ(Z,N+2)]",
-        "source_blob_sha1": "599310803ed9103db03ebd3c133d8b5320ded417"
+        "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1"
       }
     },
     {

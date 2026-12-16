@@ -155,3 +155,21 @@ test("ambiguous primary candidate is not assigned a unique paper or average",()=
  assert.equal(E.primaryKey(j,t),null);
  assert.notEqual(E.association(j,t).role,"averaged_input_contributor");
 });
+test("AMDC signed subset preserves Table II separately, exact ground states and source references",()=>{
+ let count=0,neg=0,caps=0;
+ for(const j of shards)for(const [id,r] of Object.entries(j.states)){
+  const x=E.signedEvidence(r);if(!x)continue;
+  count++;assert.ok(id.endsWith("-0"));
+  const rows=E.evidenceTable(j,id),txt=E.serializeEvidence(j,id,"txt"),csv=E.serializeEvidence(j,id,"csv");
+  assert.equal(rows[0].signed_subtotal_percent,x.subtotal);
+  for(const t of x.terms){
+   const v=Number(t.value).toFixed(2);
+   if(+v<0){neg++;assert.ok(t.ref);assert.ok(csv.includes(t.ref))}
+   if(+v>100){caps++;assert.equal(t.printed,"100.0")}
+   assert.ok(txt.includes(v+"%")&&csv.includes(v));
+  }
+  for(const lang of ["en","zh","fi","de","fr","ja"])assert.ok(E.render(j,id,lang).includes(x.subtotal+"%"));
+ }
+ assert.deepEqual([count,neg,caps],[29,46,2]);
+ for(const [id,total] of [["66-96-0","100.04"],["74-108-0","99.97"]])assert.equal(E.signedEvidence(find(id).states[id]).subtotal,total);
+});
