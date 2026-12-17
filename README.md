@@ -1,5 +1,7 @@
 # gezhuang0717.github.io
 
+**R144: Shell coverage and publication repair** — [operator guide and validation](docs/nuclear-3d-studio/R144_SHELL_COVERAGE_AND_DEPLOYMENT_EN_ZH.md) · [mass-filter documentation](docs/nuclear-3d-studio/R141_MASS_FILTERS.md).
+
 **R143: Shell explorer and shared physical gates** — [operator guide](docs/nuclear-3d-studio/R143_SHELL_GATE_WORKFLOW_EN_ZH.md) · [eight editable CSV/TXT recipes](static/data/examples/shell-workspace/recipes/).
 
 Personal academic site of Zhuang Ge, built with [Hugo](https://gohugo.io/). One set of content, three interchangeable themes.
