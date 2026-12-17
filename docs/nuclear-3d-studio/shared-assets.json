@@ -1,8 +1,8 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "15aa1931eb14727844ce58c4f7ebc96ce748a9f7",
-  "release": "20261217-R141-mass-filter-reproducibility",
+  "canonical_source_commit": "23c22e6202bf73ad61fbee13245d0d61ae75779c",
+  "release": "20261217-R141-mass-filter-reproducibility-census",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "1d9ff4acc28258ae7fc841da46cc6103e712f31c",
     "data/nuclide_chart_labels.yaml": "31fadfca4cf5a35dbca348abf37adb6826fa96a6",
@@ -130,7 +130,7 @@
     "static/data/examples/nudat3/example-guides.json": "71ef9b46a6754e735d69eb9a3e71cae4640a3a84",
     "static/data/examples/nudat3/primary-evaluated-manifest.json": "9cf62a63594a8a26517021900b3f18031995c88b",
     "static/js/nuclear-studio-workspace.js": "114b675252a2e53a077c8e54e5dadba6649c6901",
-    "tests/nuclear_3d_workspace.test.cjs": "4d4265d8167085dfdef26993975714d0618db423",
+    "tests/nuclear_3d_workspace.test.cjs": "ec766ec9e6a9d6081ee2ea9fc44950d1a2c50091",
     "tests/test_studio_primary_evaluated.py": "aa82eb14af8f0cf08aeece0149794864ed9610c2",
     "tools/check_studio_primary_evaluated.py": "a13c9bddeff07e2a3342c5f5a3f44f94afcc661b",
     "docs/nuclear-3d-studio/R12_VALIDATION.json": "c1baa340dbcef978501cc69fa819457621ac046e",
@@ -266,7 +266,7 @@
     "static/js/chart-user-data.js": "625b141988b082fed06b2226196933714c2cd51d",
     "docs/nuclear-3d-studio/R132_PAIRING_COLUMN_IDENTITY_EN_ZH.md": "3cacae945cb7feae7e74959b2f7518fa21453126",
     "tests/nuclear_3d_action_browser.py": "b402b901d82f969044bfa60fd6b7aaed0f386126",
-    "tests/nuclear_3d_five_pass.test.cjs": "ed6debe24c44d4c939f5e9d8e3a53a0b9dc93911",
+    "tests/nuclear_3d_five_pass.test.cjs": "891fb34fd28fd9dfbccde0854265399fe72cfaee",
     "docs/nuclear-3d-studio/R132_FIVE_PASS_ACTION_ACCEPTANCE_EN_ZH.md": "150ec20b1064c84511971c7c8cf432ac93b7b50e",
     "docs/nuclear-3d-studio/R132_FURTHER_FIVE_ITERATIONS_EN_ZH.md": "f507b4876d4dced94048e9fbd44bca93dddda8e2",
     "docs/nuclear-3d-studio/R132_VISUAL_READABILITY_FOLLOWUP_EN_ZH.md": "f8c0083f0512aa1d54a7f4c736768781492fab45",
