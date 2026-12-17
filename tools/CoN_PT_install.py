@@ -196,7 +196,11 @@ CSS = """
 .nc-primary [name=nc-search]{flex:1 1 11rem;min-width:0}
 .nc-primary label{flex:1 1 16rem}
 .nc-primary select{min-width:0;max-width:100%}
-#conpt-chart .nc-ptable,#conpt-chart .nc-picker-title{display:none}
+/* Keep the CoN element navigator and the separate chemistry tab independent. */
+#conpt-chart .nc-ptable{display:grid;grid-template-columns:repeat(18,minmax(28px,1fr));overflow-x:auto;padding:.3rem;max-width:100%;overscroll-behavior-inline:contain}
+#conpt-chart .nc-ptable button:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
+#conpt-chart .nc-element-picker{max-width:100%;margin-block:.35rem}
+#conpt-chart .nc-shell-workspace{max-width:100%}
 #conpt-chart .nc>h2{margin-block:.35rem .65rem}
 #conpt-chart [data-figure-save]{display:flex;align-items:center}
 @media(max-width:480px){
@@ -269,7 +273,6 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(independent)more.append(independent);
  stage.before(main,more);if(save)stage.before(save);
  const keys=q('[data-mobile-shortcuts=chart]');if(keys)stage.before(keys);
- q('.nc-ptable')?.previousElementSibling?.classList.add('nc-picker-title');
  more.addEventListener('toggle',()=>window.dispatchEvent(new Event('resize')));
  const modules=JSON.parse(shell.dataset.modules);let job;
  const boot=()=>{

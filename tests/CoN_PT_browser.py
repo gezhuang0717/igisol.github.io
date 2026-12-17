@@ -62,6 +62,39 @@ def intercept(r):
 
 def route_context(ctx):
     if not args.live:ctx.route("**/*",intercept)
+def element_navigation_acceptance(page, chart):
+    # Structural count alone missed display:none in the 16 December update.
+    grid=chart.locator(".nc-ptable")
+    assert grid.is_visible(), "CoN element grid hidden"
+    assert grid.locator("button[data-z]").count()==118
+    assert chart.locator(".nc-element-picker").is_visible()
+    for z,symbol in [(26,"Fe"),(50,"Sn")]:
+        grid.locator(f'button[data-z="{z}"]').click()
+        page.wait_for_function("s=>document.querySelector('[name=nc-search]')?.value.endsWith(s)",arg=symbol)
+        assert chart.locator("[name=nc-pchain]").input_value()=="Z"
+    chart.locator(".nc-element-picker").select_option("28")
+    page.wait_for_function("()=>document.querySelector('[name=nc-search]')?.value.endsWith('Ni')")
+    assert chart.locator("[name=nc-pchain]").input_value()=="Z"
+
+def shell_workspace_acceptance(page, chart):
+    panel=chart.locator("[data-shell-workspace]").first
+    panel.locator("summary").first.click()
+    panel.locator('[aria-label="Shell policy example"]').select_option("2")
+    panel.locator("[data-shell-apply]").click()
+    assert page.evaluate("window.ZGShells.snapshot().N.includes(34)")
+    nested=panel.get_by_text("Coordinate examples / user input / count report",exact=True)
+    nested.click()
+    panel.locator("[data-shell-coordinate-example]").select_option("ca")
+    panel.locator("[data-shell-count]").click()
+    assert panel.locator("[data-shell-result] tbody tr").count()==9
+    with page.expect_download() as ev:
+        panel.locator('[data-shell-count-save="csv"]').click()
+    raw=Path(ev.value.path()).read_text()
+    records=list(csv.DictReader(io.StringIO(raw)))
+    assert len(records)==9 and records[6]["val_n_near"]=="0"
+    panel.locator("[data-shell-reset]").click()
+    assert not page.evaluate("window.ZGShells.snapshot().N.includes(34)")
+
 def con_presentation_acceptance(page, width, target, iteration):
     """Check actual canvas input and download using existing evaluated state data."""
     chart=page.locator("#nuclide-chart")
@@ -187,6 +220,8 @@ def feature_inventory(browser):
                 assert not bad,(route,bad)
                 return len(counts)
             rec["chart_controls"]=inventory(chart,FEATURE_CHART)
+            assert chart.locator(".nc-ptable").is_visible() and chart.locator(".nc-ptable button[data-z]").count()==118
+            assert chart.locator(".nc-element-picker").is_visible()
             quick=chart.locator("[data-chart-quick]")
             if route.startswith('CoN_PT/'):
                 assert not chart.locator('.nc-more').evaluate('e=>e.open')
@@ -305,6 +340,8 @@ with sync_playwright() as pw:
             assert page.locator(".conpt-author a").get_attribute("href")==base, ("Incorrect author homepage",base,page.locator(".conpt-author a").get_attribute("href"))
             chart=page.locator("#nuclide-chart")
             page.wait_for_function("document.querySelector('#nuclide-chart')?.dataset.chartReady==='true'",timeout=90000)
+            element_navigation_acceptance(page,chart)
+            shell_workspace_acceptance(page,chart)
             con_presentation_acceptance(page,width,["12Be","44Sc","90Nb"][iteration-1],iteration)
             plot=chart.locator("canvas.nc-plot:not(.nc-residual)")
             s=chart.locator("[name=nc-search]");s.fill(name);s.press("Enter")

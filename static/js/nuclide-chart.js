@@ -1757,42 +1757,85 @@
   shellX.setAttribute('aria-label','Chain X coordinate');
   shellX.add(new Option('X · automatic',''));
   const panels=[];
-  function shellPanel(parent){
-    const box=document.createElement('details');
-    box.innerHTML='<summary>Shell closures · Z / N</summary><label>Z <input size="22"></label> <label>N <input size="24"></label> <button type="button">Apply</button> <button type="button">Reset</button> <output></output><small> Closed = 0. Ties use particles. Above last closure only particles are defined. Nₚ × Nₙ, sum and P use nearest counts. P is omitted for 0/0. Folded X uses markers only.</small>';
-    const fields=[...box.querySelectorAll('input')],sync=()=>fields.forEach((f,i)=>f.value=shells[i?'N':'Z'].join(','));
-    const examples=document.createElement('select');
-    examples.setAttribute('aria-label','Try a candidate closure');
-    examples.add(new Option('Add candidate…',''));
-    for(const a of ['Z','N'])for(const c of [14,16,32,34,40,64,100,184]){
-      if(a==='Z'&&c===184)continue;
-      examples.add(new Option(a+' = '+c,a+c));
+  // Strict, human-readable shell policy and coordinate input codecs. Blank is
+  // missing, never zero; no mass measurement is inferred from coordinates.
+  const shellCodec=(()=>{
+    function integer(s,min,max){if(!/^\d+$/.test(String(s).trim()))throw Error('Use integer coordinates');const n=Number(s);if(!Number.isSafeInteger(n)||n<min||n>max)throw Error('Coordinate outside '+min+'–'+max);return n;}
+    function policy(o){if(!o||!validEdges(o.Z)||!validEdges(o.N))throw Error('Both closure lists must contain unique increasing integers 1–350');return {Z:[...o.Z],N:[...o.N]};}
+    function table(raw,header,maxRows){
+      if(typeof raw!=='string'||raw.length>200000)throw Error('Missing or oversized table');
+      const lines=raw.replace(/^\uFEFF/,'').trim().split(/\r?\n/).filter(l=>l.trim());
+      const sep=lines[0]?.includes('\t')?'\t':',';
+      if(lines.shift()?.split(sep).map(s=>s.trim()).join(',')!==header)throw Error('Expected header '+header);
+      if(!lines.length||lines.length>maxRows)throw Error('Table requires 1–'+maxRows+' rows');
+      return lines.map((l,i)=>{const a=l.split(sep).map(s=>s.trim());if(a.length!==2)throw Error('Invalid row '+(i+2));return a;});
     }
-    examples.onchange=()=>{
-      if(!examples.value)return;
-      const f=fields[examples.value[0]==='Z'?0:1];
-      const list=f.value.trim().split(/[,，\s]+/).map(Number);
-      if(validEdges(list))f.value=[...new Set([...list,Number(examples.value.slice(1))])].sort((a,b)=>a-b).join(',');
-      box.querySelector('output').textContent=validEdges(list)?'Review and press Apply':'Correct the closure list first';
-      examples.value='';
-    };
-    box.querySelector('button').before(examples);
-    panels.push(sync);sync();parent.append(box);
-    box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
-      const lists=i?[MAGIC.slice(0,-1),MAGIC.slice()]:fields.map(f=>f.value.trim().split(/[,，\s]+/).map(Number));
-      const msg=box.querySelector('output');
-      if(!lists.every(validEdges)){msg.textContent='Use increasing integers 1–350';return;}
-      [shells.Z,shells.N]=lists;panels.forEach(fn=>fn());try{
-        if(i)localStorage.removeItem(shellKey);
-        else localStorage.setItem(shellKey,JSON.stringify(shells));
-        msg.textContent=i?'Defaults restored':'Saved in this browser';
-      }catch{msg.textContent='Applied for this page only. Browser storage unavailable.';}
-      for(const opt of document.querySelectorAll('select[data-studio=chainCoordinate] option'))if(valenceDefs[opt.value])opt.textContent=shellLabel(opt.value);
-      for(const k in valenceDefs){PQ[k][0]=shellLabel(k);pq.querySelector('[value="'+k+'"]').textContent=PQ[k][0];}
-      plotChain();document.querySelector('[data-studio-action=refresh]')?.click();
-    });
+    function parse(raw){
+      const o={Z:[],N:[]};for(const [a,s] of table(raw,'axis,closure',700)){if(!Object.hasOwn(o,a))throw Error('Axis must be Z or N');o[a].push(integer(s,1,350));}
+      return policy(o);
+    }
+    function serialize(o,sep){const p=policy(o);return ['axis'+sep+'closure',...['Z','N'].flatMap(a=>p[a].map(n=>a+sep+n))].join('\n')+'\n';}
+    function coordinates(raw){return table(raw,'Z,N',500).map(([z,n])=>[integer(z,1,118),integer(n,0,350)]);}
+    return {policy,parse,serialize,coordinates};
+  })();
+  const shellDefaults=()=>({Z:MAGIC.slice(0,-1),N:MAGIC.slice()});
+  const shellPresets=[
+    ['Standard reference',{}],['Light nuclei · test Z=14, N=16',{Z:[14],N:[16]}],
+    ['Neutron-rich Ca · test N=32,34',{N:[32,34]}],
+    ['N=40 and Z=40 hypothesis',{Z:[40],N:[40]}],
+    ['Rare earth · test Z=64, N=64',{Z:[64],N:[64]}],
+    ['Heavy nuclei · test Z=100, N=184 (geometry only at N=184)',{Z:[100],N:[184]}]
+  ];
+  function presetPolicy(index){const d=shellDefaults(),extra=shellPresets[index][1];for(const a of ['Z','N'])d[a]=[...new Set([...d[a],...(extra[a]||[])])].sort((a,b)=>a-b);return d;}
+  function applyShellPolicy(policy,{persist=true,refresh=true}={}){
+    const checked=shellCodec.policy(policy);Object.assign(shells,checked);panels.forEach(fn=>fn());
+    let saved=false;if(persist)try{localStorage.setItem(shellKey,JSON.stringify(shells));saved=true;}catch{}
+    for(const opt of document.querySelectorAll('select[data-studio=chainCoordinate] option'))if(valenceDefs[opt.value])opt.textContent=shellLabel(opt.value);
+    for(const k in valenceDefs){PQ[k][0]=shellLabel(k);const o=pq.querySelector('[value="'+k+'"]');if(o)o.textContent=PQ[k][0];}
+    plotChain();if(refresh)document.querySelector('[data-studio-action=refresh]')?.click();
+    return saved;
   }
-  window.ZGShells={shells,panel:shellPanel,count:(k,r)=>valenceDefs[k]?.[1]([r.Z,r.N]),label:shellLabel};
+  function shellCoordinateRows(raw){
+    const keys=Object.keys(valenceDefs),data=shellCodec.coordinates(raw);
+    return {header:['Z','N','A','closure_Z','closure_N',...keys,'basis'],rows:data.map(r=>[...r,r[0]+r[1],shells.Z.join(';'),shells.N.join(';'),...keys.map(k=>valenceDefs[k][1](r)??''),'coordinate-only; no measured masses'])};
+  }
+  function shellDownload(name,raw,type){window.zgExport.save(new Blob([raw],{type}),name);}
+  function shellPanel(parent){
+    const box=document.createElement('details');box.className='nc-shell-workspace';box.dataset.shellWorkspace='';
+    box.style.cssText='max-width:100%;min-width:0;flex:1 1 100%;padding:.4rem;border:1px solid #8294aa66;border-radius:8px';
+    box.innerHTML='<summary>Shell closures · Z / N</summary>'+
+      '<p class="zg-small">1. Choose a standard or hypothesis example, or edit the lists. 2. Review and Apply to both chain tools. 3. Check coordinates, save the policy and reproduce the plot. A candidate is a counting convention, not proof of a shell closure.</p>'+
+      '<div class="nc-bar"><label>Z <input size="22" data-shell-z></label> <label>N <input size="24" data-shell-n></label> <button type="button" data-shell-apply>Apply</button> <button type="button" data-shell-reset>Reset</button></div>'+
+      '<p role="status" data-shell-status aria-live="polite"></p>'+
+      '<small>Closed = 0. Ties use particles. Beyond the last closure only particles are defined. Nₚ × Nₙ, sum and P use unsigned nearest counts; P at 0/0 is missing. Folded X uses markers only. Unknown is blank, not zero.</small>'+
+      '<details><summary>Save / load closure table (CSV / TXT)</summary><p class="zg-small">Exports the applied policy. Load or paste an axis,closure table to stage edits; Apply is required to change the plot.</p><textarea data-shell-policy rows="5" aria-label="Closure policy table" style="width:100%;max-width:100%"></textarea><div class="nc-bar"><button type="button" data-shell-stage>Stage table</button><button type="button" data-shell-save="csv">Save policy CSV</button><button type="button" data-shell-save="txt">Save policy TXT</button><label>Load policy file <input type="file" accept=".csv,.txt,.tsv" data-shell-file></label></div></details>'+
+      '<details><summary>Coordinate examples / user input / count report</summary><p class="zg-small">Enter Z,N rows (CSV or tab-separated TXT). Counts below use the applied policy, independent of evaluated masses. Download includes both closure lists and all valence definitions per row.</p><label>Example nuclei <select data-shell-coordinate-example><option value="magic">Doubly magic / nearby</option><option value="ca">Ca isotopes, N=28–36</option><option value="heavy">Beyond last closure / N=184</option><option value="tie">Mid-shell and boundary</option></select></label><textarea data-shell-coordinates rows="6" aria-label="User Z,N coordinate table" style="width:100%;max-width:100%"></textarea><div class="nc-bar"><label>Load coordinate file <input type="file" accept=".csv,.txt,.tsv" data-shell-coordinate-file></label><button type="button" data-shell-count>Calculate counts</button><button type="button" data-shell-count-save="csv">Save counts CSV</button><button type="button" data-shell-count-save="txt">Save counts TXT</button></div><div data-shell-result style="overflow:auto;max-height:19rem"></div></details>';
+    const q=s=>box.querySelector(s),fields=[q('[data-shell-z]'),q('[data-shell-n]')],msg=q('[data-shell-status]'),policy=q('[data-shell-policy]'),coord=q('[data-shell-coordinates]'),result=q('[data-shell-result]');
+    const setDraft=o=>fields.forEach((f,i)=>f.value=o[i?'N':'Z'].join(','));
+    const sync=()=>{setDraft(shells);policy.value=shellCodec.serialize(shells,'\t');result.replaceChildren();};
+    const readDraft=()=>shellCodec.policy(Object.fromEntries(['Z','N'].map((a,i)=>[a,fields[i].value.trim().split(/[,，\s]+/).map(x=>/^\d+$/.test(x)?Number(x):NaN)])));
+    function act(fn){try{fn();}catch(e){msg.textContent=e.message;}}
+    const examples=document.createElement('select');examples.setAttribute('aria-label','Try a candidate closure');examples.add(new Option('Add candidate…',''));
+    for(const a of ['Z','N'])for(const c of [14,16,32,34,40,64,100,184]){if(a==='Z'&&c===184)continue;examples.add(new Option(a+' = '+c,a+c));}
+    examples.onchange=()=>act(()=>{if(!examples.value)return;const d=readDraft(),a=examples.value[0];d[a]=[...new Set([...d[a],Number(examples.value.slice(1))])].sort((x,y)=>x-y);setDraft(d);msg.textContent='Review and press Apply';examples.value='';});
+    const presets=document.createElement('select');presets.setAttribute('aria-label','Shell policy example');presets.add(new Option('Stage example…',''));
+    shellPresets.forEach(([label],i)=>presets.add(new Option(label,String(i))));
+    presets.onchange=()=>act(()=>{if(presets.value==='')return;setDraft(presetPolicy(Number(presets.value)));msg.textContent='Example staged; review and press Apply';presets.value='';});
+    q('[data-shell-apply]').before(presets,examples);
+    panels.push(sync);sync();parent.append(box);
+    q('[data-shell-apply]').onclick=()=>act(()=>{const saved=applyShellPolicy(readDraft());msg.textContent=saved?'Applied and saved in this browser':'Applied; browser storage unavailable. Download policy.';});
+    q('[data-shell-reset]').onclick=()=>act(()=>{applyShellPolicy(shellDefaults());msg.textContent='Standard reference restored';});
+    q('[data-shell-stage]').onclick=()=>act(()=>{setDraft(shellCodec.parse(policy.value));msg.textContent='Valid policy staged; press Apply';});
+    q('[data-shell-file]').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>200000)throw Error('File too large');const raw=await f.text();setDraft(shellCodec.parse(raw));policy.value=raw;msg.textContent='Valid file staged; press Apply';}catch(err){msg.textContent=err.message;}finally{e.target.value='';}};
+    for(const b of box.querySelectorAll('[data-shell-save]'))b.onclick=()=>act(()=>{const format=b.dataset.shellSave;shellDownload('shell-policy.'+format,shellCodec.serialize(shells,format==='csv'?',':'\t'),'text/plain;charset=utf-8');msg.textContent='Download requested: applied closure policy';});
+    const coordinateExamples={magic:'Z,N\n8,8\n20,20\n28,50\n50,50\n50,82\n82,126',ca:'Z,N\n20,28\n20,29\n20,30\n20,31\n20,32\n20,33\n20,34\n20,35\n20,36',heavy:'Z,N\n82,126\n83,127\n100,150\n114,184',tie:'Z,N\n5,5\n14,14\n39,39\n50,50\n82,126'};
+    q('[data-shell-coordinate-example]').onchange=e=>{coord.value=coordinateExamples[e.target.value];result.replaceChildren();};coord.value=coordinateExamples.magic;coord.oninput=()=>result.replaceChildren();
+    q('[data-shell-coordinate-file]').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>200000)throw Error('File too large');const raw=await f.text();shellCodec.coordinates(raw);coord.value=raw;result.replaceChildren();msg.textContent='Coordinate table loaded; press Calculate counts';}catch(err){msg.textContent=err.message;}finally{e.target.value='';}};
+    function calculate(){const t=shellCoordinateRows(coord.value),table=document.createElement('table');const add=(values,tag,parent)=>{const tr=document.createElement('tr');for(const v of values){const td=document.createElement(tag);td.textContent=v===''?'—':String(v);tr.append(td);}parent.append(tr);};const h=table.createTHead(),body=table.createTBody();add(t.header,'th',h);for(const r of t.rows)add(r,'td',body);result.replaceChildren(table);msg.textContent=t.rows.length+' coordinate rows calculated under applied policy';return t;}
+    q('[data-shell-count]').onclick=()=>act(calculate);
+    for(const b of box.querySelectorAll('[data-shell-count-save]'))b.onclick=()=>act(()=>{const t=calculate(),format=b.dataset.shellCountSave,sep=format==='csv'?',':'\t';shellDownload('shell-coordinate-counts.'+format,[t.header,...t.rows].map(r=>r.join(sep)).join('\n')+'\n','text/plain;charset=utf-8');});
+  }
+  window.ZGShells={shells,panel:shellPanel,count:(k,r)=>valenceDefs[k]?.[1]([r.Z,r.N]),label:shellLabel,validate:shellCodec.policy,parse:shellCodec.parse,serialize:shellCodec.serialize,apply:applyShellPolicy,snapshot:()=>shellCodec.policy(shells)};
   pq.innerHTML = window.ZGMassQuantityMenu.html(Object.fromEntries(Object.entries(PQ).map(([k,v])=>[k,v[0]])),T);
   const groupValence=document.createElement('optgroup');
   groupValence.label='Valence · closed = 0 · ties → particles';
@@ -2439,7 +2482,7 @@
   }
   function buildPT() {
     const count = {}; rows.forEach(r => { count[r[0]] = (count[r[0]] || 0) + 1; }); const max = Math.max(...Object.values(count));
-    ptab.innerHTML = EL.map(([Z, s, n]) => { const [p, gc] = ptPos(Z), c = count[Z] || 0; return `<button type="button" style="grid-row:${p};grid-column:${gc};--k:${(c / max).toFixed(2)}" data-z="${Z}" title="${n} — ${c} ${T.known}"><small>${Z}</small><b>${s}</b><i>${c}</i></button>`; }).join("")
+    ptab.innerHTML = EL.map(([Z, s, n]) => { const [p, gc] = ptPos(Z), c = count[Z] || 0; return `<button type="button" style="grid-row:${p};grid-column:${gc};--k:${(c / max).toFixed(2)}" data-z="${Z}" aria-label="${Z} ${s} ${n} — ${c} ${T.known}" title="${n} — ${c} ${T.known}"><small>${Z}</small><b>${s}</b><i>${c}</i></button>`; }).join("")
       + `<span class="nc-pt-note" style="grid-row:8;grid-column:3/19">${T.ptnote}</span>`;
     const language=document.documentElement.lang.split('-')[0];
     const [label,blocked,filtered]=({

@@ -1,0 +1,16 @@
+axis	closure
+Z	2
+Z	8
+Z	14
+Z	20
+Z	28
+Z	50
+Z	82
+N	2
+N	8
+N	16
+N	20
+N	28
+N	50
+N	82
+N	126
