@@ -308,6 +308,46 @@ def feature_inventory(browser):
             mode.select_option("studio3d");ready_mode("studio3d",rev)
             rec["studio_points"]=int(studio.get_attribute("data-studio-points"))
             assert studio.locator("[data-studio=source]").input_value()=="ame"
+            # R144 actual built/live integration: source preview is non-mutating;
+            # analytical surfaces have facets; the physical exact-band fallback
+            # is explicit. Run in English standalone and integrated entry points.
+            if code=="en":
+                gallery=studio.locator("[data-shell-gallery]")
+                gallery.locator("summary").first.click()
+                example=gallery.locator('[aria-label="Load worked example"]')
+                quantity=gallery.locator('[aria-label="Quantity"]')
+                view=gallery.locator('[aria-label="View"]')
+                preview=gallery.locator('[data-studio-action="shell-preview-coverage"]')
+                coverage=gallery.locator('[data-shell-coverage]')
+                plot_example=gallery.locator('[data-shell-recipe-action="plot"]')
+                example.select_option("7")
+                quantity.select_option("gap")
+                before_gate=chart.evaluate("e=>e.zgGetCoordinateGate()")
+                before_source=studio.locator("[data-studio=source]").input_value()
+                preview.click()
+                page.wait_for_function("()=>document.querySelector('[data-shell-coverage]')?.textContent.includes('NO DATA')",timeout=120000)
+                assert chart.evaluate("e=>e.zgGetCoordinateGate()")==before_gate
+                assert studio.locator("[data-studio=source]").input_value()==before_source
+                example.select_option("7")
+                rev=int(studio.get_attribute("data-studio-revision"))
+                plot_example.click();ready_mode("studio3d",rev)
+                assert studio.locator("[data-studio=source]").input_value()=="geometry_N184"
+                assert studio.locator("[data-studio=mode]").input_value()=="surface"
+                assert int(studio.get_attribute("data-studio-points"))==221
+                page.wait_for_function("()=>document.querySelector('[data-shell-coverage]')?.textContent.includes('complete surface cells 192')",timeout=120000)
+                example.select_option("3")
+                view.select_option("surface")
+                rev=int(studio.get_attribute("data-studio-revision"))
+                plot_example.click();ready_mode("studio3d",rev)
+                assert studio.locator("[data-studio=mode]").input_value()=="scatter"
+                page.wait_for_function("()=>document.querySelector('[data-shell-coverage]')?.textContent.includes('no complete adjacent cells')",timeout=120000)
+                example.select_option("0")
+                rev=int(studio.get_attribute("data-studio-revision"))
+                plot_example.click();ready_mode("chain1d",rev)
+                assert studio.locator("[data-studio=chainQuantity]").input_value()=="d2n"
+                assert studio.locator("[data-studio=chainFixedZ]").input_value()=="20"
+                page.wait_for_function("()=>document.querySelector('[data-shell-coverage]')?.textContent.includes('chain counts')",timeout=120000)
+                rec["shell_actual_browser"]="preflight, geometry surface, exact band fallback, Ca chain"
             assert not errors,errors
             rec["ok"]=True
             print("FEATURE PARITY PASS",json.dumps(rec,ensure_ascii=False),flush=True)

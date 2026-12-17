@@ -302,7 +302,7 @@ function build(prep,opt={},width=960,height=560){
  const line=(a,b,stroke=grid,sw=1,opacity=1)=>add('line',{a,b,stroke,sw,opacity}),poly=(points,fill,stroke,sw=1,opacity=1)=>add('poly',{points,fill,stroke,sw,opacity}),rect=(x,y,width,height,fill,stroke='none',sw=1,opacity=1)=>add('rect',{x,y,width,height,fill,stroke,sw,opacity}),circle=(x,y,radius,fill,stroke='none',sw=1,opacity=1)=>add('circle',{x,y,r:radius,fill,stroke,sw,opacity});
  const explicitColour=opt.colourColumnSelected===true&&mode!=='hist1d',isColourFlagged=p=>explicitColour&&finite(p.colour)&&!!(p.colourDatum?.estimated||p.colourDatum?.sigmaEstimated||C.field(p.row,opt.colourKey)?.estimated||C.field(p.row,opt.colourKey)?.sigmaEstimated),isBinColourFlagged=b=>explicitColour&&finite(b.colour_value)&&!!(b.colour_value_extrapolated||b.colour_sigma_extrapolated),colourWarning='#a16207';
  const symbols=[];if(opt.symbolLegend){const add=(key,condition,fallback)=>{if(condition&&opt[key]!==false)symbols.push(fallback);},raw=!mode.startsWith('heat-')&&mode!=='hist1d'&&mode!=='hist3d';
- add('legendFlags',raw&&opt.points!==false,'Open marker: extrapolated axis');add('legendFlags',mode==='hist3d'&&opt.histMetric==='value','Amber edge: extrapolated height');add('legendErrors',raw&&opt.errorMode&&opt.errorMode!=='none','Error bars: available symmetric uncertainty');add('legendHighlights',!!opt.highlightNuclide,mode==='hist3d'?'Red edge: highlight':'Red ring: highlight');add('legendOverlays',!!opt.overlayKeys?.length&&opt.markersOn!==false,'Coloured outlines: enabled overlays');add('legendWalls',!!opt.wallPlanes?.length,'Walls: projected points or bin tops');if(opt.magicGuides){const s=[opt.magicN!==false?'Gold: N shell guides':'',opt.magicZ!==false?'Blue: Z shell guides':''].filter(Boolean).join(' · ');if(s)add('legendOverlays',true,s);}else if(opt.magicPoints)add('legendOverlays',true,'Gold: magic-number outlines');
+ add('legendFlags',raw&&opt.points!==false,'Open marker: extrapolated axis');add('legendFlags',mode==='hist3d'&&opt.histMetric==='value','Amber edge: extrapolated height');add('legendErrors',raw&&opt.errorMode&&opt.errorMode!=='none','Error bars: available symmetric uncertainty');add('legendHighlights',!!opt.highlightNuclide,mode==='hist3d'?'Red edge: highlight':'Red ring: highlight');add('legendOverlays',!!opt.overlayKeys?.length&&opt.markersOn!==false,'Coloured outlines: enabled overlays');add('legendWalls',!!opt.wallPlanes?.length,'Walls: projected points or bin tops');if(opt.magicGuides){const s=[opt.magicN!==false?'Gold: N shell guides':'',opt.magicZ!==false?'Blue: Z shell guides':''].filter(Boolean).join(' · ');if(s)add('legendOverlays',true,s);}else if(opt.magicPoints)add('legendOverlays',true,'Gold: shell-reference outlines (* candidate; not an established closure)');
  add('legendFlags',explicitColour&&prep.points.some(isColourFlagged),'Amber outline: extrapolated colour value or uncertainty');
  add('legendMissing',explicitColour,'Grey: missing independent colour');
  add('legendQuantity',opt.legendQuantity===true,'Axes: '+labels.map((l,i)=>C.columnCaption(l,units[i])).join(' / ')+(explicitColour?' · Colour: '+(opt.colourLabel||'selected column'):''));}
@@ -384,7 +384,8 @@ function build(prep,opt={},width=960,height=560){
 
  // R11.3: annotations are display-only and use exact row coordinates.
  // N/Z shell guides on N-A and Z-A follow A=N+Z, not constant A.
- const magicNumbers=[2,8,20,28,50,82,126],closures=globalThis.ZGShells?.shells||{N:magicNumbers,Z:magicNumbers};
+ const magicNumbers=[2,8,20,28,50,82,126],standardClosures={N:magicNumbers,Z:magicNumbers.slice(0,-1)},closures=globalThis.ZGShells?.shells||standardClosures;
+ const shellToken=(axis,value)=>axis+'='+value+(standardClosures[axis].includes(value)?'':'*');
  const validNucleus=row=>Number.isSafeInteger(row.N)&&Number.isSafeInteger(row.Z)&&Number.isSafeInteger(row.A)&&row.N>=0&&row.Z>=0&&row.A===row.N+row.Z&&row.A>0;
  const physical2D=(i,j)=>hasNuclear&&discrete[i]&&discrete[j]&&scales[i]==='linear'&&scales[j]==='linear'&&['N','Z','A'].includes(labels[i])&&['N','Z','A'].includes(labels[j])&&labels[i]!==labels[j];
  const magicRow=p=>validNucleus(p.row)&&((opt.magicN!==false&&closures.N.includes(p.row.N))||(opt.magicZ!==false&&closures.Z.includes(p.row.Z)));
@@ -425,7 +426,7 @@ function build(prep,opt={},width=960,height=560){
   };
   if(opt.magicGuides)for(const name of ['N','Z']){
    if(name==='N'&&opt.magicN===false||name==='Z'&&opt.magicZ===false)continue;
-   const [a,b]=coef(name);for(const m of closures[name])draw(a,b,m,name+'='+m,shellColours[name],'magic',name);
+   const [a,b]=coef(name);for(const m of closures[name])draw(a,b,m,shellToken(name,m),shellColours[name],'magic',name);
   }
   const N=coef('N'),Z=coef('Z'),delta=N.map((v,k)=>v-Z[k]),refColour=opt.dark?'#67e8f9':'#087b8c';
   if(opt.referenceNZ===true)draw(...delta,0,'N=Z',refColour,'reference','N-Z');
@@ -461,10 +462,10 @@ function build(prep,opt={},width=960,height=560){
    const values=[...physicalMagic[axis]].sort((a,b)=>a-b);r.magicLabelsByAxis[axis]=values.slice();
    // Full caption and values remain visible even if the corresponding floor
    // lines are foreshortened. No angle-dependent collision suppression here.
-   const caption=axis==='N'?(opt.magicNCaption||'N magic numbers'):(opt.magicZCaption||'Z magic numbers');
+   const caption=values.some(value=>!standardClosures[axis].includes(value))?axis+' shell references (* candidate hypothesis)':axis==='N'?(opt.magicNCaption||'N magic numbers'):(opt.magicZCaption||'Z magic numbers');
    wrapText(caption+':',w-44,sz,Number.MAX_SAFE_INTEGER).forEach((part,i)=>rows.push({axis,text:part,heading:true,first:i===0}));
    const max=w-38;let row=[],used=0;
-   for(const value of values){const token=axis+'='+value,tw=textWidth(token,sz)+14;if(row.length&&used+tw>max){rows.push({axis,tokens:row});row=[];used=0;}row.push({token,value});used+=tw;}
+   for(const value of values){const token=shellToken(axis,value),tw=textWidth(token,sz)+14;if(row.length&&used+tw>max){rows.push({axis,tokens:row});row=[];used=0;}row.push({token,value});used+=tw;}
    if(row.length)rows.push({axis,tokens:row});
   }
   const height=Math.ceil(12+rows.length*gap+6);rect(0,base,w,height,bg);Object.assign(shapes.at(-1),{kind:'sceneBackground'});r.height=base+height;

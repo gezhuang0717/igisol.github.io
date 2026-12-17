@@ -3319,7 +3319,7 @@
   const shellCases=[];
   for(const a of ['N','Z']){
     const standard=a==='N'?[2,8,20,28,50,82,126]:[2,8,20,28,50,82];
-    const centres=a==='N'?{2:2,8:8,14:8,16:10,20:14,28:20,32:20,34:22,40:28,50:38,64:48,82:60,100:70,126:82,184:114}:{2:2,8:8,14:16,16:18,20:24,28:32,32:40,34:44,40:50,50:66,64:88,82:126,100:154};
+    const centres=a==='N'?{2:2,8:8,14:8,16:8,20:20,28:20,32:20,34:20,40:28,50:28,64:50,82:50,100:70,126:82,184:114}:{2:2,8:8,14:16,16:18,20:28,28:50,32:40,34:44,40:50,50:82,64:88,82:126,100:154};
     for(const [k,f] of Object.entries(centres)){
       const c=Number(k),candidate=!standard.includes(c);
       shellCases.push({a,c,f,candidate,id:'geometry_'+a+c,label:'Geometry · '+a+' = '+c+(candidate?' · hypothesis':'')});
@@ -3374,8 +3374,8 @@
         const {a,c,f}=grid;
         for(let i=-8;i<=8;i++)for(let j=-8;j<=8;j++){
           const z=a==='Z'?c+i:f+j,n=a==='N'?c+i:f+j;
-          if(z<1||n<0)continue;
-          push(source+'_'+z+'_'+n,z,n,'Z='+z+' N='+n,'coordinate','Coordinate grid only',k=>D(k==='offset'?i:Math.hypot(i,j),0,false,false,'Analytical coordinate only'));
+          if(z<1||z>118||n<0)continue;
+          push(source+'_'+z+'_'+n,z,n,'Z='+z+' N='+n,'coordinate','Coordinate grid only',k=>D(k==='offset'?i:Math.hypot(i,j),0,false,false,'Analytical coordinate only'),'',{sourceKind:'analytical-coordinate-grid'});
         }
         return {columns:cols,rows:out,source,edition:'Coordinate geometry only',precision:'full',availability:'No measured masses',notes:[]};
       }

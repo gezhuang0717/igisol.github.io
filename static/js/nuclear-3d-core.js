@@ -210,7 +210,7 @@ function prepareChain(rows,opt={}){
   s.points.sort((a,b)=>a.x-b.x||String(a.row.id).localeCompare(String(b.row.id)));
   const byX=new Map();for(const p of s.points){if(!byX.has(p.x))byX.set(p.x,[]);byX.get(p.x).push(p);}
   const xs=[...byX.keys()].sort((a,b)=>a-b);s.ambiguous=xs.filter(x=>byX.get(x).length!==1).length;ambiguous+=s.ambiguous;
-  if(!coordinate.startsWith("val_"))for(let i=1;i<xs.length;i++){const a=byX.get(xs[i-1]),b=byX.get(xs[i]);if(a.length===1&&b.length===1&&chainState(a[0].row)!=='unknown'&&(opt.connectGaps||xs[i]-xs[i-1]===step))s.segments.push([a[0],b[0]]);}
+  if(!coordinate.startsWith("val_"))for(let i=1;i<xs.length;i++){const a=byX.get(xs[i-1]),b=byX.get(xs[i]);if(a.length===1&&b.length===1&&(chainState(a[0].row)!=='unknown'||a[0].row.sourceKind==='analytical-coordinate-grid'&&b[0].row.sourceKind==='analytical-coordinate-grid'&&a[0].row.source===b[0].row.source)&&(opt.connectGaps||xs[i]-xs[i-1]===step))s.segments.push([a[0],b[0]]);}
  }
  return {type,xLabel:coordinate.startsWith("val_")?globalThis.ZGShells?.label(coordinate):coordinate,fixed:multiple?[...numbers].join(', '):fixed,coordinate,quantity,colourKey,scale,state,points,series,excluded,total:rows.length,ambiguous,domains:[extent(points.map(p=>p.x)),extent(points.map(p=>p.y))]};
 }
@@ -258,7 +258,7 @@ function projectionRescale(prep,scales){
  return {...prep,points,excluded,projectionAudit,domains:[0,1,2].map(i=>extent(points.map(p=>p.v[i]))),colourDomain:extent(points.map(p=>p.colour))};
 }
 function mesh(points){
- const m=new Map(),duplicate=new Set();for(const p of points){const {Z,N}=p.row;if(!Number.isInteger(Z)||!Number.isInteger(N)||p.row.state&&p.row.state!=='g')continue;const k=Z+','+N;if(m.has(k))duplicate.add(k);m.set(k,p);}
+ const m=new Map(),duplicate=new Set();for(const p of points){const {Z,N}=p.row;if(!Number.isInteger(Z)||!Number.isInteger(N)||p.row.state&&p.row.state!=='g'&&!(p.row.state==='coordinate'&&p.row.sourceKind==='analytical-coordinate-grid'&&p.row.source==='Coordinate grid only'))continue;const k=Z+','+N;if(m.has(k))duplicate.add(k);m.set(k,p);}
  const out=[];for(const [k,p] of m){if(duplicate.has(k))continue;const {Z,N}=p.row,ids=[(Z+1)+','+N,Z+','+(N+1),(Z+1)+','+(N+1)];if(ids.every(k=>m.has(k)&&!duplicate.has(k))){const q=ids.map(k=>m.get(k));if(q.every(x=>x.row.source===p.row.source))out.push([p,q[0],q[2],q[1]]);}}return out;
 }
 
