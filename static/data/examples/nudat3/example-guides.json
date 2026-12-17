@@ -1660,6 +1660,62 @@
         "en": "Finite ground-state T½ in seconds. Finite positive unqualified ground-state half-lives only, converted to seconds. Stable, limited and missing states not assigned zero; original half-life tokens and Jπ retained. Stable, limit-only, or missing half-lives are excluded by the source table. No zero-filled lifetimes.",
         "zh": "Finite ground-state T½ in seconds；使用 NUBASE2026 评价值和边际误差，保留 #。不将反应能等同于衰变或反应观测。"
       }
+    },
+    "tutorial_rn_diagonal": {
+      "label": "132Sn · RN · saved offline example (diagonal σ)",
+      "source": "Tutorial_RN_diagonal.csv",
+      "settings": {
+        "N": [
+          74,
+          90
+        ],
+        "Z": [
+          44,
+          54
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "coolwarm",
+        "target": "132Sn",
+        "unit": "keV",
+        "observable": "RN"
+      },
+      "hint": {
+        "en": "Load example + settings; inspect signed map, then choose fixed Z=50 and XZ or isotope chain. Keep all parities to see OES. Save CSV/TXT/XLSX and portable session; export figure separately. Compare against live AME map without equating the diagonal and covariance uncertainties.",
+        "zh": "载入示例及设置，检查带符号图，固定 Z=50 绘同位素链；保留全部奇偶。保存 CSV/TXT/XLSX、会话及图形；实时 AME 图与对角近似误差不可混同。"
+      },
+      "caution": {
+        "en": "R(N) = S₂ₙ(N) − ½[S₂ₙ(N−1)+S₂ₙ(N+1)]. Signed derived teaching table from unrounded AME2026 compact masses; diagonal uncertainty approximation only. Use live AME R(N) map for AMDC covariance. All five consecutive masses required; N−1 cancels algebraically. Do not adopt as mass.",
+        "zh": "R(N) = S₂ₙ(N) − ½[S₂ₙ(N−1)+S₂ₙ(N+1)]。AME2026 未舍入质量推导教学表，仅对角误差近似；实时 AME 图使用 AMDC 协方差。需五个连续质量，N−1 项代数抵消。不能作为新质量采用。"
+      }
+    },
+    "tutorial_rn_oes_diagonal": {
+      "label": "132Sn · RN_OES · saved offline example (diagonal σ)",
+      "source": "Tutorial_RN_OES_diagonal.csv",
+      "settings": {
+        "N": [
+          74,
+          90
+        ],
+        "Z": [
+          44,
+          54
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "coolwarm",
+        "target": "132Sn",
+        "unit": "keV",
+        "observable": "RN_OES"
+      },
+      "hint": {
+        "en": "Load example + settings; inspect signed map, then choose fixed Z=50 and XZ or isotope chain. Keep all parities to see OES. Save CSV/TXT/XLSX and portable session; export figure separately. Compare against live AME map without equating the diagonal and covariance uncertainties.",
+        "zh": "载入示例及设置，检查带符号图，固定 Z=50 绘同位素链；保留全部奇偶。保存 CSV/TXT/XLSX、会话及图形；实时 AME 图与对角近似误差不可混同。"
+      },
+      "caution": {
+        "en": "R(N) OES = (−1)ᴺ R(N). Signed derived teaching table from unrounded AME2026 compact masses; diagonal uncertainty approximation only. Use live AME R(N) map for AMDC covariance. All five consecutive masses required; N−1 cancels algebraically. Do not adopt as mass.",
+        "zh": "R(N) OES = (−1)ᴺ R(N)。AME2026 未舍入质量推导教学表，仅对角误差近似；实时 AME 图使用 AMDC 协方差。需五个连续质量，N−1 项代数抵消。不能作为新质量采用。"
+      }
     }
   },
   "visual": {

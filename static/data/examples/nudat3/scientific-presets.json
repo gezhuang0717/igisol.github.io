@@ -2686,6 +2686,94 @@
         "source_blob_sha1": "77764cf5cc82e695518be2519116189b4bcff966"
       },
       "zscale": "log"
+    },
+    {
+      "id": "tutorial_rn_diagonal",
+      "file": "Tutorial_RN_diagonal.csv",
+      "target": "132Sn",
+      "label": "132Sn · RN · saved offline example (diagonal σ)",
+      "zh": "132Sn · RN · 离线保存示例（对角误差）",
+      "observable": "RN",
+      "unit": "keV",
+      "N": [
+        74,
+        90
+      ],
+      "Z": [
+        44,
+        54
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        1276.4425,
+        2.657032226
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "R(N) = S₂ₙ(N) − ½[S₂ₙ(N−1)+S₂ₙ(N+1)]. Signed derived teaching table from unrounded AME2026 compact masses; diagonal uncertainty approximation only. Use live AME R(N) map for AMDC covariance. All five consecutive masses required; N−1 cancels algebraically. Do not adopt as mass.",
+      "labels": {
+        "en": "132Sn · RN · saved offline example (diagonal σ)",
+        "zh": "132Sn · RN · 离线保存示例（对角误差）",
+        "fi": "132Sn · RN · saved offline example (diagonal σ)",
+        "de": "132Sn · RN · saved offline example (diagonal σ)",
+        "ja": "132Sn · RN · saved offline example (diagonal σ)",
+        "fr": "132Sn · RN · saved offline example (diagonal σ)"
+      },
+      "notes": {
+        "en": "R(N) = S₂ₙ(N) − ½[S₂ₙ(N−1)+S₂ₙ(N+1)]. Signed derived teaching table from unrounded AME2026 compact masses; diagonal uncertainty approximation only. Use live AME R(N) map for AMDC covariance. All five consecutive masses required; N−1 cancels algebraically. Do not adopt as mass.",
+        "zh": "R(N) = S₂ₙ(N) − ½[S₂ₙ(N−1)+S₂ₙ(N+1)]。AME2026 未舍入质量推导教学表，仅对角误差近似；实时 AME 图使用 AMDC 协方差。需五个连续质量，N−1 项代数抵消。不能作为新质量采用。"
+      },
+      "tutorial": true
+    },
+    {
+      "id": "tutorial_rn_oes_diagonal",
+      "file": "Tutorial_RN_OES_diagonal.csv",
+      "target": "132Sn",
+      "label": "132Sn · RN_OES · saved offline example (diagonal σ)",
+      "zh": "132Sn · RN_OES · 离线保存示例（对角误差）",
+      "observable": "RN_OES",
+      "unit": "keV",
+      "N": [
+        74,
+        90
+      ],
+      "Z": [
+        44,
+        54
+      ],
+      "parity": "all",
+      "mode": "hist3d",
+      "palette": "coolwarm",
+      "magic": true,
+      "composite": true,
+      "expected": [
+        1276.4425,
+        2.657032226
+      ],
+      "flags": [
+        false,
+        false
+      ],
+      "note": "R(N) OES = (−1)ᴺ R(N). Signed derived teaching table from unrounded AME2026 compact masses; diagonal uncertainty approximation only. Use live AME R(N) map for AMDC covariance. All five consecutive masses required; N−1 cancels algebraically. Do not adopt as mass.",
+      "labels": {
+        "en": "132Sn · RN_OES · saved offline example (diagonal σ)",
+        "zh": "132Sn · RN_OES · 离线保存示例（对角误差）",
+        "fi": "132Sn · RN_OES · saved offline example (diagonal σ)",
+        "de": "132Sn · RN_OES · saved offline example (diagonal σ)",
+        "ja": "132Sn · RN_OES · saved offline example (diagonal σ)",
+        "fr": "132Sn · RN_OES · saved offline example (diagonal σ)"
+      },
+      "notes": {
+        "en": "R(N) OES = (−1)ᴺ R(N). Signed derived teaching table from unrounded AME2026 compact masses; diagonal uncertainty approximation only. Use live AME R(N) map for AMDC covariance. All five consecutive masses required; N−1 cancels algebraically. Do not adopt as mass.",
+        "zh": "R(N) OES = (−1)ᴺ R(N)。AME2026 未舍入质量推导教学表，仅对角误差近似；实时 AME 图使用 AMDC 协方差。需五个连续质量，N−1 项代数抵消。不能作为新质量采用。"
+      },
+      "tutorial": true
     }
   ]
 }

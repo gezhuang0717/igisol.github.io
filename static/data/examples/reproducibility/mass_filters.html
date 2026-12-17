@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Nuclear mass filters — worked physics and reproducibility / 核质量滤波：物理与复现</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Nuclear mass filters — worked physics and
+reproducibility / 核质量滤波：物理与复现</h1>
+</header>
+<h1 id="physical-foundation-物理基础">1. Physical foundation /
+物理基础</h1>
+<p>Use neutral atomic ground-state masses, not bare nuclear masses
+unless converted consistently. Define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>Z</mi><mo>+</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">A=Z+N</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>M</mi><mrow><mi>a</mi><mi>t</mi><mi>o</mi><mi>m</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>A</mi><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><msup><mi>c</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">ME(Z,N)=[M_{atom}(Z,N)-Au]c^2</annotation></semantics></math>
+in keV. The reference constants
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><msub><mi>E</mi><mi>H</mi></msub></mrow><annotation encoding="application/x-tex">ME_H</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><msub><mi>E</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">ME_n</annotation></semantics></math>
+are the atomic hydrogen and neutron mass excesses. The identity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mi>Z</mi><mi>M</mi><msub><mi>E</mi><mi>H</mi></msub><mo>+</mo><mi>N</mi><mi>M</mi><msub><mi>E</mi><mi>n</mi></msub><mo>−</mo><mi>M</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">B=Z ME_H+N ME_n-ME</annotation></semantics></math>
+holds in this atomic-mass convention (electron binding corrections
+needed for strictly nuclear binding).
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mi>/</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">B/A</annotation></semantics></math>
+is a mean binding energy, not the energy of the last nucleon. Atomic
+mass
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>/</mi><mi>u</mi><mo>=</mo><mi>A</mi><mo>+</mo><mi>M</mi><mi>E</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><msup><mi>c</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">M/u=A+ME/(uc^2)</annotation></semantics></math>,
+with the website’s declared
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><msup><mi>c</mi><mn>2</mn></msup><mo>=</mo><mn>931494.10242</mn></mrow><annotation encoding="application/x-tex">uc^2=931494.10242</annotation></semantics></math>
+keV.</p>
+<p>使用中性原子基态质量，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>Z</mi><mo>+</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">A=Z+N</annotation></semantics></math>，质量过剩
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>E</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mo>−</mo><mi>A</mi><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>c</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">ME=(M-Au)c^2</annotation></semantics></math>，单位
+keV。氢原子和中子的质量过剩分别作为常数。结合能按该原子质量约定计算；严格核结合能需考虑电子结合能。平均结合能不是末端核子的分离能。所有相邻核必须是相同评价版本与明确核态。</p>
+<h1 id="first-differences-一阶差分">2. First differences / 一阶差分</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th>Equation</th>
+<th>Interpretation / 物理含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>n</mi></msub><annotation encoding="application/x-tex">S_n</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>M</mi><msub><mi>E</mi><mi>n</mi></msub><mo>−</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">ME(Z,N-1)+ME_n-ME(Z,N)</annotation></semantics></math></td>
+<td>Remove one neutron / 单中子分离能</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><annotation encoding="application/x-tex">S_{2n}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>2</mn><mi>M</mi><msub><mi>E</mi><mi>n</mi></msub><mo>−</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">ME(Z,N-2)+2ME_n-ME(Z,N)</annotation></semantics></math></td>
+<td>Remove two neutrons / 双中子分离能</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>p</mi></msub><annotation encoding="application/x-tex">S_p</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>M</mi><msub><mi>E</mi><mi>H</mi></msub><mo>−</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">ME(Z-1,N)+ME_H-ME(Z,N)</annotation></semantics></math></td>
+<td>Remove one proton / 单质子分离能</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mn>2</mn><mi>p</mi></mrow></msub><annotation encoding="application/x-tex">S_{2p}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>−</mo><mn>2</mn><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>2</mn><mi>M</mi><msub><mi>E</mi><mi>H</mi></msub><mo>−</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">ME(Z-2,N)+2ME_H-ME(Z,N)</annotation></semantics></math></td>
+<td>Remove two protons / 双质子分离能</td>
+</tr>
+</tbody>
+</table>
+<p>Derivation: removing one neutron leaves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(Z,N-1)</annotation></semantics></math>
+and a neutron. Subtract initial mass-energy from final mass-energy. The
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">Au</annotation></semantics></math>
+terms cancel. Positive separation energy means the system costs energy
+to emit that particle from the ground state. Negative values indicate
+energetic allowance, not a measured branching ratio. A two-neutron
+difference averages away some odd-even behaviour, making shell changes
+easier to inspect.</p>
+<p>推导：反应前后质量能量守恒，扣除共同的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">Au</annotation></semantics></math>
+项。正分离能表示移除核子需能量，负分离能仅表示能量允许，不等于观测到某衰变。双核子分离能可减弱部分奇偶交错。</p>
+<h1 id="decay-and-reaction-q-values-衰变及反应能">3. Decay and reaction
+Q values / 衰变及反应能</h1>
+<p>For any balanced reaction,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>∑</mo><msub><mi>M</mi><mi>i</mi></msub><mo>−</mo><mo>∑</mo><msub><mi>M</mi><mi>f</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>c</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">Q=(\sum M_i-\sum M_f)c^2</annotation></semantics></math>.
+The following use atomic masses with the appropriate electron
+bookkeeping; isomeric and excited states change the threshold by their
+excitation energies. For positron emission subtract
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>m</mi><mi>e</mi></msub><msup><mi>c</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">2m_ec^2</annotation></semantics></math>
+per positron from the same atomic EC mass difference. EC energy
+allowance is not the shell-specific neutrino line. For emitted alpha
+particles, use the neutral helium-4 mass excess.</p>
+<p>反应能为初态总质量能减末态总质量能。原子质量约定下每个正电子需额外扣除两个电子静质量能。电子俘获总能量不等于特定电子壳层的中微子能量；异能态和激发态必须单独计算。以下
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>e</mi></msub><msup><mi>c</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">m_e c^2</annotation></semantics></math>
+与各质量过剩均用 keV。</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th>Equation (ME notation, center
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">M=ME(Z,N)</annotation></semantics></math>)</th>
+<th>Meaning / 含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><msup><mi>β</mi><mo>−</mo></msup></msub><annotation encoding="application/x-tex">Q_{\beta^-}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>−</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>+</mo><mn>1</mn><mo>,</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">M-ME(Z+1,N-1)</annotation></semantics></math></td>
+<td>Beta minus / β负</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mrow><mi>E</mi><mi>C</mi></mrow></msub><annotation encoding="application/x-tex">Q_{EC}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>−</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>N</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">M-ME(Z-1,N+1)</annotation></semantics></math></td>
+<td>Electron capture / 电子俘获</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><msup><mi>β</mi><mo>+</mo></msup></msub><annotation encoding="application/x-tex">Q_{\beta^+}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi>E</mi><mi>C</mi></mrow></msub><mo>−</mo><mn>2</mn><msub><mi>m</mi><mi>e</mi></msub><msup><mi>c</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">Q_{EC}-2m_ec^2</annotation></semantics></math></td>
+<td>Positron threshold / β正阈值</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mi>α</mi></msub><annotation encoding="application/x-tex">Q_\alpha</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>−</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>−</mo><mn>2</mn><mo>,</mo><mi>N</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>M</mi><msub><mi>E</mi><mrow><msup><mi></mi><mn>4</mn></msup><mi>H</mi><mi>e</mi></mrow></msub></mrow><annotation encoding="application/x-tex">M-ME(Z-2,N-2)-ME_{^4He}</annotation></semantics></math></td>
+<td>Alpha decay / α衰变</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mrow><mn>2</mn><msup><mi>β</mi><mo>−</mo></msup></mrow></msub><annotation encoding="application/x-tex">Q_{2\beta^-}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>−</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>+</mo><mn>2</mn><mo>,</mo><mi>N</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">M-ME(Z+2,N-2)</annotation></semantics></math></td>
+<td>Double beta minus / 双β负</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mrow><mn>2</mn><mi>E</mi><mi>C</mi></mrow></msub><annotation encoding="application/x-tex">Q_{2EC}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>−</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>−</mo><mn>2</mn><mo>,</mo><mi>N</mi><mo>+</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">M-ME(Z-2,N+2)</annotation></semantics></math></td>
+<td>Double capture / 双电子俘获</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mrow><mi>E</mi><mi>C</mi><msup><mi>β</mi><mo>+</mo></msup></mrow></msub><annotation encoding="application/x-tex">Q_{EC\beta^+}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mn>2</mn><mi>E</mi><mi>C</mi></mrow></msub><mo>−</mo><mn>2</mn><msub><mi>m</mi><mi>e</mi></msub><msup><mi>c</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">Q_{2EC}-2m_ec^2</annotation></semantics></math></td>
+<td>Mixed capture/positron / 混合</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mrow><mn>2</mn><msup><mi>β</mi><mo>+</mo></msup></mrow></msub><annotation encoding="application/x-tex">Q_{2\beta^+}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mn>2</mn><mi>E</mi><mi>C</mi></mrow></msub><mo>−</mo><mn>4</mn><msub><mi>m</mi><mi>e</mi></msub><msup><mi>c</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">Q_{2EC}-4m_ec^2</annotation></semantics></math></td>
+<td>Double positron / 双β正</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mrow><mn>4</mn><msup><mi>β</mi><mo>−</mo></msup></mrow></msub><annotation encoding="application/x-tex">Q_{4\beta^-}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>−</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>+</mo><mn>4</mn><mo>,</mo><mi>N</mi><mo>−</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">M-ME(Z+4,N-4)</annotation></semantics></math></td>
+<td>Four beta minus energy allowance / 四β负能量</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mrow><mi>E</mi><mi>C</mi><mi>p</mi></mrow></msub><annotation encoding="application/x-tex">Q_{ECp}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>−</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>−</mo><mn>2</mn><mo>,</mo><mi>N</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>M</mi><msub><mi>E</mi><mi>H</mi></msub></mrow><annotation encoding="application/x-tex">M-ME(Z-2,N+1)-ME_H</annotation></semantics></math></td>
+<td>EC-delayed proton / 延迟质子</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mrow><msup><mi>β</mi><mo>−</mo></msup><mi>n</mi></mrow></msub><annotation encoding="application/x-tex">Q_{\beta^-n}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>−</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>+</mo><mn>1</mn><mo>,</mo><mi>N</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>M</mi><msub><mi>E</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">M-ME(Z+1,N-2)-ME_n</annotation></semantics></math></td>
+<td>Beta-delayed neutron / 延迟中子</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mrow><mi>d</mi><mo>,</mo><mi>α</mi></mrow></msub><annotation encoding="application/x-tex">Q_{d,\alpha}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>+</mo><mi>M</mi><msub><mi>E</mi><mrow><msup><mi></mi><mn>2</mn></msup><mi>H</mi></mrow></msub><mo>−</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>M</mi><msub><mi>E</mi><mrow><msup><mi></mi><mn>4</mn></msup><mi>H</mi><mi>e</mi></mrow></msub></mrow><annotation encoding="application/x-tex">M+ME_{^2H}-ME(Z-1,N-1)-ME_{^4He}</annotation></semantics></math></td>
+<td>Deuteron-induced alpha / 氘诱发α</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mrow><mi>p</mi><mo>,</mo><mi>α</mi></mrow></msub><annotation encoding="application/x-tex">Q_{p,\alpha}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>+</mo><mi>M</mi><msub><mi>E</mi><mi>H</mi></msub><mo>−</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>N</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>M</mi><msub><mi>E</mi><mrow><msup><mi></mi><mn>4</mn></msup><mi>H</mi><mi>e</mi></mrow></msub></mrow><annotation encoding="application/x-tex">M+ME_H-ME(Z-1,N-2)-ME_{^4He}</annotation></semantics></math></td>
+<td>Proton-induced alpha / 质子诱发α</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mrow><mi>n</mi><mo>,</mo><mi>α</mi></mrow></msub><annotation encoding="application/x-tex">Q_{n,\alpha}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>+</mo><mi>M</mi><msub><mi>E</mi><mi>n</mi></msub><mo>−</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>−</mo><mn>2</mn><mo>,</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>M</mi><msub><mi>E</mi><mrow><msup><mi></mi><mn>4</mn></msup><mi>H</mi><mi>e</mi></mrow></msub></mrow><annotation encoding="application/x-tex">M+ME_n-ME(Z-2,N-1)-ME_{^4He}</annotation></semantics></math></td>
+<td>Neutron-induced alpha / 中子诱发α</td>
+</tr>
+</tbody>
+</table>
+<p>These are energy balances, not rates, spectra, or confirmation of a
+decay branch. For example
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><msup><mi>β</mi><mo>−</mo></msup><mi>n</mi></mrow></msub><mo>=</mo><msub><mi>Q</mi><msup><mi>β</mi><mo>−</mo></msup></msub><mo>−</mo><msub><mi>S</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">Q_{\beta^-n}=Q_{\beta^-}-S_n</annotation></semantics></math>
+of the immediate daughter: the daughter mass cancels. Avoid direct
+subtraction of published derived Q uncertainties as if independent.</p>
+<h1
+id="shell-gaps-pairing-and-proton-neutron-interactions-壳隙配对质子中子关联">4.
+Shell gaps, pairing and proton-neutron interactions /
+壳隙、配对、质子中子关联</h1>
+<p>A change in separation energies measures a discrete derivative along
+the chart. Positive
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mo>=</mo><msub><mi>S</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>S</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo>+</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>2</mn><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo>+</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\delta_{2n}=S_{2n}(Z,N)-S_{2n}(Z,N+2)=ME(Z,N-2)-2ME(Z,N)+ME(Z,N+2)</annotation></semantics></math>
+can be enhanced at a closed shell, but deformation and other
+correlations also contribute. Proton analogue exchanges Z and N. Pairing
+indicators have sign conventions; no absolute-value clamp. For
+coordinate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">x=N</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>,
+with all other coordinate fixed:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Δ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>x</mi></msup><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>2</mn><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\Delta^{(3)}(x)=\frac{(-1)^x}{2}[ME(x-1)-2ME(x)+ME(x+1)].</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Δ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>x</mi></msup><mn>8</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>4</mn><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>6</mn><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>4</mn><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\Delta^{(5)}(x)=\frac{(-1)^x}{8}[-ME(x-2)+4ME(x-1)-6ME(x)+4ME(x+1)-ME(x+2)].</annotation></semantics></math></p>
+<p>These mass-excess signs correspond to the existing engine; changing
+from ME to B reverses the signed differences. Odd-even variations
+reflect pairing plus other smooth and nonsmooth contributions;
+five-point combinations remove more low-order smooth terms at the price
+of larger neighborhoods and noise.</p>
+<p>壳隙为分离能差，闭壳附近可能增强，但不能排除形变等效应。三点与五点奇偶指标按质量过剩而非结合能符号定义。五点公式抑制更高阶平滑背景，同时要求更多连续质量数据。</p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><msub><mi>V</mi><mrow><mi>p</mi><mi>n</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\delta V_{pn}</annotation></semantics></math>
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>Z</mi></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">d_Z=2</annotation></semantics></math>
+if Z is even, else 1;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>N</mi></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">d_N=2</annotation></semantics></math>
+if N is even, else 1. Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><msub><mi>V</mi><mrow><mi>p</mi><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>B</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>B</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>−</mo><msub><mi>d</mi><mi>Z</mi></msub><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>B</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo>−</mo><msub><mi>d</mi><mi>N</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>B</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>−</mo><msub><mi>d</mi><mi>Z</mi></msub><mo>,</mo><mi>N</mi><mo>−</mo><msub><mi>d</mi><mi>N</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><msub><mi>d</mi><mi>Z</mi></msub><msub><mi>d</mi><mi>N</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\delta V_{pn}=\frac{B(Z,N)-B(Z-d_Z,N)-B(Z,N-d_N)+B(Z-d_Z,N-d_N)}{d_Zd_N}.</annotation></semantics></math></p>
+<p>This mixed binding-energy difference is parity dependent (factor 1/4,
+1/2 or 1) and not a direct microscopic interaction matrix element.
+Wigner diagnostic in the website:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mi>δ</mi><msub><mi>V</mi><mrow><mi>p</mi><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>δ</mi><msub><mi>V</mi><mrow><mi>p</mi><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>δ</mi><msub><mi>V</mi><mrow><mi>p</mi><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo>+</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">W=\delta V_{pn}(Z,N)-[\delta V_{pn}(Z,N-2)+\delta V_{pn}(Z,N+2)]/2</annotation></semantics></math>.
+This subtracts neighboring mixed differences; enhancement near N=Z is a
+diagnostic rather than proof of a specific mechanism.</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><msub><mi>V</mi><mrow><mi>p</mi><mi>n</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\delta V_{pn}</annotation></semantics></math>
+为结合能混合差分，根据 Z、N 奇偶采用不同步长与因子；Wigner
+差分减去邻核背景。不等同于单独测量的微观相互作用。</p>
+<h1 id="all-extended-finite-differences-扩展滤波">5. All extended finite
+differences / 扩展滤波</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Engine key</th>
+<th>Equation</th>
+<th>Purpose / 含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>D1nS1n</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>S</mi><mi>n</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">S_n(Z,N)-S_n(Z,N+1)</annotation></semantics></math></td>
+<td>One-step neutron slope with chosen sign / 单中子能差</td>
+</tr>
+<tr class="even">
+<td>D1pS1p</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>S</mi><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>+</mo><mn>1</mn><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">S_p(Z,N)-S_p(Z+1,N)</annotation></semantics></math></td>
+<td>One-step proton slope / 单质子能差</td>
+</tr>
+<tr class="odd">
+<td>D1nS2n</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>S</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">S_{2n}(Z,N+1)-S_{2n}(Z,N)</annotation></semantics></math></td>
+<td>Adjacent two-neutron slope / 双中子能差</td>
+</tr>
+<tr class="even">
+<td>D1pS2p</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mn>2</mn><mi>p</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>+</mo><mn>1</mn><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>S</mi><mrow><mn>2</mn><mi>p</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">S_{2p}(Z+1,N)-S_{2p}(Z,N)</annotation></semantics></math></td>
+<td>Adjacent two-proton slope / 双质子能差</td>
+</tr>
+<tr class="odd">
+<td>D2pS2n</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>S</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>S</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>−</mo><mn>2</mn><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">[S_{2n}(Z,N)-S_{2n}(Z-2,N)]/4</annotation></semantics></math></td>
+<td>Mixed two-step difference / 混合双步差</td>
+</tr>
+<tr class="even">
+<td>D1pS1n</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>S</mi><mi>n</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">S_n(Z,N)-S_n(Z-1,N)</annotation></semantics></math></td>
+<td>Cross-coordinate difference / 交叉差</td>
+</tr>
+<tr class="odd">
+<td>D1pS2n</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>S</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>S</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">[S_{2n}(Z,N)-S_{2n}(Z-1,N)]/2</annotation></semantics></math></td>
+<td>Mixed step 1×2 / 混合差</td>
+</tr>
+<tr class="even">
+<td>D2pS1n</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>S</mi><mi>n</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>S</mi><mi>n</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>−</mo><mn>2</mn><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">[S_n(Z,N)-S_n(Z-2,N)]/2</annotation></semantics></math></td>
+<td>Mixed step 2×1 / 混合差</td>
+</tr>
+<tr class="odd">
+<td>Gplus</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>δ</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo>+</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\delta_{2n}(Z,N)-\delta_{2n}(Z,N+2)</annotation></semantics></math></td>
+<td>Third difference / 三阶差</td>
+</tr>
+<tr class="even">
+<td>Gsym</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mn>2</mn><msub><mi>δ</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>δ</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>δ</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo>+</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">[2\delta_{2n}(Z,N)-\delta_{2n}(Z,N-2)-\delta_{2n}(Z,N+2)]/2</annotation></semantics></math></td>
+<td>Symmetric fourth difference / 对称四阶差</td>
+</tr>
+<tr class="odd">
+<td>RN</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>S</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>S</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">S_{2n}(Z,N)-[S_{2n}(Z,N-1)+S_{2n}(Z,N+1)]/2</annotation></semantics></math></td>
+<td>Local curvature / 局域曲率</td>
+</tr>
+<tr class="even">
+<td>RN_OES</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>N</mi></msup><msub><mi>R</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">(-1)^N R_N</annotation></semantics></math></td>
+<td>Parity-folded signed curvature / 奇偶交错</td>
+</tr>
+</tbody>
+</table>
+<p>Each row is a discrete stencil, not a fit. The lower-order affine
+contributions cancel in the corresponding finite differences, but shell
+and correlation effects may overlap. The sign of D1nS2n is reversed
+relative to the shell-gap convention; do not silently take absolute
+values. The previous 40 static examples plus the two live R(N)
+quantities form the current mass-filter family.</p>
+<h1 id="rn-and-oes-worked-example-中子局域曲率实例">6. R(N) and OES
+worked example / 中子局域曲率实例</h1>
+<p>Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>j</mi></msub><mo>=</mo><mi>M</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo>+</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">m_j=ME(Z,N+j)</annotation></semantics></math>.
+Substituting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mn>2</mn><mi>n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mo>,</mo><mi>N</mi><mo>+</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>m</mi><mrow><mi>j</mi><mo>−</mo><mn>2</mn></mrow></msub><mo>−</mo><msub><mi>m</mi><mi>j</mi></msub><mo>+</mo><mn>2</mn><mi>M</mi><msub><mi>E</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">S_{2n}(Z,N+j)=m_{j-2}-m_j+2ME_n</annotation></semantics></math>
+yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>N</mi></msub><mo>=</mo><msub><mi>m</mi><mrow><mi>−</mi><mn>2</mn></mrow></msub><mo>−</mo><msub><mi>m</mi><mn>0</mn></msub><mo>−</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mrow><mi>−</mi><mn>3</mn></mrow></msub><mo>−</mo><msub><mi>m</mi><mrow><mi>−</mi><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mrow><mi>−</mi><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>m</mi><mrow><mi>+</mi><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><msub><mi>m</mi><mrow><mi>−</mi><mn>3</mn></mrow></msub><mo>+</mo><msub><mi>m</mi><mrow><mi>−</mi><mn>2</mn></mrow></msub><mo>−</mo><msub><mi>m</mi><mn>0</mn></msub><mo>+</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><msub><mi>m</mi><mrow><mi>+</mi><mn>1</mn></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">R_N=m_{-2}-m_0-\tfrac12(m_{-3}-m_{-1})-\tfrac12(m_{-1}-m_{+1})=-\tfrac12m_{-3}+m_{-2}-m_0+\tfrac12m_{+1}.</annotation></semantics></math></p>
+<p>The
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">N-1</annotation></semantics></math>
+mass cancels both in value and variance; the engine still requires it as
+a continuity check. All five neighboring mass positions must exist.
+Example synthetic ME values
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mrow><mi>−</mi><mn>3</mn></mrow></msub><mo>,</mo><msub><mi>m</mi><mrow><mi>−</mi><mn>2</mn></mrow></msub><mo>,</mo><msub><mi>m</mi><mrow><mi>−</mi><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>m</mi><mn>0</mn></msub><mo>,</mo><msub><mi>m</mi><mrow><mi>+</mi><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>100</mn><mo>,</mo><mi>−</mi><mn>103</mn><mo>,</mo><mi>−</mi><mn>105</mn><mo>,</mo><mi>−</mi><mn>108</mn><mo>,</mo><mi>−</mi><mn>109</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(m_{-3},m_{-2},m_{-1},m_0,m_{+1})=(-100,-103,-105,-108,-109)</annotation></semantics></math>
+keV give
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>50</mn><mo>−</mo><mn>103</mn><mo>+</mo><mn>108</mn><mo>−</mo><mn>54.5</mn><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">50-103+108-54.5=0.5</annotation></semantics></math>
+keV. If each independent input has 0.1 keV uncertainty, the diagonal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>R</mi></msub><mo>=</mo><mn>0.1</mn><msqrt><mrow><mn>0.25</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>0.25</mn></mrow></msqrt><mo>=</mo><mn>0.1581</mn></mrow><annotation encoding="application/x-tex">\sigma_R=0.1\sqrt{0.25+1+1+0.25}=0.1581</annotation></semantics></math>
+keV. For odd N, OES gives −0.5 keV; even N gives +0.5 keV. Standard
+uncertainty is unchanged by the sign.</p>
+<p>Five contiguous masses are checked, but only four enter the
+coefficients
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-1/2,1,-1,1/2)</annotation></semantics></math>.
+The example is illustrative, not measured. The saved AME2026-derived
+figures use the compact unrounded mass data and explicitly diagonal
+approximations because the full covariance binary was not available to
+the offline run. The website’s live AME R(N) calculation remains
+covariance aware and its uncertainty may differ. Do not substitute
+offline diagonal errors for the evaluated covariance.</p>
+<p>将双中子分离能代入，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">N-1</annotation></semantics></math>
+项严格抵消，仍检查连续性。五个相邻质量位置均需存在，四项系数进入误差传播。上述合成算例
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>N</mi></msub><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">R_N=0.5</annotation></semantics></math>
+keV，独立误差为 0.1581 keV；奇数 N 后乘 −1，误差不变。离线图使用 AME2026
+未舍入紧凑质量表，明确标注对角误差近似；网页实时 AMDC
+协方差计算保持不变。</p>
+<h1 id="uncertainty-validation-and-source-hierarchy-误差与验证">7.
+Uncertainty, validation and source hierarchy / 误差与验证</h1>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><msub><mi>c</mi><mn>0</mn></msub><mo>+</mo><mo>∑</mo><msub><mi>c</mi><mi>i</mi></msub><msub><mi>m</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">f=c_0+\sum c_i m_i</annotation></semantics></math>,
+calculate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi>f</mi><mn>2</mn></msubsup><mo>=</mo><msup><mi>𝐜</mi><mi>T</mi></msup><mi>C</mi><mi>𝐜</mi></mrow><annotation encoding="application/x-tex">\sigma_f^2=\mathbf c^T C\mathbf c</annotation></semantics></math>.
+Combine repeated primitive masses before propagation. If covered
+covariance is unavailable, the diagonal assumption is an approximation,
+not an official uncertainty. Missing mass or required continuity point
+means no output; absent uncertainty remains blank. Extrapolation flags
+(#) remain attached to contributing values and uncertainty estimates
+separately. Published evaluated reaction energies take precedence over
+reconstructing uncertainties from rounded masses. Compare only matching
+evaluation, state, unit and sign. Do not infer independence between a
+published input and an AME entry that may use it.</p>
+<p>所有推导使用同一评价及核态、物理量单位、质量过剩符号约定。先合并重复原始质量，再用完整协方差传播；缺失协方差只可标注对角近似。缺失值不补零。原始值与误差的
+#
+标志分开保存；已发表评价的反应能误差不应用舍入质量的简单平方和替代。</p>
+<h1 id="sources-and-traceability-来源">8. Sources and traceability /
+来源</h1>
+<ul>
+<li>Pinned website source (personal): release e91bc8d (source snapshot);
+see static/js/mass-surface.js, physics.js, nuclear-studio-workspace.js
+and chart UI.</li>
+<li>Compact AME2026 source metadata cites Huang et al., Chinese Physics
+C 50, 120002 and 120003 (2026), DOI 10.1088/1674-1137/aebcec and
+10.1088/1674-1137/aebceb. Metadata retained with exact dataset. Source
+attribution is from the repository, not a new independent literature
+review.</li>
+<li>Existing website links: Ayet San Andrés et al. (2019), DOI
+10.1103/PhysRevC.99.064313; erratum DOI 10.1103/PhysRevC.107.029901;
+Cakirli et al. (2005), DOI 10.1103/PhysRevLett.94.092501.</li>
+</ul>
+<h1 id="try-and-save-实际示例">9. Try and save / 实际示例</h1>
+<ol type="1">
+<li>CoN: select the element box or dropdown, set the quantity R(N) or
+OES, inspect the chain and export data.</li>
+<li>Studio: use the <strong>live AME</strong> R(N) buttons for
+covariance-aware results, or Scientific examples → 132Sn saved offline
+example (diagonal σ). Choose the isotope chain with Z=50; keep both even
+and odd N. Click Load scientific example + settings.</li>
+<li>Save plot CSV/TXT/XLSX and the portable session; export SVG/PDF/PNG.
+Reload to check selected identity, quantities, units, range and closure
+policy. The full source table has a different scope from the plotted
+cohort.</li>
+<li>Saved offline input tables (151 records each): <a
+href="../nudat3/Tutorial_RN_diagonal.csv">R(N) CSV</a>, <a
+href="../nudat3/Tutorial_RN_diagonal.txt">R(N) TXT</a>, <a
+href="../nudat3/Tutorial_RN_OES_diagonal.csv">OES CSV</a>, <a
+href="../nudat3/Tutorial_RN_OES_diagonal.txt">OES TXT</a>. No mass
+adoption. Compare values, not diagonal errors against full covariance
+errors.</li>
+</ol>
+<p>先选元素、评价与量；实时 AME
+按钮计算协方差误差，离线示例仅对角近似。固定 Z=50，保留奇偶
+N。保存绘图表、可移植会话和图形，再载入并校验。</p>
+</body>
+</html>
