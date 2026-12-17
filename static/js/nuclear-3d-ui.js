@@ -317,70 +317,148 @@ const button=(name,label,where,fn)=>{const b=mk('button',{type:'button',class:'z
  };return b;};
 const section=(label,open=false)=>{const d=mk('details',{class:'ns-controls'});d.open=open;const g=mk('div',{class:'ns-grid'});d.append(mk('summary',{text:label}),g);content.append(d);return g;};
 const bar=mk('div',{class:'ns-bar'});content.append(bar);window.ZGShells?.panel(content);
+// Shell draft recipes are intentionally distinct from the full applied Studio
+// session. Strict preflight ensures an invalid file cannot change the gate.
+function shellRecipe(raw,items){
+ const recipeKeys=['schema','closure','quantity','view','gate','nMin','nMax','zMin','zMax','fixed','extra','parity','measured','shell_Z','shell_N'];
+ const quantities=['gap','sep','pair','RN','RN_OES','bea','me','sn','sp','s2n','s2p','d2n','d2p','qbm','qa','radius','offset'];
+ const views=['surface','hist3d','stems','scatter','heat-value','project','xz','yz','chain','family','fold'];
+ if(!raw||Object.keys(raw).length!==recipeKeys.length||recipeKeys.some(k=>!Object.hasOwn(raw,k))||raw.schema!=='shell-recipe-v1')throw Error('Invalid shell recipe schema');
+ const item=items.find(o=>o.id===raw.closure);
+ if(!item||!quantities.includes(raw.quantity)||!views.includes(raw.view)||!['all','ee','eo','oe','oo'].includes(raw.parity)||!['true','false'].includes(raw.gate)||!['true','false'].includes(raw.measured))throw Error('Unknown shell recipe option');
+ const rawGate=window.ZGChainPlot.coordinateGate(true,raw);
+ const gate={...rawGate,enabled:raw.gate==='true'};
+ const fixedMax=item.a==='N'?118:350,fixedMin=item.a==='N'?1:0;
+ const integer=x=>{if(!/^\d+$/.test(String(x).trim())||+x<fixedMin||+x>fixedMax)throw Error('Fixed/extra chain coordinates outside '+fixedMin+'–'+fixedMax);return +x;};
+ const fixed=integer(raw.fixed),extra=raw.extra.trim()?raw.extra.split(/[;,\s]+/).map(integer):[];
+ if(extra.length>12||new Set(extra).size!==extra.length||extra.includes(fixed))throw Error('Use up to 12 distinct extra chains, excluding the fixed coordinate');
+ const list=x=>x.split(';').map(s=>/^\d+$/.test(s)?+s:NaN);
+ const policy=window.ZGShells.validate({Z:list(raw.shell_Z),N:list(raw.shell_N)});
+ return {raw:{...raw},item,gate,fixed,extra,policy};
+}
+function shellRecipeExamples(){
+ const base={schema:'shell-recipe-v1',gate:'true',extra:'',parity:'all',measured:'false',shell_Z:'2;8;20;28;50;82',shell_N:'2;8;20;28;50;82;126'};
+ return [
+  ['Calcium N=34 · test candidate, three isotope chains',{...base,closure:'geometry_N34',quantity:'gap',view:'family',nMin:'28',nMax:'40',zMin:'18',zMax:'24',fixed:'20',extra:'18;22',shell_N:'2;8;20;28;32;34;50;82;126'}],
+  ['Calcium N=34 · folded valence marker view',{...base,closure:'geometry_N34',quantity:'sep',view:'fold',nMin:'28',nMax:'40',zMin:'20',zMax:'20',fixed:'20',shell_N:'2;8;20;28;32;34;50;82;126'}],
+  ['Nickel N=50 · separation-energy surface',{...base,closure:'geometry_N50',quantity:'s2n',view:'surface',nMin:'40',nMax:'56',zMin:'26',zMax:'40',fixed:'28'}],
+  ['Tin N=82 · exact shell gap band',{...base,closure:'geometry_N82',quantity:'gap',view:'heat-value',nMin:'82',nMax:'82',zMin:'45',zMax:'60',fixed:'50'}],
+  ['Lead N=126 · 3D + side projections',{...base,closure:'geometry_N126',quantity:'gap',view:'project',nMin:'118',nMax:'134',zMin:'76',zMax:'88',fixed:'82'}],
+  ['Z=50 · isotone chains, proton separation',{...base,closure:'geometry_Z50',quantity:'sep',view:'family',nMin:'64',nMax:'84',zMin:'44',zMax:'56',fixed:'70',extra:'68;72'}],
+  ['N=82 · R(N) OES, even-even selection',{...base,closure:'geometry_N82',quantity:'RN_OES',view:'hist3d',nMin:'76',nMax:'88',zMin:'44',zMax:'64',fixed:'50',parity:'ee'}],
+  ['N=184 hypothesis · coordinate-only geometry',{...base,closure:'geometry_N184',quantity:'offset',view:'surface',nMin:'176',nMax:'192',zMin:'106',zMax:'118',fixed:'114',shell_N:'2;8;20;28;50;82;126;184'}]
+ ];
+}
 function shellGallery(){
  const items=api.shellCases;if(!items)return;
  const box=mk('details',{class:'ns-controls'});box.dataset.shellGallery='';
- box.style.cssText='padding:.65rem 1rem;margin:.5rem 0;border-radius:12px;border:1px solid #4698aa77;background:linear-gradient(115deg,#109d9b10,#617fe41a)';
+ box.style.cssText='padding:.8rem;margin:.5rem 0;border-radius:12px;border:1px solid #4698aa77;background:var(--zg-soft,#6789ab08)';
  box.append(mk('summary',{text:'Shell explorer · 3D / 2D / chains'}));
- const row=mk('div',{class:'ns-bar'});box.append(row);
- function picker(name,pairs){
-  const lab=mk('label',{text:name+' '}),s=mk('select',{'aria-label':name});
-  for(const [k,t] of pairs)s.add(new Option(t,k));lab.append(s);row.append(lab);return s;
+ const intro=mk('p',{class:'zg-small',text:words('Choose a shell and quantity, edit the inclusive physical N/Z gate, then apply to the existing plot or build a new view in the main Studio. Both use the same gate as CoN. Draft changes do not affect the plot until applied.','选择壳与物理量，编辑包含端点的 N/Z 范围；仅应用筛选或在主 Studio 中生成新图。与核素图共用范围，草稿不会立即改变图。')});box.append(intro);
+ function row(title){const area=mk('div',{class:'ns-bar'});box.append(mk('h4',{text:title}),area);return area;}
+ function picker(parent,name,pairs){const lab=mk('label',{text:name+' '}),s=mk('select',{'aria-label':name});for(const [k,t] of pairs)s.add(new Option(t,k));lab.append(s);parent.append(lab);return s;}
+ function field(parent,name,value,min,max){const lab=mk('label',{text:name+' '}),s=mk('input',{type:'number',step:1,min,max,value,'aria-label':name});s.style.width='6rem';lab.append(s);parent.append(lab);return s;}
+ const choose=row(words('1. Choose physics and view','1. 选择物理量和视图'));
+ const examples=shellRecipeExamples(),exampleSelect=picker(choose,'Load worked example',[['','Choose example…'],...examples.map(([label],i)=>[String(i),label])]);
+ const pick=picker(choose,'Closure',items.map(o=>[o.id,o.a+' = '+o.c+(o.candidate?' · hypothesis':' · standard')]));
+ const kind=picker(choose,'Quantity',[['gap','Two-nucleon gap (axis dependent)'],['sep','Two-nucleon separation (axis dependent)'],['pair','Three-point pairing (axis dependent)'],['RN','R(N)'],['RN_OES','R(N) · OES'],['bea','Binding energy / A'],['me','Mass excess'],['sn','Sₙ'],['sp','Sₚ'],['s2n','S₂ₙ'],['s2p','S₂ₚ'],['d2n','δ₂ₙ'],['d2p','δ₂ₚ'],['qbm','Qβ−'],['qa','Qα'],['radius','Geometry · distance to centre'],['offset','Geometry · signed offset']]);
+ const view=picker(choose,'View',[['surface','3D surface'],['hist3d','3D columns'],['stems','3D stems'],['scatter','3D scatter'],['heat-value','2D map'],['project','3D + side projections'],['xz','N projection'],['yz','Z projection'],['chain','Single chain'],['family','Multiple chains'],['fold','Valence X · markers']]);
+ const filters=row(words('2. Edit the shared physical gate (inclusive)','2. 编辑共享物理范围（含端点）'));
+ const enable=mk('input',{type:'checkbox'});enable.checked=true;const el=mk('label',{text:'Enable N/Z gate '});el.append(enable);filters.append(el);
+ const bounds=Object.fromEntries([['nMin','N min'],['nMax','N max'],['zMin','Z min'],['zMax','Z max']].map(([k,label])=>[k,field(filters,label,'',0,999)]));
+ const gateActions=mk('div',{class:'ns-bar'});box.append(gateActions);
+ const parity=picker(filters,'Parity (Z,N)',[['all','All'],['ee','Even-even'],['eo','Even-odd'],['oe','Odd-even'],['oo','Odd-odd']]);
+ const measured=mk('input',{type:'checkbox'}),ml=mk('label',{text:'Exclude flagged estimates '});ml.append(measured);filters.append(ml);
+ const chains=row(words('3. Chain selection (for 1D views)','3. 链选择（一维）'));
+ const fixed=field(chains,'Fixed other coordinate','',0,350);
+ const extra=mk('input',{type:'text','aria-label':'Additional chains',placeholder:'e.g. 18;22',size:15});const xl=mk('label',{text:'Extra fixed coordinates '});xl.append(extra);chains.append(xl);
+ const guidance=mk('p',{class:'zg-small','aria-live':'polite'}),activeGate=mk('p',{class:'zg-small',role:'status'}),note=mk('p',{class:'zg-small',role:'status','aria-live':'polite'});box.append(guidance,activeGate);
+ const commands=row(words('4. Apply to the main plot','4. 应用到主图'));
+ const go=mk('button',{type:'button',class:'zg-btn',text:'Build view in main Studio','data-shell-recipe-action':'plot'});commands.append(go);box.append(note);
+ const out=row(words('5. Save / load / reuse','5. 保存／加载／重用'));
+ const report=mk('p',{'aria-live':'polite',class:'zg-small',text:'Setup = editable draft gate and policy. Current plot exports = rendered data/figure. Complete session = final view and settings. Portable session embeds source tables for reloading in Studio.'});box.append(report);
+ const action=(id,label,fn)=>button('shell-'+id,label,out,fn);
+ const cmd=(id,label,parent,fn)=>button('shell-'+id,label,parent,fn);
+ const current=()=>items.find(o=>o.id===pick.value);
+ const existingPolicy=()=>window.ZGShells.snapshot();
+ let draftPolicy=existingPolicy();
+ function writeGate(g){enable.checked=g.enabled;for(const k in bounds)bounds[k].value=g[k]??'';}
+ function presetGate(w=8,along=w){const {a,c,f}=current(),N=a==='N'?c:f,Z=a==='Z'?c:f;writeGate({enabled:true,nMin:Math.max(0,N-(a==='N'?w:along)),nMax:N+(a==='N'?w:along),zMin:Math.max(1,Z-(a==='Z'?w:along)),zMax:Math.min(118,Z+(a==='Z'?w:along))});explain();}
+ function explain(){
+  const {a,c,f,candidate}=current(),b=a==='N'?'Z':'N',geo=['radius','offset'].includes(kind.value);
+  const usesChain=['chain','family','fold'].includes(view.value);chains.hidden=!usesChain;extra.disabled=view.value!=='family';measured.disabled=geo;if(geo)measured.checked=false;
+  guidance.textContent=(candidate?'Hypothesis':'Standard reference')+' · '+a+' = '+c+' · '+b+' centre '+f+'. '+(geo?'Coordinate-only geometry: source covers ±8 around the original centre; a wider gate cannot create more grid points. No experimental mass data.':'Uses evaluated rows with available neighbours; an observed gap alone does not establish a closure.')+(view.value==='fold'?' Folded valence X uses the draft shell policy (markers; no connecting lines).':'')+' Draft policy Z: '+draftPolicy.Z.join(',')+' / N: '+draftPolicy.N.join(',')+'.';
  }
- const pick=picker('Closure',items.map(o=>[o.id,o.a+' = '+o.c+(o.candidate?' · hypothesis':' · standard')]));
- const kind=picker('Quantity',[['gap','Two-nucleon gap'],['sep','Two-nucleon separation'],['pair','Three-point pairing'],['RN','R(N)'],['RN_OES','R(N) · OES'],['bea','Binding energy / A'],['radius','Geometry · distance to centre'],['offset','Geometry · signed offset']]);
- const view=picker('Example view',[['surface','3D surface'],['hist3d','3D columns'],['stems','3D stems'],['heat-value','2D map'],['project','3D + side projections'],['xz','N projection'],['yz','Z projection'],['chain','Single chain'],['family','Three chains'],['fold','Valence X · markers']]);
- const go=mk('button',{type:'button',class:'zg-btn',text:'Plot example'}),note=mk('p',{'aria-live':'polite',class:'zg-small'});
- row.append(go);box.append(note);content.append(box);
-  const guide=mk('details');guide.append(mk('summary',{text:words('How to use · save / restore · scientific report','使用步骤 · 保存／恢复 · 科学报告')}));
-  guide.append(mk('p',{text:words('1. Choose a closure and observable. 2. Choose a view and Plot example; this resets display settings but does not change the applied closure policy. 3. Inspect the row count, flags, error bars and missing neighbours. 4. Save the current plotted data and figure, then save the complete session. To explore valence X, first apply the desired closure policy above. Physical magic guides show the standard reference, not evidence for a candidate. Geometry has no experimental mass values.','1. 选择壳闭合和物理量。2. 选择视图并绘图（重置显示设置，不改变已应用的壳闭合方案）。3. 检查行数、外推标记、误差及缺失邻核。4. 保存当前数据、图及完整会话。价核子坐标需先应用壳闭合方案。幻数引导线是标准参考，几何示例没有实验质量数据。')}));box.append(guide);
-  const out=mk('div',{class:'ns-bar'});guide.append(out);
-  const report=mk('p',{'aria-live':'polite',class:'zg-small'});guide.append(report);
-  const action=(id,label,fn)=>button('shell-'+id,label,out,fn);
-  for(const format of ['csv','txt','xlsx','pdf','svg'])action('export-'+format,words('Current plot '+format.toUpperCase(),'当前图 '+format.toUpperCase()),()=>chainActive()?exportChain(format):exportPanel(format));
-  action('session',words('Save complete session TXT','保存完整会话 TXT'),()=>saveSettings(false));
-  action('portable',words('Save portable session TXT','保存可移植会话 TXT'),()=>saveSettings(true));
+ function showActive(){const g=root.zgGetCoordinateGate?.();activeGate.textContent=g?.enabled?'Active shared gate: N '+(g.nMin??'any')+'–'+(g.nMax??'any')+' · Z '+(g.zMin??'any')+'–'+(g.zMax??'any')+' (inclusive).':'Active shared gate: off (full domain).';}
+ function readGate(){if(Object.values(bounds).some(e=>e.validity.badInput))throw Error('Invalid integer gate bound');const raw=Object.fromEntries(Object.entries(bounds).map(([k,e])=>[k,e.value]));const g=window.ZGChainPlot.coordinateGate(true,raw);return {...g,enabled:enable.checked};}
+ function draft(){if(fixed.validity.badInput)throw Error('Invalid fixed chain');const g=readGate();return shellRecipe({schema:'shell-recipe-v1',closure:pick.value,quantity:kind.value,view:view.value,gate:String(g.enabled),...Object.fromEntries(Object.keys(bounds).map(k=>[k,String(g[k]??'')])),fixed:fixed.value,extra:view.value==='family'?extra.value:'',parity:parity.value,measured:String(measured.checked),shell_Z:draftPolicy.Z.join(';'),shell_N:draftPolicy.N.join(';')},items);}
+ function stage(recipe){const {raw,gate,policy}=recipe;pick.value=raw.closure;kind.value=raw.quantity;view.value=raw.view;writeGate(gate);fixed.value=raw.fixed;extra.value=raw.extra;parity.value=raw.parity;measured.checked=raw.measured==='true';draftPolicy=policy;explain();}
+ function applyGate(g){if(!root.zgSetCoordinateGate?.(g.enabled,g))throw Error('Shared gate rejected');showActive();}
+ function jump(){const target=chainActive()?chainPanel:plotHost;target.scrollIntoView({block:'start',behavior:'smooth'});}
+ pick.value='geometry_N50';
+ function chooseClosure(){const x=current();fixed.value=x.f;extra.value=[Math.max(x.a==='N'?1:0,x.f-2),Math.min(x.a==='N'?118:350,x.f+2)].filter(n=>n!==x.f).join(';');kind.value=x.c===184?'radius':'gap';presetGate();}
+ chooseClosure();pick.onchange=chooseClosure;kind.onchange=view.onchange=explain;exampleSelect.onchange=()=>{if(exampleSelect.value==='')return;try{stage(shellRecipe(examples[+exampleSelect.value][1],items));note.textContent='Example staged. Review the bounds, then build view.';}catch(e){note.textContent=e.message;}exampleSelect.value='';};
+ root.addEventListener('zg-nz-gate-change',showActive);root.addEventListener('zg-shell-policy-change',e=>{draftPolicy=e.detail;explain();});showActive();
+ cmd('gate-narrow','±2 around shell',gateActions,()=>presetGate(2,8));
+ cmd('gate-wide','±15 around shell',gateActions,()=>presetGate(15));
+ cmd('gate-exact','Exact closure band',gateActions,()=>presetGate(0,8));
+ cmd('gate-default','±8 reference window',gateActions,()=>presetGate());
+ cmd('gate-read','Copy active gate',gateActions,()=>{writeGate(root.zgGetCoordinateGate());note.textContent='Active gate copied into draft; edit and apply.';});
+ cmd('gate-clear','Turn shared gate off',gateActions,()=>{enable.checked=false;applyGate({enabled:false});note.textContent='Gate off; existing plot axes and other filters retained.';});
+ cmd('gate-only','Apply N/Z gate only (keep existing plot)',commands,()=>{applyGate(readGate());note.textContent='Shared gate applied; current plot settings retained. Existing axis limits or other filters can still exclude rows.';});
+ cmd('gate-fit','Apply gate + fit physical plot axes',commands,()=>{
+  const g=readGate();if(chainActive()){set('chainRangeX',false);fitChain();}else for(const [axis,flag] of [['x','rangeX'],['y','rangeY'],['z','rangeZ']])if(['N','Z','A'].includes(v(axis)))set(flag,false);
+  applyGate(g);note.textContent='Gate applied; physical axis windows cleared so the main plot can fit the gated records. Quantity filters retained.';
+ });
+ cmd('show-main','Go to main plot',commands,jump);
+ cmd('policy-read','Copy currently applied shell policy',commands,()=>{draftPolicy=existingPolicy();explain();note.textContent='Current policy copied; draft is now up to date.';});
+ cmd('policy-add','Stage this closure in draft policy',commands,()=>{const {a,c}=current();draftPolicy={...draftPolicy,[a]:[...new Set([...draftPolicy[a],c])].sort((x,y)=>x-y)};explain();note.textContent='Candidate staged, not applied. Building a view applies the displayed policy.';});
+ for(const fmt of ['csv','txt'])action('recipe-'+fmt,'Save draft setup '+fmt.toUpperCase(),()=>{const d=draft();save(new Blob([W.table(['key','value'],Object.entries(d.raw),fmt==='csv'?',':'\t')],{type:'text/plain;charset=utf-8'}),'shell-setup.'+fmt);});
+ const file=mk('input',{type:'file',accept:'.csv,.txt,.tsv','aria-label':'Load shell setup','data-shell-recipe-file':''});out.append(file);
+ file.onchange=async()=>{try{const f=file.files?.[0];if(!f)return;if(f.size>100000)throw Error('Setup file too large');const t=C.readTable(await f.text());if(t.header.join(',')!=='key,value'||new Set(t.rows.map(r=>r[0])).size!==t.rows.length)throw Error('Expected unique key,value rows');stage(shellRecipe(Object.fromEntries(t.rows),items));note.textContent='Valid setup staged. Apply gate only or build view.';}catch(e){note.textContent=e.message;}finally{file.value='';}};
+ for(const format of ['csv','txt','xlsx','pdf','svg'])action('export-'+format,words('Current plot '+format.toUpperCase(),'当前图 '+format.toUpperCase()),()=>chainActive()?exportChain(format):exportPanel(format));
+ action('session','Save complete session TXT',()=>saveSettings(false));
+ action('portable','Save portable session TXT (data + settings)',()=>saveSettings(true));
   action('report',words('Save scientific report TXT','保存科学报告 TXT'),()=>{
    if(loading||dirty||!ready||host.dataset.studioState!=='ready'||!(Number(host.dataset.studioRendered)>0))throw Error('Plot a nonempty example first');
    const p=window.ZGShells?.snapshot(),chain=chainActive(),actual=chain?[v('chainType'),v('chainCoordinate'),v('chainQuantity'),v('chainColour')]:[v('x'),v('y'),v('z'),v('colour')];
-   const pairs=[['report_type','shell-explorer-current-view-v1'],['evaluation',root.dataset.activeEvaluation||'2026'],['source',sourceLabel()],['source_id',values()],['plot_mode',v('workspaceMode')],['view',chain?'1d':v('plane')],['actual_coordinates',actual.join(' | ')],['closure_Z',p?.Z.join(';')||''],['closure_N',p?.N.join(';')||''],['plotted_rows',host.dataset.studioPoints||''],['rendered_rows',host.dataset.studioRendered||''],['status',chain?chainStatus.textContent:status.textContent],['figure_notes','Candidate closures are hypotheses. Missing values are not zero. Geometry is coordinate-only. Inspect exported row flags and uncertainty basis. This report describes the current view, not necessarily the example selection.']];
+   const pairs=[['report_type','shell-explorer-current-view-v1'],['evaluation',root.dataset.activeEvaluation||'2026'],['source',sourceLabel()],['source_id',values()],['plot_mode',v('workspaceMode')],['view',chain?'1d':v('plane')],['actual_coordinates',actual.join(' | ')],['closure_Z',p?.Z.join(';')||''],['closure_N',p?.N.join(';')||''],['plotted_rows',host.dataset.studioPoints||''],['rendered_rows',host.dataset.studioRendered||''],['shared_nz_gate',JSON.stringify(root.zgGetCoordinateGate?.()||{})],['status',chain?chainStatus.textContent:status.textContent],['figure_notes','Candidate closures are hypotheses. Missing values are not zero. Geometry is coordinate-only. Inspect exported row flags and uncertainty basis. This report describes the current view, not necessarily the example selection.']];
    save(new Blob([W.table(['key','value'],pairs,'\t')],{type:'text/plain;charset=utf-8'}),'shell-scientific-report.txt');report.textContent='Download requested; also save plotted data and session.';
   });
   action('load-session',words('Load complete session TXT','加载完整会话 TXT'),()=>settingsFile.click());
 
- const current=()=>items.find(o=>o.id===pick.value);
- function explain(){
-  const {a,c,f,candidate}=current(),b=a==='N'?'Z':'N';
-  note.textContent=(candidate?'Hypothesis':'Standard reference')+' · '+a+' = '+c+' · '+b+' ≈ '+f+'. '+(kind.value==='radius'?'Euclidean distance in (N,Z) counts from the selected centre. No mass data.':kind.value==='offset'?'Signed coordinate '+a+' − '+c+'. No mass data.':'Uses available evaluation rows, including flagged estimates. A gap alone does not establish a closure.')+' Display settings change. Saved closures stay unchanged.';
- }
- pick.value='geometry_N50';pick.onchange=()=>{kind.value=current().c===184?'radius':'gap';explain()};kind.onchange=view.onchange=explain;explain();
  go.onclick=async()=>{
   if(loading||!ready){note.textContent='Wait for the current dataset to finish loading.';return;}
   go.disabled=true;
   try{
-   const {a,c,f,id}=current(),n=a==='N',b=n?'Z':'N',layout=view.value,chain=['chain','family','fold'].includes(layout);
-   const geo=['radius','offset'].includes(kind.value),q=geo?kind.value:kind.value==='gap'?(n?'d2n':'d2p'):kind.value==='sep'?(n?'s2n':'s2p'):kind.value==='pair'?(n?'d3n':'d3p'):kind.value;
-   if(!n&&['RN','RN_OES'].includes(q)){note.textContent='Select a neutron closure for R(N).';return;}
-   if(!geo&&c===184){note.textContent='No evaluated N = 184 example. Choose geometry to explore the proposed coordinate.';return;}
-   if(layout==='fold'&&(geo||!window.ZGShells.shells[a].includes(c))){note.textContent='For valence X use a mass quantity and apply '+a+' = '+c+' in Shell closures first.';return;}
+   const d=draft(),{a,c,id}=d.item,n=a==='N',b=n?'Z':'N',layout=view.value,chain=['chain','family','fold'].includes(layout),geo=['radius','offset'].includes(kind.value);
+   const q=geo?kind.value:kind.value==='gap'?(n?'d2n':'d2p'):kind.value==='sep'?(n?'s2n':'s2p'):kind.value==='pair'?(n?'d3n':'d3p'):kind.value;
+   if(!n&&['RN','RN_OES'].includes(q))throw Error('Select a neutron closure for R(N).');
+   if(!geo&&c===184)throw Error('No evaluated N = 184 example. Choose geometry instead.');
+   if(geo&&layout==='fold')throw Error('Folded X requires a mass quantity.');
+   if(layout==='fold'&&!d.policy[a].includes(c))throw Error('Stage the selected closure in the draft policy first.');
    const source=geo?id:'ame';
+   if(!api.columns(source).some(k=>k.key===q))throw Error('Quantity unavailable for this source');
    set('workspaceMode',chain?'chain1d':'studio3d');set('examplePreset','');set('scientificExample','');setGuide(null,null);
    resetStyle();clearFilters();set('multi',false);for(const x of overlayKeys)set('ov-'+x[0],false);
-   set('source',source);await changeSource(true,false);if(dataset?.selectionId!==source)throw Error('Source unavailable');
+   set('source',source);
+   window.ZGShells.apply(d.policy,{refresh:false,plot:false});
+   applyGate(d.gate);await changeSource(true,false);if(dataset?.selectionId!==source)throw Error('Source unavailable');
    const setAll=o=>Object.entries(o).forEach(([k,x])=>set(k,x));
-   const N=n?c:f,Z=n?f:c;
-   setAll({x:'N',y:'Z',z:q,colour:'',sizecol:'',xmin:Math.max(0,N-8),xmax:N+8,ymin:Math.max(1,Z-8),ymax:Z+8,rangeX:true,rangeY:true,mode:chain||['xz','yz','project'].includes(layout)?'scatter':layout,plane:['xz','yz'].includes(layout)?layout:layout==='heat-value'?'xy':'3d',histMetric:'value',binMode:'unit',palette:'coolwarm',magicGuides:true,magicPoints:true,magicN:true,magicZ:true,sideBasis:'axes',sideMode:'scatter','side-xz':layout==='project','side-yz':layout==='project','side-xy':layout==='project',equalNuclear:true,zAspect:.7,barWidth:.84});
+   setAll({x:'N',y:'Z',z:q,colour:'',sizecol:'',rangeX:false,rangeY:false,rangeZ:false,parity:d.raw.parity,measured:d.raw.measured==='true',mode:chain||['xz','yz','project'].includes(layout)?'scatter':layout,plane:['xz','yz'].includes(layout)?layout:layout==='heat-value'?'xy':'3d',histMetric:'value',binMode:'unit',palette:'coolwarm',magicGuides:true,magicPoints:true,magicN:true,magicZ:true,sideBasis:'axes',sideMode:'scatter','side-xz':layout==='project','side-yz':layout==='project','side-xy':layout==='project',equalNuclear:true,zAspect:.7,barWidth:.84});
    if(chain){
     setAll(chainDefaults);hiddenChainSeries.clear();fitChain();set('chainType',n?'isotope':'isotone');syncChainType();
-    setAll({chainQuantity:q,chainColour:'',chainCoordinate:layout==='fold'?(n?'val_n_signed':'val_p_signed'):a,['chainFixed'+b]:f,['chainExtra'+b]:layout==='family'?[Math.max(1,f-2),f+2].join(','):'',chainXMin:Math.max(0,c-10),chainXMax:c+10,chainConnect:true,chainGaps:false,chainRangeX:layout!=='fold'});
+    setAll({chainQuantity:q,chainColour:'',chainCoordinate:layout==='fold'?(n?'val_n_signed':'val_p_signed'):a,['chainFixed'+b]:d.fixed,['chainExtra'+b]:layout==='family'?d.extra.join(','):'',chainConnect:layout!=='fold',chainGaps:false,chainRangeX:false,chainMeasured:d.raw.measured==='true',chainParity:d.raw.parity});
    }
    syncWorkspaceUI();syncLayout();await refresh();explain();
    if(host.dataset.studioState==='error')throw Error(host.dataset.studioError||'Plot unavailable');
-   note.textContent+=' See the plot status for the current row count and any exclusions.';
-   if(root.zgGetCoordinateGate?.()?.enabled)note.textContent+=' Shared N/Z gate active.';
+   note.textContent='Main Studio updated · '+(host.dataset.studioPoints||'0')+' plotted rows. '+(host.dataset.studioState==='empty'?'No available rows; widen gate or relax filters.':'Modify the main plot controls, or change the draft and build again. Save complete or portable session to reproduce your final modified plot.');
+   if(!geo&&d.raw.measured==='true')note.textContent+=' Unflagged selection is not an independent measurement-quality certification.';
   }catch(e){note.textContent=e.message;}finally{go.disabled=false;}
  };
+ content.append(box);
 }
+
 shellGallery();
 
 const status=mk('p',{class:'ns-status zg-small',role:'status','aria-live':'polite'});content.append(status);

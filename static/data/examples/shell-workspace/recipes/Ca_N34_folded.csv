@@ -1,0 +1,16 @@
+key,value
+schema,shell-recipe-v1
+gate,true
+extra,
+parity,all
+measured,false
+shell_Z,2;8;20;28;50;82
+shell_N,2;8;20;28;32;34;50;82;126
+closure,geometry_N34
+quantity,sep
+view,fold
+nMin,28
+nMax,40
+zMin,20
+zMax,20
+fixed,20

@@ -1,0 +1,16 @@
+key	value
+schema	shell-recipe-v1
+gate	true
+extra	
+parity	all
+measured	false
+shell_Z	2;8;20;28;50;82
+shell_N	2;8;20;28;50;82;126
+closure	geometry_N50
+quantity	s2n
+view	surface
+nMin	40
+nMax	56
+zMin	26
+zMax	40
+fixed	28
