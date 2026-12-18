@@ -1,7 +1,7 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "cfec5580e991ca625125295fb5ca60761e960bf4",
+  "canonical_source_commit": "db0238caefa2d78e5a53212f59b30e26151890ed",
   "release": "OES49.14-paired-shell-oes",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "1d9ff4acc28258ae7fc841da46cc6103e712f31c",
@@ -34,7 +34,7 @@
     "tests/chart_overlay_geometry.test.cjs": "a3ee5f44c0e6317f29f251aa4c22877ecb327d0e",
     "tests/mobile_chart_navigation.test.cjs": "699f9322086fa9569e33de3b01fe730489b15e91",
     "static/data/examples/nudat3/catalogue.csv": "fc84f92172036e2d075e18a203d50526001bcdda",
-    "static/data/examples/nudat3/catalogue.txt": "464b157d40b367fbe6f14259aee106795fc89a86",
+    "static/data/examples/nudat3/catalogue.txt": "3a5d280b2de73fce3b452581344096835e4674e0",
     "static/data/examples/nudat3/README.txt": "33ee72eff6132c637e1599ad4c9e794fb9b6e1e6",
     "static/data/examples/nudat3/JYFLTRAP_2021_2026_mass_excess.csv": "73d95fbd5f2d4be3efeefc3404d59aacb5e672a0",
     "static/data/examples/nudat3/JYFLTRAP_2021_2026_scope.csv": "7262cc2de170a5de3540e3648f8a8531202ec8e1",
