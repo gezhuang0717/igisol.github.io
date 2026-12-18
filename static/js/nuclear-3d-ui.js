@@ -831,6 +831,14 @@ for(const [en,zh] of [
 ['5. Save the input CSV separately. Export the plotted CSV for numerical checks and PNG for the figure. Reload the original example to compare.','5. 单独保存输入 CSV，导出绘图 CSV 核对数值，并保存 PNG 图片。重新载入原示例进行对照。']
 ])plotHelp.append(mk('p',{text:words(en,zh)}));
 exampleControls.prepend(plotHelp);
+const ldBase=root.querySelector('[data-nc-example-base]')?.dataset.ncExampleBase;
+if(ldBase){
+ const ldURL=new URL('../../../oes/ld-fit.html',new URL(ldBase,document.baseURI));
+ if(ldURL.origin===location.origin){
+  exampleControls.prepend(mk('a',{href:ldURL.href,target:'_blank',rel:'noopener',text:words('LD5 / LD9 · Fit masses and plot residuals ↗','LD5 / LD9 · 液滴模型拟合与残差图 ↗'),'data-ld-fit':''}));
+  plotHelp.append(mk('p',{text:words('6. LD5 / LD9 opens a separate fit. Enter a ground-state mass excess and σ in keV there. Select frozen or refit, then Apply. The paper R − LD9 table stays unchanged.','6. 进入独立的 LD5 / LD9 拟合页，输入基态质量过剩及其不确定度（keV），选择固定或重新拟合后点击计算。论文 R − LD9 表保持不变。')}));
+ }
+}
 
 const landscapeButton=button('paper-landscape',words('3D columns + projections','三维柱图与投影'),oesExamplePanel,async()=>{
  const menu=oesExamplePanel.querySelector('select'),r=window.ZGMassSurface.manuscriptExamples.find(x=>x.id===menu.value);
