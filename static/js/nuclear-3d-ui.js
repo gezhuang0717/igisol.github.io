@@ -715,9 +715,9 @@ function syncMassDraft(){
  const table=massDraftTable(),valid=!!table&&!massReading;
  massEditor.dataset.massDraftState=massReading?'reading':!massText.value.trim()?'empty':valid?'draft':'invalid';
  massEditor.dataset.massDraftRows=String(table?.rows.length||0);
- for(const id of ['save-mass-csv','save-mass-txt','save-mass-xlsx','recalculate-mass-inputs']){
+ for(const id of ['save-mass-csv','save-mass-txt','save-mass-xlsx','recalculate-mass-inputs','mass-delta-2d','mass-delta-3d']){
   const b=massEditor.querySelector('[data-studio-action="'+id+'"]');
-  if(b)b.disabled=!valid||(id==='recalculate-mass-inputs'&&loading);
+  if(b)b.disabled=!valid||(!id.startsWith('save-')&&loading);
  }
 }
 function setMassDraft(raw,message){
@@ -791,6 +791,22 @@ button('recalculate-mass-inputs',WL('Recalculate with AME','与 AME 重算','Las
  await applyDraft({mark:false,mass:true,axisName:'value'});set('comparisonView','value');
  massStatus.textContent=words('Recalculated affected stencils: ','重算受影响组合：')+res.affected+' · '+words('Displayed source rows: ','输入记录：')+rows.length+' · '+words('Diagonal primitive uncertainty; AME reference retained.','对角原始误差，AME 基准保留。');
 });
+massEditor.append(mk('small',{text:words('Small changes can disappear on a full mass surface. Plot only affected nuclei below. These views reset local plot filters and show new minus AME. Save inputs separately from plot data.','全图可能看不出微小变化。下方按钮重置局部筛选，仅显示受影响核素的新值减 AME。请分别保存质量输入和绘图数据。')}));
+async function plotMassDifference(mode){
+ const raw=massText.value,q=v('massQuantity'),res=api.recalculateLocalMasses(raw,q);
+ const rows=res.rows.filter(r=>r.affected);
+ if(!rows.length)throw Error(words('No complete affected stencil for this quantity. Check neighbouring masses.','此物理量没有完整的受影响组合，请检查相邻质量。'));
+ const output=W.table(Object.keys(rows[0]),rows);
+ massInputRaw=raw;setDraft(output,'Local mass scenario · '+q,W.quantities[q]);
+ set('workspaceMode','studio3d');syncWorkspaceUI();clearFilters();resetColourConfig();
+ if(!await applyDraft({mark:false,mass:true,axisName:'delta'}))return;
+ set('comparisonView','delta');set('massCohort','affected');set('mode',mode);set('plane',mode==='scatter'?'3d':'xy');
+ set('xscale','linear');set('yscale','linear');set('histMetric','value');set('binMode','unit');set('palette','coolwarm');
+ await refresh();scheduleRender();
+ massStatus.textContent=words('New − AME · affected rows: ','新值 − AME · 受影响记录：')+rows.length+' · '+q+words(' · Check shared N/Z gates. Export CSV and PNG from the current view.',' · 检查共享 N/Z 范围。从当前视图导出 CSV 和 PNG。');
+}
+button('mass-delta-2d',words('2D · New − AME','二维 · 新值 − AME'),massEditor,()=>plotMassDifference('heat-value'));
+button('mass-delta-3d',words('3D · New − AME','三维 · 新值 − AME'),massEditor,()=>plotMassDifference('scatter'));
 button('compare-input-ame',words('Compare edited observable with AME','编辑物理量与 AME 比较'),massEditor,async()=>{
  if(!ta.value)copyInput();const raw=W.markEdits(draftOriginal,ta.value),q=v('massQuantity'),r=api.compareLocalObservable(raw,q);
  setDraft(r.text,'Local observable vs AME',W.quantities[q]);await applyDraft({mark:false,axisName:'delta'});set('comparisonView','delta');massStatus.textContent=words('Matched / unmatched: ','匹配 / 未匹配：')+r.matched+' / '+r.skipped;
