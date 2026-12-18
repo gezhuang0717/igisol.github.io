@@ -1,5 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('fs');
 const S=require('../static/js/mass-surface.js'),P=require('../static/js/physics.js');
+// Display cleanup must not hide a small nonzero number or alter meaningful digits.
+for(const [x,y] of [[0.1+0.2,'0.3'],[0,'0'],[null,'—'],[undefined,'—'],[NaN,'—'],[Infinity,'—'],[1e-12,'1e-12'],[-12345.6789,'-12345.6789'],[Math.PI,String(Math.PI)]])assert.equal(S.formatDisplay(x),y);
 const menu=require('../static/js/mass-quantity-menu.js');
 assert.deepEqual(menu.groups.oes.slice().sort(),Object.keys(S.paper).sort());
 const base=process.argv[2]||'V4_3_full/data';
