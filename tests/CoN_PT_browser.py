@@ -83,7 +83,8 @@ def shell_workspace_acceptance(page, chart):
     panel.locator("[data-shell-apply]").click()
     assert page.evaluate("window.ZGShells.snapshot().N.includes(34)")
     nested=panel.get_by_text("Coordinate examples / user input / count report",exact=True)
-    nested.click()
+    nested.evaluate("(e)=>e.parentElement.open=true")
+    assert panel.locator("[data-shell-result] tbody tr").count()==6
     panel.locator("[data-shell-coordinate-example]").select_option("ca")
     panel.locator("[data-shell-count]").click()
     assert panel.locator("[data-shell-result] tbody tr").count()==9
@@ -255,7 +256,14 @@ def feature_inventory(browser):
             assert chart.locator("[data-nc-global-show]").is_checked()
             studio=chart.locator("[data-nc-studio]")
             assert studio.count()==1
-            chart.locator("[data-open-studio]").click()
+            if code=="en":
+                workspace=chart.locator("[data-shell-workspace]").first
+                workspace.evaluate("(e)=>e.open=true")
+                workspace.locator("[data-shell-open-explorer]").click()
+                page.wait_for_function("()=>document.querySelector('[data-shell-gallery]')?.open===true",timeout=35000)
+                assert studio.evaluate("(e)=>e.open")
+            else:
+                chart.locator("[data-open-studio]").click()
             page.wait_for_function("""document.querySelector("[data-nc-studio]")?.dataset.studioMounted==="true" """,timeout=90000)
             assert studio.evaluate("(e)=>e.open")
             def ready_mode(mode,after=0):
@@ -313,7 +321,7 @@ def feature_inventory(browser):
             # is explicit. Run in English standalone and integrated entry points.
             if code=="en":
                 gallery=studio.locator("[data-shell-gallery]")
-                gallery.locator("summary").first.click()
+                gallery.evaluate("(e)=>e.open=true")
                 example=gallery.locator('[aria-label="Load worked example"]')
                 quantity=gallery.locator('[aria-label="Quantity"]')
                 view=gallery.locator('[aria-label="View"]')
@@ -347,7 +355,18 @@ def feature_inventory(browser):
                 assert studio.locator("[data-studio=chainQuantity]").input_value()=="d2n"
                 assert studio.locator("[data-studio=chainFixedZ]").input_value()=="20"
                 page.wait_for_function("()=>document.querySelector('[data-shell-coverage]')?.textContent.includes('chain counts')",timeout=120000)
-                rec["shell_actual_browser"]="preflight, geometry surface, exact band fallback, Ca chain"
+                assert gallery.locator("[data-shell-draft-status]").inner_text().find("Calcium")>=0
+                with page.expect_download(timeout=30000) as receipt:
+                    gallery.locator('[data-studio-action="shell-recipe-txt"]').click()
+                setup=receipt.value
+                assert setup.suggested_filename=="shell-setup.txt"
+                assert "geometry_N34" in Path(setup.path()).read_text()
+                gallery.locator('[data-shell-recipe-file]').set_input_files(str(setup.path()))
+                page.wait_for_function("()=>document.querySelector('[data-shell-draft-status]')?.textContent.includes('Imported setup')",timeout=30000)
+                with page.expect_download(timeout=30000) as receipt:
+                    gallery.locator('[data-studio-action="shell-export-csv"]').click()
+                assert receipt.value.suggested_filename=="chain-1d.csv"
+                rec["shell_actual_browser"]="direct lazy jump, preflight, geometry surface, exact band fallback, Ca chain, TXT setup roundtrip, CSV export"
             assert not errors,errors
             rec["ok"]=True
             print("FEATURE PARITY PASS",json.dumps(rec,ensure_ascii=False),flush=True)

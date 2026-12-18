@@ -15,9 +15,9 @@ function fixture(){
   return {rows};
  };
  let gate=CP.coordinateGate(false),policy={Z:[2,8,20,28,50,82],N:[2,8,20,28,50,82,126]};
- const ctx=vm.createContext({C,W,synthRead,root,content,host,mk,Blob,words:a=>a,Option:function(t,v){this.text=t;this.value=v;},save:(b,n)=>downloads.push([b,n]),button:(id,label,parent,fn)=>{const a=mk('button',{text:label});a.onclick=fn;actions[id]=a;parent.append(a);return a;},window:{ZGChainPlot:CP,ZGShells:{snapshot:()=>structuredClone(policy),validate:o=>{for(const axis of ['Z','N'])if(!o[axis].length||o[axis].some((n,i)=>!Number.isInteger(n)||n<1||n>350||i&&n<=o[axis][i-1]))throw Error('Invalid closure policy');return o;},apply:o=>{policy=structuredClone(o);root.fire('zg-shell-policy-change',policy);}}},settings,loading:false,ready:true,dataset:{selectionId:'ame'},set:(k,v)=>settings[k]=v,v:k=>settings[k],chainActive:()=>settings.workspaceMode==='chain1d',plotHost:mk('div'),chainPanel:mk('div'),resetStyle(){},clearFilters(){settings.rangeX=settings.rangeY=settings.rangeZ=false},setGuide(){},overlayKeys:[],hiddenChainSeries:new Set(),chainDefaults:{},fitChain(){},syncChainType(){},syncWorkspaceUI(){},syncLayout(){},refresh:async()=>{},changeSource:async()=>{ctx.dataset={selectionId:settings.source}},exportChain(){},exportPanel(){},saveSettings(){},settingsFile:{click(){}},status:{textContent:'ready'},chainStatus:{textContent:'ready'},sourceLabel:()=>settings.source,values:()=>settings.source});
+ const ctx=vm.createContext({C,W,synthRead,root,content,host,mk,Blob,words:a=>a,Option:function(t,v){this.text=t;this.value=v;},save:(b,n)=>downloads.push([b,n]),button:(id,label,parent,fn)=>{const a=mk('button',{text:label});a.onclick=fn;actions[id]=a;parent.append(a);return a;},window:{ZGChainPlot:CP,ZGShells:{snapshot:()=>structuredClone(policy),validate:o=>{for(const axis of ['Z','N'])if(!o[axis].length||o[axis].some((n,i)=>!Number.isInteger(n)||n<1||n>350||i&&n<=o[axis][i-1]))throw Error('Invalid closure policy');return o;},apply:o=>{policy=structuredClone(o);root.fire('zg-shell-policy-change',policy);}}},settings,loading:false,dirty:false,ready:true,referenceSettings:new Map(),rebuildReferenceControls(){},dataset:{selectionId:'ame'},set:(k,v)=>settings[k]=v,v:k=>settings[k],chainActive:()=>settings.workspaceMode==='chain1d',plotHost:mk('div'),chainPanel:mk('div'),resetStyle(){},clearFilters(){settings.rangeX=settings.rangeY=settings.rangeZ=false},setGuide(){},overlayKeys:[],hiddenChainSeries:new Set(),chainDefaults:{},fitChain(){},syncChainType(){},syncWorkspaceUI(){},syncLayout(){},refresh:async()=>{},changeSource:async()=>{ctx.dataset={selectionId:settings.source}},exportChain(){},exportPanel(){},saveSettings(){},settingsText:()=>JSON.stringify({settings,gate,policy,host:host.dataset}),restoreSettings:async raw=>{const before=JSON.parse(raw);for(const k of Object.keys(settings))delete settings[k];Object.assign(settings,before.settings);gate=before.gate;policy=before.policy;Object.assign(host.dataset,before.host);},settingsFile:{click(){}},status:{textContent:'ready'},chainStatus:{textContent:'ready'},sourceLabel:()=>settings.source,values:()=>settings.source});
  vm.runInContext(slice(chart,'  const shellCases=[];','  root.zgNuclearStudio=')+";globalThis.api={shellCases,read:synthRead,columns:()=>["+['d2n','d2p','s2n','s2p','me','d3n','d3p','RN','RN_OES','bea','sn','sp','qbm','qa','radius','offset'].map(k=>"{key:'"+k+"'}").join(',')+"]};"+slice(src,'function shellRecipe(raw,items){','\nconst status=')+";globalThis.examples=shellRecipeExamples();globalThis.validate=r=>shellRecipe(r,api.shellCases);globalThis.plan=shellPlan;globalThis.coverage=shellCoverage;",ctx);
- return {ctx,root,nodes,actions,downloads,settings,policy:()=>policy,gate:()=>gate,find:(label)=>nodes.find(x=>x.attrs['aria-label']===label),plot:()=>nodes.find(x=>x.attrs['data-shell-recipe-action']==='plot')};
+ return {ctx,root,host,nodes,actions,downloads,settings,policy:()=>policy,gate:()=>gate,find:(label)=>nodes.find(x=>x.attrs['aria-label']===label),plot:()=>nodes.find(x=>x.attrs['data-shell-recipe-action']==='plot')};
 }
 test('all eight recipes round-trip CSV/TXT with real table reader and inclusive gates',()=>{
  const f=fixture();assert.equal(f.ctx.examples.length,8);
@@ -77,4 +77,35 @@ test('candidate folded view stages selected closure automatically; invalid geome
  pick.value='geometry_N34';pick.onchange();view.value='fold';view.onchange();assert(!f.policy().N.includes(34));
  await f.plot().onclick();assert(f.policy().N.includes(34));assert.equal(f.settings.chainCoordinate,'val_n_signed');
  q.value='radius';q.onchange();assert.equal(view.value,'scatter');
+});
+
+test('hidden fixed input, disabled invalid gate and old log/weight/reference settings do not poison a new view',async()=>{
+ const f=fixture(),ex=f.find('Load worked example');ex.value='2';ex.onchange();
+ f.find('Fixed other coordinate').value='';f.find('Fixed other coordinate').validity.badInput=true;
+ const enable=f.nodes.find(n=>n.attrs.type==='checkbox'&&n!==f.find('Apply draft closure policy'));enable.checked=false;
+ f.find('N min').validity.badInput=true;f.find('N min').value='9999';
+ Object.assign(f.settings,{xscale:'log',yscale:'log',zscale:'log',weightEnabled:true,weight:'s2n'});
+ f.ctx.referenceSettings.set('ame',{enabled:true,colour:'#123456'});
+ await f.plot().onclick();
+ assert.equal(f.gate().enabled,false);assert.equal(f.settings.z,'s2n');for(const k of ['xscale','yscale','zscale'])assert.equal(f.settings[k],'linear');
+ assert.equal(f.settings.weightEnabled,false);assert.equal(f.ctx.referenceSettings.get('ame').enabled,false);
+});
+test('plot can keep current shell policy instead of applying example policy; folded view requires closure',async()=>{
+ const f=fixture(),ex=f.find('Load worked example'),use=f.find('Apply draft closure policy');ex.value='0';ex.onchange();use.checked=false;
+ await f.plot().onclick();assert(!f.policy().N.includes(34));assert.equal(f.settings.chainQuantity,'d2n');
+ ex.value='1';ex.onchange();use.checked=false;
+ const before=JSON.stringify(f.settings);await f.plot().onclick();assert.equal(JSON.stringify(f.settings),before);assert(!f.policy().N.includes(34));
+});
+test('post-preview render failure restores previous gate and settings rather than leaving empty plot',async()=>{
+ const f=fixture(),ex=f.find('Load worked example');ex.value='0';ex.onchange();
+ const before=JSON.stringify(f.settings),gate=JSON.stringify(f.gate()),policy=JSON.stringify(f.policy());
+ f.ctx.refresh=async()=>{f.host.dataset.studioState='error';f.host.dataset.studioError='Synthetic renderer failure';};
+ await f.plot().onclick();assert.equal(JSON.stringify(f.settings),before);assert.equal(JSON.stringify(f.gate()),gate);assert.equal(JSON.stringify(f.policy()),policy);
+ assert(f.nodes.some(n=>n.textContent.includes('Previous session restored')));
+});
+test('current exports reject empty views; setup files remain saveable',()=>{
+ const f=fixture();f.host.dataset.studioState='empty';f.host.dataset.studioRendered='0';
+ assert.throws(()=>f.actions['shell-export-png'].onclick(),/No current rendered/);
+ assert.throws(()=>f.actions['shell-session'].onclick(),/No current rendered/);
+ f.actions['shell-recipe-txt'].onclick();assert.equal(f.downloads.at(-1)[1],'shell-setup.txt');
 });
