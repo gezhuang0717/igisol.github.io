@@ -1,0 +1,110 @@
+{
+  "entries": [
+    {
+      "date": "2026-12-18",
+      "type": "news",
+      "title": "The Heaviest Gold Nuclei Are Tightly Bound",
+      "summary": "Author(s): Charles Day New mass measurements of heavy, neutron-rich nuclei uncover surprising anomalies in binding energies. [Physics 19, s167] Published Thu Dec 17, 2026",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.s167",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-17",
+      "collected_at": "2026-12-18",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-18",
+      "type": "news",
+      "title": "How swimming bacteria occupy confined spaces",
+      "summary": "Bacteria are ubiquitous in the environment, even occupying pores and channels barely wider than the cells themselves. Although crowding and frictional forces make these tight spaces hard to enter, some bacteria still find their way inside.",
+      "url": "https://phys.org/news/2026-12-bacteria-occupy-confined-spaces.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-17",
+      "collected_at": "2026-12-18",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-18",
+      "type": "news",
+      "title": "Q&A: How 40 years of loop quantum gravity have shaped astronomy and physics",
+      "summary": "For more than a century, two revolutionary theories have helped scientists understand not only the world but also the cosmos: Einstein's theory of general relativity—also known as Einstein's theory of gravity—and quantum mechanics. But because these theories have fundamentally…",
+      "url": "https://phys.org/news/2026-12-qa-years-loop-quantum-gravity.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-17",
+      "collected_at": "2026-12-18",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-18",
+      "type": "news",
+      "title": "Extreme cold advance paves the way for interconnected quantum computers",
+      "summary": "In the future, quantum computers are expected to contribute to breakthroughs in fields ranging from drug development and energy systems to artificial intelligence. However, to reach that point, quantum systems must become significantly larger than they are today. Researchers at…",
+      "url": "https://phys.org/news/2026-12-extreme-cold-advance-paves-interconnected.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-17",
+      "collected_at": "2026-12-18",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-18",
+      "type": "news",
+      "title": "Tiny nanowires pave the way for ultrasensitive infrared imaging",
+      "summary": "Researchers from the ARC Center of Excellence for Transformative Meta-Optical Systems (TMOS) at the Australian National University (ANU) have developed a highly sensitive infrared detector using an array of nanowires, opening new possibilities for low-light imaging, night…",
+      "url": "https://phys.org/news/2026-12-tiny-nanowires-pave-ultrasensitive-infrared.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-17",
+      "collected_at": "2026-12-18",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-18",
+      "type": "news",
+      "title": "Mimicking the sounds of the sea to send secret signals",
+      "summary": "For underwater communication, electromagnetic waves—which are rapidly attenuated—are typically replaced by acoustic waves. However, because of their artificial characteristics, conventional underwater acoustic communication signals are often detectable by—and potentially…",
+      "url": "https://phys.org/news/2026-12-mimicking-sea-secret.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-17",
+      "collected_at": "2026-12-18",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-18",
+      "type": "paper",
+      "title": "Fluctuation engineering in cavity quantum materials",
+      "summary": "Nature Physics, Published online: 17 December 2026; doi:10.1038/s41567-026-03526-7 Quantum fluctuations that are enhanced by a cavity can modify the properties of quantum materials, and even introduce new electronic phases. This Review describes how such cavities can be…",
+      "url": "https://www.nature.com/articles/s41567-026-03526-7",
+      "source": "Nature Physics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-17",
+      "collected_at": "2026-12-18",
+      "verification_status": "feed-collected"
+    }
+  ],
+  "fetched": "2026-12-18T00:17:09+00:00"
+}
