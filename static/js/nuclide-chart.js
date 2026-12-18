@@ -712,7 +712,7 @@
   function colourOfValue(m, v) {
     if(m.precision)return precisionClassColour(m,v);
     const bd = bounds(m), x = (v - bd.lo) / (bd.hi - bd.lo), zero = (0 - bd.lo) / (bd.hi - bd.lo);
-    if(classOn&&(m.div||classScheme!=="viridis")&&Object.hasOwn(extraRamps,classScheme))return rampColour(classScheme,x);
+    if(classOn&&!m.div&&classScheme!=="viridis"&&Object.hasOwn(extraRamps,classScheme))return rampColour(classScheme,x);
     if (m.div) { const t = Math.max(0, Math.min(1, x)), a = t < zero ? (zero > 0 ? (zero - t) / zero : 0) : (zero < 1 ? (t - zero) / (1 - zero) : 0); return t < zero ? `hsl(220,80%,${96 - 50 * Math.min(1, a)}%)` : `hsl(0,80%,${96 - 50 * Math.min(1, a)}%)`; }
     return classOn && classScheme === "viridis" ? CL.viridis(x) : ramp(x);
   }
@@ -2861,7 +2861,7 @@
         cOn.checked=classOn&&!off;
         const opt=cM.querySelector?.('option[value="nubase26"]');if(opt)opt.disabled=!m.precision;
         const preset=root.querySelector("[name=nc-precision-preset]");if(preset)preset.disabled=!m.precision;
-        cOn.disabled = off; cN.disabled = !on || manual || official; cM.disabled = !on; cE.hidden = !manual&&!official; cE.disabled = !on || (!manual&&!official); cS.disabled = !on || official;
+        cOn.disabled = off; cN.disabled = !on || manual || official; cM.disabled = !on; cE.hidden = !manual&&!official; cE.disabled = !on || (!manual&&!official); cS.disabled = !on || !!m.div || official;
         if(official)cN.value=String(classN);
         note.textContent = off ? T.cl_off_mode : official ? figureNote() : m.precision ? (T.precision_help||"Precision: σ in keV; extrapolated and unavailable values are separate.") : on && m.div && !manual && classMethod === "equal" ? fill(T.cl_note_zero, { n: classState ? classState.edges.length + 1 : "" }) : "";
       };
@@ -3363,7 +3363,7 @@
     const key=mode==='precb'?'dme':mode,col=root.zgNuclearStudio?.columns('ame').find(c=>c.key===key),C=window.ZGNuclear3DCore;
     if(!col||!C)return null;refreshClassState();const bd=bounds(m),edges=classState?.edges?.slice()||[];
     const colours=edges.length?classState.centres.map((v,i)=>C.cssColourHex(m.precision?precisionClassColour(m,v,i):colourOfValue(m,v))):null;
-    return {key,unit:col.unit,quantity:m.label,lo:bd.lo,hi:bd.hi,edges,colours,boundary:officialPrecision()?'lower':'upper',palette:classOn&&!officialPrecision()&&(m.div||classScheme!=='viridis')&&Object.hasOwn(extraRamps,classScheme)?classScheme:m.div?'con-diverging':classOn&&classScheme==='viridis'?'con-viridis':'con-rainbow'};
+    return {key,unit:col.unit,quantity:m.label,lo:bd.lo,hi:bd.hi,edges,colours,boundary:officialPrecision()?'lower':'upper',palette:classOn&&!officialPrecision()&&!m.div&&classScheme!=='viridis'&&Object.hasOwn(extraRamps,classScheme)?classScheme:m.div?'con-diverging':classOn&&classScheme==='viridis'?'con-viridis':'con-rainbow'};
   };
   root.zgWorkspaceStep=(dz,dn)=>{
     if(!chartReady||!Number.isInteger(dz)||!Number.isInteger(dn)||Math.abs(dz)+Math.abs(dn)!==1)return false;
