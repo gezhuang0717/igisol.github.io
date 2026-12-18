@@ -242,6 +242,14 @@ def feature_inventory(browser):
                     lab.check('#cov')
                     lab.wait_for_function("()=>document.querySelector('#status').textContent.includes('AMDC on')",timeout=60000)
                     assert lab.inner_text('#value')==initial and 'AMDC ' in lab.inner_text('#error')
+                    for fmt,signature in [('svg',b'<svg'),('png',b'\x89PNG'),('pdf',b'%PDF')]:
+                        with lab.expect_download(timeout=25000) as receipt:
+                            lab.locator('#'+fmt).click()
+                        result=receipt.value
+                        payload=Path(result.path()).read_bytes()
+                        assert result.suggested_filename.endswith('.'+fmt) and payload.startswith(signature)
+                        if fmt=='png':assert int.from_bytes(payload[16:20],'big')==3080 and int.from_bytes(payload[20:24],'big')==1160
+                        if fmt=='pdf':assert payload.rstrip().endswith(b'%%EOF')
                     lab.uncheck('#cov')
                     assert lab.inner_text('#value')==initial
                     for i in range(17):
