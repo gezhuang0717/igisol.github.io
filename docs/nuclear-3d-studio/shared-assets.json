@@ -1,8 +1,8 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "190eff01e5f89601f57a84f6513909885f2bc2d2",
-  "release": "OES49.12-language-and-numeric-acceptance",
+  "canonical_source_commit": "7c46d2b3b9ef8fa851d1e9e91f6b4b615e7c8496",
+  "release": "OES49.13-manuscript-atlases",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "1d9ff4acc28258ae7fc841da46cc6103e712f31c",
     "data/nuclide_chart_labels.yaml": "31fadfca4cf5a35dbca348abf37adb6826fa96a6",
@@ -389,7 +389,7 @@
     "static/data/examples/published-mass-inputs/ce151.csv": "1a20bc3e194f65a12b3342f1e8fe9cb7d9121186",
     "static/oes/ld.html": "2235d65109e3374f2848099b8a2d312aacfd75c8",
     "static/oes/ld.js": "4b62ffa01a97279e56ac21b2383bb45c2bb7ba1c",
-    "static/oes/figures.html": "3d695818f29aeebd1dcb23663bc61ffa2aa981e2",
+    "static/oes/figures.html": "0c05224225850f8b993310692570dbdc7b9cc0aa",
     "tests/oes_manuscript_ld.test.cjs": "596a36336a75289232d26349e4acbb0618dda74c",
     "docs/nuclear-3d-studio/OES49_MANUSCRIPT_LD_EN_ZH.md": "be5d594c14980771f4c9ef59704755d0978c929c",
     "tests/chart_diagnostics.test.cjs": "a28a54643cfd126589bdadb1397a24f73d681301",
@@ -450,6 +450,8 @@
     "docs/nuclear-3d-studio/OES_ATLAS_ASSET_PROVENANCE.json": "168f6ccc1529df90bf5a6a1275593a606dbb3afc",
     "tests/test_conpt_mirror_repair.py": "6c0d5710baba40e97378109eccf161a2827921e9",
     "tests/test_oes_atlas_public.py": "d2d1ed86ec0ae7d06f1ef82364513fd83fb059a4",
-    "tests/test_conpt_studio_manifest.py": "679f608f3856213c1bc6343d46c54c21b9b4d107"
+    "tests/test_conpt_studio_manifest.py": "679f608f3856213c1bc6343d46c54c21b9b4d107",
+    "static/oes/mass-response.html": "340a166aa1be2b9ff2a7ca295649b9158587a22b",
+    "static/oes/atlas.html": "e548dca12bfc490d642dee62d7d0d4d1e1888900"
   }
 }
