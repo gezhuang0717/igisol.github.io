@@ -64,3 +64,24 @@ test('OES covariance against explicit double sum on every supported Sn filter',a
  console.log('OES GRID',JSON.stringify({count,full,partial,uncovered,invalid,changed,worst}));
  assert.ok(tested>0);console.log('OES AMDC covariance checks',tested);
 });
+
+test('Bilingual OES definitions and shell-gap half-difference on both axes',()=>{
+ const names={"r": ["Two-neutron separation-energy residual", "双中子分离能残差"], "ro": ["Same-parity OES increment", "同奇偶性奇偶交错增量"], "k": ["Shell-gap half-difference", "双中子壳隙半差"], "a": ["Parity-averaged OES increment", "奇偶平均交错增量"], "g": ["Parity-averaged OES curvature", "奇偶平均交错曲率"], "cd": ["Transverse OES contrast", "跨链奇偶交错对比量"], "c": ["Change in transverse OES contrast", "跨链奇偶交错对比量的增量"], "t": ["Cross-shell OES difference", "跨壳奇偶交错差"]};
+ for(const [id,f] of Object.entries(S.paper)){
+   const family=id.split('_')[1],p=f.axis==='Z';
+   assert.equal(f.en,names[family][0].replace('neutron',p?'proton':'neutron'));
+   assert.equal(f.zh,names[family][1].replace('中子',p?'质子':'中子'));
+   assert.ok(f.explainEN.length>50&&f.explainZH.length>20);
+ }
+ for(const axis of ['n','p']){
+   let checks=0;
+   for(const id of m.keys()){
+    const [z,n]=id.split(',').map(Number),f=S.evaluatePaper('oes_k_'+axis,z,n,get);
+    if(!f)continue;
+    const mass=i=>get(z+(axis==='p'?i:0),n+(axis==='n'?i:0)).v;
+    const gap=i=>mass(i-2)-2*mass(i)+mass(i+2);
+    assert.ok(Math.abs(f.v-(gap(0)-gap(-1))/2)<1e-7);checks++;
+   }
+   assert.ok(checks>1500);console.log('K identity',axis,checks);
+ }
+});

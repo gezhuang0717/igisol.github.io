@@ -20,7 +20,7 @@
     let out='';
     for(const [group,keys]of Object.entries({...groups,...overlay})){
       const present=keys.map(k=>Object.hasOwn(items,k)?k:aliases[k]).filter(k=>k&&Object.hasOwn(items,k));
-      if(present.length)out+='<optgroup label="'+escape(group==='oes'?'OES · V4.3':labels['mf_group_'+group])+'">'+present.map(option).join('')+'</optgroup>';
+      if(present.length)out+='<optgroup label="'+escape(group==='oes'?'OES · n / p':labels['mf_group_'+group])+'">'+present.map(option).join('')+'</optgroup>';
     }
     const other=Object.keys(items).filter(k=>!used.has(k));
     if(other.length)out+='<optgroup label="'+escape(labels.mf_group_other)+'">'+other.map(option).join('')+'</optgroup>';

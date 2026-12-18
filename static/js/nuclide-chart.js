@@ -534,7 +534,7 @@
   };
   for(const [name,q]of Object.entries(reactionDefinitions))MODES[name]={label:q.label,v:r=>mv(D(r)[name]),lo:-40,hi:40,u:'MeV',div:true};
   const extraFilters=window.ZGMassSurface.filters;
-  const filterLabel=(name,f)=>name==='RN'?'R(N) · '+({zh:'双中子分离能局域曲率',fi:'S₂ₙ:n paikallinen kaarevuus',de:'Lokale Krümmung von S₂ₙ',ja:'S₂ₙ の局所曲率',fr:'Courbure locale de S₂ₙ'}[precisionLanguage]||'Local S₂ₙ curvature'):name==='RN_OES'?'(−1)ᴺ R(N) · '+({zh:'奇偶交错',fi:'Parillisuusvaihtelu',de:'Gerade-Ungerade-Effekt',ja:'奇偶効果',fr:'Alternance pair-impair'}[precisionLanguage]||'Odd–even staggering'):f.label||name+' · '+T['mf_'+f.kind];
+  const filterLabel=(name,f)=>name==='RN'?'R(N) · '+({zh:'双中子分离能残差（五质量）',fi:'S₂ₙ:n paikallinen kaarevuus',de:'Lokale Krümmung von S₂ₙ',ja:'S₂ₙ の局所曲率',fr:'Courbure locale de S₂ₙ'}[precisionLanguage]||'Two-neutron separation-energy residual (five-mass check)'):name==='RN_OES'?'(−1)ᴺ R(N) · '+({zh:'同奇偶性奇偶交错增量（五质量）',fi:'Parillisuusvaihtelu',de:'Gerade-Ungerade-Effekt',ja:'奇偶効果',fr:'Alternance pair-impair'}[precisionLanguage]||'Same-parity OES increment (five-mass check)'):f.label||name+' · '+T['mf_'+f.kind];
   for(const [name,f]of Object.entries(extraFilters))MODES[name]={label:filterLabel(name,f),v:r=>mv(D(r)[name]),lo:-3,hi:3,u:'MeV',div:true};
   const FILTERS = {
     all: [T.fl_all, () => true], missing: [T.fl_missing,r=>r[3]==null], unknown_unc: [T.fl_unknown_unc,r=>r[4]==null], known_unc: [T.fl_known_unc,r=>r[3]!=null&&r[4]!=null], state_hash: [T.fl_state_hash,r=>catalog && (catalog.groups.get(r[2].toLowerCase()+(r[0]+r[1]))||[]).some(s=>s.excitation.value_extrapolated)], meas: [T.fl_meas, r => r[3] != null && !r[5]], extr: [T.fl_extr, r => !!r[5]],
@@ -1523,7 +1523,7 @@
       ${typeof window!=='undefined'&&window.ZGMassSurface?.paper?'<tr><td colspan="2"><details class="oes-all"><summary>OES · 16 values / 全部数值 · keV</summary><div style="max-height:42vh;overflow:auto;overflow-wrap:anywhere">'+Object.entries(window.ZGMassSurface.paper).map(([id,f])=>{
         const item=d[id],coverage=window.ZGPhysics.covarianceCoverage(item);
         const info=item?item.v.toFixed(6)+(item.est?' #':'')+'<br>σ = '+(item.e??'—')+' · σ diag = '+(item.diagonal??'—')+' · bound = '+(item.bound??'—')+'<br>'+item.uncertainty_model+' · AMDC '+(coverage.active?coverage.covered+'/'+coverage.total:'off'):'— (missing input)';
-        return '<p><b>'+f.label+'</b><br>'+f.formula+'<br>'+info+(dm?.[id]?'<br>Model = '+dm[id].v+' keV':'')+'</p>';
+        return '<p><b>'+f.label+'</b><br>'+f.formula+'<br>'+f.explanation+'<br>'+info+(dm?.[id]?'<br>Model = '+dm[id].v+' keV':'')+'</p>';
       }).join('')+'</div></details></td></tr>':''}
       ${row("Δₙ⁽³⁾ · Δₚ⁽³⁾", fv(d.d3n) + "<br>" + fv(d.d3p))}${row("δV<sub>pn</sub>", fv(d.vpn))}${row(T.wig, fv(d.wig))}
       ${dm ? `<tr class="nc-mrow"><th colspan="2">${MOD[src].name} · ${cardT.ground}</th></tr>${row(T.me, dm.me ? (dm.me.v / 1000).toFixed(3) + " MeV" : "—")}${row("ME(AME) − ME(" + T.model_short + ")", d.me && dm.me ? ((d.me.v - dm.me.v) / 1000).toFixed(3) + " MeV" : "—")}${row("Sₙ · S₂ₙ", fv(dm.sn, 3).replace(/ ± 0\.000/, "") + " · " + fv(dm.s2n, 3).replace(/ ± 0\.000/, ""))}${row("Sₚ · S₂ₚ", fv(dm.sp, 3).replace(/ ± 0\.000/, "") + " · " + fv(dm.s2p, 3).replace(/ ± 0\.000/, ""))}${row('<i>R</i><sub>N</sub>',fv(dm.RN))}${row('<i>R</i><sub>N</sub><sup>OES</sup>',fv(dm.RN_OES))}${row("β₂", dm.beta2 ? (dm.beta2.v / 1000).toFixed(3) : "—")}` : ""}
@@ -1754,10 +1754,10 @@
   const dependencyValue=(quantity,derived,value)=>quantity==='dme'||EXPQ.includes(quantity)?derived.me:value;
   const formulaDefinitions={...extraFilters,...reactionDefinitions};
   const offsets=f=>f.terms.map(([z,n])=>'('+z+', '+n+')').join(' · ');
-  root.querySelector('.nc-filter-definitions').innerHTML='<table><thead><tr><th>'+escape(T.pq)+'</th><th>'+escape(T.mf_formula)+'</th><th>'+escape(T.mf_neighbours)+'</th></tr></thead><tbody>'+Object.entries(formulaDefinitions).map(([name,f])=>'<tr><th>'+(name==='RN'?'<i>R</i><sub>N</sub>':name==='RN_OES'?'<i>R</i><sub>N</sub><sup>OES</sup>':escape(f.label||filterLabel(name,f)))+'</th><td>'+escape(f.formula)+'</td><td>'+escape(offsets(f))+'</td></tr>').join('')+'</tbody></table>';
+  root.querySelector('.nc-filter-definitions').innerHTML='<table><thead><tr><th>'+escape(T.pq)+'</th><th>'+escape(T.mf_formula)+'</th><th>'+escape(T.mf_neighbours)+'</th></tr></thead><tbody>'+Object.entries(formulaDefinitions).map(([name,f])=>'<tr><th>'+(name==='RN'?'<i>R</i><sub>N</sub>':name==='RN_OES'?'<i>R</i><sub>N</sub><sup>OES</sup>':escape(f.label||filterLabel(name,f)))+'</th><td>'+escape(f.formula)+(f.explanation?'<br>'+escape(f.explanation):'')+'</td><td>'+escape(offsets(f))+'</td></tr>').join('')+'</tbody></table>';
   function filterFormula(){
     const f=formulaDefinitions[pq.value],box=root.querySelector('.nc-filter-formula');box.hidden=!f;
-    box.textContent=f?(curvature(pq.value)?PQ[pq.value][0]:pq.value)+': '+f.formula+' · '+T.mf_neighbours+': '+offsets(f):'';
+    box.textContent=f?(f.label||(curvature(pq.value)?PQ[pq.value][0]:pq.value))+' · '+f.formula+(f.explanation?' · '+f.explanation:'')+' · '+T.mf_neighbours+': '+offsets(f):'';
   }
   const shellX=document.createElement('select');
   shellX.setAttribute('aria-label','Chain X coordinate');
@@ -2727,11 +2727,14 @@
   function showOES(key){
     const f=window.ZGMassSurface.paper[key];
     oesHint.hidden=!f;
-    oesHint.textContent=f?f.formula+' · '+(precisionLanguage==='zh'?'图示整数为锚点。误差传播使用合并后的质量系数。':'Integer cells mark anchors. Uncertainties use combined mass weights.')+' σ² = wᵀΣw':'';
+    oesHint.textContent=f?f.label+' · '+f.formula+' · '+f.explanation+' · '+(precisionLanguage==='zh'?'图示整数为锚点。误差传播使用合并后的质量系数。':'Integer cells mark anchors. Uncertainties use combined mass weights.')+' σ² = wᵀΣw':'';
   }
+  for(const el of [sel,pq]){el.style.maxWidth="100%";el.style.minWidth="0"}
   for(const el of [sel,pq])for(const opt of el.options){
-    const f=extraFilters[opt.value];if(f)opt.title=f.formula;
+    const f=extraFilters[opt.value];if(f)opt.title=f.formula+(f.explanation?' · '+f.explanation:'');
   }
+  const oesGuide=window.ZGMassSurface.chooseGuide();
+  if(oesGuide)oesHint.after(oesGuide);
   const covWrap=document.createElement('label');
   const covInput=document.createElement('input');
   covInput.type='checkbox';covInput.disabled=true;covInput.name='nc-amdc-covariance';
