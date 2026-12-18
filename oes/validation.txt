@@ -10,3 +10,10 @@
 SHELL_MATRIX {"inputRows":3723,"combinations":10164,"ready":9972,"no_data":124,"unsupported_geometry_fold":56,"scatter_fallback":12}
 ℹ pass 24
 ℹ fail 0
+
+Independent full-grid check (python oes/crosscheck.py from the repository root)
+30,146 available filter-anchor pairs across 16 observables, non-extrapolated AME2026, Z >= 8.
+The largest absolute discrepancy in value, diagonal error or bound was 4.002e-11 keV.
+See coverage.csv. Each count requires an eligible anchor and all nonzero input masses.
+GitHub Actions 50280286561 verified all 16 explicit covariance sums at Sn-116 with the AMDC binary.
+Node 1200 passed, Python 214 passed and 7 skipped. Browser acceptance runs separately.
