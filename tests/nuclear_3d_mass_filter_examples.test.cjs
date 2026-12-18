@@ -5,7 +5,7 @@ test('one static or live preset per engine mass quantity, plus NUBASE half-life'
  assert.equal(cfg.presets.filter(x=>!x.tutorial).length,58);
  assert.equal(cfg.presets.filter(x=>x.tutorial).length,2);
  assert.equal(manifest.coverage.mass_columns,40);
- assert.deepEqual(Object.keys(W.liveCurvature),['RN','RN_OES']);
+ assert.deepEqual(Object.keys(W.liveCurvature).sort(),['RN','RN_OES',...Object.keys(require('../static/js/mass-surface.js').paper)].sort());
  assert.deepEqual([...Object.keys(manifest.coverage.quantity_to_preset).filter(k=>k!=='half_life'),...Object.keys(W.liveCurvature)].sort(),Object.keys(W.quantities).sort());
  for(const key of Object.keys(W.liveCurvature))assert.equal(W.liveCurvature[key].z,key);
  for(const [q,id] of Object.entries(manifest.coverage.quantity_to_preset)){

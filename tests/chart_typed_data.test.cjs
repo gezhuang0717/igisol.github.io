@@ -43,7 +43,7 @@ test('negative sigma rows are rejected without creating zero uncertainty',()=>{
  const p=UD.parse('Z,N,value,sigma\n50,50,8,-1\n50,52,8,0');
  const t=TD.adapt(p,{...opts,quantity:'me',unit:'keV',valueColumn:'value',sigmaColumn:'sigma'});assert.equal(t.rows.length,1);assert.equal(t.errors[0].code,'sigma');assert.equal(t.rows[0].sigma,0);
 });
-test('all 40 mass-surface quantities can be direct inputs; only four mass types are adoptable',()=>{
+test('all 56 mass-surface quantities can be direct inputs; only four mass types are adoptable',()=>{
  for(const key of S.quantities){const q=key==='BE'?'be':key==='BEA'?'bea':key;assert.ok(TD.specs[q],q);assert.equal(typed(q,q==='bea'?'MeV/nucleon':'MeV').massAdoptable,['me','be','bea'].includes(q),q);}
  for(const q of ['sn','rms','mu','qmom','e2p','be2','beta2'])assert.throws(()=>TD.massRows(typed(q,TD.units(q)[0])),/mass_quantity/);
 });

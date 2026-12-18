@@ -555,8 +555,9 @@ function formatD(d,descriptor='',detailed=false){
 }
 select('source',t(0),[['ame','AME / NUBASE']], 'ame',bar);
 button('refresh',t(1),bar,()=>changeSource(false));
+const oesMaps=mk('details');oesMaps.append(mk('summary',{text:'OES · 16 AME maps'}));bar.append(oesMaps);
 for(const {z,label} of Object.values(W.liveCurvature||{})){
- button('map-'+z,'AME · '+label,bar,async()=>{
+ button('map-'+z,'AME · '+label,z.startsWith('oes_')?oesMaps:bar,async()=>{
   if(!ready||loading)return;
   resetExampleSelections();set('source','ame');set('workspaceMode','studio3d');syncWorkspaceUI();
   await changeSource(true,false);

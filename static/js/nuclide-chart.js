@@ -1518,7 +1518,7 @@
       <tr><th colspan="2">${cardT.derived}</th></tr>
       ${row("B/A", typeof displayCardValue==='function'?displayCardValue(r,'bea',fv(d.BEA,4,1000," MeV/nucleon"),-3," MeV/nucleon"):fv(d.BEA,4,1000," MeV/nucleon"))}${row("Sₙ", fv(d.sn))}${row("S₂ₙ", fv(d.s2n))}${row("Sₚ", fv(d.sp))}${row("S₂ₚ", fv(d.s2p))}
       ${row("Q(β⁻)", typeof displayCardValue==='function'?displayCardValue(r,'qbm',fv(d.qbm),-3," MeV"):fv(d.qbm))}${row("Q(EC)", typeof displayCardValue==='function'?displayCardValue(r,'qec',fv(d.qec),-3," MeV"):fv(d.qec))}${row("Q(α)", fv(d.qa))}${row("δ₂ₙ", fv(d.d2n))}
-      ${window.ZGMassSurface.paper[mode]?row(escape(extraFilters[mode].label),fv(d[mode])+(d[mode]?.bound!=null?'<br>σ diag / bound (keV) · '+d[mode].diagonal+' / '+d[mode].bound:'')):''}
+      ${window.ZGMassSurface?.paper?.[mode]?row(escape(extraFilters[mode].label),fv(d[mode])+(d[mode]?.bound!=null?'<br>σ diag / bound (keV) · '+d[mode].diagonal+' / '+d[mode].bound:'')):''}
       ${row('<i>R</i><sub>N</sub>',fv(d.RN))}${row('<i>R</i><sub>N</sub><sup>OES</sup> = (−1)<sup>N</sup><i>R</i><sub>N</sub>',fv(d.RN_OES))}
       ${row("Δₙ⁽³⁾ · Δₚ⁽³⁾", fv(d.d3n) + "<br>" + fv(d.d3p))}${row("δV<sub>pn</sub>", fv(d.vpn))}${row(T.wig, fv(d.wig))}
       ${dm ? `<tr class="nc-mrow"><th colspan="2">${MOD[src].name} · ${cardT.ground}</th></tr>${row(T.me, dm.me ? (dm.me.v / 1000).toFixed(3) + " MeV" : "—")}${row("ME(AME) − ME(" + T.model_short + ")", d.me && dm.me ? ((d.me.v - dm.me.v) / 1000).toFixed(3) + " MeV" : "—")}${row("Sₙ · S₂ₙ", fv(dm.sn, 3).replace(/ ± 0\.000/, "") + " · " + fv(dm.s2n, 3).replace(/ ± 0\.000/, ""))}${row("Sₚ · S₂ₚ", fv(dm.sp, 3).replace(/ ± 0\.000/, "") + " · " + fv(dm.s2p, 3).replace(/ ± 0\.000/, ""))}${row('<i>R</i><sub>N</sub>',fv(dm.RN))}${row('<i>R</i><sub>N</sub><sup>OES</sup>',fv(dm.RN_OES))}${row("β₂", dm.beta2 ? (dm.beta2.v / 1000).toFixed(3) : "—")}` : ""}
@@ -2748,7 +2748,7 @@
       }
       const toggle=root.querySelector('[name="nc-classes"]');if(toggle)toggle.checked=p.on;
     }
-    mode=next;showOES(mode);
+    mode=next;if(typeof showOES==="function")showOES(mode);
     if(typeof requestReactions==="function"&&reactionKeys.has(mode))requestReactions();
     if(mode!=='mine'&&typeof pin!=='undefined'&&pin?.importOnly){pin=null;selectedState=null;showCard(null);}
     if(mode!=='mine'&&typeof hover!=='undefined'&&hover?.importOnly)hover=null;
