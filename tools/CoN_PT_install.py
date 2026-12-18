@@ -505,6 +505,7 @@ def make_page(sources, lang="en"):
         '<noscript>'+nojs+'</noscript>',
         metadata,'<script>'+TABS+'</script>','</main></body></html>',''
     ))).encode("utf-8")
+    validate_studio_manifest(result.decode("utf-8"),lazy,page_name(lang))
     if len(result)>MAX_OUTPUT:raise ValueError("Standalone page exceeds 512 KiB budget")
     return result,sorted(deps)
 
@@ -547,13 +548,40 @@ def validate_shared_revisions(root, sources):
                     raise ValueError("Source HTML/script hash mismatch: "+rel+" ("+lang+")")
     print("Validated content-hashed shared scripts:",len(checked),flush=True)
 
+def validate_studio_manifest(page, expected, name):
+    """Check the parsed HTML attribute, not just URL substrings in raw HTML."""
+    class ManifestParser(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.manifests=[]
+        def handle_starttag(self, tag, attrs):
+            if tag=="main" and "conpt-shell" in dict(attrs).get("class","").split():
+                self.manifests.extend(v for k,v in attrs if k=="data-modules")
+    parser=ManifestParser()
+    parser.feed(page)
+    parser.close()
+    try:
+        if len(parser.manifests)!=1:
+            raise ValueError("expected exactly one data-modules attribute")
+        actual=json.loads(parser.manifests[0])
+        if not isinstance(actual,list) or actual!=expected:
+            raise ValueError("lazy module list differs from canonical source")
+    except (ValueError,TypeError) as exc:
+        raise ValueError("Invalid 3D studio manifest in "+name+": "+str(exc)) from exc
+
+
 def assert_current_mirror(old, sources):
     for lang in LANGS:
         name = page_name(lang)
         if old.get(name) is None:
             raise ValueError("Missing mirror: "+name)
-        page = html.unescape(decoded(old[name]).decode("utf-8-sig"))
-        missing = [url for url in canonical_script_urls(sources, lang) if url not in page]
+        raw_page = decoded(old[name]).decode("utf-8-sig")
+        canonical = canonical_script_urls(sources, lang)
+        lazy = [url for url in canonical if urlsplit(url).path.rsplit("/",1)[-1] in
+                ("nuclear-3d-core.js","nuclear-3d-render.js","nuclear-studio-workspace.js","nuclear-3d-ui.js")]
+        validate_studio_manifest(raw_page,lazy,name)
+        page = html.unescape(raw_page)
+        missing = [url for url in canonical if url not in page]
         if missing:
             raise ValueError("Mirror is stale: "+name+"; "+str(len(missing))+
                              " shared script URL(s) differ. Run --preview then --apply.")
