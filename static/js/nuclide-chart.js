@@ -676,6 +676,11 @@
   function precisionSpecialItems(){
     return [{key:'extrap',c:officialPrecision()?'#ff0000':'#d946ef',l:T.precision_extrap||T.extrap},{key:'none',c:emptyColour,l:T.lg_unknown}];
   }
+  const extraRamps={"cividis":["#00224e","#434e6c","#7d7c78","#bcae6c","#fee838"],"inferno":["#000004","#57106e","#bc3754","#f98e09","#fcffa4"],"ocean":["#f7fcfd","#ccece6","#66c2a4","#238b8d","#084081"],"blues":["#f7fbff","#c6dbef","#6baed6","#2171b5","#08306b"],"amber":["#ffffe5","#fee391","#fec44f","#d95f0e","#662506"],"graphite":["#ffffff","#c7c7c7","#888888","#454545","#111111"],"navy-rust":["#144778","#2885b4","#badcea","#f3f2ed","#f5c99e","#df693f","#90233a"],"teal-clay":["#014636","#35978f","#f5f5f5","#df915d","#8c2d04"],"purple-green":["#40004b","#9970ab","#f7f7f7","#5aae61","#00441b"],"blue-red":["#053061","#4393c3","#f7f7f7","#d6604d","#67001f"],"violet-gold":["#542788","#998ec3","#f7f7f7","#f1a340","#b35806"],"indigo-lime":["#281151","#443983","#21918c","#5ec962","#e6f598"],"plasma":["#0d0887","#7e03a8","#cc4778","#f89540","#f0f921"],"viridis":["#440154","#3b528b","#21918c","#5ec962","#fde725"],"magma":["#000004","#51127c","#b73779","#fc8961","#fcfdbf"],"coolwarm":["#3b4cc0","#8db0fe","#dddddd","#f4987a","#b40426"],"plasma-reverse":["#f0f921","#f89540","#cc4778","#7e03a8","#0d0887"],"viridis-reverse":["#fde725","#5ec962","#21918c","#3b528b","#440154"],"cividis-reverse":["#fee838","#bcae6c","#7d7c78","#434e6c","#00224e"],"graphite-reverse":["#111111","#454545","#888888","#c7c7c7","#ffffff"],"navy-rust-reverse":["#90233a","#df693f","#f5c99e","#f3f2ed","#badcea","#2885b4","#144778"],"teal-clay-reverse":["#8c2d04","#df915d","#f5f5f5","#35978f","#014636"],"blue-red-reverse":["#67001f","#d6604d","#f7f7f7","#4393c3","#053061"],"purple-green-reverse":["#00441b","#5aae61","#f7f7f7","#9970ab","#40004b"]};
+  function rampColour(name,t){
+    const c=extraRamps[name],v=Math.max(0,Math.min(1,t))*(c.length-1),i=Math.min(c.length-2,Math.floor(v));
+    return '#'+[1,3,5].map(k=>Math.round(parseInt(c[i].slice(k,k+2),16)*(1-v+i)+parseInt(c[i+1].slice(k,k+2),16)*(v-i)).toString(16).padStart(2,'0')).join('');
+  }
   function precisionClassColour(m,v,index){
     const bd=bounds(m),clipped=Math.max(bd.lo,Math.min(bd.hi,v));
     if(classOn&&classState&&classState.mode===mode&&classState.edges.length){
@@ -685,7 +690,7 @@
       if(officialPrecision()&&classState.edges.length===6)return ['#000000','#800080','#0000ff','#008000','#ffff00','#ffa500','#a00020'][i];
       const effective=manualRange?CL.classIndex(classState.centres[i],classState.edges):i;
       const t=effective/classState.edges.length;
-      return classScheme==='viridis'?CL.viridis(t):ramp(t);
+      return Object.hasOwn(extraRamps,classScheme)&&classScheme!=='viridis'?rampColour(classScheme,t):classScheme==='viridis'?CL.viridis(t):ramp(t);
     }
     const t=(clipped-bd.lo)/(bd.hi-bd.lo);
     return ramp(t);
@@ -707,6 +712,7 @@
   function colourOfValue(m, v) {
     if(m.precision)return precisionClassColour(m,v);
     const bd = bounds(m), x = (v - bd.lo) / (bd.hi - bd.lo), zero = (0 - bd.lo) / (bd.hi - bd.lo);
+    if(classOn&&(m.div||classScheme!=="viridis")&&Object.hasOwn(extraRamps,classScheme))return rampColour(classScheme,x);
     if (m.div) { const t = Math.max(0, Math.min(1, x)), a = t < zero ? (zero > 0 ? (zero - t) / zero : 0) : (zero < 1 ? (t - zero) / (1 - zero) : 0); return t < zero ? `hsl(220,80%,${96 - 50 * Math.min(1, a)}%)` : `hsl(0,80%,${96 - 50 * Math.min(1, a)}%)`; }
     return classOn && classScheme === "viridis" ? CL.viridis(x) : ramp(x);
   }
@@ -2849,12 +2855,13 @@
   {
     const q = n => root.querySelector('[name="' + n + '"]'), cOn = q("nc-classes"), cN = q("nc-class-n"), cM = q("nc-class-method"), cE = q("nc-class-edges"), cS = q("nc-class-scheme"), note = root.querySelector(".nc-class-note");
     if (cOn && cN && cM && cE && cS) {
+      for(const name of Object.keys(extraRamps))if(name!=='viridis'){const opt=document.createElement('option');opt.value=name;opt.textContent=name;cS.append(opt);}
       const sync = syncClassControls = () => {
         const m = MODES[mode], off = !!m.f || !m.v, on = classOn && !off, manual = cM.value === "manual", official=on&&!!m.precision&&cM.value==="nubase26";
         cOn.checked=classOn&&!off;
         const opt=cM.querySelector?.('option[value="nubase26"]');if(opt)opt.disabled=!m.precision;
         const preset=root.querySelector("[name=nc-precision-preset]");if(preset)preset.disabled=!m.precision;
-        cOn.disabled = off; cN.disabled = !on || manual || official; cM.disabled = !on; cE.hidden = !manual&&!official; cE.disabled = !on || (!manual&&!official); cS.disabled = !on || !!m.div || official;
+        cOn.disabled = off; cN.disabled = !on || manual || official; cM.disabled = !on; cE.hidden = !manual&&!official; cE.disabled = !on || (!manual&&!official); cS.disabled = !on || official;
         if(official)cN.value=String(classN);
         note.textContent = off ? T.cl_off_mode : official ? figureNote() : m.precision ? (T.precision_help||"Precision: σ in keV; extrapolated and unavailable values are separate.") : on && m.div && !manual && classMethod === "equal" ? fill(T.cl_note_zero, { n: classState ? classState.edges.length + 1 : "" }) : "";
       };
@@ -3356,7 +3363,7 @@
     const key=mode==='precb'?'dme':mode,col=root.zgNuclearStudio?.columns('ame').find(c=>c.key===key),C=window.ZGNuclear3DCore;
     if(!col||!C)return null;refreshClassState();const bd=bounds(m),edges=classState?.edges?.slice()||[];
     const colours=edges.length?classState.centres.map((v,i)=>C.cssColourHex(m.precision?precisionClassColour(m,v,i):colourOfValue(m,v))):null;
-    return {key,unit:col.unit,quantity:m.label,lo:bd.lo,hi:bd.hi,edges,colours,boundary:officialPrecision()?'lower':'upper',palette:m.div?'con-diverging':classOn&&classScheme==='viridis'?'con-viridis':'con-rainbow'};
+    return {key,unit:col.unit,quantity:m.label,lo:bd.lo,hi:bd.hi,edges,colours,boundary:officialPrecision()?'lower':'upper',palette:classOn&&!officialPrecision()&&(m.div||classScheme!=='viridis')&&Object.hasOwn(extraRamps,classScheme)?classScheme:m.div?'con-diverging':classOn&&classScheme==='viridis'?'con-viridis':'con-rainbow'};
   };
   root.zgWorkspaceStep=(dz,dn)=>{
     if(!chartReady||!Number.isInteger(dz)||!Number.isInteger(dn)||Math.abs(dz)+Math.abs(dn)!==1)return false;

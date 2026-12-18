@@ -8,7 +8,7 @@ GALLERY=ROOT/'static/oes/figures.html'
 LD=ROOT/'static/oes/ld.html'
 EXPECTED=('fig1_kernels','figB_comparison','fig2_maps_neutron','figC_chains','figC_models',
           'figD6_closures','figE6_parity','figF6_pn','figG6_odd_proton','figI6_screen',
-          'figJ7_recent','LD_cov','endpoint')
+          'figJ7_recent','K90','LD_cov','endpoint')
 
 class PublicAtlasTest(unittest.TestCase):
     def test_self_contained_urls(self):
