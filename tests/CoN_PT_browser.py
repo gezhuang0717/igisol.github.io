@@ -215,7 +215,15 @@ def feature_inventory(browser):
             if route.startswith("CoN_PT/"):
                 page.locator("#conpt-tab-chart").click()
             page.wait_for_function("document.querySelector('[data-nuclide-chart]')?.dataset.chartReady==='true'",timeout=120000)
-            assert chart.locator('.oes-guide details').count()==16
+            oes_items=chart.locator('.oes-guide > div > details').evaluate_all("""items=>items
+                .filter(item=>item.querySelector(':scope > p'))
+                .map(item=>[...item.querySelectorAll(':scope > p')].map(p=>p.textContent.trim()))""")
+            assert len(oes_items)==16 and all(len(row)==3 and all(row) for row in oes_items),route
+            extra=chart.locator('.oes-guide details[data-filter-guide]').evaluate_all("""items=>items.map(item=>
+                [item.dataset.filterGuide,item.querySelector('p').textContent.trim()])""")
+            expected=chart.locator('select[name="nc-pq"] option').evaluate_all("""os=>os.map(o=>o.value).filter(k=>!k.startsWith('oes_'))""")
+            assert len(extra)==len(set(expected))==68 and sorted(k for k,_ in extra)==sorted(expected),route
+            assert all(body and 'undefined' not in body for _,body in extra),route
             assert chart.locator('.oes-chain button[data-oes]').count()==16
             assert 'lang='+code in chart.locator('.oes-chain a').get_attribute('href')
             assert chart.locator('.oes-guide > summary').text_content()=={'en':'Choosing a filter','zh':'如何选择质量滤波器','fi':'Suodattimen valinta','fr':'Choisir un filtre','ja':'フィルターの選び方','de':'Filter auswählen'}[code]
