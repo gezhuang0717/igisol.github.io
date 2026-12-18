@@ -5,6 +5,16 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote
 from playwright.sync_api import sync_playwright
 
+def check_scientific_menu(page, scientific):
+    # The base catalogue and the six paper + 23 regional views are loaded together.
+    ids=[p["id"] for p in scientific]+["paper_view_"+str(j) for j in range(1,7)]
+    ids+=["region_e2_"+str(j) for j in (8,14,16,20,28,32,34,40,50,56,60,64,70,82,88,90,92,100,104,108,116,126,152)]
+    page.wait_for_function("(n)=>document.querySelector('[data-studio=scientificExample]').options.length===n",arg=len(ids)+1,timeout=60000)
+    actual=page.locator("[data-studio=scientificExample] option").evaluate_all("opts=>opts.map(o=>o.value)")
+    assert sorted(actual)==sorted([""]+ids),set(ids).symmetric_difference(actual)
+    assert page.locator("[data-shell-oes] select").count()==2
+    assert page.locator("[data-studio-action=paired-mass-replot]").count()==1
+
 parser=argparse.ArgumentParser()
 mode=parser.add_mutually_exclusive_group(required=True)
 mode.add_argument("--built",type=Path)
@@ -707,7 +717,7 @@ with sync_playwright() as pw:
             print("PASS R11.4 combined one-canvas layers, controls, vector export, session and walls",path,width,flush=True)
             # R11.6: optional scientific selector, verified target values and no-op empty option.
             scientific=json.loads((Path(__file__).resolve().parents[1]/"static/data/examples/nudat3/scientific-presets.json").read_text(encoding="utf-8"))["presets"]
-            page.wait_for_function("(n)=>document.querySelector('[data-studio=scientificExample]').options.length===n",arg=len(scientific)+1,timeout=60000)
+            check_scientific_menu(page, scientific)
             for preset in scientific[:5]+[p for p in scientific if p.get("scenario") or p.get("literature_update") or p.get("chain_layout")]:
                 old=revision(studio);loc("scientificExample").select_option(preset["id"]);action("reapply-scientific").click()
                 ready(page,source="example:"+preset["file"],mode=preset["mode"],plane=preset.get("chain_layout",{}).get("plane","3d"),after=old)
@@ -1274,7 +1284,7 @@ with sync_playwright() as pw:
             if not studio.evaluate("(e)=>e.open"):studio.locator("summary").first.click()
             ready(page,source="ame")
             localized_presets=json.loads((Path(__file__).resolve().parents[1]/"static/data/examples/nudat3/scientific-presets.json").read_text(encoding="utf-8"))["presets"]
-            page.wait_for_function("(n)=>document.querySelector('[data-studio=scientificExample]').options.length===n",arg=len(localized_presets)+1,timeout=60000)
+            check_scientific_menu(page, localized_presets)
             selection=studio.locator("[data-studio=scientificExample]")
             assert selection.input_value()==""
             for p in (q for q in localized_presets if q.get("scenario")):

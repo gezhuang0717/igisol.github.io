@@ -1758,6 +1758,7 @@
   const offsets=f=>f.terms.map(([z,n])=>'('+z+', '+n+')').join(' · ');
   root.querySelector('.nc-filter-definitions').innerHTML='<table><thead><tr><th>'+escape(T.pq)+'</th><th>'+escape(T.mf_formula)+'</th><th>'+escape(T.mf_neighbours)+'</th></tr></thead><tbody>'+Object.entries(formulaDefinitions).map(([name,f])=>'<tr><th>'+(name==='RN'?'<i>R</i><sub>N</sub>':name==='RN_OES'?'<i>R</i><sub>N</sub><sup>OES</sup>':escape(f.label||filterLabel(name,f)))+'</th><td>'+escape(f.formula)+(f.explanation?'<br>'+escape(f.explanation):'')+'</td><td>'+escape(offsets(f))+'</td></tr>').join('')+'</tbody></table>';
   function filterFormula(){
+    if(typeof refreshExplanation==='function')refreshExplanation();
     const f=formulaDefinitions[pq.value],box=root.querySelector('.nc-filter-formula');box.hidden=!f;
     box.style.whiteSpace='pre-line';box.textContent=f?.kind==='oes'?[f.formula,f.explanation,f.inputs,T.mf_neighbours+' · '+offsets(f)].join('\n'):f?(f.label||(curvature(pq.value)?PQ[pq.value][0]:pq.value))+' · '+f.formula+(f.explanation?' · '+f.explanation:'')+' · '+T.mf_neighbours+': '+offsets(f):'';
   }
@@ -2728,17 +2729,69 @@
   (sel.closest('label')||sel).after(oesHint);
   const ow=window.ZGMassSurface.words;
   oesHint.style.whiteSpace='pre-line';
+  function quantityHelp(k){
+    const tr=(en,zh)=>precisionLanguage==='zh'?zh:en;
+    const def=formulaDefinitions[k],p=window.ZGMassSurface.paper[k];
+    if(p)return [p.formula,p.explanation,p.inputs+' · σ² = wᵀΣw'].join('\n');
+    const note={
+      me:['ME = (M − Au)c². Negative means the neutral atom is lighter than A u.','ME = (M − Au)c²。负值表示中性原子的质量小于 A u。'],
+      atomic:['M = Au + ME/c². Neutral ground-state atomic mass.','M = Au + ME/c²。中性原子基态质量。'],
+      be:['B = Z ME(¹H) + N ME(n) − ME. Energy required to separate the nucleus into nucleons.','B = Z ME(¹H) + N ME(n) − ME。分解成自由核子所需的能量。'],
+      bea:['B/A. Higher values indicate greater average binding per nucleon.','B/A。数值越高，平均每个核子的结合越强。'],
+      vpn:['δVpn = [B(Z,N) − B(Z−a,N) − B(Z,N−b) + B(Z−a,N−b)]/(ab). Use step 2 for an even coordinate, 1 for odd. Positive means extra binding in the mixed difference.','δVpn = [B(Z,N) − B(Z−a,N) − B(Z,N−b) + B(Z−a,N−b)]/(ab)。偶数坐标步长为 2，奇数为 1。正值表示混合差分中有额外结合。'],
+      wig:['W = δVpn(N) − [δVpn(N−2)+δVpn(N+2)]/2. Positive means a local enhancement relative to both neighbours on average.','W = δVpn(N) − [δVpn(N−2)+δVpn(N+2)]/2。正值表示相对邻点平均值局部增强。'],
+      dme:['Mass-excess uncertainty. Smaller values indicate better precision.','质量过剩不确定度。越小表示精度越高。'],
+      dmod:['ME(AME) − ME(model). Positive means the model predicts a lighter atom.','ME(AME) − ME(模型)。正值表示模型预测的原子质量较轻。'],
+      hl:['log₁₀(T½/s). One step means a factor of ten in lifetime.','log₁₀(T½/s)。相差 1 表示半衰期相差十倍。'],
+      rms:['Root-mean-square charge radius. Compare neighbouring radii in fm.','电荷均方根半径。比较邻核半径，单位 fm。'],
+      mu:['Magnetic dipole moment. Check state and spin before comparing signs.','磁偶极矩。比较符号时请核对核态与自旋。'],
+      qmom:['Spectroscopic quadrupole moment. Sign also depends on spin coupling.','光谱四极矩。符号还取决于自旋耦合。'],
+      e2p:['First 2⁺ excitation energy. Large values may signal a shell closure.','第一 2⁺ 激发能。较高数值可能提示闭壳。'],
+      be2:['Electric quadrupole transition strength. Larger values can indicate collectivity.','电四极跃迁强度。较大值可能提示集体运动。'],
+      beta2:['Model quadrupole deformation. Check the model sign convention.','模型四极形变。请核对模型符号约定。'],
+      beta2e:['Quadrupole deformation magnitude inferred from E2 strength. The sign is undetermined.','从 E2 强度推得的形变大小，不能确定正负。'],
+      mine:['User data. Interpret values with the imported units, state and reference.','用户数据。按导入的单位、核态和来源解读。']
+    };
+    if(note[k])return tr(...note[k]);
+    if(k.startsWith('dame'))return tr('Selected ME minus the earlier AME value. Shared inputs prevent a simple significance estimate.','所选质量过剩减去早期 AME 数值。因共用输入，不能直接估算显著性。');
+    if(k.startsWith('val_'))return tr('Count from the selected shell boundaries. Signed counts use + for particles and − for holes. P has no finite value when both counts vanish.','按选定壳边界计数。有符号计数以正表示粒子、负表示空穴。两者均为零时 P 无定义。');
+    if(/^(s2?|d[235])[np]$/.test(k)){
+      const n=k.endsWith('n'),x=n?'N':'Z',h=n?'n':'¹H',j=k.includes('2')?2:1;
+      const axis=tr('x = '+x+' at fixed '+(n?'Z':'N')+'. ','固定 '+(n?'Z':'N')+'，x = '+x+'。');
+      if(k[0]==='s')return axis+'ME(x−'+j+') + '+j+' ME('+h+') − ME(x). '+tr('Positive means energy is needed for removal.','正值表示移除核子需要能量。');
+      if(k[1]==='2')return axis+'ME(x−2) − 2ME(x) + ME(x+2). '+tr('A positive peak marks a drop in two-nucleon separation energy past x. Check pairing and deformation too.','正峰表示越过 x 后双核子分离能下降。还需核对配对与形变。');
+      return axis+(k[1]==='3'?'Δ³(x) = (−1)ˣ[ME(x−1) − 2ME(x) + ME(x+1)]/2. ':'Δ⁵(x) = [Δ³(x−1) + 2Δ³(x) + Δ³(x+1)]/4. ')+tr('Signed odd–even staggering at x includes shell structure as well as pairing.','x 处有符号奇偶交错同时包含配对与壳结构贡献。');
+    }
+    if(k.startsWith('q'))return (def?.formula||({qbm:'ME(Z,N) − ME(Z+1,N−1)',qec:'ME(Z,N) − ME(Z−1,N+1)',qa:'ME(Z,N) − ME(Z−2,N−2) − ME(⁴He)'})[k]||'Q')+' · '+tr('Positive Q releases energy for this channel. It gives no rate or branching fraction.','正 Q 表示该通道放能。不能由此确定速率或分支比。');
+    if(def)return def.formula+' · '+tr(({gap:'Positive means separation energy drops at the next nucleon.',slope:'Positive means two-nucleon separation energy rises at the next point.',pn:'Positive means separation energy increases across the indicated proton interval.',third:'Read the signed contrast in the indicated order. Positive means the first term exceeds the subtracted contribution.',fourth:'Positive means the local shell gap exceeds the average of its neighbours.'})[def.kind],({gap:'正值表示增加一个核子后分离能下降。',slope:'正值表示下一点的双核子分离能升高。',pn:'正值表示在指定质子区间内分离能增加。',third:'按公式顺序取有符号差值。正值表示首项大于被减去的贡献。',fourth:'正值表示局部壳隙大于相邻两点平均值。'})[def.kind]);
+    return '';
+  }
   function showOES(key){
-    const f=window.ZGMassSurface.paper[key];
-    oesHint.hidden=!f;
-    oesHint.textContent=f?[f.formula,f.explanation,f.inputs+' · σ² = wᵀΣw'].join('\n'):'';
+    const help=quantityHelp(key);
+    oesHint.hidden=!help;oesHint.textContent=help;
   }
   for(const el of [sel,pq]){el.style.maxWidth="100%";el.style.minWidth="0"}
   for(const el of [sel,pq])for(const opt of el.options){
     const f=extraFilters[opt.value];if(f)opt.title=f.formula+(f.explanation?' · '+f.explanation:'');
   }
   const oesGuide=window.ZGMassSurface.chooseGuide();
-  if(oesGuide)oesHint.after(oesGuide);
+  if(oesGuide){
+    const list=oesGuide.querySelector('div');
+    for(const group of window.ZGMassSurface.otherChainGroups(pq)){
+      const block=document.createElement('details'),head=document.createElement('summary');head.textContent=group.label;block.append(head);
+      for(const opt of group.options){
+        const line=quantityHelp(opt.key);if(!line)continue;
+        const entry=document.createElement('details'),title=document.createElement('summary'),body=document.createElement('p');
+        entry.dataset.filterGuide=opt.key;title.textContent=opt.label;body.textContent=line;entry.append(title,body);block.append(entry);
+      }
+      if(block.children.length>1)list.append(block);
+    }
+    oesHint.after(oesGuide);
+  }
+  const chainHint=document.createElement('p');chainHint.className='zg-small';chainHint.dataset.chainExplanation='';chainHint.setAttribute('role','status');
+  (pq.closest('label')||pq).after(chainHint);
+  function refreshExplanation(){chainHint.textContent=window.ZGMassSurface.paper[pq.value]?'':quantityHelp(pq.value);chainHint.hidden=!chainHint.textContent;}
+  pq.addEventListener('change',refreshExplanation);refreshExplanation();
   const paperPicker=window.ZGMassSurface.examplePicker(document,async(r,view)=>{
     if(!chartReady||evaluationYear!=='2026')throw Error(precisionLanguage==='zh'?'请先选择 AME2026。':'Select AME2026 first.');
     if(root.zgGetCoordinateGate?.()?.enabled)throw Error(precisionLanguage==='zh'?'请先关闭共享 N/Z 范围筛选。':'Disable the shared N/Z gate first.');

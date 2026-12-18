@@ -853,8 +853,39 @@ button('paired-shell-oes',words('Plot linked views','绘制联动图'),pairBox,a
  const [axis,k,lo,hi]=pairChains[+pairMenu.value],n=axis==='N',suffix=n?'n':'p',gap='d2'+suffix,oes=pairFilter.value+suffix;
  const available=api.columns('ame').map(c=>c.key);
  if(![gap,oes].every(x=>available.includes(x)))throw Error(words('Filter unavailable','此筛选器不可用'));
- await root.zgApplyManuscriptExample({q:oes,id:'pair-'+axis+k+'-'+oes,N:n?[lo,hi]:[k,k],Z:n?[k,k]:[lo,hi]},'paired');
+ pairMessage.textContent='';await root.zgApplyManuscriptExample({q:oes,id:'pair-'+axis+k+'-'+oes,N:n?[lo,hi]:[k,k],Z:n?[k,k]:[lo,hi]},'paired');
 });
+const pairMessage=mk('p',{role:'status',class:'zg-small'});
+pairBox.append(mk('p',{text:words('For a substitution, enter ground-state masses in the mass editor, then replot here. Use Plot linked views to return to AME. Save inputs separately.','在质量编辑器中输入基态质量，再返回此处重绘。点击绘制联动图恢复 AME。请单独保存输入。')}));
+button('paired-mass-input',words('Open mass editor','打开质量编辑器'),pairBox,()=>{for(let a=massText;a;a=a.parentElement)if(a.tagName==='DETAILS')a.open=true;massText.focus();massText.scrollIntoView({block:'center'});});
+button('paired-mass-replot',words('Replot with edited masses','使用修改后的质量重绘'),pairBox,async()=>{
+ pairMessage.textContent='';
+ if(root.dataset.activeEvaluation!=='2026'||root.zgGetCoordinateGate?.()?.enabled||!ready||loading)throw Error(words('Wait for AME2026 and clear the shared gate.','请等待 AME2026 就绪并关闭共享筛选。'));
+ const [axis,k,lo,hi]=pairChains[+pairMenu.value],n=axis==='N',suffix=n?'n':'p',gap='d2'+suffix,oes=pairFilter.value+suffix;
+ const raw=massText.value,o=api.localMassReference(),inputs=W.massInputs(raw,o.resolve);
+ const centres=o.centres.filter(([z,t])=>(n?z:t)===k&&(n?t:z)>=lo&&(n?t:z)<=hi);
+ const calc=quantity=>W.massSurface({centres,getMass:o.strict,constants:o.constants,reference:o.reference,inputs,quantity,edition:o.edition}).rows;
+ const key=r=>n?r.N:r.Z,other=new Map(calc(oes).map(r=>[key(r),r])),rows=[];
+ const y=W.quantities[gap]+' [MeV]',z=pairFilter.selectedOptions[0].text+(n?'ₙ':'ₚ')+' [MeV]';
+ const mev=x=>x===''?'':x/1000;
+ for(const g of calc(gap)){
+  const a=other.get(key(g));if(!a||[g,a].some(v=>[v.value_raw,v.sigma_raw,v.ame_value,v.ame_value_sigma].some(s=>String(s).includes('#'))))continue;
+  rows.push({Z:g.Z,N:g.N,A:g.A,nuclide:g.nuclide,state:'g',[y]:mev(g.value),[y+'_sigma']:mev(g.sigma),[z]:mev(a.value),[z+'_sigma']:mev(a.sigma),gap_shift_keV:g.scenario_shift,oes_shift_keV:a.scenario_shift,source_kind:'Local mass substitution',reference:[...new Set([g.reference,a.reference,g.uncertainty_model,a.uncertainty_model])].join(' | ')});
+ }
+ const changed=rows.filter(r=>r.gap_shift_keV||r.oes_shift_keV).length;
+ if(!changed)throw Error(words('No value changed on this chain. Check the isotope and the filter neighbours.','该链的数值未改变，请检查核素与筛选器所需的邻核。'));
+ const palette=v('palette');resetStyle();clearFilters();resetColourConfig();set('workspaceMode','studio3d');syncWorkspaceUI();
+ massInputRaw=raw;setDraft(W.table(Object.keys(rows[0]),rows),'Local mass substitution · '+oes);
+ if(!await applyDraft({mark:false,mass:true,axisName:z}))throw Error('Could not load paired data');
+ const id=name=>dataset.columns.find(c=>c.label===name)?.key;
+ enableComposite();
+ for(const [a,b] of Object.entries({x:id(axis),y:id(y),z:id(z),colour:id(axis),mode:'scatter',plane:'3d',xscale:'linear',yscale:'linear',zscale:'linear',sideBasis:'axes',sideMode:'scatter','composite-yz':false,sharedLegend:true,equalNuclear:false,magicGuides:false,magicPoints:false,palette}))set(a,b);
+ await refresh();scheduleRender();
+ pairMessage.textContent=changed+' / '+rows.length+words(' points changed. Local inputs use diagonal propagation. Export the plot and save mass inputs separately.',' 个点已改变。局部输入按对角近似传播误差。请分别导出图及质量输入。');
+});
+pairBox.append(pairMessage);
+for(const el of [pairFilter,pairMenu,massText])el.addEventListener('input',()=>{pairMessage.textContent=''});
+
 root.zgApplyManuscriptExample=async(r,view)=>{
  if(root.dataset.activeEvaluation!=='2026')throw Error(words('Select AME2026 first','请先选择 AME2026'));
  if(root.zgGetCoordinateGate?.()?.enabled)throw Error(words('Disable the shared N/Z gate first','请先关闭共享 N/Z 范围筛选'));
