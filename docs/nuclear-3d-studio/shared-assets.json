@@ -1,8 +1,8 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "3a4b753e9c5d1fe5de4278b8ad5e73abd8b3a19e",
-  "release": "OES49.4-display-precision-and-edition-links",
+  "canonical_source_commit": "8f2fbc050f732e89fa70276847a020cd6706a471",
+  "release": "OES49.5-mirror-fixture-regression",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "1d9ff4acc28258ae7fc841da46cc6103e712f31c",
     "data/nuclide_chart_labels.yaml": "31fadfca4cf5a35dbca348abf37adb6826fa96a6",
@@ -448,7 +448,7 @@
     "tools/CoN_PT_README.md": "097b064a01e21ea847b43a070d97629b55409c5a",
     "docs/nuclear-3d-studio/JYU_CROSS_SITE_RECOVERY_20261218.md": "33dc38454baf38af5d4def61f1eb0a960e9b6ea3",
     "docs/nuclear-3d-studio/OES_ATLAS_ASSET_PROVENANCE.json": "168f6ccc1529df90bf5a6a1275593a606dbb3afc",
-    "tests/test_conpt_mirror_repair.py": "893e440eec49725525695bbc6eda7cb71b4fb2de",
+    "tests/test_conpt_mirror_repair.py": "6c0d5710baba40e97378109eccf161a2827921e9",
     "tests/test_oes_atlas_public.py": "d2d1ed86ec0ae7d06f1ef82364513fd83fb059a4",
     "tests/test_conpt_studio_manifest.py": "679f608f3856213c1bc6343d46c54c21b9b4d107"
   }
