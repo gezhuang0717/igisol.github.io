@@ -1,0 +1,180 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{CoN\_PT \textbar{} OES V4.3 ·
+R145--R155}\label{con_pt-oes-v4.3-r145r155}
+
+Open \textbf{Chart → Colour → OES · V4.3} or \textbf{Chain → Quantity}.
+The formula below the selector also works on touch devices. The OES link
+opens the AME2026 calculator. Compare the same quantity with model
+surfaces in the chart, or select a shell and quantity in Studio. In a
+historical chart the separate calculator still uses AME2026.
+
+\textbf{核素图 → 颜色 → OES · V4.3} 或 \textbf{链图 →
+物理量}。选择后可见公式。独立计算器固定使用
+AME2026。模型比较使用主图。整数格表示计算锚点，K 和 Ā
+位于半整数位置。颜色和高度表示所选量，不能仅凭符号判定壳闭合或配对机制。
+
+\subsection{Reading the result /
+结果解读}\label{reading-the-result-ux7ed3ux679cux89e3ux8bfb}
+
+For neutrons set x=N and y=Z. For protons set x=Z and y=N. Every mass is
+a neutral ground-state atomic mass excess in keV. The chart and Studio
+convert to MeV. The independent calculator uses keV. R subtracts the
+adjacent midpoint from the two-nucleon separation energy. Its
+parity-adjusted value is the change in three-point staggering across two
+steps. K adds adjacent residuals. Ā averages adjacent parity-adjusted
+changes. G measures a change of Ā across two steps. CΔ compares
+three-point staggering with adjacent chains and C measures the change of
+that contrast. T compares the endpoints two steps beyond and before the
+anchor. It does not measure a central shell gap.
+
+中子方向 x=N，质子方向 x=Z。质量过剩采用中性原子基态。主图单位
+MeV，计算器单位 keV。R
+是双核子分离能相对两侧平均值的残差。奇偶修正后得到三点奇偶交错量跨两步的变化。K
+为相邻残差之和，Ā 为奇偶修正后相邻增量的平均，G 表示 Ā 跨两步的变化。CΔ
+比较相邻链，C 给出其变化。T 比较中心两侧的端点。
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{oes\_r\_n} N = x, Z = y · R(x) = S₂ₙ(x) −
+  {[}S₂ₙ(x−1)+S₂ₙ(x+1){]}/2 · 4 ME
+\item
+  \textbf{oes\_ro\_n} N = x, Z = y · Rᴼᴱˢ(x) = (−1)ˣ R(x) = Δ³(x) −
+  Δ³(x−2) · 4 ME
+\item
+  \textbf{oes\_k\_n} N = x, Z = y · K(x+½) = R(x) + R(x+1) · 6 ME
+\item
+  \textbf{oes\_a\_n} N = x, Z = y · Ā(x+½) = {[}Rᴼᴱˢ(x)+Rᴼᴱˢ(x+1){]}/2 ·
+  6 ME
+\item
+  \textbf{oes\_g\_n} N = x, Z = y · G(x) = Ā(x+5/2) − Ā(x+½) · 8 ME
+\item
+  \textbf{oes\_cd\_n} N = x, Z = y · CΔ(x,y) = Δ³(x,y) −
+  {[}Δ³(x,y−1)+Δ³(x,y+1){]}/2 · 9 ME
+\item
+  \textbf{oes\_c\_n} N = x, Z = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME
+\item
+  \textbf{oes\_t\_n} N = x, Z = y · T(x) = Δ³(x+2) − Δ³(x−2) = Rᴼᴱˢ(x) +
+  Rᴼᴱˢ(x+2) · 6 ME
+\item
+  \textbf{oes\_r\_p} Z = x, N = y · R(x) = S₂ₚ(x) −
+  {[}S₂ₚ(x−1)+S₂ₚ(x+1){]}/2 · 4 ME
+\item
+  \textbf{oes\_ro\_p} Z = x, N = y · Rᴼᴱˢ(x) = (−1)ˣ R(x) = Δ³(x) −
+  Δ³(x−2) · 4 ME
+\item
+  \textbf{oes\_k\_p} Z = x, N = y · K(x+½) = R(x) + R(x+1) · 6 ME
+\item
+  \textbf{oes\_a\_p} Z = x, N = y · Ā(x+½) = {[}Rᴼᴱˢ(x)+Rᴼᴱˢ(x+1){]}/2 ·
+  6 ME
+\item
+  \textbf{oes\_g\_p} Z = x, N = y · G(x) = Ā(x+5/2) − Ā(x+½) · 8 ME
+\item
+  \textbf{oes\_cd\_p} Z = x, N = y · CΔ(x,y) = Δ³(x,y) −
+  {[}Δ³(x,y−1)+Δ³(x,y+1){]}/2 · 9 ME
+\item
+  \textbf{oes\_c\_p} Z = x, N = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME
+\item
+  \textbf{oes\_t\_p} Z = x, N = y · T(x) = Δ³(x+2) − Δ³(x−2) = Rᴼᴱˢ(x) +
+  Rᴼᴱˢ(x+2) · 6 ME
+\end{itemize}
+
+\subsection{Uncertainties /
+不确定度}\label{uncertainties-ux4e0dux786eux5b9aux5ea6}
+
+In filters.csv each row gives ΔZ, ΔN and the mass coefficient before the
+indicated parity factor. Merge identical inputs before propagation. At
+fixed anchor the sensitivity to one mass is its signed coefficient.
+Diagonal σ is the Euclidean norm of weighted errors. The upper bound is
+the sum of absolute weighted errors. The main chart uses its installed
+covariance engine when available and treats uncovered inputs as
+independent. Model uncertainties can be unavailable. The calculator
+shows diagonal and bound only. A missing input produces no estimate. The
+legacy RN and RN\_OES still require the cancelled intermediate mass for
+continuity. The OES group uses four masses.
+
+系数表中的权重需乘以对应锚点奇偶因子，同一质量先合并。独立误差按平方和开根号，上界按绝对值求和。主图使用已加载的协方差，未覆盖的输入按独立处理。计算器仅显示对角误差及上界。旧版
+RN 保留连续性要求，新版仅需四个质量。
+
+\subsection{Reproduce / 复现}\label{reproduce-ux590dux73b0}
+
+From the repository root use Node 22 and Python 3.12. Start a local
+server with \texttt{python\ -m\ http.server\ 8000\ -d\ static} and open
+/oes/. For browser testing install Playwright and its Chromium build.
+For the manuscript tests supply the V4\_3\_full/data directory from the
+authorized paper archive containing mass\_1.mas26 and endpoint.csv. The
+raw mass file SHA-256 is
+475e2b8e092ccb12855a2e0f56e51bbc72af797aaa385f173ad5afb4ec0ebe45.
+
+从仓库根目录执行以下命令。论文验证需提供原始质量表和端点表。网页计算器可直接读取站点随附的数据。
+
+\begin{verbatim}
+node oes/check.cjs V4_3_full/data
+python oes/reference.py V4_3_full/data
+node oes/lab.cjs
+python oes/browser.py
+node --test tests/mass_quantity_menu.test.cjs tests/shell_explorer*.test.cjs tests/nuclear_3d_mass_draft_r133.test.cjs
+\end{verbatim}
+
+The reference run recovered 2151 four-mass cases, 2141 five-mass
+comparisons and 60 endpoint rows. Numerical agreement does not
+independently establish a microscopic interpretation. Browser and
+deployment status must be checked in the site workflow.
+
+\end{document}

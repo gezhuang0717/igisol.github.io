@@ -2,15 +2,15 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const C=require('../static/js/nuclear-3d-core.js'),R=require('../static/js/nuclear-3d-render.js'),CP=require('../static/js/chain-plot.js'),M=require('../static/js/mass-surface.js');
 const dir=path.join(__dirname,'..'),chart=fs.readFileSync(path.join(dir,'static/js/nuclide-chart.js'),'utf8'),ui=fs.readFileSync(path.join(dir,'static/js/nuclear-3d-ui.js'),'utf8');
 const clip=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
-const ctx={C,window:{ZGChainPlot:CP,ZGShells:{validate:x=>x}}};vm.runInNewContext(clip(chart,'  const shellCases=[];','  root.zgNuclearStudio=')+clip(ui,'function shellRecipe(raw,items){','function shellGallery(){')+';globalThis.cases=shellCases;globalThis.recipe=r=>shellRecipe(r,shellCases);globalThis.plan=shellPlan;globalThis.coverage=shellCoverage;globalThis.examples=shellRecipeExamples();',ctx);
+const ctx={C,ZGMassSurface:M,window:{ZGChainPlot:CP,ZGShells:{validate:x=>x}}};vm.runInNewContext(clip(chart,'  const shellCases=[];','  root.zgNuclearStudio=')+clip(ui,'function shellRecipe(raw,items){','function shellGallery(){')+';globalThis.cases=shellCases;globalThis.recipe=r=>shellRecipe(r,shellCases);globalThis.plan=shellPlan;globalThis.coverage=shellCoverage;globalThis.examples=shellRecipeExamples();',ctx);
 const rawPath=process.env.SHELL_AME2026_JSON||path.join(dir,'static/data/ame2026.json'),fallback=path.join(dir,'r141_sources/static/data/ame2026.json'),file=fs.existsSync(rawPath)?rawPath:fallback;
 const raw=JSON.parse(fs.readFileSync(file,'utf8')),masses=new Map(raw.rows.map(([z,a,e,v,s,est,se])=>[z+','+(a-z),{v,e:s,est:!!est,sigmaEst:!!se,id:'AME2026:'+z+'-'+(a-z)+'-0'}]));
 const get=(z,n)=>masses.get(z+','+n)||null;
 const surface=M.create(()=>get,{MEn:get(0,1),MEH:get(1,0),MEa:get(2,2),MEd:get(1,1)});
-const keys=['d2n','d2p','s2n','s2p','d3n','d3p','RN','RN_OES','bea','me','sn','sp','qbm','qa'];
+const keys=[...Object.keys(M.paper),'d2n','d2p','s2n','s2p','d3n','d3p','RN','RN_OES','bea','me','sn','sp','qbm','qa'];
 const rows=raw.rows.map(([Z,A,e])=>{const N=A-Z,d=surface.derive(Z,N),values={N:C.datum(N,0),Z:C.datum(Z,0)};for(const k of keys){const q=d[k==='bea'?'BEA':k];values[k]=q?C.datum(q.v/1000,q.e==null?null:q.e/1000,q.est,q.sigmaEst,'Offline mass stencil; covariance not loaded'):null;}return {Z,N,A,id:Z+','+N,state:'g',source:'AME2026',values};});
 function geo(c){const rows=[];for(let i=-8;i<=8;i++)for(let j=-8;j<=8;j++){const Z=c.a==='Z'?c.c+i:c.f+j,N=c.a==='N'?c.c+i:c.f+j;if(Z<1||Z>118||N<0)continue;rows.push({Z,N,A:Z+N,id:Z+','+N,state:'coordinate',source:'Coordinate grid only',sourceKind:'analytical-coordinate-grid',values:{N:C.datum(N,0),Z:C.datum(Z,0),radius:C.datum(Math.hypot(i,j),0),offset:C.datum(i,0)}});}return {rows};}
-const quantities=['gap','sep','pair','RN','RN_OES','bea','me','sn','sp','s2n','s2p','d2n','d2p','qbm','qa','radius','offset'];
+const quantities=[...Object.keys(M.paper),'gap','sep','pair','RN','RN_OES','bea','me','sn','sp','s2n','s2p','d2n','d2p','qbm','qa','radius','offset'];
 const views=['surface','hist3d','stems','scatter','heat-value','project','xz','yz','chain','family','fold'];
 function recipe(item,quantity,view){const N=item.a==='N'?item.c:item.f,Z=item.a==='Z'?item.c:item.f;
  const std={Z:[2,8,20,28,50,82],N:[2,8,20,28,50,82,126]};if(view==='fold')std[item.a]=[...new Set([...std[item.a],item.c])].sort((a,b)=>a-b);

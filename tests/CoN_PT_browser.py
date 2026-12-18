@@ -215,6 +215,21 @@ def feature_inventory(browser):
             if route.startswith("CoN_PT/"):
                 page.locator("#conpt-tab-chart").click()
             page.wait_for_function("document.querySelector('[data-nuclide-chart]')?.dataset.chartReady==='true'",timeout=120000)
+            for control in ['nc-colour','nc-pq']:
+                options=chart.locator(f'select[name="{control}"] option[value^="oes_"]')
+                assert options.count()==16 and all(options.evaluate_all("os=>os.map(o=>o.title.length>8)")),route
+            if route=="CoN_PT/":
+                lab=page.context.new_page()
+                try:
+                    lab.goto(base+"oes/",wait_until="domcontentloaded",timeout=60000)
+                    lab.wait_for_selector("#plot svg",timeout=30000)
+                    assert "131.54550" in lab.inner_text("#value")
+                    assert "12.20322" in lab.inner_text("#error") and "26.14400" in lab.inner_text("#error")
+                    for i in range(17):
+                        lab.select_option("#q",index=i)
+                        assert lab.locator("#terms tr").count()>=3 and lab.locator("#plot svg").count()==1
+                finally:
+                    lab.close()
             def inventory(root,selectors):
                 counts=root.evaluate("(r,ss)=>ss.map(s=>[s,r.querySelectorAll(s).length])",selectors)
                 bad=[(s,n) for s,n in counts if n!=1]

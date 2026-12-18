@@ -8,9 +8,10 @@
     gap:['d2n','d2p','D1nS1n','D1pS1p'],
     pairing:['d3n','d3p','d5n','d5p'],
     pn:['vpn','wig','D2pS2n','D1pS1n','D1pS2n','D2pS1n'],
+    oes:['r','ro','k','a','g','cd','c','t'].flatMap(id=>['n','p'].map(axis=>'oes_'+id+'_'+axis)),
     higher:['D1nS2n','D1pS2p','Gplus','Gsym','RN','RN_OES'],
   };
-  // Experimental overlays and edition comparisons: kept apart from `groups`, which is the contract of the 40 physical mass quantities.
+  // Experimental overlays and edition comparisons: kept apart from `groups`, which is the contract of the physical mass quantities.
   const overlay={experimental:['rms','mu','qmom','e2p','be2','beta2e'],editions:['dame20','dame16','dame12','dame03','dame95'],classes:['spinb','precb','dmodb'],user:['mine']};
   const aliases={BE:'be',BEA:'bea'};
   const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -19,7 +20,7 @@
     let out='';
     for(const [group,keys]of Object.entries({...groups,...overlay})){
       const present=keys.map(k=>Object.hasOwn(items,k)?k:aliases[k]).filter(k=>k&&Object.hasOwn(items,k));
-      if(present.length)out+='<optgroup label="'+escape(labels['mf_group_'+group])+'">'+present.map(option).join('')+'</optgroup>';
+      if(present.length)out+='<optgroup label="'+escape(group==='oes'?'OES · V4.3':labels['mf_group_'+group])+'">'+present.map(option).join('')+'</optgroup>';
     }
     const other=Object.keys(items).filter(k=>!used.has(k));
     if(other.length)out+='<optgroup label="'+escape(labels.mf_group_other)+'">'+other.map(option).join('')+'</optgroup>';

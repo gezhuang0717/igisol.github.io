@@ -1,0 +1,111 @@
+key,label,formula,dZ,dN,weight,parity
+oes_r_n,Rₙ · Midpoint residual,"N = x, Z = y · R(x) = S₂ₙ(x) − [S₂ₙ(x−1)+S₂ₙ(x+1)]/2 · 4 ME",0,-3,-0.5,none
+oes_r_n,Rₙ · Midpoint residual,"N = x, Z = y · R(x) = S₂ₙ(x) − [S₂ₙ(x−1)+S₂ₙ(x+1)]/2 · 4 ME",0,-2,1,none
+oes_r_n,Rₙ · Midpoint residual,"N = x, Z = y · R(x) = S₂ₙ(x) − [S₂ₙ(x−1)+S₂ₙ(x+1)]/2 · 4 ME",0,0,-1,none
+oes_r_n,Rₙ · Midpoint residual,"N = x, Z = y · R(x) = S₂ₙ(x) − [S₂ₙ(x−1)+S₂ₙ(x+1)]/2 · 4 ME",0,1,0.5,none
+oes_ro_n,Rᴼᴱˢₙ · OES increment,"N = x, Z = y · Rᴼᴱˢ(x) = (−1)ˣ R(x) = Δ³(x) − Δ³(x−2) · 4 ME",0,-3,-0.5,N
+oes_ro_n,Rᴼᴱˢₙ · OES increment,"N = x, Z = y · Rᴼᴱˢ(x) = (−1)ˣ R(x) = Δ³(x) − Δ³(x−2) · 4 ME",0,-2,1,N
+oes_ro_n,Rᴼᴱˢₙ · OES increment,"N = x, Z = y · Rᴼᴱˢ(x) = (−1)ˣ R(x) = Δ³(x) − Δ³(x−2) · 4 ME",0,0,-1,N
+oes_ro_n,Rᴼᴱˢₙ · OES increment,"N = x, Z = y · Rᴼᴱˢ(x) = (−1)ˣ R(x) = Δ³(x) − Δ³(x−2) · 4 ME",0,1,0.5,N
+oes_k_n,Kₙ · Shell curvature,"N = x, Z = y · K(x+½) = R(x) + R(x+1) · 6 ME",0,-3,-0.5,none
+oes_k_n,Kₙ · Shell curvature,"N = x, Z = y · K(x+½) = R(x) + R(x+1) · 6 ME",0,-2,0.5,none
+oes_k_n,Kₙ · Shell curvature,"N = x, Z = y · K(x+½) = R(x) + R(x+1) · 6 ME",0,0,-1,none
+oes_k_n,Kₙ · Shell curvature,"N = x, Z = y · K(x+½) = R(x) + R(x+1) · 6 ME",0,1,-0.5,none
+oes_k_n,Kₙ · Shell curvature,"N = x, Z = y · K(x+½) = R(x) + R(x+1) · 6 ME",0,-1,1,none
+oes_k_n,Kₙ · Shell curvature,"N = x, Z = y · K(x+½) = R(x) + R(x+1) · 6 ME",0,2,0.5,none
+oes_a_n,Āₙ · OES gradient,"N = x, Z = y · Ā(x+½) = [Rᴼᴱˢ(x)+Rᴼᴱˢ(x+1)]/2 · 6 ME",0,-3,-0.25,N
+oes_a_n,Āₙ · OES gradient,"N = x, Z = y · Ā(x+½) = [Rᴼᴱˢ(x)+Rᴼᴱˢ(x+1)]/2 · 6 ME",0,-2,0.75,N
+oes_a_n,Āₙ · OES gradient,"N = x, Z = y · Ā(x+½) = [Rᴼᴱˢ(x)+Rᴼᴱˢ(x+1)]/2 · 6 ME",0,0,-0.5,N
+oes_a_n,Āₙ · OES gradient,"N = x, Z = y · Ā(x+½) = [Rᴼᴱˢ(x)+Rᴼᴱˢ(x+1)]/2 · 6 ME",0,1,0.75,N
+oes_a_n,Āₙ · OES gradient,"N = x, Z = y · Ā(x+½) = [Rᴼᴱˢ(x)+Rᴼᴱˢ(x+1)]/2 · 6 ME",0,-1,-0.5,N
+oes_a_n,Āₙ · OES gradient,"N = x, Z = y · Ā(x+½) = [Rᴼᴱˢ(x)+Rᴼᴱˢ(x+1)]/2 · 6 ME",0,2,-0.25,N
+oes_g_n,Gᴼᴱˢₙ · Balanced change,"N = x, Z = y · G(x) = Ā(x+5/2) − Ā(x+½) · 8 ME",0,-1,0.25,N
+oes_g_n,Gᴼᴱˢₙ · Balanced change,"N = x, Z = y · G(x) = Ā(x+5/2) − Ā(x+½) · 8 ME",0,0,1.25,N
+oes_g_n,Gᴼᴱˢₙ · Balanced change,"N = x, Z = y · G(x) = Ā(x+5/2) − Ā(x+½) · 8 ME",0,2,-0.25,N
+oes_g_n,Gᴼᴱˢₙ · Balanced change,"N = x, Z = y · G(x) = Ā(x+5/2) − Ā(x+½) · 8 ME",0,3,0.75,N
+oes_g_n,Gᴼᴱˢₙ · Balanced change,"N = x, Z = y · G(x) = Ā(x+5/2) − Ā(x+½) · 8 ME",0,1,-1.25,N
+oes_g_n,Gᴼᴱˢₙ · Balanced change,"N = x, Z = y · G(x) = Ā(x+5/2) − Ā(x+½) · 8 ME",0,4,-0.25,N
+oes_g_n,Gᴼᴱˢₙ · Balanced change,"N = x, Z = y · G(x) = Ā(x+5/2) − Ā(x+½) · 8 ME",0,-3,0.25,N
+oes_g_n,Gᴼᴱˢₙ · Balanced change,"N = x, Z = y · G(x) = Ā(x+5/2) − Ā(x+½) · 8 ME",0,-2,-0.75,N
+oes_cd_n,CΔₙ · Transverse contrast,"N = x, Z = y · CΔ(x,y) = Δ³(x,y) − [Δ³(x,y−1)+Δ³(x,y+1)]/2 · 9 ME",0,-1,0.5,N
+oes_cd_n,CΔₙ · Transverse contrast,"N = x, Z = y · CΔ(x,y) = Δ³(x,y) − [Δ³(x,y−1)+Δ³(x,y+1)]/2 · 9 ME",0,0,-1,N
+oes_cd_n,CΔₙ · Transverse contrast,"N = x, Z = y · CΔ(x,y) = Δ³(x,y) − [Δ³(x,y−1)+Δ³(x,y+1)]/2 · 9 ME",0,1,0.5,N
+oes_cd_n,CΔₙ · Transverse contrast,"N = x, Z = y · CΔ(x,y) = Δ³(x,y) − [Δ³(x,y−1)+Δ³(x,y+1)]/2 · 9 ME",-1,-1,-0.25,N
+oes_cd_n,CΔₙ · Transverse contrast,"N = x, Z = y · CΔ(x,y) = Δ³(x,y) − [Δ³(x,y−1)+Δ³(x,y+1)]/2 · 9 ME",-1,0,0.5,N
+oes_cd_n,CΔₙ · Transverse contrast,"N = x, Z = y · CΔ(x,y) = Δ³(x,y) − [Δ³(x,y−1)+Δ³(x,y+1)]/2 · 9 ME",-1,1,-0.25,N
+oes_cd_n,CΔₙ · Transverse contrast,"N = x, Z = y · CΔ(x,y) = Δ³(x,y) − [Δ³(x,y−1)+Δ³(x,y+1)]/2 · 9 ME",1,-1,-0.25,N
+oes_cd_n,CΔₙ · Transverse contrast,"N = x, Z = y · CΔ(x,y) = Δ³(x,y) − [Δ³(x,y−1)+Δ³(x,y+1)]/2 · 9 ME",1,0,0.5,N
+oes_cd_n,CΔₙ · Transverse contrast,"N = x, Z = y · CΔ(x,y) = Δ³(x,y) − [Δ³(x,y−1)+Δ³(x,y+1)]/2 · 9 ME",1,1,-0.25,N
+oes_c_n,Cₙ · Contrast change,"N = x, Z = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",0,-3,-0.5,N
+oes_c_n,Cₙ · Contrast change,"N = x, Z = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",0,-2,1,N
+oes_c_n,Cₙ · Contrast change,"N = x, Z = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",0,0,-1,N
+oes_c_n,Cₙ · Contrast change,"N = x, Z = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",0,1,0.5,N
+oes_c_n,Cₙ · Contrast change,"N = x, Z = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",-1,-3,0.25,N
+oes_c_n,Cₙ · Contrast change,"N = x, Z = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",-1,-2,-0.5,N
+oes_c_n,Cₙ · Contrast change,"N = x, Z = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",-1,0,0.5,N
+oes_c_n,Cₙ · Contrast change,"N = x, Z = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",-1,1,-0.25,N
+oes_c_n,Cₙ · Contrast change,"N = x, Z = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",1,-3,0.25,N
+oes_c_n,Cₙ · Contrast change,"N = x, Z = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",1,-2,-0.5,N
+oes_c_n,Cₙ · Contrast change,"N = x, Z = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",1,0,0.5,N
+oes_c_n,Cₙ · Contrast change,"N = x, Z = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",1,1,-0.25,N
+oes_t_n,Tₙ · Endpoint change,"N = x, Z = y · T(x) = Δ³(x+2) − Δ³(x−2) = Rᴼᴱˢ(x) + Rᴼᴱˢ(x+2) · 6 ME",0,-3,-0.5,N
+oes_t_n,Tₙ · Endpoint change,"N = x, Z = y · T(x) = Δ³(x+2) − Δ³(x−2) = Rᴼᴱˢ(x) + Rᴼᴱˢ(x+2) · 6 ME",0,-2,1,N
+oes_t_n,Tₙ · Endpoint change,"N = x, Z = y · T(x) = Δ³(x+2) − Δ³(x−2) = Rᴼᴱˢ(x) + Rᴼᴱˢ(x+2) · 6 ME",0,1,0.5,N
+oes_t_n,Tₙ · Endpoint change,"N = x, Z = y · T(x) = Δ³(x+2) − Δ³(x−2) = Rᴼᴱˢ(x) + Rᴼᴱˢ(x+2) · 6 ME",0,-1,-0.5,N
+oes_t_n,Tₙ · Endpoint change,"N = x, Z = y · T(x) = Δ³(x+2) − Δ³(x−2) = Rᴼᴱˢ(x) + Rᴼᴱˢ(x+2) · 6 ME",0,2,-1,N
+oes_t_n,Tₙ · Endpoint change,"N = x, Z = y · T(x) = Δ³(x+2) − Δ³(x−2) = Rᴼᴱˢ(x) + Rᴼᴱˢ(x+2) · 6 ME",0,3,0.5,N
+oes_r_p,Rₚ · Midpoint residual,"Z = x, N = y · R(x) = S₂ₚ(x) − [S₂ₚ(x−1)+S₂ₚ(x+1)]/2 · 4 ME",-3,0,-0.5,none
+oes_r_p,Rₚ · Midpoint residual,"Z = x, N = y · R(x) = S₂ₚ(x) − [S₂ₚ(x−1)+S₂ₚ(x+1)]/2 · 4 ME",-2,0,1,none
+oes_r_p,Rₚ · Midpoint residual,"Z = x, N = y · R(x) = S₂ₚ(x) − [S₂ₚ(x−1)+S₂ₚ(x+1)]/2 · 4 ME",0,0,-1,none
+oes_r_p,Rₚ · Midpoint residual,"Z = x, N = y · R(x) = S₂ₚ(x) − [S₂ₚ(x−1)+S₂ₚ(x+1)]/2 · 4 ME",1,0,0.5,none
+oes_ro_p,Rᴼᴱˢₚ · OES increment,"Z = x, N = y · Rᴼᴱˢ(x) = (−1)ˣ R(x) = Δ³(x) − Δ³(x−2) · 4 ME",-3,0,-0.5,Z
+oes_ro_p,Rᴼᴱˢₚ · OES increment,"Z = x, N = y · Rᴼᴱˢ(x) = (−1)ˣ R(x) = Δ³(x) − Δ³(x−2) · 4 ME",-2,0,1,Z
+oes_ro_p,Rᴼᴱˢₚ · OES increment,"Z = x, N = y · Rᴼᴱˢ(x) = (−1)ˣ R(x) = Δ³(x) − Δ³(x−2) · 4 ME",0,0,-1,Z
+oes_ro_p,Rᴼᴱˢₚ · OES increment,"Z = x, N = y · Rᴼᴱˢ(x) = (−1)ˣ R(x) = Δ³(x) − Δ³(x−2) · 4 ME",1,0,0.5,Z
+oes_k_p,Kₚ · Shell curvature,"Z = x, N = y · K(x+½) = R(x) + R(x+1) · 6 ME",-3,0,-0.5,none
+oes_k_p,Kₚ · Shell curvature,"Z = x, N = y · K(x+½) = R(x) + R(x+1) · 6 ME",-2,0,0.5,none
+oes_k_p,Kₚ · Shell curvature,"Z = x, N = y · K(x+½) = R(x) + R(x+1) · 6 ME",0,0,-1,none
+oes_k_p,Kₚ · Shell curvature,"Z = x, N = y · K(x+½) = R(x) + R(x+1) · 6 ME",1,0,-0.5,none
+oes_k_p,Kₚ · Shell curvature,"Z = x, N = y · K(x+½) = R(x) + R(x+1) · 6 ME",-1,0,1,none
+oes_k_p,Kₚ · Shell curvature,"Z = x, N = y · K(x+½) = R(x) + R(x+1) · 6 ME",2,0,0.5,none
+oes_a_p,Āₚ · OES gradient,"Z = x, N = y · Ā(x+½) = [Rᴼᴱˢ(x)+Rᴼᴱˢ(x+1)]/2 · 6 ME",-3,0,-0.25,Z
+oes_a_p,Āₚ · OES gradient,"Z = x, N = y · Ā(x+½) = [Rᴼᴱˢ(x)+Rᴼᴱˢ(x+1)]/2 · 6 ME",-2,0,0.75,Z
+oes_a_p,Āₚ · OES gradient,"Z = x, N = y · Ā(x+½) = [Rᴼᴱˢ(x)+Rᴼᴱˢ(x+1)]/2 · 6 ME",0,0,-0.5,Z
+oes_a_p,Āₚ · OES gradient,"Z = x, N = y · Ā(x+½) = [Rᴼᴱˢ(x)+Rᴼᴱˢ(x+1)]/2 · 6 ME",1,0,0.75,Z
+oes_a_p,Āₚ · OES gradient,"Z = x, N = y · Ā(x+½) = [Rᴼᴱˢ(x)+Rᴼᴱˢ(x+1)]/2 · 6 ME",-1,0,-0.5,Z
+oes_a_p,Āₚ · OES gradient,"Z = x, N = y · Ā(x+½) = [Rᴼᴱˢ(x)+Rᴼᴱˢ(x+1)]/2 · 6 ME",2,0,-0.25,Z
+oes_g_p,Gᴼᴱˢₚ · Balanced change,"Z = x, N = y · G(x) = Ā(x+5/2) − Ā(x+½) · 8 ME",-1,0,0.25,Z
+oes_g_p,Gᴼᴱˢₚ · Balanced change,"Z = x, N = y · G(x) = Ā(x+5/2) − Ā(x+½) · 8 ME",0,0,1.25,Z
+oes_g_p,Gᴼᴱˢₚ · Balanced change,"Z = x, N = y · G(x) = Ā(x+5/2) − Ā(x+½) · 8 ME",2,0,-0.25,Z
+oes_g_p,Gᴼᴱˢₚ · Balanced change,"Z = x, N = y · G(x) = Ā(x+5/2) − Ā(x+½) · 8 ME",3,0,0.75,Z
+oes_g_p,Gᴼᴱˢₚ · Balanced change,"Z = x, N = y · G(x) = Ā(x+5/2) − Ā(x+½) · 8 ME",1,0,-1.25,Z
+oes_g_p,Gᴼᴱˢₚ · Balanced change,"Z = x, N = y · G(x) = Ā(x+5/2) − Ā(x+½) · 8 ME",4,0,-0.25,Z
+oes_g_p,Gᴼᴱˢₚ · Balanced change,"Z = x, N = y · G(x) = Ā(x+5/2) − Ā(x+½) · 8 ME",-3,0,0.25,Z
+oes_g_p,Gᴼᴱˢₚ · Balanced change,"Z = x, N = y · G(x) = Ā(x+5/2) − Ā(x+½) · 8 ME",-2,0,-0.75,Z
+oes_cd_p,CΔₚ · Transverse contrast,"Z = x, N = y · CΔ(x,y) = Δ³(x,y) − [Δ³(x,y−1)+Δ³(x,y+1)]/2 · 9 ME",-1,0,0.5,Z
+oes_cd_p,CΔₚ · Transverse contrast,"Z = x, N = y · CΔ(x,y) = Δ³(x,y) − [Δ³(x,y−1)+Δ³(x,y+1)]/2 · 9 ME",0,0,-1,Z
+oes_cd_p,CΔₚ · Transverse contrast,"Z = x, N = y · CΔ(x,y) = Δ³(x,y) − [Δ³(x,y−1)+Δ³(x,y+1)]/2 · 9 ME",1,0,0.5,Z
+oes_cd_p,CΔₚ · Transverse contrast,"Z = x, N = y · CΔ(x,y) = Δ³(x,y) − [Δ³(x,y−1)+Δ³(x,y+1)]/2 · 9 ME",-1,-1,-0.25,Z
+oes_cd_p,CΔₚ · Transverse contrast,"Z = x, N = y · CΔ(x,y) = Δ³(x,y) − [Δ³(x,y−1)+Δ³(x,y+1)]/2 · 9 ME",0,-1,0.5,Z
+oes_cd_p,CΔₚ · Transverse contrast,"Z = x, N = y · CΔ(x,y) = Δ³(x,y) − [Δ³(x,y−1)+Δ³(x,y+1)]/2 · 9 ME",1,-1,-0.25,Z
+oes_cd_p,CΔₚ · Transverse contrast,"Z = x, N = y · CΔ(x,y) = Δ³(x,y) − [Δ³(x,y−1)+Δ³(x,y+1)]/2 · 9 ME",-1,1,-0.25,Z
+oes_cd_p,CΔₚ · Transverse contrast,"Z = x, N = y · CΔ(x,y) = Δ³(x,y) − [Δ³(x,y−1)+Δ³(x,y+1)]/2 · 9 ME",0,1,0.5,Z
+oes_cd_p,CΔₚ · Transverse contrast,"Z = x, N = y · CΔ(x,y) = Δ³(x,y) − [Δ³(x,y−1)+Δ³(x,y+1)]/2 · 9 ME",1,1,-0.25,Z
+oes_c_p,Cₚ · Contrast change,"Z = x, N = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",-3,0,-0.5,Z
+oes_c_p,Cₚ · Contrast change,"Z = x, N = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",-2,0,1,Z
+oes_c_p,Cₚ · Contrast change,"Z = x, N = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",0,0,-1,Z
+oes_c_p,Cₚ · Contrast change,"Z = x, N = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",1,0,0.5,Z
+oes_c_p,Cₚ · Contrast change,"Z = x, N = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",-3,-1,0.25,Z
+oes_c_p,Cₚ · Contrast change,"Z = x, N = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",-2,-1,-0.5,Z
+oes_c_p,Cₚ · Contrast change,"Z = x, N = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",0,-1,0.5,Z
+oes_c_p,Cₚ · Contrast change,"Z = x, N = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",1,-1,-0.25,Z
+oes_c_p,Cₚ · Contrast change,"Z = x, N = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",-3,1,0.25,Z
+oes_c_p,Cₚ · Contrast change,"Z = x, N = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",-2,1,-0.5,Z
+oes_c_p,Cₚ · Contrast change,"Z = x, N = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",0,1,0.5,Z
+oes_c_p,Cₚ · Contrast change,"Z = x, N = y · C(x,y) = CΔ(x,y) − CΔ(x−2,y) · 12 ME",1,1,-0.25,Z
+oes_t_p,Tₚ · Endpoint change,"Z = x, N = y · T(x) = Δ³(x+2) − Δ³(x−2) = Rᴼᴱˢ(x) + Rᴼᴱˢ(x+2) · 6 ME",-3,0,-0.5,Z
+oes_t_p,Tₚ · Endpoint change,"Z = x, N = y · T(x) = Δ³(x+2) − Δ³(x−2) = Rᴼᴱˢ(x) + Rᴼᴱˢ(x+2) · 6 ME",-2,0,1,Z
+oes_t_p,Tₚ · Endpoint change,"Z = x, N = y · T(x) = Δ³(x+2) − Δ³(x−2) = Rᴼᴱˢ(x) + Rᴼᴱˢ(x+2) · 6 ME",1,0,0.5,Z
+oes_t_p,Tₚ · Endpoint change,"Z = x, N = y · T(x) = Δ³(x+2) − Δ³(x−2) = Rᴼᴱˢ(x) + Rᴼᴱˢ(x+2) · 6 ME",-1,0,-0.5,Z
+oes_t_p,Tₚ · Endpoint change,"Z = x, N = y · T(x) = Δ³(x+2) − Δ³(x−2) = Rᴼᴱˢ(x) + Rᴼᴱˢ(x+2) · 6 ME",2,0,-1,Z
+oes_t_p,Tₚ · Endpoint change,"Z = x, N = y · T(x) = Δ³(x+2) − Δ³(x−2) = Rᴼᴱˢ(x) + Rᴼᴱˢ(x+2) · 6 ME",3,0,0.5,Z

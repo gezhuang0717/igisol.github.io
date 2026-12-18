@@ -21,6 +21,52 @@
     RN_OES:{kind:'third',label:'(−1)ᴺ R(N) · Odd–even staggering',formula:'(−1)ᴺ × [S₂ₙ(Z,N) − ½(S₂ₙ(Z,N−1) + S₂ₙ(Z,N+1))]',terms:curvature,neutronParity:true},
     Gsym:{kind:'fourth',formula:'½[2δ₂ₙ(Z,N) − δ₂ₙ(Z,N−2) − δ₂ₙ(Z,N+2)]',terms:[[0,-4,-.5],[0,-2,2],[0,0,-3],[0,2,2],[0,4,-.5]]},
   };
+  // OES V4.3. Rows are [offset along chain, transverse offset, weight].
+  // Factor the parity of the anchor out of each parity-dependent stencil.
+  function merge(...pieces){
+    const rows=new Map();
+    for(const [terms,scale,dx=0,dy=0] of pieces)for(const [x,y,w] of terms){
+      const key=[x+dx,y+dy].join(',');
+      rows.set(key,[x+dx,y+dy,(rows.get(key)?.[2]||0)+scale*w]);
+    }
+    return [...rows.values()].filter(r=>r[2]!==0);
+  }
+  const r=curvature.map(([y,x,w])=>[x,y,w]);
+  const d=[[-1,0,.5],[0,0,-1],[1,0,.5]];
+  const cross=t=>merge([t,1],[t,-.5,0,-1],[t,-.5,0,1]);
+  const avg=merge([r,.5],[r,-.5,1]);
+  const paper={};
+  for(const [axis,sub,other] of [['N','ₙ','Z'],['Z','ₚ','N']]){
+    const n=axis==='N', suffix=n?'n':'p';
+    function add(id,label,description,formula,rows,parity=true){
+      const key='oes_'+id+'_'+suffix;
+      paper[key]={kind:'oes',axis,label:label+sub+' · '+description,
+        formula:axis+' = x, '+other+' = y · '+formula+' · '+rows.length+' ME',
+        terms:rows.map(([x,y,w])=>n?[y,x,w]:[x,y,w]),
+        neutronParity:n&&parity,protonParity:!n&&parity};
+    }
+    add('r','R','Midpoint residual','R(x) = S₂'+sub+'(x) − [S₂'+sub+'(x−1)+S₂'+sub+'(x+1)]/2',r,false);
+    add('ro','Rᴼᴱˢ','OES increment','Rᴼᴱˢ(x) = (−1)ˣ R(x) = Δ³(x) − Δ³(x−2)',r);
+    add('k','K','Shell curvature','K(x+½) = R(x) + R(x+1)',merge([r,1],[r,1,1]),false);
+    add('a','Ā','OES gradient','Ā(x+½) = [Rᴼᴱˢ(x)+Rᴼᴱˢ(x+1)]/2',avg);
+    add('g','Gᴼᴱˢ','Balanced change','G(x) = Ā(x+5/2) − Ā(x+½)',merge([avg,1,2],[avg,-1]));
+    add('cd','CΔ','Transverse contrast','CΔ(x,y) = Δ³(x,y) − [Δ³(x,y−1)+Δ³(x,y+1)]/2',cross(d));
+    add('c','C','Contrast change','C(x,y) = CΔ(x,y) − CΔ(x−2,y)',cross(r));
+    add('t','T','Endpoint change','T(x) = Δ³(x+2) − Δ³(x−2) = Rᴼᴱˢ(x) + Rᴼᴱˢ(x+2)',merge([r,1],[r,1,2]));
+  }
+  Object.assign(filters,paper);
+  function evaluatePaper(name,Z,N,get){
+    const f=paper[name];
+    if(!f)throw Error('Unknown OES observable');
+    const sign=(f.neutronParity?N:f.protonParity?Z:0)%2?-1:1;
+    const value=P.combine(...f.terms.map(([z,n,w])=>[w*sign,get(Z+z,N+n)]));
+    if(!value)return null;
+    const terms=Object.values(value.terms);
+    const errors=terms.map(t=>Math.abs(t.c)*t.e);
+    const known=terms.length>0&&terms.every(t=>Number.isFinite(t.e)&&t.e>=0);
+    return {...value,diagonal:known?Math.hypot(...errors):null,
+      bound:known?errors.reduce((a,b)=>a+b,0):null};
+  }
   function create(getter, constants, beta=()=>null, evaluated=null) {
     const comb=P.combine, memo=new Map();
   function derive(Z, N, s = "ame") {
@@ -59,6 +105,14 @@
     out.d5p = P.pairingIndicator(get, Z, N, "Z", 5);
     out.d2p = comb([1, get(Z - 2, N)], [-2, m], [1, get(Z + 2, N)]);   /* δ2p = S2p(Z) − S2p(Z+2) */
     for(const [name,{terms,neutronParity}] of Object.entries(filters)){
+      if(paper[name]){
+        let cached;
+        Object.defineProperty(out,name,{enumerable:true,get(){
+          if(cached===undefined)cached=evaluatePaper(name,Z,N,get);
+          return cached;
+        }});
+        continue;
+      }
       if(terms===curvature&&!Number.isFinite(get(Z,N-1)?.v)){out[name]=null;continue;}
       const sign=neutronParity && N%2!==0 ? -1 : 1;
       out[name]=comb(...terms.map(([dz,dn,c])=>[sign*c,get(Z+dz,N+dn)]));
@@ -114,7 +168,7 @@
     const next=samples.find(([index])=>index===last+1);
     return next&&Number.isFinite(next[1])&&next[1]<=0?last:null;
   }
-  const api={create,quantities,changes,dripBoundary,filters};
+  const api={paper,evaluatePaper,create,quantities,changes,dripBoundary,filters};
   host.ZGMassSurface=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

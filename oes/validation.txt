@@ -1,0 +1,12 @@
+{
+  four: 2151,
+  five: 2141,
+  endpoints: 60,
+  checks: 6126,
+  max: 2.9103830456733704e-11
+}
+60 endpoints and synthetic covariance checks passed
+17 choices, cancelled custom sum, 8 presets OK
+SHELL_MATRIX {"inputRows":3723,"combinations":10164,"ready":9972,"no_data":124,"unsupported_geometry_fold":56,"scatter_fallback":12}
+ℹ pass 24
+ℹ fail 0
