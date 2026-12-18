@@ -409,7 +409,7 @@ function shellGallery(){
  const usePolicy=mk('input',{type:'checkbox','aria-label':'Apply draft closure policy'});usePolicy.checked=true;const policyLabel=mk('label',{text:'Apply draft closure policy with new plot '});policyLabel.append(usePolicy);commands.append(policyLabel);
  const draftStatus=mk('p',{class:'zg-small','data-shell-draft-status':'',role:'status'});box.append(draftStatus);
  const currentStatus=mk('p',{class:'zg-small','data-shell-current-status':'',role:'status'});box.append(currentStatus);
- const go=mk('button',{type:'button',class:'zg-btn',text:words('Plot example in main Studio','在主工作台绘图'),'data-shell-recipe-action':'plot'});commands.append(go);box.append(note);
+ const go=mk('button',{type:'button',class:'zg-btn',text:words('Plot example in main Studio','在主工作台绘图'),'data-shell-recipe-action':'plot'});box.append(note);
  const out=row(words('5. Save / load draft setup (does not change plot)','5. 保存／加载草稿（不改变图）'));
  const outputs=row(words('6. Export current rendered plot or reload a session','6. 导出当前图或加载会话'));
  const report=mk('p',{'aria-live':'polite',class:'zg-small',text:'Setup = editable draft gate and policy. Current plot exports = rendered data/figure. Complete session = final view and settings. Portable session embeds source tables for reloading in Studio.'});box.append(report);
@@ -468,7 +468,7 @@ function shellGallery(){
   go.disabled=true;coverage.textContent='Reading source data without changing the existing plot…';
   try{const d=draft();await preflight(d);note.textContent='Preview complete. No policy, gate, or figure was changed.';}catch(e){coverage.textContent=e.message;}finally{go.disabled=false;}
  });
- commands.insertBefore(previewCoverageButton,go);
+ commands.append(go);
  cmd('show-main',words('Go to main plot','转到主图'),commands,jump);
  cmd('policy-read','Copy currently applied shell policy',commands,()=>{draftPolicy=existingPolicy();autoCandidate=null;explain();note.textContent='Current policy copied; draft is now up to date.';});
  cmd('policy-add','Stage this closure in draft policy',commands,()=>{usePolicy.checked=true;const {a,c}=current();draftPolicy={...draftPolicy,[a]:[...new Set([...draftPolicy[a],c])].sort((x,y)=>x-y)};autoCandidate=null;explain();note.textContent='Candidate staged, not applied. Building a view applies the displayed policy.';});
@@ -2440,7 +2440,7 @@ const reaction=root.querySelector('[data-nc-reaction-status]');if(reaction)new M
    const b=mk('button',{type:'button',class:'zg-btn zg-btn-ghost','data-studio-workflow-step':id,text:label});
    b.onclick=()=>goTo(target);workflowNav.append(b);
  }
- quick.prepend(workflowNav);
+ quick.insertBefore(workflowNav,quick.firstChild);
 
 
  // Preview is independent of the currently applied table; it is never used
