@@ -85,3 +85,25 @@ test('Bilingual OES definitions and shell-gap half-difference on both axes',()=>
    assert.ok(checks>1500);console.log('K identity',axis,checks);
  }
 });
+
+test('One entry per OES quantity, localized names and independent input counts',()=>{
+ const vm=require('node:vm');
+ for(const lang of ['en','zh-Hans','de','fi','ja','fr']){
+  const ctx={document:{documentElement:{lang}}};
+  vm.runInNewContext(fs.readFileSync('static/js/mass-surface.js','utf8'),ctx);
+  const surface=ctx.ZGMassSurface;
+  const html=surface.popup({},null,P,'oes_r_n');
+  assert.equal((html.match(/data-filter=/g)||[]).length,16);
+  assert.equal((html.match(/ open/g)||[]).length,1);
+  assert.doesNotMatch(html,/Midpoint residual|\d+ ME\b|\(x|\(y/);
+  if(lang==='en')assert.doesNotMatch(html,/[一-龥]/);
+  if(lang!=='en')assert.doesNotMatch(html,/Two-neutron|Missing input|Mass excesses used/);
+  for(const [id,f] of Object.entries(surface.paper)){
+   assert.equal(html.split('data-filter="'+id+'"').length,2);
+   assert.ok(f.formula.startsWith(f.symbol+'('),id);
+   assert.ok(f.inputs.endsWith(' '+f.terms.length));
+   assert.deepEqual(JSON.parse(JSON.stringify(f.terms)),S.paper[id].terms);
+  }
+  assert.equal(surface.filters.RN.formula,surface.paper.oes_r_n.formula);
+ }
+});

@@ -534,7 +534,7 @@
   };
   for(const [name,q]of Object.entries(reactionDefinitions))MODES[name]={label:q.label,v:r=>mv(D(r)[name]),lo:-40,hi:40,u:'MeV',div:true};
   const extraFilters=window.ZGMassSurface.filters;
-  const filterLabel=(name,f)=>name==='RN'?'R(N) · '+({zh:'双中子分离能残差（五质量）',fi:'S₂ₙ:n paikallinen kaarevuus',de:'Lokale Krümmung von S₂ₙ',ja:'S₂ₙ の局所曲率',fr:'Courbure locale de S₂ₙ'}[precisionLanguage]||'Two-neutron separation-energy residual (five-mass check)'):name==='RN_OES'?'(−1)ᴺ R(N) · '+({zh:'同奇偶性奇偶交错增量（五质量）',fi:'Parillisuusvaihtelu',de:'Gerade-Ungerade-Effekt',ja:'奇偶効果',fr:'Alternance pair-impair'}[precisionLanguage]||'Same-parity OES increment (five-mass check)'):f.label||name+' · '+T['mf_'+f.kind];
+  const filterLabel=(name,f)=>f.label||name+' · '+T['mf_'+f.kind];
   for(const [name,f]of Object.entries(extraFilters))MODES[name]={label:filterLabel(name,f),v:r=>mv(D(r)[name]),lo:-3,hi:3,u:'MeV',div:true};
   const FILTERS = {
     all: [T.fl_all, () => true], missing: [T.fl_missing,r=>r[3]==null], unknown_unc: [T.fl_unknown_unc,r=>r[4]==null], known_unc: [T.fl_known_unc,r=>r[3]!=null&&r[4]!=null], state_hash: [T.fl_state_hash,r=>catalog && (catalog.groups.get(r[2].toLowerCase()+(r[0]+r[1]))||[]).some(s=>s.excitation.value_extrapolated)], meas: [T.fl_meas, r => r[3] != null && !r[5]], extr: [T.fl_extr, r => !!r[5]],
@@ -1518,13 +1518,9 @@
       <tr><th colspan="2">${cardT.derived}</th></tr>
       ${row("B/A", typeof displayCardValue==='function'?displayCardValue(r,'bea',fv(d.BEA,4,1000," MeV/nucleon"),-3," MeV/nucleon"):fv(d.BEA,4,1000," MeV/nucleon"))}${row("Sₙ", fv(d.sn))}${row("S₂ₙ", fv(d.s2n))}${row("Sₚ", fv(d.sp))}${row("S₂ₚ", fv(d.s2p))}
       ${row("Q(β⁻)", typeof displayCardValue==='function'?displayCardValue(r,'qbm',fv(d.qbm),-3," MeV"):fv(d.qbm))}${row("Q(EC)", typeof displayCardValue==='function'?displayCardValue(r,'qec',fv(d.qec),-3," MeV"):fv(d.qec))}${row("Q(α)", fv(d.qa))}${row("δ₂ₙ", fv(d.d2n))}
-      ${window.ZGMassSurface?.paper?.[mode]?row(escape(extraFilters[mode].label),fv(d[mode])+(d[mode]?.bound!=null?'<br>σ diag / bound (keV) · '+d[mode].diagonal+' / '+d[mode].bound:'')):''}
+      ${window.ZGMassSurface?.paper?.[mode]?row(escape(extraFilters[mode].label),fv(d[mode])+(d[mode]?.bound!=null?'<br>'+window.ZGMassSurface.words[6]+' / '+window.ZGMassSurface.words[7]+' (keV) · '+d[mode].diagonal+' / '+d[mode].bound:'')):''}
       ${row('<i>R</i><sub>N</sub>',fv(d.RN))}${row('<i>R</i><sub>N</sub><sup>OES</sup> = (−1)<sup>N</sup><i>R</i><sub>N</sub>',fv(d.RN_OES))}
-      ${typeof window!=='undefined'&&window.ZGMassSurface?.paper?'<tr><td colspan="2"><details class="oes-all"><summary>OES · 16 values / 全部数值 · keV</summary><div style="max-height:42vh;overflow:auto;overflow-wrap:anywhere">'+Object.entries(window.ZGMassSurface.paper).map(([id,f])=>{
-        const item=d[id],coverage=window.ZGPhysics.covarianceCoverage(item);
-        const info=item?item.v.toFixed(6)+(item.est?' #':'')+'<br>σ = '+(item.e??'—')+' · σ diag = '+(item.diagonal??'—')+' · bound = '+(item.bound??'—')+'<br>'+item.uncertainty_model+' · AMDC '+(coverage.active?coverage.covered+'/'+coverage.total:'off'):'— (missing input)';
-        return '<p><b>'+f.label+'</b><br>'+f.formula+'<br>'+f.explanation+'<br>'+info+(dm?.[id]?'<br>Model = '+dm[id].v+' keV':'')+'</p>';
-      }).join('')+'</div></details></td></tr>':''}
+      ${typeof window!=='undefined'&&window.ZGMassSurface?.paper?'<tr><td colspan="2">'+window.ZGMassSurface.popup(d,dm,window.ZGPhysics,mode)+'</td></tr>':''}
       ${row("Δₙ⁽³⁾ · Δₚ⁽³⁾", fv(d.d3n) + "<br>" + fv(d.d3p))}${row("δV<sub>pn</sub>", fv(d.vpn))}${row(T.wig, fv(d.wig))}
       ${dm ? `<tr class="nc-mrow"><th colspan="2">${MOD[src].name} · ${cardT.ground}</th></tr>${row(T.me, dm.me ? (dm.me.v / 1000).toFixed(3) + " MeV" : "—")}${row("ME(AME) − ME(" + T.model_short + ")", d.me && dm.me ? ((d.me.v - dm.me.v) / 1000).toFixed(3) + " MeV" : "—")}${row("Sₙ · S₂ₙ", fv(dm.sn, 3).replace(/ ± 0\.000/, "") + " · " + fv(dm.s2n, 3).replace(/ ± 0\.000/, ""))}${row("Sₚ · S₂ₚ", fv(dm.sp, 3).replace(/ ± 0\.000/, "") + " · " + fv(dm.s2p, 3).replace(/ ± 0\.000/, ""))}${row('<i>R</i><sub>N</sub>',fv(dm.RN))}${row('<i>R</i><sub>N</sub><sup>OES</sup>',fv(dm.RN_OES))}${row("β₂", dm.beta2 ? (dm.beta2.v / 1000).toFixed(3) : "—")}` : ""}
       <tr class="nc-chan-row"><th colspan="2">${T.ch_title}</th></tr><tr><td colspan="2"><ul class="nc-chan" aria-label="${escape(T.ch_title)}">${channelItems(d)}</ul><p class="zg-small zg-muted">${T.ch_help}</p></td></tr>
@@ -1757,7 +1753,7 @@
   root.querySelector('.nc-filter-definitions').innerHTML='<table><thead><tr><th>'+escape(T.pq)+'</th><th>'+escape(T.mf_formula)+'</th><th>'+escape(T.mf_neighbours)+'</th></tr></thead><tbody>'+Object.entries(formulaDefinitions).map(([name,f])=>'<tr><th>'+(name==='RN'?'<i>R</i><sub>N</sub>':name==='RN_OES'?'<i>R</i><sub>N</sub><sup>OES</sup>':escape(f.label||filterLabel(name,f)))+'</th><td>'+escape(f.formula)+(f.explanation?'<br>'+escape(f.explanation):'')+'</td><td>'+escape(offsets(f))+'</td></tr>').join('')+'</tbody></table>';
   function filterFormula(){
     const f=formulaDefinitions[pq.value],box=root.querySelector('.nc-filter-formula');box.hidden=!f;
-    box.textContent=f?(f.label||(curvature(pq.value)?PQ[pq.value][0]:pq.value))+' · '+f.formula+(f.explanation?' · '+f.explanation:'')+' · '+T.mf_neighbours+': '+offsets(f):'';
+    box.style.whiteSpace='pre-line';box.textContent=f?.kind==='oes'?[f.formula,f.explanation,f.inputs,T.mf_neighbours+' · '+offsets(f)].join('\n'):f?(f.label||(curvature(pq.value)?PQ[pq.value][0]:pq.value))+' · '+f.formula+(f.explanation?' · '+f.explanation:'')+' · '+T.mf_neighbours+': '+offsets(f):'';
   }
   const shellX=document.createElement('select');
   shellX.setAttribute('aria-label','Chain X coordinate');
@@ -2724,10 +2720,12 @@
   oesHint.className='zg-small';oesHint.setAttribute('role','status');
   oesHint.style.overflowWrap='anywhere';
   (sel.closest('label')||sel).after(oesHint);
+  const ow=window.ZGMassSurface.words;
+  oesHint.style.whiteSpace='pre-line';
   function showOES(key){
     const f=window.ZGMassSurface.paper[key];
     oesHint.hidden=!f;
-    oesHint.textContent=f?f.label+' · '+f.formula+' · '+f.explanation+' · '+(precisionLanguage==='zh'?'图示整数为锚点。误差传播使用合并后的质量系数。':'Integer cells mark anchors. Uncertainties use combined mass weights.')+' σ² = wᵀΣw':'';
+    oesHint.textContent=f?[f.formula,f.explanation,f.inputs+' · σ² = wᵀΣw'].join('\n'):'';
   }
   for(const el of [sel,pq]){el.style.maxWidth="100%";el.style.minWidth="0"}
   for(const el of [sel,pq])for(const opt of el.options){
@@ -2739,10 +2737,10 @@
   const covInput=document.createElement('input');
   covInput.type='checkbox';covInput.disabled=true;covInput.name='nc-amdc-covariance';
   const covNote=document.createElement('small');covNote.setAttribute('role','status');
-  covWrap.append(covInput,' AMDC covariance / 协方差 ',covNote);
+  covWrap.append(covInput,' '+ow[10]+' ',covNote);
   oesHint.after(covWrap);
   function refreshCovNote(){
-    covNote.textContent=covInput.disabled?'Unavailable · diagonal':' · '+(covInput.checked?'Covered masses only':'Independent inputs')+' · published reaction errors unchanged';
+    covNote.textContent=(covInput.disabled?ow[11]+' · '+ow[13]:covInput.checked?ow[12]:ow[13])+' · '+ow[16];
   }
   covInput.onchange=()=>{
     const active=P.setCovarianceEnabled(covInput.checked);
@@ -2753,7 +2751,7 @@
     root.querySelector('[data-studio-action="refresh"]')?.click();
   };
   const oesLab=document.createElement('a');
-  oesLab.href=new URL('../oes/',new URL(root.dataset.ame,document.baseURI)).href;
+  oesLab.href=new URL(precisionLanguage==='zh'?'../oes/?lang=zh':'../oes/',new URL(root.dataset.ame,document.baseURI)).href;
   oesLab.textContent='OES · AME2026 · σ / CSV / SVG';
   oesLab.target='_blank';oesLab.rel='noopener';
   oesHint.after(oesLab);

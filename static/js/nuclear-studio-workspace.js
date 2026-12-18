@@ -399,7 +399,7 @@ function tablePage(t,flags,{query='',usedOnly=false,page=0,pageSize=25}={}){
 // Recompute on the active chart edition rather than shipping a fixed table.
 const liveCurvature=Object.freeze({
  ...Object.fromEntries(Object.entries(S.paper).map(([z,f])=>[z,{z,label:f.label}])) ,
- RN:{z:'RN',label:'R(N) · S₂ₙ'},RN_OES:{z:'RN_OES',label:'(−1)ᴺ R(N)'}
+ RN:{z:'RN',label:S.filters.RN.label},RN_OES:{z:'RN_OES',label:S.filters.RN_OES.label}
 });
 return Object.freeze({liveCurvature,inputExamples,normalizeInput,decodeInputText,zipDirectory,zipPart,readWorkbook,readInputFile,chartInputColumns,chartInputDataset,sourceRowIdentity,cohortFlags,sourceTable,tablePage,compatibleInputColumns,draftContext,quantities,unit,qValue,table,parse,validate,edit,annotate,markEdits,compareOriginal,snapshot,massInputs,upsertMassDraft,massSurface,compareAME});
 });

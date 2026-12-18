@@ -216,7 +216,7 @@ def feature_inventory(browser):
                 page.locator("#conpt-tab-chart").click()
             page.wait_for_function("document.querySelector('[data-nuclide-chart]')?.dataset.chartReady==='true'",timeout=120000)
             assert chart.locator('.oes-guide details').count()==16
-            assert '如何选择质量滤波器' in chart.locator('.oes-guide > summary').text_content()
+            assert chart.locator('.oes-guide > summary').text_content()=={'en':'Choosing a filter','zh':'如何选择质量滤波器','fi':'Suodattimen valinta','fr':'Choisir un filtre','ja':'フィルターの選び方','de':'Filter auswählen'}[code]
             for control in ['nc-colour','nc-pq']:
                 options=chart.locator(f'select[name="{control}"] option[value^="oes_"]')
                 assert options.count()==16 and all(options.evaluate_all("os=>os.map(o=>o.title.length>8)")),route
@@ -232,7 +232,7 @@ def feature_inventory(browser):
                     for k in ['n','p']:
                         lab.select_option('#q','oes_k_'+k)
                         assert 'Shell-gap half-difference' in lab.inner_text('#formula')
-                        assert ('双中子壳隙半差' if k=='n' else '双质子壳隙半差') in lab.inner_text('#formula')
+                        assert '壳隙' not in lab.inner_text('#formula') and ' ME' not in lab.inner_text('#formula')
                     lab.select_option('#q','oes_t_n')
                     lab.fill('#z','50')
                     lab.fill('#n','66')
