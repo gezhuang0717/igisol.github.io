@@ -21,7 +21,7 @@ import re
 import stat
 import tempfile
 import time
-from urllib.parse import urljoin, urlsplit, unquote
+from urllib.parse import urljoin, urlsplit, unquote, parse_qs
 from urllib.request import Request, urlopen
 
 JYU_BASE = "https://users.jyu.fi/~zgexy/"
@@ -522,6 +522,49 @@ def check_shared(root,deps):
             if rel.rstrip("/").endswith("lab-panel") and not (p/"index.html").is_file():raise ValueError("Missing shared popup page")
         elif not p.is_file():raise ValueError("Missing shared file: "+rel)
 
+def canonical_script_urls(sources, lang):
+    """The standalone page must reference the very same scripts as its source pages."""
+    lab, games, _ = source_pages(lang)
+    result = []
+    for rel, names in ((lab, CHART_JS), (games, PT_JS)):
+        doc = Extract(sources[rel].decode("utf-8-sig"))
+        for name in names:
+            if name in doc.scripts:
+                result.append(attr_url(doc.scripts[name]["src"], rel))
+    return result
+
+def validate_shared_revisions(root, sources):
+    """Detect an HTML/asset skew before changing *any* of the six mirrors."""
+    checked = {}
+    for lang in LANGS:
+        for url in canonical_script_urls(sources, lang):
+            rel = shared_path(url)
+            version = parse_qs(urlsplit(url).query).get("v", [""])[0]
+            if rel and re.fullmatch(r"[a-fA-F0-9]{64}", version):
+                if rel not in checked:
+                    checked[rel] = sha(decoded(path_under(root, rel).read_bytes()))
+                if checked[rel] != version.lower():
+                    raise ValueError("Source HTML/script hash mismatch: "+rel+" ("+lang+")")
+    print("Validated content-hashed shared scripts:",len(checked),flush=True)
+
+def assert_current_mirror(old, sources):
+    for lang in LANGS:
+        name = page_name(lang)
+        if old.get(name) is None:
+            raise ValueError("Missing mirror: "+name)
+        page = html.unescape(decoded(old[name]).decode("utf-8-sig"))
+        missing = [url for url in canonical_script_urls(sources, lang) if url not in page]
+        if missing:
+            raise ValueError("Mirror is stale: "+name+"; "+str(len(missing))+
+                             " shared script URL(s) differ. Run --preview then --apply.")
+    print("All six mirror script references match their Lab/Games sources",flush=True)
+
+def mirror_storage(original, page):
+    """Retain the existing gzip/plain storage policy on the JYU server."""
+    if original is not None and decoded(original) == page:
+        return original
+    return gzip.compress(page,compresslevel=9,mtime=0) if original and original.startswith(b"\x1f\x8b") else page
+
 def disk_sources(root):
     sources={}
     for rel in ALL_SOURCES:
@@ -639,14 +682,17 @@ def main():
     destinations={page_name(k):path_under(root,FOLDER+"/"+page_name(k)) for k in LANGS}
     old={name:p.read_bytes() if p.exists() else None for name,p in destinations.items()}
     for name,data in old.items():
-        if data is not None and MARKER.encode() not in data:
+        if data is not None and MARKER.encode() not in decoded(data):
             raise ValueError("Existing unrelated file will not be overwritten: "+name)
-    if a.verify:
-        if any(b is None for b in old.values()):raise ValueError("One or more language pages have not been installed")
-        verify_public(old);print("VERIFIED; no files written");return
     sources=disk_sources(root)
     pages,deps=build_all(sources)
     check_shared(root,deps)
+    validate_shared_revisions(root,sources)
+    if a.verify:
+        assert_current_mirror(old,sources)
+        verify_public({n:decoded(b) for n,b in old.items()});print("VERIFIED; no files written");return
+    plain_pages=pages
+    pages={n:mirror_storage(old[n],b) for n,b in plain_pages.items()}
     for name,data in pages.items():
         print("Output:",destinations[name],"bytes:",len(data),"SHA-256:",sha(data))
     print("Shared existing files/directories:",len(deps))
@@ -666,7 +712,7 @@ def main():
             raise ValueError("Destination changed concurrently")
         changed=[name for name in pages if pages[name]!=old[name]]
         if not changed:
-            verify_public(pages);print("UNCHANGED AND VERIFIED");return
+            assert_current_mirror(pages,sources);verify_public(plain_pages);print("UNCHANGED AND VERIFIED");return
         if any(old[n] is not None for n in changed):
             backup=Path(tempfile.mkdtemp(prefix="conpt-backup-",dir=home))
             for n in changed:
@@ -686,7 +732,8 @@ def main():
                     raise ValueError("Concurrent destination change: "+n)
                 atomic(destinations[n],pages[n]);attempted.append(n)
                 if destinations[n].read_bytes()!=pages[n]:raise ValueError("Disk readback failed: "+n)
-            verify_public(pages)
+            assert_current_mirror(pages,sources)
+            verify_public(plain_pages)
             if disk_sources(root)!=sources:raise ValueError("Source changed concurrently")
         except BaseException:
             for n in reversed(attempted):
@@ -704,3 +751,4 @@ def main():
 if __name__=="__main__":
     try:main()
     except Exception as e:raise SystemExit("STOPPED: "+str(e))
+

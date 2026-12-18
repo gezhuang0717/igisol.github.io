@@ -1,0 +1,318 @@
+{
+  "repository": "gezhuang0717/OES_202612",
+  "commit": "fb5933dac1c6a4b63df72ad3fed575eb0531ca2c",
+  "files": [
+    {
+      "source": "Literature/EN/figures/LD_cov.pdf",
+      "website": "static/oes/manuscript/EN/figures/LD_cov.pdf",
+      "git_blob": "13d5c8d64aa2e6b88121da753b23b8b51eeb0705",
+      "bytes": 28679
+    },
+    {
+      "source": "Literature/EN/figures/LD_cov.png",
+      "website": "static/oes/manuscript/EN/figures/LD_cov.png",
+      "git_blob": "3ef03c198e9bd3ef959820441e2fff141a7a597d",
+      "bytes": 139436
+    },
+    {
+      "source": "Literature/EN/figures/endpoint.pdf",
+      "website": "static/oes/manuscript/EN/figures/endpoint.pdf",
+      "git_blob": "f53e47d11ea9be70f0cc2ba106053bf2fab7cea8",
+      "bytes": 25828
+    },
+    {
+      "source": "Literature/EN/figures/endpoint.png",
+      "website": "static/oes/manuscript/EN/figures/endpoint.png",
+      "git_blob": "149e618b507e009320700b75337e1f57d3a760f0",
+      "bytes": 224549
+    },
+    {
+      "source": "Literature/EN/figures/fig1_kernels.pdf",
+      "website": "static/oes/manuscript/EN/figures/fig1_kernels.pdf",
+      "git_blob": "edd092a509b28ff88189916231307057772f8452",
+      "bytes": 29376
+    },
+    {
+      "source": "Literature/EN/figures/fig1_kernels.png",
+      "website": "static/oes/manuscript/EN/figures/fig1_kernels.png",
+      "git_blob": "478f461d708582629f0fdc3d020d8b9105637de2",
+      "bytes": 151553
+    },
+    {
+      "source": "Literature/EN/figures/fig2_maps_neutron.pdf",
+      "website": "static/oes/manuscript/EN/figures/fig2_maps_neutron.pdf",
+      "git_blob": "cc3dbebb7a0368f95c57e2a534b5f47c73c31ee7",
+      "bytes": 69969
+    },
+    {
+      "source": "Literature/EN/figures/fig2_maps_neutron.png",
+      "website": "static/oes/manuscript/EN/figures/fig2_maps_neutron.png",
+      "git_blob": "3b89621b5b46b7d3e33468fe1f120651e3f6790f",
+      "bytes": 267513
+    },
+    {
+      "source": "Literature/EN/figures/figB_comparison.pdf",
+      "website": "static/oes/manuscript/EN/figures/figB_comparison.pdf",
+      "git_blob": "a7d9dc21b0d8122d84b4038f1110d1e1931cee3a",
+      "bytes": 35513
+    },
+    {
+      "source": "Literature/EN/figures/figB_comparison.png",
+      "website": "static/oes/manuscript/EN/figures/figB_comparison.png",
+      "git_blob": "f426a96b7dec11b3f268ff981a83f4f06d7a4f4b",
+      "bytes": 228235
+    },
+    {
+      "source": "Literature/EN/figures/figC_chains.pdf",
+      "website": "static/oes/manuscript/EN/figures/figC_chains.pdf",
+      "git_blob": "ac94bc13b8a0c1bbe71786920bc56d88aa864925",
+      "bytes": 84673
+    },
+    {
+      "source": "Literature/EN/figures/figC_chains.png",
+      "website": "static/oes/manuscript/EN/figures/figC_chains.png",
+      "git_blob": "9f119c883657336b4dba2f2417b53497eb5b6fce",
+      "bytes": 749716
+    },
+    {
+      "source": "Literature/EN/figures/figC_models.pdf",
+      "website": "static/oes/manuscript/EN/figures/figC_models.pdf",
+      "git_blob": "00ddfeda9f046b939ca1f00690d62335fb93eda4",
+      "bytes": 36877
+    },
+    {
+      "source": "Literature/EN/figures/figC_models.png",
+      "website": "static/oes/manuscript/EN/figures/figC_models.png",
+      "git_blob": "07ce176a5c4b7f250050566d277a6a1b43a9e9b6",
+      "bytes": 509793
+    },
+    {
+      "source": "Literature/EN/figures/figD6_closures.pdf",
+      "website": "static/oes/manuscript/EN/figures/figD6_closures.pdf",
+      "git_blob": "581833299aa328657b5f9c311073a53f0e2b399c",
+      "bytes": 40400
+    },
+    {
+      "source": "Literature/EN/figures/figD6_closures.png",
+      "website": "static/oes/manuscript/EN/figures/figD6_closures.png",
+      "git_blob": "de4aa3d67cd1492dc3a0b5c35466e60d1652f542",
+      "bytes": 282679
+    },
+    {
+      "source": "Literature/EN/figures/figE6_parity.pdf",
+      "website": "static/oes/manuscript/EN/figures/figE6_parity.pdf",
+      "git_blob": "5d9c4b6aa0ada6c04aef58606fcfaab900ac1b84",
+      "bytes": 31370
+    },
+    {
+      "source": "Literature/EN/figures/figE6_parity.png",
+      "website": "static/oes/manuscript/EN/figures/figE6_parity.png",
+      "git_blob": "952a536a02dc93d95a83478b78269152a7e18a2b",
+      "bytes": 287370
+    },
+    {
+      "source": "Literature/EN/figures/figF6_pn.pdf",
+      "website": "static/oes/manuscript/EN/figures/figF6_pn.pdf",
+      "git_blob": "2a12af5b2219cc6d27ea2d82dbb45787e8ad37d6",
+      "bytes": 53665
+    },
+    {
+      "source": "Literature/EN/figures/figF6_pn.png",
+      "website": "static/oes/manuscript/EN/figures/figF6_pn.png",
+      "git_blob": "e1d79cbe7dfae5a54c62ba03641e4b8eff723484",
+      "bytes": 159844
+    },
+    {
+      "source": "Literature/EN/figures/figG6_odd_proton.pdf",
+      "website": "static/oes/manuscript/EN/figures/figG6_odd_proton.pdf",
+      "git_blob": "de260fe569ab45671436f0c9356514506b17ea88",
+      "bytes": 50471
+    },
+    {
+      "source": "Literature/EN/figures/figG6_odd_proton.png",
+      "website": "static/oes/manuscript/EN/figures/figG6_odd_proton.png",
+      "git_blob": "f97d8f42f82b21b783a85628546d2f2d7b1c8e6a",
+      "bytes": 474663
+    },
+    {
+      "source": "Literature/EN/figures/figI6_screen.pdf",
+      "website": "static/oes/manuscript/EN/figures/figI6_screen.pdf",
+      "git_blob": "e3c5bfed013421ee3c620720452826a74290bfc4",
+      "bytes": 27575
+    },
+    {
+      "source": "Literature/EN/figures/figI6_screen.png",
+      "website": "static/oes/manuscript/EN/figures/figI6_screen.png",
+      "git_blob": "29b9326278e43c20c88872a99e8982f63ca10fe7",
+      "bytes": 156965
+    },
+    {
+      "source": "Literature/EN/figures/figJ7_recent.pdf",
+      "website": "static/oes/manuscript/EN/figures/figJ7_recent.pdf",
+      "git_blob": "d77a8655b0c053b630adaf2d8453fc12f4e3cc29",
+      "bytes": 47286
+    },
+    {
+      "source": "Literature/EN/figures/figJ7_recent.png",
+      "website": "static/oes/manuscript/EN/figures/figJ7_recent.png",
+      "git_blob": "8c4cb7dd70ccd93696796875051cc1ed98a7b4a3",
+      "bytes": 465247
+    },
+    {
+      "source": "Literature/ZH/figures/LD_cov.pdf",
+      "website": "static/oes/manuscript/ZH/figures/LD_cov.pdf",
+      "git_blob": "4ac8417e838b1616ad7591841441c1b22453f9d5",
+      "bytes": 42228
+    },
+    {
+      "source": "Literature/ZH/figures/LD_cov.png",
+      "website": "static/oes/manuscript/ZH/figures/LD_cov.png",
+      "git_blob": "42365ae07e9ef6429bf2949434ca7944d5c3ba30",
+      "bytes": 142955
+    },
+    {
+      "source": "Literature/ZH/figures/endpoint.pdf",
+      "website": "static/oes/manuscript/ZH/figures/endpoint.pdf",
+      "git_blob": "0af80ded6f71d6c91a5d612dc6fa44548e00eeab",
+      "bytes": 32097
+    },
+    {
+      "source": "Literature/ZH/figures/endpoint.png",
+      "website": "static/oes/manuscript/ZH/figures/endpoint.png",
+      "git_blob": "237a01a83f374a020d37bb7a59c5e6042fd6aaa1",
+      "bytes": 221146
+    },
+    {
+      "source": "Literature/ZH/figures/fig1_kernels.pdf",
+      "website": "static/oes/manuscript/ZH/figures/fig1_kernels.pdf",
+      "git_blob": "3169e7e0e5d986ef7c7aa838cc4799cf39a77b29",
+      "bytes": 27711
+    },
+    {
+      "source": "Literature/ZH/figures/fig1_kernels.png",
+      "website": "static/oes/manuscript/ZH/figures/fig1_kernels.png",
+      "git_blob": "9808c08eae48eaa83d4647c8f75d5141a901a73b",
+      "bytes": 153234
+    },
+    {
+      "source": "Literature/ZH/figures/fig2_maps_neutron.pdf",
+      "website": "static/oes/manuscript/ZH/figures/fig2_maps_neutron.pdf",
+      "git_blob": "81cb28e86cdc07f88f01b144d600d394b5d89734",
+      "bytes": 78138
+    },
+    {
+      "source": "Literature/ZH/figures/fig2_maps_neutron.png",
+      "website": "static/oes/manuscript/ZH/figures/fig2_maps_neutron.png",
+      "git_blob": "279a92941eed7e2fc556f280b417871198ebd481",
+      "bytes": 278058
+    },
+    {
+      "source": "Literature/ZH/figures/figB_comparison.pdf",
+      "website": "static/oes/manuscript/ZH/figures/figB_comparison.pdf",
+      "git_blob": "a7e5d43132e4c021769303f0f480c24426d29460",
+      "bytes": 42115
+    },
+    {
+      "source": "Literature/ZH/figures/figB_comparison.png",
+      "website": "static/oes/manuscript/ZH/figures/figB_comparison.png",
+      "git_blob": "6c7d064616fc1e5e9ba1ea0f3af875283e17394e",
+      "bytes": 229502
+    },
+    {
+      "source": "Literature/ZH/figures/figC_chains.pdf",
+      "website": "static/oes/manuscript/ZH/figures/figC_chains.pdf",
+      "git_blob": "51f2ee1241533ddd57365773aef5f25bb43bb94d",
+      "bytes": 81598
+    },
+    {
+      "source": "Literature/ZH/figures/figC_chains.png",
+      "website": "static/oes/manuscript/ZH/figures/figC_chains.png",
+      "git_blob": "a76c542847c497ef30804bb5b291eb3f69d627af",
+      "bytes": 762294
+    },
+    {
+      "source": "Literature/ZH/figures/figC_models.pdf",
+      "website": "static/oes/manuscript/ZH/figures/figC_models.pdf",
+      "git_blob": "60ea46aed52940c3dabae053b5ec0a869e5d20a8",
+      "bytes": 33849
+    },
+    {
+      "source": "Literature/ZH/figures/figC_models.png",
+      "website": "static/oes/manuscript/ZH/figures/figC_models.png",
+      "git_blob": "d6c7b368fdfa1b3918499acf8eb0be00042d3388",
+      "bytes": 521443
+    },
+    {
+      "source": "Literature/ZH/figures/figD6_closures.pdf",
+      "website": "static/oes/manuscript/ZH/figures/figD6_closures.pdf",
+      "git_blob": "6774dcae3517a76943fbf758a628d8c3f0d0ec1e",
+      "bytes": 40006
+    },
+    {
+      "source": "Literature/ZH/figures/figD6_closures.png",
+      "website": "static/oes/manuscript/ZH/figures/figD6_closures.png",
+      "git_blob": "af0154f13844344af7d5b3399bcf06ad823452b1",
+      "bytes": 277099
+    },
+    {
+      "source": "Literature/ZH/figures/figE6_parity.pdf",
+      "website": "static/oes/manuscript/ZH/figures/figE6_parity.pdf",
+      "git_blob": "574ff8bf08224bf1390c4c513ddcd424d745604a",
+      "bytes": 40451
+    },
+    {
+      "source": "Literature/ZH/figures/figE6_parity.png",
+      "website": "static/oes/manuscript/ZH/figures/figE6_parity.png",
+      "git_blob": "d29a4d6900e389e3b5d8a1905073b692e5264ac9",
+      "bytes": 287565
+    },
+    {
+      "source": "Literature/ZH/figures/figF6_pn.pdf",
+      "website": "static/oes/manuscript/ZH/figures/figF6_pn.pdf",
+      "git_blob": "cfb8b1b20d52632797575d4cad74f678a0a8e1b4",
+      "bytes": 64377
+    },
+    {
+      "source": "Literature/ZH/figures/figF6_pn.png",
+      "website": "static/oes/manuscript/ZH/figures/figF6_pn.png",
+      "git_blob": "3efa7565dce52650382bca6ecd5e81961104fde6",
+      "bytes": 175736
+    },
+    {
+      "source": "Literature/ZH/figures/figG6_odd_proton.pdf",
+      "website": "static/oes/manuscript/ZH/figures/figG6_odd_proton.pdf",
+      "git_blob": "429efefc06fb46f009c4be4c6abce035f9a820fd",
+      "bytes": 44692
+    },
+    {
+      "source": "Literature/ZH/figures/figG6_odd_proton.png",
+      "website": "static/oes/manuscript/ZH/figures/figG6_odd_proton.png",
+      "git_blob": "e06dd0c8c480c7b14d4cd62e2667027e4c7e4929",
+      "bytes": 470025
+    },
+    {
+      "source": "Literature/ZH/figures/figI6_screen.pdf",
+      "website": "static/oes/manuscript/ZH/figures/figI6_screen.pdf",
+      "git_blob": "842604eec6717b808e9f448f5ecb7915572084d5",
+      "bytes": 29941
+    },
+    {
+      "source": "Literature/ZH/figures/figI6_screen.png",
+      "website": "static/oes/manuscript/ZH/figures/figI6_screen.png",
+      "git_blob": "764abf8f39adadbe4cb42698743aab763aee8490",
+      "bytes": 156045
+    },
+    {
+      "source": "Literature/ZH/figures/figJ7_recent.pdf",
+      "website": "static/oes/manuscript/ZH/figures/figJ7_recent.pdf",
+      "git_blob": "aac5cc7e3257e79fa866931edf8f76b58bd3ff37",
+      "bytes": 49860
+    },
+    {
+      "source": "Literature/ZH/figures/figJ7_recent.png",
+      "website": "static/oes/manuscript/ZH/figures/figJ7_recent.png",
+      "git_blob": "9c4638767bad952a74b8f12a8d94b0c358fe4200",
+      "bytes": 463456
+    }
+  ]
+}

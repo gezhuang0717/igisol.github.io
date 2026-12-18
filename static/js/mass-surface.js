@@ -89,7 +89,11 @@
     const chosen=new URLSearchParams(host.location?.search||'').get('lang');
     if(['zh','en','fi','de','fr','ja'].includes(chosen))host.document.documentElement.lang=chosen;
   }
-  const language=(host.document?.documentElement?.lang||'en').toLowerCase().split('-')[0];
+  const pageLanguage=(host.document?.documentElement?.lang||'en').toLowerCase().split('-')[0];
+  // The legacy JYU HTML may carry localized chart labels before its lang attribute is corrected.
+  const chartRoot=host.document?.querySelector?.('[data-nuclide-chart]');
+  let language=pageLanguage;
+  try{const t=JSON.parse(chartRoot?.dataset?.labels||'{}');if(/[\u3400-\u9fff]/.test(t.m_me||''))language='zh';else if(pageLanguage==='zh'&&t.m_me==='Mass excess')language='en';}catch{}
   const ui={
     en:'Choosing a filter|Mass excesses used|Neutron filters|Proton filters|All 16 filters|Missing input|Independent σ|Upper bound|Off|Model|AMDC covariance|Unavailable|Covered inputs only|Independent inputs|Five-mass continuity check|OES measures odd–even staggering. Δ³ is the three-point indicator. ME denotes atomic mass excess in keV.|Published reaction uncertainties stay unchanged.',
     zh:'如何选择质量滤波器|参与计算的质量过剩数|中子滤波器|质子滤波器|全部 16 个滤波器|缺少输入数据|独立输入下的 σ|误差上界|关闭|模型|AMDC 协方差|不可用|仅用于矩阵覆盖的输入|输入相互独立|五个连续质量的完整性检查|OES 表示奇偶交错，Δ³ 为三点指标。ME 表示原子质量过剩，单位为 keV。|已发表的反应不确定度保持不变。',
@@ -342,7 +346,52 @@
     const next=samples.find(([index])=>index===last+1);
     return next&&Number.isFinite(next[1])&&next[1]<=0?last:null;
   }
-  const api={chainPanel,words,popup,chooseGuide,paper,evaluatePaper,create,quantities,changes,dripBoundary,filters};
+  // Manuscript recipes: live AME2026 starting configurations, not frozen paper panels.
+  const manuscriptExamples=[];
+  const recipe=(id,en,zh,q,z,n,zlo,zhi,nlo,nhi,axis='N')=>manuscriptExamples.push(Object.freeze({id,en,zh,q,z,n,Z:[zlo,zhi],N:[nlo,nhi],axis}));
+  const regions=[
+    ['ca','Ca / Ti / Cr: N=28,32,34','Ca / Ti / Cr：N=28,32,34',20,28,20,24,20,36],
+    ['ni','Ni / Cu / Zn: N=40,50','Ni / Cu / Zn：N=40,50',28,40,28,30,30,52],
+    ['zr','Zr / Mo / Ru: N=56,60','Zr / Mo / Ru：N=56,60',40,60,40,44,48,68],
+    ['sn','Sn / Sb / Te: N=82','Sn / Sb / Te：N=82',50,82,50,52,68,92],
+    ['gd','Sm / Gd / Dy: N=90','Sm / Gd / Dy：N=90',64,90,62,66,80,100],
+    ['pb','Pb / Bi / Po: N=126','Pb / Bi / Po：N=126',82,126,82,84,108,136]
+  ];
+  for(const [id,en,zh,z,n,zlo,zhi,nlo,nhi] of regions)
+    for(const [q,symbol] of [['s2n','S₂ₙ'],['d2n','δ₂ₙ'],['d3n','Δ³ₙ'],['oes_r_n','Rₙ'],['oes_ro_n','Rᴼᴱˢₙ']])
+      recipe(id+'-'+q,en+' · '+symbol,zh+' · '+symbol,q,z,n,zlo,zhi,nlo,nhi);
+  for(const [id,f] of Object.entries(paper))recipe('map-'+id,'AME2026 · '+f.symbol+' map','AME2026 · '+f.symbol+' 核素图',id,50,66,8,105,8,165,f.axis);
+  for(const [id,en,zh,z,n] of [['ni','⁵⁶Ni','⁵⁶Ni',28,28],['sn','¹³²Sn','¹³²Sn',50,82],['pb','²⁰⁸Pb','²⁰⁸Pb',82,126]]){
+    recipe(id+'-contrast','Odd-proton contrast around '+en,'奇数质子对比量：'+zh,'oes_cd_n',z+1,id==='ni'?n+1:n,z-1,z+1,n-8,n+8);
+    recipe(id+'-endpoint','Cross-shell endpoint: '+en,'跨壳端点：'+zh,'oes_t_n',z,n,z-2,z+2,n-6,n+6);
+  }
+  recipe('ca-endpoint','Cross-shell endpoint: N=28 Ca','跨壳端点：Ca N=28','oes_t_n',20,28,18,24,22,34);
+  recipe('ni50-endpoint','Cross-shell endpoint: N=50 Ni region','跨壳端点：Ni 区域 N=50','oes_t_n',30,50,28,34,44,56);
+  for(const [q,symbol] of [['d3n','Δ³ₙ'],['oes_ro_n','Rᴼᴱˢₙ'],['oes_k_n','Kₙ'],['oes_a_n','Āₙ']])
+    recipe('ba-'+q,'Ba recent-mass region · '+symbol,'Ba 近期质量测量区域 · '+symbol,q,56,91,56,56,84,99);
+  recipe('pt-au','Pt / Au recent-mass region','Pt / Au 近期质量测量区域','oes_ro_n',79,126,78,79,118,132);
+  recipe('co68','⁶⁸Co candidate · Āₚ','⁶⁸Co 候选核素 · Āₚ','oes_a_p',27,41,23,32,39,43,'Z');
+  recipe('y80','⁸⁰Y candidate · CΔₚ','⁸⁰Y 候选核素 · CΔₚ','oes_cd_p',39,41,35,44,39,43,'Z');
+  recipe('as68','⁶⁸As candidate · Cₙ','⁶⁸As 候选核素 · Cₙ','oes_c_n',33,35,31,35,29,42);
+  recipe('parity','Parity-resolved OES increments','按奇偶性区分的交错增量','oes_ro_n',50,70,8,105,8,165);
+  recipe('pn','Transverse contrast and proton–neutron differences','跨链对比量与质子–中子差分','oes_cd_n',39,41,8,105,8,165);
+  Object.freeze(manuscriptExamples);
+  const manuscriptTitle=language==='zh'?'论文绘图示例（AME2026）':'Manuscript examples (AME2026)';
+  const exampleLabel=r=>language==='zh'?r.zh:r.en;
+  function examplePicker(doc,apply,views=['chain','2d','3d'],filter=()=>true){
+    const box=doc.createElement('details');box.className='oes-manuscript-examples';
+    const title=doc.createElement('summary');title.textContent=manuscriptTitle;box.append(title);
+    const select=doc.createElement('select');select.setAttribute('aria-label',manuscriptTitle);select.style.maxWidth='100%';
+    select.add(new Option(language==='zh'?'选择示例…':'Choose example…',''));
+    for(const r of manuscriptExamples.filter(filter))select.add(new Option(exampleLabel(r),r.id));
+    const note=doc.createElement('p');note.setAttribute('role','status');
+    note.textContent=language==='zh'?'使用 AME2026 非外推输入重新计算。近期质量示例仅展示评价值，不自动替换新测量；统计结果并非原论文图的逐点复制。':'Recalculate with non-extrapolated AME2026 inputs. Recent-mass examples show evaluated values, not automatic substitutions; statistical panels are not exact manuscript reproductions.';
+    box.append(select, note);
+    const labels={chain:['Chain','核素链'],'2d':['2D map','二维核素图'],'3d':['3D scatter','三维散点图'],calculator:['Calculator','计算器']};
+    for(const view of views){const b=doc.createElement('button');b.type='button';b.textContent=labels[view][language==='zh'?1:0];b.disabled=true;select.addEventListener('change',()=>b.disabled=!select.value);b.onclick=async()=>{const r=manuscriptExamples.find(x=>x.id===select.value);if(!r)return;b.disabled=true;try{await apply(r,view);note.textContent=exampleLabel(r)+' · '+(language==='zh'?'已请求绘图，请核对图中有效点数及数据来源。':'Plot requested; check the visible count and source.');}catch(e){note.textContent=(language==='zh'?'未应用：':'Not applied: ')+e.message;}finally{b.disabled=!select.value;}};box.append(b,' ');}
+    return box;
+  }
+  const api={manuscriptExamples,manuscriptTitle,exampleLabel,examplePicker,chainPanel,words,popup,chooseGuide,paper,evaluatePaper,create,quantities,changes,dripBoundary,filters};
   host.ZGMassSurface=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

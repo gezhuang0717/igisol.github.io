@@ -555,7 +555,7 @@ function formatD(d,descriptor='',detailed=false){
 }
 select('source',t(0),[['ame','AME / NUBASE']], 'ame',bar);
 button('refresh',t(1),bar,()=>changeSource(false));
-const oesMaps=mk('details');oesMaps.append(mk('summary',{text:'OES · 16 AME maps'}));bar.append(oesMaps);
+const oesMaps=mk('details');oesMaps.append(mk('summary',{text:words('OES · 16 AME maps','OES · 16 个 AME 核素图')}));bar.append(oesMaps);
 for(const {z,label} of Object.values(W.liveCurvature||{})){
  button('map-'+z,'AME · '+label,z.startsWith('oes_')?oesMaps:bar,async()=>{
   if(!ready||loading)return;
@@ -802,6 +802,29 @@ button('show-comparison-column',words('Plot selected comparison column','绘制�
 button('compare-three-panels',words('Show new, AME and difference panels','显示新值、AME 及差值三面板'),massEditor,async()=>{const k=name=>dataset?.columns.find(c=>c.label===name)?.key;const a=k('value'),b=k('ame_value')||k('original_value'),d=k('delta');if(!a||!b||!d)throw Error('Calculate a comparison first');set('z',a);set('extra1',b);set('extra2',d);set('extra3','');set('multi',true);set('common',true);set('colour','');set('zmin','');set('zmax','');set('zscale','linear');await refresh();});
 massEditor.append(mk('small',{text:words('For mass-derived quantities, only the affected rows are recalculated; unchanged rows retain AME reference values. The difference is new − AME; no delta uncertainty without covariance. Non-AME observables (Eₓ, μ, radii, etc.) use saved original instead.','质量推导量只重算受影响行；其余保留 AME 值。差值新值减 AME，未知协方差不计算差值误差。非 AME 物理量（Eₓ、μ、半径等）与保存原始源比较。')}));
 const exampleControls=section(localized('Scientific figure examples'),true);
+const oesExamplePanel=window.ZGMassSurface.examplePicker(document,(r,view)=>root.zgApplyManuscriptExample(r,view));
+exampleControls.append(oesExamplePanel);
+root.zgApplyManuscriptExample=async(r,view)=>{
+ if(root.dataset.activeEvaluation!=='2026')throw Error(words('Select AME2026 first','请先选择 AME2026'));
+ if(root.zgGetCoordinateGate?.()?.enabled)throw Error(words('Disable the shared N/Z gate first','请先关闭共享 N/Z 范围筛选'));
+ if(!ready||loading)throw Error(words('Wait until the data are ready','请等待数据就绪'));
+ if(!api.columns('ame').some(c=>c.key===r.q))throw Error(words('Observable unavailable','物理量不可用'));
+ resetExampleSelections();resetStyle();clearFilters();set('source','ame');
+ set('workspaceMode',view==='chain'?'chain1d':'studio3d');set('multi',false);for(const q of overlayKeys)set('ov-'+q[0],false);
+ for(const [id,cfg] of referenceSettings)referenceSettings.set(id,{...cfg,enabled:false});
+ rebuildReferenceControls();await changeSource(true,false);if(dataset?.selectionId!=='ame')throw Error(words('AME2026 unavailable','AME2026 无法载入'));
+ const setAll=o=>Object.entries(o).forEach(([k,x])=>set(k,x));
+ setAll({x:'N',y:'Z',z:r.q,colour:'',sizecol:'',weight:'',weightEnabled:false,mode:view==='2d'?'heat-value':'scatter',plane:view==='2d'?'xy':'3d',binMode:'unit',palette:'coolwarm',magicGuides:true,magicPoints:true,measured:true,xscale:'linear',yscale:'linear',zscale:'linear',rangeX:true,rangeY:true,rangeZ:false,xmin:r.N[0],xmax:r.N[1],ymin:r.Z[0],ymax:r.Z[1],errorMode:'z',equalNuclear:true});
+ if(view==='chain'){
+   setAll(chainDefaults);hiddenChainSeries.clear();fitChain();const n=r.axis==='N',fixed=n?r.Z:r.N,xrange=n?r.N:r.Z;
+   set('chainType',n?'isotope':'isotone');syncChainType();const centre=n?r.z:r.n;
+   const others=fixed[1]-fixed[0]>8?[]:Array.from({length:fixed[1]-fixed[0]+1},(_,i)=>fixed[0]+i).filter(x=>x!==centre).filter(x=>!['ca','zr','gd'].some(id=>r.id.startsWith(id+'-'))||x%2===0).slice(0,5);
+   setAll({chainQuantity:r.q,chainCoordinate:n?'N':'Z',['chainFixed'+(n?'Z':'N')]:centre,['chainExtra'+(n?'Z':'N')]:others.join(','),chainRangeX:true,chainXMin:xrange[0],chainXMax:xrange[1],chainMeasured:true,chainErrors:true,chainGaps:false});
+ }
+ syncWorkspaceUI();await refresh();
+ if(host.dataset.studioState==='error'||!Number(host.dataset.studioPoints))throw Error(words('No valid plotted rows; check source and filters','无有效绘图数据，请检查来源和筛选'));
+ host.dataset.studioManuscriptExample=r.id;
+};
 const examples=[
  ['e2','Literature_E2plus_NuDat3_78Ni_2019.csv','⁷⁸Ni · E(2₁⁺) · even–even landscape','hist3d','ee','plasma','78Ni'],
  ['e2region','Literature_E2plus_NuDat3_78Ni_2019.csv','⁷⁸Ni · E(2₁⁺) · regional close-up','hist3d','ee','plasma','78Ni'],
@@ -874,7 +897,7 @@ async function applyScientificExample(){
   if(p.chain_layout){const key=name=>dataset.columns.find(c=>c.label===name)?.key,x=key(p.chain_layout.x),y=key('Z'),extra=(p.chain_layout.extra||[]).map(key);if(!x||!y||extra.some(k=>!k))throw Error('Missing isotope-chain columns');set('x',x);set('y',y);set('xmin',p.chain_layout.range[0]);set('xmax',p.chain_layout.range[1]);set('ymin',p.Z[0]);set('ymax',p.Z[1]);set('plane',p.chain_layout.plane||'xz');set('mode','scatter');set('composite',false);for(const q of projectionIds){set('side-'+q,false);set('wall-'+q,false);}set('sideBasis','axes');set('sideLayout','wide');set('equalNuclear',false);set('errorMode','z');set('legend',false);set('multi',extra.length>0);set('common',false);set('connect',false);set('nuclideLabels',false);set('labelBudget',6);set('marker','circle');set('size',4.5);set('plotHeight',420);for(let i=1;i<=3;i++)set('extra'+i,extra[i-1]||'');}else if(p.composite){enableComposite();set('sideMode',p.mode==='scatter'?'scatter':'heat-value');set('sharedLegend',true);}else{set('sideMode','scatter');for(const q of projectionIds)set('side-'+q,true);}
   await refresh();
   const hits=prepared[0]?.prep.points.filter(q=>q.row.label===p.target)||[];
-  scientificNote.textContent=(p.notes?.[lang]||p.note)+(root.zgGetCoordinateGate?.()?.enabled?' · Existing shared N/Z gate remains active.':'')+(hits.length?' · '+p.target+': '+formatD(hits[0].ds[2])+' '+p.unit:' · Target outside current cohort or unavailable.');
+  scientificNote.textContent=(p.notes?.[lang]||p.note)+(root.zgGetCoordinateGate?.()?.enabled?words(' · Existing shared N/Z gate remains active.',' · 共享 N/Z 范围筛选仍启用。'):'')+(hits.length?' · '+p.target+': '+formatD(hits[0].ds[2])+' '+p.unit:words(' · Target outside current cohort or unavailable.',' · 目标不在当前样本中或无法获得。'));
   host.dataset.studioScientificExample=id;host.dataset.studioScientificTarget=String(hits.length);setGuide('scientific',id);loadGuides();scheduleRender();
  }finally{scientificBusy=false;scientificControl.disabled=false;}
 }
@@ -2670,7 +2693,7 @@ async function init(){
 
 host.addEventListener('toggle',()=>{if(host.open){if(!ready)init();else if(!(chainActive()?chainData:prepared.length)&&!loading)changeSource(false);else scheduleRender();}});
 new MutationObserver(()=>{if(host.open&&!ready)init();}).observe(root,{attributes:true,attributeFilter:['data-chart-ready']});
-syncWorkspaceUI();syncMassDraft();host.dataset.studioVersion='20261218-R145-shell-workflow';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
+syncWorkspaceUI();syncMassDraft();host.dataset.studioVersion='20261218-OES49.1-manuscript-LD';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
 if(host.open)init();
 }
 function start(){try{mountStudio();}catch(e){const h=document.querySelector('[data-nc-studio]');if(h){h.dataset.studioState='error';h.dataset.studioPhase='mount';h.dataset.studioError=String(e?.message||e);const p=h.querySelector('[data-studio-content]');if(p)p.textContent='Nuclear Studio initialization failed: '+h.dataset.studioError;}console.error('Nuclear Studio mount:',e);}}

@@ -1682,8 +1682,8 @@
     sp: ["Sₚ", d => d.sp, "MeV"], s2p: [T.mf_s2p, d => d.s2p, "MeV"], qbm: ["Q(β⁻)", d => d.qbm, "MeV"], qec: ["Q(EC)", d => d.qec, "MeV"],
     qa: ["Q(α)", d => d.qa, "MeV"], d2n: ["δ₂ₙ = S₂ₙ(N) − S₂ₙ(N+2)", d => d.d2n, "MeV"], dme: [T.m_dme, d => d.me?.e == null ? null : { v: d.me.e * 1000, e: null, est: d.me.est || d.me.sigmaEst, sigmaEst: d.me.sigmaEst, source: d.me.source, uncertainty_model: 'mass standard uncertainty; uncertainty of the uncertainty unavailable' }, "keV"],
     hl: ["log₁₀(T½ / s)", (d, r) => r[6] > -90 && r[6] !== 99 ? { v: r[6] * 1000, e: 0, est: false } : null, ""],
-    d3n: ["Δₙ⁽³⁾ (pairing)", d => d.d3n, "MeV"], d3p: ["Δₚ⁽³⁾ (pairing)", d => d.d3p, "MeV"],
-    d5n: ["Δₙ⁽⁵⁾ (pairing, 5-point)", d => d.d5n, "MeV"], d5p: ["Δₚ⁽⁵⁾ (pairing, 5-point)", d => d.d5p, "MeV"], d2p: ["δ₂ₚ = S₂ₚ(Z) − S₂ₚ(Z+2)", d => d.d2p, "MeV"],
+    d3n: [T.m_d3n, d => d.d3n, "MeV"], d3p: [(precisionLanguage==='zh'?'Δₚ⁽³⁾（质子配对）':'Δₚ⁽³⁾'), d => d.d3p, "MeV"],
+    d5n: [(precisionLanguage==='zh'?'Δₙ⁽⁵⁾（五点中子配对）':'Δₙ⁽⁵⁾'), d => d.d5n, "MeV"], d5p: [(precisionLanguage==='zh'?'Δₚ⁽⁵⁾（五点质子配对）':'Δₚ⁽⁵⁾'), d => d.d5p, "MeV"], d2p: ["δ₂ₚ = S₂ₚ(Z) − S₂ₚ(Z+2)", d => d.d2p, "MeV"],
     dmod: ["ME(AME) − ME(model)", (d, r) => dmod(r), "MeV"],
     vpn: ["δVpn", d => d.vpn, "MeV"], wig: ["W = δVpn − ½[δVpn(N±2)]", d => d.wig, "MeV"],
     beta2: ["β₂ (model)", d => d.beta2, ""],
@@ -2733,6 +2733,30 @@
   }
   const oesGuide=window.ZGMassSurface.chooseGuide();
   if(oesGuide)oesHint.after(oesGuide);
+  const paperPicker=window.ZGMassSurface.examplePicker(document,async(r,view)=>{
+    if(!chartReady||evaluationYear!=='2026')throw Error(precisionLanguage==='zh'?'请先选择 AME2026。':'Select AME2026 first.');
+    if(root.zgGetCoordinateGate?.()?.enabled)throw Error(precisionLanguage==='zh'?'请先关闭共享 N/Z 范围筛选。':'Disable the shared N/Z gate first.');
+    const anchor=M.get(key(r.z,r.n));if(!anchor)throw Error(precisionLanguage==='zh'?'示例中心核素不可用。':'Example anchor unavailable.');
+    if(view==='chain'){
+      pq.value=r.q;pchain.value=r.axis==='N'?'Z':'N';shellX.value='';
+      root.querySelector('[data-series=ame]').checked=true;
+      chainInput('err').checked=true;chainInput('exp-filter').value='measured';chainInput('max-sigma').value='';
+      chainInput('range').checked=true;root.querySelector('.nc-prange-in').hidden=false;
+      plotChain(anchor);
+      const bounds=r.axis==='N'?r.Z:r.N,centre=r.axis==='N'?r.z:r.n, fixed=bounds[1]-bounds[0]>8?[centre,centre]:bounds,variable=r.axis==='N'?r.N:r.Z;
+      for(const [k,v] of Object.entries({c0:fixed[0],c1:fixed[1],x0:variable[0],x1:variable[1]}))chainInput(k).value=String(v);
+      chainInput('xscale').value='data';chainInput('yscale').value='all';plotChain(anchor);
+      pc.scrollIntoView({block:'center'});
+    }else{
+      const studio=root.querySelector('[data-nc-studio]');if(!studio)throw Error(precisionLanguage==='zh'?'三维工作台不可用。':'Studio unavailable.');
+      studio.open=true;studio.scrollIntoView({block:'start'});
+      // Lazy Studio mount; transfer only an explicit click, never auto-load on navigation.
+      for(let i=0;i<160&&(!root.zgApplyManuscriptExample||!['ready','empty'].includes(studio.dataset.studioState));i++)await new Promise(ok=>setTimeout(ok,50));
+      if(!root.zgApplyManuscriptExample)throw Error(precisionLanguage==='zh'?'三维工作台尚未就绪。':'Studio not ready.');
+      await root.zgApplyManuscriptExample(r,view);
+    }
+  });
+  oesHint.after(paperPicker);
   const covWrap=document.createElement('label');
   const covInput=document.createElement('input');
   covInput.type='checkbox';covInput.disabled=true;covInput.name='nc-amdc-covariance';

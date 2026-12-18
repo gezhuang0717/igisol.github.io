@@ -4,11 +4,11 @@ const P=require('../static/js/physics.js'),CP=require('../static/js/chain-plot.j
 const FS=require('../static/js/figure-style.js');
 const source=fs.readFileSync('static/js/nuclide-chart.js','utf8');
 function slice(start,end){const a=source.indexOf(start),b=source.indexOf(end,a);assert.ok(a>=0&&b>a);return source.slice(a,b);}
-function chartFixture({filter='all',sigmaEst=false,quantity='dme'}={}){
+function chartFixture({filter='all',sigmaEst=false,quantity='dme',precisionLanguage='en'}={}){
  const ame=P.primitive('AME2020:50066',-91525.979,.096,false,sigmaEst);
  const input=P.primitive('loaded:50-66-0:test',-91515.979,1,false);
  const inputTable={active:new Map([['50-66-0',{value:input,label:'JYFLTRAP',rows:[],references:[]}]])};
- const context={evaluationYear:'2020',P,CP,MM,inputTable,filter,maxSigma:null,pq:{value:quantity},
+ const context={evaluationYear:'2020',precisionLanguage,P,CP,MM,inputTable,filter,maxSigma:null,pq:{value:quantity},
   T:new Proxy({}, {get:(o,k)=>String(k)}),reactionDefinitions:{},extraFilters:{},dmod:()=>null,
   derivedZN:(z,n,s)=>({me:s==='hybrid'?input:ame,s2n:P.combine([1,ame],[-1,s==='hybrid'?input:ame])}),
   get:()=>ame,getter:()=>()=>input,xv:(z,n)=>n,group:()=>50,
@@ -66,4 +66,10 @@ test('chart parity filters and their legend share translated labels',()=>{
  vm.runInNewContext(slice('  function drawLegend()','\n  /* ---------- drawing')+'\ndrawLegend();',context);
  for(const text of Object.values(labels))assert.ok(legend.innerHTML.includes(text));
  assert.equal(/\beven\b|\bodd\b/.test(legend.innerHTML),false);
+});
+
+test('pairing quantity labels follow the active chart language in the chain fixture',()=>{
+ const en=chartFixture({precisionLanguage:'en'}).PQ,zh=chartFixture({precisionLanguage:'zh'}).PQ;
+ assert.equal(en.d3p[0],'Δₚ⁽³⁾');assert.equal(en.d5n[0],'Δₙ⁽⁵⁾');assert.equal(en.d5p[0],'Δₚ⁽⁵⁾');
+ assert.match(zh.d3p[0],/质子配对/);assert.match(zh.d5n[0],/中子配对/);assert.match(zh.d5p[0],/质子配对/);
 });
