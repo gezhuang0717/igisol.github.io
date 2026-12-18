@@ -106,6 +106,113 @@
       "verification_status": "feed-collected"
     },
     {
+      "date": "2026-12-18",
+      "type": "news",
+      "title": "Seeing empty electronic states more clearly than ever",
+      "summary": "Materials contain electrons that occupy different energy levels. Some levels are already occupied by electrons, while others are empty. Understanding a material's electronic structure helps researchers determine how it conducts electricity, absorbs light and accepts electrons,…",
+      "url": "https://phys.org/news/2026-12-electronic-states.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-17",
+      "collected_at": "2026-12-18",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-18",
+      "type": "news",
+      "title": "GPU-accelerated 3D simulator models complex underground fluid flow in just over 10 minutes",
+      "summary": "Injecting water into oil reservoirs is one of the most widely used techniques for pushing oil toward production wells. In practice, however, injected water rarely advances as a smooth front. Because of differences in mobility between water and viscous oil, the injected water…",
+      "url": "https://phys.org/news/2026-12-gpu-3d-simulator-complex-underground.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-17",
+      "collected_at": "2026-12-18",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-18",
+      "type": "news",
+      "title": "A century of quantum spin: From probing protons to searching for dark matter",
+      "summary": "From the structure of the particles that make up every atom in the universe to the search for dark matter, the quantum property known as spin remains one of the most powerful tools in modern physics. Two physicists at Indiana University are helping chart that frontier. In a…",
+      "url": "https://phys.org/news/2026-12-century-quantum-probing-protons-dark.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-17",
+      "collected_at": "2026-12-18",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-18",
+      "type": "news",
+      "title": "Scanning tunneling microscopy reveals quadruple spin-texture locking in an altermagnet",
+      "summary": "Altermagnets were discovered only a few years ago. Now, using new imaging, researchers in China have uncovered more details about how they work. Their new study, published in Nature, describes new evidence for four coupled spin-symmetry effects that may have implications for…",
+      "url": "https://phys.org/news/2026-12-scanning-tunneling-microscopy-reveals-quadruple.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-17",
+      "collected_at": "2026-12-18",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-18",
+      "type": "news",
+      "title": "New research shows quantum contextuality on large scale",
+      "summary": "Einstein once famously asked whether the moon is there when nobody looks, his way of insisting that physical properties ought to exist whether or not anyone measures them. For quantum systems, contextuality is the precise, experimentally testable statement that the answer can…",
+      "url": "https://phys.org/news/2026-12-quantum-contextuality-large-scale.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-17",
+      "collected_at": "2026-12-18",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-18",
+      "type": "paper",
+      "title": "Anomalous Evolution of Binding Energies Revealed and Explained by Direct Mass Measurements at the $N=126$ Shell Closure below $^{208}\\mathrm{Pb}$",
+      "summary": "Author(s): Daler Amanbayev et al. New mass measurements of heavy, neutron-rich nuclei uncover surprising anomalies in binding energies. [Phys. Rev. Lett. 137, 252501] Published Thu Dec 17, 2026",
+      "url": "http://link.aps.org/doi/10.1103/nfpy-9zjc",
+      "source": "Physical Review Letters — Nuclear Physics",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-17",
+      "collected_at": "2026-12-18",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-18",
+      "type": "paper",
+      "title": "Simultaneous $αβ$ Decay: A New Mode of Nuclear Instability",
+      "summary": "Author(s): W. Q. Zhang and C. Qi We propose simultaneous $αβ$ decay as a novel mode of nuclear instability that involves the strong and weak interactions in a single quantum transition. We develop a theoretical framework to predict its branching ratios and $α$-energy spectra,…",
+      "url": "http://link.aps.org/doi/10.1103/76pc-tspc",
+      "source": "Physical Review Letters — Nuclear Physics",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-17",
+      "collected_at": "2026-12-18",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-12-17",
       "type": "job",
       "title": "3 PhD Positions in Hadron Theory — Mainz U.",
@@ -15239,7 +15346,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-18T00:17:09+00:00",
+    "checked_at": "2026-12-18T07:07:51+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
@@ -15263,7 +15370,7 @@
         "source": "APS Physics — news",
         "status": "PASS",
         "matched": 20,
-        "new": 1
+        "new": 0
       },
       {
         "source": "Phys.org — nuclear physics",
@@ -15275,7 +15382,7 @@
         "source": "Physical Review Letters — Nuclear Physics",
         "status": "PASS",
         "matched": 30,
-        "new": 0
+        "new": 2
       },
       {
         "source": "Physical Review Letters — traps, masses & astrophysics",
@@ -15293,7 +15400,7 @@
         "source": "Nature Physics",
         "status": "PASS",
         "matched": 6,
-        "new": 1
+        "new": 0
       },
       {
         "source": "TRIUMF news",
