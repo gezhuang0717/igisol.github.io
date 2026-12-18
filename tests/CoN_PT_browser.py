@@ -225,6 +225,15 @@ def feature_inventory(browser):
                     lab.wait_for_selector("#plot svg",timeout=30000)
                     assert "131.54550" in lab.inner_text("#value")
                     assert "12.20322" in lab.inner_text("#error") and "26.14400" in lab.inner_text("#error")
+                    assert lab.locator('#allResults tr').count()==16
+                    lab.fill('#z','50')
+                    lab.fill('#n','66')
+                    initial=lab.inner_text('#value')
+                    lab.check('#cov')
+                    lab.wait_for_function("()=>document.querySelector('#status').textContent.includes('AMDC on')",timeout=60000)
+                    assert lab.inner_text('#value')==initial and 'AMDC ' in lab.inner_text('#error')
+                    lab.uncheck('#cov')
+                    assert lab.inner_text('#value')==initial
                     for i in range(17):
                         lab.select_option("#q",index=i)
                         assert lab.locator("#terms tr").count()>=3 and lab.locator("#plot svg").count()==1

@@ -1,0 +1,2 @@
+"use","nuclide","value","uncertainty","unit","quantity","label","facility","year","reference","note","uncertainty_status","input_origin","method","source_url","source_table","published_ex_kev","published_ex_sigma_kev"
+"true","151Ce[g]","-61219.7","2.7","keV","me","JYFLTRAP 151Ce","JYFLTRAP","2025","https://doi.org/10.1103/PhysRevLett.134.042501","Shared reference 133Cs. No experimental covariance supplied. May overlap AME2026. ","reported","published-example","PI-ICR","https://arxiv.org/html/2408.06221v1","Table I","",""

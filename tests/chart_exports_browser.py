@@ -261,6 +261,8 @@ def measured_plot_acceptance(page, temp):
       "cu76":{(29,47,"g"):(-51011.4,2),(29,47,"m"):(-50946.6,1.4)},
       "br84":{(35,49,"g"):(-77767.1,1.6),(35,49,"m"):(-77573.5,2.2)},
       "tc104-106":{(43,61,"g"):(-82578.3,2.2),(43,62,"g"):(-82196.1,8.6),(43,63,"g"):(-79736.1,1.8)},
+      "la148-153":{(57,91,"g"):(-62698.5,2.8),(57,93,"g"):(-56309.4,3.5),(57,94,"g"):(-53524.5,2.9),(57,95,"g"):(-49178,11),(57,96,"g"):(-46032,16)},
+      "ce151":{(58,93,"g"):(-61219.7,2.7)},
       "pd115":{(46,69,"g"):(-80420.5,1.8),(46,69,"m"):(-80333.7,2.3)}
     }
     for width in [1200,390]:
@@ -345,6 +347,16 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             audit.on("pageerror",lambda e:audit_errors.append(str(e)))
             audit.goto(url+"lab/#nuclide-chart",wait_until="domcontentloaded",timeout=60000)
             audit.wait_for_function("()=>document.querySelector('#nuclide-chart')?.dataset.chartReady==='true'",timeout=90000)
+            audit.locator("[data-nc=random]").first.evaluate("(b)=>b.click()")
+            assert audit.locator(".nc-card details.oes-all p").count()==16
+            switch=audit.locator("[name=nc-amdc-covariance]")
+            assert switch.is_checked()
+            switch.evaluate("(b)=>b.click()")
+            assert audit.locator("#nuclide-chart").get_attribute("data-covariance-status")=="diagonal"
+            switch.evaluate("(b)=>b.click()")
+            assert audit.locator("#nuclide-chart").get_attribute("data-covariance-status")=="AMDC"
+            audit.reload(wait_until="domcontentloaded")
+            audit.wait_for_function("()=>document.getElementById('nuclide-chart')?.dataset.chartReady==='true'",timeout=90000)
             measured_plot_acceptance(audit,temp)
             selected_range_fit_acceptance(audit,temp)
             shared_lab_acceptance(audit,temp)

@@ -35,7 +35,7 @@
     const published=panel.querySelector('[data-published-mass-base]');
     if(published?.dataset.publishedMassBase){
       const enable=published.querySelector('[name=nc-mass-published-enable]'),choice=published.querySelector('[name=nc-mass-published-set]'),button=published.querySelector('[data-mass=published-example]'),download=published.querySelector('[data-mass-published-download]'),info=published.querySelector('.nc-mass-published-status');
-      const labels=JSON.parse(published.dataset.publishedMassLabels),allowed=new Set(["ag95-97","cu76","br84","tc104-106","pd115"]);let request=0,busy=false;
+      const labels=JSON.parse(published.dataset.publishedMassLabels),allowed=new Set(["ag95-97","cu76","br84","tc104-106","pd115","la148-153","ce151"]);let request=0,busy=false;
       const url=()=>{if(!allowed.has(choice.value))throw Error('identity');return new URL(choice.value+'.csv',new URL(published.dataset.publishedMassBase,document.baseURI)).href;};
       const plotButton=published.querySelector('[data-mass-published-plot]'),sourceLink=published.querySelector('[data-mass-published-source]');
       function sync(){

@@ -1520,6 +1520,11 @@
       ${row("Q(β⁻)", typeof displayCardValue==='function'?displayCardValue(r,'qbm',fv(d.qbm),-3," MeV"):fv(d.qbm))}${row("Q(EC)", typeof displayCardValue==='function'?displayCardValue(r,'qec',fv(d.qec),-3," MeV"):fv(d.qec))}${row("Q(α)", fv(d.qa))}${row("δ₂ₙ", fv(d.d2n))}
       ${window.ZGMassSurface?.paper?.[mode]?row(escape(extraFilters[mode].label),fv(d[mode])+(d[mode]?.bound!=null?'<br>σ diag / bound (keV) · '+d[mode].diagonal+' / '+d[mode].bound:'')):''}
       ${row('<i>R</i><sub>N</sub>',fv(d.RN))}${row('<i>R</i><sub>N</sub><sup>OES</sup> = (−1)<sup>N</sup><i>R</i><sub>N</sub>',fv(d.RN_OES))}
+      ${typeof window!=='undefined'&&window.ZGMassSurface?.paper?'<tr><td colspan="2"><details class="oes-all"><summary>OES · 16 values / 全部数值 · keV</summary><div style="max-height:42vh;overflow:auto;overflow-wrap:anywhere">'+Object.entries(window.ZGMassSurface.paper).map(([id,f])=>{
+        const item=d[id],coverage=window.ZGPhysics.covarianceCoverage(item);
+        const info=item?item.v.toFixed(6)+(item.est?' #':'')+'<br>σ = '+(item.e??'—')+' · σ diag = '+(item.diagonal??'—')+' · bound = '+(item.bound??'—')+'<br>'+item.uncertainty_model+' · AMDC '+(coverage.active?coverage.covered+'/'+coverage.total:'off'):'— (missing input)';
+        return '<p><b>'+f.label+'</b><br>'+f.formula+'<br>'+info+(dm?.[id]?'<br>Model = '+dm[id].v+' keV':'')+'</p>';
+      }).join('')+'</div></details></td></tr>':''}
       ${row("Δₙ⁽³⁾ · Δₚ⁽³⁾", fv(d.d3n) + "<br>" + fv(d.d3p))}${row("δV<sub>pn</sub>", fv(d.vpn))}${row(T.wig, fv(d.wig))}
       ${dm ? `<tr class="nc-mrow"><th colspan="2">${MOD[src].name} · ${cardT.ground}</th></tr>${row(T.me, dm.me ? (dm.me.v / 1000).toFixed(3) + " MeV" : "—")}${row("ME(AME) − ME(" + T.model_short + ")", d.me && dm.me ? ((d.me.v - dm.me.v) / 1000).toFixed(3) + " MeV" : "—")}${row("Sₙ · S₂ₙ", fv(dm.sn, 3).replace(/ ± 0\.000/, "") + " · " + fv(dm.s2n, 3).replace(/ ± 0\.000/, ""))}${row("Sₚ · S₂ₚ", fv(dm.sp, 3).replace(/ ± 0\.000/, "") + " · " + fv(dm.s2p, 3).replace(/ ± 0\.000/, ""))}${row('<i>R</i><sub>N</sub>',fv(dm.RN))}${row('<i>R</i><sub>N</sub><sup>OES</sup>',fv(dm.RN_OES))}${row("β₂", dm.beta2 ? (dm.beta2.v / 1000).toFixed(3) : "—")}` : ""}
       <tr class="nc-chan-row"><th colspan="2">${T.ch_title}</th></tr><tr><td colspan="2"><ul class="nc-chan" aria-label="${escape(T.ch_title)}">${channelItems(d)}</ul><p class="zg-small zg-muted">${T.ch_help}</p></td></tr>
@@ -2727,6 +2732,23 @@
   for(const el of [sel,pq])for(const opt of el.options){
     const f=extraFilters[opt.value];if(f)opt.title=f.formula;
   }
+  const covWrap=document.createElement('label');
+  const covInput=document.createElement('input');
+  covInput.type='checkbox';covInput.disabled=true;covInput.name='nc-amdc-covariance';
+  const covNote=document.createElement('small');covNote.setAttribute('role','status');
+  covWrap.append(covInput,' AMDC covariance / 协方差 ',covNote);
+  oesHint.after(covWrap);
+  function refreshCovNote(){
+    covNote.textContent=covInput.disabled?'Unavailable · diagonal':' · '+(covInput.checked?'Covered masses only':'Independent inputs')+' · published reaction errors unchanged';
+  }
+  covInput.onchange=()=>{
+    const active=P.setCovarianceEnabled(covInput.checked);
+    covInput.checked=active;root.dataset.covarianceStatus=active?'AMDC':'diagonal';
+    refreshCovNote();memo.clear();autoCache.clear();dripCache.clear();
+    if(reactionStatus)updateReactionStatus(evaluated?'ready':evaluatedWarning?'error':'loading');
+    if(chartReady){drawLegend();draw();plotChain();if(pin||hover)showCard(pin||hover);}
+    root.querySelector('[data-studio-action="refresh"]')?.click();
+  };
   const oesLab=document.createElement('a');
   oesLab.href=new URL('../oes/',new URL(root.dataset.ame,document.baseURI)).href;
   oesLab.textContent='OES · AME2026 · σ / CSV / SVG';
@@ -3585,6 +3607,7 @@
     root.addEventListener('click',e=>{if(e.target.closest('[data-nc=csv],[data-nc=pcsv],[data-nc=ppng],[data-nc-studio],.nc-plot-toolbar'))watch();},true);
   }
   Promise.all([fetch(root.dataset.src).then(r=>{if(!r.ok)throw new Error("Nuclear data unavailable");return r.json();}),loadChartCatalogue(),P.ensureCovariance?.(root.dataset.ame)]).then(([d,c,ok]) => {
+    covInput.disabled=!ok;covInput.checked=!!ok;refreshCovNote();
     root.dataset.covarianceStatus=ok?"AMDC":"diagonal";
     if(reactionStatus)updateReactionStatus(evaluated?'ready':evaluatedWarning?'error':'loading');
     if(c.metadata.mass_edition!==EDITION.ame||c.metadata.state_edition!==EDITION.nubase)throw Error('Mass and state catalogue do not match selected evaluation');

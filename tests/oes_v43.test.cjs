@@ -37,5 +37,30 @@ test('OES covariance against explicit double sum on every supported Sn filter',a
   if(inputs.some(r=>r[0]!=null))tested++;
   assert.ok(Number.isFinite(v.e)&&Math.abs(v.e-Math.sqrt(variance))<1e-7,key);
  }
+ let count=0,full=0,partial=0,uncovered=0,invalid=0,changed=0,worst=0;
+ for(const id of m.keys()){
+  const [Z,N]=id.split(',').map(Number);
+  if(Z<8)continue;
+  for(const [key,f] of Object.entries(S.paper)){
+   const v=S.evaluatePaper(key,Z,N,get);if(!v)continue;
+   const rows=f.terms.map(([a,b,w])=>[idx.get((Z+N+a+b)*10000+(Z+a)*10),w,get(Z+a,N+b)]);
+   const covered=rows.filter(t=>t[0]!=null).length;
+   if(!covered)uncovered++;else if(covered===rows.length)full++;else partial++;
+   assert.equal(P.covarianceCoverage(v).covered,covered);
+   let variance=0;
+   for(const [i,w,t] of rows)for(const [j,h,u] of rows){
+    if(i==null||j==null)variance+=t===u?w*h*t.e**2:0;
+    else variance+=w*h*raw.readDoubleLE(1491*4+8*(Math.max(i,j)*(Math.max(i,j)+1)/2+Math.min(i,j)))*0.00093149410372**2;
+   }
+   if(v.e==null){assert.ok(variance<0);invalid++}
+   else{const delta=Math.abs(v.e-Math.sqrt(Math.max(0,variance)));assert.ok(delta<1e-7,key);worst=Math.max(worst,delta)}
+   P.setCovarianceEnabled(false);const diag=S.evaluatePaper(key,Z,N,get);P.setCovarianceEnabled(true);
+   assert.equal(v.v,diag.v);assert.ok(Math.abs(diag.e-v.diagonal)<1e-7);
+   if(v.e!=null&&Math.abs(v.e-diag.e)>1e-7)changed++;
+   count++;
+  }
+ }
+ assert.equal(count,30146);
+ console.log('OES GRID',JSON.stringify({count,full,partial,uncovered,invalid,changed,worst}));
  assert.ok(tested>0);console.log('OES AMDC covariance checks',tested);
 });
