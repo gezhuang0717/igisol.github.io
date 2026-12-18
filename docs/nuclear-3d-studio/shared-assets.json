@@ -1,8 +1,8 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "8f2fbc050f732e89fa70276847a020cd6706a471",
-  "release": "OES49.5-mirror-fixture-regression",
+  "canonical_source_commit": "1cfae7aed78be6bb8c935ef43db56bd83c4f134b",
+  "release": "OES49.6-complete-chain-quantity-catalogue",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "1d9ff4acc28258ae7fc841da46cc6103e712f31c",
     "data/nuclide_chart_labels.yaml": "31fadfca4cf5a35dbca348abf37adb6826fa96a6",
@@ -365,7 +365,7 @@
     "oes/OES.tex": "5b089cb8e9d0720c02d5e0956e2d63a358b6657c",
     "oes/README.md": "786567e37fcbd128581bb248e68e59157660cddf",
     "oes/browser.py": "2d87264453f519bab64ecd3dca79c77ebf651272",
-    "oes/check.cjs": "0ca204a8d0a1dfad28f6f043431a88676fd6cfe6",
+    "oes/check.cjs": "b2b142ba3e19c5cdf4334d3d83b84e2662983c47",
     "oes/filters.csv": "f4ee5f3a719e7de946f28d654b55131920ac23fe",
     "oes/filters.txt": "0476f39bb09f371875fd67fa85414c62773912de",
     "oes/filters.xlsx": "33fa5dc2d0db41e2ffbca25324ad6aa3737406d6",
@@ -373,7 +373,7 @@
     "oes/reference.py": "45ee70cdec0a4af8e4e03858eee988dfae1d02c9",
     "oes/validation.txt": "381540ccb0c5272a9c64cea31a7a4ae46f5c65e1",
     "static/js/mass-quantity-menu.js": "1c541f5025c8b2c12840d0d1f7b3495336a72b79",
-    "static/js/mass-surface.js": "aa8da59f557c221967e30c77a2e18fcc73e9cf84",
+    "static/js/mass-surface.js": "944b26dcb1d1bc86ebc177c5b201947d3a009a0b",
     "static/oes/index.html": "ede4cd769953f175eb1ea4f4fda5eba678eef062",
     "static/oes/lab.js": "4830627c26a00e8a1229f5546eb0aa856c349cdb",
     "tests/additional_mass_filters.test.cjs": "8439574e975f88c1bcea6cad1a91d39f34c9df8d",

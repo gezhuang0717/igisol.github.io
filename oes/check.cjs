@@ -2,6 +2,15 @@ const assert=require('node:assert/strict'),fs=require('fs');
 const S=require('../static/js/mass-surface.js'),P=require('../static/js/physics.js');
 // Display cleanup must not hide a small nonzero number or alter meaningful digits.
 for(const [x,y] of [[0.1+0.2,'0.3'],[0,'0'],[null,'—'],[undefined,'—'],[NaN,'—'],[Infinity,'—'],[1e-12,'1e-12'],[-12345.6789,'-12345.6789'],[Math.PI,String(Math.PI)]])assert.equal(S.formatDisplay(x),y);
+// The all-other chain menu is derived from live options, preserving the original OES panel.
+const group={tagName:'OPTGROUP',label:'Separation energies'};
+const option=(value,textContent,parentElement,disabled=false)=>({value,textContent,parentElement,disabled,title:'test formula'});
+const fixture={options:[...Object.keys(S.paper).map(k=>option(k,k,group)),option('sn','Sₙ',group),option('s2n','S₂ₙ',group),option('sn','duplicate',group),option('me','ME',null),option('mine','User data',{tagName:'OPTGROUP',label:'Data',disabled:true}),option('','placeholder',null)]};
+const other=S.otherChainGroups(fixture);
+assert.deepEqual(other.flatMap(g=>g.options.map(o=>o.key)),['sn','s2n','me','mine']);
+assert.deepEqual(other.map(g=>g.label),['Separation energies','Other','Data']);
+assert.equal(other[2].options[0].disabled,true);
+assert.equal(other[0].options[0].title,'test formula');
 const menu=require('../static/js/mass-quantity-menu.js');
 assert.deepEqual(menu.groups.oes.slice().sort(),Object.keys(S.paper).sort());
 const base=process.argv[2]||'V4_3_full/data';

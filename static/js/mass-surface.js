@@ -142,6 +142,20 @@
     }).join('');
     return '<details class="oes-all"><summary>'+words[4]+' · keV</summary><div style="max-height:48vh;overflow:auto;overflow-wrap:anywhere;white-space:normal;text-align:left">'+group(true)+group(false)+'</div></details>';
   }
+  // Derive the secondary chain menu from the actual select, never from a second
+  // list of physics quantities. OES keeps its own dedicated neutron/proton panel.
+  function otherChainGroups(quantity){
+    const groups=new Map(),seen=new Set();
+    for(const opt of Array.from(quantity.options||[])){
+      if(!opt.value||Object.hasOwn(paper,opt.value)||seen.has(opt.value))continue;
+      seen.add(opt.value);
+      const parent=opt.parentElement,group=parent?.tagName==='OPTGROUP'?parent:null;
+      const label=group?.label||({zh:'其他',fi:'Muut',de:'Weitere',ja:'その他',fr:'Autres'}[language]||'Other');
+      if(!groups.has(label))groups.set(label,[]);
+      groups.get(label).push({key:opt.value,label:opt.textContent,title:opt.title||'',disabled:!!(opt.disabled||group?.disabled)});
+    }
+    return [...groups].map(([label,options])=>({label,options}));
+  }
   function chainPanel(canvas,quantity,calculator,anchor){
     const doc=host.document;
     if(!canvas?.after||!doc?.createTextNode)return;
@@ -165,6 +179,25 @@
       }
       box.append(title,grid);
     }
+    const other=doc.createElement('details'),otherHead=doc.createElement('summary');
+    other.className='chain-quantity-catalogue';other.style.cssText=box.style.cssText;
+    const groups=otherChainGroups(quantity),count=groups.reduce((n,g)=>n+g.options.length,0);
+    const heading={en:'All other chain quantities',zh:'其他全部核素链物理量',fi:'Kaikki muut ketjusuureet',de:'Alle weiteren Kettengrößen',ja:'その他すべての核種鎖物理量',fr:'Toutes les autres grandeurs de chaîne'};
+    otherHead.textContent=(heading[language]||heading.en)+' · '+count;
+    other.append(otherHead);
+    for(const g of groups){
+      const section=doc.createElement('details'),title=doc.createElement('summary'),grid=doc.createElement('div');
+      title.textContent=g.label+' · '+g.options.length;section.append(title);
+      grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.3rem;margin:.4rem 0';
+      for(const opt of g.options){
+        const btn=doc.createElement('button');btn.type='button';btn.dataset.chainQuantity=opt.key;
+        btn.textContent=opt.label;btn.title=opt.title;btn.disabled=opt.disabled;
+        btn.style.cssText='text-align:left;white-space:normal;height:auto;padding:.45em;line-height:1.35';
+        btn.onclick=()=>{quantity.value=opt.key;quantity.dispatchEvent(new Event('change',{bubbles:true}));sync()};
+        buttons.set(opt.key,btn);grid.append(btn);
+      }
+      section.append(grid);other.append(section);
+    }
     const note=doc.createElement('p'),link=doc.createElement('a');
     note.style.whiteSpace='pre-line';note.setAttribute('aria-live','polite');
     link.textContent='OES · AME2026 · σ / CSV / SVG / PNG / PDF ↗';link.target='_blank';link.rel='noopener';
@@ -182,8 +215,8 @@
       if(r){url.searchParams.set('z',r[0]);url.searchParams.set('n',r[1])}
       link.href=url.href;
     }
-    box.append(note,link);canvas.after(box);link.onclick=sync;
-    box.addEventListener('toggle',sync);quantity.addEventListener('change',sync);sync();
+    box.append(note,link);canvas.after(box,other);link.onclick=sync;
+    box.addEventListener('toggle',sync);other.addEventListener('toggle',sync);quantity.addEventListener('change',sync);sync();
   }
   function chooseGuide(){
     const doc=host.document;
@@ -398,7 +431,7 @@
     for(const view of views){const b=doc.createElement('button');b.type='button';b.textContent=labels[view][language==='zh'?1:0];b.disabled=true;select.addEventListener('change',()=>b.disabled=!select.value);b.onclick=async()=>{const r=manuscriptExamples.find(x=>x.id===select.value);if(!r)return;b.disabled=true;try{await apply(r,view);note.textContent=exampleLabel(r)+' · '+(language==='zh'?'已请求绘图，请核对图中有效点数及数据来源。':'Plot requested; check the visible count and source.');}catch(e){note.textContent=(language==='zh'?'未应用：':'Not applied: ')+e.message;}finally{b.disabled=!select.value;}};box.append(b,' ');}
     return box;
   }
-  const api={formatDisplay,manuscriptExamples,manuscriptTitle,exampleLabel,examplePicker,chainPanel,words,popup,chooseGuide,paper,evaluatePaper,create,quantities,changes,dripBoundary,filters};
+  const api={otherChainGroups,formatDisplay,manuscriptExamples,manuscriptTitle,exampleLabel,examplePicker,chainPanel,words,popup,chooseGuide,paper,evaluatePaper,create,quantities,changes,dripBoundary,filters};
   host.ZGMassSurface=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
