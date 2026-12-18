@@ -385,7 +385,7 @@ function shellGallery(){
  const items=api.shellCases;if(!items)return;
  const box=mk('details',{class:'ns-controls'});box.dataset.shellGallery='';
  box.style.cssText='padding:.8rem;margin:.5rem 0;border-radius:12px;border:1px solid #4698aa77;background:var(--zg-soft,#6789ab08)';
- box.append(mk('summary',{text:'Shell explorer · 3D / 2D / chains'}));
+ box.append(mk('summary',{text:words('Shell explorer · 3D / 2D / chains','壳结构探索 · 三维 / 二维 / 核素链')}));
  const intro=mk('p',{class:'zg-small',text:words('Choose a shell and quantity, edit the inclusive physical N/Z gate, then apply to the existing plot or build a new view in the main Studio. Both use the same gate as CoN. Draft changes do not affect the plot until applied. Plot creates a fresh view with linear axes and no previous reference layers or weights. Gate only keeps the existing view.','选择壳与物理量，编辑包含端点的 N/Z 范围；仅应用筛选或在主 Studio 中生成新图。与核素图共用范围，草稿不会立即改变图。')});box.append(intro);
  function row(title){const area=mk('div',{class:'ns-bar'});area.heading=mk('h4',{text:title});box.append(area.heading,area);return area;}
  function picker(parent,name,pairs){const lab=mk('label',{text:name+' '}),s=mk('select',{'aria-label':name});for(const [k,t] of pairs)s.add(new Option(t,k));lab.append(s);parent.append(lab);return s;}
@@ -409,7 +409,7 @@ function shellGallery(){
  const usePolicy=mk('input',{type:'checkbox','aria-label':'Apply draft closure policy'});usePolicy.checked=true;const policyLabel=mk('label',{text:'Apply draft closure policy with new plot '});policyLabel.append(usePolicy);commands.append(policyLabel);
  const draftStatus=mk('p',{class:'zg-small','data-shell-draft-status':'',role:'status'});box.append(draftStatus);
  const currentStatus=mk('p',{class:'zg-small','data-shell-current-status':'',role:'status'});box.append(currentStatus);
- const go=mk('button',{type:'button',class:'zg-btn',text:'Plot example in main Studio','data-shell-recipe-action':'plot'});commands.append(go);box.append(note);
+ const go=mk('button',{type:'button',class:'zg-btn',text:words('Plot example in main Studio','在主工作台绘图'),'data-shell-recipe-action':'plot'});commands.append(go);box.append(note);
  const out=row(words('5. Save / load draft setup (does not change plot)','5. 保存／加载草稿（不改变图）'));
  const outputs=row(words('6. Export current rendered plot or reload a session','6. 导出当前图或加载会话'));
  const report=mk('p',{'aria-live':'polite',class:'zg-small',text:'Setup = editable draft gate and policy. Current plot exports = rendered data/figure. Complete session = final view and settings. Portable session embeds source tables for reloading in Studio.'});box.append(report);
@@ -462,13 +462,14 @@ function shellGallery(){
   if(JSON.stringify(draft().raw)!==JSON.stringify(d.raw))throw Error('Draft changed during preview. Preview again.');
   const c=shellCoverage(d,p,data);coverage.textContent=(descriptor.label||p.q)+(descriptor.unit?' ('+descriptor.unit+')':'')+' · '+shellCoverageText(c,p);return {p,c,descriptor};
  }
- cmd('preview-coverage','Preview actual data coverage',commands,async()=>{
+ const previewCoverageButton=cmd('preview-coverage',words('Preview actual data coverage','预览有效数据覆盖'),commands,async()=>{
   if(loading||!ready){note.textContent='Wait for the current dataset to finish loading.';return;}
   if(go.disabled)return;
   go.disabled=true;coverage.textContent='Reading source data without changing the existing plot…';
   try{const d=draft();await preflight(d);note.textContent='Preview complete. No policy, gate, or figure was changed.';}catch(e){coverage.textContent=e.message;}finally{go.disabled=false;}
  });
- cmd('show-main','Go to main plot',commands,jump);
+ commands.insertBefore(previewCoverageButton,go);
+ cmd('show-main',words('Go to main plot','转到主图'),commands,jump);
  cmd('policy-read','Copy currently applied shell policy',commands,()=>{draftPolicy=existingPolicy();autoCandidate=null;explain();note.textContent='Current policy copied; draft is now up to date.';});
  cmd('policy-add','Stage this closure in draft policy',commands,()=>{usePolicy.checked=true;const {a,c}=current();draftPolicy={...draftPolicy,[a]:[...new Set([...draftPolicy[a],c])].sort((x,y)=>x-y)};autoCandidate=null;explain();note.textContent='Candidate staged, not applied. Building a view applies the displayed policy.';});
  for(const fmt of ['csv','txt'])cmd('recipe-'+fmt,'Save draft setup '+fmt.toUpperCase(),out,()=>{const d=draft();save(new Blob([W.table(['key','value'],Object.entries(d.raw),fmt==='csv'?',':'\t')],{type:'text/plain;charset=utf-8'}),'shell-setup.'+fmt);});
@@ -2416,6 +2417,31 @@ const reaction=root.querySelector('[data-nc-reaction-status]');if(reaction)new M
  jump(shortcutBar,hub,'Back to data');
  jump(chainPanel,hub,'Back to data');
  quick.insertBefore(hub,quick.firstChild);Array.from(quick.children).find(el=>el.tagName==='H4').textContent=DH.plot;
+ // Navigation is non-destructive: only expands and focuses existing controls.
+ // The same data, renderers, exports and draft/apply contracts remain authoritative.
+ const workflowNav=mk('nav',{'data-studio-workflow':'','aria-label':WL('Plot workflow','绘图流程','Kuvaajan työnkulku','Diagrammablauf','描画手順','Étapes du graphique')});
+ workflowNav.style.cssText='display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;padding:.65rem;margin:.5rem 0;border:1px solid #8799a566;border-radius:.65rem';
+ const goTo=(target)=>{
+   const dest=typeof target==='function'?target():target;if(!dest)return;
+   for(let p=dest;p&&p!==host;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
+   dest.tabIndex=-1;dest.focus({preventScroll:true});dest.scrollIntoView({block:'start'});
+ };
+ const flowSteps=[
+  ['data',WL('1. Data','1. 数据','1. Aineisto','1. Daten','1. データ','1. Données'),hub],
+  ['examples',WL('2. Examples','2. 示例','2. Esimerkit','2. Beispiele','2. 例','2. Exemples'),exampleLoad],
+  ['setup',WL('3. Plot setup','3. 绘图设置','3. Asetukset','3. Diagrammeinstellung','3. 描画設定','3. Réglages'),quickGrid],
+  ['shell',WL('Shell explorer','壳结构探索','Kuoritutkimus','Schalenanalyse','殻構造探索','Exploration des couches'),shellExplorerPanel],
+  ['plot',WL('4. Inspect plot','4. 查看图形','4. Kuvaaja','4. Diagramm prüfen','4. 図の確認','4. Examiner'),()=>chainActive()?chainCanvas:plotHost],
+  ['export',WL('5. Export','5. 导出','5. Vie','5. Export','5. 出力','5. Exporter'),()=>chainActive()?chainActions:exportBar],
+  ['advanced',WL('Advanced controls','高级设置','Lisäasetukset','Erweiterte Einstellungen','詳細設定','Réglages avancés'),advanced]
+ ];
+ for(const [id,label,target] of flowSteps){
+   if(!target)continue;
+   const b=mk('button',{type:'button',class:'zg-btn zg-btn-ghost','data-studio-workflow-step':id,text:label});
+   b.onclick=()=>goTo(target);workflowNav.append(b);
+ }
+ quick.prepend(workflowNav);
+
 
  // Preview is independent of the currently applied table; it is never used
  // as a scientific cohort until Apply has succeeded.

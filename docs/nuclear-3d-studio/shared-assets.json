@@ -1,8 +1,8 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "1cfae7aed78be6bb8c935ef43db56bd83c4f134b",
-  "release": "OES49.6-complete-chain-quantity-catalogue",
+  "canonical_source_commit": "0abc82a729f5a4b420eb62ad3d8f8a0bc3454538",
+  "release": "OES49.7-studio-guided-workflow",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "1d9ff4acc28258ae7fc841da46cc6103e712f31c",
     "data/nuclide_chart_labels.yaml": "31fadfca4cf5a35dbca348abf37adb6826fa96a6",
@@ -14,7 +14,7 @@
     "static/js/chart-typed-data.js": "5729f52b898bbd4dbc5652d9c215ec3585f7475f",
     "static/js/nuclear-3d-core.js": "d936890e2fb46ce177fbd9487693112209049e7e",
     "static/js/nuclear-3d-render.js": "4b1ae53437414f8be01c54047b72eceb670043b6",
-    "static/js/nuclear-3d-ui.js": "e76ef093989c3160681fdd214ba339a760173058",
+    "static/js/nuclear-3d-ui.js": "91ff462e26d6ca3958b35d0c5bcbd1e316aa4d29",
     "static/css/nuclear-3d-studio.css": "3a909476fa4692e606865d94cae944674fc2d84c",
     "static/data/ame2026-mass-full.txt": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1",
     "static/data/ame2026-mass-rounded.txt": "7014a722b8fd379c80cc8a2ab2a9bd8fade7ab29",
