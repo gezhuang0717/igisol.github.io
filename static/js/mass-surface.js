@@ -93,7 +93,7 @@
   // The legacy JYU HTML may carry localized chart labels before its lang attribute is corrected.
   const chartRoot=host.document?.querySelector?.('[data-nuclide-chart]');
   let language=pageLanguage;
-  try{const t=JSON.parse(chartRoot?.dataset?.labels||'{}');if(/[\u3400-\u9fff]/.test(t.m_me||''))language='zh';else if(pageLanguage==='zh'&&t.m_me==='Mass excess')language='en';}catch{}
+  try{const t=JSON.parse(chartRoot?.dataset?.labels||'{}');if(pageLanguage!=='ja'&&/[\u3400-\u9fff]/.test(t.m_me||''))language='zh';else if(pageLanguage==='zh'&&t.m_me==='Mass excess')language='en';}catch{}
   const ui={
     en:'Choosing a filter|Mass excesses used|Neutron filters|Proton filters|All 16 filters|Missing input|Independent σ|Upper bound|Off|Model|AMDC covariance|Unavailable|Covered inputs only|Independent inputs|Five-mass continuity check|OES measures odd–even staggering. Δ³ is the three-point indicator. ME denotes atomic mass excess in keV.|Published reaction uncertainties stay unchanged.',
     zh:'如何选择质量滤波器|参与计算的质量过剩数|中子滤波器|质子滤波器|全部 16 个滤波器|缺少输入数据|独立输入下的 σ|误差上界|关闭|模型|AMDC 协方差|不可用|仅用于矩阵覆盖的输入|输入相互独立|五个连续质量的完整性检查|OES 表示奇偶交错，Δ³ 为三点指标。ME 表示原子质量过剩，单位为 keV。|已发表的反应不确定度保持不变。',

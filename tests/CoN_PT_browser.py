@@ -227,8 +227,13 @@ def feature_inventory(browser):
                 try:
                     lab.goto(base+"oes/",wait_until="domcontentloaded",timeout=60000)
                     lab.wait_for_selector("#plot svg",timeout=30000)
-                    assert "131.54550" in lab.inner_text("#value")
-                    assert "12.20322" in lab.inner_text("#error") and "26.14400" in lab.inner_text("#error")
+                    # Compare at the published five decimal places while permitting full precision.
+                    import re
+                    assert lab.input_value("#q") == "oes_t_n"
+                    assert lab.input_value("#z") == "86" and lab.input_value("#n") == "126"
+                    assert f"{float(lab.inner_text('#value').split()[0]):.5f}" == "131.54550"
+                    bounds = re.findall(r"(?:=|≤)\s*([-+0-9.eE]+)\s*keV", lab.inner_text("#error"))
+                    assert [f"{float(x):.5f}" for x in bounds[:2]] == ["12.20322","26.14400"], bounds
                     assert lab.locator('#guide .oes-guide details').count()==16
                     assert lab.locator('#allResults tr').count()==16
                     for k in ['n','p']:
