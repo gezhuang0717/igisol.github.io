@@ -374,13 +374,13 @@ def feature_inventory(browser):
                 with page.expect_download(timeout=30000) as receipt:
                     gallery.locator('[data-studio-action="shell-recipe-txt"]').click()
                 setup=receipt.value
-                assert setup.suggested_filename=="shell-setup.txt"
+                assert setup.suggested_filename=="nuclide-studio-shell-setup.txt",setup.suggested_filename
                 assert "geometry_N34" in Path(setup.path()).read_text()
                 gallery.locator('[data-shell-recipe-file]').set_input_files(str(setup.path()))
                 page.wait_for_function("()=>document.querySelector('[data-shell-draft-status]')?.textContent.includes('Imported setup')",timeout=30000)
                 with page.expect_download(timeout=30000) as receipt:
                     gallery.locator('[data-studio-action="shell-export-csv"]').click()
-                assert receipt.value.suggested_filename=="chain-1d.csv"
+                assert receipt.value.suggested_filename=="nuclide-studio-chain-1d.csv",receipt.value.suggested_filename
                 rec["shell_actual_browser"]="direct lazy jump, preflight, geometry surface, exact band fallback, Ca chain, TXT setup roundtrip, CSV export"
             assert not errors,errors
             rec["ok"]=True

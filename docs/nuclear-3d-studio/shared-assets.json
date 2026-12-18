@@ -1,7 +1,7 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "c2a789b5f9b0ccc3c8d44b0365464d4d8c865e0b",
+  "canonical_source_commit": "d2f97ca90e4543ca79b61aea25fc6e8d7819a444",
   "release": "20261218-OES-V4.3-R155",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "1d9ff4acc28258ae7fc841da46cc6103e712f31c",
@@ -284,7 +284,7 @@
     "tests/mobile_navigation_browser.py": "a8e44b13767ea6bb67c33b32e2219fc02d742718",
     "docs/nuclear-3d-studio/R1391_DEPLOYMENT_REPAIR_EN_ZH.md": "a0c08f63e0a0fc68b3d9a63f5b278f945cada380",
     "docs/nuclear-3d-studio/R1393_GEOMETRY_ACCEPTANCE_EN_ZH.md": "e0905aaf03837890c9149e89ab119575764be284",
-    "tests/CoN_PT_browser.py": "bb8b95db5e7be807e3ad55af76b10e6f32130140",
+    "tests/CoN_PT_browser.py": "3104d0613e52b696648f1a8b01aa08a9faf0a14f",
     "tests/chart_workspace.test.cjs": "ab56232fb01d78668cdbf28b8e91feeffe57da3e",
     "docs/nuclear-3d-studio/R1310_CONSOLIDATED_CANDIDATE_EN_ZH.md": "d0b471217e67ae2597d00ba32dfc67650d69c6aa",
     "docs/nuclear-3d-studio/R133_ITERATIONS_20261214_EN_ZH.md": "c4a1bfbab3ba8d9cc8ee964e29f6350a43f125d9",
