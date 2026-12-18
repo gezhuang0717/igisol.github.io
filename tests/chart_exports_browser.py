@@ -348,7 +348,10 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             audit.goto(url+"lab/#nuclide-chart",wait_until="domcontentloaded",timeout=60000)
             audit.wait_for_function("()=>document.querySelector('#nuclide-chart')?.dataset.chartReady==='true'",timeout=90000)
             audit.locator("[data-nc=random]").first.evaluate("(b)=>b.click()")
-            assert audit.locator(".nc-card details.oes-all p").count()==16
+            entries=audit.locator(".nc-card details.oes-all details[data-filter]")
+            assert entries.count()==16
+            assert set(entries.evaluate_all("rows=>rows.map(r=>r.dataset.filter)"))=={"oes_"+f+"_"+axis for f in ("r","ro","k","a","g","cd","c","t") for axis in ("n","p")}
+            assert entries.evaluate_all("rows=>rows.every(r=>r.querySelector('summary') && r.querySelector('p').textContent.includes('='))")
             switch=audit.locator("[name=nc-amdc-covariance]")
             assert switch.is_checked()
             switch.evaluate("(b)=>b.click()")
