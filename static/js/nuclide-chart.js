@@ -2751,10 +2751,10 @@
     root.querySelector('[data-studio-action="refresh"]')?.click();
   };
   const oesLab=document.createElement('a');
-  oesLab.href=new URL(precisionLanguage==='zh'?'../oes/?lang=zh':'../oes/',new URL(root.dataset.ame,document.baseURI)).href;
+  oesLab.href=new URL('../oes/?lang='+precisionLanguage,new URL(root.dataset.ame,document.baseURI)).href;
   oesLab.textContent='OES · AME2026 · σ / CSV / SVG';
   oesLab.target='_blank';oesLab.rel='noopener';
-  oesHint.after(oesLab);
+  window.ZGMassSurface.chainPanel(pc,pq,oesLab.href,()=>pin);
   sel.value=mode;showOES(mode);
   function changeColourMode() {
     if(manualRange)rangeByQuantity.set(mode,{...manualRange});

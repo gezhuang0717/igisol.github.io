@@ -216,6 +216,8 @@ def feature_inventory(browser):
                 page.locator("#conpt-tab-chart").click()
             page.wait_for_function("document.querySelector('[data-nuclide-chart]')?.dataset.chartReady==='true'",timeout=120000)
             assert chart.locator('.oes-guide details').count()==16
+            assert chart.locator('.oes-chain button[data-oes]').count()==16
+            assert 'lang='+code in chart.locator('.oes-chain a').get_attribute('href')
             assert chart.locator('.oes-guide > summary').text_content()=={'en':'Choosing a filter','zh':'如何选择质量滤波器','fi':'Suodattimen valinta','fr':'Choisir un filtre','ja':'フィルターの選び方','de':'Filter auswählen'}[code]
             for control in ['nc-colour','nc-pq']:
                 options=chart.locator(f'select[name="{control}"] option[value^="oes_"]')
@@ -255,6 +257,21 @@ def feature_inventory(browser):
             rec["chart_controls"]=inventory(chart,FEATURE_CHART)
             assert chart.locator(".nc-ptable").is_visible() and chart.locator(".nc-ptable button[data-z]").count()==118
             assert chart.locator(".nc-element-picker").is_visible()
+            if route.startswith('CoN_PT/'):
+                field=chart.locator("[name=nc-search]")
+                field.fill("116Sn")
+                field.press("Enter")
+                popup=chart.locator(".nc-card .oes-all")
+                popup.wait_for(state="attached",timeout=12000)
+                assert popup.locator("details[data-filter]").count()==16
+                assert popup.evaluate("""e=>Array.from(e.querySelectorAll('details[data-filter]')).every(d=>
+                    d.querySelector("summary").textContent.includes("±") &&
+                    d.querySelector("div").textContent.includes("AMDC") &&
+                    d.querySelector("p").textContent.includes("="))""")
+                assert not any(t in popup.text_content() for t in ['Midpoint residual','4 ME','undefined','NaN'])
+                if code=='en': assert '滤波器' not in popup.text_content()
+                if code=='zh': assert 'Two-neutron' not in popup.text_content()
+                rec["oes_popup"]=16
             quick=chart.locator("[data-chart-quick]")
             if route.startswith('CoN_PT/'):
                 assert not chart.locator('.nc-more').evaluate('e=>e.open')
