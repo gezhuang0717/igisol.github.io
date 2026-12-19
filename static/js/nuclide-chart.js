@@ -421,20 +421,37 @@
   /* Default scalar colour range: every finite available value, including extrema. The 2–98% window is an explicit opt-in button.
      Do not cache a fallback before an overlay/model table has loaded. Manual bounds always take precedence. */
   const autoCache = new Map();
+  let liveScale='';
+  const scaleLabels=({
+    en:['Auto · full range','Auto · 2–98%','Lock current limits','outside scale'],
+    zh:['自动 · 全范围','自动 · 2–98%','锁定当前范围','超出色标'],
+    fi:['Automaattinen · koko alue','Automaattinen · 2–98 %','Lukitse rajat','asteikon ulkopuolella'],
+    de:['Automatisch · gesamter Bereich','Automatisch · 2–98 %','Grenzen fixieren','außerhalb der Skala'],
+    fr:['Auto · étendue complète','Auto · 2–98 %','Fixer les limites','hors échelle'],
+    ja:['自動 · 全範囲','自動 · 2–98%','現在の範囲を固定','色範囲外']
+  })[precisionLanguage];
+
   function autoBounds(m) {
-    const id = [src,m.label,filt,zpar,npar].join('|'),hit=autoCache.get(id); if(hit)return hit;
+    const id = [src,mode,m.label,filt,zpar,npar,liveScale].join('|'),hit=autoCache.get(id); if(hit)return hit;
+    const sample=[];
     let lo = Infinity, hi = -Infinity;
     for (const r of allRows()) {
       if(!pass(r))continue;
       const v=m.v(r);
-      if(v!=null&&Number.isFinite(v)){if(v<lo)lo=v;if(v>hi)hi=v;}
+      if(v!=null&&Number.isFinite(v)){if(liveScale)sample.push(v);if(v<lo)lo=v;if(v>hi)hi=v;}
     }
     if (!(hi >= lo)) return null;
+    if(liveScale==='robust'&&sample.length>=50){
+      const cut=window.ZGChartUserData.robustRange(sample);
+      if(cut&&cut[0]<cut[1])[lo,hi]=cut;
+      if(m.div){const a=Math.max(Math.abs(lo),Math.abs(hi));lo=-a;hi=a;}
+    }
     if (hi === lo) { lo -= 0.5; hi += 0.5; }
-    if(m.user&&m.div){const a=Math.max(Math.abs(lo),Math.abs(hi),1e-12);lo=-a;hi=a;}
-    const b = { lo, hi }; autoCache.set(id, b); return b;
+    if(m.precision)lo=Math.max(0,lo);
+    if(!liveScale&&m.user&&m.div){const a=Math.max(Math.abs(lo),Math.abs(hi),1e-12);lo=-a;hi=a;}
+    const b = { lo, hi }; if(liveScale){b.total=sample.length;b.clipped=sample.filter(x=>x<lo||x>hi).length;} autoCache.set(id, b); return b;
   }
-  const bounds = m => manualRange || (!m.staticRange && m.v && autoBounds(m)) || { lo: m.lo, hi: m.hi };
+  const bounds = m => manualRange || ((liveScale||!m.staticRange) && m.v && autoBounds(m)) || { lo: m.lo, hi: m.hi };
   /* Display/prefill limits outwards, so checking Manual never clips a rounded data extremum. */
   function rangeLabel(value, upper = false) {
     if (!Number.isFinite(value) || value === 0) return String(value);
@@ -2855,6 +2872,7 @@
   function changeColourMode() {
     if(manualRange)rangeByQuantity.set(mode,{...manualRange});
     const next=sel.value;
+    if(next!==mode&&liveScale){liveScale='';if(classBeforeRange.has(mode)){classOn=classBeforeRange.get(mode);classBeforeRange.delete(mode);}}
     if(mode!==next&&manualRange&&classBeforeRange.has(mode))classOn=classBeforeRange.get(mode);
     // Keep precision-specific manual edges in keV separate from other physical quantities.
     if(mode!==next&&(mode==='precb'||next==='precb')){
@@ -2954,7 +2972,7 @@
       const apply=()=>{
         if(!cOn.checked&&cE.getAttribute('aria-invalid')){cM.value=classMethod;cE.value=classText;}
         if(!checkManualEdges()){cOn.checked=classOn;return;} 
-        classOn=cOn.checked;if(classOn){manualRange=null;rangeByQuantity.delete(mode);classBeforeRange.delete(mode);}classN=Math.max(3,Math.min(20,Math.round(Number(cN.value))||9));
+        classOn=cOn.checked;if(classOn){liveScale="";manualRange=null;rangeByQuantity.delete(mode);classBeforeRange.delete(mode);}classN=Math.max(3,Math.min(20,Math.round(Number(cN.value))||9));
         classMethod=cM.value;classText=cE.value;classScheme=cS.value;
         if(classMethod==="nubase26"&&MODES[mode].precision&&classOn){classN=CL.parseEdges(classText).length+1;cN.value=String(classN);}
         if(classMethod==="manual"&&classOn){classN=CL.parseEdges(classText).length+1;cN.value=String(classN);}
@@ -2993,8 +3011,29 @@
     const ta = q("nc-mine-text"), fileI = q("nc-mine-file"), colS = q("nc-mine-col"), status = root.querySelector(".nc-mine-status"), UD = window.ZGChartUserData, TD=window.ZGChartTypedData;
     const redraw = () => { memo.clear(); drawLegend(); draw(); };
     const clearValidity = () => { [minI, maxI].forEach(e => { e.setCustomValidity(""); e.removeAttribute("aria-invalid"); }); };
+    const quickScales=['full','robust','lock'].map((key,i)=>{
+      const btn=document.createElement('button');btn.type='button';btn.dataset.liveScale=key;
+      btn.textContent=scaleLabels[i];btn.style.whiteSpace='normal';
+      btn.onclick=()=>{
+        const current=bounds(MODES[mode]);
+        disableClassesForRange();autoCache.clear();
+        if(key==='lock'){
+          manualRange={lo:current.lo,hi:current.hi};rangeByQuantity.set(mode,{...manualRange});liveScale='';
+        }else{
+          liveScale=key;manualRange=null;rangeByQuantity.delete(mode);
+        }
+        redraw();syncRange();syncClassControls();
+      };
+      return btn;
+    });
+    note.before(...quickScales);
     function syncRange() {
       const m=MODES[mode],official=officialPrecision(),off=!!m.f||!m.v||official;
+      for(const b of quickScales){
+        b.disabled=off||(b.dataset.liveScale==='lock'&&classOn);
+        const active=b.dataset.liveScale===(manualRange?'lock':liveScale);
+        b.setAttribute('aria-pressed',String(active));b.style.fontWeight=active?'bold':'normal';
+      }
       [chk,autoB,fullB].forEach(e=>{if(e)e.disabled=off;});
       if(numericB)numericB.hidden=!off||official;
       minI.disabled=maxI.disabled=off||!manualRange;
@@ -3018,6 +3057,7 @@
           ': '+rangeLabel(bd.lo)+' … '+rangeLabel(bd.hi,true)+(unit?' '+unit:'')+
           (manualRange?' · '+(T.range_clip||'out-of-range values clipped'):'')+
           (m.rng?' · '+T.range_log:'');
+        if(liveScale&&bd.total)note.textContent+=' · '+scaleLabels[liveScale==='robust'&&bd.total>=50?1:0]+' · '+bd.clipped+'/'+bd.total+' '+scaleLabels[3];
       }
     }
     syncRangeControls = syncRange;
@@ -3031,7 +3071,7 @@
       minI.disabled = maxI.disabled = false;
       const lo = Number(minI.value), hi = Number(maxI.value);
       if (minI.value === "" || maxI.value === "" || !Number.isFinite(lo) || !Number.isFinite(hi) || !(lo < hi) || (MODES[mode].precision&&lo<0)) { note.textContent = MODES[mode].precision&&lo<0?(T.precision_help||"Precision range must be nonnegative"):T.range_bad; [minI, maxI].forEach(e => { e.setCustomValidity(T.range_bad); e.setAttribute("aria-invalid", "true"); }); return; }
-      clearValidity(); disableClassesForRange();manualRange={lo,hi};rangeByQuantity.set(mode,{lo,hi});
+      clearValidity(); disableClassesForRange();liveScale='';manualRange={lo,hi};rangeByQuantity.set(mode,{lo,hi});
       syncRange();redraw();syncClassControls();
     }
     chk.onchange=()=>{if(!chk.checked){manualRange=null;rangeByQuantity.delete(mode);if(classBeforeRange.has(mode)){classOn=classBeforeRange.get(mode);classBeforeRange.delete(mode);}syncRange();redraw();syncClassControls();}
@@ -3044,7 +3084,7 @@
       let [lo, hi] = rr; if (hi === lo) { lo -= 0.5; hi += 0.5; }
       if(m.precision)lo=Math.max(0,lo);
       if (m.div && !full) { const a = Math.max(Math.abs(lo), Math.abs(hi)); lo = -a; hi = a; }
-      disableClassesForRange();manualRange={lo,hi};rangeByQuantity.set(mode,{lo,hi});
+      disableClassesForRange();liveScale='';manualRange={lo,hi};rangeByQuantity.set(mode,{lo,hi});
       syncRange();redraw();syncClassControls();
     };
     autoB.onclick=()=>dataRange(false);if(fullB)fullB.onclick=()=>dataRange(true);

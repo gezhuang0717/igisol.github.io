@@ -1279,6 +1279,15 @@ select('palette',words('Colour palette','颜色方案'),Object.keys(C.palettes).
  control.classRoundOut.addEventListener('change',()=>{appliedColour={...appliedColour,classRoundOut:on('classRoundOut')};scheduleRender();});
  control.classMethod.addEventListener('change',syncColourMode);syncColourMode();
  colourControls.append(mk('small',{text:words('Choose continuous colour with optional manual limits, OR discrete classes. Auto limits round outward. Uncheck for data min and max. Manual bounds take priority. Apply to update the plot.','选择连续色标（可设范围）或离散分级；默认向外取整，取消后采用实际最小值和最大值。手动边界优先。点击应用更新图形。')}));
+ // Recompute the limits from each plot. Preserve the palette and bin statistic.
+ for(const [method,label] of [
+   ['continuous',WL('Auto · full range','自动 · 全范围','Automaattinen · koko alue','Automatisch · gesamter Bereich','自動 · 全範囲','Auto · étendue complète')],
+   ['zero',WL('Auto · centred on zero','自动 · 以零为中心','Automaattinen · nollakeskinen','Automatisch · um null','自動 · ゼロ中心','Auto · centrée sur zéro')],
+   ['quantile',WL('Auto · quantiles','自动 · 分位数','Automaattinen · kvantiilit','Automatisch · Quantile','自動 · 分位点','Auto · quantiles')]
+ ])button('auto-scale-'+method,label,colourControls,()=>{
+   set('classMethod',method);set('classMin','');set('classMax','');
+   set('classRoundOut',false);set('classCount',9);applyColourConfig();
+ });
  button('apply-colour-map',words('Apply colour mapping','应用色标映射'),colourControls,()=>applyColourConfig());
  button('reset-colour-map',words('Reset colour mapping','重置色标'),colourControls,()=>{resetColourConfig();scheduleRender();});
  button('copy-chart-colour',WL('Copy chart colour definition','复制核素图色标定义','Kopioi nuklidikartan värit','Farbdefinition der Nuklidkarte kopieren','核種図の色定義をコピー','Copier les couleurs de la carte'),colourControls,()=>{
