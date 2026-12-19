@@ -14,6 +14,12 @@
   if(!['2020','2026'].includes(requestedEvaluation)){const status=root.querySelector('[data-nc-reaction-status]');if(status)status.textContent='Unsupported AME/NUBASE edition: '+requestedEvaluation;return;}
   const evaluationYear=requestedEvaluation;
   const EDITION={year:evaluationYear,ame:'AME'+evaluationYear,nubase:'NUBASE'+evaluationYear};
+  // The historical view rewrites the live dataset. Capture both versioned
+  // source URLs first so comparisons never mix the selected chart and its peers.
+  const editionSources=Object.freeze({
+    AME2026:Object.freeze({masses:root.dataset.ame,reactions:root.dataset.reactions}),
+    AME2020:Object.freeze({masses:root.getAttribute('data-ame-2020'),reactions:root.getAttribute('data-reactions-2020')})
+  });
   const editionText=text=>String(text??'').replaceAll('AME2020',EDITION.ame).replaceAll('NUBASE2020',EDITION.nubase);
   if(evaluationYear==='2020'){
     // Explicit historical selection: refuse mixed AME2020/2026 data silently.
@@ -3517,7 +3523,7 @@
       shellCases.push({a,c,f,candidate,id:'geometry_'+a+c,label:'Geometry · '+a+' = '+c+(candidate?' · hypothesis':'')});
     }
   }
-  root.zgNuclearStudio={shellCases,
+  root.zgNuclearStudio={shellCases,editionSources,
     baseSources(){
       return [{id:'ame',label:EDITION.ame+' / '+EDITION.nubase+' ground states'},
         {id:'states',label:EDITION.nubase+' nuclear-state catalogue'},

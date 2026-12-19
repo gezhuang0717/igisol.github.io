@@ -320,6 +320,117 @@ function massSurface({centres,getMass,constants,reference,inputs,quantity,editio
  if(!rows.length)throw Error('No complete AME stencils');
  return {text:table(Object.keys(rows[0]),rows),rows,affected:rows.filter(r=>r.affected===1).length};
 }
+// Compare the same neutral-atom ground-state inputs without changing the chart edition.
+// The two tables share coordinates, never a primitive mass or a reaction reference.
+function compareEditions({inputs,quantity,editions}){
+ if(!['me','s2n'].includes(quantity))throw Error('Choose me or s2n for a paired comparison');
+ if(!Array.isArray(inputs)||!inputs.length||inputs.length>2000)throw Error('Expected 1–2000 mass inputs');
+ const pair=quantity==='s2n',names=['AME2020','AME2026'],labels=new Map(),updates=new Map(),targets=new Set();
+ const key=(z,n)=>z+','+n,flag=v=>[true,false,1,0].includes(v),sigma=v=>v===null||finite(v)&&v>=0;
+ const sources=names.map(edition=>{
+  const {masses,reactions,reactionEdition}=editions?.[edition]||{},meta=masses?.metadata;
+  if(meta?.name!==edition||meta.edition!=null&&'AME'+meta.edition!==edition||
+     meta.columns?.join(',')!=='Z,A,element,mass_excess_keV,uncertainty_keV,value_extrapolated,uncertainty_extrapolated'||
+     !Array.isArray(masses.rows)||!masses.rows.length||pair&&reactionEdition!=null&&reactionEdition!==edition)
+   throw Error('Missing or mismatched '+edition+' source');
+  const map=new Map();
+  for(const mass of masses.rows){
+   const [z,a,s,v,e,f,g]=mass;
+   const n=a-z,k=key(z,n),label=a+s;
+   if(!Number.isInteger(z)||z<0||z>=1000||!Number.isInteger(a)||a<1||n<0||n>=1000||
+      typeof s!=='string'||!/^[A-Za-z]+$/.test(s)||!finite(v)||!sigma(e)||!flag(f)||!flag(g)||map.has(k)||
+      labels.has(k)&&labels.get(k)!==label)throw Error('Invalid '+edition+' ground-state mass at '+k);
+   labels.set(k,label);
+   map.set(k,mass);
+  }
+  if(pair&&!map.has('0,1'))throw Error('Missing '+edition+' neutron mass');
+  // Only allocate full uncertainty terms for the requested centres and neighbours.
+  const original=k=>{
+   const [z,a,,v,e,f,g]=map.get(k);
+   return P.primitive(edition+':'+(z*1000+a-z),v,e,!!f,!!g);
+  };
+  return {edition,map,reactions,original,neutron:pair?original('0,1'):null};
+ });
+ for(const r of inputs){
+  const k=key(r.Z,r.N);
+  if(!Number.isInteger(r.Z)||!Number.isInteger(r.N)||!labels.has(k)||labels.get(k)!==r.label||
+     r.A!==r.Z+r.N||r.state!=null&&r.state!=='g'||
+     updates.has(k)||['0,1','1,0','2,2'].includes(k)||!finite(r.me)||!sigma(r.e))
+   throw Error('Invalid or duplicate ground-state input at '+k);
+  updates.set(k,r);targets.add(k);
+  if(pair&&labels.has(key(r.Z,r.N+2)))targets.add(key(r.Z,r.N+2));
+ }
+ function inputColumns(row,prefix,r){
+  row[prefix+'nuclide']=r?.label??'';row[prefix+'me_keV']=r?.me??'';row[prefix+'sigma_keV']=r?.e??'';
+  row[prefix+'kind']=r?.kind??'';row[prefix+'reference']=r?.reference??'';
+ }
+ function compare(row,{edition,map,reactions,original,neutron}){
+  const k=key(row.Z,row.N),prev=key(row.Z,row.N-2),keys=pair?[k,prev]:[k];
+  const fields={status:'missing_mass',value:'',sigma:'',value_extrapolated:'',sigma_extrapolated:'',
+   reference:'',reference_sigma:'',reference_extrapolated:'',reference_sigma_extrapolated:'',
+   reference_raw:'',reference_sigma_raw:'',delta:'',delta_sigma:'',delta_extrapolated:'',
+   shift:'',shift_sigma:'',shift_extrapolated:'',uncertainty_model:''};
+  const tab=pair?reactions?.[k]:null;
+  if(tab){
+   if(tab.evaluation_edition!=null&&tab.evaluation_edition!==edition)throw Error('Mismatched '+edition+' reaction at '+k);
+   for(const [name,raw] of [['value','raw'],['uncertainty','raw_uncertainty']]){
+    const v=tab[name],f=tab[name+'_extrapolated'],t=trim(tab[raw]);
+    if(v==null&&['','*','?'].includes(t))continue;
+    if(!finite(v)||name==='uncertainty'&&v<0||!flag(f)||t&&(num(t.replace(/#$/,''))!==v||t.endsWith('#')!==!!f))
+     throw Error('Invalid '+edition+' reaction '+name+' at '+k);
+   }
+   fields.reference_raw=tab.raw??mark(tab.value,tab.value_extrapolated);
+   fields.reference_sigma_raw=tab.raw_uncertainty??mark(tab.uncertainty,tab.uncertainty_extrapolated);
+  }
+  // Verify original membership before substituting. A new measurement cannot
+  // create a previously absent nuclide or complete an absent reference stencil.
+  if(keys.every(id=>map.has(id))){
+   const changed=id=>{const r=updates.get(id);return r?P.primitive('studio-local-mass:'+id,r.me,r.e):original(id);};
+   const calc=get=>pair?P.combine([1,get(prev)],[2,neutron],[-1,get(k)]):get(k);
+   const base=calc(original),after=calc(changed);
+   if(!finite(after?.v)||after.e!=null&&!sigma(after.e)||!finite(after.v-base.v))throw Error('Invalid '+edition+' calculation at '+k);
+   fields.status='missing_reference';
+   fields.value=after.v;fields.sigma=after.e??'';
+   fields.value_extrapolated=+after.est;fields.sigma_extrapolated=after.e==null?'':+after.sigmaEst;
+   fields.uncertainty_model=after.uncertainty_model||(after.e==null?'Missing input uncertainty':'Local input marginal uncertainty');
+   fields.shift=after.v-base.v;
+   // Unchanged masses cancel from this shift, even if they are extrapolated.
+   fields.shift_extrapolated=+keys.some(id=>updates.has(id)&&map.get(id)[5]);
+   if(!pair||finite(tab?.value)){
+    fields.status='ok';
+    fields.reference=pair?tab.value:base.v;fields.reference_sigma=(pair?tab.uncertainty:base.e)??'';
+    fields.reference_extrapolated=+(pair?tab.value_extrapolated:base.est);
+    fields.reference_sigma_extrapolated=fields.reference_sigma===''?'':+(pair?tab.uncertainty_extrapolated:base.sigmaEst);
+    if(!pair){fields.reference_raw=mark(base.v,base.est);fields.reference_sigma_raw=mark(base.e,base.sigmaEst);}
+    fields.delta=after.v-fields.reference;
+    if(!finite(fields.delta))throw Error('Invalid '+edition+' difference at '+k);
+    fields.delta_extrapolated=+(after.est||!!fields.reference_extrapolated);
+   }
+  }
+  for(const [name,value] of Object.entries(fields))row[edition.toLowerCase()+'_'+name]=value;
+ }
+ return Array.from(targets,k=>{
+  const [Z,N]=k.split(',').map(Number);
+  const row={Z,N,A:Z+N,nuclide:labels.get(k),state:'g',source_state_index:0,quantity,unit:'keV'};
+  for(const source of sources)compare(row,source);
+  const both=finite(row.ame2020_reference)&&finite(row.ame2026_reference);
+  // Subtract the published decimal tokens at their common precision.
+  // Direct subtraction of e.g. 5900.999 and 5900.998 adds binary rounding noise.
+  row.reference_2026_minus_2020='';
+  if(both){
+   const a=row.ame2026_reference,b=row.ame2020_reference;
+   const places=x=>{const [mantissa,exponent]=String(x).split('e');return (mantissa.split('.')[1]?.length||0)-Number(exponent||0);};
+   const scale=10**Math.max(0,places(a),places(b));
+   const u=Math.round(a*scale),v=Math.round(b*scale);
+   row.reference_2026_minus_2020=Number.isSafeInteger(u)&&Number.isSafeInteger(v)&&Number.isSafeInteger(u-v)&&u/scale===a&&v/scale===b?(u-v)/scale:a-b;
+  }
+  row.reference_2026_minus_2020_extrapolated=both?+(row.ame2020_reference_extrapolated||row.ame2026_reference_extrapolated):'';
+  row.reference_2026_minus_2020_sigma='';
+  inputColumns(row,'input_',updates.get(k));
+  if(pair)inputColumns(row,'neighbour_',updates.get(key(Z,N-2)));
+  return row;
+ }).sort((a,b)=>a.Z-b.Z||a.N-b.N);
+}
 function compareAME(raw,quantity,reference,edition){
  if(!own(quantities,quantity))throw Error('Select an AME-compatible quantity');
  const t=validate(raw),seen=new Set(),result=[];let skipped=0;
@@ -527,5 +638,5 @@ const liveCurvature=Object.freeze({
  ...Object.fromEntries(Object.entries(S.paper).map(([z,f])=>[z,{z,label:f.label}])) ,
  RN:{z:'RN',label:S.filters.RN.label},RN_OES:{z:'RN_OES',label:S.filters.RN_OES.label}
 });
-return Object.freeze({pasteCells,editableColumns,appendMassCells,liveCurvature,inputExamples,normalizeInput,decodeInputText,zipDirectory,zipPart,readWorkbook,readInputFile,chartInputColumns,chartInputDataset,sourceRowIdentity,cohortFlags,sourceTable,tablePage,compatibleInputColumns,draftContext,quantities,unit,qValue,table,parse,validate,edit,annotate,markEdits,compareOriginal,snapshot,massInputs,upsertMassDraft,massSurface,compareAME});
+return Object.freeze({pasteCells,editableColumns,appendMassCells,liveCurvature,inputExamples,normalizeInput,decodeInputText,zipDirectory,zipPart,readWorkbook,readInputFile,chartInputColumns,chartInputDataset,sourceRowIdentity,cohortFlags,sourceTable,tablePage,compatibleInputColumns,draftContext,quantities,unit,qValue,table,parse,validate,edit,annotate,markEdits,compareOriginal,snapshot,massInputs,upsertMassDraft,massSurface,compareAME,compareEditions});
 });

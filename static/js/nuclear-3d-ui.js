@@ -3014,7 +3014,7 @@ if(reaction)new MutationObserver(()=>{
   return false;
  }
  let lastMassView=null,massValidated=null,massError='';
- massReview=table=>{reviewMass(table);massActionsReady();};
+ massReview=table=>{reviewMass(table);massActionsReady();syncTabMasses();};
  massChange=syncDataHub;
  massText.addEventListener('focus',()=>{massText.dataset.entryVersion=String(massEpoch);});
 massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===String(massEpoch))undoMassRaw=massText.value;});
@@ -3065,6 +3065,7 @@ massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===
   massList.toggleAttribute('inert',!!loading||massReading);
   massRowEditor.toggleAttribute('inert',!!loading||massReading);
   syncChartStage();
+  syncEditions();
  }
  // One explicit handoff to My Data. Never import into the measurement
  // table or change the applied chart. A second click needs a fresh review.
@@ -3142,6 +3143,225 @@ massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===
  massPrimary.append(seeAfterMass);
  massEditor.prepend(draftHeader,chartImport,chartPreview,massRowEditor,massBar,massReadiness,massList,massStatus,control.massQuantity.closest('label'),control.massCohort.closest('label'),massPrimary);
  massList.after(chartStage);
+ // A side-by-side calculation never replaces the plotted table, draft or chart selection.
+ function editionPanel(){
+  const L={
+   title:WL('Compare AME2020 and AME2026','并排比较 AME2020 和 AME2026','Vertaa AME2020- ja AME2026-arvioita','AME2020 und AME2026 vergleichen','AME2020 と AME2026 を比較','Comparer AME2020 et AME2026'),
+   scope:WL('All affected ground states · ME or S₂ₙ · plot unchanged','全部受影响基态 · ME 或 S₂ₙ · 保持原图','Kaikki muuttuvat perustilat · ME tai S₂ₙ · kuvaaja säilyy','Alle betroffenen Grundzustände · ME oder S₂ₙ · Grafik unverändert','影響を受ける全基底状態 · ME または S₂ₙ · グラフを維持','Tous les états fondamentaux concernés · ME ou S₂ₙ · graphique inchangé'),
+   choose:WL('Select ME or S₂ₙ above.','请在上方选择 ME 或 S₂ₙ。','Valitse ME tai S₂ₙ.','Oben ME oder S₂ₙ wählen.','上で ME または S₂ₙ を選択してください。','Choisissez ME ou S₂ₙ ci-dessus.'),
+   wait:WL('Loading and checking both editions…','正在加载并核对两个版本…','Ladataan ja tarkistetaan molemmat arviot…','Beide Ausgaben werden geladen und geprüft…','両版を読み込み、確認中…','Chargement et vérification des deux éditions…'),
+   error:WL('Could not verify both tables. Retry the comparison.','无法核对两个版本，请重新比较。','Taulukoiden tarkistus epäonnistui. Yritä uudelleen.','Prüfung fehlgeschlagen. Vergleich wiederholen.','両版を確認できませんでした。再試行してください。','Échec de la vérification des tables. Relancez la comparaison.'),
+   stale:WL('Settings or inputs changed. Compare again.','输入或设置已更改，请重新比较。','Syöte tai asetukset muuttuivat. Vertaa uudelleen.','Eingaben oder Einstellungen geändert. Erneut vergleichen.','入力または設定が変わりました。再比較してください。','Entrées ou paramètres modifiés. Relancez la comparaison.'),
+   ref:WL('Reference','参考值','Viite','Referenz','参照値','Référence'),
+   value:WL('Scenario','情景值','Skenaario','Szenario','シナリオ','Scénario'),
+   delta:WL('New − AME','新值 − AME','Uusi − AME','Neu − AME','新値 − AME','Nouveau − AME'),
+   shift:WL('Same formula','同公式位移','Sama kaava','Gleiche Formel','同じ式の差','Même formule'),
+   gap:WL('Missing mass','缺质量','Massa puuttuu','Masse fehlt','質量なし','Masse absente'),
+   noRef:WL('No tabulated value','无表列值','Ei taulukkoarvoa','Kein Tabellenwert','表値なし','Valeur absente'),
+   both:WL('Both references','双版均有参考值','Molemmat viitteet','Beide Referenzen','両版あり','Deux références'),
+   missing:WL('Show gaps only','仅显示缺项','Vain puuttuvat','Nur Lücken','欠落のみ表示','Lacunes seules'),
+   find:WL('Find nuclide','搜索核素','Etsi nuklidi','Nuklid suchen','核種を検索','Chercher un nucléide'),
+   export:WL('All rows','导出全部行','Kaikki rivit','Alle Zeilen','全行','Toutes les lignes'),
+   before:WL('Previous','上一页','Edellinen','Zurück','前へ','Précédent'),
+   next:WL('Next','下一页','Seuraava','Weiter','次へ','Suivant'),
+   legend:WL('± σ · ? unknown · # extrapolated. Same formula uses the unchanged masses as baseline. No difference σ without joint covariance.',
+    '± σ · ? 未知 · # 外推。同公式位移以替换前的质量计算值为基准。缺少联合协方差时不报差值 σ。',
+    '± σ · ? tuntematon · # ekstrapoloitu. Sama kaava vertaa alkuperäisiin massoihin. Eron σ edellyttää yhteiskovarianssia.',
+    '± σ · ? unbekannt · # extrapoliert. Gleiche Formel vergleicht mit den ursprünglichen Massen. Kein σ der Differenz ohne gemeinsame Kovarianz.',
+    '± σ · ? 不明 · # 外挿。同じ式の差は変更前の質量を基準とします。差の σ には共分散が必要です。',
+    '± σ · ? inconnue · # extrapolé. Même formule compare aux masses initiales. Le σ de la différence exige la covariance conjointe.'),
+   diagonal:WL('Diagonal','对角近似','Diagonaalinen','Diagonal','対角近似','Diagonale'),
+   partial:WL('AMDC where covered','覆盖项用 AMDC','AMDC soveltuvin osin','AMDC soweit verfügbar','収録分は AMDC','AMDC si disponible')
+  };
+  const box=mk('section',{class:'ns-editions','data-edition-box':'','aria-label':L.title});
+  const top=mk('div',{class:'ns-bar'}),note=mk('small',{'data-edition-note':'',role:'status'});
+  const results=mk('div',{'data-edition-results':'',hidden:''});
+  const run=button('compare-editions',L.title,top,calculate);
+  top.append(note);box.append(top,results);massPrimary.after(box);
+  const fields=['reference','value','delta','shift'],years=['AME2020','AME2026'];
+  const header=mk('div',{class:'ns-edition-heading'}), tools=mk('div',{class:'ns-bar'});
+  const find=mk('input',{type:'search',placeholder:L.find,'aria-label':L.find,'data-edition-find':''});
+  const gaps=mk('input',{type:'checkbox','data-edition-gaps':''});
+  const counter=mk('span',{role:'status','data-edition-count':''});
+  tools.append(find,mk('label',{class:'ns-check'},[gaps,L.missing]),counter);
+  const prev=button('edition-previous',L.before,tools,()=>{page--;draw();});
+  const next=button('edition-next',L.next,tools,()=>{page++;draw();});
+  const grid=mk('table',{'data-edition-table':''});
+  const bottom=mk('div',{class:'ns-bar'},[mk('strong',{text:L.export})]);
+  const outputs=['csv','txt','xlsx'].map(f=>button('edition-'+f,f.toUpperCase(),bottom,()=>write(f)));
+  results.append(header,tools,grid,mk('small',{text:L.legend}),bottom);
+  let page=0,job=null,complete=null;
+  const cache=new Map(),size=10;
+  const valid=()=>!!massValidated?.length&&ready&&compareMass.checked&&!massReading&&!loading&&!pendingInput()&&['me','s2n'].includes(v('massQuantity'));
+  const current=t=>t&&valid()&&t.text===massText.value&&t.epoch===massEpoch&&t.q===v('massQuantity')&&t.cov===root.dataset.covarianceStatus;
+  function reset(){
+   job?.abort.abort();job=null;complete=null;
+   grid.replaceChildren();header.replaceChildren();results.hidden=true;
+   box.dataset.state='changed';box.removeAttribute('aria-busy');
+  }
+  function sync(){
+   if(job&&!current(job)||complete&&!current(complete))reset();
+   box.hidden=!compareMass.checked;
+   run.disabled=!!job||!valid();
+   for(const b of outputs)b.disabled=!current(complete);
+   if(box.dataset.state==='error'&&valid())return;
+   note.textContent=job?L.wait:!['me','s2n'].includes(v('massQuantity'))?L.choose:box.dataset.state==='changed'?L.stale:L.scope;
+  }
+  function pretty(x,flag=false,signed=false){
+   if(x===''||x==null)return '—';
+   const n=Number(x.toPrecision(11));
+   return (signed&&n>0?'+':'')+String(n)+(flag?'#':'');
+  }
+  function draw(){
+   if(!current(complete)){sync();return;}
+   const q=find.value.trim().replace(/\s+/g,'').toLowerCase();
+   const list=complete.rows.filter(r=>(!gaps.checked||years.some(y=>r[y.toLowerCase()+'_status']!=='ok'))&&r.nuclide.toLowerCase().includes(q));
+   const pages=Math.max(1,Math.ceil(list.length/size));
+   page=Math.min(Math.max(0,page),pages-1);
+   counter.textContent=list.length+' / '+complete.rows.length+' · '+(page+1)+' / '+pages;
+   prev.disabled=page===0;next.disabled=page+1===pages;
+   prev.hidden=next.hidden=pages===1;
+   const tr=mk('tr',{},[mk('th',{scope:'col',text:words('Nuclide','核素')}),
+    ...years.map(y=>mk('th',{scope:'col',text:y+' (keV)'})),mk('th',{scope:'col',text:L.ref+' (keV) · 2026 − 2020'})]);
+   const body=mk('tbody');
+   for(const row of list.slice(page*size,(page+1)*size)){
+    const line=mk('tr',{'data-edition-a':row.A,'data-edition-z':row.Z},[
+     mk('th',{scope:'row'},[mk('strong',{text:row.nuclide}),mk('small',{text:'Z '+row.Z+' · N '+row.N})])]);
+    for(const year of years){
+     const key=year.toLowerCase()+'_',status=row[key+'status'];
+     const cell=mk('td',{},[mk('b',{class:'ns-ed-name',text:year+' (keV)'})]);
+     if(status!=='ok')cell.append(mk('small',{class:'ns-ed-gap',text:status==='missing_mass'?L.gap:L.noRef}));
+     if(status!=='missing_mass')for(const field of fields){
+      const k=key+field,change=field==='delta'||field==='shift';
+      const val=mk('strong',{'data-edition-field':k,text:pretty(row[k],row[k+'_extrapolated'],change)});
+      const value=mk('span',{},[val]);
+      if(!change&&row[k]!==''){
+       const sigma=key+(field==='value'?'sigma':'reference_sigma');
+       value.append(mk('span',{class:'ns-ed-sigma','data-edition-field':sigma,text:' ± '+(row[sigma]===''?'?':pretty(Number(row[sigma].toPrecision(6)),row[sigma+'_extrapolated']))}));
+      }
+      cell.append(mk('div',{class:'ns-ed-line'+(field==='delta'?' ns-ed-delta':'')},[mk('span',{text:field==='reference'?L.ref:L[field]}),value]));
+     }
+     line.append(cell);
+    }
+    const change='reference_2026_minus_2020';
+    line.append(mk('td',{class:'ns-ed-ref'},[mk('b',{class:'ns-ed-name',text:L.ref+' (keV) · 2026 − 2020'}),mk('strong',{'data-edition-field':change,text:pretty(row[change],row[change+'_extrapolated'],true)})]));
+    body.append(line);
+   }
+   grid.replaceChildren(mk('thead',{},[tr]),body);
+  }
+  find.oninput=gaps.onchange=()=>{page=0;draw();};
+  // Only requested after an explicit S2n comparison. A compact, reproducible
+  // TSV preserves the original reference strings. Both upstream pins must match.
+  function unpack(text){
+   const lines=text.split('\n'),out={AME2020:Object.create(null),AME2026:Object.create(null)};
+   for(const y of years){
+    const uri=new URL(api.editionSources[y].reactions,document.baseURI);
+    if(lines.shift()!==['# '+y,uri.pathname.split('/').pop(),uri.searchParams.get('v')].join('\t'))throw Error('Reaction source mismatch');
+   }
+   if(lines.shift()!=='edition\tZ\tN\tS2n_keV\tsigma_keV')throw Error('Invalid comparison header');
+   const number=s=>['','*','?'].includes(s)?null:Number(s.replace(/#$/,''));
+   for(const line of lines){
+    if(!line)continue;
+    const [year,z,n,raw,err]=line.split('\t'),key=z+','+n,group=out['AME'+year];
+    if(!group||group[key]||err==null)throw Error('Invalid S2n identity');
+    group[key]={value:number(raw),uncertainty:number(err),raw,raw_uncertainty:err,
+     value_extrapolated:raw.endsWith('#'),uncertainty_extrapolated:err.endsWith('#')};
+   }
+   return out;
+  }
+  async function source(url,year,kind,signal){
+   const key=year+kind;
+   if(cache.has(key))return cache.get(key);
+   const uri=new URL(url,document.baseURI),digest=uri.searchParams.get('v');
+   if(uri.origin!==location.origin||!digest||!crypto.subtle)throw Error('Missing source or checksum');
+   const res=await fetch(uri,{signal,credentials:'same-origin'});
+   // The incremental university installer updates existing assets only.
+   // Retain a checked full-table path on hosts without this new data file.
+   if(kind==='paired'&&res.status===404){
+    const both={};
+    for(const y of years)both[y]=await source(api.editionSources[y].reactions,y,'reactions',signal);
+    return both;
+   }
+   if(!res.ok)throw Error('HTTP '+res.status);
+   const data=await res.arrayBuffer();
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
+   if(hash!==digest)throw Error('Source checksum mismatch');
+   const text=new TextDecoder().decode(data);
+   let compact;
+   if(kind==='paired')compact=unpack(text);
+   else{
+    const doc=JSON.parse(text);
+    if(kind==='masses'){
+     if(doc.metadata?.name!==year)throw Error('Incorrect mass edition');
+     compact=doc;
+    }else{
+     if(window.ZGAMEEvaluated.fromData(doc).edition!==year)throw Error('Incorrect reaction edition');
+     compact=Object.create(null);
+     for(const [zn,record] of Object.entries(doc.records))if(record.values?.s2n)compact[zn]=record.values.s2n;
+    }
+   }
+   if(!signal.aborted)cache.set(key,compact);
+   return compact;
+  }
+  async function calculate(){
+   if(!valid()||job)return;
+   reset();
+   const ticket=job={text:massText.value,epoch:massEpoch,q:v('massQuantity'),cov:root.dataset.covarianceStatus,abort:new AbortController()};
+   box.dataset.state='loading';box.setAttribute('aria-busy','true');sync();
+   try{
+    const inputs=W.massInputs(ticket.text,api.localMassReference().resolve),editions={},signal=ticket.abort.signal;
+    const physics=window.ZGPhysics,urls=api.editionSources;
+    const historical=root.dataset.activeEvaluation==='2020';
+    if(ticket.q==='s2n'&&historical)await physics.ensureCovariance(urls.AME2026.masses);
+    if(job!==ticket||!current(ticket))return;
+    const pairedURL=new URL('ame-s2n-paired.tsv?v=bf8cec0c817f8b48ab9e3c182b18ded5905052de497781ef25572430bbe97f3f',new URL(urls.AME2026.masses,document.baseURI));
+    const tables=ticket.q==='s2n'?await source(pairedURL,'both','paired',signal):null;
+    for(const y of years){
+     if(job!==ticket||!current(ticket))return;
+     const masses=await source(urls[y].masses,y,'masses',signal);
+     if(job!==ticket||!current(ticket))return;
+     const reactions=tables?.[y]||null;
+     editions[y]={masses,reactions,reactionEdition:y};
+    }
+    if(job!==ticket||!current(ticket))return;
+    const rows=W.compareEditions({inputs,quantity:ticket.q,editions});
+    if(!rows.length)throw Error('No affected rows');
+    for(const row of rows)for(const y of years){
+     row[y.toLowerCase()+'_mass_sha256']=new URL(urls[y].masses,document.baseURI).searchParams.get('v');
+     row[y.toLowerCase()+'_reaction_sha256']=ticket.q==='s2n'?new URL(urls[y].reactions,document.baseURI).searchParams.get('v'):'';
+    }
+    complete={...ticket,rows};
+    find.value='';gaps.checked=false;page=0;
+    const common=rows.filter(r=>r.ame2020_status==='ok'&&r.ame2026_status==='ok').length;
+    const info=[L.both+' '+common+'/'+rows.length];
+    if(ticket.q==='s2n')info.push('2020 · '+L.diagonal,'2026 · '+(physics.covarianceReady()&&(historical||ticket.cov==='AMDC')?L.partial:L.diagonal));
+    header.replaceChildren(mk('strong',{text:(ticket.q==='s2n'?'S₂ₙ':'ME')+' · '+L.title}),mk('small',{text:info.join(' · ')}));
+    results.hidden=false;box.dataset.state='ready';draw();
+    goTo(results);
+   }catch(error){
+    if(job!==ticket)return;
+    complete=null;results.hidden=true;box.dataset.state='error';note.textContent=L.error;
+    console.warn('Edition comparison unavailable',error.message);
+   }finally{
+    if(job===ticket){job=null;box.removeAttribute('aria-busy');sync();}
+   }
+  }
+  function write(format){
+   if(!current(complete)){sync();return;}
+   const {rows,q}=complete,keys=Object.keys(rows[0]),name='AME2020-AME2026-'+q;
+   const cells=rows.map(r=>keys.map(k=>r[k]));
+   if(format==='xlsx'){
+    save(new Blob([C.xlsx([keys,...cells])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name+'.xlsx');
+    return;
+   }
+   // Treat nonnumeric text beginning like a spreadsheet expression as text.
+   const safe=cells.map(row=>row.map(x=>typeof x==='string'&&/^\s*[=+@-]/.test(x)&&!/^[-+]?[\d.]+#?$/.test(x.trim())?"'"+x:x));
+   save(new Blob([W.table(keys,safe,format==='txt'?'\t':',')],{type:format==='txt'?'text/plain;charset=utf-8':'text/csv;charset=utf-8'}),name+'.'+format);
+  }
+  return sync;
+ }
+ const syncEditions=editionPanel();
+
 
  jump(actions,plotHost,'Jump to plot');
  const openPlot=actions.querySelector('[data-jump]');openPlot.textContent=seeAfterApply.textContent;openPlot.setAttribute('data-primary-plot','');
@@ -3175,6 +3395,109 @@ massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===
    b.onclick=()=>{if(id==='masses')massRowEditor.open=true;goTo(target);};workflowNav.append(b);
  }
  quick.insertBefore(workflowNav,quick.firstChild);
+ // Store a validated input draft only after an explicit choice in this tab.
+ // A saved copy from an earlier page always waits for Restore or Forget.
+ const syncTabMasses=(()=>{
+  const box=mk('div',{class:'ns-chart-choice','data-mass-recovery':''});
+  draftHeader.after(box);
+  const automatic=tickBox('data-mass-autosave',WL('Autosave valid mass drafts in this tab','在本标签页自动保存有效质量草稿','Tallenna kelvollinen massaluonnos tähän välilehteen','Gültige Massenentwürfe in diesem Tab automatisch sichern','このタブで有効な質量の下書きを自動保存','Enregistrer les brouillons de masses valides dans cet onglet'),box);
+  automatic.autocomplete='off';
+  massText.autocomplete='off';
+  const notice=mk('small',{'data-mass-recovery-note':'',role:'status'});
+  const badge=mk('span',{text:' · '+WL('Saved draft','已有草稿','Tallennettu luonnos','Gespeichert','保存済み','Brouillon enregistré')});
+  workflowNav.querySelector('[data-studio-workflow-step=masses]').append(badge);
+  const restore=button('restore-tab-masses',WL('Restore & resume autosave','恢复并继续自动保存','Palauta ja jatka tallennusta','Laden und weiter sichern','復元して自動保存を再開','Restaurer et reprendre l’enregistrement'),box,restoreCopy);
+  const forget=button('forget-tab-masses',WL('Forget saved copy','删除暂存副本','Poista tallenne','Kopie löschen','保存分を削除','Effacer la copie'),box,erase);
+  box.append(notice);
+  const hint=WL('Reload here to recover. Switching off deletes the copy.','可在此页刷新后恢复。关闭自动保存将删除副本。','Palauta lataamalla sivu uudelleen. Poiskytkentä poistaa kopion.','Nach Neuladen abrufbar. Ausschalten löscht die Kopie.','再読み込み後に復元できます。オフにすると保存分を削除します。','Récupérable après actualisation. Désactiver efface la copie.');
+  const saved=WL('Saved in this tab','已暂存到本标签页','Tallennettu välilehteen','Im Tab gesichert','タブに保存済み','Enregistré dans cet onglet');
+  const blocked=WL('Empty the mass draft and finish other edits first.','请先清空质量草稿并完成其他编辑。','Tyhjennä massaluonnos ja viimeistele muut muutokset ensin.','Zuerst Entwurf leeren und weitere Änderungen abschließen.','先に質量の下書きを空にし、ほかの編集を終えてください。','Videz le brouillon de masses et terminez les autres modifications.');
+  const invalid=WL('Saved draft is incompatible. Recovery is blocked.','已存草稿不兼容，无法恢复。','Tallenne ei sovi tähän versioon.','Inkompatible Kopie. Laden gesperrt.','保存分に互換性がないため復元できません。','Brouillon incompatible. Restauration bloquée.');
+  const unsaved=WL('Invalid draft. The last valid copy is unchanged.','草稿无效，最近的有效副本保持不变。','Virheellinen luonnos. Viimeinen kelvollinen kopio säilyy.','Ungültiger Entwurf. Die letzte gültige Kopie bleibt erhalten.','無効な下書きです。前回の有効な保存分は変わりません。','Brouillon invalide. La dernière copie valide reste inchangée.');
+  const unavailable=WL('Tab storage unavailable or full. Check saved copies and export a file.','标签页存储不可用或已满。请核对副本并导出文件。','Tallennustila ei ole käytettävissä. Tarkista kopiot ja vie tiedosto.','Tabspeicher nicht verfügbar oder voll. Kopien prüfen und Datei exportieren.','タブの保存領域を利用できません。保存分を確認し、ファイルに出力してください。','Stockage indisponible ou plein. Vérifiez les copies et exportez un fichier.');
+  const edition='AME'+root.dataset.activeEvaluation;
+  const limit=2000000;
+  let key='',stored=null,copy=null,enabled=false,failed=false,checked=false;
+  try{
+   if(!/^AME(2020|2026)$/.test(edition)||!root.dataset.ame)throw Error();
+   // Separate paths on the same origin (Main, IGISOL, Traps).
+   const site=new URL('.',new URL(root.dataset.ame,document.baseURI)).href;
+   key='nuclear-studio.mass-draft.v1:'+site+':'+edition;
+   stored=sessionStorage.getItem(key);
+  }catch{failed=true;}
+  function validate(text){
+   if(!text||text.length>2*limit+1024)throw Error();
+   const rec=JSON.parse(text);
+   if(rec?.scope!==key||!Number.isSafeInteger(rec.savedAt)||rec.savedAt<=0||rec.savedAt>8640000000000000||
+      typeof rec.raw!=='string'||!rec.raw.trim()||rec.raw.length>limit||rec.raw.includes('\r'))throw Error();
+   const source=api.localMassReference();
+   if(source.edition!==edition)throw Error();
+   parseMassDraft(rec.raw);
+   if(W.massInputs(rec.raw,source.resolve).length!==rec.rows||!rec.rows)throw Error();
+   return rec;
+  }
+  function occupied(){
+   return !ready||loading||massReading||fileReceipt.dataset.state==='loading'||pendingInput()||massText.value!=='';
+  }
+  function update(next){
+   try{
+    if(!key||sessionStorage.getItem(key)!==stored)throw Error();
+    const text=next?JSON.stringify(next):null;
+    if(next)sessionStorage.setItem(key,text);else sessionStorage.removeItem(key);
+    stored=text;copy=next;checked=true;failed=false;
+   }catch{enabled=false;failed=true;}
+  }
+  function erase(){
+   enabled=false;
+   update(null);
+   sync();
+  }
+  function restoreCopy(){
+   if(enabled||occupied()||!copy||failed)return;
+   try{
+    if(sessionStorage.getItem(key)!==stored)throw Error();
+    validate(stored);
+   }catch{copy=null;failed=true;sync();return;}
+   enabled=true;
+   setMassDraft(copy.raw,WL('Draft restored. Review before calculating.','草稿已恢复，请核对后重算。','Luonnos palautettu. Tarkista ennen laskentaa.','Entwurf geladen. Vor der Berechnung prüfen.','下書きを復元しました。計算前に確認してください。','Brouillon restauré. Vérifiez avant de calculer.'));
+  }
+  function sync(){
+   if(ready&&stored!==null&&!checked){
+    checked=true;
+    try{copy=validate(stored);}catch{copy=null;}
+   }
+   const raw=massText.value;
+   if(enabled&&ready&&!massReading&&raw!==copy?.raw){
+    if(raw===''&&stored!==null)update(null);
+    else if(raw.length<=limit&&massValidated&&raw===massCheckedRaw){
+     update({scope:key,savedAt:Date.now(),rows:massValidated.length,raw});
+    }
+   }
+   const waiting=!enabled&&stored!==null;
+   automatic.checked=enabled;
+   automatic.disabled=failed||waiting||!ready||loading||massReading;
+   restore.disabled=!waiting||!copy||failed||occupied();
+   forget.disabled=stored===null;
+   const show=(el,on)=>{el.hidden=!on;el.style.display=on?'':'none';};
+   show(restore,waiting&&!!copy&&!failed);
+   show(forget,stored!==null);
+   show(badge,waiting&&!!copy);
+   const state=failed?'unavailable':waiting?!copy?'invalid':occupied()?'occupied':'available':
+    !enabled?'off':raw&&raw!==copy?.raw?'unsaved':copy?'saved':'on';
+   const when=copy?edition+' · '+copy.rows+' · '+new Date(copy.savedAt).toLocaleString():'';
+   const message={unavailable,invalid,occupied:blocked,available:when,off:hint,on:hint,
+    unsaved:raw.length>limit?unavailable:unsaved,saved:saved+' · '+when+' · '+hint}[state];
+   box.dataset.recoveryState=state;
+   if(notice.textContent!==message)notice.textContent=message;
+  }
+  automatic.onchange=()=>{
+   if(!automatic.checked)return erase();
+   if(stored===null&&!failed)enabled=true;
+   sync();
+  };
+  return sync;
+ })();
+
 
 
  // Preview is independent of the currently applied table; it is never used
@@ -3688,7 +4011,7 @@ async function init(){
 
 host.addEventListener('toggle',()=>{if(host.open){if(!ready)init();else if(!(chainActive()?chainData:prepared.length)&&!loading)changeSource(false);else scheduleRender();}});
 new MutationObserver(()=>{if(host.open&&!ready)init();}).observe(root,{attributes:true,attributeFilter:['data-chart-ready']});
-syncWorkspaceUI();syncMassDraft();host.dataset.studioVersion='20261219-Studio-mass-scope';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
+syncWorkspaceUI();syncMassDraft();host.dataset.studioVersion='20261219-Studio-editions';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
 if(host.open)init();
 }
 function start(){try{mountStudio();}catch(e){const h=document.querySelector('[data-nc-studio]');if(h){h.dataset.studioState='error';h.dataset.studioPhase='mount';h.dataset.studioError=String(e?.message||e);const p=h.querySelector('[data-studio-content]');if(p)p.textContent='Nuclear Studio initialization failed: '+h.dataset.studioError;}console.error('Nuclear Studio mount:',e);}}

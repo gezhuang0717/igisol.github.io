@@ -2,7 +2,7 @@
 
 [Main chart](https://gezhuang0717.github.io/CoN_PT/?studio=3d) · [IGISOL](https://gezhuang0717.github.io/igisol.github.io/CoN_PT/?studio=3d) · [Traps](https://gezhuang0717.github.io/traps.github.io/CoN_PT/?studio=3d) · [中文](#中文操作指南)
 
-Release 20261219-Studio-mass-scope. Section 5 includes a three-mass exercise and the spreadsheet editor. The links show the build currently deployed on each host. Check the visible controls before relying on the release.
+Release 20261219-Studio-editions. Section 6 covers the two-edition comparison and optional tab recovery. Section 5 includes a three-mass exercise and the spreadsheet editor. The links show the build currently deployed on each host. Check the visible controls before relying on the release.
 
 ## 1. Find the data behind a plot
 
@@ -111,6 +111,35 @@ Select **Review changes**. Inspect the old and new values. The first σ becomes 
 
 In **3. Plot setup**, inspect the axis guide before interpreting a figure. X, Y and Z identify the selected columns and units. For a count map, a bin gives the count of eligible rows. For a mean map, it gives the mean of the remaining axis unless an independent colour has been selected. For a two-column dataset choose X–Y in the 1D workspace. If a plot is empty, check shared N/Z gates, overlapping non-missing values, ranges and logarithmic scales. A signed mass difference may require a linear scale.
 
+## 6. Compare one draft against two editions
+
+1. Open **Masses & AME**. Add the three hypothetical Sn inputs from section 5 to an empty draft. Leave **Compare with AME** on. Choose mass excess (ME) or two-neutron separation energy (S₂ₙ). Select **Compare AME2020 and AME2026** below the plot controls.
+2. Both columns use the same draft. The chart keeps its original evaluation, plot and filters. The comparison covers all affected ground states present in at least one source, independently of plot cuts and the single-edition row selector. Only ground states recognized by the active edition can enter the draft. Start from AME2026 for ⁹N, which is absent from the AME2020 mass snapshot.
+3. Check each label. **Reference** is the edition's evaluated ME or tabulated S₂ₙ. **Scenario** substitutes the draft masses and takes all other masses from that edition. **New − AME** subtracts the reference. **Same formula** subtracts a second calculation with the original masses. The final column compares the two references in the order AME2026 − AME2020. A missing mass or neighbour is shown as a gap. A missing published S₂ₙ leaves the reference and its difference empty even when both masses allow a calculation.
+4. Type **133Sn** to check the example. **Show gaps only** narrows the display. The dedicated CSV, tab-separated TXT and XLSX buttons export every affected row, including gaps and uncertainties. They preserve normalized input values in keV, the source columns and the hashes of the parent tables. The ordinary plot and full-table downloads still refer to the active plot dataset. Changing a draft, quantity or covariance setting invalidates the paired download.
+5. The first request verifies the checksums in the public asset URLs. An invalid response blocks the comparison. A retry leaves the chart and draft intact. Source tables are read from this website. The comparison never submits your draft.
+
+| ¹³³Sn S₂ₙ (keV), synthetic | AME2020 | AME2026 |
+|---|---:|---:|
+| Published reference | 9751.9477 ± 4.0910 | 9738.1840 ± 2.6922 |
+| Scenario | 10142.63612 | 10142.63614 |
+| New − AME | +390.68842 | +404.45214 |
+| Same formula | +390.689 | +404.452 |
+
+Here S₂ₙ(¹³³Sn) = ME(¹³¹Sn) + 2 ME(n) − ME(¹³³Sn). Both tin inputs are fixed. The 0.00002 keV scenario difference follows from the 0.00001 keV difference between the two neutron mass excesses. The two references differ by −13.7637 keV. These comparisons test the software using existing website snapshots and synthetic inputs. They carry no new experimental status.
+
+**Uncertainty and flags.** The coefficients are (1, 2, −1). Use σ² = cᵀ C c. AME2020 uses the diagonal approximation. AME2026 uses the AMDC submatrix for covered unchanged masses when enabled and available. Remaining inputs are treated as independent, including user substitutions. On the AME2020 page the paired view requests the AME2026 matrix separately. Inspect the displayed model and the exported per-row uncertainty fields. A blank σ is unknown, indicated by **?**. Zero is a supplied numeric uncertainty. **#** denotes extrapolation. Without the joint covariance, uncertainties of the differences and any significance remain unassigned.
+
+The [compact S₂ₙ table](../../static/data/ame-s2n-paired.tsv) retains all 7,281 published or missing record pairs of value and uncertainty strings from the two reaction snapshots. The [generator](../../tools/build_studio_s2n.py) checks raw numbers and flags, binds both input checksums and reproduces the TSV. A host without the compact file (HTTP 404) uses the two original verified reaction documents. No high-energy levels, chart model masses or additional datasets enter this particular calculation.
+
+### Recover a mass draft after reloading the same tab
+
+In **Masses & AME**, select **Autosave valid mass drafts in this tab**. This option starts off. It stores the most recent validated mass input table, including references and blank uncertainties, in the browser's session storage for this site and AME edition. The application sends no draft to a server. Pending spreadsheet previews, unapplied cell edits, plot settings and calculated results are outside this copy. On a shared browser, leave autosave off for confidential inputs.
+
+- Reload the same page. Open **Masses & AME · Saved draft** and check the edition, row count and time. Choose **Restore & resume autosave** to put the copy in the empty mass editor. Review it and recalculate. No masses are adopted by the chart.
+- Finish pending edits and empty the mass editor before restoring. An invalid edit leaves the previous valid copy untouched. While autosave is on, emptying the mass table removes the saved copy.
+- **Forget saved copy** or switching off deletes the saved copy and leaves the current editor intact. Export CSV, TXT or XLSX for lasting storage, especially before closing the tab or if the browser reports a storage problem.
+
 ## 中文操作指南
 
 ### 1. 查看核素与当前数据
@@ -171,6 +200,35 @@ In **3. Plot setup**, inspect the axis guide before interpreting a figure. X, Y 
 
 **选轴与检查空图。** 在 **3. 绘图设置** 中查看 X、Y、Z 对应的实际列和单位。计数图统计通过筛选的有效行。均值图汇总剩余轴的量，独立颜色列可另行控制着色。只有两列时使用一维工作区的 X–Y。若图形为空，检查共享 N/Z 范围、同一行是否具备全部坐标、坐标范围与对数刻度。带正负号的差值宜先使用线性轴。
 
+### 6. 同一质量草稿并排比较两版评价
+
+1. 在 **质量与 AME** 中将第 5 节三个假设锡核质量写入空白草稿，保持 **与 AME 比较** 开启。选择质量过剩 ME 或双中子分离能 S₂ₙ，在绘图按钮下方点击 **并排比较 AME2020 和 AME2026**。
+2. 保留当前核图、版本及其筛选。比较表取两版中至少一版存在的全部受影响基态核素，与当前绘图范围和单版行选择相互独立。草稿只接收当前版本可识别的基态。例如 ⁹N 在 AME2020 质量快照中缺失，请从 AME2026 开始。
+3. **参考值** 为各版质量过剩或表列分离能。**情景值** 统一使用草稿输入，未修改的质量取自各自版本。**新值 − AME** 减去表列值。**同公式位移** 减去未替换质量时使用相同公式的计算值。末列方向为 AME2026 参考值减 AME2020 参考值。缺质量或邻核时显示缺项。若仅缺表列分离能，则保留可计算的情景值与同公式位移，表列参考值及其差值留空。
+4. 搜索 **133Sn**，用 **仅显示缺项** 筛选。比较区 CSV、制表符 TXT、XLSX 导出全部结果，保留缺项、不确定度、归一到 keV 的输入、来源和原始数据文件摘要。普通绘图及全表下载仍针对原绘图数据。更改质量草稿、物理量或协方差设置后必须重新比较。
+5. 首次加载核对资源摘要。校验不符时停止比较，保留质量草稿与原图，可重试。仅从网站读取公开数据，不发送用户输入。
+
+| ¹³³Sn 的 S₂ₙ (keV)，假设输入 | AME2020 | AME2026 |
+|---|---:|---:|
+| 表列参考值 | 9751.9477 ± 4.0910 | 9738.1840 ± 2.6922 |
+| 情景值 | 10142.63612 | 10142.63614 |
+| 新值 − AME | +390.68842 | +404.45214 |
+| 同公式位移 | +390.689 | +404.452 |
+
+S₂ₙ(¹³³Sn) = ME(¹³¹Sn) + 2 ME(n) − ME(¹³³Sn)。两个锡核的输入均已固定，中子质量过剩相差 0.00001 keV，因此情景值相差 0.00002 keV。两版参考值相差 −13.7637 keV。这是以网站快照和假设输入进行的软件测试，不构成实验测量。
+
+**不确定度与标记。** 系数为 (1, 2, −1)，使用 σ² = cᵀ C c。AME2020 使用对角近似。AME2026 在启用且可用时，对未替换并有覆盖的质量使用 AMDC 子矩阵，其余输入包括替换项按独立处理。从 AME2020 页面进入时，另行请求 AME2026 矩阵。请核对界面及导出行中的不确定度模型。空白 σ 用 **?** 表示未知，零保留为已提供的数值。**#** 为外推。缺少联合协方差时，差值不确定度及显著性留空。
+
+[紧凑分离能表](../../static/data/ame-s2n-paired.tsv)保留两个反应表快照内全部 7,281 条数值及不确定度字符串，包括缺失标记。[生成脚本](../../tools/build_studio_s2n.py)逐项核对原数值、外推标记、输入文件摘要，并重建 TSV。若站点返回 404，使用两份校验后的原始反应表。这里的计算不混入核激发态、核图模型或其他扩展数据。
+
+### 在同一标签页刷新后恢复质量草稿
+
+在 **质量与 AME** 中勾选 **在本标签页自动保存有效质量草稿**。该选项默认关闭。浏览器按站点和 AME 版本分别在会话存储中保存最近一次校验通过的完整质量输入表，包括来源及空白不确定度。网站不会把草稿发送给服务器。未确认的粘贴预览、尚未写入草稿的编辑、绘图设置及计算结果不在副本内。若在共享浏览器上处理保密数据，请保持关闭。
+
+- 在同一标签页刷新，打开 **质量与 AME · 已有草稿**，核对版本、行数和保存时间。选择 **恢复并继续自动保存**，将副本载入空白质量编辑区。核对后重新计算。核图不会自动采用草稿质量。
+- 恢复前先完成其他待处理编辑，并清空质量编辑区。无效编辑不会覆盖上一次有效副本。自动保存开启时，清空质量表会删除副本。
+- 点击 **删除暂存副本** 或关闭自动保存会删除暂存内容，保留当前编辑区。需要长期保留时请导出 CSV、TXT 或 XLSX，特别是在关闭标签页前或浏览器提示存储异常时。
+
 ## Reproduction checks
 
 From the repository root with Node.js, Python 3.12 and Playwright installed, run the following. Add `--built public` after building the site to test the local output. Use `--browser-executable /path/to/chromium` for a local Chromium executable.
@@ -178,6 +236,10 @@ From the repository root with Node.js, Python 3.12 and Playwright installed, run
 ```bash
 node --test tests/nuclear_3d_chart_bridge.test.cjs tests/nuclear_3d_guide_coverage.test.cjs tests/nuclear_3d_observable_audit.test.cjs
 node --test tests/nuclear_3d_spreadsheet.test.cjs tests/nuclear_3d_chart_return.test.cjs
+python tools/build_studio_s2n.py --check
+node --test tests/nuclear_3d_editions.test.cjs tests/nuclear_3d_tab_recovery.test.cjs
+python tests/studio_editions_browser.py --built public --check-integrity --all-languages
+python tests/studio_tab_recovery_browser.py --built public --extended
 RUN_MASS_SCOPE_FULL=1 node --test tests/nuclear_3d_mass_scope.test.cjs
 python tests/studio_workflow_browser.py --base-url https://gezhuang0717.github.io/
 python tests/studio_spreadsheet_browser.py --built public --languages en zh
