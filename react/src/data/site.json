@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-18T07:07:52+00:00",
+  "generated": "2026-12-19T00:09:53+00:00",
   "config": {
     "live_theme": "congo",
     "base_url": "https://gezhuang0717.github.io/igisol.github.io/",
@@ -5920,6 +5920,191 @@
     }
   ],
   "daily": [
+    {
+      "date": "2026-12-19",
+      "type": "job",
+      "title": "Postdoc in BSM phenomenology with quantum sensing — Leibniz U., Hannover",
+      "summary": "Europe · deadline 2027-01-06 · POSTDOC. See the original job announcement for details.",
+      "url": "https://inspirehep.net/jobs/3244776",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-18",
+      "deadline": "2027-01-06",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "job",
+      "title": "Doctoral INPhINIT fellowships — ICC, Barcelona U.",
+      "summary": "Europe · deadline 2027-01-12 · PHD. The doctoral INPhINIT fellowships call is now open. The Retaining call closes on March 2nd, and the Incoming call closes on January 12th. Retaining Call This call grants 30 fellowships for researchers of any nationality who wish to pursue a…",
+      "url": "https://inspirehep.net/jobs/3244750",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-18",
+      "deadline": "2027-01-12",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "job",
+      "title": "Assistant Professor of Physics — South Dakota Sch. Mines Tech.",
+      "summary": "North America · deadline 2027-01-18 · JUNIOR. The South Dakota School of Mines &amp; Technology (South Dakota Mines) Physics Department invites applications for a tenure-track Assistant Professor of Physics position in experimental nuclear or particle physics. Applicants must…",
+      "url": "https://inspirehep.net/jobs/3244489",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-18",
+      "deadline": "2027-01-18",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "job",
+      "title": "Postdoc in high-energy particle and nuclear physics — CUHK, Shenzhen",
+      "summary": "Asia · deadline 2027-02-28 · POSTDOC. The High-Energy Particle and Nuclear Research Area at the Chinese University of Hong Kong (Shenzhen) invites applications for several postdoctoral positions beginning in the Summer or Fall 2025. The successful candidate(s) will work…",
+      "url": "https://inspirehep.net/jobs/3244077",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-17",
+      "deadline": "2027-02-28",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "job",
+      "title": "Post-Doctoral Scholarship in Theoretical Physics 2027 — Dublin Inst.",
+      "summary": "Europe · deadline 2027-01-10 · POSTDOC. See the original job announcement for details.",
+      "url": "https://inspirehep.net/jobs/3243888",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-17",
+      "deadline": "2027-01-10",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "news",
+      "title": "New Measurement of Nuclear Size",
+      "summary": "Author(s): Philip Ball Researchers have made the most precise measurement to date of the size of a nucleus in a difficult-to-measure region of the periodic table. [Physics 19, 179] Published Fri Dec 18, 2026",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.179",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-18",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "news",
+      "title": "A Break in the Ice: Superconductivity Near Zero Degrees Celsius",
+      "summary": "Author(s): Michael Schirber A pressurized hydrogen-rich material exhibits a record-high superconducting transition at water-freezing temperatures, as measured by three independent teams. [Physics 19, 182] Published Fri Dec 18, 2026",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.182",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-18",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "news",
+      "title": "What is fluctuation engineering? How light in the dark can reshape materials",
+      "summary": "There's a rapidly advancing new way to manipulate quantum materials, one that does not rely on pressure, heat, lasers, magnets or other external driving forces. It's called fluctuation engineering, an interdisciplinary approach that instead relies on manipulating…",
+      "url": "https://phys.org/news/2026-12-fluctuation-dark-reshape-materials.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-18",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "news",
+      "title": "Kerr effect in interfacial water estimated to be several times as strong as in bulk water",
+      "summary": "Water is an isotropic, centrosymmetric fluid, meaning that its macroscopic structure remains unchanged under spatial inversion about a central point. This inversion symmetry also influences its electro-optic properties, which refer to changes in a material's optical properties…",
+      "url": "https://phys.org/news/2026-12-kerr-effect-interfacial-strong-bulk.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-18",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "news",
+      "title": "Physicists uncover a fundamental rule for magnetic memory switching",
+      "summary": "As artificial intelligence (AI), big data and high-performance computing continue to drive demand for high-capacity, ultrafast and energy-efficient data storage, a collaborative research team from The Hong Kong University of Science and Technology (HKUST) and Tsinghua…",
+      "url": "https://phys.org/news/2026-12-physicists-uncover-fundamental-magnetic-memory.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-18",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "news",
+      "title": "Tiny cavities trap terahertz light to probe graphene's electromagnetic response",
+      "summary": "Cornell researchers have discovered a new technique to explore a material's electromagnetic properties by creating structures with extremely small cavities and then probing those cavities with light. Conducted at near-absolute-zero temperatures, the research opens the door to…",
+      "url": "https://phys.org/news/2026-12-tiny-cavities-terahertz-probe-graphene.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-18",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "news",
+      "title": "Reading hidden polarization patterns with quantum light",
+      "summary": "Besides brightness and color, light has a polarization, the direction in which its electric field oscillates. In so-called vector beams, this polarization changes from point to point across the beam and forms patterns such as spokes or swirls. Such beams can be focused more…",
+      "url": "https://phys.org/news/2026-12-hidden-polarization-patterns-quantum.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-18",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
     {
       "date": "2026-12-18",
       "type": "news",
