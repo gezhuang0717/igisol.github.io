@@ -2546,6 +2546,10 @@ const reaction=root.querySelector('[data-nc-reaction-status]');if(reaction)new M
  [data-nc-studio] select:disabled{opacity:.65}
  [data-nc-studio] .ns-data-hub [data-plot-reason]:not([hidden]){padding:.7rem;border-inline-start:4px solid #d97706;background:#f59e0b15}
  [data-nc-studio] .ns-data-hub [data-source-search]{border-radius:.5rem;border:1px solid #8799a5}
+ [data-nc-studio] button:disabled,[data-nc-studio] [inert]{opacity:.56!important;filter:grayscale(1);cursor:not-allowed!important;box-shadow:none!important}
+ [data-nc-studio] [data-next-step]{display:block;padding:.68rem .85rem;border-radius:.5rem;background:#16887b13;border-inline-start:4px solid #16887b;margin:.55rem 0}
+ [data-nc-studio] [data-next-step][aria-busy=true]{border-color:#c58520;background:#d79b2615}
+ [data-nc-studio] [data-primary-plot]:enabled{background:#08665f!important;color:white!important;border-color:#08665f!important;font-weight:700}
  [data-nc-studio] .ns-data-hub [hidden]{display:none!important}
  `;
  hub.append(menuStyle);
@@ -2600,7 +2604,31 @@ const reaction=root.querySelector('[data-nc-reaction-status]');if(reaction)new M
   actions.append(b);return b;
  });
  sourceState.after(issue,actions);
+ const stepNote=mk('strong',{'data-next-step':'',role:'status','aria-live':'polite'});
+ const inspectRows=mk('button',{type:'button',class:'zg-btn zg-btn-ghost','data-inspect-rows':'',text:WL('View data','查看数据','Näytä tiedot','Daten anzeigen','データを表示','Voir les données')});
+ inspectRows.onclick=()=>{dataTable.open=true;goTo(dataTable);};
+ actions.before(stepNote);actions.style.gap='.55rem';actions.prepend(inspectRows);actions.after(dataTable);
+ const progressText={
+  busy:WL('Loading data and preparing the plot…','正在加载数据并绘图…','Ladataan aineistoa ja piirretään…','Daten und Diagramm werden geladen…','データを読み込み、作図中…','Chargement et préparation du graphique…'),
+  choose:WL('Start by choosing a dataset or trying the example.','请先选择数据集或试用示例。','Valitse aineisto tai kokeile esimerkkiä.','Datensatz wählen oder Beispiel testen.','データセットまたは例を選択してください。','Choisissez un jeu de données ou essayez l’exemple.'),
+  ready:WL('Plot ready. View the data or open the plot below.','绘图完成。请查看数据或打开下方图形。','Kuvaaja valmis. Katso tiedot tai avaa kuvaaja.','Diagramm bereit. Daten prüfen oder Diagramm öffnen.','作図完了。データまたはグラフを表示できます。','Graphique prêt. Consultez les données ou ouvrez le graphique.'),
+  check:WL('Review the data and settings before plotting.','请先检查数据和绘图设置。','Tarkista aineisto ja asetukset.','Daten und Einstellungen prüfen.','データと設定を確認してください。','Vérifiez les données et les réglages.'),
+ };
+ const peek=mk('div',{'data-row-peek':''});peek.style.cssText='max-width:100%;overflow:auto;margin:.5rem 0';
+ dataTable.before(peek);let peekOwner=null;
+ function showRows(owner){
+   if(peekOwner===owner)return;peekOwner=owner;peek.replaceChildren();peek.hidden=!owner;if(!owner)return;
+   const cols=owner.columns.filter(c=>!/_raw$/.test(c.key)&&!/_raw$/.test(label(c.key))&&owner.rows.slice(0,3).some(r=>r.values?.[c.key]!=null)).slice(0,6);
+   if(!cols.length)return;
+   const table=mk('table');table.style.cssText='font-size:.84rem;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums';
+   table.createCaption().textContent=WL('Source preview','源数据预览','Aineiston esikatselu','Datenvorschau','データのプレビュー','Aperçu des données')+' · '+Math.min(owner.rows.length,3)+' / '+owner.rows.length;
+   const h=table.createTHead().insertRow();for(const c of cols)h.append(mk('th',{scope:'col',text:label(c.key)||c.key}));
+   const body=table.createTBody();for(const row of owner.rows.slice(0,3)){const tr=body.insertRow();for(const c of cols){const td=tr.insertCell();const cell=row.values?.[c.key],val=cell&&typeof cell==='object'?(cell.rawV!==''&&cell.rawV!=null?cell.rawV:cell.v):cell;td.textContent=String(val??'—')+(cell?.estimated&&!String(val??'').includes('#')?' #':'');td.style.textAlign='center';}}
+   peek.append(table);
+ }
  jump(actions,plotHost,'Jump to plot');
+ const openPlot=actions.querySelector('[data-jump]');openPlot.setAttribute('data-primary-plot','');
+ openPlot.onclick=()=>goTo(chainActive()?chainCanvas:plotHost);
  jump(shortcutBar,hub,'Back to data');
  jump(chainPanel,hub,'Back to data');
  quick.insertBefore(hub,quick.firstChild);Array.from(quick.children).find(el=>el.tagName==='H4').textContent=DH.plot;
@@ -2680,7 +2708,17 @@ const reaction=root.querySelector('[data-nc-reaction-status]');if(reaction)new M
   const empty=loaded&&!dirty&&!points;
   removeGate.hidden=!(loaded&&gate?.enabled&&(excluded||empty));
   fitData.hidden=!loaded||(!empty&&!dirty);
-  for(const b of views)b.disabled=!loaded;
+  const canPlot=!!(loaded&&points&&!dirty);
+  showRows(loaded?dataset:null);
+  stepNote.textContent=loading?progressText.busy:canPlot?progressText.ready:loaded||host.dataset.studioError?progressText.check:progressText.choose;
+  stepNote.setAttribute('aria-busy',String(!!loading));
+  for(const el of [control.source,actions,starters,sourceActions,quickGrid,exampleLoad,advanced,exportBar,chainActions])if(el)el.toggleAttribute('inert',!!loading);
+  for(const b of workflowNav.querySelectorAll('button')){
+   const id=b.dataset.studioWorkflowStep;
+   b.disabled=!!loading||(['plot','export'].includes(id)&&!canPlot)||(id==='setup'&&!loaded);
+  }
+  inspectRows.disabled=!loaded;
+  for(const b of views){b.disabled=!canPlot;b.hidden=canPlot&&!chainActive()&&v('mode')==='scatter'&&b.dataset.showPlane===v('plane');}
   for(const b of [actions.querySelector('[data-jump]'),...downloads])b.disabled=!loaded||!points;
   issue.textContent=loading?'':host.dataset.studioError||(
     excluded&&gate?.enabled?startText.blocked+' · '+excluded+' / '+rows+' · N '+(gate.nMin??'…')+'–'+(gate.nMax??'…')+' · Z '+(gate.zMin??'…')+'–'+(gate.zMax??'…'):empty?startText.blank:'');
