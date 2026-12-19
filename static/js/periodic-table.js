@@ -219,20 +219,14 @@
 
   function init(data) {
     const m = P.createModel(data), app = root.querySelector('[data-pt-app]');
-    const S = {lang: LANGS.some(l => l[0] === pageLang) ? pageLang : 'en', tab: 'table', scheme: 'block', prop: '', unit: 'eV', full: pageLang==='zh', log: false, cell: 0, sel: 'Fe', mark: '', timeline: false, year: 2020, playTimer: 0, imgScale: 4, textScale: 1, localNames: true, exKey: true, exCsvDesc: false, exCsvColour: false, note: '', filter: null, query: '',
+    const S = {lang: LANGS.some(l => l[0] === pageLang) ? pageLang : 'en', tab: 'table', scheme: 'block', prop: '', unit: 'eV', full: true, log: false, cell: 0, sel: 'Fe', mark: '', timeline: false, year: 2020, playTimer: 0, imgScale: 4, textScale: 1, exKey: true, exCsvDesc: false, exCsvColour: false, note: '', filter: null, query: '',
       trend: {kind: 'group', index: 1, prop: 'mass', lines: true, log: false}, trendz: {prop: 'mass', lines: true, log: false}, iso: 'Fe', find: null, findTimer: 0, findMsg: '', findSeconds: 60, findUseTimer: false, og: null, ogMode: 'select', ogMsg: ''};
     // The outline of the selected element is shown only after the user picks an element (or marks one); Esc or the "Clear selection" button hides it, so saved figures stay clean.
     let selValue = S.sel; Object.defineProperty(S, 'sel', {get: () => selValue, set: v => { selValue = v; S.showSel = true; }, enumerable: true}); S.showSel = false;
     const t = (key, vars = {}) => (UI[S.lang][key] || UI.en[key] || key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
     const name = e => P.displayName(e, S.lang);
-    const nameLang = () => S.chineseCells ? 'zh' : (S.localNames ? S.lang : 'en'); // language of the names written into the cells, tooltips, images and CSV
-    const chineseControl = refresh => h('label',{class:'pt-field pt-check'},
-      h('input',{type:'checkbox','data-pt-chinese':'',checked:S.full&&nameLang()==='zh',onchange:ev=>{
-        S.chineseCells=ev.target.checked;
-        if(S.chineseCells)S.full=true;
-        if(S.lang==='zh')S.localNames=S.chineseCells;
-        refresh();
-      }}), '中文 · 氢 / 铁');
+    const nameLang = () => S.lang;
+    const fullNamesLabel = () => t('fullnames')+' · '+[1,26].map(z=>name(m.elements.find(e=>e.z===z))).join(' / ');
     const cellName = e => P.displayName(e, nameLang());
     const TABS = ['table', 'origins', 'game', 'defs', 'iso', 'trend', 'trendz', 'data', 'sources'];
     const numProps = P.NUMERIC;
@@ -559,7 +553,7 @@
         yearIn = S.timeline ? h('input', {type: 'range', min: 1650, max: 2020, step: 1, value: S.year, 'aria-label': t('known_by'), oninput: ev => { S.year = Number(ev.target.value); draw(); }}) : null;
         yearOut = S.timeline ? h('output', {class: 'pt-year'}) : null;
         fill(bar, select(t('scheme'), S.scheme, [['block', t('sch_block')], ['origin', t('sch_origin')], ['country', t('sch_country')], ['state', t('sch_state')], ['heat', t('sch_heat')]], v => { S.scheme = v; S.filter = null; rebuildBar(); draw(); }),
-          select(t('show'), S.prop, propOptions(true), v => { S.prop = v; rebuildBar(); draw(); }), unitSelect(S.prop || (S.scheme === 'heat' ? 'mass' : '')), check(t('fullnames'), S.full, v => { S.full = v; rebuildBar(); draw(); }), chineseControl(()=>{rebuildBar();draw();}), check(t('localnames'), S.localNames, v => { S.chineseCells=false; S.localNames = v; if(v)S.full=true; rebuildBar(); draw(); }),
+          select(t('show'), S.prop, propOptions(true), v => { S.prop = v; rebuildBar(); draw(); }), unitSelect(S.prop || (S.scheme === 'heat' ? 'mass' : '')), check(fullNamesLabel(), S.full, v => { S.full = v; rebuildBar(); draw(); }), 
           S.scheme === 'heat' ? check(t('logscale'), S.log, v => { S.log = v; draw(); }) : null,
           check(t('timeline'), S.timeline, v => { S.timeline = v; if (!v) stopPlay(); rebuildBar(); draw(); }), yearIn, yearOut, S.timeline ? h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: togglePlay}, '▶ ' + t('play')) : null, videoBtn,
           h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', 'data-clear-selection': '', title: t('clear_sel'), onclick: clearSelection}, '✕ ' + t('clear_sel')),
@@ -635,7 +629,7 @@
         const gr = grid({scheme: 'origin', full: S.full, selected: S.showSel ? S.sel : '', highlight: S.filter ? new Set(m.elements.filter(e => e.origin.includes(S.filter)).map(e => e.sym)) : null, hideValue: true, onPick: sym => { S.sel = sym; drawTop(); }});
         const e = m.bySym[S.sel], cards = h('div', {class: 'pt-origin-cards'}, m.i18n.origins.order.map(c => h('button', {type: 'button', class: 'pt-origin-card' + (S.filter === c ? ' on' : ''), style: {'--pt-oc': m.i18n.origins.color[c]}, onclick: () => { S.filter = S.filter === c ? null : c; drawTop(); }}, h('b', {}, P.originLabel(m, S.lang, c)), h('span', {}, P.originDesc(m, S.lang, c)))));
         gr.el.append(h('div', {class: 'pt-card'}, ...elementCard(e, true).filter(Boolean)));
-        fill(top, h('div', {class: 'pt-bar-row'}, check(t('fullnames'), S.full, v => { S.full = v; drawTop(); }), chineseControl(drawTop), check(t('localnames'), S.localNames, v => { S.chineseCells=false; S.localNames = v; if(v)S.full=true; drawTop(); }), h('label', {class: 'pt-field'}, `${t('cell_text')} (${Math.round(S.textScale * 100)} %)`, h('input', {type: 'range', min: 50, max: 200, step: 5, value: Math.round(S.textScale * 100), 'aria-label': t('cell_text'), oninput: ev => { S.textScale = Number(ev.target.value) / 100; drawTop(); }}))), h('div', {class: 'pt-card pt-card-narrow'}, ...elementCard(e).filter(Boolean)), h('div', {class: 'pt-scroll'}, gr.el), h('p', {class: 'zg-small zg-muted'}, t('legend_hint')), cards, h('p', {class: 'zg-small zg-muted'}, t('src_caveat')));
+        fill(top, h('div', {class: 'pt-bar-row'}, check(fullNamesLabel(), S.full, v => { S.full = v; drawTop(); }), h('label', {class: 'pt-field'}, `${t('cell_text')} (${Math.round(S.textScale * 100)} %)`, h('input', {type: 'range', min: 50, max: 200, step: 5, value: Math.round(S.textScale * 100), 'aria-label': t('cell_text'), oninput: ev => { S.textScale = Number(ev.target.value) / 100; drawTop(); }}))), h('div', {class: 'pt-card pt-card-narrow'}, ...elementCard(e).filter(Boolean)), h('div', {class: 'pt-scroll'}, gr.el), h('p', {class: 'zg-small zg-muted'}, t('legend_hint')), cards, h('p', {class: 'zg-small zg-muted'}, t('src_caveat')));
       }
       function drawGame() {
         if (!S.og || S.og.mode !== S.ogMode) { S.og = P.createOriginGame(m, {mode: S.ogMode}); S.ogMsg = ''; }
@@ -755,7 +749,7 @@
         if (filter) { const f = filter.toLowerCase(); rows = rows.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(f))); }
         const head = h('tr', {}, cols.map(k => h('th', {scope: 'col', 'aria-sort': key === k ? (asc ? 'ascending' : 'descending') : 'none', class: 'pt-sortable', tabindex: 0, onclick: () => { if (key === k) asc = !asc; else { key = k; asc = true; } draw(); }, onkeydown: ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.target.click(); } }}, headLabel(k) + (key === k ? (asc ? ' ▲' : ' ▼') : ''))));
         const bar = h('div', {class: 'pt-bar-row'}, h('input', {type: 'search', class: 'pt-search', placeholder: t('search'), 'aria-label': t('search'), value: filter, oninput: ev => { filter = ev.target.value; draw(); const i = out.querySelector('.pt-search'); if (i) { i.focus(); i.setSelectionRange(filter.length, filter.length); } }}), unitSelect('ie'),
-          h('span', {class: 'zg-small zg-muted'}, t('rows_n', {n: rows.length}) + ' · ' + t('sort_hint')), dlBtn('CSV', 'CSV', tableCsv), check(t('localnames'), S.localNames, v => { S.chineseCells=false; S.localNames = v; if(v)S.full=true; rebuildBar(); draw(); }), check(t('ex_csv_desc'), S.exCsvDesc, v => { S.exCsvDesc = v; }), check(t('ex_csv_col'), S.exCsvColour, v => { S.exCsvColour = v; }));
+          h('span', {class: 'zg-small zg-muted'}, t('rows_n', {n: rows.length}) + ' · ' + t('sort_hint')), dlBtn('CSV', 'CSV', tableCsv), check(t('ex_csv_desc'), S.exCsvDesc, v => { S.exCsvDesc = v; }), check(t('ex_csv_col'), S.exCsvColour, v => { S.exCsvColour = v; }));
         fill(out, bar, h('div', {class: 'pt-data-scroll'}, h('table', {class: 'pt-table pt-data'}, h('thead', {}, head), h('tbody', {}, rows.map(r => h('tr', {onclick: () => { S.sel = r.sym; }}, cols.map(k => h('td', {class: typeof r[k] === 'number' ? 'num' : ''}, fmt(k, r[k])))))))),
           h('p', {class: 'zg-small zg-muted', role: 'status', 'data-pt-note': ''}, S.note));
       }
@@ -771,7 +765,7 @@
     function show() {
       clearInterval(S.findTimer); S.findTimer = 0; clearInterval(S.playTimer); S.playTimer = 0;
       const head = h('div', {class: 'pt-head'}, h('div', {class: 'zg-local-tabs', role: 'tablist'}, TABS.map(k => h('button', {type: 'button', role: 'tab', class: 'zg-btn' + (S.tab === k ? '' : ' zg-btn-ghost'), 'aria-selected': String(S.tab === k), onclick: () => { S.tab = k; show(); }}, t('tab_' + k)))),
-        select(t('language'), S.lang, LANGS, v => { S.lang = v; if(v==='zh'){S.full=true;S.localNames=true;} show(); }));
+        select(t('language'), S.lang, LANGS, v => { S.lang = v; S.full=true; show(); }));
       fill(app, head, h('div', {class: 'pt-panel', role: 'tabpanel'}, tabs[S.tab]()));
       const active=head.querySelector('[aria-selected=true]');
       if(mobile.matches&&active)active.parentNode.scrollLeft=Math.max(0,active.offsetLeft-active.parentNode.offsetLeft-12);
