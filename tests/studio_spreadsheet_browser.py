@@ -111,6 +111,31 @@ def check(browser, base, built, language, width, screenshots=None):
         assert r['reference_edition']=='AME2026'
     button('compare-three-panels').click()
     page.wait_for_function("document.querySelector('[data-nc-studio]').dataset.studioPanels==='3'")
+    # Exercise the actual chart checkbox, including when its parent section is collapsed.
+    # An old active table remains readable. A newly exported plot needs a fresh result.
+    if language=='en':
+        status=studio.locator('[data-studio-mass-status]')
+        cov=page.locator('input[name=nc-amdc-covariance]')
+        assert cov.is_checked()
+        assert 'partial AMDC 3' in status.text_content() and 'other or unknown 2' in status.text_content()
+        assert math.isclose(float(next(r['sigma'] for r in results if r['A']=='131')),2.1455500201503233,abs_tol=1e-10)
+        cov.evaluate('e=>e.click()')
+        assert not cov.is_checked()
+        page.wait_for_function("""()=>document.querySelector('[data-nc-studio]').dataset.studioState==='ready'
+          && document.querySelector('[data-studio-action=csv]').disabled
+          && document.querySelector('[data-studio-action=compare-three-panels]').disabled""")
+        button('recalculate-mass-inputs').click()
+        ready(5)
+        assert 'diagonal 3' in status.text_content() and 'other or unknown 2' in status.text_content()
+        diag=table('full-table-csv')
+        assert math.isclose(float(next(r['sigma'] for r in diag if r['A']=='131')),2.1458895065683135,abs_tol=1e-10)
+        assert {(r['A'],r['value'],r['delta']) for r in results}=={(r['A'],r['value'],r['delta']) for r in diag}
+        cov.evaluate('e=>e.click()')
+        page.wait_for_function("""()=>document.querySelector('[data-studio-action=csv]').disabled""")
+        button('mass-delta-3d').click()
+        ready(5)
+        assert 'partial AMDC 3' in status.text_content()
+        print('PASS AMDC → diagonal → AMDC, mixed coverage, unchanged values, stale plot blocked',flush=True)
     button('open-input-editor').click()
     draft=field('local-text')
     draft.fill(XY)

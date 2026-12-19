@@ -626,7 +626,7 @@ async function applyDraft({mark=true,axisName='',mass=false,comparison=null}={})
  const {map,preserve}=context;
  const nextData=localText(raw,draftName,draftLabel);
  if(!preserve&&!mass){resetChainDataWindows();resetRecordFilters();set('weightEnabled',false);if(!nextData.rows.some(validChainNucleus)&&preferredColumns(nextData.columns).length===2){set('workspaceMode','chain1d');set('chainType','xy');syncWorkspaceUI();}}
- localData=nextData;massRequest=comparison?{...comparison,data:nextData}:null;localRaw=raw;ta.value=raw;draftOriginal=raw;draftMap=null;draftMapSource=null;
+ localData=nextData;massRequest=comparison?{...comparison,data:nextData,covariance:root.dataset.covarianceStatus}:null;localRaw=raw;ta.value=raw;draftOriginal=raw;draftMap=null;draftMapSource=null;
  resetExampleSelections();updateSourceOptions();set('source','local');await changeSource(true,false);if(actionEpoch!==fileEpoch||values()!=='local'||dataset?.selectionId!=='local'||dataset.inputRaw!==raw||localRaw!==raw||host.dataset.studioState==='error')return false;
  if(!mass){
   if(preserve)updateAxisFromName(before);
@@ -795,7 +795,7 @@ button('recalculate-mass-inputs',WL('Recalculate with AME','与 AME 重算','Las
  const rows=res.rows.filter(r=>cohort==='all'||(cohort==='affected'?r.affected:r.input_mass_changed));if(!rows.length)throw Error('No rows in requested cohort');
  const output=W.table(Object.keys(res.rows[0]),rows);massInputRaw=raw;setDraft(output,'Local mass scenario · '+q,W.quantities[q]);
  if(!await applyDraft({mark:false,mass:true,comparison:{q,cohort},axisName:'value'}))return;set('comparisonView','value');
- massStatus.textContent=words('Recalculated affected stencils: ','重算受影响组合：')+res.affected+' · '+words('Displayed source rows: ','输入记录：')+rows.length+' · '+words('Diagonal primitive uncertainty; AME reference retained.','对角原始误差，AME 基准保留。');
+ massStatus.textContent=WL('Recalculated','已重算','Laskettu uudelleen','Neu berechnet','再計算済み','Recalculé')+' · '+q+' · '+rows.length+' · '+massUncertaintySummary(rows);
 });
 massEditor.append(mk('small',{text:words('Small changes can disappear on a full mass surface. Plot only affected nuclei below. These views reset local plot filters and show new minus AME. Save inputs separately from plot data.','全图可能看不出微小变化。下方按钮重置局部筛选，仅显示受影响核素的新值减 AME。请分别保存质量输入和绘图数据。')}));
 async function plotMassDifference(mode){
@@ -810,7 +810,7 @@ async function plotMassDifference(mode){
  set('comparisonView','delta');set('massCohort','affected');set('mode',mode);set('plane',mode==='scatter'?'3d':'xy');
  set('xscale','linear');set('yscale','linear');set('histMetric','value');set('binMode','unit');set('palette','coolwarm');
  await refresh();scheduleRender();
- massStatus.textContent=words('New − AME · affected rows: ','新值 − AME · 受影响记录：')+rows.length+' · '+q+words(' · Check shared N/Z gates. Export CSV and PNG from the current view.',' · 检查共享 N/Z 范围。从当前视图导出 CSV 和 PNG。');
+ massStatus.textContent=words('New − AME · affected rows: ','新值 − AME · 受影响记录：')+rows.length+' · '+q+' · '+massUncertaintySummary(rows)+words(' · Check shared N/Z gates. Export CSV and PNG from the current view.',' · 检查共享 N/Z 范围。从当前视图导出 CSV 和 PNG。');
 }
 button('mass-delta-2d',words('2D · New − AME','二维 · 新值 − AME'),massEditor,()=>plotMassDifference('heat-value'));
 button('mass-delta-3d',words('3D · New − AME','三维 · 新值 − AME'),massEditor,()=>plotMassDifference('scatter'));
@@ -1110,12 +1110,21 @@ function valueCovariance(points,keys){
  const valueKey=keys.find(k=>col(k).label==='value');
  if(!valueKey||points[0].ds&&!points[0].ds.includes(C.field(points[0].row,valueKey)))return null;
  const counts=[0,0,0,0];
- for(const p of points){
-  const basis=C.field(p.row,valueKey)?.basis;
-  counts[basis==='AME2026 AMDC covariance'?0:
-   basis==='AME2026 AMDC covariance + independent uncovered inputs'?1:
-   basis==='Diagonal primitive covariance; repeated inputs combined'?2:3]++;
- }
+ for(const p of points)counts[covarianceGroup(C.field(p.row,valueKey)?.basis)]++;
+ return covarianceSummary(counts);
+}
+function covarianceGroup(basis){
+ if(basis==='AME2026 AMDC covariance')return 0;
+ if(basis==='AME2026 AMDC covariance + independent uncovered inputs')return 1;
+ return String(basis).toLowerCase()==='diagonal primitive covariance; repeated inputs combined'?2:3;
+}
+function massUncertaintySummary(rows){
+ // Read each calculated row, including missing uncertainties and unchanged references.
+ const counts=[0,0,0,0];
+ for(const r of rows)counts[covarianceGroup(r.uncertainty_model)]++;
+ return covarianceSummary(counts).text;
+}
+function covarianceSummary(counts){
  const names=['AMDC',WL('partial AMDC','部分 AMDC','osittainen AMDC','teilweise AMDC','一部 AMDC','AMDC partielle'),
   WL('diagonal','对角','diagonaalinen','diagonal','対角','diagonale'),WL('other or unknown','其他或未知','muu tai tuntematon','andere oder unbekannt','その他・不明','autre ou inconnue')];
  const used=counts.flatMap((n,i)=>n?[names[i]+' '+n]:[]);
@@ -2861,7 +2870,7 @@ if(reaction)new MutationObserver(()=>{
   if(!isMassResult())return false;
   if(massInputRaw!==massText.value)return true;
   return !!massRequest&&massRequest.data===localData&&
-   (!compareMass.checked||massRequest.q!==v('massQuantity')||massRequest.cohort!==v('massCohort'));
+   (!compareMass.checked||massRequest.covariance!==root.dataset.covarianceStatus||massRequest.q!==v('massQuantity')||massRequest.cohort!==v('massCohort'));
  }
  function isMassResult(){return values()==='local'&&!!massInputRaw&&/^Local mass scenario/.test(localData?.name||localData?.source||draftName);}
  // Build the default view from the data already loaded. Request auxiliary
@@ -3679,7 +3688,7 @@ async function init(){
 
 host.addEventListener('toggle',()=>{if(host.open){if(!ready)init();else if(!(chainActive()?chainData:prepared.length)&&!loading)changeSource(false);else scheduleRender();}});
 new MutationObserver(()=>{if(host.open&&!ready)init();}).observe(root,{attributes:true,attributeFilter:['data-chart-ready']});
-syncWorkspaceUI();syncMassDraft();host.dataset.studioVersion='20261219-Studio-data-workflow';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
+syncWorkspaceUI();syncMassDraft();host.dataset.studioVersion='20261219-Studio-spreadsheet';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
 if(host.open)init();
 }
 function start(){try{mountStudio();}catch(e){const h=document.querySelector('[data-nc-studio]');if(h){h.dataset.studioState='error';h.dataset.studioPhase='mount';h.dataset.studioError=String(e?.message||e);const p=h.querySelector('[data-studio-content]');if(p)p.textContent='Nuclear Studio initialization failed: '+h.dataset.studioError;}console.error('Nuclear Studio mount:',e);}}

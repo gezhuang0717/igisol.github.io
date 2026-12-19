@@ -81,13 +81,13 @@ Open **Masses & AME → Paste several masses**. Leave **Compare with AME** on an
 1. Select **Review changes** after pasting. Inspect each isotope, unit, reference and signed difference. For ¹³²Sn, −76500 − (−76546.541) = +46.541 keV. Switching off comparison hides the AME columns. Any change to the selection, destination or comparison setting requires another review.
 2. Select **Update draft**. This appends rows to the private mass draft. Existing identities block the entire paste. To change one, select that nucleus in the draft and use the single-row editor. **Undo draft change** restores the preceding mass draft. Save the input CSV, tab-separated TXT or XLSX.
 3. Choose **S₂ₙ → 3D · New − AME**. Remove restrictive shared gates if necessary. Open the three panels, then export **Full table**. The calculated quantity and its published reference may have different rounding. The signed difference plotted in this view is `delta`. To isolate the effect of your changed masses, choose `stencil_shift`.
-4. Check the five rows below. The same-stencil shift is δME(Z,N−2) − δME(Z,N), where δME is zero for an unchanged input. For ¹³³Sn both terms contribute, +278.343 − (−126.109) = +404.452 keV. The ¹³²Sn input has unknown σ, which affects the calculated uncertainties of ¹³²Sn and ¹³⁴Sn. The same-stencil formula cancels the neutron term. No cross-source covariance is assumed for assigning a significance to the difference.
+4. Check the five rows below. The same-stencil shift is δME(Z,N−2) − δME(Z,N), where δME is zero for an unchanged input. For ¹³³Sn both terms contribute, +278.343 − (−126.109) = +404.452 keV. The ¹³²Sn input has unknown σ, which affects the calculated uncertainties of ¹³²Sn and ¹³⁴Sn. The same-stencil formula cancels the neutron term. The difference alone does not determine a significance.
 
 | A of Sn | 131 | 132 | 133 | 134 | 135 |
 |---|---:|---:|---:|---:|---:|
 | Same-stencil S₂ₙ shift (keV) | −278.343 | −46.541 | +404.452 | +46.541 | −126.109 |
 
-For all five rows, leave `delta_sigma` blank unless the joint covariance is available. The mass workspace uses diagonal primitive propagation for the recalculated values. A source example may separately include evaluated AMDC covariance. Editing an observable creates a local scenario and removes the evaluated covariance label from the edited value.
+For all five rows, leave `delta_sigma` blank unless the joint covariance is available. For a recalculated value, inspect `uncertainty_model`. With AME2026 covariance enabled, Studio uses the AMDC submatrix for covered, unchanged masses. It treats new masses and uncovered inputs as independent. The three known uncertainties use partial AMDC coverage. The remaining two are unknown. With covariance disabled, Studio uses the diagonal approximation. For ¹³¹Sn these choices give 2.145550 and 2.145890 keV respectively. The central value stays fixed. Changing the covariance setting requires recalculation before plot export. The full table still describes the last calculation. Editing an observable creates a local scenario and removes the evaluated covariance label from the edited value.
 
 ### Edit multiple numeric cells in a draft
 
@@ -152,7 +152,7 @@ In **3. Plot setup**, inspect the axis guide before interpreting a figure. X, Y 
 |---|---:|---:|---:|---:|---:|
 | 同一质量组合的 S₂ₙ 变化 (keV) | −278.343 | −46.541 | +404.452 | +46.541 | −126.109 |
 
-重算量按独立原始量的对角误差传播。五行均无完整跨来源协方差，`delta_sigma` 留空，不能据此计算显著性。部分示例另有 AMDC 协方差。修改物理量后该行标记为本地假设值，原评价协方差标签不再适用。
+查看逐行的 `uncertainty_model`。启用 AME2026 协方差时，未修改且有覆盖的质量采用 AMDC 子矩阵，新质量和无覆盖的输入按独立量处理。三项已知不确定度使用部分 AMDC 覆盖，另两项未知。关闭协方差后使用对角近似。¹³¹Sn 两种情况下的标准不确定度分别为 2.145550 和 2.145890 keV，中心值不变。切换设置后请重算再导出图，完整表仍对应上一次计算。五行均无完整跨来源协方差，`delta_sigma` 留空，不能据此计算显著性。修改物理量后该行标记为本地假设值，原评价协方差标签不再适用。
 
 **批量编辑。** 选择 **编辑副本 → 输入预览 → 从 Excel 粘贴单元格**。用第 2 节四行示例，从第 1 行的 value 列开始，粘贴两行两列。首行填 3.6 和 0，第二行填 4.20，最后一格留空并保留制表符。也可打开单元格直接粘贴矩形数据。点击 **核对更改**，检查原值与新值，确认首行 σ 为 0、第二行 σ 未知。点击 **更新草稿** 后可立即 **撤销粘贴**。应用草稿后图形才会更新。另有未应用的普通输入草稿时，须先应用或恢复，才能重算质量。
 
