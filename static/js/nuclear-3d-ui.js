@@ -791,7 +791,7 @@ button('save-mass-xlsx',WL('Save mass inputs XLSX','保存质量输入 XLSX','Ta
 button('save-mass-txt',words('Save mass inputs TXT','保存质量输入 TXT'),massEditor,()=>saveInput('txt',massText.value,'mass-inputs'));
 button('recalculate-mass-inputs',WL('Recalculate with AME','与 AME 重算','Laske AME:n kanssa','Mit AME berechnen','AMEで再計算','Recalculer avec AME'),massEditor,async()=>{
  if(!allowOutputDraft())return;
- const raw=massText.value,q=v('massQuantity'),res=api.recalculateLocalMasses(raw,q),cohort=v('massCohort');
+ const raw=massText.value,q=v('massQuantity'),cohort=v('massCohort'),res=api.recalculateLocalMasses(raw,q,cohort);
  const rows=res.rows.filter(r=>cohort==='all'||(cohort==='affected'?r.affected:r.input_mass_changed));if(!rows.length)throw Error('No rows in requested cohort');
  const output=W.table(Object.keys(res.rows[0]),rows);massInputRaw=raw;setDraft(output,'Local mass scenario · '+q,W.quantities[q]);
  if(!await applyDraft({mark:false,mass:true,comparison:{q,cohort},axisName:'value'}))return;set('comparisonView','value');
@@ -800,7 +800,7 @@ button('recalculate-mass-inputs',WL('Recalculate with AME','与 AME 重算','Las
 massEditor.append(mk('small',{text:words('Small changes can disappear on a full mass surface. Plot only affected nuclei below. These views reset local plot filters and show new minus AME. Save inputs separately from plot data.','全图可能看不出微小变化。下方按钮重置局部筛选，仅显示受影响核素的新值减 AME。请分别保存质量输入和绘图数据。')}));
 async function plotMassDifference(mode){
  if(!allowOutputDraft())return;
- const raw=massText.value,q=v('massQuantity'),res=api.recalculateLocalMasses(raw,q);
+ const raw=massText.value,q=v('massQuantity'),res=api.recalculateLocalMasses(raw,q,'affected');
  const rows=res.rows.filter(r=>r.affected);
  if(!rows.length)throw Error(words('No complete affected stencil for this quantity. Check neighbouring masses.','此物理量没有完整的受影响组合，请检查相邻质量。'));
  const output=W.table(Object.keys(rows[0]),rows);
@@ -3688,7 +3688,7 @@ async function init(){
 
 host.addEventListener('toggle',()=>{if(host.open){if(!ready)init();else if(!(chainActive()?chainData:prepared.length)&&!loading)changeSource(false);else scheduleRender();}});
 new MutationObserver(()=>{if(host.open&&!ready)init();}).observe(root,{attributes:true,attributeFilter:['data-chart-ready']});
-syncWorkspaceUI();syncMassDraft();host.dataset.studioVersion='20261219-Studio-spreadsheet';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
+syncWorkspaceUI();syncMassDraft();host.dataset.studioVersion='20261219-Studio-mass-scope';host.dataset.studioMounted='true';host.dataset.studioPhase='mounted';
 if(host.open)init();
 }
 function start(){try{mountStudio();}catch(e){const h=document.querySelector('[data-nc-studio]');if(h){h.dataset.studioState='error';h.dataset.studioPhase='mount';h.dataset.studioError=String(e?.message||e);const p=h.querySelector('[data-studio-content]');if(p)p.textContent='Nuclear Studio initialization failed: '+h.dataset.studioError;}console.error('Nuclear Studio mount:',e);}}

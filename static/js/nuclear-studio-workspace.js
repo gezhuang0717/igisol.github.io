@@ -305,7 +305,13 @@ function massSurface({centres,getMass,constants,reference,inputs,quantity,editio
  const updates=new Map(inputs.map(x=>[x.Z+','+x.N,x]));if(updates.size!==inputs.length||!inputs.length)throw Error('Duplicate or empty mass overlay');
  const getNew=(z,n)=>{const u=updates.get(z+','+n);return u?P.primitive('studio-local-mass:'+z+','+n,u.me,u.e,false,false):getMass(z,n);};
  const a=S.create(()=>getMass,constants),b=S.create(()=>getNew,constants),rows=[];
+ // These temporary surfaces retain every derived observable at each centre.
+ // Keep only a short batch, including incomplete rows. Lazy Wigner neighbours
+ // can be rebuilt from the same immutable masses. The chart cache is separate.
+ let processed=0;
  for(const [z,n,label] of centres){
+  if(processed && processed%32===0){a.clear();b.clear();}
+  processed++;
   const before=qValue(a.derive(z,n,'base'),quantity),after=qValue(b.derive(z,n,'new'),quantity);if(!before||!after||!finite(before.v)||!finite(after.v))continue;
   const affectedInputs=Object.keys(after.terms||{}).filter(k=>k.startsWith('studio-local-mass:')).map(k=>updates.get(k.slice('studio-local-mass:'.length))).filter(Boolean),affected=affectedInputs.length>0,ref=reference(z,n,quantity,before)||before,newValue=affected?after:ref;
   if(!finite(ref.v)||!finite(newValue.v))continue;

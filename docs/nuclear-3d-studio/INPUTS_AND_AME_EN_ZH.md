@@ -2,7 +2,7 @@
 
 [Main chart](https://gezhuang0717.github.io/CoN_PT/?studio=3d) · [IGISOL](https://gezhuang0717.github.io/igisol.github.io/CoN_PT/?studio=3d) · [Traps](https://gezhuang0717.github.io/traps.github.io/CoN_PT/?studio=3d) · [中文](#中文操作指南)
 
-Release 20261219-Studio-spreadsheet. Section 5 includes a three-mass exercise and the spreadsheet editor. The links show the build currently deployed on each host. Check the visible controls before relying on the release.
+Release 20261219-Studio-mass-scope. Section 5 includes a three-mass exercise and the spreadsheet editor. The links show the build currently deployed on each host. Check the visible controls before relying on the release.
 
 ## 1. Find the data behind a plot
 
@@ -89,6 +89,12 @@ Open **Masses & AME → Paste several masses**. Leave **Compare with AME** on an
 
 For all five rows, leave `delta_sigma` blank unless the joint covariance is available. For a recalculated value, inspect `uncertainty_model`. With AME2026 covariance enabled, Studio uses the AMDC submatrix for covered, unchanged masses. It treats new masses and uncovered inputs as independent. The three known uncertainties use partial AMDC coverage. The remaining two are unknown. With covariance disabled, Studio uses the diagonal approximation. For ¹³¹Sn these choices give 2.145550 and 2.145890 keV respectively. The central value stays fixed. Changing the covariance setting requires recalculation before plot export. The full table still describes the last calculation. Editing an observable creates a local scenario and removes the evaluated covariance label from the edited value.
 
+### Why five affected rows are enough
+
+In the **affected rows** view, Studio now starts with the possible S₂ₙ outputs. Each input at (Z, N) can change only (Z, N) and (Z, N+2). The neutron constant is locked. The two sets overlap at ¹³³Sn in this example. After removing that overlap, the program has five candidates. The original calculation still checks both masses, the published reference and the uncertainty model. If the required neighbour is missing, the row is excluded. Select **All complete AME stencils** and recalculate to include the unchanged rows.
+
+Other quantities retain their own formula and selection rules. During a full calculation the two temporary mass tables clear their intermediate results every 32 centres. This leaves input values, the reference table and output rows intact.
+
 ### Edit multiple numeric cells in a draft
 
 Choose **Edit a copy** or open the four-row example in section 2. In **Input preview → Paste cells from Excel**, choose row 1 and column **value**. Copy a two-by-two rectangle with 3.6 and 0 in the first row and 4.20 and an empty final cell in the second. Tab separators determine column positions. A trailing tab keeps that final cell. You can also paste a rectangle directly into an open cell editor.
@@ -154,6 +160,8 @@ In **3. Plot setup**, inspect the axis guide before interpreting a figure. X, Y 
 
 查看逐行的 `uncertainty_model`。启用 AME2026 协方差时，未修改且有覆盖的质量采用 AMDC 子矩阵，新质量和无覆盖的输入按独立量处理。三项已知不确定度使用部分 AMDC 覆盖，另两项未知。关闭协方差后使用对角近似。¹³¹Sn 两种情况下的标准不确定度分别为 2.145550 和 2.145890 keV，中心值不变。切换设置后请重算再导出图，完整表仍对应上一次计算。五行均无完整跨来源协方差，`delta_sigma` 留空，不能据此计算显著性。修改物理量后该行标记为本地假设值，原评价协方差标签不再适用。
 
+**为何只需五个候选核素。** 选择仅受影响的记录时，每个 (Z, N) 输入只能改变 (Z, N) 与 (Z, N+2) 的 S₂ₙ，中子常量已锁定。示例中两组候选在 ¹³³Sn 重叠，去重后只需检查五个核素。仍按原公式核对两项质量、已发表的评价量与不确定度模型，缺邻核时不生成该行。如需保留未改变的记录，请改选所有完整的 AME 组合并重算。其他物理量继续使用各自公式与原筛选方式。全部重算时，每处理 32 个中心核素，清理两张临时计算表的中间结果。输入、评价基准和输出记录不变。
+
 **批量编辑。** 选择 **编辑副本 → 输入预览 → 从 Excel 粘贴单元格**。用第 2 节四行示例，从第 1 行的 value 列开始，粘贴两行两列。首行填 3.6 和 0，第二行填 4.20，最后一格留空并保留制表符。也可打开单元格直接粘贴矩形数据。点击 **核对更改**，检查原值与新值，确认首行 σ 为 0、第二行 σ 未知。点击 **更新草稿** 后可立即 **撤销粘贴**。应用草稿后图形才会更新。另有未应用的普通输入草稿时，须先应用或恢复，才能重算质量。
 
 - 使用英文小数点和有限数值。单次最多 2000 行、60 列、20000 格和 200 万字符。质量批量输入仅接受三列或四列，质量草稿共限 2000 行。含表头、原子质量 (u)、MeV 单位、报告值、文献或逐行状态时，请用原文件导入功能。
@@ -170,6 +178,7 @@ From the repository root with Node.js, Python 3.12 and Playwright installed, run
 ```bash
 node --test tests/nuclear_3d_chart_bridge.test.cjs tests/nuclear_3d_guide_coverage.test.cjs tests/nuclear_3d_observable_audit.test.cjs
 node --test tests/nuclear_3d_spreadsheet.test.cjs tests/nuclear_3d_chart_return.test.cjs
+RUN_MASS_SCOPE_FULL=1 node --test tests/nuclear_3d_mass_scope.test.cjs
 python tests/studio_workflow_browser.py --base-url https://gezhuang0717.github.io/
 python tests/studio_spreadsheet_browser.py --built public --languages en zh
 python tests/studio_spreadsheet_browser.py --built public --browser webkit

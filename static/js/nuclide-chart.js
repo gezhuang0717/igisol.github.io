@@ -3683,9 +3683,21 @@
       }
       return {edition,rows,skipped,invalid:t.errors.length,policy:t.policy};
     },
-    recalculateLocalMasses(raw,quantity){
+    recalculateLocalMasses(raw,quantity,scope='all'){
       const o=this.localMassReference(),inputs=o.W.massInputs(raw,o.resolve);
-      return o.W.massSurface({centres:o.centres,getMass:o.strict,constants:o.constants,reference:o.reference,inputs,quantity,edition:o.edition});
+      let centres=o.centres;
+      if(scope==='affected'&&quantity==='s2n'){
+        // At fixed Z, a changed ME(N) enters only S2n(N) and S2n(N+2).
+        // The neutron constant is locked. Keep the original AME ordering.
+        // massSurface still checks completeness, terms, flags and covariance.
+        const possible=new Set();
+        for(const {Z,N} of inputs){
+          possible.add(Z+','+N);
+          possible.add(Z+','+(N+2));
+        }
+        centres=centres.filter(([z,n])=>possible.has(z+','+n));
+      }
+      return o.W.massSurface({centres,getMass:o.strict,constants:o.constants,reference:o.reference,inputs,quantity,edition:o.edition});
     },
     compareLocalObservable(raw,quantity){
       const o=this.localMassReference();
