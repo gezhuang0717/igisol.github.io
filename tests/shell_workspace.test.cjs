@@ -2,7 +2,7 @@ const test=require('node:test'), assert=require('node:assert/strict'), fs=requir
 const source=fs.readFileSync(require('node:path').join(__dirname,'../static/js/nuclide-chart.js'),'utf8');
 function setup(){
  const slice=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)));
- const ctx=vm.createContext({MAGIC:[2,8,20,28,50,82,126],PQ:{},localStorage:{getItem:()=>null,setItem(){}},panels:[],document:{querySelectorAll:()=>[],querySelector:()=>null},pq:{querySelector:()=>null},plotChain(){}});
+ const ctx=vm.createContext({precisionLanguage:'en',MAGIC:[2,8,20,28,50,82,126],PQ:{},localStorage:{getItem:()=>null,setItem(){}},panels:[],document:{querySelectorAll:()=>[],querySelector:()=>null},pq:{querySelector:()=>null},plotChain(){}});
  vm.runInContext(slice('  const valenceDefs =','  const EXPQ =')+slice('  const shellCodec=','  function shellDownload')+';globalThis.api={shellCodec,shellDefaults,presetPolicy,applyShellPolicy,shellCoordinateRows};',ctx);
  return ctx.api;
 }
@@ -38,3 +38,4 @@ test('CoN installer no longer suppresses linked grid; Studio sessions retain bot
  assert.match(studio,/\['shell_Z',shellPolicy.Z.join/);assert.match(studio,/\['shell_N',shellPolicy.N.join/);
  assert.match(studio,/savedShell=window.ZGShells.validate/);assert.match(studio,/window.ZGShells.apply\(savedShell,\{refresh:false\}\)/);
 });
+

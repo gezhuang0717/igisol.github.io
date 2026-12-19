@@ -11,7 +11,8 @@ const source = fs.readFileSync(path.join(__dirname, '../static/js/nuclide-chart.
 const template = fs.readFileSync(path.join(__dirname, '../layouts/_shortcodes/nuclide-chart.html'), 'utf8');
 const cut = (a,b) => { const i=source.indexOf(a), j=source.indexOf(b,i); assert.ok(i>=0&&j>i,a); return source.slice(i,j); };
 class Control {
-  constructor(value='',checked=false) { this.value=value;this.checked=checked;this.disabled=false;this.hidden=false;this.attrs={};this.listeners={};this.dataset={};this.files=[];this.parentElement={hidden:false}; }
+  constructor(value='',checked=false) { this.value=value;this.checked=checked;this.disabled=false;this.hidden=false;this.attrs={};this.listeners={};this.dataset={};this.style={};this.files=[];this.parentElement={hidden:false}; }
+  before(...buttons){this.buttons=buttons;}
   addEventListener(type,fn) { (this.listeners[type] ||= []).push(fn); }
   fire(type) { const event={target:this,key:'',preventDefault(){}};this['on'+type]?.(event);for(const fn of this.listeners[type]||[])fn(event); }
   setCustomValidity(text) { this.validationMessage=text; }
@@ -27,7 +28,7 @@ function harness(initial='decay') {
   for(const [name,value] of Object.entries({'nc-colour':initial,'nc-class-n':'9','nc-class-method':'equal','nc-class-scheme':'default','nc-class-edges':'','nc-mine-text':'','nc-mine-custom-unit':'counts','nc-mine-scale':'linear'}))get(name).value=value;
   const legend=new Control(), canvas=new Control();
   const root={dataset:{},querySelectorAll(){return [];},querySelector(selector){selector=selector.replace(/\[data-nc="([^"\]]+)"\]/g,'[data-nc=$1]');const m=/^\[name="?([^\]"]+)"?\]$/.exec(selector);return m?get(m[1]):selector==='.nc-legend'?legend:get(selector);}};
-  const ctx={gateAllows:()=>true,DISPLAY:{show:true,notation:'plusminus'},chartReady:false,lastDetailPoint:null,drawPlot(){},drawResidual(){},pointTable(){},root,sel:get('nc-colour'),legend,cv:canvas,mode:initial,manualRange:null,rangeByQuantity:new Map(),classBeforeRange:new Map(),filt:'all',zpar:'all',npar:'all',classOn:false,classN:9,classMethod:'equal',classText:'',classScheme:'default',classState:null,isolate:new Set(),isolateMode:'',
+  const ctx={precisionLanguage:'en',gateAllows:()=>true,DISPLAY:{show:true,notation:'plusminus'},chartReady:false,lastDetailPoint:null,drawPlot(){},drawResidual(){},pointTable(){},root,sel:get('nc-colour'),legend,cv:canvas,mode:initial,manualRange:null,rangeByQuantity:new Map(),classBeforeRange:new Map(),filt:'all',zpar:'all',npar:'all',classOn:false,classN:9,classMethod:'equal',classText:'',classScheme:'default',classState:null,isolate:new Set(),isolateMode:'',
     emptyColour:'#e5e7eb',src:'ame',MOD:{frdm:{name:'FRDM'}},AUX:{ed:null},rows:[{value:-10},{value:0},{value:10},{value:90}],extraRows:[],USER:{map:new Map(),parsed:null},EL:[],M:new Map(),CL:C,RNG_UNIT:{dme:'keV'},DC:{},
     T:{cl_off_mode:'Fixed colours',cl_invalid_edges:'Enter 1-19 ascending valid class edges',range_active:'Manual range applied',range_auto_info:'Automatic range',range_clip:'out-of-range values clipped',range_off_mode:'Choose a numerical quantity',range_bad:'min must be smaller than max',range_log:'log10',cl_note_zero:'{n} classes',mine_status:'{m}/{n}/{e}',mine_unknown_count:'{n} unknown sigma',mine_custom:'Custom',mine_duplicates:'{n} duplicate identities',mine_unknown:'unknown',cl_none:'no edges'},
     fill:(t,o)=>String(t||'').replace(/\{(\w+)\}/g,(_,k)=>o[k]??''),escape:s=>String(s),ramp:x=>'hsl('+270*(1-Math.max(0,Math.min(1,x)))+',85%,52%)',modelKey:()=> 'frdm',pass:()=>true,memo:{clear(){}},drawStats(){},modelFailure(){},
@@ -379,4 +380,20 @@ test('six language labels and isomer legend remain compact',()=>{
  assert.equal(lines.length,12);
  for(const line of lines)assert.doesNotMatch(line,/\((?:classes|Klassen|luokat)\)|（(?:分类|クラス)）/);
  assert.doesNotMatch(source,/conStateNote\(/);
+});
+
+test('live percentile scale, manual lock and independent quantity restore',()=>{
+  const h=harness();h.setMode('me');
+  h.ctx.rows=Array.from({length:101},(_,value)=>({value}));
+  const note=h.get('.nc-range-note');
+  const pick=key=>note.buttons.find(b=>b.dataset.liveScale===key).onclick();
+  pick('robust');
+  assert.match(note.textContent,/4\/101/);
+  pick('lock');
+  assert.equal(h.get('nc-range-min').value,'2');
+  assert.equal(h.get('nc-range-max').value,'98');
+  h.setMode('hl');assert.equal(h.get('nc-range-manual').checked,false);
+  h.setMode('me');assert.equal(h.get('nc-range-manual').checked,true);
+  pick('full');assert.equal(h.get('nc-range-manual').checked,false);
+  assert.match(note.textContent,/0\/101/);
 });
