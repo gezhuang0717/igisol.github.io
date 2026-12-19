@@ -464,12 +464,12 @@
         "zh": "奇奇 N=Z≈47；对照文献 ft 示例。四点质量滤波、对角协方差，保留 #。"
       },
       "caution": {
-        "en": "Parity-adaptive ground-state mass filter derived from unrounded AME2026 masses, not an official evaluated δVpn table. Odd–odd N=Z=47 uses −ME(94Ag)+ME(93Ag)+ME(93Pd)−ME(92Pd). AMDC covariance for covered masses, independent remaining inputs; # propagated from inputs.",
-        "zh": "由 AME2026 未舍入基态质量推导四点 δVₚₙ，非官方评价 δVₚₙ 表。使用 AMDC 协方差，其余假设独立，保留输入外推标志。",
-        "fi": "Johdettu AME2026-massoista; AMDC-kovarianssi, muut riippumattomia.",
-        "de": "Aus AME2026-Massen abgeleitet; AMDC-Kovarianz, übrige unabhängig.",
-        "ja": "AME2026 質量から算出。AMDC 共分散、他は独立。",
-        "fr": "Dérivé des masses AME2026 ; covariance AMDC, autres indépendantes."
+        "en": "Parity-adaptive ground-state mass filter derived from unrounded AME2026 masses, not an official evaluated δVpn table. Odd–odd N=Z=47 uses −ME(94Ag)+ME(93Ag)+ME(93Pd)−ME(92Pd). Diagonal covariance only. Input # flags propagate.",
+        "zh": "由 AME2026 未舍入基态质量推导四点 δVₚₙ，非官方评价 δVₚₙ 表。仅采用对角协方差近似，保留输入外推标志。",
+        "fi": "Johdettu AME2026-massoista; vain diagonaalinen kovarianssi.",
+        "de": "Aus AME2026-Massen abgeleitet; nur diagonale Kovarianz.",
+        "ja": "AME2026 質量から算出。共分散行列の対角成分のみを使用。",
+        "fr": "Dérivé des masses AME2026 ; covariance diagonale uniquement."
       }
     },
     "ag94_dvpn_ft2026": {
@@ -497,7 +497,7 @@
       },
       "caution": {
         "en": "Only the 94Ag (0+) ground-state mass is substituted: −52399# ± 400# → −53430 ± 100 keV (Virtanen et al., arXiv:2611.34355, superallowed ft estimate, NOT a direct ground-state measurement). δVpn: 1559.086 → 2590.086 keV. All other AME2026 mass inputs unchanged. 93Ag remains extrapolated; both derived flags remain #. Diagonal covariance only; no significance on the shift.",
-        "zh": "仅将 94Ag (0+) 基态质量替换为 arXiv:2611.34355 的 ft 估计 −53430(100) keV；非直接质量测量。93Ag 仍为外推值，保留 #。其余输入不变；使用 AMDC 协方差，其余假设独立。",
+        "zh": "仅将 94Ag (0+) 基态质量替换为 arXiv:2611.34355 的 ft 估计 −53430(100) keV；非直接质量测量。93Ag 仍为外推值，保留 #。其余输入不变；仅采用对角协方差近似，不评估变化的统计显著性。",
         "fi": "ft-arvio −53430(100) keV; 93Ag edelleen ekstrapoloitu.",
         "de": "ft-Schätzung −53430(100) keV; 93Ag bleibt extrapoliert.",
         "ja": "ft 推定 −53430(100) keV。93Ag の外挿を保持。",
@@ -1715,6 +1715,934 @@
       "caution": {
         "en": "R(N) OES = (−1)ᴺ R(N). Signed derived teaching table from unrounded AME2026 compact masses; diagonal uncertainty approximation only. Use live AME R(N) map for AMDC covariance. All five consecutive masses required; N−1 cancels algebraically. Do not adopt as mass.",
         "zh": "R(N) OES = (−1)ᴺ R(N)。AME2026 未舍入质量推导教学表，仅对角误差近似；实时 AME 图使用 AMDC 协方差。需五个连续质量，N−1 项代数抵消。不能作为新质量采用。"
+      }
+    },
+    "paper_view_6": {
+      "label": "N = 90 · K · Local shell-gap changes near N = 90",
+      "title": {
+        "en": "N = 90 · K · Local shell-gap changes near N = 90",
+        "zh": "K · N = 90 附近的局域壳隙变化"
+      },
+      "source": "Paper_view_6.csv",
+      "settings": {
+        "N": [
+          86,
+          96
+        ],
+        "Z": [
+          54,
+          66
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "146Ba",
+        "unit": "keV",
+        "observable": "K"
+      },
+      "hint": {
+        "en": "Find 146Ba at Z = 56, N = 90 and read K = −191.626 keV. To see the midpoint, switch to scatter and set X to N_plot. Check X = 90.5.",
+        "zh": "在 Z = 56、N = 90 处找到 146Ba，读取 K = −191.626 keV。要显示中点，切换到散点图并将 X 设为 N_plot，检查 X = 90.5。"
+      },
+      "caution": {
+        "en": "K at N + ½. Integer N is the left anchor. See N_plot for the midpoint. The Ba minimum at 90.5 marks rapid local change. Deformation requires independent spectroscopic evidence.",
+        "zh": "K 位于 N + ½。整数 N 是左锚点，N_plot 为实际中点。钡链在 90.5 处的极小值表示局域快速变化。确认形变还需要独立的谱学证据。"
+      }
+    },
+    "region_e2_90": {
+      "label": "N = 90 · 152Sm · E(2₁⁺)",
+      "title": {
+        "en": "N = 90 · 152Sm · E(2₁⁺)",
+        "zh": "N = 90 · 152Sm · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          80,
+          100
+        ],
+        "Z": [
+          52,
+          72
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "152Sm",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 62, inspect 152Sm (N = 90). Check E(2₁⁺) = 121.7818 ± 0.00030 keV. Compare 150Sm (333.955 keV) and 154Sm (81.981 keV) on the same chain.",
+        "zh": "固定 Z = 62，检查 152Sm（N = 90）的 E(2₁⁺) = 121.7818 ± 0.00030 keV。对比同一条链上的 150Sm（333.955 keV）与 154Sm（81.981 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "paper_view_1": {
+      "label": "Rᴼᴱˢ · Shell signatures across the nuclear chart",
+      "title": {
+        "en": "Rᴼᴱˢ · Shell signatures across the nuclear chart",
+        "zh": "Rᴼᴱˢ · 核素图上的闭壳特征"
+      },
+      "source": "Paper_view_1.csv",
+      "settings": {
+        "N": [
+          6,
+          158
+        ],
+        "Z": [
+          8,
+          108
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "132Sn",
+        "unit": "keV",
+        "observable": "Rᴼᴱˢ"
+      },
+      "hint": {
+        "en": "Follow Z = 50 from 132Sn (1276.4425 keV) to 134Sn (−1789.737 keV). Check the sign change over two neutrons. The σ column gives the diagonal estimate.",
+        "zh": "沿 Z = 50 从 132Sn（1276.4425 keV）移至 134Sn（−1789.737 keV），观察增加两个中子后符号的变化。σ 列采用对角近似。"
+      },
+      "caution": {
+        "en": "The opposite tin extrema at N = 82 and 84 share the same three-point peak. They are correlated.",
+        "zh": "锡链 N = 82 和 84 的反向极值来自同一个三点指标峰，二者相关。"
+      }
+    },
+    "paper_view_2": {
+      "label": "R − LD9 · Structure beyond the nine-term liquid drop",
+      "title": {
+        "en": "R − LD9 · Structure beyond the nine-term liquid drop",
+        "zh": "R − LD9 · 九项液滴模型之外的局域结构"
+      },
+      "source": "Paper_view_2.csv",
+      "settings": {
+        "N": [
+          11,
+          158
+        ],
+        "Z": [
+          8,
+          108
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "132Sn",
+        "unit": "keV",
+        "observable": "Rᴼᴱˢ − LD9"
+      },
+      "hint": {
+        "en": "In the 132Sn row subtract LD9_keV from AME26_keV. The negative LD9 term raises the residual to 1286.110424844 keV. The residual σ is blank.",
+        "zh": "在 132Sn 行用 AME26_keV 减去 LD9_keV。LD9 项为负，故残差增至 1286.110424844 keV。残差的 σ 留空。"
+      },
+      "caution": {
+        "en": "Subtracting LD9 leaves a sharp tin signal. The residual includes shell effects and other model deficiencies.",
+        "zh": "扣除 LD9 后锡链仍有尖峰。残差包含壳效应和模型未能描述的其他贡献。"
+      }
+    },
+    "paper_view_3": {
+      "label": "2026 − 2020 · Changes between mass evaluations",
+      "title": {
+        "en": "2026 − 2020 · Changes between mass evaluations",
+        "zh": "2026 − 2020 · 两次质量评估之间的变化"
+      },
+      "source": "Paper_view_3.csv",
+      "settings": {
+        "N": [
+          6,
+          156
+        ],
+        "Z": [
+          8,
+          102
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "147Tb",
+        "unit": "keV",
+        "observable": "Rᴼᴱˢ (AME2026) − Rᴼᴱˢ (AME2020)"
+      },
+      "hint": {
+        "en": "In the 147Tb row subtract AME20_keV from AME26_keV. The filter changes by +520.8005 keV. Compare the two editions using the same four input nuclei.",
+        "zh": "在 147Tb 行用 AME26_keV 减去 AME20_keV，得到滤波量变化 +520.8005 keV。两版应使用同一组四个核素。"
+      },
+      "caution": {
+        "en": "Only common four-mass combinations enter. Shared inputs prevent a direct significance test of the shifts.",
+        "zh": "仅比较两版共有的四质量组合。由于输入相关，不能直接由差值判断显著性。"
+      }
+    },
+    "paper_view_4": {
+      "label": "Rᴼᴱˢ · Neutron parity along isotopic chains",
+      "title": {
+        "en": "Rᴼᴱˢ · Neutron parity along isotopic chains",
+        "zh": "Rᴼᴱˢ · 同位素链上的中子数奇偶性"
+      },
+      "source": "Paper_view_4.csv",
+      "settings": {
+        "N": [
+          68,
+          96
+        ],
+        "Z": [
+          44,
+          60
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "132Sn",
+        "unit": "keV",
+        "observable": "Rᴼᴱˢ"
+      },
+      "hint": {
+        "en": "Keep both neutron parities at Z = 50. Inspect 132Sn (1276.4425 keV) and the two odd-N neighbors 131Sn and 133Sn. Then trace each sequence in steps of two neutrons.",
+        "zh": "固定 Z = 50 并保留奇、偶中子数。检查 132Sn（1276.4425 keV）和两侧的奇 N 核 131Sn、133Sn。再分别按 ΔN = 2 追踪两组数据。"
+      },
+      "caution": {
+        "en": "The two sequences sample different neutron numbers. Their separation alone cannot establish a pairing effect.",
+        "zh": "两组序列对应不同中子数。仅凭分离程度不能确定配对效应。"
+      }
+    },
+    "paper_view_5": {
+      "label": "100 (σ AMDC / σ diag − 1) · How mass correlations change precision",
+      "title": {
+        "en": "100 (σ AMDC / σ diag − 1) · How mass correlations change precision",
+        "zh": "100 (σ AMDC / σ diag − 1) · 质量关联对精度的影响"
+      },
+      "source": "Paper_view_5.csv",
+      "settings": {
+        "N": [
+          9,
+          152
+        ],
+        "Z": [
+          8,
+          102
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "135Te",
+        "unit": "%",
+        "observable": "100 (σ AMDC / σ diag − 1)"
+      },
+      "hint": {
+        "en": "For 135Te evaluate 100 × (AMDC_keV / diag_keV − 1). The positive result, +0.0143249 %, means the covariance increases the propagated σ slightly.",
+        "zh": "对 135Te 计算 100 × (AMDC_keV / diag_keV − 1)，得到 +0.0143249 %。正号表示计入协方差后，传播得到的 σ 略有增大。"
+      },
+      "caution": {
+        "en": "Only 425 of 2,151 positions have full AMDC coverage. A negative value means a smaller propagated uncertainty.",
+        "zh": "2151 个位置中仅 425 个具有完整 AMDC 协方差。负值表示传播后的不确定度减小。"
+      }
+    },
+    "region_e2_8": {
+      "label": "N = 8 · 16O · E(2₁⁺)",
+      "title": {
+        "en": "N = 8 · 16O · E(2₁⁺)",
+        "zh": "N = 8 · 16O · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          2,
+          18
+        ],
+        "Z": [
+          2,
+          18
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "16O",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 8, inspect 16O (N = 8). Check E(2₁⁺) = 6917.1 ± 0.6 keV. Compare 14O (6590 keV) and 18O (1982.07 keV) on the same chain.",
+        "zh": "固定 Z = 8，检查 16O（N = 8）的 E(2₁⁺) = 6917.1 ± 0.6 keV。对比同一条链上的 14O（6590 keV）与 18O（1982.07 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_14": {
+      "label": "N = 14 · 22O · E(2₁⁺)",
+      "title": {
+        "en": "N = 14 · 22O · E(2₁⁺)",
+        "zh": "N = 14 · 22O · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          4,
+          24
+        ],
+        "Z": [
+          2,
+          18
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "22O",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 8, inspect 22O (N = 14). Check E(2₁⁺) = 3199 ± 8 keV. Compare 20O (1673.68 keV) and 24O (4760 keV) on the same chain.",
+        "zh": "固定 Z = 8，检查 22O（N = 14）的 E(2₁⁺) = 3199 ± 8 keV。对比同一条链上的 20O（1673.68 keV）与 24O（4760 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_16": {
+      "label": "N = 16 · 24O · E(2₁⁺)",
+      "title": {
+        "en": "N = 16 · 24O · E(2₁⁺)",
+        "zh": "N = 16 · 24O · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          6,
+          26
+        ],
+        "Z": [
+          2,
+          18
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "24O",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 8, inspect 24O (N = 16). Check E(2₁⁺) = 4760 ± 210 keV. Compare 22O (3199 keV) and 26O (1277 keV) on the same chain.",
+        "zh": "固定 Z = 8，检查 24O（N = 16）的 E(2₁⁺) = 4760 ± 210 keV。对比同一条链上的 22O（3199 keV）与 26O（1277 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_20": {
+      "label": "N = 20 · 40Ca · E(2₁⁺)",
+      "title": {
+        "en": "N = 20 · 40Ca · E(2₁⁺)",
+        "zh": "N = 20 · 40Ca · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          10,
+          30
+        ],
+        "Z": [
+          10,
+          30
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "40Ca",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 20, inspect 40Ca (N = 20). Check E(2₁⁺) = 3904.38 ± 0.03 keV. Compare 38Ca (2213.2 keV) and 42Ca (1524.71 keV) on the same chain.",
+        "zh": "固定 Z = 20，检查 40Ca（N = 20）的 E(2₁⁺) = 3904.38 ± 0.03 keV。对比同一条链上的 38Ca（2213.2 keV）与 42Ca（1524.71 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_28": {
+      "label": "N = 28 · 48Ca · E(2₁⁺)",
+      "title": {
+        "en": "N = 28 · 48Ca · E(2₁⁺)",
+        "zh": "N = 28 · 48Ca · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          18,
+          38
+        ],
+        "Z": [
+          10,
+          30
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "48Ca",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 20, inspect 48Ca (N = 28). Check E(2₁⁺) = 3831.96 ± 0.22 keV. Compare 46Ca (1346.0 keV) and 50Ca (1026.72 keV) on the same chain.",
+        "zh": "固定 Z = 20，检查 48Ca（N = 28）的 E(2₁⁺) = 3831.96 ± 0.22 keV。对比同一条链上的 46Ca（1346.0 keV）与 50Ca（1026.72 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_32": {
+      "label": "N = 32 · 52Ca · E(2₁⁺)",
+      "title": {
+        "en": "N = 32 · 52Ca · E(2₁⁺)",
+        "zh": "N = 32 · 52Ca · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          22,
+          42
+        ],
+        "Z": [
+          10,
+          30
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "52Ca",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 20, inspect 52Ca (N = 32). Check E(2₁⁺) = 2563 ± 1 keV. Compare 50Ca (1026.72 keV) and 54Ca (2043 keV) on the same chain.",
+        "zh": "固定 Z = 20，检查 52Ca（N = 32）的 E(2₁⁺) = 2563 ± 1 keV。对比同一条链上的 50Ca（1026.72 keV）与 54Ca（2043 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_34": {
+      "label": "N = 34 · 54Ca · E(2₁⁺)",
+      "title": {
+        "en": "N = 34 · 54Ca · E(2₁⁺)",
+        "zh": "N = 34 · 54Ca · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          24,
+          44
+        ],
+        "Z": [
+          10,
+          30
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "54Ca",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 20, inspect 54Ca (N = 34). Check E(2₁⁺) = 2043 ± 19 keV. Compare 52Ca (2563 keV) and 56Ca (1456 keV) on the same chain.",
+        "zh": "固定 Z = 20，检查 54Ca（N = 34）的 E(2₁⁺) = 2043 ± 19 keV。对比同一条链上的 52Ca（2563 keV）与 56Ca（1456 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_40": {
+      "label": "N = 40 · 68Ni · E(2₁⁺)",
+      "title": {
+        "en": "N = 40 · 68Ni · E(2₁⁺)",
+        "zh": "N = 40 · 68Ni · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          30,
+          50
+        ],
+        "Z": [
+          18,
+          38
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "68Ni",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 28, inspect 68Ni (N = 40). Check E(2₁⁺) = 2034.08 ± 0.16 keV. Compare 66Ni (1424.8 keV) and 70Ni (1259.55 keV) on the same chain.",
+        "zh": "固定 Z = 28，检查 68Ni（N = 40）的 E(2₁⁺) = 2034.08 ± 0.16 keV。对比同一条链上的 66Ni（1424.8 keV）与 70Ni（1259.55 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_50": {
+      "label": "N = 50 · 90Zr · E(2₁⁺)",
+      "title": {
+        "en": "N = 50 · 90Zr · E(2₁⁺)",
+        "zh": "N = 50 · 90Zr · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          40,
+          60
+        ],
+        "Z": [
+          30,
+          50
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "90Zr",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 40, inspect 90Zr (N = 50). Check E(2₁⁺) = 2186.273 ± 0.014 keV. Compare 88Zr (1057.03 keV) and 92Zr (934.51 keV) on the same chain.",
+        "zh": "固定 Z = 40，检查 90Zr（N = 50）的 E(2₁⁺) = 2186.273 ± 0.014 keV。对比同一条链上的 88Zr（1057.03 keV）与 92Zr（934.51 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_56": {
+      "label": "N = 56 · 96Zr · E(2₁⁺)",
+      "title": {
+        "en": "N = 56 · 96Zr · E(2₁⁺)",
+        "zh": "N = 56 · 96Zr · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          46,
+          66
+        ],
+        "Z": [
+          30,
+          50
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "96Zr",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 40, inspect 96Zr (N = 56). Check E(2₁⁺) = 1750.497 ± 0.015 keV. Compare 94Zr (918.75 keV) and 98Zr (1222.91 keV) on the same chain.",
+        "zh": "固定 Z = 40，检查 96Zr（N = 56）的 E(2₁⁺) = 1750.497 ± 0.015 keV。对比同一条链上的 94Zr（918.75 keV）与 98Zr（1222.91 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_60": {
+      "label": "N = 60 · 100Zr · E(2₁⁺)",
+      "title": {
+        "en": "N = 60 · 100Zr · E(2₁⁺)",
+        "zh": "N = 60 · 100Zr · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          50,
+          70
+        ],
+        "Z": [
+          30,
+          50
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "100Zr",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 40, inspect 100Zr (N = 60). Check E(2₁⁺) = 212.61 ± 0.04 keV. Compare 98Zr (1222.91 keV) and 102Zr (151.78 keV) on the same chain.",
+        "zh": "固定 Z = 40，检查 100Zr（N = 60）的 E(2₁⁺) = 212.61 ± 0.04 keV。对比同一条链上的 98Zr（1222.91 keV）与 102Zr（151.78 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_64": {
+      "label": "N = 64 · 114Sn · E(2₁⁺)",
+      "title": {
+        "en": "N = 64 · 114Sn · E(2₁⁺)",
+        "zh": "N = 64 · 114Sn · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          54,
+          74
+        ],
+        "Z": [
+          40,
+          60
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "114Sn",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 50, inspect 114Sn (N = 64). Check E(2₁⁺) = 1299.907 ± 0.007 keV. Compare 112Sn (1256.69 keV) and 116Sn (1293.560 keV) on the same chain.",
+        "zh": "固定 Z = 50，检查 114Sn（N = 64）的 E(2₁⁺) = 1299.907 ± 0.007 keV。对比同一条链上的 112Sn（1256.69 keV）与 116Sn（1293.560 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_70": {
+      "label": "N = 70 · 120Sn · E(2₁⁺)",
+      "title": {
+        "en": "N = 70 · 120Sn · E(2₁⁺)",
+        "zh": "N = 70 · 120Sn · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          60,
+          80
+        ],
+        "Z": [
+          40,
+          60
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "120Sn",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 50, inspect 120Sn (N = 70). Check E(2₁⁺) = 1171.265 ± 0.015 keV. Compare 118Sn (1229.666 keV) and 122Sn (1140.51 keV) on the same chain.",
+        "zh": "固定 Z = 50，检查 120Sn（N = 70）的 E(2₁⁺) = 1171.265 ± 0.015 keV。对比同一条链上的 118Sn（1229.666 keV）与 122Sn（1140.51 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_82": {
+      "label": "N = 82 · 132Sn · E(2₁⁺)",
+      "title": {
+        "en": "N = 82 · 132Sn · E(2₁⁺)",
+        "zh": "N = 82 · 132Sn · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          72,
+          92
+        ],
+        "Z": [
+          40,
+          60
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "132Sn",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 50, inspect 132Sn (N = 82). Check E(2₁⁺) = 4041.20 ± 0.15 keV. Compare 130Sn (1221.26 keV) and 134Sn (725.6 keV) on the same chain.",
+        "zh": "固定 Z = 50，检查 132Sn（N = 82）的 E(2₁⁺) = 4041.20 ± 0.15 keV。对比同一条链上的 130Sn（1221.26 keV）与 134Sn（725.6 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_88": {
+      "label": "N = 88 · 148Nd · E(2₁⁺)",
+      "title": {
+        "en": "N = 88 · 148Nd · E(2₁⁺)",
+        "zh": "N = 88 · 148Nd · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          78,
+          98
+        ],
+        "Z": [
+          50,
+          70
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "148Nd",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 60, inspect 148Nd (N = 88). Check E(2₁⁺) = 301.705 ± 0.016 keV. Compare 146Nd (453.84 keV) and 150Nd (130.21 keV) on the same chain.",
+        "zh": "固定 Z = 60，检查 148Nd（N = 88）的 E(2₁⁺) = 301.705 ± 0.016 keV。对比同一条链上的 146Nd（453.84 keV）与 150Nd（130.21 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_92": {
+      "label": "N = 92 · 156Gd · E(2₁⁺)",
+      "title": {
+        "en": "N = 92 · 156Gd · E(2₁⁺)",
+        "zh": "N = 92 · 156Gd · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          82,
+          102
+        ],
+        "Z": [
+          54,
+          74
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "156Gd",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 64, inspect 156Gd (N = 92). Check E(2₁⁺) = 88.970 ± 0.001 keV. Compare 154Gd (123.0709 keV) and 158Gd (79.5143 keV) on the same chain.",
+        "zh": "固定 Z = 64，检查 156Gd（N = 92）的 E(2₁⁺) = 88.970 ± 0.001 keV。对比同一条链上的 154Gd（123.0709 keV）与 158Gd（79.5143 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_100": {
+      "label": "N = 100 · 168Er · E(2₁⁺)",
+      "title": {
+        "en": "N = 100 · 168Er · E(2₁⁺)",
+        "zh": "N = 100 · 168Er · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          90,
+          110
+        ],
+        "Z": [
+          58,
+          78
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "168Er",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 68, inspect 168Er (N = 100). Check E(2₁⁺) = 79.804 ± 0.001 keV. Compare 166Er (80.5776 keV) and 170Er (78.590 keV) on the same chain.",
+        "zh": "固定 Z = 68，检查 168Er（N = 100）的 E(2₁⁺) = 79.804 ± 0.001 keV。对比同一条链上的 166Er（80.5776 keV）与 170Er（78.590 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_104": {
+      "label": "N = 104 · 174Yb · E(2₁⁺)",
+      "title": {
+        "en": "N = 104 · 174Yb · E(2₁⁺)",
+        "zh": "N = 104 · 174Yb · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          94,
+          114
+        ],
+        "Z": [
+          60,
+          80
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "174Yb",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 70, inspect 174Yb (N = 104). Check E(2₁⁺) = 76.471 ± 0.001 keV. Compare 172Yb (78.7427 keV) and 176Yb (82.135 keV) on the same chain.",
+        "zh": "固定 Z = 70，检查 174Yb（N = 104）的 E(2₁⁺) = 76.471 ± 0.001 keV。对比同一条链上的 172Yb（78.7427 keV）与 176Yb（82.135 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_108": {
+      "label": "N = 108 · 180Hf · E(2₁⁺)",
+      "title": {
+        "en": "N = 108 · 180Hf · E(2₁⁺)",
+        "zh": "N = 108 · 180Hf · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          98,
+          118
+        ],
+        "Z": [
+          62,
+          82
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "180Hf",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 72, inspect 180Hf (N = 108). Check E(2₁⁺) = 93.3240 ± 0.002 keV. Compare 178Hf (93.1803 keV) and 182Hf (97.79 keV) on the same chain.",
+        "zh": "固定 Z = 72，检查 180Hf（N = 108）的 E(2₁⁺) = 93.3240 ± 0.002 keV。对比同一条链上的 178Hf（93.1803 keV）与 182Hf（97.79 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_116": {
+      "label": "N = 116 · 194Pt · E(2₁⁺)",
+      "title": {
+        "en": "N = 116 · 194Pt · E(2₁⁺)",
+        "zh": "N = 116 · 194Pt · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          106,
+          126
+        ],
+        "Z": [
+          68,
+          88
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "194Pt",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 78, inspect 194Pt (N = 116). Check E(2₁⁺) = 328.473 ± 0.004 keV. Compare 192Pt (316.50645 keV) and 196Pt (355.6841 keV) on the same chain.",
+        "zh": "固定 Z = 78，检查 194Pt（N = 116）的 E(2₁⁺) = 328.473 ± 0.004 keV。对比同一条链上的 192Pt（316.50645 keV）与 196Pt（355.6841 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_126": {
+      "label": "N = 126 · 208Pb · E(2₁⁺)",
+      "title": {
+        "en": "N = 126 · 208Pb · E(2₁⁺)",
+        "zh": "N = 126 · 208Pb · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          116,
+          136
+        ],
+        "Z": [
+          72,
+          92
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "208Pb",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 82, inspect 208Pb (N = 126). Check E(2₁⁺) = 4085.52 ± 0.04 keV. Compare 206Pb (803.054 keV) and 210Pb (799.7 keV) on the same chain.",
+        "zh": "固定 Z = 82，检查 208Pb（N = 126）的 E(2₁⁺) = 4085.52 ± 0.04 keV。对比同一条链上的 206Pb（803.054 keV）与 210Pb（799.7 keV）。"
+      },
+      "caution": {
+        "en": "The heights are excitation energies from the NuDat 3 snapshot. A local peak alone cannot establish shell closure.",
+        "zh": "柱高表示 NuDat 3 快照中的激发能。仅凭局部峰值不能判定闭壳。"
+      }
+    },
+    "region_e2_152": {
+      "label": "N = 152 · 248Cm · E(2₁⁺)",
+      "title": {
+        "en": "N = 152 · 248Cm · E(2₁⁺)",
+        "zh": "N = 152 · 248Cm · E(2₁⁺)"
+      },
+      "source": "Literature_E2plus_NuDat3_78Ni_2019.csv",
+      "settings": {
+        "N": [
+          142,
+          162
+        ],
+        "Z": [
+          86,
+          106
+        ],
+        "parity": "ee",
+        "mode": "hist3d",
+        "palette": "plasma",
+        "target": "248Cm",
+        "unit": "keV",
+        "observable": "E(2₁⁺)"
+      },
+      "hint": {
+        "en": "At Z = 96, inspect 248Cm (N = 152). Check E(2₁⁺) = 43.40 ± 0.03 keV. Compare 246Cm (42.852 keV) and 250Cm (43 keV) on the same chain.",
+        "zh": "固定 Z = 96，检查 248Cm（N = 152）的 E(2₁⁺) = 43.40 ± 0.03 keV。对比同一条链上的 246Cm（42.852 keV）与 250Cm（43 keV）。"
+      },
+      "caution": {
+        "en": "Check the 5 keV uncertainty on 250Cm before interpreting the small difference from 248Cm.",
+        "zh": "比较 248Cm 和 250Cm 之间的微小差异时，应先检查 250Cm 的 5 keV 不确定度。"
       }
     }
   },

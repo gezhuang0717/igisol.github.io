@@ -3649,6 +3649,40 @@
       const reference=(z,n,q,fallback)=>{const a=fallback||W.qValue(base.derive(z,n,'base'),q);return a?W.qValue(derivedZN(z,n,'ame'),q)||a:null;};
       return {W,strict,constants,resolve,reference,edition:EDITION.ame,centres:rows.filter(r=>strict(r[0],r[1])).map(r=>[r[0],r[1],String(r[0]+r[1])+r[2]])};
     },
+    // One-way snapshot of the chart's adopted *inputs*. Never use the hybrid
+    // mass getter here because it supplies AME values for missing records.
+    adoptedStudioMasses(){
+      const {edition,resolve}=this.localMassReference();
+      if(!measured)throw Error('Chart measurement table is not ready');
+      measured.flush();
+      const t=measured.table(),rows=[],skipped=[];
+      const valid=new Map(t.valid.map(r=>[r.row,r]));
+      // Imported spreadsheets can flag estimates in separate columns, even
+      // if their numeric strings carry no trailing #.
+      const flagged=r=>['mixture','estimated','extrapolated','value_extrapolated',
+        'sigma_extrapolated','uncertainty_extrapolated'].some(k=>/^(?:#|true|yes|on|1)$/i.test(String(r[k]??'').trim()));
+      for(const entry of t.active.values()){
+        const s=entry.state,{Z,N,A}=s,nuclide=resolve(Z,N);
+        const inputs=entry.rows.map(i=>valid.get(i));
+        // Check all contributors, since a weighted result may be represented
+        // by a clean last row even when an earlier contributor was mixed.
+        if(s.source_state_index!==0||s.kind!=='ground'||s.existence!=='source_assignment'||
+           s.ordering_uncertain||s.ordering_inverted||!nuclide||nuclide!==String(A)+s.element||
+           ['0,1','1,0','2,2'].includes(Z+','+N)||entry.est||!Number.isFinite(entry.me)||
+           entry.e!==null&&(!Number.isFinite(entry.e)||entry.e<0)||
+           inputs.some(r=>!r?.use||r.id!==entry.id||r.mixture||r.est||flagged(r.raw))){
+          skipped.push(entry.label);
+          continue;
+        }
+        const trace=inputs.map(({row,raw})=>[String(row),raw.input_origin,raw.label,
+          raw.facility,raw.method,raw.year,raw.reference,raw.source_table,raw.source_url,raw.note]
+          .filter(Boolean).join(' '));
+        rows.push({Z,N,A,nuclide,state:'g',quantity:'me',value:entry.me,
+          sigma:entry.e??'',unit:'keV',input_kind:'hypothetical',
+          reference:'Chart measurements ('+edition+', '+t.policy+') · '+trace.join(' | ')});
+      }
+      return {edition,rows,skipped,invalid:t.errors.length,policy:t.policy};
+    },
     recalculateLocalMasses(raw,quantity){
       const o=this.localMassReference(),inputs=o.W.massInputs(raw,o.resolve);
       return o.W.massSurface({centres:o.centres,getMass:o.strict,constants:o.constants,reference:o.reference,inputs,quantity,edition:o.edition});
@@ -3948,6 +3982,32 @@
     };
     const btn=quickButton(quickLabels[2],showStudio);btn.dataset.openStudio='';
     if(studio.id)btn.setAttribute('aria-controls',studio.id);
-    if(new URLSearchParams(location.search).get('studio')==='3d'||location.hash==='#nuclear-3d-studio')showStudio();
+    if(new URLSearchParams(location.search).get('studio')==='3d'||location.hash==='#nuclear-3d-studio'){
+      // Opening the section boots the lazy modules. Wait for the chart bins,
+      // chain controls and Studio to lay out before scrolling exactly once.
+      studio.open=true;
+      const intent=new AbortController(),{signal}=intent;
+      const observer=new MutationObserver(checkLanding);
+      function stopLanding(){
+        observer.disconnect();
+        intent.abort();
+      }
+      function checkLanding(){
+        if(!studio.open)return stopLanding();
+        if(root.dataset.chartReady!=='false'&&studio.dataset.studioState!=='error'&&
+           !(root.dataset.chartReady==='true'&&studio.dataset.studioMounted==='true'))return;
+        observer.disconnect();
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          if(!signal.aborted&&studio.open&&studio.getClientRects().length)showStudio();
+          stopLanding();
+        }));
+      }
+      for(const event of ['pointerdown','touchstart','wheel','keydown','hashchange','pagehide']){
+        window.addEventListener(event,stopLanding,{signal,capture:true,passive:true});
+      }
+      observer.observe(root,{attributes:true,attributeFilter:['data-chart-ready']});
+      observer.observe(studio,{attributes:true,attributeFilter:['open','data-studio-mounted','data-studio-state']});
+      checkLanding();
+    }
   }
 })();

@@ -816,7 +816,7 @@
         true,
         true
       ],
-      "note": "Parity-adaptive ground-state mass filter derived from unrounded AME2026 masses, not an official evaluated δVpn table. Odd–odd N=Z=47 uses −ME(94Ag)+ME(93Ag)+ME(93Pd)−ME(92Pd). AMDC covariance for covered masses, independent remaining inputs; # propagated from inputs.",
+      "note": "Parity-adaptive ground-state mass filter derived from unrounded AME2026 masses, not an official evaluated δVpn table. Odd–odd N=Z=47 uses −ME(94Ag)+ME(93Ag)+ME(93Pd)−ME(92Pd). Diagonal covariance only. Input # flags propagate.",
       "labels": {
         "en": "⁹⁴Ag · δVₚₙ · AME2026-derived",
         "zh": "⁹⁴Ag · δVₚₙ · AME2026 质量推导",
@@ -826,12 +826,12 @@
         "fr": "⁹⁴Ag · δVₚₙ · AME2026"
       },
       "notes": {
-        "en": "Parity-adaptive ground-state mass filter derived from unrounded AME2026 masses, not an official evaluated δVpn table. Odd–odd N=Z=47 uses −ME(94Ag)+ME(93Ag)+ME(93Pd)−ME(92Pd). AMDC covariance for covered masses, independent remaining inputs; # propagated from inputs.",
-        "zh": "由 AME2026 未舍入基态质量推导四点 δVₚₙ，非官方评价 δVₚₙ 表。使用 AMDC 协方差，其余假设独立，保留输入外推标志。",
-        "fi": "Johdettu AME2026-massoista; AMDC-kovarianssi, muut riippumattomia.",
-        "de": "Aus AME2026-Massen abgeleitet; AMDC-Kovarianz, übrige unabhängig.",
-        "ja": "AME2026 質量から算出。AMDC 共分散、他は独立。",
-        "fr": "Dérivé des masses AME2026 ; covariance AMDC, autres indépendantes."
+        "en": "Parity-adaptive ground-state mass filter derived from unrounded AME2026 masses, not an official evaluated δVpn table. Odd–odd N=Z=47 uses −ME(94Ag)+ME(93Ag)+ME(93Pd)−ME(92Pd). Diagonal covariance only. Input # flags propagate.",
+        "zh": "由 AME2026 未舍入基态质量推导四点 δVₚₙ，非官方评价 δVₚₙ 表。仅采用对角协方差近似，保留输入外推标志。",
+        "fi": "Johdettu AME2026-massoista; vain diagonaalinen kovarianssi.",
+        "de": "Aus AME2026-Massen abgeleitet; nur diagonale Kovarianz.",
+        "ja": "AME2026 質量から算出。共分散行列の対角成分のみを使用。",
+        "fr": "Dérivé des masses AME2026 ; covariance diagonale uniquement."
       },
       "literature_update": {
         "role": "ame_baseline",
@@ -887,7 +887,7 @@
       },
       "notes": {
         "en": "Only the 94Ag (0+) ground-state mass is substituted: −52399# ± 400# → −53430 ± 100 keV (Virtanen et al., arXiv:2611.34355, superallowed ft estimate, NOT a direct ground-state measurement). δVpn: 1559.086 → 2590.086 keV. All other AME2026 mass inputs unchanged. 93Ag remains extrapolated; both derived flags remain #. Diagonal covariance only; no significance on the shift.",
-        "zh": "仅将 94Ag (0+) 基态质量替换为 arXiv:2611.34355 的 ft 估计 −53430(100) keV；非直接质量测量。93Ag 仍为外推值，保留 #。其余输入不变；使用 AMDC 协方差，其余假设独立。",
+        "zh": "仅将 94Ag (0+) 基态质量替换为 arXiv:2611.34355 的 ft 估计 −53430(100) keV；非直接质量测量。93Ag 仍为外推值，保留 #。其余输入不变；仅采用对角协方差近似，不评估变化的统计显著性。",
         "fi": "ft-arvio −53430(100) keV; 93Ag edelleen ekstrapoloitu.",
         "de": "ft-Schätzung −53430(100) keV; 93Ag bleibt extrapoliert.",
         "ja": "ft 推定 −53430(100) keV。93Ag の外挿を保持。",
