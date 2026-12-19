@@ -2,7 +2,7 @@
 
 [Main chart](https://gezhuang0717.github.io/CoN_PT/?studio=3d) · [IGISOL](https://gezhuang0717.github.io/igisol.github.io/CoN_PT/?studio=3d) · [Traps](https://gezhuang0717.github.io/traps.github.io/CoN_PT/?studio=3d) · [中文](#中文操作指南)
 
-Release 20261219-Studio-data-workflow. These instructions describe the first implementation of the data and comparison workflow. The links show the build currently deployed on each host. Check the visible controls before relying on the release.
+Release 20261219-Studio-spreadsheet. Section 5 includes a three-mass exercise and the spreadsheet editor. The links show the build currently deployed on each host. Check the visible controls before relying on the release.
 
 ## 1. Find the data behind a plot
 
@@ -66,6 +66,45 @@ For ¹³²Sn, choose AME2026. Its displayed mass excess is −76546.541 keV. Ent
 
 These values test the software using a hypothetical input. They have no experimental status.
 
+## 5. Spreadsheet edits and chart transfer
+
+### Reproduce a three-mass comparison
+
+Open **Masses & AME → Paste several masses**. Leave **Compare with AME** on and check that AME2026 is selected. With both the paste field and the mass draft empty, choose **Try 3 synthetic Sn masses**. Alternatively, copy the following four columns from a spreadsheet as tab-separated numbers, without headings. All three masses are hypothetical neutral ground-state mass excesses. The fourth cell in the middle row is deliberately empty.
+
+| Z | N | ME (keV) | σ (keV) |
+|---|---|---:|---:|
+| 50 | 81 | −77000 | 1.2 |
+| 50 | 82 | −76500 | |
+| 50 | 83 | −71000 | 0.8 |
+
+1. Select **Review changes** after pasting. Inspect each isotope, unit, reference and signed difference. For ¹³²Sn, −76500 − (−76546.541) = +46.541 keV. Switching off comparison hides the AME columns. Any change to the selection, destination or comparison setting requires another review.
+2. Select **Update draft**. This appends rows to the private mass draft. Existing identities block the entire paste. To change one, select that nucleus in the draft and use the single-row editor. **Undo draft change** restores the preceding mass draft. Save the input CSV, tab-separated TXT or XLSX.
+3. Choose **S₂ₙ → 3D · New − AME**. Remove restrictive shared gates if necessary. Open the three panels, then export **Full table**. The calculated quantity and its published reference may have different rounding. The signed difference plotted in this view is `delta`. To isolate the effect of your changed masses, choose `stencil_shift`.
+4. Check the five rows below. The same-stencil shift is δME(Z,N−2) − δME(Z,N), where δME is zero for an unchanged input. For ¹³³Sn both terms contribute, +278.343 − (−126.109) = +404.452 keV. The ¹³²Sn input has unknown σ, which affects the calculated uncertainties of ¹³²Sn and ¹³⁴Sn. The same-stencil formula cancels the neutron term. No cross-source covariance is assumed for assigning a significance to the difference.
+
+| A of Sn | 131 | 132 | 133 | 134 | 135 |
+|---|---:|---:|---:|---:|---:|
+| Same-stencil S₂ₙ shift (keV) | −278.343 | −46.541 | +404.452 | +46.541 | −126.109 |
+
+For all five rows, leave `delta_sigma` blank unless the joint covariance is available. The mass workspace uses diagonal primitive propagation for the recalculated values. A source example may separately include evaluated AMDC covariance. Editing an observable creates a local scenario and removes the evaluated covariance label from the edited value.
+
+### Edit multiple numeric cells in a draft
+
+Choose **Edit a copy** or open the four-row example in section 2. In **Input preview → Paste cells from Excel**, choose row 1 and column **value**. Copy a two-by-two rectangle with 3.6 and 0 in the first row and 4.20 and an empty final cell in the second. Tab separators determine column positions. A trailing tab keeps that final cell. You can also paste a rectangle directly into an open cell editor.
+
+Select **Review changes**. Inspect the old and new values. The first σ becomes zero and the second becomes unknown. **Update draft** edits the draft only. **Undo paste** restores the immediately preceding draft before other edits or application. **Apply draft as active data** redraws the plot and re-enables exports once it is ready. Protect the original data by saving your new input under a separate name.
+
+- Use decimal points and plain finite numbers. Paste at most 2,000 rows, 60 columns, 20,000 cells and 2,000,000 characters. Mass input accepts three or four columns only and has a total limit of 2,000 rows. Use the existing file importer for headers, atomic mass in u, values in MeV, measured inputs, references or per-row status.
+- A review shows the first 100 changes and the total. The complete rectangle is checked before any edit. Oversized selections, unequal row lengths, formulas, missing central values, negative errors, identity changes and protected columns prevent application. For an estimated pair, supply both value and σ. Enter a blank σ only when it is unknown. Use the full editor for ambiguous formats.
+- On narrow screens each preview row lists its own field names. The main table remains the active source until Apply or recalculation. A separate unapplied input draft blocks mass recalculation. Apply it or restore the original draft first.
+
+### Return to the chart and inspect the axes
+
+**Send input ME to Chart My Data → Copy for review** stages the validated ground-state input masses in keV. The chart editor must be empty and idle, examples off, with no applied My Data. Save existing chart work first. Review the staged values and press **Apply** in My Data. This creates a separate local scenario layer. Adopted chart masses remain untouched. Returning in the opposite direction uses the distinct controls in section 3. Neither direction runs a live synchronization.
+
+In **3. Plot setup**, inspect the axis guide before interpreting a figure. X, Y and Z identify the selected columns and units. For a count map, a bin gives the count of eligible rows. For a mean map, it gives the mean of the remaining axis unless an independent colour has been selected. For a two-column dataset choose X–Y in the 1D workspace. If a plot is empty, check shared N/Z gates, overlapping non-missing values, ranges and logarithmic scales. A signed mass difference may require a linear scale.
+
 ## 中文操作指南
 
 ### 1. 查看核素与当前数据
@@ -94,13 +133,48 @@ These values test the software using a hypothetical input. They have no experime
 
 质量输入、完整源表和绘图数据请分别保存。便携会话 TXT 保存绘图表及设置。保留原始文件、评价版本及假设条件。
 
+### 5. 表格批量编辑、与 AME 比较及传回核图
+
+打开 **质量与 AME → 粘贴多条质量数据**，确认选用 AME2026 并勾选 **与 AME 比较**。粘贴区和质量草稿均为空时，点击 **试用 3 个模拟锡核质量**。也可在电子表格中复制以下四列，不含表头，以制表符分隔。均为中性原子基态质量过剩的假设值。第二行最后一格故意留空。
+
+| Z | N | ME (keV) | σ (keV) |
+|---|---|---:|---:|
+| 50 | 81 | −77000 | 1.2 |
+| 50 | 82 | −76500 | |
+| 50 | 83 | −71000 | 0.8 |
+
+1. 点击 **核对更改**，查看核素、单位、AME 参考值及差值。¹³²Sn 的差值为 −76500 − (−76546.541) = +46.541 keV。取消比较后将隐藏参考列。更改粘贴内容、起始位置、草稿或比较选项后须重新核对。
+2. 点击 **更新草稿** 追加数据。重复核素会阻止整次追加。修改已有记录时，选中核素使用单行编辑器。**撤销质量草稿修改** 可恢复上一份草稿。可单独保存输入 CSV、制表符 TXT 或 XLSX。
+3. 选择 **S₂ₙ → 三维 · 新值 − AME**。必要时解除共享范围限制。查看三面板并导出完整表。图中的 `delta` 是新计算值减去评价表值，可能包含取整差异。单独考察质量替换效应时，请选 `stencil_shift`。
+4. 同一质量组合给出 δS₂ₙ(Z,N) = δME(Z,N−2) − δME(Z,N)，未替换质量的改变量为零，中子项相消。¹³³Sn 两项均有贡献，+278.343 − (−126.109) = +404.452 keV。¹³²Sn 的输入不确定度未知，因此 ¹³²Sn 和 ¹³⁴Sn 的重算不确定度均未知。
+
+| 锡核质量数 | 131 | 132 | 133 | 134 | 135 |
+|---|---:|---:|---:|---:|---:|
+| 同一质量组合的 S₂ₙ 变化 (keV) | −278.343 | −46.541 | +404.452 | +46.541 | −126.109 |
+
+重算量按独立原始量的对角误差传播。五行均无完整跨来源协方差，`delta_sigma` 留空，不能据此计算显著性。部分示例另有 AMDC 协方差。修改物理量后该行标记为本地假设值，原评价协方差标签不再适用。
+
+**批量编辑。** 选择 **编辑副本 → 输入预览 → 从 Excel 粘贴单元格**。用第 2 节四行示例，从第 1 行的 value 列开始，粘贴两行两列。首行填 3.6 和 0，第二行填 4.20，最后一格留空并保留制表符。也可打开单元格直接粘贴矩形数据。点击 **核对更改**，检查原值与新值，确认首行 σ 为 0、第二行 σ 未知。点击 **更新草稿** 后可立即 **撤销粘贴**。应用草稿后图形才会更新。另有未应用的普通输入草稿时，须先应用或恢复，才能重算质量。
+
+- 使用英文小数点和有限数值。单次最多 2000 行、60 列、20000 格和 200 万字符。质量批量输入仅接受三列或四列，质量草稿共限 2000 行。含表头、原子质量 (u)、MeV 单位、报告值、文献或逐行状态时，请用原文件导入功能。
+- 预览列出前 100 项及总数，完整数据一并验证。越界、各行列数不等、公式、中心值缺失、负不确定度、修改核素标识或只读列时均不应用。替换带外推标记的数值及不确定度时请同时提供两列。复杂格式使用完整编辑器。窄屏预览逐行显示字段名称。
+
+**传回核图。** 勾选 **将输入的质量过剩传到核图“我的数据”**，点击 **复制并核对**。请先另存核图中已有的数据，清空输入、关闭示例并确保没有已应用的用户表。核对基态质量过剩和 σ（keV），再在核图点击应用。该图层保留假设值身份，不改变核图已采用的质量。第 3 节介绍相反方向的操作。两种传递均须手动执行一次。
+
+**选轴与检查空图。** 在 **3. 绘图设置** 中查看 X、Y、Z 对应的实际列和单位。计数图统计通过筛选的有效行。均值图汇总剩余轴的量，独立颜色列可另行控制着色。只有两列时使用一维工作区的 X–Y。若图形为空，检查共享 N/Z 范围、同一行是否具备全部坐标、坐标范围与对数刻度。带正负号的差值宜先使用线性轴。
+
 ## Reproduction checks
 
 From the repository root with Node.js, Python 3.12 and Playwright installed, run the following. Add `--built public` after building the site to test the local output. Use `--browser-executable /path/to/chromium` for a local Chromium executable.
 
 ```bash
 node --test tests/nuclear_3d_chart_bridge.test.cjs tests/nuclear_3d_guide_coverage.test.cjs tests/nuclear_3d_observable_audit.test.cjs
+node --test tests/nuclear_3d_spreadsheet.test.cjs tests/nuclear_3d_chart_return.test.cjs
 python tests/studio_workflow_browser.py --base-url https://gezhuang0717.github.io/
+python tests/studio_spreadsheet_browser.py --built public --languages en zh
+python tests/studio_spreadsheet_browser.py --built public --browser webkit
+python tests/studio_axis_browser.py --built public --all-languages
+python tests/studio_chart_return_browser.py --built public --all-languages
 ```
 
 The browser check uses a fresh context at 1320 and 390 CSS pixels. It includes a test conflict and three synthetic masses, verifies the CSV sign, and exercises stale output and edit recovery. Browser emulation is separate from checking a physical iPhone.

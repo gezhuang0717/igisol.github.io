@@ -48,11 +48,124 @@ function edit(raw,x,operation='update'){
   if(trim(x.unit)&&trim(x.unit)!==trim(r.unit))throw Error('Row unit differs from source; convert the value to its existing unit before editing');
  }
  if(operation==='add'){const [Z,N,A]=coords(x);if(!trim(x.nuclide)||!trim(x.state)||!trim(x.unit))throw Error('New row requires nuclide, state and unit');r={Z,N,A,nuclide:trim(x.nuclide),state:trim(x.state),unit:trim(x.unit),measurement_id:'local:'+Z+':'+N+':'+trim(x.state)};if(t.rows.some(a=>num(a.Z)===Z&&num(a.N)===N&&trim(a.state)===r.state))throw Error('Duplicate coordinate/state');if(t.rows.some(a=>a.unit&&a.unit!==r.unit))throw Error('New row must use the existing table unit');if(!t.header.includes('measurement_id'))addCols(t,['measurement_id']);t.rows.push(r);}
- r.previous_value_raw=r.value_raw||r.value||'';r.previous_sigma_raw=r.sigma_raw||r.sigma||'';
- r.value=str(v.v);r.sigma=s?str(s.v):'';r.value_raw=r.value;r.sigma_raw=r.sigma;r.reference=trim(x.reference)||HYP;r.source_kind=x.kind==='reported'?REPORTED:HYP;r.scenario_id='local-observable-edit';
- for(const f of ['systematics_raw','extrapolated','value_extrapolated','sigma_extrapolated','value_sigma_extrapolated'])if(own(r,f))r[f]='';
- if(own(r,'scenario_shift')&&trim(r.evaluated_value)){const a=C.measurement(r.evaluated_value);r.scenario_shift=a?str(v.v-a.v):'';}
+ writeObservable(r,{...x,value:str(v.v),sigma:s?str(s.v):''});
  const out=table(t.header,t.rows);validate(out);return out;
+}
+function writeObservable(r,x){
+ if(own(r,'input_kind')){
+  if(own(r,'baseline_input_kind')&&!r.baseline_input_kind)r.baseline_input_kind=r.input_kind;
+  r.input_kind=x.kind==='reported'?'reported':'hypothetical';
+ }
+ r.previous_value_raw=r.value_raw||r.value||'';r.previous_sigma_raw=r.sigma_raw||r.sigma||'';
+ r.value=trim(x.value);r.sigma=trim(x.sigma);r.value_raw=r.value;r.sigma_raw=r.sigma;r.reference=trim(x.reference)||HYP;r.source_kind=x.kind==='reported'?REPORTED:HYP;r.scenario_id='local-observable-edit';
+ for(const f of ['systematics_raw','extrapolated','value_extrapolated','sigma_extrapolated','value_sigma_extrapolated'])if(own(r,f))r[f]='';
+ if(own(r,'scenario_shift')&&trim(r.evaluated_value)){const a=C.measurement(r.evaluated_value);r.scenario_shift=a?str(num(r.value)-a.v):'';}
+ if(own(r,'uncertainty_model'))r.uncertainty_model='Local input; covariance not supplied';
+}
+// A rectangular Excel selection contains tabs (including a final blank
+// uncertainty) and one optional terminal newline. Never skip an interior row.
+function numericBlock(raw){
+ const s=str(raw).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n$/,'');
+ if(!s.trim()||s.length>2000000)throw Error('limit');
+ const lines=s.split('\n'),cols=lines[0].split('\t').length;
+ if(lines.length>2000||cols>60||lines.length*cols>20000)throw Error('limit');
+ return lines.map((line,i)=>{
+  const cells=line.split('\t').map(c=>c.trim().replace(/^−/,'-'));
+  if(cells.length!==cols)throw Error('shape '+(i+1));
+  for(const [j,c] of cells.entries())if(c&&(num(c)===null||num(c)===0&&/[1-9]/.test(c.split(/[eE]/)[0])))throw Error('number '+(i+1)+','+(j+1));
+  return cells;
+ });
+}
+const uncertaintyName=k=>/(^|_)(sigma|uncertainty)$/i.test(k);
+function editableColumns(t){
+ const keys=t.header,names=keys.map(k=>k.toLowerCase()),coords=names.includes('n')&&names.includes('z');
+ if(new Set(names).size!==names.length||names.some(k=>['ame_value','delta','stencil_shift','original_value'].includes(k)))return [];
+ const nuclear=['Z','N','nuclide','state','value'].every(k=>keys.includes(k));
+ const pair=names.filter(k=>['sigma','value_sigma','uncertainty','value_uncertainty'].includes(k));
+ if(pair.length>1)return [];
+ if(nuclear)return pair.length&&!keys.includes('sigma')?[]:keys.filter(k=>['value','sigma'].includes(k));
+ if(names.some(k=>['reference','doi','source','reference_edition','input_kind','source_kind','scenario_id','uncertainty_model','evidence'].includes(k)))return [];
+ const barred=/^(?:nuclide|state|measurement_id|source|unit|reference|quantity|.+_raw|source_.+|baseline_.+|original_.+|evaluated_.+|previous_.+|scenario_.+|.*extrapolated|.*_id)$/i;
+ return keys.filter((k,j)=>{
+  if(barred.test(k)||coords&&['n','z','a'].includes(names[j]))return false;
+  if((names[j]==='value'||pair.includes(names[j]))&&names.some(n=>['sigma_raw','value_raw','uncertainty_model','systematics_raw'].includes(n)))return false;
+  return uncertaintyName(k)||t.rows.some(r=>num(r[j])!==null);
+ });
+}
+// Return a preview only. Callers must still check that the source has not
+// changed before committing this candidate to the private draft.
+function pasteCells(raw,block,startRow,startKey){
+ const normalized=normalizeInput(raw).text,t=C.readTable(normalized),grid=block===''&&uncertaintyName(startKey)?[['']]:numericBlock(block);
+ const row=startRow-1,col=t.header.indexOf(startKey),keys=editableColumns(t);
+ if(!Number.isSafeInteger(startRow)||row<0||row+grid.length>t.rows.length||col<0||col+grid[0].length>t.header.length)throw Error('bounds');
+ const columns=t.header.slice(col,col+grid[0].length);
+ if(columns.some(k=>!keys.includes(k)))throw Error('protected');
+ const nuclear=['Z','N','nuclide','state','value'].every(k=>t.header.includes(k));
+ const data=nuclear?parse(normalized):null,changes=[];
+ if(nuclear){
+  if(data.header.includes('input_kind'))addCols(data,['baseline_input_kind']);
+  if(new Set(data.rows.map(identity)).size!==data.rows.length)throw Error('protected');
+  preserveBaseline(data);
+  addCols(data,['sigma','value_raw','sigma_raw','reference','previous_value_raw','previous_sigma_raw','baseline_reference','baseline_uncertainty_model']);
+ }
+ for(const [offset,cells] of grid.entries()){
+  const i=row+offset,old=t.rows[i],r=data?.rows[i];
+  const count=changes.length;
+  for(const [k,value] of cells.entries()){
+   const j=col+k,key=columns[k],before=old[j],location=' '+(i+1)+' · '+key;
+   if(uncertaintyName(key)){if(value&&num(value)<0)throw Error('sigma'+location);}
+   else if(!value)throw Error('blank'+location);
+   if(!nuclear&&trim(before)&&num(before)===null)throw Error('protected'+location);
+   if(before===value)continue;
+   changes.push({row:i+1,key,before,value,label:r?r.nuclide+' ['+r.state+']':''});
+   if(!nuclear)old[j]=value;
+  }
+  if(!nuclear||count===changes.length)continue;
+  const next=Object.fromEntries(columns.map((key,j)=>[key,cells[j]]));
+  // Do not turn a flagged or parenthesized uncertainty into an exact
+  // measurement when only one member of a pair was pasted.
+  if((!own(next,'sigma')&&(/#/.test(r.sigma_raw||r.sigma)||C.measurement(r.value)?.s!=null))||
+     (!own(next,'value')&&(/#/.test(r.value_raw||r.value)||/^(true|yes|1)$/i.test(r.systematics_raw))))throw Error('pair '+(i+1));
+  const value=next.value??r.value,sigma=next.sigma??r.sigma;
+  if(num(value)===null||sigma&&(num(sigma)===null||num(sigma)<0))throw Error('pair '+(i+1));
+  r.baseline_reference=r.baseline_reference||r.reference;
+  r.baseline_uncertainty_model=r.baseline_uncertainty_model||r.uncertainty_model||'';
+  writeObservable(r,{value,sigma,reference:'Local spreadsheet draft',kind:'hypothetical'});
+ }
+ if(!changes.length)throw Error('same');
+ const text=nuclear?table(data.header,data.rows):table(t.header,t.rows);
+ validate(text);
+ return {text,changes,rows:grid.length,columns:columns.length};
+}
+function appendMassCells(raw,block,resolve){
+ const grid=numericBlock(block),base=trim(raw)?parse(raw):{header:[],rows:[]};
+ if(trim(raw))massInputs(raw,resolve);
+ if(![3,4].includes(grid[0].length))throw Error('massShape');
+ if(base.rows.length+grid.length>2000)throw Error('limit');
+ const seen=new Set(base.rows.map(r=>num(r.Z)+','+num(r.N))),changes=[];
+ // Canonicalize a supported alternative error heading without losing it.
+ if(base.header.includes('uncertainty')&&!base.header.includes('sigma')){
+  base.header[base.header.indexOf('uncertainty')]='sigma';
+  for(const r of base.rows)r.sigma=r.uncertainty;
+ }
+ const columns=['Z','N','A','nuclide','state','quantity','value','sigma','unit','input_kind','reference'];
+ const header=[...new Set([...base.header,...columns])];
+ for(const [i,[z,n,value,sigma='']] of grid.entries()){
+  const Z=num(z),N=num(n),k=Z+','+N;
+  if(!Number.isSafeInteger(Z)||!Number.isSafeInteger(N)||Z<0||N<0||Z+N<1||['0,1','1,0','2,2'].includes(k))throw Error('identity '+(i+1));
+  const label=resolve(Z,N);
+  if(!label)throw Error('identity '+(i+1));
+  if(seen.has(k))throw Error('duplicate '+label);
+  if(!value)throw Error('blank '+(i+1));
+  if(sigma&&num(sigma)<0)throw Error('sigma '+(i+1));
+  seen.add(k);
+  base.rows.push({Z,N,A:Z+N,nuclide:label,state:'g',quantity:'me',value,sigma,uncertainty:sigma,unit:'keV',input_kind:'hypothetical',reference:'Local spreadsheet draft'});
+  changes.push({label,row:i+1,value,sigma});
+ }
+ const text=table(header,base.rows);
+ const validated=massInputs(text,resolve).slice(-changes.length);
+ changes.forEach((c,i)=>{c.input=validated[i];});
+ return {text,changes,rows:grid.length,columns:grid[0].length};
 }
 // Positional snapshot maps require the original schema and source.
 // Existing columns may retain their positions when editor metadata is appended.
@@ -150,10 +263,12 @@ function massInputs(raw,resolve){
  for(const r of t.rows){const [Z,N,A]=coords(r),k=Z+','+N,label=resolve(Z,N);
   if(!label||trim(r.state)!=='g'||seen.has(k)||['0,1','1,0','2,2'].includes(k))throw Error('Unique evaluated ground-state g identity required; nuclear constants are locked');
   seen.add(k);if(trim(r.nuclide)&&trim(r.nuclide)!==label)throw Error('Nuclide/coordinate mismatch');
+  if(own(r,'sigma')&&own(r,'uncertainty')&&trim(r.sigma)!==trim(r.uncertainty))throw Error('Conflicting mass uncertainty columns');
   const q=trim(r.quantity).toLowerCase(),u=trim(r.unit),v=scalar(r.value,'mass'),s=scalar(r.sigma??r.uncertainty,'mass uncertainty',true);
   if(v.estimated||s?.estimated||s&&s.v<0)throw Error('New mass and uncertainty must be unflagged; blank uncertainty is unknown');
   if(q!=='me'&&q!=='atomic'||q==='atomic'&&u!=='u'||q==='me'&&!['keV','MeV'].includes(u)||q==='atomic'&&v.v<=0)throw Error('Use quantity me (keV/MeV) or neutral atomic mass atomic (u)');
   const f=q==='atomic'?P.C.uKeV:u==='MeV'?1000:1,me=(q==='atomic'?v.v-A:v.v)*f,e=s===null?null:s.v*f;
+  if(!finite(me)||e!==null&&!finite(e))throw Error('Nonfinite mass conversion');
   const kind=trim(r.input_kind)==='reported'?REPORTED:HYP,reference=trim(r.reference);
   if(kind===REPORTED&&!reference)throw Error('Reported input requires a reference');
   out.push({Z,N,A,label,me,e,reference:reference||HYP,kind});}
@@ -166,11 +281,16 @@ function upsertMassDraft(raw,x,resolve){
  const required=['Z','N','state','quantity','value','unit'];
  const base=trim(raw)?parse(raw):{header:[],rows:[]};
  if(trim(raw)&&required.some(k=>!base.header.includes(k)))throw Error('Mass draft requires Z,N,state,quantity,value,unit columns');
+ if(base.header.includes('uncertainty')&&!base.header.includes('sigma')){
+  base.header[base.header.indexOf('uncertainty')]='sigma';
+  for(const r of base.rows)r.sigma=r.uncertainty;
+ }
  const hits=base.rows.filter(r=>num(r.Z)===Z&&num(r.N)===N);
  if(hits.length>1)throw Error('Duplicate ground-state mass rows');
  if(hits[0]&&trim(hits[0].state)!=='g')throw Error('Cannot replace a non-ground-state record');
  if(!['hypothetical','reported'].includes(trim(x.input_kind)))throw Error('Select hypothetical or reported input');
  const row={...(hits[0]||{}),Z,N,A,nuclide:label,state:'g',quantity:trim(x.quantity),value:trim(x.value),sigma:trim(x.sigma),unit:trim(x.unit),input_kind:trim(x.input_kind),reference:trim(x.reference)};
+ if(own(row,'uncertainty'))row.uncertainty=row.sigma;
  // Stale raw tokens and flags must not masquerade as the edited input.
  for(const k of ['value_raw','sigma_raw','extrapolated','value_extrapolated','sigma_extrapolated','value_sigma_extrapolated','systematics_raw'])if(own(row,k))row[k]='';
  const columns=['Z','N','A','nuclide','state','quantity','value','sigma','unit','input_kind','reference'];
@@ -401,5 +521,5 @@ const liveCurvature=Object.freeze({
  ...Object.fromEntries(Object.entries(S.paper).map(([z,f])=>[z,{z,label:f.label}])) ,
  RN:{z:'RN',label:S.filters.RN.label},RN_OES:{z:'RN_OES',label:S.filters.RN_OES.label}
 });
-return Object.freeze({liveCurvature,inputExamples,normalizeInput,decodeInputText,zipDirectory,zipPart,readWorkbook,readInputFile,chartInputColumns,chartInputDataset,sourceRowIdentity,cohortFlags,sourceTable,tablePage,compatibleInputColumns,draftContext,quantities,unit,qValue,table,parse,validate,edit,annotate,markEdits,compareOriginal,snapshot,massInputs,upsertMassDraft,massSurface,compareAME});
+return Object.freeze({pasteCells,editableColumns,appendMassCells,liveCurvature,inputExamples,normalizeInput,decodeInputText,zipDirectory,zipPart,readWorkbook,readInputFile,chartInputColumns,chartInputDataset,sourceRowIdentity,cohortFlags,sourceTable,tablePage,compatibleInputColumns,draftContext,quantities,unit,qValue,table,parse,validate,edit,annotate,markEdits,compareOriginal,snapshot,massInputs,upsertMassDraft,massSurface,compareAME});
 });

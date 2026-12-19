@@ -771,7 +771,7 @@ massField('reference',WL('Reference / DOI / note','文献／DOI／备注','Viite
 function massRowCoordinates(){const Z=C.number(massRow.Z.value),N=C.number(massRow.N.value);if(!Number.isSafeInteger(Z)||!Number.isSafeInteger(N)||Z<0||N<0||Z+N<1)throw Error('Invalid Z,N');return {Z,N};}
 button('load-mass-row',WL('Load existing draft row','读取已有草稿行','Lataa luonnosrivi','Entwurfszeile laden','草稿行を読込','Charger la ligne'),massActions,()=>{
  const {Z,N}=massRowCoordinates(),t=parseMassDraft(massText.value),hits=t.rows.filter(r=>C.number(r.Z)===Z&&C.number(r.N)===N);if(hits.length!==1)throw Error('Exactly one matching mass draft row required');
- const r=hits[0];mq.value=String(r.quantity).toLowerCase();syncMassRowUnit();for(const k of ['unit','value','sigma','input_kind','reference'])massRow[k].value=r[k]||(k==='input_kind'?'hypothetical':'');
+ const r=hits[0];mq.value=String(r.quantity).toLowerCase();syncMassRowUnit();for(const k of ['unit','value','sigma','input_kind','reference'])massRow[k].value=(k==='sigma'?r.sigma??r.uncertainty:r[k])||(k==='input_kind'?'hypothetical':'');
 });
 const upsertMassButton=button('upsert-mass-row',WL('Add / update mass draft','添加／更新质量草稿','Lisää / päivitä massa','Massenentwurf aktualisieren','質量草稿を追加・更新','Ajouter / mettre à jour'),massActions,()=>{
  massRowReceipt.dataset.state='validating';massRowReceipt.textContent='';
@@ -1469,6 +1469,71 @@ button('clear-my-data',t(58),reset,()=>{api.reset('import');if(values()==='mine'
  const moveField=(k,dest)=>{const a=control[k]?.closest('label');if(a)dest.append(a);};
  const moveAction=(k,dest)=>{const a=content.querySelector('[data-studio-action="'+k+'"]');if(a)dest.append(a);};
  for(const k of ['source','scientificExample','examplePreset','x','y','z','colour','mode','plane','histMetric','histHeightScale','binMode','legend','axisTitlePosition','tickLabels','nuclideLabels','labelNames','labelValues','labelUncertainty','composite','sharedLegend','mainGeometry'])moveField(k,quickGrid);
+
+ // Main-plot axes, distinct from physical N–Z side projections and custom captions.
+ // Read the prepared panel (the active panel can have its own Z) and reuse its
+ // exclusion audit. This preview never changes a setting or scans the data again.
+ const axisGuide=mk('div',{class:'ns-mode-hint','data-studio-axis-map':'',role:'status','aria-live':'polite','aria-atomic':'true'});
+ axisGuide.style.cssText='grid-column:1/-1;min-width:0;margin:.15rem 0;padding:.3rem .6rem;border-inline-start:3px solid var(--zg-accent,currentColor);overflow-wrap:anywhere';
+ const axisHeading=mk('strong',{'data-axis-title':''}),axisMapping=mk('div',{'data-axis-columns':''}),axisAdvice=mk('div',{'data-axis-advice':''});
+ axisGuide.append(axisHeading,axisMapping,axisAdvice);
+ control.plane.closest('label').after(axisGuide);
+
+ function syncAxisGuide(loaded,points){
+  const show=(why,title,columns,note)=>{
+   if(axisGuide.dataset.reason!==why)axisGuide.dataset.reason=why;
+   // Do not announce a repeated message on rotation, pan or keystrokes.
+   for(const [el,text] of [[axisHeading,title],[axisMapping,columns],[axisAdvice,note]])if(el.textContent!==text)el.textContent=text;
+  };
+  if(!loaded)return show(loading?'loading':'source','','',loading?DH.loading:progressText.choose);
+  const chain=chainActive(),xy=chain&&v('chainType')==='xy';
+  const panel=dirty?null:prepared[active],prep=chain?chainData:panel?.prep;
+  const keys=chain?[v(xy?'chainXColumn':'chainCoordinate'),v('chainQuantity')]:panel?.keys||selections();
+  const choice=k=>control[k].selectedOptions[0]?.textContent||'—';
+  const names=keys.map((k,i)=>chain&&!xy&&!i?choice('chainCoordinate'):k?label(k):'—');
+  const axes='XYZ',parts=names.map((name,i)=>axes[i]+' = '+name);
+  const mode=chain?'chain1d':v('mode'),heat=mode.startsWith('heat-'),bars=mode==='hist3d',hist=mode==='hist1d';
+  const plane=bars?v('histBase'):heat&&v('plane')==='3d'?'xy':v('plane');
+  const metric=bars?v('histMetric'):heat?mode.slice(5).replace(/^weighted$/,'weightedMean'):'';
+  const colour=WL('Colour','颜色','Väri','Farbe','色','Couleur');
+  let title=chain?choice('chainType'):localized('Main plot')+' · '+choice('mode');
+  if(!chain&&!dirty&&prepared.length>1)title+=' · '+t(65)+' '+(active+1);
+  if(hist)title+=' · '+axes[Number(v('histAxis'))]+' → '+localized('Count');
+  else if(!chain){
+   title+=' · '+plane.toUpperCase();
+   if(bars||heat){
+    const third=[0,1,2].find(i=>!R.planeAxes(plane).includes(i));
+    const statistic=localized(C.histogramMetrics[metric])+(metric==='count'?'':'('+axes[third]+')');
+    if(bars)parts.push(WL('Height','柱高','Korkeus','Höhe','高さ','Hauteur')+' = '+statistic);
+    const binColour=appliedColour.colourStatistic==='mean'?localized('Mean'):localized('Single cell value');
+    parts.push(colour+' = '+(v('colour')?binColour+'('+label(v('colour'))+')':statistic));
+    if(metric==='weightedMean')parts.push('w = '+(effectiveWeightKey()?label(effectiveWeightKey()):'1'));
+   }else parts.push(colour+' = '+(v('colour')?label(v('colour')):names[2]));
+  }else if(v('chainColour'))parts.push(colour+' = '+label(v('chainColour')));
+  const advise=(reason,note)=>show(reason,title,parts.join(' · '),note);
+  if(dirty||host.dataset.studioError||keys.some(k=>!k))return advise('check',WL('Check the axes, ranges and error message before plotting.','请检查坐标轴、范围及错误提示后再绘图。','Tarkista akselit, rajat ja virheilmoitus.','Achsen, Bereiche und Fehlermeldung prüfen.','軸、範囲、エラー表示を確認してください。','Vérifiez les axes, les limites et le message d’erreur.'));
+  if(!points){
+   const e=prep?.excluded||{};
+   if(e.cohort)return advise('cohort',WL('No rows in common. Check the other panels or turn off the shared selection.','各面板无共同行。请检查其他面板或关闭共同筛选。','Ei yhteisiä rivejä. Tarkista muut paneelit tai poista yhteinen valinta.','Keine gemeinsamen Zeilen. Andere Felder prüfen oder gemeinsame Auswahl aufheben.','共通行がありません。他のパネルを確認するか共通選択を解除してください。','Aucune ligne commune. Vérifiez les autres panneaux ou désactivez la sélection commune.'));
+   if(e.log)return advise('log',WL('Log axes require positive values. Try a linear scale.','对数轴只接受正值。请尝试线性刻度。','Logaritmi vaatii positiiviset arvot. Kokeile lineaarista asteikkoa.','Logarithmische Achsen erfordern positive Werte. Lineare Skala versuchen.','対数軸には正値が必要です。線形目盛を試してください。','Les axes logarithmiques exigent des valeurs positives. Essayez une échelle linéaire.'));
+   if(e.range)return advise('range',WL('Widen the selected ranges or switch them back to automatic.','请扩大坐标范围或改回自动范围。','Laajenna rajoja tai valitse automaattiset rajat.','Bereiche erweitern oder automatische Grenzen wählen.','範囲を広げるか自動設定に戻してください。','Élargissez les limites ou rétablissez les plages automatiques.'));
+   if(e.missing){
+    const missing=(prep.logAudit||[]).filter(a=>a.missing).map(a=>axes[a.axis]+' × '+a.missing);
+    return advise('missing',WL('Choose columns with values in the same rows. Missing entries','请选择在同一行均有值的列。缺失项','Valitse sarakkeet, joissa on arvot samoilla riveillä. Puuttuvat arvot','Spalten mit Werten in denselben Zeilen wählen. Fehlende Werte','同じ行に値がある列を選んでください。欠損値','Choisissez des colonnes renseignées sur les mêmes lignes. Valeurs manquantes')+' · '+(missing.join(', ')||e.missing));
+   }
+   if(e.coordinateGate||e.sharedCoordinateGate)return advise('gate',WL('Check the shared N/Z limits in the data workspace.','请在数据工作区检查共享的 N/Z 范围。','Tarkista yhteiset N/Z-rajat aineiston asetuksista.','Gemeinsame N/Z-Grenzen im Datenbereich prüfen.','データ画面で共通の N/Z 範囲を確認してください。','Vérifiez les limites N/Z communes dans les données.'));
+   return advise('filters',WL('Review the selected data and filters.','请检查所选数据及筛选条件。','Tarkista aineisto ja suodattimet.','Daten und Filter prüfen.','選択データとフィルターを確認してください。','Vérifiez les données et les filtres choisis.'));
+  }
+  if(chain)return advise('chain',WL('Use X–Y for two columns or select a nuclear chain. No third column is required.','双列数据选 X–Y，也可选择核素链。无需第三列。','Valitse kahdelle sarakkeelle X–Y tai valitse ydinketju. Kolmatta saraketta ei tarvita.','Für zwei Spalten X–Y oder eine Nuklidkette wählen. Eine dritte Spalte entfällt.','2 列には X–Y または核種鎖を選択します。3 列目は不要です。','Choisissez X–Y pour deux colonnes ou une chaîne de noyaux. La troisième colonne est facultative.'));
+  if(hist||metric==='count')return advise('count',WL('Counts include only filtered rows with all three axis values.','仅统计通过筛选且三个轴值均有效的行。','Vain suodatetut rivit, joilla on kaikki kolme arvoa, lasketaan.','Gezählt werden gefilterte Zeilen mit allen drei Achsenwerten.','絞り込み後に 3 軸の値が揃った行だけを数えます。','Seules les lignes filtrées avec les trois valeurs d’axe sont comptées.'));
+  if(new Set(keys).size<3)return advise('repeated',WL('A column is repeated. For two variables use X–Y in the 1D workspace.','所选列有重复。双变量可在一维工作区使用 X–Y。','Sama sarake esiintyy kahdesti. Valitse kahdelle muuttujalle 1D-tilan X–Y.','Spalte mehrfach gewählt. Für zwei Variablen X–Y im 1D-Bereich nutzen.','同じ列が重複しています。2 変数には 1D の X–Y を使用してください。','Une colonne est répétée. Pour deux variables, utilisez X–Y en mode 1D.'));
+  if(heat&&v('colour'))return advise('colour',WL('The independent colour replaces the map statistic. Clear the colour column to show that statistic.','独立颜色取代热图统计量。清除颜色列即可显示该统计量。','Erillinen väri korvaa kartan tunnusluvun. Poista värisarake nähdäksesi tunnusluvun.','Eigene Farbe ersetzt die Kartenstatistik. Farbspalte abwählen, um die Statistik zu sehen.','独立した色が統計値の代わりに表示されます。色の列を解除すると統計値に戻ります。','La couleur indépendante remplace la statistique de la carte. Désélectionnez la colonne de couleur pour afficher la statistique.'));
+  if(metric==='value')return advise('single',WL('Use one row per cell. Inspect duplicates with a count map.','每格使用一行。用计数热图检查重复项。','Käytä yhtä riviä solua kohti. Tarkista toistot lukumääräkartasta.','Eine Zeile pro Zelle. Mehrfachwerte mit der Häufigkeitskarte prüfen.','1 セルにつき 1 行です。件数マップで重複を確認してください。','Utilisez une ligne par case. Repérez les doublons avec la carte des effectifs.'));
+  if(bars||heat)return advise('bins',WL('Each bin combines rows. Use scatter to inspect individual records.','每个分箱汇总多行。查看单条记录请用散点图。','Luokat kokoavat rivejä. Katso yksittäiset rivit pistekuvaajasta.','Klassen fassen Zeilen zusammen. Einzelwerte im Punktdiagramm prüfen.','ビンごとに集計します。各行は散布図で確認できます。','Chaque classe regroupe des lignes. Utilisez un nuage de points pour voir chaque ligne.'));
+  if(mode==='surface'||mode==='wireframe')return advise('grid',WL('Use 3D for complete N–Z grid cells. Scatter also shows isolated points.','三维曲面需完整的 N–Z 网格单元。散点图也可显示孤立点。','Käytä 3D:tä täydellisille N–Z-ruuduille. Pistekuvaaja näyttää myös erilliset pisteet.','3D für vollständige N–Z-Zellen nutzen. Das Punktdiagramm zeigt auch isolierte Punkte.','3D 曲面には完全な N–Z 格子セルが必要です。散布図で孤立点も確認できます。','Utilisez la 3D pour les mailles N–Z complètes. Le nuage de points montre aussi les points isolés.'));
+  return advise('records',WL('Inspect individual rows here. Select 3D columns to enable height settings.','此处可查看单行记录。选择三维柱图即可启用柱高设置。','Tarkastele yksittäisiä rivejä. Korkeusasetukset avautuvat 3D-pylväillä.','Einzelne Zeilen prüfen. 3D-Säulen aktivieren die Höheneinstellungen.','個別の行を確認できます。高さを設定するには 3D 棒グラフを選択してください。','Examinez chaque ligne. Choisissez les colonnes 3D pour régler la hauteur.'));
+ }
+
  // Visible optional axis ranges: each has its own persistent switch.
  const rangeText=WL('Manual data ranges · unchecked = automatic','手动数据范围 · 未勾选＝自动','Manuaaliset rajat · valitsematon = automaattinen','Manuelle Datenbereiche · ohne Haken = automatisch','手動データ範囲・未選択＝自動','Plages manuelles · décoché = automatique');
  const rangeHint=WL('Enter a limit to enable that axis. Uncheck to use the automatic data range; entered limits are retained. Blank endpoint = unbounded. Values are in the selected column’s units.','输入边界自动启用该轴；取消勾选恢复自动，保留输入值。空边界不限，使用所选列的单位。','Rajan syöttö aktivoi akselin. Poista valinta automaattiseen alueeseen. Tyhjä raja on avoin.','Grenze eingeben aktiviert die Achse. Ohne Haken automatisch; leere Grenze ist offen.','境界入力で有効、チェック解除で自動。空欄は制限なし。','Entrer une limite active l’axe ; décocher pour revenir à l’automatique. Borne vide = libre.');
@@ -2786,9 +2851,9 @@ if(reaction)new MutationObserver(()=>{
   const has=k=>loaded&&dataset.columns.some(c=>c.label===k);
   const stale=staleMassResult();
   const comparison=massEditor.querySelector('[data-studio-action=compare-three-panels]');
-  comparison.disabled=!!dirty||stale||(has('ame_value')&&!compareMass.checked)||!has('value')||!has('delta')||!(has('ame_value')||has('original_value'));
+  comparison.disabled=!!loading||!!dirty||pendingInput()||stale||(has('ame_value')&&!compareMass.checked)||!has('value')||!has('delta')||!(has('ame_value')||has('original_value'));
   comparison.title=comparison.disabled?words('Calculate a comparison with common rows first.','请先计算含匹配数据行的比较结果。'):'';
-  massEditor.querySelector('[data-studio-action=show-comparison-column]').disabled=!!dirty||stale||!has(v('comparisonView'))||(!compareMass.checked&&has('ame_value')&&v('comparisonView')!=='value');
+  massEditor.querySelector('[data-studio-action=show-comparison-column]').disabled=!!loading||!!dirty||pendingInput()||stale||!has(v('comparisonView'))||(!compareMass.checked&&has('ame_value')&&v('comparisonView')!=='value');
   if(!loading&&(stale||pendingInput()))stepNote.textContent=stale?words('Mass inputs or settings changed. Plot again before exporting. The table still shows the previous result.','质量输入或设置已变更，请重新绘图后导出。当前表格仍为上次结果。'):words('Input draft pending. Apply it to update the plot. The active source is unchanged.','输入草稿尚未应用。请应用后更新绘图，当前数据源保持不变。');
  }
  for(const el of [control.comparisonView,control.massQuantity,control.massCohort])el.addEventListener('change',()=>syncDataHub());
@@ -2981,6 +3046,7 @@ massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===
   massReference.hidden=off;
   if(staleMassResult()&&massValidated&&!massReading)massReadiness.textContent=words('The figure shows the previous calculation. Plot the current inputs or recalculate to export.','当前图形是上一次的计算结果。请重新绘制输入或重算后再导出。');
   if(pendingInput())massReadiness.textContent=words('Apply or discard the separate input draft first.','请先应用或放弃单独的输入草稿。');
+  for(const id of ['save-mass-csv','save-mass-txt','save-mass-xlsx'])massEditor.querySelector('[data-studio-action='+id+']').disabled=!massValidated||!!loading||massReading;
   const existing=massParsed?.rows.some(r=>Number(r.Z)===C.number(massRow.Z.value)&&Number(r.N)===C.number(massRow.N.value));
   massEditor.querySelector('[data-studio-action=load-mass-row]').disabled=!existing;
   const selectShift=control.comparisonView.querySelector('option[value=stencil_shift]');
@@ -2989,6 +3055,75 @@ massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===
   chartPreview.toggleAttribute('inert',!!loading||massReading);
   massList.toggleAttribute('inert',!!loading||massReading);
   massRowEditor.toggleAttribute('inert',!!loading||massReading);
+  syncChartStage();
+ }
+ // One explicit handoff to My Data. Never import into the measurement
+ // table or change the applied chart. A second click needs a fresh review.
+ const chartStage=mk('div',{class:'ns-chart-choice'});
+ const stageOpt=tickBox('data-stage-chart-me',WL('Send input ME to Chart My Data','将输入的质量过剩传到核图“我的数据”','Vie syötetyt ME-arvot kartan omiin tietoihin','ME-Eingaben an eigene Kartendaten senden','入力した ME を核図表のマイデータへ送る','Transférer les ME saisies vers Mes données de la carte'),chartStage);
+ const stageButton=button('stage-chart-me',WL('Copy for review','复制并核对','Kopioi tarkistettavaksi','Zur Prüfung kopieren','確認用にコピー','Copier pour vérification'),chartStage,stageMassInputs);
+ const stageNote=mk('small',{'data-stage-chart-note':'',role:'status'});
+ chartStage.append(stageNote);
+ const chartField=root.querySelector('textarea[name=nc-mine-text]');
+ const chartFile=root.querySelector('[name=nc-mine-file]');
+ const chartRef=root.querySelector('[name=nc-mine-reference]');
+ const chartExamples=root.querySelector('[name=nc-mine-use-examples]');
+ const stageLabel=WL('Studio ME scenario','工作台 ME 情景','Studion ME-skenaario','Studio-ME-Szenario','スタジオの ME シナリオ','Scénario ME du Studio');
+ const checkStage=WL('Review the ground-state ME and σ in keV. Apply in My Data to plot this local scenario. Adopted masses stay unchanged.','核对基态质量过剩和 σ（keV），在“我的数据”中应用后绘制本地情景。已采用的质量保持不变。','Tarkista perustilan ME ja σ (keV). Ota skenaario käyttöön omissa tiedoissa. Hyväksytyt massat säilyvät.','ME und σ des Grundzustands in keV prüfen. Szenario in den eigenen Daten anwenden. Übernommene Massen bleiben unverändert.','基底状態の ME と σ（keV）を確認し、マイデータで適用して描画します。採用済みの質量は変わりません。','Vérifiez ME et σ de l’état fondamental en keV. Appliquez ce scénario dans Mes données pour le tracer. Les masses adoptées restent inchangées.');
+ const stageReceipt=mk('small',{'data-chart-stage-receipt':'',role:'status',class:'zg-small'});
+ stageReceipt.hidden=true;chartField?.before(stageReceipt);
+ let stageRaw=null,stagedCopy=null;
+ function syncChartStage(){
+  const target=chartField?.isConnected&&root.contains(chartField)&&root.querySelector('[data-nc=mine-apply]');
+  const busy=loading||massReading||fileReceipt.dataset.state==='loading'||chartFile?.files?.length;
+  const applied=api.myDataStatus?.()?.rows;
+  if(applied||!target||chartField.value!==stagedCopy)stagedCopy=null;
+  stageReceipt.hidden=stagedCopy===null;
+  const reason=!target||!api.myDataStatus||!window.ZGChartUserData||!window.ZGChartTypedData?
+    WL('Chart My Data unavailable. Save the input CSV instead.','核图“我的数据”不可用，请保存输入 CSV。','Kartan omat tiedot puuttuvat. Tallenna CSV.','Eigene Kartendaten fehlen. Eingabe als CSV speichern.','マイデータが利用できません。入力 CSV を保存してください。','Mes données est indisponible. Enregistrez le CSV.') :
+   busy||!ready?progressText.busy :
+   pendingInput()?WL('Apply or discard the separate input draft first.','请先应用或放弃单独的输入草稿。','Hyväksy tai hylkää erillinen luonnos ensin.','Zuerst den separaten Entwurf anwenden oder verwerfen.','先に別の入力下書きを適用または破棄してください。','Appliquez ou abandonnez d’abord le brouillon séparé.') :
+   !massValidated?.length?WL('Enter valid ground-state masses first.','请先输入有效的基态质量。','Syötä ensin kelvolliset perustilan massat.','Zuerst gültige Grundzustandsmassen eingeben.','先に有効な基底状態の質量を入力してください。','Saisissez d’abord des masses valides à l’état fondamental.') :
+   chartField.disabled||chartField.readOnly||chartExamples?.checked||target.disabled?
+    WL('Turn off examples in Chart My Data.','请关闭核图“我的数据”中的示例模式。','Poista esimerkit käytöstä kartan omissa tiedoissa.','Beispiele in eigenen Kartendaten deaktivieren.','マイデータの例示モードを解除してください。','Désactivez les exemples dans Mes données.') :
+   stagedCopy!==null?checkStage :
+   applied||chartField.value||chartRef?.value?
+    WL('My Data already contains input. Save and clear it before copying.','“我的数据”中已有内容，请先保存并清空再复制。','Omissa tiedoissa on sisältöä. Tallenna ja tyhjennä se ensin.','Eigene Daten vor dem Kopieren speichern und leeren.','マイデータの既存の入力を保存し、消去してからコピーしてください。','Enregistrez puis effacez le contenu de Mes données avant de copier.') : '';
+  if(reason||stageRaw!==massText.value){stageOpt.checked=false;stageRaw=null;}
+  stageOpt.disabled=!!reason;
+  stageButton.disabled=!!reason||!stageOpt.checked;
+  stageNote.textContent=reason||massValidated.length+' · '+WL('Ground-state ME and σ in keV. Check and copy once. Review before applying in the chart.','基态质量过剩和 σ（keV）。勾选后复制一次，核对后在核图中应用。','Perustilan ME ja σ (keV). Valitse, kopioi ja tarkista ennen käyttöä kartassa.','Grundzustand ME und σ (keV). Ankreuzen, kopieren und vor dem Anwenden prüfen.','基底状態の ME と σ（keV）。選択して一度だけコピーし、確認後に核図表で適用します。','ME et σ de l’état fondamental en keV. Cochez et copiez une fois. Vérifiez avant d’appliquer sur la carte.');
+ }
+ stageOpt.onchange=()=>{stageRaw=stageOpt.checked?massText.value:null;syncChartStage();};
+ for(const e of [chartField,chartRef,chartExamples,chartFile])e?.addEventListener('input',syncChartStage);
+ chartExamples?.addEventListener('change',syncChartStage);
+ chartFile?.addEventListener('change',syncChartStage);
+ if(chartFile){
+  const chartStatus=root.querySelector('.nc-mine-status');
+  if(chartStatus)new MutationObserver(syncChartStage).observe(chartStatus,{childList:true});
+ }
+ function stageMassInputs(){
+  syncChartStage();
+  if(stageButton.disabled)return;
+  try{
+   const rows=W.massInputs(massText.value,api.localMassReference().resolve);
+   const text=W.table(['Z','N','A','nuclide','state',stageLabel,'sigma','unit','quantity','scenario_id','source_kind','reference'],
+     rows.map(r=>[r.Z,r.N,r.A,r.label,'g',r.me,r.e??'','keV','me','studio-me',r.kind,r.reference]));
+   // Use the chart's actual inference and adoption policy before staging.
+   const UD=window.ZGChartUserData,TD=window.ZGChartTypedData;
+   const parsed=UD.parse(text),opt=UD.infer(parsed);
+   const typed=TD.adapt(parsed,{...opt,quantity:'custom',customUnit:opt.unit,state:'g'});
+   if(parsed.errors.length||parsed.duplicates||typed.errors.length||typed.massAdoptable||
+      opt.unit!=='keV'||opt.valueColumn!==stageLabel||typed.rows.length!==rows.length||
+      typed.rows.some((r,i)=>r.Z!==rows[i].Z||r.N!==rows[i].N||r.value!==rows[i].me||r.sigma!==rows[i].e||r.scenarioId!=='studio-me'))throw Error();
+   stageReceipt.textContent=rows.length+' · '+checkStage;
+   chartField.value=text;stagedCopy=chartField.value;
+   chartField.dispatchEvent(new Event('input',{bubbles:true}));
+   goTo(chartField);
+  }catch{
+   stageOpt.checked=false;stageRaw=null;stageButton.disabled=true;
+   stageNote.textContent=WL('The chart could not verify all rows. Save a mass CSV and check the values.','核图无法核对所有行，请保存质量 CSV 并检查数值。','Kaikkia rivejä ei voitu tarkistaa. Tallenna CSV ja tarkista arvot.','Zeilenprüfung fehlgeschlagen. Massen als CSV speichern und Werte prüfen.','全行を検証できません。質量 CSV を保存して値を確認してください。','Échec de la vérification des lignes. Enregistrez le CSV et contrôlez les valeurs.');
+  }
  }
  const draftHeader=mk('h4',{text:WL('Ground-state masses','基态质量','Perustilan massat','Grundzustandsmassen','基底状態の質量','Masses des états fondamentaux')});
  const shiftInfo=mk('small',{class:'ns-mass-note',text:words('Δ compares with the published reference. Same-stencil shift compares two calculations using the same mass formula. Small differences can arise from reference precision.','Δ 与发表的参考值比较。同一质量组合差值比较相同公式的两次重算。参考值精度可使两者略有差异。')});
@@ -2997,6 +3132,7 @@ massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===
  for(const key of ['recalculate-mass-inputs','mass-delta-2d','mass-delta-3d','compare-three-panels'])massPrimary.append(massEditor.querySelector('[data-studio-action='+key+']'));
  massPrimary.append(seeAfterMass);
  massEditor.prepend(draftHeader,chartImport,chartPreview,massRowEditor,massBar,massReadiness,massList,massStatus,control.massQuantity.closest('label'),control.massCohort.closest('label'),massPrimary);
+ massList.after(chartStage);
 
  jump(actions,plotHost,'Jump to plot');
  const openPlot=actions.querySelector('[data-jump]');openPlot.textContent=seeAfterApply.textContent;openPlot.setAttribute('data-primary-plot','');
@@ -3042,8 +3178,132 @@ massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===
  draftPreview.append(mk('summary',{text:WL('Input preview — before Apply','输入预览 — 应用前','Syötteen esikatselu','Eingabevorschau','入力プレビュー','Aperçu de l’entrée')}),draftPreviewStatus,draftControls,draftScroll);ta.after(draftPreview);
  // A cell editor only operates on the draft. Scientific value/sigma fields
  // are updated through the same validation and provenance path as row edits.
- function activateCell(cell,t,i,j){
+ // Two deliberately separate paste destinations. Preview is a read-only
+ // transaction. No data are used until the user confirms the new draft.
+ const sheetLabels={
+  review:WL('Review changes','核对更改','Tarkista muutokset','Änderungen prüfen','変更を確認','Vérifier les modifications'),
+  accept:WL('Update draft','更新草稿','Päivitä luonnos','Entwurf aktualisieren','下書きを更新','Mettre à jour le brouillon'),
+  undo:WL('Undo paste','撤销粘贴','Kumoa liittäminen','Einfügen rückgängig','貼り付けを取り消す','Annuler le collage'),
+  before:WL('Before','原值','Ennen','Vorher','変更前','Avant'),
+  after:WL('After','新值','Jälkeen','Nachher','変更後','Après'),
+  firstRow:WL('First data row','首个数据行','Ensimmäinen tietorivi','Erste Datenzeile','開始データ行','Première ligne de données'),
+  firstColumn:WL('First column','首列','Ensimmäinen sarake','Erste Spalte','開始列','Première colonne'),
+  cells:WL('Paste cells from Excel','从 Excel 粘贴单元格','Liitä soluja Excelistä','Zellen aus Excel einfügen','Excel のセルを貼り付け','Coller des cellules Excel'),
+  masses:WL('Paste several masses','粘贴多条质量数据','Liitä useita massoja','Mehrere Massen einfügen','複数の質量を貼り付け','Coller plusieurs masses'),
+  tab:WL('Paste numbers separated by tabs, without headings. A blank σ means unknown.','粘贴以制表符分隔的数值，不含表头。σ 留空表示未知。','Liitä luvut sarkaimin ilman otsikoita. Tyhjä σ on tuntematon.','Zahlen mit Tabulatoren ohne Überschrift einfügen. Leeres σ bedeutet unbekannt.','見出しなしでタブ区切りの数値を貼り付けます。空欄の σ は不明です。','Collez les nombres séparés par des tabulations, sans en-tête. Une case σ vide indique une incertitude inconnue.'),
+  apply:WL('Draft updated. Apply to refresh the plot.','草稿已更新，请点击应用以刷新图形。','Luonnos päivitetty. Päivitä kuvaaja ottamalla se käyttöön.','Entwurf aktualisiert. Zum Neuzeichnen anwenden.','下書きを更新しました。適用するとグラフが変わります。','Brouillon mis à jour. Appliquez-le pour actualiser le graphique.'),
+  calculate:WL('Mass draft updated. Plot or recalculate to use it.','质量草稿已更新。请重新绘图或重算。','Massaluonnos päivitetty. Piirrä tai laske uudelleen.','Massenentwurf aktualisiert. Neu zeichnen oder berechnen.','質量の下書きを更新しました。再描画または再計算してください。','Masses mises à jour dans le brouillon. Relancez le tracé ou le calcul.'),
+  changed:WL('Draft changed. Review again.','草稿已变更，请重新核对。','Luonnos muuttui. Tarkista uudelleen.','Entwurf geändert. Erneut prüfen.','下書きが変わりました。再確認してください。','Le brouillon a changé. Vérifiez à nouveau.'),
+  protected:WL('Choose numeric input columns. Identities and comparison results are protected.','请选择数值输入列。核素标识和比较结果受保护。','Valitse lukusarakkeita. Tunnisteet ja vertailut on suojattu.','Numerische Eingaben wählen. Kennungen und Vergleiche sind geschützt.','数値入力列を選択してください。識別子と比較結果は保護されています。','Sélectionnez des colonnes numériques. Les identifiants et résultats sont protégés.'),
+  blank:WL('Missing value','缺少数值','Arvo puuttuu','Wert fehlt','値がありません','Valeur manquante'),
+  sigma:WL('σ must be nonnegative','σ 必须非负','σ ei saa olla negatiivinen','σ darf nicht negativ sein','σ は非負です','σ doit être positif ou nul'),
+  number:WL('Use a finite number with a decimal point','请使用有限数值，小数点用英文句点','Käytä äärellistä lukua ja desimaalipistettä','Endliche Zahl mit Dezimalpunkt eingeben','小数点を使った有限の数値を入力してください','Utilisez un nombre fini avec un point décimal'),
+  shape:WL('Unequal row lengths','各行列数不同','Eripituiset rivit','Ungleiche Zeilenlängen','列数が揃っていません','Nombre de colonnes variable'),
+  massShape:'Z → N → ME (keV) → σ (keV)',
+  bounds:WL('Selection exceeds the draft','超出草稿范围','Valinta ylittää luonnoksen rajat','Auswahl außerhalb des Entwurfs','範囲が下書きを超えています','Sélection hors du brouillon'),
+  limit:WL('Use 1–2,000 rows, ≤60 columns and ≤20,000 cells.','请使用 1 至 2000 行，最多 60 列、20000 格。','Käytä 1–2 000 riviä, enintään 60 saraketta ja 20 000 solua.','1–2.000 Zeilen, höchstens 60 Spalten und 20.000 Zellen verwenden.','1～2,000 行、60 列以内、合計 20,000 セル以内です。','Utilisez 1 à 2 000 lignes, 60 colonnes et 20 000 cellules au maximum.'),
+  same:WL('No cells changed','单元格无变化','Ei muutoksia','Keine Änderungen','変更なし','Aucune modification'),
+  pair:WL('Supply both value and σ for this row','此行请同时提供数值和 σ','Anna riville arvo ja σ','Wert und σ zusammen eingeben','この行には値と σ を一緒に入力してください','Fournissez la valeur et σ pour cette ligne'),
+  duplicate:WL('Duplicate. Edit the existing row or remove the repeated entry','核素重复。请修改已有行或移除重复项','Kaksoiskappale. Muokkaa riviä tai poista toisto','Doppelt. Bestehende Zeile ändern oder Duplikat entfernen','重複しています。既存の行を編集するか重複を除いてください','Doublon. Modifiez la ligne existante ou retirez le doublon'),
+  identity:WL('Unknown or locked Z, N','Z、N 未知或已锁定','Tuntematon tai lukittu Z, N','Z, N unbekannt oder gesperrt','不明または固定の Z, N','Z, N inconnus ou verrouillés')
+ };
+ function sheetEditor(mass){
+  const L=sheetLabels,source=mass?massText:ta,id=mass?'masses':'cells';
+  const box=mk('details',{class:'ns-row-editor ns-sheet','data-sheet':id});
+  const title=L[id],fields=mk('div',{class:'ns-bar'}),row=mk('input',{type:'number',min:1,step:1,value:1,'data-sheet-row':''}),key=mk('select',{'data-sheet-key':''});
+  const paste=mk('textarea',{rows:4,'aria-label':title,'data-sheet-paste':'',spellcheck:'false',wrap:'off',placeholder:mass?'50\t82\t-76526.541\t1.0':'2.1\t0.2\n2.5\t0.1'});
+  const notice=mk('p',{'data-sheet-note':'',role:'status'}),actions=mk('div',{class:'ns-bar'});
+  const preview=mk('div',{class:'ns-data-scroll','data-sheet-preview':''});
+  const context=mass?WL('Append hypothetical ground states','追加假设基态质量','Lisää hypoteettisia perustiloja','Hypothetische Grundzustände ergänzen','仮定した基底状態を追加','Ajouter des états fondamentaux hypothétiques')+' · '+L.massShape:
+   WL('Choose the top left cell in the draft. Check the original units.','选择草稿中的左上角起始格，并核对原单位。','Valitse vasen yläsolu ja tarkista yksiköt.','Linke obere Zelle wählen und Einheiten prüfen.','左上のセルを指定し、単位を確認してください。','Choisissez la première cellule en haut à gauche et vérifiez les unités.');
+  if(!mass)fields.append(mk('label',{},[L.firstRow+' ',row]),mk('label',{},[L.firstColumn+' ',key]));
+  box.append(mk('summary',{text:title}),mk('strong',{text:context}),mk('small',{text:L.tab}),fields,paste,actions,notice,preview);
+  if(mass)massRowEditor.before(box);else draftPreviewStatus.after(box);
+  let candidate=null,undo=null,lastTable,model;
+  const busy=()=>loading||massReading||fileReceipt.dataset.state==='loading'||!ready;
+  const signature=()=>[paste.value,row.value,key.value,mass&&compareMass.checked].join('\0');
+  function clear(note=''){candidate=null;notice.textContent=note;preview.replaceChildren();confirm.disabled=true;}
+  function check(){
+   clear();
+   try{
+    paste.scrollTop=0;paste.scrollLeft=0;
+    const raw=source.value,ref=mass?api.localMassReference():null;
+    const plan=mass?W.appendMassCells(raw,paste.value,ref.resolve):W.pasteCells(raw,paste.value,row.valueAsNumber,key.value);
+    const head=mass?['Z, N','ME (keV)','σ (keV)',...(compareMass.checked?[ref.edition+' (keV)','ME − AME (keV)']:[])]:['#',t(60),L.before,L.after];
+    const tab=mk('table'),body=mk('tbody');
+    tab.append(mk('thead',{},[mk('tr',{},head.map(text=>mk('th',{scope:'col',text})))]),body);
+    for(const c of plan.changes.slice(0,100)){
+     let cells;
+     if(mass){
+      const r=c.input,base=compareMass.checked?ref.reference(r.Z,r.N,'me'):null;
+      cells=[c.label+' ('+r.Z+', '+r.N+')',c.value,c.sigma||'—'];
+      if(compareMass.checked)cells.push(prettyMass(base?.v,base?.est),prettyMass(Number.isFinite(base?.v)?Number((r.me-base.v).toFixed(9)):null,base?.est));
+     }else cells=[c.row+' '+c.label,c.key,c.before||'—',c.value||'—'];
+     body.append(mk('tr',{},cells.map((text,j)=>mk('td',{'data-field':head[j],text}))));
+    }
+    preview.append(tab);
+    const shown=WL('Preview','预览','Esikatselu','Vorschau','プレビュー','Aperçu');
+    const changed=mass?WL('new masses','条新增质量','uutta massaa','neue Massen','件の追加質量','masses ajoutées'):WL('changed cells','个单元格更改','muuttunutta solua','geänderte Zellen','件のセル変更','cellules modifiées');
+    notice.textContent=plan.rows+' × '+plan.columns+' · '+plan.changes.length+' '+changed+
+     (plan.changes.length>100?' · '+shown+' 100 / '+plan.changes.length:'');
+    candidate={raw,signature:signature(),next:plan.text,edition:ref?.edition};confirm.disabled=false;
+   }catch(e){
+    const [code,...where]=e.message.split(' ');
+    notice.textContent=Object.hasOwn(L,code)?L[code]+(where.length?' · '+where.join(' '):''):e.message;
+   }
+  }
+  const review=button('review-'+id,L.review,actions,check);
+  const example=mass?button('try-three-masses',WL('Try 3 synthetic Sn masses','试用 3 个模拟锡核质量','Kokeile kolmea Sn-esimerkkimassaa','3 fiktive Sn-Massen testen','仮想的な Sn 質量 3 件を試す','Essayer 3 masses fictives de Sn'),actions,()=>{
+   if(busy()||paste.value||source.value)return;
+   paste.value='50\t81\t-77000\t1.2\n50\t82\t-76500\t\n50\t83\t-71000\t0.8';
+   sync();check();
+  }):null;
+  const confirm=button('accept-'+id,L.accept,actions,()=>{
+   if(!candidate||busy()||candidate.raw!==source.value||candidate.signature!==signature()||mass&&candidate.edition!==api.localMassReference().edition)return clear(L.changed);
+   const {raw,next}=candidate;
+   clear();paste.value='';
+   if(mass)setMassDraft(next,L.calculate);
+   else{
+    undo={raw,next};ta.value=next;ta.dispatchEvent(new Event('input',{bubbles:true}));
+   }
+   notice.textContent=mass?L.calculate:L.apply;sync();
+  });
+  const revert=mass?null:button('undo-cells',L.undo,actions,()=>{
+   if(!undo||ta.value!==undo.next||busy())return;
+   ta.value=undo.raw;undo=null;clear();ta.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  function sync(){
+   const wait=busy(),current=mass?massText.value:ta.value;
+   if(candidate&&(current!==candidate.raw||candidate.signature!==signature()||wait||mass&&candidate.edition!==api.localMassReference().edition))clear(L.changed);
+   if(!mass&&lastTable!==draftPreviewTable){
+    lastTable=draftPreviewTable;
+    model=lastTable?W.editableColumns(lastTable):[];
+    row.max=lastTable?.rows.length||1;
+    opts(key,model.map(k=>[k,k]),model.includes(key.value)?key.value:model.includes('value')?'value':model[0]);
+   }
+   const locked=!mass&&!model?.length;
+   if(locked&&!candidate)notice.textContent=L.protected;
+   else if(notice.textContent===L.protected)notice.textContent='';
+   row.disabled=key.disabled=paste.disabled=wait||locked;
+   review.disabled=wait||locked||!paste.value.trim();
+   if(example)example.hidden=!!(wait||paste.value||current);
+   confirm.disabled=wait||!candidate;
+   if(undo&&(undo.next!==current||draftOriginal===current&&localRaw===current))undo=null;
+   if(revert)revert.disabled=wait||!undo;
+  }
+  for(const field of [row,key,paste])field.addEventListener('input',()=>{clear();sync();});
+  function fromCell(i,k,text){
+   if(!model?.includes(k)||busy())return;
+   box.open=true;row.value=i+1;key.value=k;paste.value=text;
+   clear();sync();check();goTo(box);
+  }
+  return {sync,fromCell};
+ }
+ const massSheet=sheetEditor(true),cellSheet=sheetEditor(false);
+
+ function activateCell(cell,t,i,j,allowed){
   const key=t.header[j],nuclear=['Z','N','state','nuclide','value'].every(k=>t.header.includes(k));
+  if(!allowed.has(key))return;
   if(nuclear&&!['value','sigma'].includes(key))return;
   if(!nuclear&&(!C.measurement(t.rows[i][j])||['N','Z','A'].includes(key)&&t.header.includes('N')&&t.header.includes('Z')))return;
   const toggle=mk('button',{type:'button',class:'ns-cell-value','data-edit-cell':(i+1)+'-'+key,text:t.rows[i][j]||'—'});
@@ -3059,20 +3319,23 @@ massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===
     try{
      if(source!==ta.value)throw Error('Draft changed. Open the cell again.');
      if(entry.value.trim()===t.rows[i][j])return cancel.click();
+     const token=entry.value.trim();
+     if(!token&&!/(^|_)(sigma|uncertainty)$/i.test(key))throw Error(sheetLabels.blank);
      let next;
-     if(nuclear){
-      const row=Object.fromEntries(t.header.map((name,idx)=>[name,t.rows[i][idx]]));
-      if('ame_value' in row||'delta' in row)throw Error(words('Edit the input and repeat the comparison.','请修改原始输入并重新比较。'));
-      row[key]=entry.value.trim();
-      next=W.edit(source,{...row,kind:'hypothetical',reference:'Local draft'},'update');
-     }else{
-      const data=t.rows.map(r=>r.slice());data[i][j]=entry.value.trim();
-      if(!C.measurement(data[i][j]))throw Error(words('Enter a finite number.','请输入有限数值。'));
-      next=W.table(t.header,data);W.validate(next);
+     try{next=W.pasteCells(source,token,i+1,key).text;}
+     catch(e){
+      const [code,...args]=e.message.split(' ');
+      throw Error(Object.hasOwn(sheetLabels,code)?sheetLabels[code]+' '+args.join(' '):e.message);
      }
      ta.value=next;ta.dispatchEvent(new Event('input',{bubbles:true}));
      editStatus.textContent=words('Draft changed. Apply the draft to update the plot.','草稿已修改。应用后更新绘图。');
     }catch(e){error.textContent=e.message;}
+   };
+   entry.onpaste=e=>{
+    const text=e.clipboardData?.getData('text/plain')||'';
+    if(!/[\t\r\n]/.test(text))return;
+    e.preventDefault();cancel.click();
+    if(source===ta.value)cellSheet.fromCell(i,key,text);
    };
    entry.onkeydown=e=>{if(e.isComposing)return;if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();e.stopPropagation();(e.key==='Enter'?save:cancel).click();}};
    cell.replaceChildren(entry,save,cancel,error);entry.focus();entry.select();
@@ -3088,7 +3351,8 @@ massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===
   if(!force&&draftPreview.dataset.totalRows===String(t.rows.length)&&draftPreview.dataset.rawRevision===String(draftPreviewRaw.length)&&draftTableEl.children.length&&draftPreview.dataset.page===String(draftPage+1))return;
   const p=W.tablePage(t,t.rows.map(()=>false),{page:draftPage,pageSize:25});draftPage=p.page;
   draftTableEl.replaceChildren(mk('thead',{},[mk('tr',{},[mk('th',{text:'#'}),...t.header.map(h=>mk('th',{text:h}))])]),mk('tbody',{},p.indices.map(i=>mk('tr',{},[mk('td',{text:i+1}),...t.rows[i].map(v=>mk('td',{text:v}))]))));
-  if(t.header.length<=60&&!t.header.includes('delta')&&!t.header.includes('ame_value'))for(const [idx,tr] of [...draftTableEl.tBodies[0].rows].entries())for(const [j,cell] of [...tr.cells].slice(1).entries())activateCell(cell,t,p.indices[idx],j);
+  const allowed=new Set(W.editableColumns(t));
+  if(t.header.length<=60&&!t.header.includes('delta')&&!t.header.includes('ame_value'))for(const [idx,tr] of [...draftTableEl.tBodies[0].rows].entries())for(const [j,cell] of [...tr.cells].slice(1).entries())activateCell(cell,t,p.indices[idx],j,allowed);
   draftPreviewStatus.textContent=t.rows.length+' '+DH.count+' · '+t.header.length+' '+DH.columns+' · '+(p.page+1)+' / '+p.pages;draftPreview.dataset.totalRows=String(t.rows.length);draftPreview.dataset.page=String(p.page+1);draftPreview.dataset.rawRevision=String(raw.length);draftPrev.disabled=p.page===0;draftNext.disabled=p.page>=p.pages-1;
  }
  draftPreview.addEventListener('toggle',()=>{if(draftPreview.open)syncDraftPreview(true);syncOutputAvailability();});
@@ -3126,11 +3390,12 @@ massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===
   const canPlot=!!(loaded&&points&&!dirty);
   stepNote.textContent=loading?progressText.busy:canPlot?progressText.ready:loaded||host.dataset.studioError?progressText.check:progressText.choose;
   updateWorkControls(loaded,canPlot);
+  syncAxisGuide(loaded,points);
   stepNote.setAttribute('aria-busy',String(!!loading));
   for(const el of [control.source,actions,starters,sourceActions,quickGrid,exampleLoad,advanced,exportBar,chainActions])if(el)el.toggleAttribute('inert',!!loading);
   for(const b of workflowNav.querySelectorAll('button')){
    const id=b.dataset.studioWorkflowStep;
-   b.disabled=!!loading||(['plot','export'].includes(id)&&!canPlot)||(id==='setup'&&!loaded);
+   b.disabled=!!loading||(id==='export'&&(pendingInput()||staleMassResult()))||(['plot','export'].includes(id)&&!canPlot)||(id==='setup'&&!loaded);
   }
   inspectRows.disabled=!loaded;
   for(const b of views){b.disabled=!canPlot;b.hidden=canPlot&&!chainActive()&&v('mode')==='scatter'&&b.dataset.showPlane===v('plane');}
@@ -3351,7 +3616,7 @@ const outputLearn=learningGroup('output',exportBar,outputTopics,runOutput,WL('Ex
 const sharedOutput=mk('div',{class:'ns-bar','data-studio-output-shortcuts':''});sharedOutput.append(mk('strong',{text:WL('Input / output','输入 / 输出','Tulo / lähtö','Eingabe / Ausgabe','入力 / 出力','Entrée / sortie')}));hub.append(sharedOutput);
 const quickOutput=learningGroup('quick-output',sharedOutput,outputTopics,runOutput,WL('Export selected output','导出所选输出','Vie valittu tulos','Gewählte Ausgabe exportieren','選択した出力を保存','Exporter la sortie choisie'));
 function syncOutputAvailability(){
- syncMassDraft();
+ syncMassDraft();cellSheet.sync();massSheet.sync();
  const loaded=dataLoaded(),valid=loaded&&!loading&&!dirty&&!pendingInput()&&!staleMassResult()&&['ready','empty'].includes(host.dataset.studioState),one=chainActive(),p=prepared[active],view=v('exportView')||'main';
  let viewScene=null,viewPoints=0;
  if(valid&&!one&&p){

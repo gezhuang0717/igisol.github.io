@@ -135,3 +135,29 @@
  [data-nc-studio] .ns-data-status .ns-learning{clear:both}
  [data-nc-studio] [data-studio-workflow] button{font-size:.8rem!important;padding:.35rem .55rem!important}
 }
+
+/* Spreadsheet previews scroll within the editor, including narrow phones. */
+[data-nc-studio] .ns-sheet{flex:1 1 100%;min-width:0;max-width:100%;box-sizing:border-box;margin:.45rem 0}
+[data-nc-studio] .ns-sheet :is(strong,small){display:block;overflow-wrap:anywhere;margin:.35rem 0}
+[data-nc-studio] .ns-sheet label{min-width:0;max-width:100%;overflow-wrap:anywhere}
+[data-nc-studio] .ns-sheet select{max-width:100%}
+[data-nc-studio] .ns-sheet input[type=number]{width:6em}
+[data-nc-studio] .ns-sheet textarea{min-height:4.7rem;width:100%;box-sizing:border-box;tab-size:4;white-space:pre;overflow:auto;line-height:1.55;font:1rem/1.5 monospace;padding:.45rem}
+[data-nc-studio] .ns-sheet [data-sheet-note]{margin:.3rem 0;overflow-wrap:anywhere}
+[data-nc-studio] [data-sheet-preview]{max-height:14rem;overflow:auto}
+[data-nc-studio] [data-sheet-preview]:empty{display:none}
+[data-nc-studio] .ns-sheet button:disabled{opacity:.55;cursor:not-allowed}
+[data-nc-studio] .ns-sheet{padding:.55rem .65rem;background:color-mix(in srgb,currentColor 2%,transparent);border:1px solid #8799a566;border-radius:.5rem}
+[data-nc-studio] .ns-sheet summary{cursor:pointer;font-weight:600}
+[data-nc-studio] .ns-sheet textarea{border:1px solid #8799a5aa;border-radius:.35rem;color:inherit;background:Canvas;min-height:7.25rem}
+[data-nc-studio] .ns-sheet button[hidden]{display:none!important}
+@media (max-width:640px){
+ [data-nc-studio] [data-sheet-preview]{max-height:22rem}
+ [data-nc-studio] [data-sheet-preview] :is(table,tbody){display:block;width:100%;min-width:0}
+ [data-nc-studio] [data-sheet-preview] thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ [data-nc-studio] [data-sheet-preview] tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block-start:1px solid #8799a566;padding:.35rem 0}
+ [data-nc-studio] [data-sheet-preview] td{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.35;padding:.22rem;text-align:start}
+ [data-nc-studio] [data-sheet-preview] td:before{display:block;content:attr(data-field);font-size:.87em;font-weight:600}
+ [data-nc-studio] [data-sheet=masses] [data-sheet-preview] td:first-child{grid-column:span 2;font-weight:600}
+ [data-nc-studio] [data-sheet=masses] [data-sheet-preview] td:first-child:before{display:none}
+}
