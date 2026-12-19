@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def test_model_index_and_payload_identity():
     all_data=json.loads((ROOT/'static/data/massmodels.json').read_text())
     index=json.loads((ROOT/'static/data/massmodels-index.json').read_text())
-    assert set(index['models'])=={'frdm1995','frdm2012','hfb17','hfbd1m','hfb14','hfb24','bskg3','hfb21','hfb25','hfb26','hfb27','ktuy05','ws4','ws4rbf'}
+    assert set(index['models'])=={'frdm1995','frdm2012','hfb17','hfbd1m','hfb14','hfb24','bskg3','hfb21','hfb25','hfb26','hfb27','ktuy05','ws4','ws4rbf','ripl4_bskg3','ripl4_d1m','ripl4_frdm12','ripl4_hfb27','ripl4_ws4'}
     for key,meta in index['models'].items():
         payload=(ROOT/'static/data'/meta['data_url']).read_bytes()
         assert hashlib.sha256(payload).hexdigest()==meta['payload_sha256']
@@ -79,3 +79,4 @@ def test_ws4_rejects_wrong_header_duplicate_or_truncated_snapshot():
     row='16 8 -4.3661 -4.3108\n'
     for text in ['wrong header\n'+row,header+row+row,header+row]:
         with pytest.raises(ValueError):parse_ws4(text)
+

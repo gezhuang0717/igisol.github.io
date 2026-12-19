@@ -73,6 +73,10 @@ def main():
     out["paths"]["r"] = {"name": "r-process path (ETFSI masses)", "ref": "digitised from ApJ 815, 82 (2015), Fig. 2", "url": "https://doi.org/10.1088/0004-637X/815/2/82",
                          "pts": read_path(D / "paths/r-process-etfsi.csv")}
     out["paths"]["rp"] = {"name": "rp-process path (approximate)", "ref": "illustrative approximate path; not a calculated trajectory", "url": "", "pts": read_path(D / "paths/rp-process.txt")}
+    # RIPL-4 tables are pinned numerical inputs. Preserve provider-specific units and missing values.
+    for key in ('bskg3','d1m','frdm12','hfb27','ws4'):
+        table = ROOT / 'static/data' / f'ripl4-{key}.json'
+        out['models']['ripl4_'+key] = json.loads(table.read_text(encoding='utf-8'))
     dst = ROOT / "static/data/massmodels.json"
     write_changed(dst, json.dumps(out, separators=(",", ":"), ensure_ascii=False, allow_nan=False))
     print(f"Wrote {dst.relative_to(ROOT)}: " + ", ".join(f"{k} {len(v['rows'])}" for k, v in out["models"].items())
@@ -82,10 +86,12 @@ def main():
     index={'models':{},'paths':out['paths']}
     for key,m in out['models'].items():
         payload=json.dumps(m,separators=(',',':'),ensure_ascii=False,allow_nan=False)
-        write_changed(parts/f'{key}.json',payload)
+        location = (ROOT/'static/data'/f"{key.replace('_','-')}.json") if key.startswith('ripl4_') else parts/f'{key}.json'
+        write_changed(location,payload)
         index['models'][key]={k:v for k,v in m.items() if k!='rows'}
-        index['models'][key].update(data_url=f'massmodels/{key}.json',row_count=len(m['rows']),payload_sha256=hashlib.sha256(payload.encode()).hexdigest())
+        index['models'][key].update(data_url=location.relative_to(ROOT/'static/data').as_posix(),row_count=len(m['rows']),payload_sha256=hashlib.sha256(payload.encode()).hexdigest())
     write_changed(ROOT/'static/data/massmodels-index.json',json.dumps(index,separators=(',',':'),ensure_ascii=False,allow_nan=False))
 
 if __name__ == '__main__':
     main()
+
