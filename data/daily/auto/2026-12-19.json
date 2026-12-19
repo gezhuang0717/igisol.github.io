@@ -184,7 +184,82 @@
       "published": "2026-12-18",
       "collected_at": "2026-12-19",
       "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "news",
+      "title": "Artificial cells learn to release their own products as droplets without rupturing",
+      "summary": "Living cells continuously manufacture, package and release molecules such as proteins and nucleic acids. To accomplish this, they rely on highly complex molecular machinery that transports cargo across cellular membranes. Recreating such functions in artificial cells has long…",
+      "url": "https://phys.org/news/2026-12-artificial-cells-products-droplets-rupturing.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-18",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "news",
+      "title": "Bunny-shaped water droplets: 3D frameworks open up new insights into gas-liquid interfaces",
+      "summary": "Droplets in the air and bubbles under water usually take on the simplest—mostly spherical—shape. This phenomenon is due to surface tension, which minimizes the interface between water and air. Researchers at the Karlsruhe Institute of Technology (KIT) have now developed a…",
+      "url": "https://phys.org/news/2026-12-bunny-droplets-3d-frameworks-insights.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-18",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "news",
+      "title": "To speed up muons, scientists have to make them sluggish first",
+      "summary": "Nagoya University physicists, part of a multi-institutional collaboration, have taken a step closer to building the world's first muon accelerator at the Japan Proton Accelerator Complex (J-PARC). Curiously, this process begins by making the muons ultra slow, to the point that…",
+      "url": "https://phys.org/news/2026-12-muons-scientists-sluggish.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-18",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "news",
+      "title": "Your cells coordinate using 'handshakes,' model suggests",
+      "summary": "Your cells are chatty. By swapping chemical signals, they communicate with their neighbors to coordinate their actions. Now, a new study illuminates a previously underexplored way cells talk it out: physical \"handshakes.\"",
+      "url": "https://phys.org/news/2026-12-cells-handshakes.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-18",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "news",
+      "title": "Physics explains how breast tumors develop over years",
+      "summary": "An international research team led by Leipzig University has modeled for the first time how invasive breast tumors develop over many years and how this development relates to patients' prognosis. Drawing on histological data from over 2,000 breast cancer patients, the…",
+      "url": "https://phys.org/news/2026-12-physics-breast-tumors-years.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-18",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
     }
   ],
-  "fetched": "2026-12-19T00:09:52+00:00"
+  "fetched": "2026-12-19T06:54:05+00:00"
 }
