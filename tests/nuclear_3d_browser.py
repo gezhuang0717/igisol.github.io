@@ -1107,7 +1107,9 @@ with sync_playwright() as pw:
                 page.wait_for_function("""()=>{const m=JSON.parse(document.querySelector('[data-studio-canvas="0"]').dataset.magicLabelsByAxis||'{}');return m.Z?.length===0&&m.N?.length===4}""")
                 loc("magicZ").check()
             main_canvas.screenshot(path=str(evdir/(stem+"-r131-NZ-magic.png")),animations="disabled")
-            table.evaluate("(e)=>e.open=false")
+            show_table=studio.locator("[data-show-data-table]")
+            show_table.uncheck()
+            assert not table.is_visible()
             print("PASS R13.1 shared data table, empty/draft/apply, visible ranges and independent rotating N/Z labels",path,width,flush=True)
             # R13.2: actual file input, not a textarea substitute. Demonstrations are explicit.
             action("open-input-editor").click()
@@ -1127,13 +1129,15 @@ with sync_playwright() as pw:
             action("learn-apply-input").click()
             assert draft_table.locator("tbody tr").count()==4
             assert hub.get_attribute("data-draft-status")=="draft" and revision(studio)==old
-            # A real CSV selection automatically applies and opens both tables.
+            # Auto-apply loads the new source while respecting Show data table.
             loc("autoApplyFile").check()
             file_input.set_input_files({"name":"weights.csv","mimeType":"text/csv","buffer":sample})
             page.wait_for_function("document.querySelector('[data-studio-file-receipt]').dataset.state==='applied'",timeout=60000)
             ready(page,4,source="local",after=old)
             assert hub.locator("[data-studio-source-used]").is_checked()
-            assert table.evaluate("(e)=>e.open")
+            assert not show_table.is_checked() and not table.is_visible()
+            show_table.check()
+            assert table.is_visible() and table.evaluate("(e)=>e.open")
             page.wait_for_function("document.querySelector('[data-studio-data-table]').dataset.totalRows==='4'")
             assert "weights.csv" in receipt_box.inner_text()
             loc("workspaceMode").select_option("studio3d");loc("multi").uncheck();loc("measured").uncheck();loc("composite").uncheck()

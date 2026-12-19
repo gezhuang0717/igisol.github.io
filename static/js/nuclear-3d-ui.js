@@ -578,6 +578,7 @@ const file=mk('input',{type:'file',accept:'.csv,.tsv,.txt,.xlsx','data-studio':'
 const ta=mk('textarea',{rows:8,placeholder:'Z,N,A,nuclide,state,value,sigma,unit\n50,50,100,100Sn,g,32100,32,keV','aria-label':t(36),'data-studio':'local-text'});
 const editStatus=mk('p',{class:'zg-small ns-editor-status','data-studio-input-status':'',role:'status'});
 local.append(mk('small',{text:WL('Download the immutable example, or copy all currently loaded numeric input rows (not just visible points). Edit the local copy. Save inputs and the settings TXT separately or use the self-contained session. Raw CSV/TXT is for scientific re-import; open spreadsheet text fields as text.','下载原始示例，或复制全部已载入记录（不仅可见点）；编辑本地副本，分别保存数据和设置，或保存自包含会话。CSV/TXT 原始字段请按文本导入表格。','Lataa alkuperäinen tai kopioi kaikki ladatut rivit; muokkaa paikallista kopiota. Tallenna tiedot ja asetukset.','Original herunterladen oder alle geladenen Zeilen kopieren; lokale Kopie bearbeiten, Daten und Einstellungen speichern.','元データまたは全読み込み行をコピーし、ローカル編集。データと設定を保存。','Télécharger la source ou copier toutes les lignes; modifier la copie locale et enregistrer les données et réglages.')}),file,ta,editStatus);
+let massRequest=null;
 let draftOriginal='',draftMap=null,draftMapSource=null,draftLabel='',draftName='Local table',massInputRaw='',fileEpoch=0,fileWorkbook=null;
 const axisKeys=['x','y','z','colour','sizecol','weight','extra1','extra2','extra3','chainQuantity','chainColour','chainXColumn','gate1Key','gate2Key','qualityKey','sigmaKey'];
 const localText=(raw,name,label='')=>({...C.importTable(raw,name),inputRaw:raw,observableLabel:label,edition:'local',availability:'local copy',precision:'source',note:words('Local values; original evaluations are unchanged. Numeric columns can be X/Y/Z independently. Check provenance, units, state and uncertainty.','本地数据，原评价不变；检查来源、单位、核态和误差。')});
@@ -585,7 +586,7 @@ function openEditor(){local.parentElement.open=true;local.parentElement.scrollIn
 function setDraft(raw,name,label='',map=null){
  ta.value=raw;draftOriginal=raw;draftMap=map;draftMapSource=map?dataset?.selectionId||values():null;draftLabel=label;draftName=name;editStatus.textContent=words('Draft loaded; not used until Apply.','草稿已载入；应用前不参与绘图。')+' '+W.parse(raw).rows.length+' '+words('rows','行');syncDataHub();}
 function inputSnapshot(){if(!W)throw Error('Input workbench unavailable');return W.snapshot(dataset);}
-function copyInput(){cancelFileRead();const s=inputSnapshot();setDraft(s.text,sourceLabel()+' — local copy',dataset?.observableLabel||'',s.map);openEditor();}
+function copyInput(){if(pendingInput()){openEditor();return;}cancelFileRead();const s=inputSnapshot();setDraft(s.text,sourceLabel()+' — local copy',dataset?.observableLabel||'',s.map);openEditor();}
  // The normal adapter loads only the active plotting columns. An explicit
  // full-source request reads every available column, without changing axes.
  async function fullSourceDataset(d0=dataset){
@@ -598,7 +599,7 @@ function copyInput(){cancelFileRead();const s=inputSnapshot();setDraft(s.text,so
  async function fullInputSnapshot(){
   const d=await fullSourceDataset();return W.snapshot(d,{includeEmptyColumns:true});
  }
- async function copyAllInput(){cancelFileRead();const token=fileEpoch,s=await fullInputSnapshot();if(token!==fileEpoch)return;setDraft(s.text,sourceLabel()+' — all available columns',dataset?.observableLabel||'',s.map);openEditor();}
+ async function copyAllInput(){if(pendingInput()){openEditor();return;}cancelFileRead();const token=fileEpoch,s=await fullInputSnapshot();if(token!==fileEpoch||pendingInput())return;setDraft(s.text,sourceLabel()+' — all available columns',dataset?.observableLabel||'',s.map);openEditor();}
  async function downloadAllInput(format){const s=await fullInputSnapshot();saveInput(format,s.text,'all-source-columns');}
  async function downloadExampleTXT(){
   const id=values();if(!id.startsWith('example:')&&!id.startsWith('compare:'))return downloadAllInput('txt');
@@ -614,7 +615,7 @@ function copyInput(){cancelFileRead();const s=inputSnapshot();setDraft(s.text,so
 function updateAxisFromName(before){
  for(const [k,a] of Object.entries(before)){if(!a)continue;const candidate=dataset.columns.find(c=>c.label===a.label&&c.unit===a.unit);if(candidate)set(k,candidate.key);}
 }
-async function applyDraft({mark=true,axisName='',mass=false}={}){
+async function applyDraft({mark=true,axisName='',mass=false,comparison=null}={}){
  const actionEpoch=fileEpoch,pendingReceipt=['loaded','edited'].includes(fileReceipt.dataset.state);clearActionError();
  let raw=W.normalizeInput(ta.value).text;
  const context=W.draftContext(draftOriginal,raw,dataset?.inputRaw||'',draftMap,draftMapSource,dataset?.selectionId||values());
@@ -625,7 +626,7 @@ async function applyDraft({mark=true,axisName='',mass=false}={}){
  const {map,preserve}=context;
  const nextData=localText(raw,draftName,draftLabel);
  if(!preserve&&!mass){resetChainDataWindows();resetRecordFilters();set('weightEnabled',false);if(!nextData.rows.some(validChainNucleus)&&preferredColumns(nextData.columns).length===2){set('workspaceMode','chain1d');set('chainType','xy');syncWorkspaceUI();}}
- localData=nextData;localRaw=raw;ta.value=raw;draftOriginal=raw;draftMap=null;draftMapSource=null;
+ localData=nextData;massRequest=comparison?{...comparison,data:nextData}:null;localRaw=raw;ta.value=raw;draftOriginal=raw;draftMap=null;draftMapSource=null;
  resetExampleSelections();updateSourceOptions();set('source','local');await changeSource(true,false);if(actionEpoch!==fileEpoch||values()!=='local'||dataset?.selectionId!=='local'||dataset.inputRaw!==raw||localRaw!==raw||host.dataset.studioState==='error')return false;
  if(!mass){
   if(preserve)updateAxisFromName(before);
@@ -793,7 +794,7 @@ button('recalculate-mass-inputs',WL('Recalculate with AME','与 AME 重算','Las
  const raw=massText.value,q=v('massQuantity'),res=api.recalculateLocalMasses(raw,q),cohort=v('massCohort');
  const rows=res.rows.filter(r=>cohort==='all'||(cohort==='affected'?r.affected:r.input_mass_changed));if(!rows.length)throw Error('No rows in requested cohort');
  const output=W.table(Object.keys(res.rows[0]),rows);massInputRaw=raw;setDraft(output,'Local mass scenario · '+q,W.quantities[q]);
- if(!await applyDraft({mark:false,mass:true,axisName:'value'}))return;set('comparisonView','value');
+ if(!await applyDraft({mark:false,mass:true,comparison:{q,cohort},axisName:'value'}))return;set('comparisonView','value');
  massStatus.textContent=words('Recalculated affected stencils: ','重算受影响组合：')+res.affected+' · '+words('Displayed source rows: ','输入记录：')+rows.length+' · '+words('Diagonal primitive uncertainty; AME reference retained.','对角原始误差，AME 基准保留。');
 });
 massEditor.append(mk('small',{text:words('Small changes can disappear on a full mass surface. Plot only affected nuclei below. These views reset local plot filters and show new minus AME. Save inputs separately from plot data.','全图可能看不出微小变化。下方按钮重置局部筛选，仅显示受影响核素的新值减 AME。请分别保存质量输入和绘图数据。')}));
@@ -805,7 +806,7 @@ async function plotMassDifference(mode){
  const output=W.table(Object.keys(rows[0]),rows);
  massInputRaw=raw;setDraft(output,'Local mass scenario · '+q,W.quantities[q]);
  set('workspaceMode','studio3d');syncWorkspaceUI();clearFilters();resetColourConfig();
- if(!await applyDraft({mark:false,mass:true,axisName:'delta'}))return;
+ if(!await applyDraft({mark:false,mass:true,comparison:{q,cohort:'affected'},axisName:'delta'}))return;
  set('comparisonView','delta');set('massCohort','affected');set('mode',mode);set('plane',mode==='scatter'?'3d':'xy');
  set('xscale','linear');set('yscale','linear');set('histMetric','value');set('binMode','unit');set('palette','coolwarm');
  await refresh();scheduleRender();
@@ -2505,7 +2506,15 @@ root.addEventListener('zg-studio-my-data-change',()=>{
  }else syncDataHub();
 });
 root.addEventListener('zg-nz-gate-change',()=>{if(ready&&dataset&&dataset.selectionId===values())requestRefresh();});
-const reaction=root.querySelector('[data-nc-reaction-status]');if(reaction)new MutationObserver(()=>{for(const k of referenceCache.keys())if(k.startsWith('ame|'))referenceCache.delete(k);if(host.open&&ready&&(values()==='ame'||referenceStyle('ame').enabled))requestRefresh();}).observe(reaction,{attributes:true,attributeFilter:['data-ready']});
+const reaction=root.querySelector('[data-nc-reaction-status]');
+if(reaction)new MutationObserver(()=>{
+ // The standalone chart starts a lazy reaction fetch during click capture.
+ // Replacing the table at "loading" would detach the clicked row before its
+ // handler can run. Refresh only once a reaction result is available.
+ if(!['ready','error'].includes(reaction.dataset.ready))return;
+ for(const k of referenceCache.keys())if(k.startsWith('ame|'))referenceCache.delete(k);
+ if(host.open&&ready&&(values()==='ame'||referenceStyle('ame').enabled))requestRefresh();
+}).observe(reaction,{attributes:true,attributeFilter:['data-ready']});
 
  // R13.1 — one data workspace shared by 1D, 2D and 3D.
  const startText={
@@ -2750,7 +2759,14 @@ const reaction=root.querySelector('[data-nc-reaction-status]');if(reaction)new M
   control.source.value=id;if(!values())control.source.value='empty';
   await control.source.onchange();
  };
- function pendingInput(){return !!ta.value.trim()&&ta.value!==localRaw;}
+ function pendingInput(){
+  const raw=ta.value;
+  if(!raw.trim()||raw===localRaw)return false;
+  // Only a snapshot made by the two Copy actions has a column map.
+  // Browsing an untouched copy leaves the current figure exportable.
+  // Pasted or imported data still need Apply, even before the first edit.
+  return !draftMap||raw!==draftOriginal.replace(/\r\n?/g,'\n');
+ }
  function updateWorkControls(loaded,canPlot){
   showThumbnail(canPlot);
   const count=api.myDataStatus?.()?.rows||0;
@@ -2765,17 +2781,23 @@ const reaction=root.querySelector('[data-nc-reaction-status]');if(reaction)new M
    (hasShift()?words(' The shift holds the formula fixed and substitutes your masses. Δ compares with the published AME quantity and can differ slightly.',' 质量组合差值使用同一公式替换新质量。Δ 与已发表的 AME 量比较，两者可能有微小差异。'):'');
   function hasShift(){return loaded&&dataset.columns.some(c=>c.label==='stencil_shift');}
   seeAfterApply.disabled=!canPlot||pendingInput()||values()!=='local';
-  seeAfterMass.disabled=!canPlot||!isMassResult()||massInputRaw!==massText.value;
+  seeAfterMass.disabled=!canPlot||!isMassResult()||staleMassResult();
   tableTitle.textContent=tableShort+(loaded?' · '+dataset.rows.length:'');
   const has=k=>loaded&&dataset.columns.some(c=>c.label===k);
-  const stale=isMassResult()&&massInputRaw!==massText.value;
+  const stale=staleMassResult();
   const comparison=massEditor.querySelector('[data-studio-action=compare-three-panels]');
   comparison.disabled=!!dirty||stale||(has('ame_value')&&!compareMass.checked)||!has('value')||!has('delta')||!(has('ame_value')||has('original_value'));
   comparison.title=comparison.disabled?words('Calculate a comparison with common rows first.','请先计算含匹配数据行的比较结果。'):'';
   massEditor.querySelector('[data-studio-action=show-comparison-column]').disabled=!!dirty||stale||!has(v('comparisonView'))||(!compareMass.checked&&has('ame_value')&&v('comparisonView')!=='value');
-  if(!loading&&(stale||pendingInput()))stepNote.textContent=stale?words('Mass draft changed. Recalculate to update the figure. The table still shows the previous result.','质量草稿已变更，请重算。当前表格仍为上次结果。'):words('Input draft pending. Apply it to update the plot. The active source is unchanged.','输入草稿尚未应用。请应用后更新绘图，当前数据源保持不变。');
+  if(!loading&&(stale||pendingInput()))stepNote.textContent=stale?words('Mass inputs or settings changed. Plot again before exporting. The table still shows the previous result.','质量输入或设置已变更，请重新绘图后导出。当前表格仍为上次结果。'):words('Input draft pending. Apply it to update the plot. The active source is unchanged.','输入草稿尚未应用。请应用后更新绘图，当前数据源保持不变。');
  }
- control.comparisonView.addEventListener('change',()=>syncDataHub());
+ for(const el of [control.comparisonView,control.massQuantity,control.massCohort])el.addEventListener('change',()=>syncDataHub());
+ function staleMassResult(){
+  if(!isMassResult())return false;
+  if(massInputRaw!==massText.value)return true;
+  return !!massRequest&&massRequest.data===localData&&
+   (!compareMass.checked||massRequest.q!==v('massQuantity')||massRequest.cohort!==v('massCohort'));
+ }
  function isMassResult(){return values()==='local'&&!!massInputRaw&&/^Local mass scenario/.test(localData?.name||localData?.source||draftName);}
  // Build the default view from the data already loaded. Request auxiliary
  // catalogues only for All source columns or a full export.
@@ -2925,7 +2947,7 @@ massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===
 
  function reviewMass(table){
   const enabled=compareMass.checked;
-  const view=[massText.value,enabled,massReading,ready,pendingInput()].join('|');
+  const view=[massText.value,enabled,massReading,ready,pendingInput(),staleMassResult()].join('|');
   if(lastMassView===view)return;
   lastMassView=view;massList.replaceChildren();massValidated=null;massError='';
   if(table&&ready&&!massReading){
@@ -2957,6 +2979,7 @@ massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===
   const off=!compareMass.checked;
   massEditor.querySelector('[data-studio-action=compare-input-ame]').disabled=off||!!loading;
   massReference.hidden=off;
+  if(staleMassResult()&&massValidated&&!massReading)massReadiness.textContent=words('The figure shows the previous calculation. Plot the current inputs or recalculate to export.','当前图形是上一次的计算结果。请重新绘制输入或重算后再导出。');
   if(pendingInput())massReadiness.textContent=words('Apply or discard the separate input draft first.','请先应用或放弃单独的输入草稿。');
   const existing=massParsed?.rows.some(r=>Number(r.Z)===C.number(massRow.Z.value)&&Number(r.N)===C.number(massRow.N.value));
   massEditor.querySelector('[data-studio-action=load-mass-row]').disabled=!existing;
@@ -3101,8 +3124,8 @@ massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===
   removeGate.hidden=!(loaded&&gate?.enabled&&(excluded||empty));
   fitData.hidden=!loaded||(!empty&&!dirty);
   const canPlot=!!(loaded&&points&&!dirty);
-  updateWorkControls(loaded,canPlot);
   stepNote.textContent=loading?progressText.busy:canPlot?progressText.ready:loaded||host.dataset.studioError?progressText.check:progressText.choose;
+  updateWorkControls(loaded,canPlot);
   stepNote.setAttribute('aria-busy',String(!!loading));
   for(const el of [control.source,actions,starters,sourceActions,quickGrid,exampleLoad,advanced,exportBar,chainActions])if(el)el.toggleAttribute('inert',!!loading);
   for(const b of workflowNav.querySelectorAll('button')){
@@ -3113,7 +3136,7 @@ massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===
   for(const b of views){b.disabled=!canPlot;b.hidden=canPlot&&!chainActive()&&v('mode')==='scatter'&&b.dataset.showPlane===v('plane');}
   openPlot.disabled=!canPlot;
   for(const b of downloads){
-   b.disabled=!canPlot||pendingInput()||(isMassResult()&&massInputRaw!==massText.value);
+   b.disabled=!canPlot||pendingInput()||(staleMassResult());
    if(b.nextElementSibling?.hasAttribute('data-pdf-export'))b.nextElementSibling.disabled=b.disabled;
   }
   issue.textContent=loading?'':host.dataset.studioError||(
@@ -3122,7 +3145,7 @@ massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===
   draftStatus.textContent=ta.value.trim()?(loaded&&values()==='local'&&ta.value===localRaw?DH.applied:DH.pending):DH.blank;
   const weights=C.weightSummary(loaded&&!dirty?(dataCohort()||[]).map(p=>p.row):[],effectiveWeightKey());weightStatus.textContent=effectiveWeightKey()?label(effectiveWeightKey())+' · '+weights.positive+' '+words('positive','正值')+' · '+weights.missing+' '+words('missing','缺失')+' · '+weights.nonpositive+' '+words('nonpositive (excluded from weighted means)','非正值（不参与加权均值）'):words('Unit weights (1 per record). Weighted mean = ordinary mean.','单位权重（每条记录为 1）；加权均值等于普通均值。');weightQuick.dataset.weightEnabled=String(on('weightEnabled'));weightQuick.dataset.effectiveWeight=effectiveWeightKey();
   hub.dataset.activeSource=loaded?dataset.selectionId:'';hub.dataset.sourceRows=String(rows);hub.dataset.plotRows=String(points);hub.dataset.draftStatus=!ta.value.trim()?'empty':loaded&&values()==='local'&&ta.value===localRaw?'applied':'draft';
-  const editButton=sourceActions.querySelector('[data-studio-action=quick-copy-all]');if(editButton)editButton.disabled=!loaded||!rows;
+  const editButton=sourceActions.querySelector('[data-studio-action=quick-copy-all]');if(editButton)editButton.disabled=!loaded||!rows||pendingInput();
  if(loaded&&dirty)activeName.textContent=sourceLabel()+' · '+words('loaded; plot not ready','已载入；绘图尚未就绪');activeCheck.checked=loaded&&!dirty;
   if(!loaded||!rows){clearSourceTableView(loading?DH.loading:DH.inactive);return;}
   if(dataset.selectionId!==shownSource){
@@ -3329,7 +3352,7 @@ const sharedOutput=mk('div',{class:'ns-bar','data-studio-output-shortcuts':''});
 const quickOutput=learningGroup('quick-output',sharedOutput,outputTopics,runOutput,WL('Export selected output','导出所选输出','Vie valittu tulos','Gewählte Ausgabe exportieren','選択した出力を保存','Exporter la sortie choisie'));
 function syncOutputAvailability(){
  syncMassDraft();
- const loaded=dataLoaded(),valid=loaded&&!loading&&!dirty&&!pendingInput()&&(!isMassResult()||massInputRaw===massText.value)&&['ready','empty'].includes(host.dataset.studioState),one=chainActive(),p=prepared[active],view=v('exportView')||'main';
+ const loaded=dataLoaded(),valid=loaded&&!loading&&!dirty&&!pendingInput()&&!staleMassResult()&&['ready','empty'].includes(host.dataset.studioState),one=chainActive(),p=prepared[active],view=v('exportView')||'main';
  let viewScene=null,viewPoints=0;
  if(valid&&!one&&p){
   try{const d=plotViewData(p,view);viewPoints=d.prep.points.length;
@@ -3343,7 +3366,8 @@ function syncOutputAvailability(){
  toggle('bins-csv',valid&&!one&&hasBins);for(const f of ['svg','png','csv'])toggle('bar-'+f,valid&&!one&&hasBar);for(const f of ['svg','csv'])toggle('chain-bar-'+f,valid&&one&&hasBar);
  const canOutput=id=>id.startsWith('full-')?loaded:id==='session'?valid:id==='bins'?valid&&!one&&hasBins:id==='bar'?valid&&hasBar:id==='plot-csv'?valid&&plot:valid&&figure;
  toggle('learn-apply-output',outputLearn.toggle.checked&&canOutput(outputLearn.menu.value));toggle('learn-apply-quick-output',quickOutput.toggle.checked&&canOutput(quickOutput.menu.value));
- for(const id of ['copy-current-input','copy-all-input','download-all-csv','download-all-txt','download-original-input','quick-copy-all'])toggle(id,loaded);
+ for(const id of ['copy-current-input','copy-all-input','quick-copy-all'])toggle(id,loaded&&!pendingInput());
+ for(const id of ['download-all-csv','download-all-txt','download-original-input'])toggle(id,loaded);
  toggle('download-original-txt',loaded&&(values().startsWith('example:')||values().startsWith('compare:')));toggle('save-portable-session',valid);
  control.weightEnabled.disabled=one||!loaded||!v('weight');
  const draft=!!draftPreviewTable,reading=fileReceipt.dataset.state==='loading';

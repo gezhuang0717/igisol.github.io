@@ -64,6 +64,13 @@ def check(browser, base, built, width):
     table = studio.locator('[data-studio-data-table]')
     search = studio.locator('[data-studio-table-search]')
     assert show.is_checked() and table.is_visible()
+    # First click in the standalone view may trigger a lazy reaction-table
+    # request. Its loading state must never swallow the row's click.
+    search.fill('132Sn')
+    table.locator('[data-me-at="50,82"]').click()
+    assert mass('Z').input_value()=='50' and mass('N').input_value()=='82'
+    assert '76546.541' in studio.locator('[data-row-ame]').inner_text()
+    search.fill('')
     show.uncheck()
     studio.locator('[data-start-sn]').click()
     ready(190)
@@ -80,6 +87,18 @@ def check(browser, base, built, width):
     canvas = studio.locator('[data-studio-canvas="0"]')
     assert canvas.get_attribute('data-unknown-sigma-rows')=='0'
     assert canvas.get_attribute('data-covariance-counts')=='[32,100,58,0]'
+    # A clean snapshot leaves the plotted data exportable until actually edited.
+    action('copy-plot-input').click()
+    copied=field('local-text')
+    original=copied.input_value()
+    assert original and action('csv').is_enabled()
+    copied.fill(original.replace('3073.91','3074.91',1))
+    assert copied.input_value()!=original and action('csv').is_disabled()
+    for key in ('copy-all-input','copy-current-input','quick-copy-all'):
+        assert action(key).is_disabled()
+    action('restore-draft').click()
+    assert copied.input_value()==original and action('csv').is_enabled()
+    assert action('copy-all-input').is_enabled()
     mode = field('mode').input_value()
     studio.locator('[data-primary-plot]').click()
     assert field('mode').input_value()==mode
@@ -110,6 +129,13 @@ def check(browser, base, built, width):
     assert {r['nuclide']:float(r['stencil_shift']) for r in result}=={'132Sn':-20,'134Sn':20}
     assert all(not r['delta_sigma'] for r in result)
     assert all(abs(float(r['value'])-float(r['ame_value'])-float(r['delta']))<1e-8 for r in result)
+    for key,other in [('massQuantity','me'),('massCohort','all')]:
+        before=field(key).input_value()
+        field(key).select_option(other)
+        assert action('compare-three-panels').is_disabled() and action('csv').is_disabled()
+        assert action('mass-delta-3d').is_enabled()
+        field(key).select_option(before)
+        assert action('compare-three-panels').is_enabled() and action('csv').is_enabled()
     action('compare-three-panels').click()
     page.wait_for_function("document.querySelector('[data-nc-studio]').dataset.studioPanels==='3'")
     studio.locator('[data-remove-mass="132Sn"]').click()
