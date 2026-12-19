@@ -1,11 +1,11 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "030881816c2ea50230b70b147c4ce97ce84f650f",
+  "canonical_source_commit": "cdbde077bd08a232522e98afb202b30d7632553c",
   "release": "20261219-Studio-spreadsheet",
   "files": {
-    "layouts/_shortcodes/nuclide-chart.html": "1d9ff4acc28258ae7fc841da46cc6103e712f31c",
-    "data/nuclide_chart_labels.yaml": "c125b54950f27072042d1bfb71ce4e00b9978268",
+    "layouts/_shortcodes/nuclide-chart.html": "8654e878f078a9695157abf6276b89337b39c65e",
+    "data/nuclide_chart_labels.yaml": "31fadfca4cf5a35dbca348abf37adb6826fa96a6",
     "static/js/nuclide-chart.js": "43c54ac9af436814706ce2473531b8b80ea3361b",
     "static/js/ame-display-precision.js": "8725d7c04c1f0d3da6b785d473c1c142a47ba27a",
     "static/js/chart-workspace.js": "979270d4b0cdd9c770700735e469b2acc7984e5e",
@@ -469,6 +469,7 @@
     "tests/studio_axis_browser.py": "2a7a33c786d7765d6f01bde88034ca4afa9ed305",
     "tests/studio_chart_return_browser.py": "7f6fab7646da60e75e0d8771b091d63c8fdf53a7",
     "tests/nuclear_3d_spreadsheet.test.cjs": "799e0872f7b302c112752aaaceb2273cdb4e29cd",
-    "tests/nuclear_3d_chart_return.test.cjs": "8f87fd032e169a1d46f3c0e4b2f049f42c594d4e"
+    "tests/nuclear_3d_chart_return.test.cjs": "8f87fd032e169a1d46f3c0e4b2f049f42c594d4e",
+    "tests/nuclear_3d_french.test.cjs": "0a06942d5787b67ba8c7108622be53138abaa3fe"
   }
 }
