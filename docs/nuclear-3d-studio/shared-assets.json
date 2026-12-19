@@ -1,7 +1,7 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "fa094d0de61fb5d79e1cde9d38f55ce200450151",
+  "canonical_source_commit": "7b5fb266c111146488a4bc496a983f5f62446534",
   "release": "OES49.15-linked-mass-edits",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "1d9ff4acc28258ae7fc841da46cc6103e712f31c",
@@ -26,7 +26,7 @@
     "tests/nuclear_3d_weighted.test.cjs": "74ef317a90a3182f3f40e92db1cb05885fefabe1",
     "tests/nuclear_3d_comparison.test.cjs": "3385692cea2d419c8dc3a3dcb0818c741303d36a",
     "tests/chart_coordinate_gate.test.cjs": "71e2effce141de9eb0d7cdb34b49bf08025d7542",
-    "tests/chart_controls.test.cjs": "e23aab00305f3c1280f9f2e712e878167357f157",
+    "tests/chart_controls.test.cjs": "838358cf2e4c05525918218190b98583eb2039d5",
     "tests/chart_source_provenance.test.cjs": "a1885c850c1c236f0783ddcc9ed1d0b67dfc2738",
     "tests/chain_extent.test.cjs": "687b7f0ed14fa3f3153ab2baa0d64925f103d177",
     "tests/chart_evaluation.test.cjs": "f306457c842f03af2925fd9aaccc54551fa1600f",
@@ -306,7 +306,7 @@
     "tools/data/ame2026/rct1_1.mas26": "143b2147ed0e0127a3e434fe81afb7d2d25a69ba",
     "tools/data/ame2026/rct2_1.mas26": "6ebe46ced76519f84d650cf7049ea0d65b2bab7f",
     "tools/data/ame2026/nubase_1.mas26": "1d428d6b306416767e52673017e7361b21b65adb",
-    "tests/shell_workspace.test.cjs": "ed31b0c7b75baa8f3dd5880c1faa5229996f439d",
+    "tests/shell_workspace.test.cjs": "af405d565a6ddce57c6e198e3689685c69ae2ed0",
     "tests/shell_workspace_browser_fixture.py": "2de49abf53bfbc8ae0696e0b460d87e51f4bdc2b",
     "docs/nuclear-3d-studio/R140_CON_SHELL_WORKSPACE_20261217_EN_ZH.md": "c6e74dac73717be0e029644490a4a17b4416a65a",
     "static/data/examples/shell-workspace/README.txt": "95a34e16219d12a8b23c9281cd4e6e975e79fa71",
