@@ -440,7 +440,7 @@
   function examplePicker(doc,apply,views=['chain','2d','3d'],filter=()=>true){
     const box=doc.createElement('details');box.className='oes-manuscript-examples';
     const title=doc.createElement('summary');title.textContent=manuscriptTitle;box.append(title);
-    const select=doc.createElement('select');select.setAttribute('aria-label',manuscriptTitle);select.style.maxWidth='100%';
+    const select=doc.createElement('select');select.setAttribute('aria-label',manuscriptTitle);select.style.cssText='max-width:100%;min-height:2.25em;height:auto;padding-block:.3em;line-height:1.4;font-family:system-ui,sans-serif;font-size:1rem;appearance:none;padding-inline:.5em 1.8em;border:1px solid #8799a5;border-radius:.4em;background-color:Canvas;color:CanvasText;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-size:5px 5px;background-position:calc(100% - 14px) center,calc(100% - 9px) center;background-repeat:no-repeat;margin-top:.5rem';
     select.add(new Option(copy[1],''));
     for(const r of manuscriptExamples.filter(filter))select.add(new Option(exampleLabel(r),r.id));
     const note=doc.createElement('p');note.setAttribute('role','status');

@@ -2821,6 +2821,10 @@
       await root.zgApplyManuscriptExample(r,view);
     }
   });
+  // Some host themes collapse native select controls below the text height.
+  for(const menu of root.querySelectorAll('select:not([multiple])')){
+    if(menu.size<=1)menu.style.cssText+=';height:auto;min-height:2.25em;padding-block:.3em;line-height:1.4;font-family:system-ui,sans-serif;font-size:1rem;appearance:none;padding-inline:.5em 1.8em;border:1px solid #8799a5;border-radius:.4em;background-color:Canvas;color:CanvasText;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-size:5px 5px;background-position:calc(100% - 14px) center,calc(100% - 9px) center;background-repeat:no-repeat';
+  }
   const chainHeading=Array.from(root.children).find(el=>el.tagName==='H3'&&el.compareDocumentPosition(pq)&4);
   (chainHeading||pq.closest('.nc-bar')).before(paperPicker);
   paperPicker.style.cssText='margin:1rem 0;padding:.75rem;border:1px solid #8799a566;border-radius:.5rem';
