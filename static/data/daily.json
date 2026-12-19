@@ -261,6 +261,81 @@
       "verification_status": "feed-collected"
     },
     {
+      "date": "2026-12-19",
+      "type": "news",
+      "title": "Protein self-assembly offers clues to how neurons build their synapses",
+      "summary": "Every thought, memory and movement depends on billions of neurons exchanging signals with each other. For this communication to happen reliably, neurons must build specialized junctions called synapses, where chemical messages are transmitted from one cell to the next.",
+      "url": "https://phys.org/news/2026-12-protein-clues-neurons-synapses.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-19",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "news",
+      "title": "First images from Roman telescope foretell bright future",
+      "summary": "The first images from NASA's new flagship observatory, the Nancy Grace Roman Space Telescope, demonstrate how productive the telescope is going to be, according to a Cornell researcher who is leading part of the project.",
+      "url": "https://phys.org/news/2026-12-images-roman-telescope-bright-future.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-19",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "news",
+      "title": "New optics sharpen a ground-based telescope's view by countering atmospheric blur",
+      "summary": "Observing the night sky from the ground is like looking at an object at the bottom of a swimming pool: its image becomes blurred due to the turbulence of the water. In the same way, images of celestial bodies lose their sharpness when their light passes through Earth's…",
+      "url": "https://phys.org/news/2026-12-optics-sharpen-ground-based-telescope.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-19",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "news",
+      "title": "Two-tesla field shifts exciton energies by a record amount in a layered semiconductor",
+      "summary": "A team from the Faculty of Physics at the University of Warsaw, in collaboration with scientists from Wrocław University of Science and Technology and from research centers in Münster, Prague and Grenoble, has observed a remarkably strong effect of a magnetic field on excitons…",
+      "url": "https://phys.org/news/2026-12-tesla-field-shifts-exciton-energies.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-19",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-19",
+      "type": "news",
+      "title": "Physicists discover a new way to control nuclear spins in silicon",
+      "summary": "Researchers at the University of Rochester have found a new way to make qubits—the building blocks of quantum computers—work more reliably. The approach uses moving electrons to get thousands of tiny atomic magnets inside a silicon chip to line up and spin together, rather than…",
+      "url": "https://phys.org/news/2026-12-physicists-nuclear-silicon.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-18",
+      "collected_at": "2026-12-19",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-12-18",
       "type": "news",
       "title": "The Heaviest Gold Nuclei Are Tightly Bound",
@@ -15606,7 +15681,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-19T06:54:05+00:00",
+    "checked_at": "2026-12-19T23:45:30+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
