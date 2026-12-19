@@ -1720,13 +1720,20 @@
     if(validEdges(saved?.Z)&&validEdges(saved?.N))Object.assign(shells,{Z:saved.Z,N:saved.N});
   }catch{}
   const shellLabel=k=>valenceDefs[k][0]+' ['+(k.startsWith('val_p_')?shells.Z.join(','):k.startsWith('val_n_')?shells.N.join(','):'Z '+shells.Z.join(',')+' / N '+shells.N.join(','))+']';
+  const valenceWords=({
+    zh:['价核子数 · 闭壳为 0 · 等距时取粒子','最近壳边界','粒子','空穴','带符号（粒子为正，空穴为负）'],
+    fi:['Valenssi · suljettu kuori = 0 · tasatilanteessa hiukkaset','lähin kuoriraja','hiukkaset','aukot','etumerkillinen (+/−)'],
+    de:['Valenz · Schalenabschluss = 0 · bei Gleichstand Teilchen','nächste Schalengrenze','Teilchen','Löcher','mit Vorzeichen (+/−)'],
+    fr:['Valence · couche fermée = 0 · à égalité, particules','limite la plus proche','particules','trous','avec signe (+/−)'],
+    ja:['価核子数 · 閉殻 = 0 · 等距離の場合は粒子','最寄りの殻境界','粒子','空孔','符号付き（粒子＋、空孔−）']
+  })[precisionLanguage];
   for (const [axis,symbol,limit] of [[0,'Nₚ',82],[1,'Nₙ',126]]) {
     
     for(const [kind,label] of Object.entries({
       near:'nearest', particle:'particles', hole:'holes', signed:'signed (+p/−h)'
     })){
       const key='val_'+(axis?'n':'p')+'_'+kind;
-      valenceDefs[key]=[symbol+' · '+label,r=>{const edges=[0,...shells[axis?'N':'Z']];
+      valenceDefs[key]=[symbol+' · '+(valenceWords?.[{near:1,particle:2,hole:3,signed:4}[kind]]||label),r=>{const edges=[0,...shells[axis?'N':'Z']];
         const x=r[axis];
         if(!Number.isInteger(x)||x<0)return null;
         const upper=edges.find(y=>y>=x);
@@ -1875,7 +1882,7 @@
   window.ZGShells={shells,panel:shellPanel,count:(k,r)=>valenceDefs[k]?.[1]([r.Z,r.N]),label:shellLabel,validate:shellCodec.policy,parse:shellCodec.parse,serialize:shellCodec.serialize,apply:applyShellPolicy,snapshot:()=>shellCodec.policy(shells)};
   pq.innerHTML = window.ZGMassQuantityMenu.html(Object.fromEntries(Object.entries(PQ).map(([k,v])=>[k,v[0]])),T);
   const groupValence=document.createElement('optgroup');
-  groupValence.label='Valence · closed = 0 · ties → particles';
+  groupValence.label=valenceWords?.[0]||'Valence · closed = 0 · ties → particles';
   for(const [key,[label]] of Object.entries(valenceDefs)){
     pq.querySelector('option[value="'+key+'"]')?.remove();
     groupValence.append(new Option(shellLabel(key),key));shellX.add(new Option(label,key));
@@ -2781,30 +2788,22 @@
   for(const el of [sel,pq])for(const opt of el.options){
     const f=extraFilters[opt.value];if(f)opt.title=f.formula+(f.explanation?' · '+f.explanation:'');
   }
-  const oesGuide=window.ZGMassSurface.chooseGuide();
-  if(oesGuide){
-    const list=oesGuide.querySelector('div');
-    for(const group of window.ZGMassSurface.otherChainGroups(pq)){
-      const block=document.createElement('details'),head=document.createElement('summary');head.textContent=group.label;block.append(head);
-      for(const opt of group.options){
-        const line=quantityHelp(opt.key);if(!line)continue;
-        const entry=document.createElement('details'),title=document.createElement('summary'),body=document.createElement('p');
-        entry.dataset.filterGuide=opt.key;title.textContent=opt.label;body.textContent=line;entry.append(title,body);block.append(entry);
-      }
-      if(block.children.length>1)list.append(block);
-    }
-    oesHint.after(oesGuide);
-  }
   const chainHint=document.createElement('p');chainHint.className='zg-small';chainHint.dataset.chainExplanation='';chainHint.setAttribute('role','status');
   (pq.closest('label')||pq).after(chainHint);
   function refreshExplanation(){chainHint.textContent=window.ZGMassSurface.paper[pq.value]?'':quantityHelp(pq.value);chainHint.hidden=!chainHint.textContent;}
   pq.addEventListener('change',refreshExplanation);refreshExplanation();
+  const exampleErrors=({
+    fi:['Valitse ensin AME2026.','Poista yhteinen N/Z-rajaus käytöstä.','Esimerkin ydintä ei löydy.','3D-työtila ei ole käytettävissä.','3D-työtila ei ole vielä valmis.'],
+    de:['Zuerst AME2026 wählen.','Gemeinsame N/Z-Auswahl deaktivieren.','Ausgangskern fehlt.','3D-Studio nicht verfügbar.','3D-Studio noch nicht bereit.'],
+    fr:['Choisissez d’abord AME2026.','Désactivez la sélection N/Z commune.','Noyau de référence indisponible.','Studio 3D indisponible.','Le studio 3D se charge encore.'],
+    ja:['先に AME2026 を選択してください。','共通の N/Z 制限を解除してください。','基準核種がありません。','3Dスタジオを利用できません。','3Dスタジオを読み込み中です。']
+  })[precisionLanguage];
   const paperPicker=window.ZGMassSurface.examplePicker(document,async(r,view)=>{
-    if(!chartReady||evaluationYear!=='2026')throw Error(precisionLanguage==='zh'?'请先选择 AME2026。':'Select AME2026 first.');
-    if(root.zgGetCoordinateGate?.()?.enabled)throw Error(precisionLanguage==='zh'?'请先关闭共享 N/Z 范围筛选。':'Disable the shared N/Z gate first.');
-    const anchor=M.get(key(r.z,r.n));if(!anchor)throw Error(precisionLanguage==='zh'?'示例中心核素不可用。':'Example anchor unavailable.');
+    if(!chartReady||evaluationYear!=='2026')throw Error(exampleErrors?.[0]||(precisionLanguage==='zh'?'请先选择 AME2026。':'Select AME2026 first.'));
+    if(root.zgGetCoordinateGate?.()?.enabled)throw Error(exampleErrors?.[1]||(precisionLanguage==='zh'?'请先关闭共享 N/Z 范围筛选。':'Disable the shared N/Z gate first.'));
+    const anchor=M.get(key(r.z,r.n));if(!anchor)throw Error(exampleErrors?.[2]||(precisionLanguage==='zh'?'示例中心核素不可用。':'Example anchor unavailable.'));
     if(view==='chain'){
-      pq.value=r.q;pchain.value=r.axis==='N'?'Z':'N';shellX.value='';
+      pq.value=r.q;refreshExplanation();pchain.value=r.axis==='N'?'Z':'N';shellX.value='';
       root.querySelector('[data-series=ame]').checked=true;
       chainInput('err').checked=true;chainInput('exp-filter').value='measured';chainInput('max-sigma').value='';
       chainInput('range').checked=true;root.querySelector('.nc-prange-in').hidden=false;
@@ -2814,15 +2813,18 @@
       chainInput('xscale').value='data';chainInput('yscale').value='all';plotChain(anchor);
       pc.scrollIntoView({block:'center'});
     }else{
-      const studio=root.querySelector('[data-nc-studio]');if(!studio)throw Error(precisionLanguage==='zh'?'三维工作台不可用。':'Studio unavailable.');
+      const studio=root.querySelector('[data-nc-studio]');if(!studio)throw Error(exampleErrors?.[3]||(precisionLanguage==='zh'?'三维工作台不可用。':'Studio unavailable.'));
       studio.open=true;studio.scrollIntoView({block:'start'});
       // Lazy Studio mount; transfer only an explicit click, never auto-load on navigation.
       for(let i=0;i<160&&(!root.zgApplyManuscriptExample||!['ready','empty'].includes(studio.dataset.studioState));i++)await new Promise(ok=>setTimeout(ok,50));
-      if(!root.zgApplyManuscriptExample)throw Error(precisionLanguage==='zh'?'三维工作台尚未就绪。':'Studio not ready.');
+      if(!root.zgApplyManuscriptExample)throw Error(exampleErrors?.[4]||(precisionLanguage==='zh'?'三维工作台尚未就绪。':'Studio not ready.'));
       await root.zgApplyManuscriptExample(r,view);
     }
   });
-  oesHint.after(paperPicker);
+  const chainHeading=Array.from(root.children).find(el=>el.tagName==='H3'&&el.compareDocumentPosition(pq)&4);
+  (chainHeading||pq.closest('.nc-bar')).before(paperPicker);
+  paperPicker.style.cssText='margin:1rem 0;padding:.75rem;border:1px solid #8799a566;border-radius:.5rem';
+  paperPicker.firstChild.style.cssText='font-weight:600;cursor:pointer';
   const covWrap=document.createElement('label');
   const covInput=document.createElement('input');
   covInput.type='checkbox';covInput.disabled=true;covInput.name='nc-amdc-covariance';
@@ -2844,7 +2846,7 @@
   oesLab.href=new URL('../oes/?lang='+precisionLanguage,new URL(root.dataset.ame,document.baseURI)).href;
   oesLab.textContent='OES · AME2026 · σ / CSV / SVG';
   oesLab.target='_blank';oesLab.rel='noopener';
-  window.ZGMassSurface.chainPanel(pc,pq,oesLab.href,()=>pin);
+  window.ZGMassSurface.chainPanel(pc,pq,oesLab.href,()=>pin,quantityHelp);
   sel.value=mode;showOES(mode);
   function changeColourMode() {
     if(manualRange)rangeByQuantity.set(mode,{...manualRange});

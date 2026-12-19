@@ -89,7 +89,8 @@
     const chosen=new URLSearchParams(host.location?.search||'').get('lang');
     if(['zh','en','fi','de','fr','ja'].includes(chosen))host.document.documentElement.lang=chosen;
   }
-  const pageLanguage=(host.document?.documentElement?.lang||'en').toLowerCase().split('-')[0];
+  const locale=(host.document?.documentElement?.lang||'en').toLowerCase().split('-')[0];
+  const pageLanguage=['en','fi','de','fr','ja','zh'].includes(locale)?locale:'en';
   // The legacy JYU HTML may carry localized chart labels before its lang attribute is corrected.
   const chartRoot=host.document?.querySelector?.('[data-nuclide-chart]');
   let language=pageLanguage;
@@ -143,7 +144,7 @@
     return '<details class="oes-all"><summary>'+words[4]+' · keV</summary><div style="max-height:48vh;overflow:auto;overflow-wrap:anywhere;white-space:normal;text-align:left">'+group(true)+group(false)+'</div></details>';
   }
   // Derive the secondary chain menu from the actual select, never from a second
-  // list of physics quantities. OES keeps its own dedicated neutron/proton panel.
+  // list of physics quantities. Retained for clients requesting non-OES entries.
   function otherChainGroups(quantity){
     const groups=new Map(),seen=new Set();
     for(const opt of Array.from(quantity.options||[])){
@@ -156,67 +157,77 @@
     }
     return [...groups].map(([label,options])=>({label,options}));
   }
-  function chainPanel(canvas,quantity,calculator,anchor){
+  function chainPanel(canvas,quantity,calculator,anchor,help){
     const doc=host.document;
     if(!canvas?.after||!doc?.createTextNode)return;
-    const box=doc.createElement('details'),head=doc.createElement('summary');
-    box.className='oes-chain';
-    box.style.cssText='padding:.65rem;margin:.5rem 0;border:1px solid #8799a566;border-radius:.5rem;max-width:100%;overflow-wrap:anywhere';
-    head.textContent='OES · '+words[4];head.style.cursor='pointer';box.append(head);
-    const buttons=new Map();
-    for(const axis of ['N','Z']){
-      const title=doc.createElement('strong'),grid=doc.createElement('div');
-      title.textContent=words[axis==='N'?2:3];
-      grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.3rem;margin:.4rem 0';
-      for(const [key,f] of Object.entries(paper)){
-        if(f.axis!==axis)continue;
-        const btn=doc.createElement('button');
-        btn.type='button';btn.dataset.oes=key;
-        btn.style.cssText='text-align:left;white-space:normal;height:auto;padding:.45em;line-height:1.35';
-        btn.textContent=f.label;btn.title=f.formula;
-        btn.onclick=()=>{quantity.value=key;quantity.dispatchEvent(new Event('change',{bubbles:true}));sync()};
-        buttons.set(key,btn);grid.append(btn);
+    const box=chooseGuide(),list=box.querySelector('div');
+    box.classList.add('oes-chain','chain-quantity-catalogue');
+    box.style.cssText+=';margin:.6rem 0;padding:.6rem;border:1px solid #8799a566;border-radius:.5rem';
+    const old=new Map(Object.keys(paper).map((k,i)=>[k,list.children[i+1]]));
+    const search=doc.createElement('input'),status=doc.createElement('output');
+    search.type='search';search.placeholder=copy[8];search.setAttribute('aria-label',copy[8]);
+    search.style.cssText='max-width:100%;width:24em;padding:.35rem';
+    status.style.marginInlineStart='.6rem';
+    const intro=list.firstChild;intro.textContent=copy[7];
+    list.replaceChildren();box.insertBefore(intro,list);box.insertBefore(search,list);box.insertBefore(status,list);
+    const entries=[],groups=new Map();
+    for(const opt of quantity.options){
+      if(!opt.value)continue;
+      const key=opt.value,group=opt.parentElement.label||'';
+      if(!groups.has(group)){
+        const heading=doc.createElement('h4');heading.textContent=group;
+        heading.style.cssText='margin:.8rem 0 .25rem;border-bottom:1px solid #8799a566';
+        groups.set(group,heading);list.append(heading);
       }
-      box.append(title,grid);
-    }
-    const other=doc.createElement('details'),otherHead=doc.createElement('summary');
-    other.className='chain-quantity-catalogue';other.style.cssText=box.style.cssText;
-    const groups=otherChainGroups(quantity),count=groups.reduce((n,g)=>n+g.options.length,0);
-    const heading={en:'All other chain quantities',zh:'其他全部核素链物理量',fi:'Kaikki muut ketjusuureet',de:'Alle weiteren Kettengrößen',ja:'その他すべての核種鎖物理量',fr:'Toutes les autres grandeurs de chaîne'};
-    otherHead.textContent=(heading[language]||heading.en)+' · '+count;
-    other.append(otherHead);
-    for(const g of groups){
-      const section=doc.createElement('details'),title=doc.createElement('summary'),grid=doc.createElement('div');
-      title.textContent=g.label+' · '+g.options.length;section.append(title);
-      grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.3rem;margin:.4rem 0';
-      for(const opt of g.options){
-        const btn=doc.createElement('button');btn.type='button';btn.dataset.chainQuantity=opt.key;
-        btn.textContent=opt.label;btn.title=opt.title;btn.disabled=opt.disabled;
-        btn.style.cssText='text-align:left;white-space:normal;height:auto;padding:.45em;line-height:1.35';
-        btn.onclick=()=>{quantity.value=opt.key;quantity.dispatchEvent(new Event('change',{bubbles:true}));sync()};
-        buttons.set(opt.key,btn);grid.append(btn);
+      const item=old.get(key)||doc.createElement('details');
+      if(!old.has(key)){
+        item.dataset.filterGuide=key;
+        const body=doc.createElement('div'),line=doc.createElement('p');
+        line.textContent=help(key);body.append(line);item.append(doc.createElement('summary'),body);
       }
-      section.append(grid);other.append(section);
+      const title=item.firstChild;title.textContent=opt.textContent;title.style.cursor='pointer';
+      const btn=doc.createElement('button');btn.type='button';
+      btn.dataset[old.has(key)?'oes':'chainQuantity']=key;
+      btn.textContent=copy[2]+' · '+opt.textContent;
+      btn.style.cssText='max-width:100%;white-space:normal;height:auto';
+      btn.onclick=()=>{
+        if(opt.disabled||opt.parentElement.disabled)return;
+        quantity.value=key;quantity.dispatchEvent(new Event('change',{bubbles:true}));
+        sync();box.open=false;quantity.focus();
+      };
+      item.append(btn);list.append(item);
+      entries.push({item,opt,btn,group,title});
     }
-    const note=doc.createElement('p'),link=doc.createElement('a');
-    note.style.whiteSpace='pre-line';note.setAttribute('aria-live','polite');
-    link.textContent='OES · AME2026 · σ / CSV / SVG / PNG / PDF ↗';link.target='_blank';link.rel='noopener';
     function sync(){
-      const f=paper[quantity.value];
-      for(const [key,b] of buttons){
-        const selected=key===quantity.value;
-        b.setAttribute('aria-pressed',String(selected));b.style.outline=selected?'2px solid currentColor':'';
+      const term=search.value.trim().toLowerCase(),visible=new Set();
+      let count=0;
+      for(const {item,opt,btn,group,title} of entries){
+        btn.disabled=opt.disabled||!!opt.parentElement.disabled;
+        const active=opt.value===quantity.value;
+        title.style.fontWeight=active?'bold':'normal';btn.setAttribute('aria-pressed',String(active));
+        item.hidden=!(group+' '+item.textContent+' '+opt.value).toLowerCase().includes(term);
+        if(!item.hidden){visible.add(group);count++}
       }
-      note.textContent=f?[f.formula,f.explanation,f.inputs].join('\n'):words[15];
-      const url=new URL(calculator,doc.baseURI);
+      for(const [name,h] of groups)h.hidden=!visible.has(name);
+      link.hidden=!paper[quantity.value];
+      status.textContent=count+' / '+entries.length;
+    }
+    const link=doc.createElement('a');
+    function updateLink(){
+      const url=new URL(calculator,doc.baseURI),r=anchor();
       url.searchParams.set('lang',language);
-      if(f)url.searchParams.set('filter',quantity.value);
-      const r=anchor();
+      if(paper[quantity.value])url.searchParams.set('filter',quantity.value);
       if(r){url.searchParams.set('z',r[0]);url.searchParams.set('n',r[1])}
       link.href=url.href;
     }
-    box.append(note,link);canvas.after(box,other);link.onclick=sync;
-    box.addEventListener('toggle',sync);other.addEventListener('toggle',sync);quantity.addEventListener('change',sync);sync();
+    link.onclick=updateLink;updateLink();
+    link.textContent='OES · '+copy[5]+' ↗';
+    quantity.addEventListener('change',updateLink);
+    link.target='_blank';link.rel='noopener';
+    box.append(link);link.hidden=!paper[quantity.value];
+    search.oninput=()=>{sync();list.scrollTop=0};
+    (quantity.closest('.nc-bar')||canvas).before(box);
+    box.addEventListener('toggle',sync);quantity.addEventListener('change',sync);sync();
   }
   function chooseGuide(){
     const doc=host.document;
@@ -416,19 +427,26 @@
   recipe('parity','Parity-resolved OES increments','按奇偶性区分的交错增量','oes_ro_n',50,70,8,105,8,165);
   recipe('pn','Transverse contrast and proton–neutron differences','跨链对比量与质子–中子差分','oes_cd_n',39,41,8,105,8,165);
   Object.freeze(manuscriptExamples);
-  const manuscriptTitle=language==='zh'?'论文绘图示例（AME2026）':'Manuscript examples (AME2026)';
-  const exampleLabel=r=>language==='zh'?r.zh:r.en;
+  const copy=({
+    en:['Examples for OES (AME2026)','Choose an example…','Chain plot','2D map','3D scatter','Calculator','Compare odd–even staggering with separation energies and shell gaps. These examples use non-extrapolated AME2026 inputs. New measurements require a separate import.','Choose a quantity by category. Open an entry to read its definition, then select it for the chain plot. ME denotes atomic mass excess in keV.','Search by quantity, symbol or category','Check the plotted points and data source.','Unable to plot'],
+    zh:['OES 示例（AME2026）','选择示例…','核素链图','二维核素图','三维散点图','计算器','将奇偶交错与分离能及壳隙进行比较。示例使用 AME2026 非外推数据。新测量值需另行导入。','按类别查找物理量，展开条目查看定义，再选用于核素链图。ME 表示原子质量过剩，单位为 keV。','搜索物理量、符号或类别','请核对图中数据点及来源。','无法绘图'],
+    de:['Beispiele für OES (AME2026)','Beispiel wählen…','Kettendiagramm','2D-Karte','3D-Streudiagramm','Rechner','Vergleichen Sie den Gerade-Ungerade-Effekt mit Separationsenergien und Schalenlücken. Die Beispiele verwenden nicht extrapolierte AME2026-Werte. Neue Messwerte separat importieren.','Öffnen Sie einen Eintrag, lesen Sie die Definition und wählen Sie die Größe für das Kettendiagramm. ME bezeichnet den atomaren Massenexzess in keV.','Größe, Symbol oder Kategorie suchen','Datenpunkte und Quelle prüfen.','Darstellung fehlgeschlagen'],
+    fi:['OES-esimerkkejä (AME2026)','Valitse esimerkki…','Ketjukuvaaja','2D-kartta','3D-pistekaavio','Laskin','Vertaa parillisuusvaihtelua irrotusenergioihin ja kuoriaukkoihin. Esimerkeissä käytetään ekstrapoloimattomia AME2026-arvoja. Tuo uudet mittaukset erikseen.','Avaa suureen määritelmä ja valitse suure ketjukuvaajaan. ME on atomin massaylijäämä yksikössä keV.','Hae suuretta, symbolia tai luokkaa','Tarkista pisteet ja tietolähde.','Piirtäminen epäonnistui'],
+    fr:['Exemples pour l’OES (AME2026)','Choisir un exemple…','Courbe de chaîne','Carte 2D','Nuage 3D','Calculateur','Comparez l’effet pair-impair aux énergies de séparation et aux écarts de couche. Les exemples utilisent les valeurs non extrapolées d’AME2026. Importez séparément les nouvelles mesures.','Ouvrez une entrée pour lire sa définition et choisir la grandeur à tracer. ME désigne l’excès de masse atomique en keV.','Rechercher une grandeur, un symbole ou une catégorie','Vérifiez les points et la source.','Tracé impossible'],
+    ja:['OES の例（AME2026）','例を選択…','核種鎖グラフ','2次元核図表','3次元散布図','計算機','奇偶効果と分離エネルギーや殻ギャップを比較します。例には AME2026 の外挿値を除いたデータを使用します。新しい測定値は別途読み込んでください。','項目を開いて定義を確認し、核種鎖に表示する物理量を選びます。ME は原子の質量超過（keV）です。','物理量、記号、分類を検索','表示点とデータ源を確認してください。','描画できません']
+  })[language]||[];
+  const manuscriptTitle=copy[0];
+  const exampleLabel=r=>r[language]||(/^(ca|ni|zr|sn|gd|pb)-/.test(r.id)&&r.en.includes(' · ')?r.en:((paper[r.q]?.symbol||({s2n:'S₂ₙ',d2n:'δ₂ₙ',d3n:'Δ³ₙ'})[r.q])+' · Z='+r.Z.join('–')+' · N='+r.N.join('–')+' · (Z,N)=('+r.z+','+r.n+')'));
   function examplePicker(doc,apply,views=['chain','2d','3d'],filter=()=>true){
     const box=doc.createElement('details');box.className='oes-manuscript-examples';
     const title=doc.createElement('summary');title.textContent=manuscriptTitle;box.append(title);
     const select=doc.createElement('select');select.setAttribute('aria-label',manuscriptTitle);select.style.maxWidth='100%';
-    select.add(new Option(language==='zh'?'选择示例…':'Choose example…',''));
+    select.add(new Option(copy[1],''));
     for(const r of manuscriptExamples.filter(filter))select.add(new Option(exampleLabel(r),r.id));
     const note=doc.createElement('p');note.setAttribute('role','status');
-    note.textContent=language==='zh'?'使用 AME2026 非外推输入重新计算。近期质量示例仅展示评价值，不自动替换新测量；统计结果并非原论文图的逐点复制。':'Recalculate with non-extrapolated AME2026 inputs. Recent-mass examples show evaluated values, not automatic substitutions; statistical panels are not exact manuscript reproductions.';
-    box.append(select, note);
-    const labels={chain:['Chain','核素链'],'2d':['2D map','二维核素图'],'3d':['3D scatter','三维散点图'],calculator:['Calculator','计算器']};
-    for(const view of views){const b=doc.createElement('button');b.type='button';b.textContent=labels[view][language==='zh'?1:0];b.disabled=true;select.addEventListener('change',()=>b.disabled=!select.value);b.onclick=async()=>{const r=manuscriptExamples.find(x=>x.id===select.value);if(!r)return;b.disabled=true;try{await apply(r,view);note.textContent=exampleLabel(r)+' · '+(language==='zh'?'已请求绘图，请核对图中有效点数及数据来源。':'Plot requested; check the visible count and source.');}catch(e){note.textContent=(language==='zh'?'未应用：':'Not applied: ')+e.message;}finally{b.disabled=!select.value;}};box.append(b,' ');}
+    note.textContent=copy[6];box.append(select,note);
+    const labels={chain:2,'2d':3,'3d':4,calculator:5};
+    for(const view of views){const b=doc.createElement('button');b.type='button';b.textContent=copy[labels[view]];b.disabled=true;select.addEventListener('change',()=>b.disabled=!select.value);b.onclick=async()=>{const r=manuscriptExamples.find(x=>x.id===select.value);if(!r)return;b.disabled=true;try{await apply(r,view);note.textContent=exampleLabel(r)+' · '+copy[9];}catch(e){note.textContent=copy[10]+' · '+e.message;}finally{b.disabled=!select.value;}};box.append(b,' ');}
     return box;
   }
   const api={otherChainGroups,formatDisplay,manuscriptExamples,manuscriptTitle,exampleLabel,examplePicker,chainPanel,words,popup,chooseGuide,paper,evaluatePaper,create,quantities,changes,dripBoundary,filters};
