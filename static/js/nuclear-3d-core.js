@@ -660,7 +660,11 @@ function colourMapping(values,options={},fallbackDomain=null){
    const a=Math.max(Math.abs(domain[0]),Math.abs(domain[1]),1e-300);domain=[-a,a];
  }
  const outward=options.roundOut===true&&lo===null&&method!=='manual';
- if(outward)domain=outwardDomain(domain,method==='equal'?count:method==='zero'?2*count:1);
+ if(outward){
+   // Round the two data extrema independently. Class count controls
+   // interior breaks only and must never expand a signed range to ±max.
+   domain=outwardDomain(domain,method==='zero'?2*count:1);
+ }
  if(method==='equal'||method==='zero'){
    edges=Array.from({length:count-1},(_,i)=>domain[0]+(domain[1]-domain[0])*(i+1)/count);
  }else if(method==='quantile'&&data.length>1){

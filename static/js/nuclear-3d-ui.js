@@ -565,7 +565,7 @@ for(const {z,label} of Object.values(W.liveCurvature||{})){
   await changeSource(true,false);
   if(values()!=='ame'||!dataset?.columns.some(c=>c.key===z))return;
   clearFilters();resetColourConfig();
-  for(const [k,val] of Object.entries({x:'N',y:'Z',z,colour:'',xscale:'linear',yscale:'linear',zscale:'linear',mode:'heat-value',plane:'xy',binMode:'unit',equalNuclear:true,palette:'coolwarm',classMethod:'zero'}))set(k,val);
+  for(const [k,val] of Object.entries({x:'N',y:'Z',z,colour:'',xscale:'linear',yscale:'linear',zscale:'linear',mode:'heat-value',plane:'xy',binMode:'unit',equalNuclear:true,palette:'coolwarm'}))set(k,val);
   applyColourConfig(false);syncModeControls();await refresh();
  });
 }
@@ -1351,7 +1351,7 @@ select('palette',words('Colour palette','颜色方案'),Object.keys(C.palettes).
    ['quantile',WL('Auto · quantiles','自动 · 分位数','Automaattinen · kvantiilit','Automatisch · Quantile','自動 · 分位点','Auto · quantiles')]
  ])button('auto-scale-'+method,label,colourControls,()=>{
    set('classMethod',method);set('classMin','');set('classMax','');
-   set('classRoundOut',false);set('classCount',9);applyColourConfig();
+   set('classRoundOut',method==='continuous');set('classCount',9);applyColourConfig();
  });
  button('apply-colour-map',words('Apply colour mapping','应用色标映射'),colourControls,()=>applyColourConfig());
  button('reset-colour-map',words('Reset colour mapping','重置色标'),colourControls,()=>{resetColourConfig();scheduleRender();});

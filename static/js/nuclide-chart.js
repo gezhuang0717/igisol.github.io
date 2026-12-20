@@ -450,11 +450,11 @@
     if(liveScale==='robust'&&sample.length>=50){
       const cut=window.ZGChartUserData.robustRange(sample);
       if(cut&&cut[0]<cut[1])[lo,hi]=cut;
-      if(m.div){const a=Math.max(Math.abs(lo),Math.abs(hi));lo=-a;hi=a;}
+
     }
     if (hi === lo) { lo -= 0.5; hi += 0.5; }
     if(m.precision)lo=Math.max(0,lo);
-    if(!liveScale&&m.user&&m.div){const a=Math.max(Math.abs(lo),Math.abs(hi),1e-12);lo=-a;hi=a;}
+
     const b = { lo, hi }; if(liveScale){b.total=sample.length;b.clipped=sample.filter(x=>x<lo||x>hi).length;} autoCache.set(id, b); return b;
   }
   const bounds = m => manualRange || ((liveScale||!m.staticRange) && m.v && autoBounds(m)) || { lo: m.lo, hi: m.hi };
@@ -1096,7 +1096,7 @@
     if(m.precision&&officialPrecision())edges=CL.parseEdges(classText);
     else if (classMethod === "manual") { edges = CL.parseEdges(classText); if (m.rng) edges = edges.filter(e => e > 0).map(Math.log10); }
     else if (classMethod === "quantile") edges = CL.quantileEdges(allRows().filter(pass).map(r => m.v(r)).filter(Number.isFinite), classN);
-    else edges = CL.equalEdges(bd.lo, bd.hi, classN, !!m.div);
+    else edges = CL.equalEdges(bd.lo, bd.hi, classN, false);
     if (edges.length) classState = { mode, edges, centres: CL.classCentres(edges, bd.lo, bd.hi) };
   }
   function legendItems(items) {
@@ -2953,7 +2953,7 @@
         const preset=root.querySelector("[name=nc-precision-preset]");if(preset)preset.disabled=!m.precision;
         cOn.disabled = off; cN.disabled = !on || manual || official; cM.disabled = !on; cE.hidden = !manual&&!official; cE.disabled = !on || (!manual&&!official); cS.disabled = !on || !!m.div || official;
         if(official)cN.value=String(classN);
-        note.textContent = off ? T.cl_off_mode : official ? figureNote() : m.precision ? (T.precision_help||"Precision: σ in keV; extrapolated and unavailable values are separate.") : on && m.div && !manual && classMethod === "equal" ? fill(T.cl_note_zero, { n: classState ? classState.edges.length + 1 : "" }) : "";
+        note.textContent = off ? T.cl_off_mode : official ? figureNote() : m.precision ? (T.precision_help||"Precision: σ in keV; extrapolated and unavailable values are separate.") : "";
       };
       const checkManualEdges=()=>{
         if(!cOn.checked||!['manual','nubase26'].includes(cM.value)||cOn.disabled){
@@ -3089,7 +3089,7 @@
       const rr = full ? UD.range(vals) : UD.robustRange(vals); if (!rr) { note.textContent = T.mine_empty || "no values"; return; }
       let [lo, hi] = rr; if (hi === lo) { lo -= 0.5; hi += 0.5; }
       if(m.precision)lo=Math.max(0,lo);
-      if (m.div && !full) { const a = Math.max(Math.abs(lo), Math.abs(hi)); lo = -a; hi = a; }
+
       disableClassesForRange();liveScale='';manualRange={lo,hi};rangeByQuantity.set(mode,{lo,hi});
       syncRange();redraw();syncClassControls();
     };
