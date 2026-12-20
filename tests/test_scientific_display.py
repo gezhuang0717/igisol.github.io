@@ -8,6 +8,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ScientificDisplayTests(unittest.TestCase):
+    def test_sn_landscape(self):
+        subprocess.run(["node", "tests/sn_landscape.cjs"], cwd=ROOT, check=True)
+
     def test_colour_domains(self):
         subprocess.run(["node", "tests/check_colour_limits.cjs"], cwd=ROOT, check=True)
 

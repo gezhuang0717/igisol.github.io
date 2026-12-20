@@ -95,7 +95,8 @@ function colourBarBands(meta,steps=48){
 function barCaption(meta){
  const m=meta.mapping;
  if(!m||m.method==='continuous')return meta.title;
- const labels=scaleLabels(m.edges,m.method==='manual'||meta.integer);
+ if(meta.integer&&m.method==='equal'&&m.domain[1]-m.domain[0]<=8)return meta.title;
+ const labels=scaleLabels(m.edges,m.method==='manual');
  const rounded=m.edges.some((v,i)=>Number(labels[i])!==v);
  const range=m.method==='equal'||m.method==='zero'?' · '+scaleLabels(m.domain).join(' – '):'';
  return meta.title+range+(m.boundary==='lower'?' · lower bound included':' · upper bound included')+(rounded?' (rounded)':'');
@@ -104,7 +105,15 @@ function colourBarTicks(meta,count=5){
  const map=meta.mapping;
  if(map&&map.method!=='continuous'){
   if(!map.edges.length)return [{raw:null,value:null,fraction:.5,label:'All finite values'}];
-  const labels=scaleLabels(map.edges,map.method==='manual'||meta.integer);
+  if(meta.integer&&map.method==='equal'&&map.domain[1]-map.domain[0]<=8){
+   const ticks=[];
+   for(let raw=Math.ceil(map.domain[0]);raw<=Math.floor(map.domain[1])&&Number.isSafeInteger(raw);raw++){
+    const i=C.classIndex(raw,map.edges,map.boundary);
+    if(!ticks.some(t=>t.index===i))ticks.push({raw,value:raw,index:i,fraction:(i+.5)/(map.edges.length+1),label:String(raw)});
+   }
+   if(ticks.length===Math.floor(map.domain[1])-Math.ceil(map.domain[0])+1&&ticks.length)return ticks;
+  }
+  const labels=scaleLabels(map.edges,map.method==='manual');
   return map.edges.map((raw,i)=>({raw,value:raw,fraction:(i+1)/(map.edges.length+1),label:labels[i]}));
  }
  const [lo,hi]=meta.domain,n=Math.max(2,Math.min(8,count)),a=meta.integer?Math.ceil(lo):lo,b=meta.integer?Math.floor(hi):hi;
@@ -114,7 +123,7 @@ function colourBarTicks(meta,count=5){
  const candidates=C.axisTicks(meta.domain,'linear',meta.integer,Math.min(10,n+3)).map(t=>make(t.raw));
  // Fill the widest remaining visual intervals with nice ticks, then exact
  // intermediate values when the nice-step algorithm produces too few.
- for(let i=1;i<n;i++){const raw=a+(b-a)*i/n;candidates.push(make(meta.integer?Math.round(raw):raw));}
+ if(!candidates.length)for(let i=1;i<n;i++){const raw=a+(b-a)*i/n;candidates.push(make(meta.integer?Math.round(raw):raw));}
  while(selected.length<n){
   const pool=candidates.filter(t=>!selected.some(s=>s.raw===t.raw||s.label===t.label)).map(t=>({t,gap:Math.min(...selected.map(s=>Math.abs(s.fraction-t.fraction)))})).sort((x,y)=>y.gap-x.gap);
   if(!pool.length||pool[0].gap<.10)break;selected.push(pool[0].t);
@@ -838,7 +847,7 @@ function compose(main,projections,width=960,height=560,opt={}){
  const flowMobile=layout.width<480&&opt.layout!=='free'&&ids.length>0&&!manualGeometry;let nextY=8;
  // Share only identical observable/statistic/unit, palette and colour mapping.
  // Numerical coincidence of two unrelated scales is not enough.
- const signature=(scene,spec)=>{const m=scene.colourBar;if(!m)return null;const mode=scene.mode,stat=mode==='hist3d'?scene.histMetric:mode.startsWith('heat-')?({'heat-value':'value','heat-weighted':'weightedMean','heat-mean':'mean','heat-median':'median','heat-min':'min','heat-max':'max','heat-std':'std','heat-sum':'sum'})[mode]||'count':'raw';const title=stat==='value'?m.title.replace(/^Single cell value /,''):m.title;return JSON.stringify([stat,title,m.domain,m.palette,m.integer,m.mapping||null]);};
+ const signature=(scene,spec)=>{const m=scene.colourBar;if(!m)return null;const mode=scene.mode,stat=mode==='hist3d'?scene.histMetric:mode.startsWith('heat-')?({'heat-value':'value','heat-weighted':'weightedMean','heat-mean':'mean','heat-median':'median','heat-min':'min','heat-max':'max','heat-std':'std','heat-sum':'sum'})[mode]||'count':'raw';const title=stat==='value'?m.title.replace(/^Single cell value /,''):m.title;const kind=stat==='raw'&&spec.opt.colourKey&&!spec.opt.colourColumnSelected&&spec.opt.colourKey===main.opt.colourKey&&main.opt.histMetric==='value'&&main.opt.mode==='hist3d'&&main.opt.histBase==='xy'&&spec.prep===main.prep?'value':stat;return JSON.stringify([kind,title,m.domain,m.palette,m.integer,m.mapping||null]);};
  const buildLayer=(spec,id)=>{
   const box=layout.boxes[id];if(!box)return null;
   const lw=Math.max(300,Math.round(box.w)),lh=Math.max(340,Math.round(flowMobile&&id==='main'?Math.min(box.h,Math.max(340,box.w*1.25)):box.h));let scene=build(spec.prep,spec.opt,lw,lh);

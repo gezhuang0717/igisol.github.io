@@ -2268,7 +2268,7 @@ function plotViewData(panel,view='main'){
 function styleOptions(panel,index,view='main'){
  const d=plotViewData(panel,view),{labels,units,scales,integerAxes}=d,mode=view==='main'?v('mode'):sideModeFor(view),plane=mode==='hist3d'?'3d':view==='main'?v('plane'):d.plane,markPlane=view==='main'?(mode==='hist3d'?v('histBase'):mode.startsWith('heat-')&&plane==='3d'?'xy':plane):view;
  const contextTitle=values()==='local'?words('Local input / scenario','本地输入 / 场景'):values().startsWith('example:AME2026_derived_')?['AME2026-derived',valueCovariance(d.prep.points,panel.keys)?.title].filter(Boolean).join(' · '):values().startsWith('example:AME2026_')?'AME2026':values().startsWith('example:NUBASE2026_')?'NUBASE2026':values().startsWith('example:NuDat3_')?'NuDat snapshot':values().startsWith('example:Synthetic_')?'Synthetic demonstration':values().startsWith('example:UserScenario_')?'Hypothetical — not measured':values().startsWith('example:Literature_94Ag_dVpn')?'Literature ft estimate — not direct':values()==='ame'?String(root.dataset.activeEvaluation||'2026').replace(/^AME/,'AME'):'',overlayKeys=activeOverlays(),markersOn=on('mark-'+markPlane),mainView=view==='main',markerOverride=mainView?'inherit':v('side-marker-'+view),sizeMultiplier=mainView?1:cap('side-size-'+view,1,.4,2.5),opacityMultiplier=mainView?1:cap('side-opacity-'+view,1,.1,1);
- return {referenceLayers:referencePanels(panel,view),camera:{...cameraFor(view)},mode,plane,scales,labels,units,integerAxes,colourOptions:colourOptions(),colourColumnSelected:!!v('colour'),colourKey:panel.colourKey,colourStatistic:appliedColour.colourStatistic,symbolLegend:on('symbolLegend')&&mainView,legendFlags:on('legendFlags'),legendErrors:on('legendErrors'),legendHighlights:on('legendHighlights'),legendOverlays:on('legendOverlays'),legendWalls:on('legendWalls'),legendMissing:on('legendMissing'),legendQuantity:on('legendQuantity'),magicPointStyle:v('magicPointStyle'),magicGuideStyle:v('magicGuideStyle'),magicGuideWidth:cap('magicGuideWidth',.75,.4,2.5),magicGuideOpacity:cap('magicGuideOpacity',.7,.15,1),axisCaptions:['x','y','z'].map((a,i)=>i===2&&index!==0?'':v('axis-caption-'+view+'-'+a)),pointLabelsEnabled:mainView||on('labels-'+view),histHeightScale:v('histHeightScale'),colourInteger:isPlotInteger(panel.colourKey,col(panel.colourKey).label),binMode:v('binMode'),histMetric:v('histMetric'),histBase:view==='main'?v('histBase'):d.plane,histTiles:on('histTiles'),histMarkers:on('histMarkers'),equalNuclear:on('equalNuclear'),wallOffset:cap('wallOffset',0,0,.25),wallOpacity:cap('wallOpacity',.38,.05,1),wallOffsets:on('wallIndependent')?Object.fromEntries(projectionIds.map(q=>[q,cap('wall-offset-'+q,0,0,.25)])):null,wallOpacities:on('wallIndependent')?Object.fromEntries(projectionIds.map(q=>[q,cap('wall-opacity-'+q,.38,.05,1)])):null,wallLabels:on('wallLabels'),wallLabelVisible:Object.fromEntries(projectionIds.map(q=>[q,on('wall-label-'+q)])),wallLabelX:Object.fromEntries(projectionIds.map(q=>[q,cap('label-x-'+q,0,-120,120)+cap('wall-label-x-'+q,0,-120,120)])),wallLabelY:Object.fromEntries(projectionIds.map(q=>[q,cap('label-y-'+q,0,-120,120)+cap('wall-label-y-'+q,0,-120,120)])),wallMarkerSize:Object.fromEntries(projectionIds.map(q=>[q,cap('wall-size-'+q,1,.5,5)])),wallLineWidth:Object.fromEntries(projectionIds.map(q=>[q,cap('wall-line-'+q,.8,.2,3)])),wallMarkerShape:Object.fromEntries(projectionIds.map(q=>[q,v('wall-shape-'+q)])),wallMarkerOutline:Object.fromEntries(projectionIds.map(q=>[q,on('wall-outline-'+q)])),wallForeground:Object.fromEntries(projectionIds.map(q=>[q,on('wall-front-'+q)])),mainGeometry:!mainView||on('mainGeometry'),wallPoints:on('wallPoints'),margin:cap('margin',.03,0,.18),zAspect:cap('zAspect',.85,.35,2.5),barWidth:cap('barWidth',.84,.2,1),barEdges:on('barEdges'),columnOpacity:cap('columnOpacity',.98,.15,1),autoMarker:on('autoMarker')&&!on('manual-size-'+view),overlayScale:cap('overlayScale',.65,.3,2),overlayOpacity:cap('overlayOpacity',.75,.1,1),magicGuides:on('magicGuides'),magicGuideLabels:on('magicGuideLabels'),magicNCaption:WL('N magic numbers','N 幻数','N:n maagiset luvut','Magische N-Zahlen','N 魔法数','Nombres magiques N'),magicZCaption:WL('Z magic numbers','Z 幻数','Z:n maagiset luvut','Magische Z-Zahlen','Z 魔法数','Nombres magiques Z'),magicPoints:on('magicPoints'),magicN:on('magicN'),magicZ:on('magicZ'),referenceNZ:on('referenceNZ'),deltaGuide:on('deltaGuide'),deltaNZ:Math.round(cap('deltaNZ',0,-200,300)),chainGuide:v('chainGuide'),chainNumber:Math.round(cap('chainNumber',50,0,350)),autoLabelDensity:on('autoLabelDensity'),labelOffsetX:cap('label-x-'+view,0,-120,120),labelOffsetY:cap('label-y-'+view,0,-120,120),axisTitlePosition:v('axisTitlePosition'),tickLabels:on('tickLabels'),nuclideLabels:on('nuclideLabels')&&(view==='main'||on('labels-'+view)),labelNames:on('labelNames'),labelValues:on('labelValues'),labelBudget:cap('labelBudget',24,1,80),labelNotation:root.dataset.uncertaintyNotation||'parentheses',labelSigma:on('labelUncertainty')&&root.dataset.uncertaintyVisible!=='false',highlightLabel:on('highlightLabel')&&(view==='main'||on('labels-'+view)),highlightNuclide:v('highlightNuclide'),suppressNuclideLabels:v('suppressNuclideLabels'),customAnnotation:mainView?v('customAnnotation'):'',showRowNotes:on('showRowNotes'),metricLabels:Object.fromEntries(Object.entries(C.histogramMetrics).map(([k,s])=>[k,localized(s)])),titleVisible:on('titleVisible'),wallPlanes:view==='main'?['xy','xz','yz'].filter(k=>on('wall-'+k)):[],wallOverlays:on('mark-walls'),wallOverlayPlanes:['xy','xz','yz'].filter(k=>on('wall-mark-'+k)),markersOn,heatOverlay:on('heatOverlay')&&markersOn,palette:v('palette'),marker:markerOverride==='inherit'?v('marker'):markerOverride,opacity:Math.max(.1,cap('opacity',.85,.1,1)*opacityMultiplier),size:Math.min(14,Math.max(1,cap('size',3.8,1,14)*sizeMultiplier)),line:Math.max(.3,Math.min(5,cap('line',1.3,.3,5)*cap('layer-line-'+view,1,.3,3))),font:Math.max(9,Math.min(24,cap('font',12,9,24)*cap('layer-font-'+view,1,.75,2))),bins:cap('bins',24,2,80),histAxis:Number(v('histAxis')),renderLimit:cap('renderLimit',12000,100,50000),...groupOptions(view,mode),weightKey:effectiveWeightKey(),errorMode:v('errorMode'),axes:on('axes'),grid:on('grid'),points:on('points'),legend:view==='main'?on('legend'):sideBarVisible(view),labelsVisible:on('selectedLabel')&&(view==='main'||on('labels-'+view)),connect:on('connect'),adjacent:!on('gaps'),dark:on('dark'),sizeKey:v('sizecol'),sizeDomain:v('sizecol')?C.extent(panel.prep.points.map(p=>C.field(p.row,v('sizecol'))?.v)):null,selected:index===active?selected?.row.id:null,overlayKeys,title:(view==='main'?'':d.title+' · ')+(mode==='hist3d'?labels[2]:view==='main'?(plane==='3d'?labels:({xy:[labels[0],labels[1]],xz:[labels[0],labels[2]],yz:[labels[1],labels[2]]}[plane]||labels)).join(' / '):view==='xy'&&v('sideBasis')==='axes'&&mode==='scatter'?labels[1]:labels[2])+(contextTitle?' · '+(values()==='ame'&&!contextTitle.startsWith('AME')?'AME'+contextTitle:contextTitle):''),colourLabel:label(panel.colourKey),emptyText:t(23),countLabel:t(21),meanLabel:t(22)};
+ return {referenceLayers:referencePanels(panel,view),camera:{...cameraFor(view)},mode,plane,scales,labels,units,integerAxes,colourOptions:colourOptions(),colourColumnSelected:!!v('colour'),colourKey:panel.colourKey,colourStatistic:appliedColour.colourStatistic,symbolLegend:on('symbolLegend')&&mainView,legendFlags:on('legendFlags'),legendErrors:on('legendErrors'),legendHighlights:on('legendHighlights'),legendOverlays:on('legendOverlays'),legendWalls:on('legendWalls'),legendMissing:on('legendMissing'),legendQuantity:on('legendQuantity'),magicPointStyle:v('magicPointStyle'),magicGuideStyle:v('magicGuideStyle'),magicGuideWidth:cap('magicGuideWidth',.75,.4,2.5),magicGuideOpacity:cap('magicGuideOpacity',.7,.15,1),axisCaptions:['x','y','z'].map((a,i)=>i===2&&index!==0?'':v('axis-caption-'+view+'-'+a)),pointLabelsEnabled:mainView||on('labels-'+view),histHeightScale:v('histHeightScale'),colourInteger:isPlotInteger(panel.colourKey,col(panel.colourKey).label),binMode:v('binMode'),histMetric:v('histMetric'),histBase:view==='main'?v('histBase'):d.plane,histTiles:on('histTiles'),histMarkers:on('histMarkers'),equalNuclear:on('equalNuclear'),wallOffset:cap('wallOffset',0,0,.25),wallOpacity:cap('wallOpacity',.38,.05,1),wallOffsets:on('wallIndependent')?Object.fromEntries(projectionIds.map(q=>[q,cap('wall-offset-'+q,0,0,.25)])):null,wallOpacities:on('wallIndependent')?Object.fromEntries(projectionIds.map(q=>[q,cap('wall-opacity-'+q,.38,.05,1)])):null,wallLabels:on('wallLabels'),wallLabelVisible:Object.fromEntries(projectionIds.map(q=>[q,on('wall-label-'+q)])),wallLabelX:Object.fromEntries(projectionIds.map(q=>[q,cap('label-x-'+q,0,-120,120)+cap('wall-label-x-'+q,0,-120,120)])),wallLabelY:Object.fromEntries(projectionIds.map(q=>[q,cap('label-y-'+q,0,-120,120)+cap('wall-label-y-'+q,0,-120,120)])),wallMarkerSize:Object.fromEntries(projectionIds.map(q=>[q,cap('wall-size-'+q,1,.5,5)])),wallLineWidth:Object.fromEntries(projectionIds.map(q=>[q,cap('wall-line-'+q,.8,.2,3)])),wallMarkerShape:Object.fromEntries(projectionIds.map(q=>[q,v('wall-shape-'+q)])),wallMarkerOutline:Object.fromEntries(projectionIds.map(q=>[q,on('wall-outline-'+q)])),wallForeground:Object.fromEntries(projectionIds.map(q=>[q,on('wall-front-'+q)])),mainGeometry:!mainView||on('mainGeometry'),wallPoints:on('wallPoints'),margin:cap('margin',.03,0,.18),zAspect:cap('zAspect',.85,.35,2.5),barWidth:cap('barWidth',.84,.2,1),barEdges:on('barEdges'),columnOpacity:cap('columnOpacity',.98,.15,1),autoMarker:on('autoMarker')&&!on('manual-size-'+view),overlayScale:cap('overlayScale',.65,.3,2),overlayOpacity:cap('overlayOpacity',.75,.1,1),magicGuides:on('magicGuides'),magicGuideLabels:on('magicGuideLabels'),magicNCaption:WL('N magic numbers','N 幻数','N:n maagiset luvut','Magische N-Zahlen','N 魔法数','Nombres magiques N'),magicZCaption:WL('Z magic numbers','Z 幻数','Z:n maagiset luvut','Magische Z-Zahlen','Z 魔法数','Nombres magiques Z'),magicPoints:on('magicPoints'),magicN:on('magicN'),magicZ:on('magicZ'),referenceNZ:on('referenceNZ'),deltaGuide:on('deltaGuide'),deltaNZ:Math.round(cap('deltaNZ',0,-200,300)),chainGuide:v('chainGuide'),chainNumber:Math.round(cap('chainNumber',50,0,350)),autoLabelDensity:on('autoLabelDensity'),labelOffsetX:cap('label-x-'+view,0,-120,120),labelOffsetY:cap('label-y-'+view,0,-120,120),axisTitlePosition:v('axisTitlePosition'),tickLabels:on('tickLabels'),nuclideLabels:on('nuclideLabels')&&(view==='main'||on('labels-'+view)),labelNames:on('labelNames'),labelValues:on('labelValues'),labelBudget:cap('labelBudget',24,1,80),labelNotation:root.dataset.uncertaintyNotation||'parentheses',labelSigma:on('labelUncertainty')&&root.dataset.uncertaintyVisible!=='false',highlightLabel:on('highlightLabel')&&(view==='main'||on('labels-'+view)),highlightNuclide:v('highlightNuclide'),suppressNuclideLabels:v('suppressNuclideLabels'),customAnnotation:mainView?v('customAnnotation'):'',showRowNotes:on('showRowNotes'),metricLabels:Object.fromEntries(Object.entries(C.histogramMetrics).map(([k,s])=>[k,localized(s)])),titleVisible:on('titleVisible'),wallPlanes:view==='main'?['xy','xz','yz'].filter(k=>on('wall-'+k)):[],wallOverlays:on('mark-walls'),wallOverlayPlanes:['xy','xz','yz'].filter(k=>on('wall-mark-'+k)),markersOn,heatOverlay:on('heatOverlay')&&markersOn,palette:v('palette'),marker:markerOverride==='inherit'?v('marker'):markerOverride,opacity:Math.max(.1,cap('opacity',.85,.1,1)*opacityMultiplier),size:Math.min(14,Math.max(1,cap('size',3.8,1,14)*sizeMultiplier)),line:Math.max(.3,Math.min(5,cap('line',1.3,.3,5)*cap('layer-line-'+view,1,.3,3))),font:Math.max(9,Math.min(24,cap('font',12,9,24)*cap('layer-font-'+view,1,.75,2))),bins:cap('bins',24,2,80),histAxis:Number(v('histAxis')),renderLimit:cap('renderLimit',12000,100,50000),...groupOptions(view,mode),weightKey:effectiveWeightKey(),errorMode:v('errorMode'),axes:on('axes'),grid:on('grid'),points:on('points'),legend:view==='main'?on('legend'):sideBarVisible(view),labelsVisible:on('selectedLabel')&&(view==='main'||on('labels-'+view)),connect:on('connect'),adjacent:!on('gaps'),dark:on('dark'),sizeKey:v('sizecol'),sizeDomain:v('sizecol')?C.extent(panel.prep.points.map(p=>C.field(p.row,v('sizecol'))?.v)):null,selected:index===active?selected?.row.id:null,overlayKeys,title:mode==='heat-count'||(mode==='hist3d'&&v('histMetric')==='count')?(mainView?'':d.title+' · ')+t(21):!mainView&&on('composite')&&on('compositeMain')&&v('sideBasis')==='axes'&&['scatter','heat-value'].includes(mode)?(view==='xy'?labels[0]+'–'+labels[1]+' · '+labels[2]:labels[2]+' ('+labels[view==='xz'?0:1]+')'):(view==='main'?'':d.title+' · ')+(mode==='hist3d'?labels[2]:view==='main'?(plane==='3d'?labels:({xy:[labels[0],labels[1]],xz:[labels[0],labels[2]],yz:[labels[1],labels[2]]}[plane]||labels)).join(' / '):view==='xy'&&v('sideBasis')==='axes'&&mode==='scatter'?labels[1]:labels[2])+(contextTitle?' · '+(values()==='ame'&&!contextTitle.startsWith('AME')?'AME'+contextTitle:contextTitle):''),colourLabel:label(panel.colourKey),emptyText:t(23),countLabel:t(21),meanLabel:t(22)};
 }
 function mainScene(panel,index,w,h){
  const main={prep:panel.prep,opt:styleOptions(panel,index)};
@@ -2278,6 +2278,12 @@ function mainScene(panel,index,w,h){
   // The composite insets are 2D only. Keep the separately displayed 3D
   // histogram option intact; use the corresponding 2D single-value/mean map.
   if(style.mode==='hist3d'){const m=style.histMetric;style.mode=({value:'heat-value',count:'heat-count',weightedMean:'heat-weighted',mean:'heat-mean',median:'heat-median',min:'heat-min',max:'heat-max',std:'heat-std',sum:'heat-sum'})[m]||'heat-count';style.plane=d.plane;}
+  // A raw profile uses the main column's exact observable. Keep separate
+  // legends if filtering, units, colour or the statistic differs.
+  if(on('sharedLegend')&&on('compositeMain')&&main.opt.legend&&main.opt.mode==='hist3d'&&main.opt.histMetric==='value'&&main.opt.histBase==='xy'&&main.opt.binMode==='unit'&&
+     style.mode==='scatter'&&!style.colourColumnSelected&&d.prep===panel.prep&&main.opt.integerAxes[0]&&main.opt.integerAxes[1]&&
+     new Set(panel.prep.points.map(p=>p.raw.slice(0,2).join(','))).size===panel.prep.points.length)
+    style.colourLabel=C.columnCaption(style.labels[2],style.units[2]);
   return {id:q,prep:d.prep,opt:style};
  });
  const positions=Object.fromEntries(layerIds.map(q=>[q,{dx:cap('layer-dx-'+q,0,-100,100),dy:cap('layer-dy-'+q,0,-100,100),scale:cap('layer-scale-'+q,1,.25,2.5),widthFactor:cap('layer-width-'+q,1,.5,2),heightFactor:cap('layer-height-'+q,1,.5,2),order:cap('layer-order-'+q,layerIds.indexOf(q),0,20),opacity:cap('layer-opacity-'+q,1,.05,1),background:cap('layer-bg-'+q,1,0,1)}]));
@@ -2712,18 +2718,52 @@ if(reaction)new MutationObserver(()=>{
   if(e.key==='Enter'){e.preventDefault();const hits=[...control.source.options].filter(o=>!o.hidden&&!o.disabled);if(hits.length===1){control.source.value=hits[0].value;control.source.onchange();}else control.source.focus();}
  };
  starters.append(findSource,found);
- const demo=mk('button',{type:'button',class:'zg-btn',text:startText.try+' · ¹³²Sn Δₚ⁽³⁾','data-start-sn':''});
- demo.onclick=async()=>{
-  demo.disabled=true;
+ const snSource='example:AME2026_derived_d3p.csv';
+ const snHint=mk('small',{'data-sn-guide':'',text:WL(
+  'Height and colour show Δₚ⁽³⁾ (keV). Red marks ¹³²Sn. Open circles are extrapolated. Choose a view below.',
+  '高度和颜色表示 Δₚ⁽³⁾（keV）。红色标出 ¹³²Sn，空心圆表示外推值。请选择下方视图。',
+  'Korkeus ja väri kuvaavat suuretta Δₚ⁽³⁾ (keV). Punainen merkitsee ydintä ¹³²Sn. Avoimet ympyrät ovat ekstrapolointeja.',
+  'Höhe und Farbe zeigen Δₚ⁽³⁾ (keV). Rot markiert ¹³²Sn, offene Kreise kennzeichnen extrapolierte Werte.',
+  '高さと色は Δₚ⁽³⁾ (keV)。赤は ¹³²Sn、白抜きの丸は外挿値です。',
+  'Hauteur et couleur indiquent Δₚ⁽³⁾ (keV). Le rouge repère ¹³²Sn, les cercles vides les extrapolations.')});
+ const snModes=mk('div',{class:'ns-bar','data-sn-views':''});
+ const snButtons=[];
+ async function showSnLandscape(layout){
+  if(loading)return;
+  for(const b of snButtons)b.disabled=true;
   try{
    await optionalCatalogue();
-   const id='example:AME2026_derived_d3p.csv';
-   if(![...control.source.options].some(o=>o.value===id))throw Error('AME2026_derived_d3p.csv');
-   set('workspaceMode','studio3d');syncWorkspaceUI();set('mode','scatter');set('plane','3d');set('multi',false);resetCameras();
-   control.source.value=id;await control.source.onchange();
-  }catch(e){fail(e);}finally{demo.disabled=false;}
- };
- starters.append(demo);sourceGrid.before(starters);
+   if(![...control.source.options].some(o=>o.value===snSource))throw Error('AME2026_derived_d3p.csv');
+   set('workspaceMode','studio3d');syncWorkspaceUI();
+   findSource.value='';filterList();cancelFileRead();resetExampleSelections();resetChainDataWindows();
+   set('source',snSource);await changeSource(true,false);
+   if(values()!==snSource||dataset?.selectionId!==snSource||host.dataset.studioState==='error')return;
+   resetStyle();clearFilters();
+   if(layout!=='solo')enableComposite();
+   const physical=layout==='maps';
+   const settings={mode:'hist3d',histMetric:'value',histBase:'xy',binMode:'unit',plane:'3d',multi:false,
+    colour:'',sizecol:'',palette:'viridis',classMethod:'continuous',classRoundOut:true,
+    zAspect:.72,barWidth:.83,barEdges:true,line:1.05,size:3.6,font:15,margin:.04,
+    magicGuides:true,magicGuideLabels:false,magicN:true,magicZ:true,highlightNuclide:'132Sn',
+    sideBasis:physical?'nuclear':'axes',sideMode:physical?'heat-value':'scatter',
+    'side-mode-xy':'heat-value',sharedLegend:true,sideLegend:true,heatOverlay:false,
+    'labels-xy':false,'labels-xz':false,'labels-yz':false,
+    'layer-font-main':1.12,'layer-font-xy':.93,'layer-font-xz':.93,'layer-font-yz':.93};
+   for(const [k,val] of Object.entries(settings))set(k,val);
+   camera={...defaults.camera,az:-39,el:28};syncCamera();applyColourConfig(false);
+   syncModeControls();await refresh();
+
+  }catch(e){fail(e);}finally{for(const b of snButtons)b.disabled=false;}
+ }
+ for(const [key,title] of [
+  ['profiles',startText.try+' · ¹³²Sn Δₚ⁽³⁾ · 3D + N–Z + Δ(N), Δ(Z)'],
+  ['maps','¹³²Sn · 3D + N–Z, N–A, Z–A'],
+  ['solo','¹³²Sn · 3D']]){
+  const b=mk('button',{type:'button',class:'zg-btn','data-sn-view':key,text:title});
+  if(key==='profiles')b.setAttribute('data-start-sn','');
+  b.onclick=()=>showSnLandscape(key);snButtons.push(b);snModes.append(b);
+ }
+ starters.append(snHint,snModes);sourceGrid.before(starters);
  const actions=mk('div',{class:'ns-bar'}),issue=mk('p',{'role':'status','data-plot-reason':''});
  const removeGate=mk('button',{type:'button',class:'zg-btn','data-remove-gate':'',text:startText.clear});
  removeGate.onclick=()=>root.zgSetCoordinateGate(false,{});
@@ -3847,8 +3887,8 @@ function learningGroup(id,where,topics,run=null,buttonLabel=applyExampleLabel){
  const note=mk('p',{'data-studio-example-help':id,class:'zg-small','aria-live':'polite'});note.hidden=true;
  const top=mk('div',{class:'ns-learning-top'},[mk('label',{class:'ns-check'},[toggle,document.createTextNode(learnLabel)]),mk('label',{class:'ns-field'},[mk('span',{text:exampleLabel}),menu])]);
  box.append(top,note);where.append(box);
- const apply=run?button('learn-apply-'+id,buttonLabel,top,()=>{if(toggle.checked)return run(menu.value);}):null;
- function update(){const p=topics.find(q=>q.id===menu.value);note.hidden=!toggle.checked;note.textContent=p?.help||'';box.dataset.learn=String(toggle.checked);if(apply)apply.disabled=!toggle.checked;for(const b of box.querySelectorAll('[data-learn-required]'))b.disabled=!toggle.checked;}
+ const apply=run?button('learn-apply-'+id,buttonLabel,top,()=>{if(toggle.checked||id==='input')return run(menu.value);}):null;
+ function update(){const p=topics.find(q=>q.id===menu.value);note.hidden=!toggle.checked;note.textContent=p?.help||'';box.dataset.learn=String(toggle.checked);if(apply)apply.disabled=id==='input'?false:!toggle.checked;for(const b of box.querySelectorAll('[data-learn-required]'))b.disabled=!toggle.checked;}
  toggle.onchange=()=>{update();syncLearningMaster();learningOutputSync();};menu.onchange=()=>{toggle.checked=true;update();syncLearningMaster();learningOutputSync();};
  learningPanels.push({toggle,update});update();return {box,toggle,menu,note,apply,update};
 }
@@ -3858,16 +3898,77 @@ hub.insertBefore(mk('label',{class:'ns-check ns-learning-master'},[learningMaste
 sourceActions.after(learningMaster.closest('label'));
 function syncLearningMaster(){const n=learningPanels.filter(p=>p.toggle.checked).length;learningMaster.checked=!!learningPanels.length&&n===learningPanels.length;learningMaster.indeterminate=n>0&&n<learningPanels.length;}
 learningMaster.onchange=()=>{for(const q of learningPanels){q.toggle.checked=learningMaster.checked;q.update();}syncLearningMaster();learningOutputSync();};
+const lessonGrid=(hole=false)=>'X,Y,Height,comment\n'+Array.from({length:25},(_,i)=>{
+ const x=i%5-2,y=Math.floor(i/5)-2;
+ return hole&&!x&&!y?'': [x,y,9-x*x-y*y,'synthetic demonstration'].join(',')+'\n';
+}).join('');
+const lessonInputs={...W.inputExamples,
+ surface:lessonGrid(),gap:lessonGrid(true),
+ signed:'X,Y,Residual [keV],comment\n0,0,-2.31,synthetic demonstration\n1,0,0,synthetic demonstration\n0,1,3.8,synthetic demonstration\n1,1,8.73,synthetic demonstration\n',
+ columns:'Z,N,A,nuclide,state,value,sigma,unit,comment\n49,81,130,130In,g,1.1,0.2,MeV,synthetic demonstration\n49,82,131,131In,g,1.6,0.3,MeV,synthetic demonstration\n50,81,131,131Sn,g,1.5,0.1,MeV,synthetic demonstration\n50,82,132,132Sn,g,2.4,0.2,MeV,synthetic demonstration\n'};
 const fileTopics=[
- topic('xy',locText('Two-column X–Y with uncertainties','双列 X–Y 与误差','Kaksi saraketta ja virheet','Zwei Spalten mit Fehlern','二列 X–Y と誤差','Deux colonnes X–Y et incertitudes'),locText('Synthetic example: Time and Signal have independent uncertainty columns. Choose X–Y mode, X = Time and Y = Signal. No Z is required.','合成示例：时间与信号各有误差列；选择 X–Y，X=时间，Y=信号，无需 Z。','Valitse X–Y; kolmatta akselia ei tarvita.','X–Y wählen; keine Z-Achse nötig.','X–Y を選択。Z 不要。','Choisir X–Y ; aucun Z requis.')),
- topic('xyz',locText('Three independent axes + colour','三个独立轴与颜色','Kolme akselia ja väri','Drei Achsen und Farbe','三軸と色','Trois axes et couleur'),locText('Synthetic X/Y/Z data plus colour and weight. Apply, select X/Y/Z and a separate colour column.','合成 X/Y/Z、颜色和权重；应用后分别选择各列。','Valitse X/Y/Z ja väri erikseen.','X/Y/Z und Farbe unabhängig wählen.','X/Y/Z と色を別々に選択。','Sélectionner X/Y/Z et couleur séparément.')),
- topic('weighted',locText('Weighted bins (with invalid weights)','加权分箱（含无效权重）','Painotetut luokat','Gewichtete Klassen','重み付きビン','Classes pondérées'),locText('At X=Y=0 the values −2 and 2 have weights 1 and 3. Weighted mean = 1; unit-weight mean = 0. Negative/missing weights do not enter weighted means.','X=Y=0 时 −2、2 的权重为 1、3；加权均值=1，单位权重均值=0；负值或缺失权重不参与。','Painotettu keskiarvo 1; yksikköpainoilla 0.','Gewichtetes Mittel 1; mit Einheitsgewichten 0.','重み付き平均1、等重み平均0。','Moyenne pondérée 1 ; poids unitaires 0.')),
- topic('nuclear',locText('N/Z, nuclear states, flags and pairing fields','N/Z、核态、标记与配对列','N/Z, tilat ja paritus','N/Z, Zustände und Paarung','N/Z・状態・ペアリング','N/Z, états et appariement'),locText('Synthetic values only, not evaluated masses. Choose N/Z/value; the d3n/d3p/d5n/d5p columns demonstrate availability filters. # marks extrapolation and ? denotes unknown uncertainty.','仅合成值，非评价质量；选择 N/Z/value；d3n/d3p/d5n/d5p 演示可用性筛选；# 外推，? 未知误差。','Synteettinen aineisto, ei mittauksia.','Synthetische Daten, keine Messwerte.','合成値であり実測ではありません。','Données synthétiques, non mesurées.'))
+ topic('xy',locText('X–Y • Time vs signal with error bars','双列 X–Y 与误差','Kaksi saraketta ja virheet','Zwei Spalten mit Fehlern','二列 X–Y と誤差','Deux colonnes X–Y et incertitudes'),locText('Synthetic example: Time and Signal have independent uncertainty columns. Choose X–Y mode, X = Time and Y = Signal. No Z is required.','合成示例：时间与信号各有误差列；选择 X–Y，X=时间，Y=信号，无需 Z。','Valitse X–Y; kolmatta akselia ei tarvita.','X–Y wählen; keine Z-Achse nötig.','X–Y を選択。Z 不要。','Choisir X–Y ; aucun Z requis.')),
+ topic('xyz',locText('3D • X, Y, Z and independent colour','三个独立轴与颜色','Kolme akselia ja väri','Drei Achsen und Farbe','三軸と色','Trois axes et couleur'),locText('Four 3D points. Height = Z (1–4), colour = 10–40. Weight is unused.','四个三维点，高度为 Z（1–4），颜色取 10–40，暂不使用权重。','Valitse X/Y/Z ja väri erikseen.','X/Y/Z und Farbe unabhängig wählen.','X/Y/Z と色を別々に選択。','Sélectionner X/Y/Z et couleur séparément.')),
+ topic('weighted',locText('2D • Weighted mean and invalid weights','加权分箱（含无效权重）','Painotetut luokat','Gewichtete Klassen','重み付きビン','Classes pondérées'),locText('At X=Y=0 the values −2 and 2 have weights 1 and 3. Weighted mean = 1; unit-weight mean = 0. Negative/missing weights do not enter weighted means.','X=Y=0 时 −2、2 的权重为 1、3；加权均值=1，单位权重均值=0；负值或缺失权重不参与。','Painotettu keskiarvo 1; yksikköpainoilla 0.','Gewichtetes Mittel 1; mit Einheitsgewichten 0.','重み付き平均1、等重み平均0。','Moyenne pondérée 1 ; poids unitaires 0.')),
+ topic('nuclear',locText('Nuclear data • States, flags and pairing','N/Z、核态、标记与配对列','N/Z, tilat ja paritus','N/Z, Zustände und Paarung','N/Z・状態・ペアリング','N/Z, états et appariement'),locText('Synthetic values only, not evaluated masses. Choose N/Z/value; the d3n/d3p/d5n/d5p columns demonstrate availability filters. # marks extrapolation and ? denotes unknown uncertainty.','仅合成值，非评价质量；选择 N/Z/value；d3n/d3p/d5n/d5p 演示可用性筛选；# 外推，? 未知误差。','Synteettinen aineisto, ei mittauksia.','Synthetische Daten, keine Messwerte.','合成値であり実測ではありません。','Données synthétiques, non mesurées.'))
 ];
-const fileLearn=learningGroup('input',fileOptions,fileTopics,id=>{cancelFileRead();fileWorkbook=null;sheetSelect.closest('label').hidden=true;file.value='';setDraft(W.inputExamples[id],'Synthetic example · '+id);fileReceipt.dataset.state='loaded';fileReceipt.textContent=words('Example placed in draft; press Apply to use it.','示例已进入草稿；点击应用后使用。');local.parentElement.open=true;syncDraftPreview(true);},WL('Load example into input editor','载入示例到输入区','Lataa esimerkki editoriin','Beispiel in Editor laden','例を編集欄へ読込','Charger dans l’éditeur'));
+fileTopics.push(
+ topic('surface',WL('3D • Complete surface','三维 • 完整曲面','3D • Pinta','3D • Oberfläche','3D • 曲面','3D • Surface'),'5 × 5  ·  z = 9 − x² − y²  ·  z(0,0) = 9'),
+ topic('gap',WL('3D • Missing central point','三维 • 缺失中心点','3D • Puuttuva keskipiste','3D • Fehlender Mittelpunkt','3D • 中央の欠測','3D • Centre manquant'),WL('Compare with the complete surface. Leave the hole open.','与完整曲面比较，中心缺失处不插值。','Vertaa pintaan. Älä täytä aukkoa.','Mit der Oberfläche vergleichen. Lücke offen lassen.','完全な曲面と比較。穴は補間しません。','Comparer à la surface complète. Conserver la lacune.')),
+ topic('signed',WL('2D • Asymmetric colour range','二维 • 非对称色标','2D • Epäsymmetrinen asteikko','2D • Asymmetrische Farbskala','2D • 非対称の色範囲','2D • Échelle asymétrique'),'[−2.31, 8.73] keV → [−3, 9] keV'),
+ topic('columns',WL('3D • One column per nucleus','三维 • 每个核素一根柱','3D • Pylväs nuklidia kohti','3D • Eine Säule pro Nuklid','3D • 核種ごとの棒','3D • Une colonne par nucléide'),'N = 81, 82  ·  Z = 49, 50  ·  1.1–2.4 MeV')
+);
+const fileLearn=learningGroup('input',fileOptions,fileTopics,id=>{if(pendingInput()&&!Object.values(lessonInputs).includes(ta.value)&&ta.value!==lessonInputs[id]){editStatus.textContent=WL('Save or undo your draft edits first.','请先保存或撤销草稿修改。','Tallenna tai peru muutokset.','Änderungen speichern oder rückgängig machen.','変更を保存または取り消してください。','Enregistrer ou annuler les modifications.');ta.focus();return;}cancelFileRead();fileWorkbook=null;sheetSelect.closest('label').hidden=true;file.value='';setDraft(lessonInputs[id],'Synthetic example · '+id);fileReceipt.dataset.state='loaded';fileReceipt.textContent=words('Example placed in draft; press Apply to use it.','示例已进入草稿；点击应用后使用。');local.parentElement.open=true;draftPreview.open=true;syncDraftPreview(true);syncLesson();},WL('Load example into input editor','载入示例到输入区','Lataa esimerkki editoriin','Beispiel in Editor laden','例を編集欄へ読込','Charger dans l’éditeur'));
+// Selecting a lesson previews its schema. Only the explicit second action applies a recipe.
+const lessonPreview=mk('div',{'data-lesson-preview':'',style:'display:grid;gap:.45rem;min-width:0;padding:.65rem;border-inline-start:3px solid #21877f;overflow-wrap:anywhere'});
+const lessonTitle=mk('strong'),lessonAxes=mk('span'),lessonTable=mk('div',{style:'overflow:auto;max-width:100%;font-size:.87em'});
+const lessonSteps=mk('small',{text:WL('Synthetic data · Select → load draft → apply and plot. For edited rows use Apply draft as active data.','合成数据 · 选择 → 载入草稿 → 应用并绘图。修改后请点击“将草稿应用为当前数据”。','Synteettiset tiedot · Valitse → lataa → piirrä.','Beispieldaten · Auswählen → laden → zeichnen.','合成データ · 選択 → 読込 → 描画','Données synthétiques · Choisir → charger → tracer.')});
+lessonPreview.append(lessonTitle,lessonAxes,lessonTable,lessonSteps);
+fileLearn.box.style.gridColumn='1 / -1';fileLearn.box.style.minWidth='0';
+fileLearn.note.after(lessonPreview);
+lessonPreview.append(fileLearn.apply);
+const lessonPlans={
+ xy:['X = Time · Y = Signal · σX, σY','xy'],xyz:['X, Y, Z · C = colour','scatter'],
+ weighted:['X, Y · Σ(wZ)/Σw · w > 0','heat-weighted'],nuclear:['N, Z, value · g / m · # / ?','scatter'],
+ surface:['X, Y, Height','surface'],gap:['X, Y, Height','wireframe'],
+ signed:['X, Y · Residual [keV]','heat-value'],columns:['N, Z, value [MeV]','hist3d']
+};
+const lessonPlot=button('plot-input-lesson',WL('Apply example and plot','应用示例并绘图','Käytä ja piirrä','Beispiel zeichnen','例を適用して描画','Appliquer et tracer'),lessonPreview,async()=>{
+ const id=fileLearn.menu.value,raw=lessonInputs[id];
+ if(loading||ta.value!==raw)return;
+ lessonPlot.disabled=true;
+ try{
+  if(!await applyDraft()||localRaw!==W.normalizeInput(raw).text||values()!=='local')return;
+  resetStyle();clearFilters();resetChainDataWindows();
+  const axis=C.defaultPlotAxes(dataset.columns,dataset.rows.some(C.validNuclearIdentity));
+  const key=name=>dataset.columns.find(c=>c.label===name)?.key||'';
+  const nuclear=['columns','nuclear'].includes(id),weighted=id==='weighted';
+  const setup={workspaceMode:id==='xy'?'chain1d':'studio3d',multi:false,colour:id==='xyz'?key('colour'):'',
+   x:axis[0],y:axis[1],z:axis[2],plane:weighted||id==='signed'?'xy':'3d',mode:lessonPlans[id][1],
+   binMode:nuclear?'unit':'uniform',bins:weighted?3:2,histMetric:'value',palette:'viridis',
+   weightEnabled:weighted,weight:weighted?key('w'):'',equalNuclear:nuclear,legend:true,size:5,classMethod:'continuous'};
+  if(id==='xy')Object.assign(setup,{mode:'scatter',chainType:'xy',chainXColumn:axis[0],chainQuantity:axis[1],chainXErrors:true,chainErrors:true,chainPoints:true});
+  for(const [k,val] of Object.entries(setup))set(k,val);
+  applyColourConfig(false);syncWorkspaceUI();syncModeControls();await refresh();
+ }finally{syncLesson();}
+});
+function syncLesson(){
+ const id=fileLearn.menu.value,raw=lessonInputs[id],t=C.readTable(raw);
+ lessonTitle.textContent=fileLearn.menu.selectedOptions[0].textContent+' · '+t.rows.length+' '+DH.count;
+ lessonAxes.textContent=lessonPlans[id][0];
+ const table=mk('table',{style:'width:max-content;margin:0'});
+ for(const [i,row] of [t.header,...t.rows.slice(0,3)].entries()){
+  const tr=mk('tr');for(const cell of row)tr.append(mk(i?'td':'th',{text:cell||'—',style:'padding:.2rem .45rem;white-space:nowrap'}));table.append(tr);
+ }
+ lessonTable.replaceChildren(table);
+ lessonPlot.disabled=loading||ta.value!==raw;
+}
+fileLearn.toggle.checked=true;fileLearn.update();syncLearningMaster();syncLesson();
+fileLearn.menu.addEventListener('change',syncLesson);
+ta.addEventListener('input',()=>{lessonPlot.disabled=loading||ta.value!==lessonInputs[fileLearn.menu.value];});
 const demoFormats=mk('select',{'data-studio-example-format':'input','aria-label':words('Example file format','示例文件格式')});opts(demoFormats,[['csv','CSV'],['txt','TXT / TSV'],['xlsx','XLSX']],'csv');
 fileLearn.box.append(mk('label',{class:'ns-field'},[mk('span',{text:words('Download example file','下载示例文件')}),demoFormats]));
-const demoDownload=button('download-input-example',words('Download selected example','下载所选示例'),fileLearn.box,()=>{if(fileLearn.toggle.checked)return saveInput(demoFormats.value,W.inputExamples[fileLearn.menu.value],'synthetic-example-'+fileLearn.menu.value);});demoDownload.dataset.learnRequired='true';fileLearn.update();
+const demoDownload=button('download-input-example',words('Download selected example','下载所选示例'),fileLearn.box,()=>{if(fileLearn.toggle.checked)return saveInput(demoFormats.value,lessonInputs[fileLearn.menu.value],'synthetic-example-'+fileLearn.menu.value);});demoDownload.dataset.learnRequired='true';fileLearn.update();
 learningGroup('source',sourceState,[
  topic('mine',words('My Data / files','我的数据 / 文件'),locText('Studio files are local input. Chart My Data is a separate link to the last successfully applied chart table. Its record count appears in the source menu.','工作台文件为本地输入；核图我的数据链接至最近成功应用的核图表，记录数显示于源菜单。','Tiedostot ja kartan oma aineisto ovat erillisiä.','Dateien und Kartendaten sind getrennt.','ファイルと核図表データは別です。','Les fichiers et les données de carte sont distincts.')),
  topic('empty',words('Start with no data','从空数据开始'),words('Choose None or Clear active data. Upload a file or load an example. The active source checkbox turns on only when records are loaded.','选择无数据或清除当前数据；上传文件或载入示例。数据成功载入后使用状态勾选。')),
