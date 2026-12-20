@@ -86,6 +86,15 @@ def receipt(page, action):
     assert d.failure() is None
     return Path(d.path()).read_bytes()
 
+def wait_for_chart(page, errors):
+    try:
+        page.wait_for_function("""()=>{const r=document.querySelector('[data-nuclide-chart]');
+          return r?.dataset.chartReady==='true'||!!r?.dataset.chartError}""",timeout=120000)
+        assert diagnostics(page)["chart"]=="true"
+    except Exception:
+        print("Chart initialization failure", diagnostics(page), list(errors)[-10:], flush=True)
+        raise
+
 def run_reference_audit(browser):
     context=browser.new_context(viewport={"width":1200,"height":920},accept_downloads=True,service_workers="block")
     if args.built:context.route("**/*",serve)
@@ -93,7 +102,7 @@ def run_reference_audit(browser):
     page.on("pageerror",lambda e:errors.append(str(e)))
     try:
         page.goto(base+"lab/",wait_until="domcontentloaded",timeout=90000)
-        page.wait_for_function("document.querySelector('[data-nuclide-chart]')?.dataset.chartReady==='true'",timeout=120000)
+        wait_for_chart(page,errors)
         studio=page.locator("[data-nc-studio]")
         if not studio.evaluate("(e)=>e.open"):studio.locator("summary").first.click()
         ready(page,source="ame")
@@ -183,7 +192,7 @@ with sync_playwright() as pw:
         page.on('requestfailed',lambda req:print('STUDIO REQUEST FAILED',req.url,req.failure,flush=True) if 'nuclear-3d' in req.url else None)
         try:
             page.goto(base+path,wait_until="domcontentloaded",timeout=90000)
-            page.wait_for_function("document.querySelector('[data-nuclide-chart]')?.dataset.chartReady==='true'",timeout=120000)
+            wait_for_chart(page,errors)
             root=page.locator("[data-nuclide-chart]")
             studio=root.locator("[data-nc-studio]")
             assert studio.count()==1
