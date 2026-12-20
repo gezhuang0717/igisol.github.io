@@ -104,6 +104,10 @@ def con_presentation_acceptance(page, width, target, iteration):
     control=lambda key:chart.locator("[name=nc-"+key+"]")
     classes=control("classes")
     assert control("colour").input_value()=="precb" and classes.is_checked()
+    assert control("class-method").input_value()=="nubase26" and control("class-n").input_value()=="7"
+    assert control("class-edges").input_value()=="1, 2, 4, 12, 60, 200"
+    assert chart.locator(".nc-legend [data-class='6']").count()==1
+    control("precision-preset").select_option("custom")
     assert control("class-method").input_value()=="manual" and control("class-n").input_value()=="9"
     assert control("class-edges").input_value()=="0.1, 1, 2, 5, 10, 50, 100, 200"
     assert chart.locator(".nc-legend [data-class='8']").count()==1
