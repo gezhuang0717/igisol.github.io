@@ -6,7 +6,7 @@
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "8654e878f078a9695157abf6276b89337b39c65e",
     "data/nuclide_chart_labels.yaml": "31fadfca4cf5a35dbca348abf37adb6826fa96a6",
-    "static/js/nuclide-chart.js": "b40d637b081c3a3f7bf0cdf40b87c83116b512ef",
+    "static/js/nuclide-chart.js": "07700e946eae681a29bef567892710ea28dd2cf8",
     "static/js/ame-display-precision.js": "48046109cf5234923837b6be3168688acd52150b",
     "static/js/chart-workspace.js": "979270d4b0cdd9c770700735e469b2acc7984e5e",
     "static/js/chain-plot.js": "f4a878ab53c9f07312f9f54f67fa18797bc9abbf",
