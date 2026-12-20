@@ -157,6 +157,14 @@
     }
     return [...groups].map(([label,options])=>({label,options}));
   }
+  const catalogueTerms={
+      en:['All 16 filters','All other chain quantities','All','3D columns + projections','Set shared N/Z range'],
+      zh:['全部 16 个滤波器','其他核素链物理量','全部','三维柱图与投影','设置共享 N/Z 范围'],
+      fi:['Kaikki 16 suodatinta','Muut ketjusuureet','Kaikki','3D-pylväät ja projektiot','Aseta yhteinen N/Z-alue'],
+      de:['Alle 16 Filter','Weitere Kettengrößen','Alle','3D-Säulen und Projektionen','N/Z-Bereich übernehmen'],
+      fr:['Les 16 filtres','Autres grandeurs de chaîne','Tout','Colonnes 3D et projections','Appliquer la plage N/Z commune'],
+      ja:['全16フィルター','その他の核種系列量','すべて','3D 棒と投影図','共通 N/Z 範囲を設定']
+    }[language];
   function chainPanel(canvas,quantity,calculator,anchor,help){
     const doc=host.document;
     if(!canvas?.after||!doc?.createTextNode)return;
@@ -169,8 +177,26 @@
     search.style.cssText='max-width:100%;width:24em;padding:.35rem';
     status.style.marginInlineStart='.6rem';
     const intro=list.firstChild;intro.textContent=copy[7];
+    if(language==='en')intro.textContent+=' Choose fixed Z or N, check the x limits and shared gate, then review the data source and uncertainty model. Changing quantity keeps these limits.';
+    if(language==='zh')intro.textContent+=' 先固定 Z 或 N，检查横轴与共享范围，再核对数据来源及不确定度模型。切换物理量会保留范围。';
     list.replaceChildren();box.insertBefore(intro,list);box.insertBefore(search,list);box.insertBefore(status,list);
     const entries=[],groups=new Map();
+    const categories=doc.createElement('span'),shortcuts=doc.createElement('p');
+    const wordsByGroup=catalogueTerms;
+    let section='all';
+    const tabs=[];
+    function switchSection(id){
+      section=id;search.value='';box.open=true;list.scrollTop=0;sync();
+      for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.chainSection===id));
+    }
+    function shortcut(parent,id,label){
+      const b=doc.createElement('button');b.type='button';b.dataset.chainSection=id;b.textContent=label;
+      b.onclick=()=>switchSection(id);b.setAttribute('aria-pressed',String(id==='all'));tabs.push(b);parent.append(b);
+    }
+    shortcut(shortcuts,'oes','OES · '+wordsByGroup[0]);
+    shortcut(shortcuts,'other',wordsByGroup[1]+' · '+Array.from(quantity.options).filter(o=>o.value&&!old.has(o.value)).length);
+    shortcut(categories,'all',wordsByGroup[2]);box.insertBefore(categories,search);
+    (quantity.closest('.nc-bar')||canvas).before(shortcuts);
     for(const opt of quantity.options){
       if(!opt.value)continue;
       const key=opt.value,group=opt.parentElement.label||'';
@@ -205,7 +231,7 @@
         btn.disabled=opt.disabled||!!opt.parentElement.disabled;
         const active=opt.value===quantity.value;
         title.style.fontWeight=active?'bold':'normal';btn.setAttribute('aria-pressed',String(active));
-        item.hidden=!(group+' '+item.textContent+' '+opt.value).toLowerCase().includes(term);
+        item.hidden=(section!=='all'&&(section==='oes')!==old.has(opt.value))||!(group+' '+item.textContent+' '+opt.value).toLowerCase().includes(term);
         if(!item.hidden){visible.add(group);count++}
       }
       for(const [name,h] of groups)h.hidden=!visible.has(name);
@@ -472,7 +498,8 @@
     select.addEventListener('change',()=>{const r=manuscriptExamples.find(x=>x.id===select.value);note.textContent=r?preview(r):copy[6];});
     const lock=busy=>{select.disabled=busy;for(const b of box.querySelectorAll('button'))b.disabled=busy||!select.value;};
     const labels={chain:2,'2d':3,'3d':4,calculator:5};
-    for(const view of views){const b=doc.createElement('button');b.type='button';b.textContent=copy[labels[view]];b.disabled=true;select.addEventListener('change',()=>b.disabled=!select.value);b.onclick=async()=>{const r=manuscriptExamples.find(x=>x.id===select.value);if(!r||select.disabled)return;lock(true);try{await apply(r,view);note.textContent=preview(r)+' · '+copy[9];}catch(e){note.textContent=copy[10]+' · '+e.message;}finally{lock(false);}};box.append(b,' ');}
+    const extra={landscape:catalogueTerms[3],gate:catalogueTerms[4]};
+    for(const view of views){const b=doc.createElement('button');b.type='button';b.textContent=extra[view]||copy[labels[view]];b.disabled=true;select.addEventListener('change',()=>b.disabled=!select.value);b.onclick=async()=>{const r=manuscriptExamples.find(x=>x.id===select.value);if(!r||select.disabled)return;lock(true);try{await apply(r,view);note.textContent=preview(r)+' · '+copy[9];}catch(e){note.textContent=copy[10]+' · '+e.message;}finally{lock(false);}};box.append(b,' ');}
     return box;
   }
   const api={fitsExample,exampleWindow,otherChainGroups,formatDisplay,manuscriptExamples,manuscriptTitle,exampleLabel,examplePicker,chainPanel,words,popup,chooseGuide,paper,evaluatePaper,create,quantities,changes,dripBoundary,filters};

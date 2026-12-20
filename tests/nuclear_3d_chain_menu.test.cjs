@@ -21,14 +21,49 @@ for(const lang of ['en','zh','de','fi','ja','fr'])test('OES chain menu and help 
  const M=window.ZGMassSurface,q=new Element('select'),keys=Object.keys(M.paper);
  assert.equal(keys.length,16);
  q.options=[...keys,...Array.from({length:68},(_,i)=>'other'+i)].map(value=>({value,textContent:value,parentElement:{label:'group'}}));
- let box;
- M.chainPanel({after(){},before(x){box=x}},q,'/calc/',()=>[50,82],k=>k);
+ let box,shortcuts;
+ M.chainPanel({after(){},before(x){if(x.tag==='p')shortcuts=x;else box=x}},q,'/calc/',()=>[50,82],k=>k);
  const items=box.querySelector('div').children.filter(e=>e.tag==='details');
  assert.equal(items.length,84);
+ const visible=()=>items.filter(e=>!e.hidden);
+ shortcuts.children[0].onclick();assert.equal(visible().length,16);assert(visible().every(e=>e.dataset.oesKey));
+ shortcuts.children[1].onclick();assert.equal(visible().length,68);assert(visible().every(e=>e.dataset.filterGuide));
+ box.querySelector('span').children[0].onclick();assert.equal(visible().length,84);
  for(const [i,item] of items.entries()){
   const key=q.options[i].value,button=item.querySelector('button');
   assert.equal(item.firstChild.tag,'summary');
   if(i<16){assert.equal(item.dataset.oesKey,key);assert(item.textContent.includes(M.paper[key].formula))}
   button.onclick();assert.equal(q.value,key);assert.equal(button['aria-pressed'],'true');
+ }
+});
+
+test('chart example actions, forward and reverse, with open and conflicting gates',async()=>{
+ const M=require('../static/js/mass-surface.js'),ui=fs.readFileSync('static/js/nuclide-chart.js','utf8');
+ const block=ui.slice(ui.indexOf('const paperPicker='),ui.indexOf('// Some host themes collapse'));
+ const fields={},chainInput=k=>fields[k]??={value:''},studio={dataset:{studioState:'ready'},scrollIntoView(){}};
+ let gate={enabled:false},action,draws=0,target=null;
+ const root={zgGetCoordinateGate:()=>gate,zgSetCoordinateGate:(enabled,g)=>{gate={enabled,...g};return true},
+   querySelector:k=>k==='[data-nc-studio]'?studio:chainInput(k),zgApplyManuscriptExample:(r,v)=>{target=[r.id,v]}};
+ const ctx={window:{ZGMassSurface:{...M,examplePicker:(_,fn)=>{action=fn}}},document:{},chartReady:true,evaluationYear:'2026',
+   root,precisionLanguage:'en',exampleErrors:[],gateRevision:0,exampleGateRevision:-1,previousExampleGate:null,undoExampleGate:{},
+   M:{get:k=>k},key:(z,n)=>[z,n],hiddenLegend:new Set(),refreshExplanation(){},chainInput,chain:null,
+   pq:{dispatchEvent(){draws++}},pchain:{},shellX:{},pc:studio,activeChainType:'Z',rangeMemory:{},Event};
+ vm.runInNewContext(block,ctx);
+ const examples=M.manuscriptExamples;
+ assert.equal(examples.length,64);
+ for(const r of [...examples,...examples.slice().reverse()]){
+   gate={enabled:true,nMin:r.N[0]+1};
+   const before=draws;
+   for(const v of ['chain','2d','3d','landscape'])await assert.rejects(action(r,v),/shared gate/);
+   assert.equal(draws,before);
+   await action(r,'gate');
+   assert.deepEqual([gate.nMin,gate.nMax,gate.zMin,gate.zMax],[...r.N,...r.Z]);
+   await action(r,'chain');assert.equal(draws,before+1);
+   const {fixed,fixedAxis,variable}=M.exampleWindow(r);
+   assert.equal(ctx.pchain.value,fixedAxis);
+   assert.deepEqual(['c0','c1','x0','x1'].map(k=>Number(fields[k].value)),[fixed[0],fixed.at(-1),...variable]);
+   assert.equal(fields['exp-filter'].value,'measured');
+   gate={enabled:false};
+   for(const v of ['2d','3d','landscape']){await action(r,v);assert.deepEqual(target,[r.id,v]);}
  }
 });

@@ -2826,6 +2826,12 @@
   })[precisionLanguage];
   const paperPicker=window.ZGMassSurface.examplePicker(document,async(r,view)=>{
     if(!chartReady||evaluationYear!=='2026')throw Error(exampleErrors?.[0]||(precisionLanguage==='zh'?'请先选择 AME2026。':'Select AME2026 first.'));
+    if(view==='gate'){
+      const prior=exampleGateRevision===gateRevision&&previousExampleGate?previousExampleGate:root.zgGetCoordinateGate();
+      if(!root.zgSetCoordinateGate?.(true,{nMin:r.N[0],nMax:r.N[1],zMin:r.Z[0],zMax:r.Z[1]}))throw Error('N/Z');
+      previousExampleGate=prior;exampleGateRevision=gateRevision;undoExampleGate.hidden=false;
+      return;
+    }
     if(!window.ZGMassSurface.fitsExample(r,root.zgGetCoordinateGate?.()))throw Error((precisionLanguage==='zh'?'请扩大或关闭共享范围。':'Expand or disable the shared gate. ')+'N '+r.N.join('–')+' · Z '+r.Z.join('–'));
     const anchor=M.get(key(r.z,r.n));if(!anchor)throw Error(exampleErrors?.[2]||(precisionLanguage==='zh'?'示例中心核素不可用。':'Example anchor unavailable.'));
     if(view==='chain'){
@@ -2833,10 +2839,14 @@
       root.querySelector('[data-series=ame]').checked=true;
       chainInput('err').checked=true;chainInput('exp-filter').value='measured';chainInput('max-sigma').value='';
       chainInput('range').checked=true;root.querySelector('.nc-prange-in').hidden=false;
-      plotChain(anchor);
+      // Commit the new window before drawing. Never render with the previous chain's limits.
+      if(activeChainType!==pchain.value){
+        rangeMemory[activeChainType]=Object.fromEntries(['c0','c1','x0','x1'].map(k=>[k,chainInput(k).value]));
+        activeChainType=pchain.value;
+      }
       const {fixed,variable}=window.ZGMassSurface.exampleWindow(r);
       for(const [k,v] of Object.entries({c0:fixed[0],c1:fixed[fixed.length-1],x0:variable[0],x1:variable[1]}))chainInput(k).value=String(v);
-      chainInput('xscale').value='data';chainInput('yscale').value='all';plotChain(anchor);
+      chainInput('xscale').value='data';chainInput('yscale').value='all';chain=anchor;pq.dispatchEvent(new Event('change',{bubbles:true}));
       pc.scrollIntoView({block:'center'});
     }else{
       const studio=root.querySelector('[data-nc-studio]');if(!studio)throw Error(exampleErrors?.[3]||(precisionLanguage==='zh'?'三维工作台不可用。':'Studio unavailable.'));
@@ -2846,7 +2856,7 @@
       if(!root.zgApplyManuscriptExample)throw Error(exampleErrors?.[4]||(precisionLanguage==='zh'?'三维工作台尚未就绪。':'Studio not ready.'));
       await root.zgApplyManuscriptExample(r,view);
     }
-  });
+  },['chain','2d','3d','landscape','gate']);
   // Some host themes collapse native select controls below the text height.
   for(const menu of root.querySelectorAll('select:not([multiple])')){
     if(menu.size<=1)menu.style.cssText+=';height:auto;min-height:2.25em;padding-block:.3em;line-height:1.4;font-family:system-ui,sans-serif;font-size:1rem;appearance:none;padding-inline:.5em 1.8em;border:1px solid #8799a5;border-radius:.4em;background-color:Canvas;color:CanvasText;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-size:5px 5px;background-position:calc(100% - 14px) center,calc(100% - 9px) center;background-repeat:no-repeat';
@@ -2855,6 +2865,30 @@
   (chainHeading||pq.closest('.nc-bar')).before(paperPicker);
   paperPicker.style.cssText='margin:1rem 0;padding:.75rem;border:1px solid #8799a566;border-radius:.5rem';
   paperPicker.firstChild.style.cssText='font-weight:600;cursor:pointer';
+  const gateReport=document.createElement('p');
+  gateReport.setAttribute('role','status');
+  const showExampleGate=()=>{
+    const g=root.zgGetCoordinateGate?.(),cn=precisionLanguage==='zh';
+    if(!['en','zh'].includes(precisionLanguage)){gateReport.textContent=g?.enabled?'N '+(g.nMin??'…')+'–'+(g.nMax??'…')+' · Z '+(g.zMin??'…')+'–'+(g.zMax??'…'):'N/Z · —';return;}
+    gateReport.textContent=g?.enabled?(cn?'当前共享范围 · ':'Shared gate · ')+'N '+(g.nMin??'…')+'–'+(g.nMax??'…')+' · Z '+(g.zMin??'…')+'–'+(g.zMax??'…'):(cn?'共享范围关闭。示例使用自身范围。':'Shared gate off. Each example uses its own limits.');
+  };
+  root.addEventListener('zg-nz-gate-change',showExampleGate);showExampleGate();paperPicker.append(gateReport);
+  const jump=document.createElement('button');jump.type='button';jump.textContent=window.ZGMassSurface.manuscriptTitle;
+  jump.onclick=()=>{paperPicker.open=true;paperPicker.querySelector('select').focus();paperPicker.scrollIntoView({block:'center'});};
+  pc.before(jump);
+  const fromChart=jump.cloneNode(true);fromChart.onclick=jump.onclick;
+  (sel.closest('label')||sel).after(fromChart);
+  const undoExampleGate=document.createElement('button');undoExampleGate.type='button';
+  undoExampleGate.textContent=({zh:'恢复原共享范围',fi:'Palauta edellinen rajaus',de:'Vorigen Bereich wiederherstellen',fr:'Rétablir la plage précédente',ja:'前の範囲に戻す'})[precisionLanguage]||'Restore previous shared range';
+  let previousExampleGate=null,exampleGateRevision=-1;
+  undoExampleGate.hidden=true;
+  undoExampleGate.onclick=()=>{
+    if(!previousExampleGate||exampleGateRevision!==gateRevision)return;
+    const saved=previousExampleGate;
+    if(root.zgSetCoordinateGate(saved.enabled,saved))previousExampleGate=null;
+  };
+  root.addEventListener('zg-nz-gate-change',()=>{undoExampleGate.hidden=true;});
+  paperPicker.after(undoExampleGate);
   const covWrap=document.createElement('label');
   const covInput=document.createElement('input');
   covInput.type='checkbox';covInput.disabled=true;covInput.name='nc-amdc-covariance';
