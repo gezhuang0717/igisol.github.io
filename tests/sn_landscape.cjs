@@ -20,14 +20,26 @@ assert.equal(prep.points.length,190);
 const peak=prep.points.find(p=>p.row.N===82&&p.row.Z===50);
 assert.equal(peak.raw[2],3073.91);
 assert.equal(peak.ds[2].s,2.324463);
-const output=process.argv[2];
+// Run the actual starter registration and click handler with a minimal control adapter.
+const state={},buttons=[],noop=()=>{},source='example:AME2026_derived_d3p.csv';
+const ctx={loading:false,control:{source:{options:[{value:source}]}},dataset:{selectionId:source},host:{dataset:{}},snSource:source,
+ startText:{try:'Try'},snModes:{append:b=>buttons.push(b)},mk:(_,attrs)=>({...attrs,setAttribute(k,v){this[k]=v}}),
+ set:(k,v)=>state[k]=v,values:()=>state.source,defaults:{camera:{}},findSource:{},enableComposite:()=>state.composite=true,
+ checkTemplateWindow:noop,optionalCatalogue:noop,syncWorkspaceUI:noop,filterList:noop,cancelFileRead:noop,resetExampleSelections:noop,
+ resetChainDataWindows:noop,changeSource:noop,publicationStyle:noop,syncCamera:noop,applyColourConfig:noop,syncModeControls:noop,refresh:noop,fail:e=>{throw e}};
+require('node:vm').runInNewContext(ui.slice(ui.indexOf('const snButtons=[]'),ui.indexOf('starters.append(snHint')),ctx);
+(async()=>{
+ assert('data-start-sn' in buttons[0]);
+ await buttons[0].onclick();
+ assert.deepEqual([state.composite,state.mode,state.histMetric,state.sideBasis,state.sideMode,state.sharedLegend,state.palette],[true,'hist3d','value','nuclear','heat-value',true,'plasma']);
+ const output=process.argv[2];
 if(output)fs.mkdirSync(output,{recursive:true});
-const q='Δₚ⁽³⁾',opt={mode:'hist3d',histMetric:'value',histBase:'xy',binMode:'unit',plane:'3d',equalNuclear:true,labels:['N','Z',q],units:['','','keV'],integerAxes:[true,true,false],camera:{az:-39,el:28,zoom:1,panX:0,panY:0},title:'¹³²Sn · '+q+' · AME2026 · mixed covariance',palette:'viridis',colourKey:'c5',colourOptions:{method:'continuous',roundOut:true},magicGuides:true,magicN:true,magicZ:true,magicGuideLabels:false,highlightNuclide:'132Sn',highlightLabel:true,labelNames:true,labelValues:false,font:16.8,barWidth:.83,zAspect:.72,barEdges:true,line:1.05,margin:.04};
+const q='Δₚ⁽³⁾',opt={mode:'hist3d',histMetric:'value',histBase:'xy',binMode:'unit',plane:'3d',equalNuclear:true,labels:['N','Z',q],units:['','','keV'],integerAxes:[true,true,false],camera:{az:ctx.camera.az,el:ctx.camera.el,zoom:1,panX:0,panY:0},title:'¹³²Sn · '+q+' · AME2026 · mixed covariance',palette:state.palette,colourKey:'c5',colourOptions:{method:'continuous',roundOut:true},magicGuides:true,magicN:true,magicZ:true,magicGuideLabels:false,highlightNuclide:'132Sn',highlightLabel:true,labelNames:true,labelValues:false,nuclideLabels:true,labelBudget:6,magicPoints:true,heatOverlay:true,font:16.8,barWidth:.86,zAspect:.70,barEdges:true,line:1.05,margin:.04};
 for(const layout of ['profiles','maps','solo']){
  const phys=layout==='maps';
  const views=['nz','na','za'].map((pair,j)=>{
  const id=['xy','xz','yz'][j],axes=C.nuclearPairs[pair];
- return {id,prep:phys?C.nuclearPlane(prep,pair):prep,opt:{...opt,mode:phys||!j?'heat-value':'scatter',plane:phys?'xy':id,labels:phys?[...axes,q]:opt.labels,title:phys||!j?axes.join('–')+' · '+q:q+' ('+['','N','Z'][j]+')',size:3.6,font:13.95,colourLabel:C.columnCaption(q,'keV'),pointLabelsEnabled:false}};
+ return {id,prep:phys?C.nuclearPlane(prep,pair):prep,opt:{...opt,equalNuclear:!phys,mode:phys||!j?'heat-value':'scatter',plane:phys?'xy':id,labels:phys?[...axes,q]:opt.labels,title:phys||!j?axes.join('–')+' · '+q:q+' ('+['','N','Z'][j]+')',size:3.6,font:13.95,colourLabel:C.columnCaption(q,'keV'),pointLabelsEnabled:false}};
  });
  const scene=layout==='solo'?R.build(prep,opt,1540,960):R.compose({prep,opt},views,1540,1020,{sharedLegend:true});
  assert.equal(scene.rendered,190);assert.deepEqual(scene.colourDomain,[200,3100]);
@@ -46,3 +58,5 @@ for(const bins of ['unit','integer']){
  const ticks=scene.shapes.filter(x=>x.kind==='colourTick');
  assert(ticks.length&&ticks.every(t=>Number.isInteger(t.raw)));
 }
+
+})().catch(e=>{console.error(e);process.exitCode=1;});

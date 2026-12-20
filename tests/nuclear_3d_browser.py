@@ -595,6 +595,14 @@ with sync_playwright() as pw:
             # exact source-cell values, independent projection camera and session.
             evdir=Path("studio-page-evidence");evdir.mkdir(exist_ok=True)
             stem=path.strip("/").replace("/","_")+"_"+str(width)
+            old=revision(studio)
+            reveal("[data-start-sn]").click()
+            ready(page,190,source="example:AME2026_derived_d3p.csv",mode="hist3d",plane="3d",after=old)
+            assert loc("histMetric").input_value()=="value"
+            assert loc("sideBasis").input_value()=="nuclear"
+            assert loc("sideMode").input_value()=="heat-value" and loc("sharedLegend").is_checked()
+            assert [f["id"] for f in json.loads(main_canvas.get_attribute("data-composite-layers"))]==["main","xy","xz","yz"]
+            main_canvas.screenshot(path=str(evdir/(stem+"_132Sn_maps.png")),animations="disabled")
             example_id="example:Literature_E2plus_NuDat3_78Ni_2019.csv"
             old=revision(studio)
             loc("examplePreset").select_option("e2region")
