@@ -24,7 +24,7 @@ function env(lang,notation,opts={}){
  return {api,g,storage,key};
 }
 test('exact default class scheme and boundary membership',()=>{
- assert.match(src,/let classOn = true, classN = 9, classMethod = "manual", classText = "0.1, 1, 2, 5, 10, 50, 100, 200", classScheme = "default"/);
+ assert.match(src,/let classOn = true, classN = 7, classMethod = "nubase26", classText = "1, 2, 4, 12, 60, 200", classScheme = "default"/);
  assert.equal(C.classIndex(.1,[.1,1,2,5,10,50,100,200]),0);
  assert.equal(C.classIndex(200.01,[.1,1,2,5,10,50,100,200]),8);
  assert.doesNotThrow(()=>new Function(src));

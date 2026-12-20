@@ -471,8 +471,7 @@
   /* discrete classes with a fixed legend (ground-state spin, mass precision, model deviation), parity filters and view options */
   const CL = window.ZGChartClasses, WHITE = "#ffffff";
   let emptyColour = "#e5e7eb", zpar = "all", npar = "all", isoMark = true;
-  const figureEdges="1, 2, 4, 12, 60, 200";
-  let classOn = true, classN = 7, classMethod = "nubase26", classText = figureEdges, classScheme = "default", classState = null, isolateMode = "";  /* initial precision scale in physical keV */
+  let classOn = true, classN = 7, classMethod = "nubase26", classText = "1, 2, 4, 12, 60, 200", classScheme = "default", classState = null, isolateMode = "";  /* initial precision scale in physical keV */
   const isolate = new Set();
   let syncClassControls = () => {}, syncRangeControls = () => {};
   const syncColourControls = () => { syncClassControls(); syncRangeControls(); };
@@ -675,6 +674,7 @@
 
 
   // Mass precision is a numerical uncertainty, not a categorical decay mode.
+  const figureEdges="1, 2, 4, 12, 60, 200";
   const figureNote=()=>{
     const edited=CL.parseEdges(classText).join(", ")!==figureEdges;
     const lang=document.documentElement.lang.split("-")[0];
@@ -2983,7 +2983,6 @@
     const q = n => root.querySelector('[name="' + n + '"]'), cOn = q("nc-classes"), cN = q("nc-class-n"), cM = q("nc-class-method"), cE = q("nc-class-edges"), cS = q("nc-class-scheme"), note = root.querySelector(".nc-class-note");
     if (cOn && cN && cM && cE && cS) {
       for(const name of Object.keys(extraRamps))if(name!=='viridis'){const opt=document.createElement('option');opt.value=name;opt.textContent=name;cS.append(opt);}
-      cM.value=classMethod;cN.value=String(classN);cE.value=classText;cS.value=classScheme;
       const sync = syncClassControls = () => {
         const m = MODES[mode], off = !!m.f || !m.v, on = classOn && !off, manual = cM.value === "manual", official=on&&!!m.precision&&cM.value==="nubase26";
         cOn.checked=classOn&&!off;
