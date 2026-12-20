@@ -1,0 +1,65 @@
+{
+  "entries": [
+    {
+      "date": "2026-12-20",
+      "type": "news",
+      "title": "Researchers develop new ways to understand binding in complex proteins",
+      "summary": "Amyloids, long chains of misfolded proteins associated with diseases like Alzheimer's, clump together to form plaques. These plaques can bind sugars, metals and proteins naturally found in the body, creating amyloid coronas. Rice University's Angel Martí recently published a…",
+      "url": "https://phys.org/news/2026-12-ways-complex-proteins.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-19",
+      "collected_at": "2026-12-20",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-20",
+      "type": "news",
+      "title": "Sound waves and milling turn zinc and water into nanoparticles at ultra-high concentrations",
+      "summary": "Zinc oxide nanoparticles are useful in everything from UV-blocking materials to electronics and sensors. Yet producing large quantities of these tiny particles can involve multiple chemical reagents and washing steps. Researchers at Tohoku University have developed a way to…",
+      "url": "https://phys.org/news/2026-12-milling-zinc-nanoparticles-ultra-high.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-18",
+      "collected_at": "2026-12-20",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-20",
+      "type": "news",
+      "title": "A lens that cuts electron energy 50-fold could sharpen X-ray spectroscopy",
+      "summary": "Researchers at the Institute for Molecular Science, Nagoya University and SOKENDAI have used ray-tracing calculations to design a compact electron spectrometer for experiments using tender and hard X-rays. Its key component is a specially designed wide-angle deceleration lens…",
+      "url": "https://phys.org/news/2026-12-lens-electron-energy-sharpen-ray.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-18",
+      "collected_at": "2026-12-20",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-20",
+      "type": "news",
+      "title": "Could coral mucus be the secret to protecting reefs?",
+      "summary": "Hawaiʻi's coral reefs face growing threats from warming oceans, pollution and disease. Understanding how corals naturally protect themselves could help scientists better understand their health and resilience.",
+      "url": "https://phys.org/news/2026-12-coral-mucus-secret-reefs.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-17",
+      "collected_at": "2026-12-20",
+      "verification_status": "feed-collected"
+    }
+  ],
+  "fetched": "2026-12-20T07:01:48+00:00"
+}
