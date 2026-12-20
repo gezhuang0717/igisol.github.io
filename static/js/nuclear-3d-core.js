@@ -369,12 +369,13 @@ function binAxis(points,domain,n,axis,opt={}){
  const max=opt.max||80,requested=Math.max(2,Math.min(max,Math.round(n)||24));if(!domain)return null;
  const mode=opt.mode||'uniform',isInteger=!!opt.integer&&opt.scale==='linear'&&mode!=='uniform';
  if(isInteger){
-   const values=points.map(p=>p.raw[axis]);if(values.some(v=>!Number.isInteger(v)))throw Error('Integer bins require integer coordinate values');if(!values.length)return null;
+   const offset=opt.integer==='half' ? 0.5 : 0;
+   const values=points.map(p=>p.raw[axis]);if(values.some(v=>!Number.isInteger(v-offset)))throw Error('Integer bins require integer coordinate values');if(!values.length)return null;
    let lo=Infinity,hi=-Infinity;for(const x of values){lo=Math.min(lo,x);hi=Math.max(hi,x);}
    const span=hi-lo+1;if(!Number.isSafeInteger(span)||span<=0)throw Error('Integer bin span invalid');
    const step=mode==='unit'?1:Math.max(1,Math.ceil(span/requested)),count=Math.ceil(span/step);
    if(count>512)throw Error('Integer bins exceed 512 per axis; narrow the range or use grouped bins.');
-   return {domain:[lo-.5,lo-.5+step*count],count,step,mode:mode==='unit'?'integer-unit':'integer-grouped'};
+   return {domain:[lo-.5,lo-.5+step*count],count,step,mode:(offset?'half-integer':'integer')+(mode==='unit'?'-unit':'-grouped')};
  }
  return {domain:domain.slice(),count:requested,step:(domain[1]-domain[0])/requested,mode:'uniform-transformed'};
 }

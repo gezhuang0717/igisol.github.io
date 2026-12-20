@@ -51,8 +51,8 @@
   "k": [
     "Shell-gap half-difference",
     "双中子壳隙半差",
-    "Use K to track how the two-neutron shell gap changes between adjacent anchors. It suppresses constant alternating contributions. Read K at x+½. A large K alone does not establish a shell closure.",
-    "用 K 比较相邻锚点的双中子壳隙，抑制恒定交错项。位置为 x+½。仅凭较大的 K 不能确认闭壳。"
+    "Use K to track how the two-neutron shell gap changes between adjacent anchors. It suppresses constant alternating contributions. K(x+½) adds residuals at x and x+1. The gaps are at x−1 and x, centred at x−½. At 90.5 compare 89 and 90. A large K alone does not establish a shell closure.",
+    "用 K 比较相邻锚点的双中子壳隙，抑制恒定交错项。K(x+½) 相加 x 和 x+1 处的残差，比较 x−1 和 x 处的壳隙，中点为 x−½。例如 90.5 对应 89 和 90。仅凭较大的 K 不能确认闭壳。"
   ],
   "a": [
     "Parity-averaged OES increment",

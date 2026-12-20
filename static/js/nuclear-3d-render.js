@@ -387,8 +387,13 @@ function build(prep,opt={},width=960,height=560){
  const titlePos=opt.axisTitlePosition||'auto';
  const horizontalTitle=(caption,x0,x1,y,i)=>{if(titlePos==='hidden')return;wrapText(caption,Math.max(40,x1-x0),style.font,2).forEach((s,k)=>text(axisTitleAnchor(x0,x1,titlePos),y+k*style.font*1.4,s,titlePos==='start'?'left':titlePos==='end'?'right':'center',style.font,ink,'axisName',{axis:i}));};
  const verticalTitle=(caption,x,y0,y1,i)=>{if(titlePos==='hidden')return;const xx=titlePos==='auto'?x:x+8;const lines=wrapText(caption,Math.max(40,w-xx-12),style.font,2);const y=titlePos==='auto'?y1-style.font*.7:axisTitleAnchor(y0-style.font*1.6,y1+style.font*1.8,titlePos);lines.forEach((s,k)=>{for(const dy of [0,style.font*1.5,-style.font*1.5,style.font*3])if(text(xx,y+(titlePos==='auto'?-1:1)*k*style.font*1.4+dy,s,'left',style.font,ink,'axisName',{axis:i,halo:bg}))break;});};
- const tick=(x,y,t,align,i,size=style.font-1)=>opt.tickLabels!==false&&text(x,y,t.label,align,size,ink,'axisTick',{axis:i,integer:i==='count'||!!discrete[i],raw:t.raw});
- const ticks=(d,i,count=5)=>{const scale=i==='count'?'linear':i==='height'?heightScale:scales[i];return C.axisTicks(raw2D&&Number.isInteger(i)?measuredTickDomain(d,observed[i],scale):d,scale,i==='count'||!!discrete[i],count);};
+ const tick=(x,y,t,align,i,size=style.font-1)=>opt.tickLabels!==false&&text(x,y,t.label,align,size,ink,'axisTick',{axis:i,integer:i==='count'||discrete[i]===true,raw:t.raw});
+ const ticks=(d,i,count=5)=>{const scale=i==='count'?'linear':i==='height'?heightScale:scales[i];if(discrete[i]==='half'&&scale==='linear'){
+   const first=Math.ceil(d[0]-.5)+.5,last=Math.floor(d[1]-.5)+.5;
+   const out=[],step=Math.max(1,Math.ceil((last-first)/Math.max(1,count-1)));
+   for(let x=first;x<=last&&out.length<=count;x+=step)out.push({raw:x,value:x,label:String(x)});
+   return out;
+ }return C.axisTicks(raw2D&&Number.isInteger(i)?measuredTickDomain(d,observed[i],scale):d,scale,i==='count'||!!discrete[i],count);};
  const binNote=(axes,arr)=>arr.some(b=>Object.values(b).some(v=>typeof v==='string'&&v.startsWith('integer-')))?' · Integer-aligned bins; actual widths and edges in bin table':' · Uniform bins in displayed axis coordinates';
 
  // R11.3: annotations are display-only and use exact row coordinates.
