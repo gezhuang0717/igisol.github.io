@@ -373,7 +373,7 @@
     "oes/reference.py": "45ee70cdec0a4af8e4e03858eee988dfae1d02c9",
     "oes/validation.txt": "381540ccb0c5272a9c64cea31a7a4ae46f5c65e1",
     "static/js/mass-quantity-menu.js": "1c541f5025c8b2c12840d0d1f7b3495336a72b79",
-    "static/js/mass-surface.js": "2efbb943a0de86274bf57b432b4ee5a778312122",
+    "static/js/mass-surface.js": "6f110532f11adec591217c543a9313709c7e2e6c",
     "static/oes/index.html": "aebf60e5c5fb9febf0073dbad3bf6a8c76bfe9d6",
     "static/oes/lab.js": "4830627c26a00e8a1229f5546eb0aa856c349cdb",
     "tests/additional_mass_filters.test.cjs": "8439574e975f88c1bcea6cad1a91d39f34c9df8d",

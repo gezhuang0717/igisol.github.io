@@ -163,7 +163,7 @@
     const box=chooseGuide(),list=box.querySelector('div');
     box.classList.add('oes-chain','chain-quantity-catalogue');
     box.style.cssText+=';margin:.6rem 0;padding:.6rem;border:1px solid #8799a566;border-radius:.5rem';
-    const old=new Map(Object.keys(paper).map((k,i)=>[k,list.children[i+1]]));
+    const old=new Map(Array.from(list.children).filter(el=>el.dataset.oesKey).map(el=>[el.dataset.oesKey,el]));
     const search=doc.createElement('input'),status=doc.createElement('output');
     search.type='search';search.placeholder=copy[8];search.setAttribute('aria-label',copy[8]);
     search.style.cssText='max-width:100%;width:24em;padding:.35rem';
@@ -246,10 +246,11 @@
     if(['en','zh'].includes(language)){
       const help=doc.createElement('p');
       help.textContent=language==='zh'?'先固定 Z 沿 N 比较同位素，或固定 N 沿 Z 比较同中子素。再选择物理量、横轴范围和实验筛选。范围限制中心核素，差分仍可用区外邻核。相邻点可能共用质量，拟合时请检查协方差。':'Fix Z to compare isotopes along N, or fix N to compare isotones along Z. Choose the observable, then check the x range and measured-data filter. Limits select central nuclei. Differences can use neighbours outside the window. Adjacent points can share masses, so check covariance before fitting.';
-      list.append(help);
+      details.append(help);
     }
-    for(const f of Object.values(paper)){
+    for(const [key,f] of Object.entries(paper)){
       const item=doc.createElement('details'),head=doc.createElement('summary');
+      item.dataset.oesKey=key;
       head.textContent=f.label;head.style.cursor='pointer';
       item.append(head);
       for(const line of [f.formula,f.explanation,f.inputs]){
