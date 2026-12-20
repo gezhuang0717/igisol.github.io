@@ -1,5 +1,7 @@
 # Website acceptance register · 2026-12-20
 
+[CoN + 3D · 001–600](CoN_600.md) · [CSV](CoN_600.csv)
+
 Consolidated by topic. Leave items open until verified live. Use the main branch Pages workflow for each update. Inspect validation, deployment and live browser results. If cancelled, verify the replacement revision and retrigger missing releases. JYU installation is separate.
 
 - [ ] W01 Release each main update through Pages and record run, commit and live result
