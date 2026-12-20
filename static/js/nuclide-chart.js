@@ -2329,6 +2329,9 @@
     renderInteractiveLegend();
     const label=(ch==='Z'?T.p_iso:ch==='N'?T.p_isot:T.p_isob)+': '+ch+' = '+first+(shown>1?'–'+(first+shown-1):'');
     pinfo.textContent=label+' · '+q[0]+' · '+(plotPts.length+modPts.length)+' '+T.points+' · '+T.chain_count.replace('{shown}',shown).replace('{total}',total)+(modelReason?' · '+modelReason:'')+(!advanced&&modelReason!==T.loaded_cap&&['loaded','hybrid'].some(s=>root.querySelector('[data-series='+s+']').checked)?' · '+T.loaded_cap:'')+' · '+bands.length+' '+T.loaded_band_points+(hasNewGround&&root.querySelector('[data-series=hybrid]').checked&&!plotPts.some(p=>p.series==='hybrid')?' · '+T.loaded_no_mixed:'');
+    if(on)pinfo.textContent+=' · '+ch+' = '+first+'–'+(first+shown-1)+' · '+(shellX.value|| (ch==='Z'?'N':'Z'))+' '+(xlo??'…')+'–'+(xhi??'…');
+    if(nzGate.enabled)pinfo.textContent+=' · N '+(nzGate.nMin??'…')+'–'+(nzGate.nMax??'…')+' · Z '+(nzGate.zMin??'…')+'–'+(nzGate.zMax??'…');
+    if(filter==='measured')pinfo.textContent+=' · '+chainInput('exp-filter').selectedOptions[0].textContent;
     const fullX=[...centres.values()].map(r=>xv(r[0],r[1])).concat(modelNuclei.map(([z,n])=>xv(z,n)));
     plotDomain=CP.chainExtent(plotPts,modPts,{xMode:chainInput('xscale').value,yMode:chainInput('yscale').value,fullX:fullX.filter(Number.isFinite),errors:chainInput('axis-errors').checked,manual:Object.fromEntries(['x0','x1','y0','y1'].map(k=>[k,axisNumber('axis-'+k)]))});
     root.querySelector('.nc-axis-note').textContent=(plotDomain.warnings.length?T.axis_invalid+' · ':'')+T.axis_offscale;
@@ -2823,16 +2826,16 @@
   })[precisionLanguage];
   const paperPicker=window.ZGMassSurface.examplePicker(document,async(r,view)=>{
     if(!chartReady||evaluationYear!=='2026')throw Error(exampleErrors?.[0]||(precisionLanguage==='zh'?'请先选择 AME2026。':'Select AME2026 first.'));
-    if(root.zgGetCoordinateGate?.()?.enabled)throw Error(exampleErrors?.[1]||(precisionLanguage==='zh'?'请先关闭共享 N/Z 范围筛选。':'Disable the shared N/Z gate first.'));
+    if(!window.ZGMassSurface.fitsExample(r,root.zgGetCoordinateGate?.()))throw Error((precisionLanguage==='zh'?'请扩大或关闭共享范围。':'Expand or disable the shared gate. ')+'N '+r.N.join('–')+' · Z '+r.Z.join('–'));
     const anchor=M.get(key(r.z,r.n));if(!anchor)throw Error(exampleErrors?.[2]||(precisionLanguage==='zh'?'示例中心核素不可用。':'Example anchor unavailable.'));
     if(view==='chain'){
-      pq.value=r.q;refreshExplanation();pchain.value=r.axis==='N'?'Z':'N';shellX.value='';
+      hiddenLegend.clear();pq.value=r.q;refreshExplanation();pchain.value=r.axis==='N'?'Z':'N';shellX.value='';
       root.querySelector('[data-series=ame]').checked=true;
       chainInput('err').checked=true;chainInput('exp-filter').value='measured';chainInput('max-sigma').value='';
       chainInput('range').checked=true;root.querySelector('.nc-prange-in').hidden=false;
       plotChain(anchor);
-      const bounds=r.axis==='N'?r.Z:r.N,centre=r.axis==='N'?r.z:r.n, fixed=bounds[1]-bounds[0]>8?[centre,centre]:bounds,variable=r.axis==='N'?r.N:r.Z;
-      for(const [k,v] of Object.entries({c0:fixed[0],c1:fixed[1],x0:variable[0],x1:variable[1]}))chainInput(k).value=String(v);
+      const {fixed,variable}=window.ZGMassSurface.exampleWindow(r);
+      for(const [k,v] of Object.entries({c0:fixed[0],c1:fixed[fixed.length-1],x0:variable[0],x1:variable[1]}))chainInput(k).value=String(v);
       chainInput('xscale').value='data';chainInput('yscale').value='all';plotChain(anchor);
       pc.scrollIntoView({block:'center'});
     }else{

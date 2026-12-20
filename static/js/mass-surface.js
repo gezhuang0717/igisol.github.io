@@ -243,6 +243,11 @@
     const intro=doc.createElement('p');
     intro.textContent=words[15];
     list.append(intro);
+    if(['en','zh'].includes(language)){
+      const help=doc.createElement('p');
+      help.textContent=language==='zh'?'先固定 Z 沿 N 比较同位素，或固定 N 沿 Z 比较同中子素。再选择物理量、横轴范围和实验筛选。范围限制中心核素，差分仍可用区外邻核。相邻点可能共用质量，拟合时请检查协方差。':'Fix Z to compare isotopes along N, or fix N to compare isotones along Z. Choose the observable, then check the x range and measured-data filter. Limits select central nuclei. Differences can use neighbours outside the window. Adjacent points can share masses, so check covariance before fitting.';
+      list.append(help);
+    }
     for(const f of Object.values(paper)){
       const item=doc.createElement('details'),head=doc.createElement('summary');
       head.textContent=f.label;head.style.cursor='pointer';
@@ -436,6 +441,19 @@
     ja:['OES の例（AME2026）','例を選択…','核種鎖グラフ','2次元核図表','3次元散布図','計算機','奇偶効果と分離エネルギーや殻ギャップを比較します。例には AME2026 の外挿値を除いたデータを使用します。新しい測定値は別途読み込んでください。','項目を開いて定義を確認し、核種鎖に表示する物理量を選びます。ME は原子の質量超過（keV）です。','物理量、記号、分類を検索','表示点とデータ源を確認してください。','描画できません']
   })[language]||[];
   const manuscriptTitle=copy[0];
+  function fitsExample(r,g){
+    return ['N','Z'].every(k=>{
+      const [a,b]=r[k],key=k.toLowerCase();
+      return Number.isInteger(a)&&Number.isInteger(b)&&a<=b&&(!g?.enabled||
+        (a>=(g[key+'Min']??-Infinity)&&b<=(g[key+'Max']??Infinity)));
+    });
+  }
+  function exampleWindow(r){
+    const fixedAxis=r.axis==='N'?'Z':'N',centre=r[fixedAxis.toLowerCase()], [lo,hi]=r[fixedAxis];
+    if(!fitsExample(r)||!(lo<=centre&&centre<=hi))throw Error('Invalid N/Z example');
+    const fixed=hi-lo>8?[centre]:Array.from({length:hi-lo+1},(_,i)=>lo+i);
+    return {fixedAxis,fixed,variable:r[r.axis]};
+  }
   const exampleLabel=r=>r[language]||(/^(ca|ni|zr|sn|gd|pb)-/.test(r.id)&&r.en.includes(' · ')?r.en:((paper[r.q]?.symbol||({s2n:'S₂ₙ',d2n:'δ₂ₙ',d3n:'Δ³ₙ'})[r.q])+' · Z='+r.Z.join('–')+' · N='+r.N.join('–')+' · (Z,N)=('+r.z+','+r.n+')'));
   function examplePicker(doc,apply,views=['chain','2d','3d'],filter=()=>true){
     const box=doc.createElement('details');box.className='oes-manuscript-examples';
@@ -445,11 +463,18 @@
     for(const r of manuscriptExamples.filter(filter))select.add(new Option(exampleLabel(r),r.id));
     const note=doc.createElement('p');note.setAttribute('role','status');
     note.textContent=copy[6];box.append(select,note);
+    const preview=r=>{
+      const {fixedAxis,fixed,variable}=exampleWindow(r);
+      return '2D / 3D · N '+r.N.join('–')+' · Z '+r.Z.join('–')+
+        (views.includes('chain')?'   |   '+copy[2]+' · '+fixedAxis+' = '+fixed.join(', ')+' · x = '+r.axis+' '+variable.join('–'):'');
+    };
+    select.addEventListener('change',()=>{const r=manuscriptExamples.find(x=>x.id===select.value);note.textContent=r?preview(r):copy[6];});
+    const lock=busy=>{select.disabled=busy;for(const b of box.querySelectorAll('button'))b.disabled=busy||!select.value;};
     const labels={chain:2,'2d':3,'3d':4,calculator:5};
-    for(const view of views){const b=doc.createElement('button');b.type='button';b.textContent=copy[labels[view]];b.disabled=true;select.addEventListener('change',()=>b.disabled=!select.value);b.onclick=async()=>{const r=manuscriptExamples.find(x=>x.id===select.value);if(!r)return;b.disabled=true;try{await apply(r,view);note.textContent=exampleLabel(r)+' · '+copy[9];}catch(e){note.textContent=copy[10]+' · '+e.message;}finally{b.disabled=!select.value;}};box.append(b,' ');}
+    for(const view of views){const b=doc.createElement('button');b.type='button';b.textContent=copy[labels[view]];b.disabled=true;select.addEventListener('change',()=>b.disabled=!select.value);b.onclick=async()=>{const r=manuscriptExamples.find(x=>x.id===select.value);if(!r||select.disabled)return;lock(true);try{await apply(r,view);note.textContent=preview(r)+' · '+copy[9];}catch(e){note.textContent=copy[10]+' · '+e.message;}finally{lock(false);}};box.append(b,' ');}
     return box;
   }
-  const api={otherChainGroups,formatDisplay,manuscriptExamples,manuscriptTitle,exampleLabel,examplePicker,chainPanel,words,popup,chooseGuide,paper,evaluatePaper,create,quantities,changes,dripBoundary,filters};
+  const api={fitsExample,exampleWindow,otherChainGroups,formatDisplay,manuscriptExamples,manuscriptTitle,exampleLabel,examplePicker,chainPanel,words,popup,chooseGuide,paper,evaluatePaper,create,quantities,changes,dripBoundary,filters};
   host.ZGMassSurface=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -902,15 +902,27 @@ button('paired-mass-replot',words('Replot with edited masses','使用修改后�
 pairBox.append(pairMessage);
 for(const el of [pairFilter,pairMenu,massText])el.addEventListener('input',()=>{pairMessage.textContent=''});
 
+function checkTemplateWindow(r){
+ const g=root.zgGetCoordinateGate?.();
+ if(g?.enabled&&!window.ZGMassSurface.fitsExample(r,g))throw Error(words('Expand or disable the shared gate first','请先扩大或关闭共享范围')+' · N '+r.N.join('–')+' · Z '+r.Z.join('–'));
+}
+function publicationStyle(){
+ resetStyle();clearFilters();set('multi',false);
+ for(const q of overlayKeys)set('ov-'+q[0],false);
+ for(const [id,cfg] of referenceSettings)referenceSettings.set(id,{...cfg,enabled:false});
+ rebuildReferenceControls();
+ for(const [key,value] of Object.entries({classMethod:'continuous',classRoundOut:true,font:15,size:3.8,margin:.04,
+  histMetric:'value',palette:'viridis',zAspect:.72,barWidth:.83,sharedLegend:true,magicGuideLabels:false,
+  'labels-xy':false,'labels-xz':false,'labels-yz':false,'layer-font-main':1.08,'layer-font-xy':.94,'layer-font-xz':.94,'layer-font-yz':.94}))set(key,value);
+ camera={...defaults.camera,az:-39,el:28};syncCamera();applyColourConfig(false);
+}
 root.zgApplyManuscriptExample=async(r,view)=>{
  if(root.dataset.activeEvaluation!=='2026')throw Error(words('Select AME2026 first','请先选择 AME2026'));
- if(root.zgGetCoordinateGate?.()?.enabled)throw Error(words('Disable the shared N/Z gate first','请先关闭共享 N/Z 范围筛选'));
+ checkTemplateWindow(r);
  if(!ready||loading)throw Error(words('Wait until the data are ready','请等待数据就绪'));
  if(!api.columns('ame').some(c=>c.key===r.q))throw Error(words('Observable unavailable','物理量不可用'));
- resetExampleSelections();resetStyle();clearFilters();set('source','ame');
- set('workspaceMode',view==='chain'?'chain1d':'studio3d');set('multi',false);for(const q of overlayKeys)set('ov-'+q[0],false);
- for(const [id,cfg] of referenceSettings)referenceSettings.set(id,{...cfg,enabled:false});
- rebuildReferenceControls();await changeSource(true,false);if(dataset?.selectionId!=='ame')throw Error(words('AME2026 unavailable','AME2026 无法载入'));
+ resetExampleSelections();publicationStyle();set('source','ame');
+ set('workspaceMode',view==='chain'?'chain1d':'studio3d');await changeSource(true,false);if(dataset?.selectionId!=='ame')throw Error(words('AME2026 unavailable','AME2026 无法载入'));
  const setAll=o=>Object.entries(o).forEach(([k,x])=>set(k,x));
  setAll({x:'N',y:'Z',z:r.q,colour:'',sizecol:'',weight:'',weightEnabled:false,mode:view==='2d'?'heat-value':'scatter',plane:view==='2d'?'xy':'3d',binMode:'unit',palette:'coolwarm',magicGuides:true,magicPoints:true,measured:true,xscale:'linear',yscale:'linear',zscale:'linear',rangeX:true,rangeY:true,rangeZ:false,xmin:r.N[0],xmax:r.N[1],ymin:r.Z[0],ymax:r.Z[1],errorMode:'z',equalNuclear:true});
  if(view==='paired'){
@@ -925,7 +937,7 @@ root.zgApplyManuscriptExample=async(r,view)=>{
  if(view==='chain'){
    setAll(chainDefaults);hiddenChainSeries.clear();fitChain();const n=r.axis==='N',fixed=n?r.Z:r.N,xrange=n?r.N:r.Z;
    set('chainType',n?'isotope':'isotone');syncChainType();const centre=n?r.z:r.n;
-   const others=fixed[1]-fixed[0]>8?[]:Array.from({length:fixed[1]-fixed[0]+1},(_,i)=>fixed[0]+i).filter(x=>x!==centre).filter(x=>!['ca','zr','gd'].some(id=>r.id.startsWith(id+'-'))||x%2===0).slice(0,5);
+   const others=window.ZGMassSurface.exampleWindow(r).fixed.filter(x=>x!==centre);
    setAll({chainQuantity:r.q,chainCoordinate:n?'N':'Z',['chainFixed'+(n?'Z':'N')]:centre,['chainExtra'+(n?'Z':'N')]:others.join(','),chainRangeX:true,chainXMin:xrange[0],chainXMax:xrange[1],chainMeasured:true,chainErrors:true,chainGaps:false});
  }
  syncWorkspaceUI();await refresh();
@@ -998,10 +1010,10 @@ async function applyScientificExample(){
  if(scientificBusy)return;scientificBusy=true;scientificControl.disabled=true;
  try{
   await Promise.all([optionalCatalogue(),scientificCatalogue()]);
-  const p=scientificPresets.find(x=>x.id===id);if(!p)throw Error('Scientific example unavailable');const source='example:'+p.file;if(![...control.source.options].some(o=>o.value===source))throw Error('Scientific example data unavailable');
-  set('workspaceMode','studio3d');syncWorkspaceUI();set('examplePreset','');setGuide(null,null);resetStyle();clearFilters();set('multi',false);for(const q of overlayKeys)set('ov-'+q[0],false);set('source',source);await changeSource(true);if(values()!==source||dataset?.selectionId!==source||host.dataset.studioState==='error')return;
+  const p=scientificPresets.find(x=>x.id===id);if(!p)throw Error('Scientific example unavailable');const source='example:'+p.file;if(![...control.source.options].some(o=>o.value===source))throw Error('Scientific example data unavailable');checkTemplateWindow(p);
+  set('workspaceMode','studio3d');syncWorkspaceUI();set('examplePreset','');setGuide(null,null);publicationStyle();set('source',source);await changeSource(true,false);if(values()!==source||dataset?.selectionId!==source||host.dataset.studioState==='error')return;
   const k=dataset.columns.find(c=>c.label==='value')?.key;if(!k)throw Error('Missing source value column');set('z',k);set('colour','');set('parity',p.parity);set('xmin',p.N[0]);set('xmax',p.N[1]);set('ymin',p.Z[0]);set('ymax',p.Z[1]);set('mode',p.mode);set('plane','3d');set('histMetric','value');set('binMode','unit');set('equalNuclear',true);set('palette',p.palette);set('highlightNuclide',p.target);set('magicGuides',p.magic);set('magicPoints',p.magic);set('nuclideLabels',true);set('labelValues',true);set('labelBudget',12);set('heatOverlay',true);set('zAspect',.70);set('barWidth',.86);set('sideBasis','nuclear');set('sideMode','heat-value');if(p.zscale==='log')set('zscale','log');
-  if(p.chain_layout){const key=name=>dataset.columns.find(c=>c.label===name)?.key,x=key(p.chain_layout.x),y=key('Z'),extra=(p.chain_layout.extra||[]).map(key);if(!x||!y||extra.some(k=>!k))throw Error('Missing isotope-chain columns');set('x',x);set('y',y);set('xmin',p.chain_layout.range[0]);set('xmax',p.chain_layout.range[1]);set('ymin',p.Z[0]);set('ymax',p.Z[1]);set('plane',p.chain_layout.plane||'xz');set('mode','scatter');set('composite',false);for(const q of projectionIds){set('side-'+q,false);set('wall-'+q,false);}set('sideBasis','axes');set('sideLayout','wide');set('equalNuclear',false);set('errorMode','z');set('legend',false);set('multi',extra.length>0);set('common',false);set('connect',false);set('nuclideLabels',false);set('labelBudget',6);set('marker','circle');set('size',4.5);set('plotHeight',420);for(let i=1;i<=3;i++)set('extra'+i,extra[i-1]||'');}else if(p.composite){enableComposite();set('sideMode',p.mode==='scatter'?'scatter':'heat-value');set('sharedLegend',true);}else{set('sideMode','scatter');for(const q of projectionIds)set('side-'+q,true);}
+  if(p.chain_layout){const key=name=>dataset.columns.find(c=>c.label===name)?.key,x=key(p.chain_layout.x),y=key('Z'),extra=(p.chain_layout.extra||[]).map(key);if(!x||!y||extra.some(k=>!k))throw Error('Missing isotope-chain columns');set('x',x);set('y',y);set('xmin',p.chain_layout.range[0]);set('xmax',p.chain_layout.range[1]);set('ymin',p.Z[0]);set('ymax',p.Z[1]);set('plane',p.chain_layout.plane||'xz');set('mode','scatter');set('composite',false);for(const q of projectionIds){set('side-'+q,false);set('wall-'+q,false);}set('sideBasis','axes');set('sideLayout','wide');set('equalNuclear',false);set('errorMode','z');set('legend',false);set('multi',extra.length>0);set('common',false);set('connect',false);set('nuclideLabels',false);set('labelBudget',6);set('marker','circle');set('size',4.5);set('plotHeight',420);for(let i=1;i<=3;i++)set('extra'+i,extra[i-1]||'');}else if(p.composite){enableComposite();set('sideMode',p.mode==='scatter'?'scatter':'heat-value');set('sideBasis','nuclear');set('sharedLegend',true);}else{set('sideMode','scatter');for(const q of projectionIds)set('side-'+q,true);}
   await refresh();
   const hits=prepared[0]?.prep.points.filter(q=>q.row.label===p.target)||[];
   scientificNote.textContent=(p.notes?.[lang]||p.note)+(root.zgGetCoordinateGate?.()?.enabled?words(' · Existing shared N/Z gate remains active.',' · 共享 N/Z 范围筛选仍启用。'):'')+(hits.length?' · '+p.target+': '+formatD(hits[0].ds[2])+' '+p.unit:words(' · Target outside current cohort or unavailable.',' · 目标不在当前样本中或无法获得。'));
@@ -1014,7 +1026,7 @@ button('reapply-scientific',WL('Load scientific example + settings','载入科�
 button('apply-example-preset',localized('Apply figure example'),exampleControls,async()=>{
  const ex=examples.find(x=>x[0]===v('examplePreset'));if(!ex)return;
  await optionalCatalogue();const id=(ex[0]==='compare'?'compare:':'example:')+ex[1];if(![...control.source.options].some(o=>o.value===id))throw Error('Example data unavailable');
- set('workspaceMode','studio3d');syncWorkspaceUI();set('scientificExample','');setGuide(null,null);resetStyle();set('source',id);await changeSource(true);if(values()!==id||dataset?.selectionId!==id||host.dataset.studioState==='error')return;
+ set('workspaceMode','studio3d');syncWorkspaceUI();set('scientificExample','');setGuide(null,null);publicationStyle();set('source',id);await changeSource(true,false);if(values()!==id||dataset?.selectionId!==id||host.dataset.studioState==='error')return;
  set('mode',ex[3]);set('plane',ex[3].startsWith('heat-')?'xy':'3d');set('histMetric','value');set('binMode','unit');set('equalNuclear',true);set('parity',ex[4]);set('palette',ex[5]);set('highlightNuclide',ex[6]);set('magicGuides',ex[0].startsWith('e2'));set('zAspect',.70);set('barWidth',.86);
  if(ex[0]==='generic_mrtof'){const key=name=>dataset.columns.find(c=>c.label===name)?.key;set('x',key('laps'));set('y',key('Flight time [µs]'));set('z',key('Resolving power'));set('sideBasis','axes');set('binMode','uniform');set('equalNuclear',false);set('magicGuides',false);set('magicPoints',false);set('parity','all');}
  if(ex[0]==='half')set('zscale','log');if(ex[0].startsWith('e2')){camera={...defaults.camera,az:-30,el:22};syncCamera();if(ex[0]==='e2'){set('xmin',8);set('ymin',8);}else{set('xmin',26);set('xmax',64);set('ymin',18);set('ymax',42);}}
@@ -2557,7 +2569,7 @@ async function restoreSettings(text,isCurrent=()=>true){
  const guide=map.get('example_guide')?.match(/^(scientific|visual):([A-Za-z0-9_-]+)$/);if(guide)setGuide(guide[1],guide[2]);else setGuide(null,null);
  selectedView=v('exportView')||'main';showDetail();syncDataHub();scheduleRender();
 }
-control.source.onchange=()=>{findSource.value='';filterList();cancelFileRead();resetExampleSelections();if(values()==='local'&&!localData){set('source',dataset?.selectionId||'empty');openEditor();syncDataHub();return;}resetChainDataWindows();return changeSource(true);};
+control.source.onchange=()=>{findSource.value='';filterList();cancelFileRead();resetExampleSelections();if(values()==='local'&&!localData){set('source',dataset?.selectionId||'empty');openEditor();syncDataHub();return;}resetChainDataWindows();if(values().startsWith('example:')&&v('workspaceMode')==='studio3d'){publicationStyle();set('mode','scatter');set('plane','3d');}return changeSource(true);};
 for(const k of ['x','y','z','xscale','yscale','zscale','xmin','xmax','ymin','ymax','zmin','zmax','colour','sizecol','weight','parity','measured','multi','common','extra1','extra2','extra3',...overlayKeys.map(x=>'ov-'+x[0])])control[k].onchange=requestRefresh;
 for(const k of [...compositeKeys,'symbolLegend','legendFlags','legendErrors','legendHighlights','legendOverlays','legendWalls','legendMissing','legendQuantity','magicPointStyle','magicGuideStyle','magicGuideWidth','magicGuideOpacity','suppressNuclideLabels','customAnnotation','showRowNotes','axisTitlePosition','tickLabels','magicGuideLabels','magicPoints','nuclideLabels','labelNames','labelValues','labelUncertainty','labelBudget','highlightLabel','plotHeight','sideHeight','sideLayout','zAspect','barWidth','columnOpacity','barEdges','autoMarker','overlayScale','overlayOpacity','magicGuides','highlightNuclide','mode','plane','histAxis','palette','marker','group','errorMode','bins','size','opacity','line','font','renderLimit','points','grid','axes','legend','selectedLabel','connect','gaps','dark','ratio','binMode','margin','titleVisible','heatOverlay','mark-3d','mark-walls','histMetric','histBase','histTiles','histMarkers','equalNuclear','sideBasis','sideMode','sideLegend','wallOffset','wallOpacity','wallPoints','barOrientation',...['xy','xz','yz'].flatMap(q=>['wall-'+q,'side-'+q,'mark-'+q,'wall-mark-'+q,'bar-'+q,'labels-'+q,'side-mode-'+q])])control[k].onchange=scheduleRender;
 for(const [flag,bounds] of Object.entries(C.axisRangeGroups)){
@@ -3887,8 +3899,8 @@ function learningGroup(id,where,topics,run=null,buttonLabel=applyExampleLabel){
  const note=mk('p',{'data-studio-example-help':id,class:'zg-small','aria-live':'polite'});note.hidden=true;
  const top=mk('div',{class:'ns-learning-top'},[mk('label',{class:'ns-check'},[toggle,document.createTextNode(learnLabel)]),mk('label',{class:'ns-field'},[mk('span',{text:exampleLabel}),menu])]);
  box.append(top,note);where.append(box);
- const apply=run?button('learn-apply-'+id,buttonLabel,top,()=>{if(toggle.checked||id==='input')return run(menu.value);}):null;
- function update(){const p=topics.find(q=>q.id===menu.value);note.hidden=!toggle.checked;note.textContent=p?.help||'';box.dataset.learn=String(toggle.checked);if(apply)apply.disabled=id==='input'?false:!toggle.checked;for(const b of box.querySelectorAll('[data-learn-required]'))b.disabled=!toggle.checked;}
+ const apply=run?button('learn-apply-'+id,buttonLabel,top,()=>{if(toggle.checked)return run(menu.value);}):null;
+ function update(){const p=topics.find(q=>q.id===menu.value);note.hidden=!toggle.checked;note.textContent=p?.help||'';box.dataset.learn=String(toggle.checked);if(apply)apply.disabled=!toggle.checked;for(const b of box.querySelectorAll('[data-learn-required]'))b.disabled=!toggle.checked;if(id==='input'){const plot=box.querySelector('[data-studio-action="plot-input-lesson"]');if(plot)plot.disabled=!toggle.checked||loading||ta.value!==lessonInputs[menu.value];}}
  toggle.onchange=()=>{update();syncLearningMaster();learningOutputSync();};menu.onchange=()=>{toggle.checked=true;update();syncLearningMaster();learningOutputSync();};
  learningPanels.push({toggle,update});update();return {box,toggle,menu,note,apply,update};
 }
@@ -3935,7 +3947,7 @@ const lessonPlans={
 };
 const lessonPlot=button('plot-input-lesson',WL('Apply example and plot','应用示例并绘图','Käytä ja piirrä','Beispiel zeichnen','例を適用して描画','Appliquer et tracer'),lessonPreview,async()=>{
  const id=fileLearn.menu.value,raw=lessonInputs[id];
- if(loading||ta.value!==raw)return;
+ if(!fileLearn.toggle.checked||loading||ta.value!==raw)return;
  lessonPlot.disabled=true;
  try{
   if(!await applyDraft()||localRaw!==W.normalizeInput(raw).text||values()!=='local')return;
@@ -3961,11 +3973,11 @@ function syncLesson(){
   const tr=mk('tr');for(const cell of row)tr.append(mk(i?'td':'th',{text:cell||'—',style:'padding:.2rem .45rem;white-space:nowrap'}));table.append(tr);
  }
  lessonTable.replaceChildren(table);
- lessonPlot.disabled=loading||ta.value!==raw;
+ lessonPlot.disabled=!fileLearn.toggle.checked||loading||ta.value!==raw;
 }
 fileLearn.toggle.checked=true;fileLearn.update();syncLearningMaster();syncLesson();
 fileLearn.menu.addEventListener('change',syncLesson);
-ta.addEventListener('input',()=>{lessonPlot.disabled=loading||ta.value!==lessonInputs[fileLearn.menu.value];});
+ta.addEventListener('input',()=>{lessonPlot.disabled=!fileLearn.toggle.checked||loading||ta.value!==lessonInputs[fileLearn.menu.value];});
 const demoFormats=mk('select',{'data-studio-example-format':'input','aria-label':words('Example file format','示例文件格式')});opts(demoFormats,[['csv','CSV'],['txt','TXT / TSV'],['xlsx','XLSX']],'csv');
 fileLearn.box.append(mk('label',{class:'ns-field'},[mk('span',{text:words('Download example file','下载示例文件')}),demoFormats]));
 const demoDownload=button('download-input-example',words('Download selected example','下载所选示例'),fileLearn.box,()=>{if(fileLearn.toggle.checked)return saveInput(demoFormats.value,lessonInputs[fileLearn.menu.value],'synthetic-example-'+fileLearn.menu.value);});demoDownload.dataset.learnRequired='true';fileLearn.update();
