@@ -76,8 +76,8 @@
     return values.map(x=>shift(x,exponent));
   }
   function format(values, unknown='?') {
-    if (!values || !values[0] || values[0]==='*') return '—';
-    return values.length===1 ? values[0] : values[0]+' ± '+(values[1] || unknown);
+    if (!values || values[0] == null || ['', '*', '—'].includes(String(values[0]).trim())) return '—';
+    return values.length===1 ? values[0] : values[0]+' ± '+(values[1] === 0 ? '0' : values[1] || unknown);
   }
   /* Exact decimal presentation, independent of stored numerical values. */
   function formatDisplayPair(values, unknown='?', options={}) {
@@ -120,19 +120,25 @@
   }
   function derivedDisplayPair(value, sigma) {
     if (!Number.isFinite(value)||!Number.isFinite(sigma)||sigma<=0) return null;
-    const rounded=Number(sigma.toPrecision(2));
-    if (!Number.isFinite(rounded)||rounded<=0) return null;
-    const places=1-Number(rounded.toExponential().split('e')[1]);
-    if (places<-12||places>20||Math.abs(value)>=1e21) return null;
-    const fixed=n=>{
-      if(places>=0){
-        const s=n.toFixed(places);
-        return Number(s)===0?s.replace(/^-/,''):s;
-      }
-      const step=10**(-places),q=Math.sign(n)*Math.round(Math.abs(n)/step)*step;
-      return String(Object.is(q,-0)?0:q);
+    // Round the shortest decimal representation once, with ties away from
+    // zero. Keep the integer coefficient exact even for large central values.
+    const fixed=(n,places)=>{
+      const [mantissa,e]=Math.abs(n).toExponential().split('e');
+      const digits=mantissa.replace('.',''), cut=Number(e)+1+places;
+      if(cut<0) return places>0?'0.'+'0'.repeat(places):'0';
+      const kept=digits.slice(0,cut).padEnd(cut,'0') || '0';
+      const units=BigInt(kept)+(digits[cut]>='5'?1n:0n);
+      const sign=n<0 && units!==0n?'-':'';
+      const str=String(units).padStart(places+1,'0');
+      if(places<=0) return sign+str+(units===0n?'':'0'.repeat(-places));
+      return sign+str.slice(0,-places)+'.'+str.slice(-places);
     };
-    return [fixed(value),fixed(rounded)];
+    let places=1-Number(sigma.toExponential().split('e')[1]);
+    if (places<-12||places>21||Math.abs(value)>=1e21) return null;
+    const rounded=Number(fixed(sigma,places));
+    places=1-Number(rounded.toExponential().split('e')[1]);
+    if (places<-12||places>20) return null;
+    return [fixed(value,places),fixed(rounded,places)];
   }
   function matches(record, row) {
     if (!record || !row || !Number.isFinite(row[3])) return false;
