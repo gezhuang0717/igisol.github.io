@@ -405,7 +405,7 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             child.goto(fallback.get_attribute("href"),wait_until="domcontentloaded",timeout=60000)
             child.wait_for_function("()=>document.querySelector('#nuclide-chart')?.dataset.chartReady==='true'",timeout=90000)
             assert child.locator("[name=nc-colour]").input_value()=="precb"
-            assert child.locator("[name=nc-class-edges]").input_value()=="1, 2, 4, 12, 60, 200"
+            assert child.locator("[name=nc-class-edges]").input_value()=="0.1, 1, 2, 5, 10, 50, 100, 200"
             assert child.locator(".nc-workspace-tools").is_visible()
             child.close()
             for other in page.context.pages:
@@ -553,6 +553,8 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             edges=chart.locator("[name=nc-class-edges]")
             manual=chart.locator("[name=nc-range-manual]")
             assert colour.input_value()=="precb" and classes.is_checked() and classes.is_enabled()
+            assert chart.locator("[name=nc-class-n]").input_value()=="9"
+            chart.locator("[name=nc-precision-preset]").select_option("paper")
             assert chart.locator("[name=nc-class-n]").input_value()=="7"
             assert chart.locator("[name=nc-class-method]").input_value()=="nubase26"
             assert edges.input_value()=="1, 2, 4, 12, 60, 200"

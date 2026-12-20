@@ -23,7 +23,7 @@ function conChecks(round,files,A){
  }
  if(round===1){
   for(const p of Object.keys(files).filter(p=>p.endsWith(".js")))new Function(files[p]);
-  A.ok(/let classOn = true, classN = 7, classMethod = "nubase26"/.test(src));A.ok(/name="nc-classes"[^>]*checked/.test(files["layouts/_shortcodes/nuclide-chart.html"]));
+  A.ok(/let classOn = true, classN = 9, classMethod = "manual"/.test(src));A.ok(/name="nc-classes"[^>]*checked/.test(files["layouts/_shortcodes/nuclide-chart.html"]));
   const edges=CL.parseEdges("0.1, 1, 2, 5, 10, 50, 100, 200");A.equal(edges.length,8);
   A.deepEqual([-1,0.1,0.1001,1,1.001,2.1,5.1,10.1,50.1,100.1,200.1].map(x=>CL.classIndex(x,edges)),[0,0,1,1,2,3,4,5,6,7,8]);
   A.equal(new Set(W.keys.map(x=>x[0])).size,W.keys.length);A.equal(W.keys.find(x=>x[0]==="l")[1],"legend");A.equal(W.keys.find(x=>x[0]==="k")[1],"labels");A.ok(W.old.has("l"));A.ok(W.old.has("i"));

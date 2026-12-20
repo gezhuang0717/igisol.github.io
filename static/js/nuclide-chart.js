@@ -471,7 +471,7 @@
   /* discrete classes with a fixed legend (ground-state spin, mass precision, model deviation), parity filters and view options */
   const CL = window.ZGChartClasses, WHITE = "#ffffff";
   let emptyColour = "#e5e7eb", zpar = "all", npar = "all", isoMark = true;
-  let classOn = true, classN = 7, classMethod = "nubase26", classText = "1, 2, 4, 12, 60, 200", classScheme = "default", classState = null, isolateMode = "";  /* initial precision scale in physical keV */
+  let classOn = true, classN = 9, classMethod = "manual", classText = "0.1, 1, 2, 5, 10, 50, 100, 200", classScheme = "default", classState = null, isolateMode = "";  /* initial precision scale in physical keV */
   const isolate = new Set();
   let syncClassControls = () => {}, syncRangeControls = () => {};
   const syncColourControls = () => { syncClassControls(); syncRangeControls(); };
@@ -2171,7 +2171,7 @@
   });
   function plotChain(r) {
     if(root.dataset.chartReady==="true"&&reactionKeys.has(pq.value))requestReactions();
-    chain = r || chain; filterFormula(); if (!chain) return;
+    chain = r || chain; if(chartReady)showNearby(); filterFormula(); if (!chain) return;
     const ch = pchain.value, [Z,N] = chain, A=Z+N;
     if(ch!==activeChainType){
       rangeMemory[activeChainType]=Object.fromEntries(['c0','c1','x0','x1'].map(k=>[k,chainInput(k).value]));activeChainType=ch;
@@ -2911,6 +2911,49 @@
   oesLab.textContent='OES · AME2026 · σ / CSV / SVG';
   oesLab.target='_blank';oesLab.rel='noopener';
   window.ZGMassSurface.chainPanel(pc,pq,oesLab.href,()=>pin,quantityHelp);
+  // A local comparison window always intersects the shared N/Z gate.
+  const nearby=document.createElement('div'),nearNote=document.createElement('small'),spanSelect=document.createElement('select');
+  const cn=precisionLanguage==='zh';
+  nearby.style.cssText='display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;padding:.65rem;border-left:3px solid #16877e;background:rgba(22,135,126,.07)';
+  spanSelect.setAttribute('aria-label',cn?'相邻链范围':'Neighbouring chains');
+  for(const n of [0,1,2,3,5])spanSelect.add(new Option(n?'−'+n+' … +'+n+'  ·  '+(2*n+1)+(cn?' 条链':' chains'):(cn?'仅中心链':'Centre only'),String(n)));
+  spanSelect.value='3';
+  const nearButton=document.createElement('button');nearButton.type='button';nearButton.className='zg-btn';
+  nearButton.textContent=cn?'绘制相邻链':'Plot nearby chains';
+  nearNote.style.flex='1 1 17rem';nearNote.setAttribute('role','status');
+  const picks=document.createElement('div');picks.style.cssText='display:flex;flex-wrap:wrap;gap:.35rem;flex-basis:100%';
+  for(const [id,title] of [['me','ME'],['s2n','S₂ₙ'],['s2p','S₂ₚ'],['d2n','δ₂ₙ'],['d3n','Δₙ⁽³⁾'],['d3p','Δₚ⁽³⁾'],['d5n','Δₙ⁽⁵⁾'],['d5p','Δₚ⁽⁵⁾']]){
+    const option=Array.from(pq.options).find(o=>o.value===id);if(!option)continue;
+    const b=document.createElement('button');b.type='button';b.textContent=title;b.title=option.textContent;
+    b.dataset.quickQuantity=id;b.className='zg-btn zg-btn-ghost';b.style.cssText='min-width:3.2rem;padding:.38rem .65rem;border-radius:.45rem';
+    b.onclick=()=>{if(option.disabled||option.parentElement.disabled)return;pq.value=id;pq.dispatchEvent(new Event('change',{bubbles:true}));showNearby();};
+    picks.append(b);
+  }
+  nearby.append(picks,spanSelect,nearButton,nearNote);pq.closest('.nc-bar').before(nearby);
+  function showNearby(){
+    const a=chain||pin,ch=pchain.value;
+    for(const b of picks.children){
+      const active=b.dataset.quickQuantity===pq.value;b.setAttribute('aria-pressed',String(active));
+      b.style.background=active?'#116c67':'';b.style.color=active?'white':'';
+    }
+    nearButton.disabled=!a;
+    if(!a){nearNote.textContent=cn?'请先在核素图中选择一个核素或载入论文示例。':'Select a nucleus on the chart or load a manuscript example first.';return;}
+    const centre=ch==='Z'?a[0]:ch==='N'?a[1]:a[0]+a[1],d=Number(spanSelect.value);
+    const lo=Math.max(0,centre-d),hi=Math.min(400,centre+d),g=root.zgGetCoordinateGate?.();
+    nearNote.textContent=(cn?'预览 ':'Preview ')+ch+' = '+lo+'–'+hi+(cn?' · 保留横轴范围。':' · Keeps the x limits.')+
+      (g?.enabled?'  ∩  N '+(g.nMin??'…')+'–'+(g.nMax??'…')+' · Z '+(g.zMin??'…')+'–'+(g.zMax??'…'):(cn?' 共享范围未开启。':' Shared gate off.'));
+    return {lo,hi,a};
+  }
+  spanSelect.onchange=showNearby;
+  nearButton.onclick=()=>{
+    const w=showNearby();if(!w)return;
+    const enabled=chainInput('range').checked;
+    if(!enabled)for(const k of ['x0','x1'])chainInput(k).value='';
+    chainInput('range').checked=true;root.querySelector('.nc-prange-in').hidden=false;
+    chainInput('c0').value=String(w.lo);chainInput('c1').value=String(w.hi);
+    hiddenLegend.clear();plotChain(w.a);pc.scrollIntoView({block:'center'});
+  };
+  showNearby();
   sel.value=mode;showOES(mode);
   function changeColourMode() {
     if(manualRange)rangeByQuantity.set(mode,{...manualRange});
@@ -2921,7 +2964,7 @@
     if(mode!==next&&(mode==='precb'||next==='precb')){
       const read=()=>({on:classOn,n:classN,method:classMethod,text:classText,scheme:classScheme});
       if(mode==='precb')changeColourMode.precision=read();else changeColourMode.other=read();
-      const p=next==='precb'?(changeColourMode.precision||{on:true,n:7,method:'nubase26',text:figureEdges,scheme:'default'}):(changeColourMode.other||{on:true,n:9,method:'equal',text:'',scheme:'default'});
+      const p=next==='precb'?(changeColourMode.precision||{on:true,n:9,method:'manual',text:'0.1, 1, 2, 5, 10, 50, 100, 200',scheme:'default'}):(changeColourMode.other||{on:true,n:9,method:'equal',text:'',scheme:'default'});
       classOn=p.on;classN=p.n;classMethod=p.method;classText=p.text;classScheme=p.scheme;
       for(const [name,value] of [['nc-class-n',p.n],['nc-class-method',p.method],['nc-class-edges',p.text],['nc-class-scheme',p.scheme]]){
         const el=root.querySelector('[name="'+name+'"]');if(el)el.value=String(value);

@@ -67,3 +67,16 @@ test('chart example actions, forward and reverse, with open and conflicting gate
    for(const v of ['2d','3d','landscape']){await action(r,v);assert.deepEqual(target,[r.id,v]);}
  }
 });
+
+test('uncertainty views switch dimensions, preserve N/Z and reject pending edits',async()=>{
+ const ui=fs.readFileSync('static/js/nuclear-3d-ui.js','utf8'),actions={},state={x:'N',y:'Z',z:'me',xmin:50,xmax:82,zmin:-500};
+ let draft=false;
+ const ctx={button:(id,title,parent,fn)=>actions[id]=fn,words:a=>a,scientificReview:{},pendingInput:()=>draft,
+  cols:()=>['N','Z','me','__science:sigma:me','__science:relative:me'].map(key=>({key,label:key,unit:key.includes('relative')?'%':'keV'})),
+  v:k=>state[k],set:(k,x)=>state[k]=x,defaults:{palette:'viridis'},syncWorkspaceUI(){},resetColourConfig(){},
+  mapStyle:{value:'columns'},mapFeedback:{},enableComposite(){state.composite=true;state.plane='3d'},applyColourConfig(){},syncModeControls(){},syncLayout(){},refresh(){},host:{dataset:{studioState:'ready'}},goTo(){},plotHost:{}};
+ vm.runInNewContext(ui.slice(ui.indexOf("for(const [id,title,mode] of [['science-sigma'"),ui.indexOf('recordFilterPanel.append(scientificReview)')),ctx);
+ await actions['science-sigma']();assert.equal(state.mode,'hist3d');assert.equal(state.sideMode,'heat-value');assert.equal(state.zmin,'');assert.equal(state.xmin,50);
+ ctx.mapStyle.value='flat';await actions['science-relative']();assert.equal(state.mode,'heat-value');assert.equal(state.composite,false);assert.equal(state.z,'__science:relative:me');assert.equal(state.xmax,82);
+ await actions['science-physical']();assert.equal(state.z,'me');draft=true;await assert.rejects(actions['science-sigma'](),/Apply/);
+});

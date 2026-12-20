@@ -1092,18 +1092,37 @@ select('scienceAssignmentGate',words('Independent state assignment','独立核�
 select('scienceLifeGate',words('Lifetime status','寿命状态'),[['all','All'],['stable','Stable'],['finite','Finite'],['qualified','Qualified / limit'],['unknown','Unknown']],'all',scientificReview);
 const scienceSummary=mk('p',{'data-science-summary':'','aria-live':'polite',class:'zg-small'});
 scientificReview.append(scienceSummary,mk('small',{text:words('Choose the quality column in the additional filters. Non-extrapolated does not prove direct measurement. Availability and lifetime codes are categorical, never physical zero or infinite half-life.','在附加筛选中选择质量列；非外推不等于直接测量。可用性和寿命编码仅为类别，不代表物理零值或无限寿命。')}));
+const mapGuide=mk('p',{class:'zg-small',style:'border-inline-start:3px solid #16877e;padding:.6rem;line-height:1.55'});
+mapGuide.textContent=words('Choose q in Quality / uncertainty column above, or use the height column. Each cell represents N and Z. Absolute σ is the reported standard uncertainty in the units of q. Relative uncertainty is 100 σ/|q|. For q = −500 keV and σ = 2 keV this gives 0.4%. At q = 0 the percentage is undefined. Missing σ stays blank. For mass excess this percentage refers to mass excess, not atomic mass.','在上方选择质量标记对应的物理量 q，默认使用高度列。每格对应 N、Z。绝对 σ 与 q 同单位，相对值为 100 σ/|q|。例如 q = −500 keV、σ = 2 keV 时为 0.4%。q 为零时百分比无定义，缺少 σ 时留空。质量过剩的相对不确定度与原子质量的相对不确定度不同。');
+const mapStyle=mk('select',{'aria-label':words('Uncertainty plot style','不确定度绘图方式')});
+mapStyle.add(new Option(words('2D · colour by uncertainty','二维 · 用颜色表示不确定度'),'flat'));
+mapStyle.add(new Option(words('3D · height + three projections','三维 · 柱高与三个投影'),'columns'));
+const mapFeedback=mk('p',{role:'status',class:'zg-small'});
+scientificReview.append(mapGuide,mapStyle,mapFeedback);
 for(const [id,title,mode] of [['science-sigma',words('Absolute σ map','绝对误差图'),'sigma'],['science-relative',words('Relative σ/|q| (%) map','相对误差图'),'relative'],['science-missing',words('Missing-data map','缺失数据图'),'present'],['science-stable',words('Lifetime status map','寿命状态图'),'life'],['science-physical',words('Selected nuclear observable map','核物理量图'),'physical']]){
- button(id,title,scientificReview,()=>{const key=v('qualityKey')||v('z'),k=mode==='life'?'__science:life':mode==='physical'?key:'__science:'+key.replace(/^__science:(?:sigma|relative|present):/,'');
+ button(id,title,scientificReview,async()=>{if(pendingInput())throw Error(words('Apply the edited rows first.','请先应用修改的数据。'));const key=(v('qualityKey')||v('z')).replace(/^__science:(?:sigma|relative|present):/,''),k=mode==='life'?'__science:life':mode==='physical'?key:'__science:'+key.replace(/^__science:(?:sigma|relative|present):/,'');
   const target=mode==='life'||mode==='physical'?k:'__science:'+mode+':'+key.replace(/^__science:(?:sigma|relative|present):/,'');
   const z=cols().find(c=>c.key===target),n=cols().find(c=>c.key==='N'||c.label==='N'),p=cols().find(c=>c.key==='Z'||c.label==='Z');
   if(!z||!n||!p)throw Error('Select a physical quality column and nuclear coordinates first');
+  const keepXY=v('x')===n.key&&v('y')===p.key;
   set('workspaceMode','studio3d');syncWorkspaceUI();set('x',n.key);set('y',p.key);set('z',z.key);set('colour','');set('mode','heat-value');set('plane','xy');set('binMode','unit');set('equalNuclear',true);set('xscale','linear');set('yscale','linear');set('zscale','linear');set('measured',false);set('common',false);
   // Map buttons define colours for the selected observable, never reuse unrelated physical edges.
   resetColourConfig();set('palette',defaults.palette);
   const base=cols().find(c=>c.key===key.replace(/^__science:(?:sigma|relative|present):/,''));
   if(mode==='sigma'&&z.unit==='keV'&&(base?.key==='me'||/^mass excess(?:\s*\[keV\])?$/i.test(base?.label||'')||/^mass excess(?:\s*\[keV\])?$/i.test(dataset?.observableLabel||''))){set('classMethod','manual');set('classEdges','0.1, 1, 2, 5, 10, 50, 100, 200');}
   if(mode==='present'||mode==='life'){set('classMethod','manual');set('classCount',mode==='present'?2:4);set('classEdges',mode==='present'?'0.5':'0.5, 1.5, 2.5');set('classColours',mode==='present'?'#9ca3af,#15803d':'#9ca3af,#15803d,#2563eb,#d97706');}
-  applyColourConfig(false);requestRefresh();
+  const bars=mapStyle.value==='columns'&&['sigma','relative','physical'].includes(mode);
+  set('multi',false);set('composite',false);set('weightEnabled',false);
+  for(const k of keepXY?['rangeZ']:['rangeZ','rangeX','rangeY'])set(k,false);
+  for(const k of keepXY?['zmin','zmax']:['xmin','xmax','ymin','ymax','zmin','zmax'])set(k,'');
+  if(bars){
+    set('mode','hist3d');set('histMetric','value');set('palette','viridis');
+    set('barWidth',.86);set('zAspect',.72);enableComposite();set('sideMode','heat-value');set('sharedLegend',true);
+  }
+  mapFeedback.textContent=(bars?'3D · N–Z / N–A / Z–A':'2D · N–Z')+' · '+z.label+(z.unit?' ['+z.unit+']':'');
+  applyColourConfig(false);syncModeControls();syncLayout();await refresh();
+  if(host.dataset.studioState==='ready')goTo(plotHost);
+  else mapFeedback.textContent+=' · '+words('Check the N/Z gate, source values and available uncertainties.','请检查 N/Z 范围、源数据和不确定度。');
  });
 }
 recordFilterPanel.append(scientificReview);
@@ -3447,6 +3466,24 @@ massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===
    for(let p=dest;p&&p!==host;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
    dest.tabIndex=-1;dest.focus({preventScroll:true});dest.scrollIntoView({block:'start'});
  };
+ const editorNext=mk('div',{style:'display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;padding:.7rem;border:1px solid #16877e77;border-radius:.6rem;background:rgba(22,135,126,.06)'});
+ const editorHint=mk('span',{role:'status',style:'flex:1 1 17rem;line-height:1.45'});
+ const drawInput=mk('button',{type:'button',class:'zg-btn',text:words('Apply edits & show plot','应用修改并查看图形')});
+ const chooseAxes=mk('button',{type:'button',class:'zg-btn zg-btn-ghost',text:words('Change axes or plot type','更改坐标轴或绘图类型')});
+ const seeUncertainty=mk('button',{type:'button',class:'zg-btn zg-btn-ghost',text:words('Explore uncertainties','查看不确定度')});
+ seeUncertainty.onclick=()=>goTo(control.qualityKey);
+ editorNext.append(editorHint,drawInput,chooseAxes,seeUncertainty);ta.after(editorNext);
+ chooseAxes.onclick=()=>goTo(quickGrid);
+ drawInput.onclick=async()=>{
+   drawInput.disabled=true;
+   try{
+     if((pendingInput()||values()!=='local')&&!await applyDraft())return;
+     if(values()!=='local'||pendingInput())return;
+     if(dirty)await refresh();
+     if(host.dataset.studioState==='ready')goTo(chainActive()?chainCanvas:plotHost);
+     else{editStatus.textContent=words('No plot yet. Check numeric columns and shared N/Z limits in Plot setup.','尚无图形。请检查数值列和共享 N/Z 范围。');goTo(quickGrid);}
+   }catch(e){inputFailure(e);}finally{syncDataHub();}
+ };
  const flowSteps=[
   ['data',WL('1. Data','1. 数据','1. Aineisto','1. Daten','1. データ','1. Données'),hub],
   ['edit',WL('2. Edit inputs','2. 编辑输入','2. Muokkaa','2. Eingaben','2. 入力編集','2. Modifier'),local],
@@ -3790,6 +3827,12 @@ massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===
   fitData.hidden=!loaded||(!empty&&!dirty);
   const canPlot=!!(loaded&&points&&!dirty);
   stepNote.textContent=loading?progressText.busy:canPlot?progressText.ready:loaded||host.dataset.studioError?progressText.check:progressText.choose;
+  const needsApply=pendingInput()||values()!=='local';
+  drawInput.disabled=loading||fileReceipt.dataset.state==='loading'||!ta.value.trim();
+  chooseAxes.disabled=loading||!loaded||needsApply;
+  seeUncertainty.hidden=!loaded||needsApply||!dataset?.rows?.some(C.validNuclearIdentity);
+  drawInput.textContent=needsApply?words('Apply edits & show plot','应用修改并查看图形'):words('Show current plot','查看当前图形');
+  editorHint.textContent=!ta.value.trim()?words('Paste a table with headers or choose a file.','请粘贴带表头的数据或选择文件。'):needsApply?words('Draft only. Apply to plot these rows. X and Y give a curve. Add Z for 3D.','当前为草稿。应用后绘图。X、Y 可绘制曲线，加入 Z 可绘制三维图。'):words('Active rows','当前行数')+' · '+rows+' · '+(chainActive()?'1D':v('plane'))+' · '+(canPlot?points+' '+DH.selected:words('Check axes and gates','检查坐标和范围'));
   updateWorkControls(loaded,canPlot);
   syncAxisGuide(loaded,points);
   stepNote.setAttribute('aria-busy',String(!!loading));
