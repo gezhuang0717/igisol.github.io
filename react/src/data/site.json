@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-21T00:15:25+00:00",
+  "generated": "2026-12-21T07:48:20+00:00",
   "config": {
     "live_theme": "congo",
     "base_url": "https://gezhuang0717.github.io/igisol.github.io/",
@@ -5947,6 +5947,21 @@
       ],
       "lang": "en",
       "published": "2026-12-20",
+      "collected_at": "2026-12-21",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-21",
+      "type": "news",
+      "title": "A Dutch train platform reveals the physics of waiting",
+      "summary": "At Eindhoven Central Station in the Netherlands, between two buildings, one of which houses a café and a waiting room, there is a bench on platform 2, between tracks 3 and 4. Every day, hundreds of people come and go around it: some sit down, others give up because it is…",
+      "url": "https://phys.org/news/2026-12-dutch-platform-reveals-physics.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
       "collected_at": "2026-12-21",
       "verification_status": "feed-collected"
     },
