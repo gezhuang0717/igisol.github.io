@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-21T07:48:20+00:00",
+  "generated": "2026-12-21T22:22:25+00:00",
   "config": {
     "live_theme": "congo",
     "base_url": "https://gezhuang0717.github.io/igisol.github.io/",
@@ -5964,6 +5964,163 @@
       "published": "2026-12-21",
       "collected_at": "2026-12-21",
       "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-21",
+      "type": "job",
+      "title": "Postdoctoral Position in Lattice QCD / Chiral EFT / Particle Phenomenology — Mainz U.",
+      "summary": "Europe · deadline 2027-01-31 · POSTDOC. See the original job announcement for details.",
+      "url": "https://inspirehep.net/jobs/3245995",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "deadline": "2027-01-31",
+      "collected_at": "2026-12-21",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-21",
+      "type": "job",
+      "title": "Faculty Positions — Nanjing U. (main)",
+      "summary": "Asia · deadline 2027-01-15 · SENIOR/JUNIOR. See the original job announcement for details.",
+      "url": "https://inspirehep.net/jobs/3245576",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "deadline": "2027-01-15",
+      "collected_at": "2026-12-21",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-21",
+      "type": "job",
+      "title": "IOP Gravitational Physics Group Annual Thesis Prize 2026 — IOP, London",
+      "summary": "Europe · deadline 2027-01-15 · PHD/POSTDOC. See the original job announcement for details.",
+      "url": "https://inspirehep.net/jobs/3245552",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-19",
+      "deadline": "2027-01-15",
+      "collected_at": "2026-12-21",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-21",
+      "type": "news",
+      "title": "Noise is the hidden ingredient that makes living crystals ripple",
+      "summary": "Every living thing is an engine that uses energy to move, grow and organize itself, never settling into thermal equilibrium. Physicists have long wondered whether this nonequilibrium state changes mechanical properties like the way vibrations and sound waves travel through…",
+      "url": "https://phys.org/news/2026-12-noise-hidden-ingredient-crystals-ripple.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "collected_at": "2026-12-21",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-21",
+      "type": "news",
+      "title": "New insights into why the smallest plastic particles can be most harmful to health",
+      "summary": "Using a new method to create more realistic plastic fragments, a team at McGill University's Macdonald Campus found that the plastic becomes more reactive as particle size is reduced to the nanoscale, resulting in greater toxicity. Their study is published in the journal…",
+      "url": "https://phys.org/news/2026-12-insights-smallest-plastic-particles-health.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "collected_at": "2026-12-21",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-21",
+      "type": "news",
+      "title": "Chicken limb cells sort themselves into cartilage and soft tissue",
+      "summary": "As an embryo develops, its cells have to decide what roles to adopt at the right time and place. Some will grow into cartilage that will later form bone, while others will grow into the soft tissue around it. One established explanation for how this occurs is a top-down…",
+      "url": "https://phys.org/news/2026-12-chicken-limb-cells-cartilage-soft.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "collected_at": "2026-12-21",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-21",
+      "type": "news",
+      "title": "Protein-driven heat response in plants could bolster crop production",
+      "summary": "Science has long debated the purpose of condensates, tiny liquid drops of cellular material, inside plant cells undergoing heat stress. Researchers initially believed their presence was a result of cell damage, but more recent studies have coupled this condensation with the…",
+      "url": "https://phys.org/news/2026-12-protein-driven-response-bolster-crop.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "collected_at": "2026-12-21",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-21",
+      "type": "news",
+      "title": "How a zebrafish egg forms its first two cells without splitting the yolk",
+      "summary": "Unlike mammalian egg cells, a zebrafish egg is made up of a large yolk mass topped by a small cap of cytoplasm—the source of the future organism. How this cell cap carries out its first division was not previously understood from a mechanical perspective. Researchers at the…",
+      "url": "https://phys.org/news/2026-12-zebrafish-egg-cells-yolk.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "collected_at": "2026-12-21",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-21",
+      "type": "paper",
+      "title": "Origin of a peculiar property of four particles in a $j=9/2$ shell",
+      "summary": "Author(s): K. Neergård It was found previously that in the system of four particles of the same kind in an angular momentum $j=9/2$ shell, the energies ${E}_{I}$ of four particular levels with angular momenta $I=4$, 6, 10, and 12 are related by ${E}_{I}=a+bI(I+1)$, where $a$…",
+      "url": "http://link.aps.org/doi/10.1103/t6dg-gfbh",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "collected_at": "2026-12-21",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-21",
+      "type": "news",
+      "title": "New method for analyzing proton-γ coincidences at GANIL: the case of ⁴⁶Mn",
+      "summary": "During the study of the β⁺ decay of the exotic nucleus ⁴⁶Mn, carried out at GANIL with the LISE3 fragment separator, a new method for analyzing proton-γ coincidences was developed. Validated on the ⁴⁵Cr nucleus, it makes it possible to more easily distinguish β-p-γ decays and…",
+      "url": "https://www.ganil-spiral2.eu/2026/12/21/new-method-for-analyzing-proton-%ce%b3-coincidences-at-ganil-the-case-of-%e2%81%b4%e2%81%b6mn/",
+      "source": "GANIL news",
+      "tags": [
+        "facility"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "collected_at": "2026-12-21",
+      "verification_status": "feed-collected",
+      "facility_ids": [
+        "ganil-spiral2"
+      ]
     },
     {
       "date": "2026-12-20",
