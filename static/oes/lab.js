@@ -236,6 +236,20 @@
  if(guide)$('guide').append(guide);
  const data=await (await fetch('../data/ame2026.json')).json();
  $('source').textContent=lang==='en'?data.source:'AME2026 · mass_1.mas26 · Huang et al., Chinese Phys. C 50, 120002/120003 (2026)';
+ const chartLink=document.querySelector?.('a[href="../lab/"]');
+ function syncChartReturn(){
+   if(!chartLink)return;
+   const page=['zh','de','fi','ja','fr'].includes(lang)?lang+'.html':'';
+   const u=new URL('../CoN_PT/'+page,document.baseURI);
+   const z=$('z').valueAsNumber,n=$('n').valueAsNumber;
+   const row=Number.isInteger(z)&&Number.isInteger(n)&&data.rows.find(([Z,A])=>Z===z&&A===z+n);
+   if(row)u.searchParams.set('nuclide',String(row[1])+row[2]);
+   u.hash='nuclide-chart';chartLink.href=u.href;
+ }
+ if(chartLink){
+   chartLink.addEventListener('click',syncChartReturn);
+   for(const id of ['z','n'])$(id).addEventListener('input',syncChartReturn);
+ }
  const masses=new Map(data.rows.map(([z,a,el,v,e,est,se])=>[z+','+(a-z),P.primitive('AME2026:'+(z*1000+a-z),v,e,!!est,!!se)]));
  for(const [key,f] of Object.entries(S.paper))$('q').add(new Option(f.label,key));
  $('q').add(new Option(trText('Custom · N'),'custom'));
@@ -327,6 +341,7 @@
    }finally{URL.revokeObjectURL(src)}
  }
  function draw(){
+   syncChartReturn();
    const key=$('q').value,f=key==='custom'?custom():S.paper[key],Z=$('z').valueAsNumber,N=$('n').valueAsNumber;
    if(![Z,N].every(Number.isInteger)||!$('z').validity.valid||!$('n').validity.valid)throw Error(trText('Enter integer Z and N within range.'));
    const proton=f.axis==='Z',x=proton?Z:N;

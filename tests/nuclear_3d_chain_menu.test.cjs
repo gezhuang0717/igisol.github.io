@@ -80,3 +80,32 @@ test('uncertainty views switch dimensions, preserve N/Z and reject pending edits
  ctx.mapStyle.value='flat';await actions['science-relative']();assert.equal(state.mode,'heat-value');assert.equal(state.composite,false);assert.equal(state.z,'__science:relative:me');assert.equal(state.xmax,82);
  await actions['science-physical']();assert.equal(state.z,'me');draft=true;await assert.rejects(actions['science-sigma'](),/Apply/);
 });
+
+test('all offered nearby windows support model and imported data, and OES uses the active chain',()=>{
+ const ui=fs.readFileSync('static/js/nuclide-chart.js','utf8');
+ const widths=JSON.parse(ui.match(/for\(const n of (\[0,1,2,3,5\])\)spanSelect/)[1]);
+ const cap=Number(ui.match(/const advanced=shown<=(\d+)/)[1]);
+ for(const d of widths)assert.ok(2*d+1<=cap);
+ const fn=ui.match(/oesLab.href,(\(\)=>[^,]+),quantityHelp/)[1];
+ assert.deepEqual(vm.runInNewContext('('+fn+')()',{chain:[50,82],pin:[28,50]}),[50,82]);
+});
+test('choosing a map quantity does not reactivate inactive draft gates',()=>{
+ const ui=fs.readFileSync('static/js/nuclear-3d-ui.js','utf8');
+ const controls={qualityKey:{},recordFiltersEnabled:{},stateGate:{}};
+ let active=false,draws=0;
+ vm.runInNewContext(ui.split('\n').find(l=>l.includes("for(const k of recordFilterKeys)control[k].onchange")),{control:controls,recordFilterKeys:Object.keys(controls),set(k,x){active=x},requestRefresh(){draws++}});
+ controls.qualityKey.onchange();assert.equal(active,false);assert.equal(draws,1);
+ controls.stateGate.onchange();assert.equal(active,true);
+ assert.match(ui,/visible\(item,filters\|\|item.contains\(control.pairingGate\)\|\|item.contains\(control.qualityKey\)\)/);
+});
+
+test('OES return links preserve deployment prefix, language and evaluated nucleus',()=>{
+ const s=fs.readFileSync('static/oes/lab.js','utf8');
+ const block=s.slice(s.indexOf(' function syncChartReturn()'),s.indexOf(' if(chartLink){'));
+ for(const path of ['/','/igisol.github.io/','/traps.github.io/'])for(const lang of ['en','zh','de','fi','fr','ja']){
+   const base='https://gezhuang0717.github.io'+path,chartLink={},values={z:50,n:82};
+   const sync=vm.runInNewContext(block+';syncChartReturn',{URL,chartLink,lang,document:{baseURI:base+'oes/?lang='+lang},data:{rows:[[50,132,'Sn']]},$:k=>({valueAsNumber:values[k]})});
+   sync();assert.equal(chartLink.href,base+'CoN_PT/'+(lang==='en'?'':lang+'.html')+'?nuclide=132Sn#nuclide-chart');
+   values.n=NaN;sync();assert(!chartLink.href.includes('nuclide='));
+ }
+});

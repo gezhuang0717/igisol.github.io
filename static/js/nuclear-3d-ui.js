@@ -1093,7 +1093,7 @@ select('scienceLifeGate',words('Lifetime status','寿命状态'),[['all','All'],
 const scienceSummary=mk('p',{'data-science-summary':'','aria-live':'polite',class:'zg-small'});
 scientificReview.append(scienceSummary,mk('small',{text:words('Choose the quality column in the additional filters. Non-extrapolated does not prove direct measurement. Availability and lifetime codes are categorical, never physical zero or infinite half-life.','在附加筛选中选择质量列；非外推不等于直接测量。可用性和寿命编码仅为类别，不代表物理零值或无限寿命。')}));
 const mapGuide=mk('p',{class:'zg-small',style:'border-inline-start:3px solid #16877e;padding:.6rem;line-height:1.55'});
-mapGuide.textContent=words('Choose q in Quality / uncertainty column above, or use the height column. Each cell represents N and Z. Absolute σ is the reported standard uncertainty in the units of q. Relative uncertainty is 100 σ/|q|. For q = −500 keV and σ = 2 keV this gives 0.4%. At q = 0 the percentage is undefined. Missing σ stays blank. For mass excess this percentage refers to mass excess, not atomic mass.','在上方选择质量标记对应的物理量 q，默认使用高度列。每格对应 N、Z。绝对 σ 与 q 同单位，相对值为 100 σ/|q|。例如 q = −500 keV、σ = 2 keV 时为 0.4%。q 为零时百分比无定义，缺少 σ 时留空。质量过剩的相对不确定度与原子质量的相对不确定度不同。');
+mapGuide.textContent=words('Choose q above or leave the field blank to use the height column. Choosing q alone does not turn on additional filters. Each cell represents N and Z. Absolute σ is the reported standard uncertainty in the units of q. Relative uncertainty is 100 σ/|q|. For q = −500 keV and σ = 2 keV this gives 0.4%. At q = 0 the percentage is undefined. Missing σ stays blank. For mass excess this percentage refers to mass excess, not atomic mass.','在上方选择质量标记对应的物理量 q，默认使用高度列。每格对应 N、Z。绝对 σ 与 q 同单位，相对值为 100 σ/|q|。例如 q = −500 keV、σ = 2 keV 时为 0.4%。q 为零时百分比无定义，缺少 σ 时留空。质量过剩的相对不确定度与原子质量的相对不确定度不同。');
 const mapStyle=mk('select',{'aria-label':words('Uncertainty plot style','不确定度绘图方式')});
 mapStyle.add(new Option(words('2D · colour by uncertainty','二维 · 用颜色表示不确定度'),'flat'));
 mapStyle.add(new Option(words('3D · height + three projections','三维 · 柱高与三个投影'),'columns'));
@@ -1669,7 +1669,7 @@ button('clear-my-data',t(58),reset,()=>{api.reset('import');if(values()==='mine'
  const visible=(el,yes)=>{el.hidden=!yes;el.style.display=yes?'':'none';};
  function syncLayout(){
   const filters=on('recordFiltersEnabled');
-  for(const item of recordGrid.children)if(!item.contains(control.recordFiltersEnabled))visible(item,filters||item.contains(control.pairingGate));
+  for(const item of recordGrid.children)if(!item.contains(control.recordFiltersEnabled))visible(item,filters||item.contains(control.pairingGate)||item.contains(control.qualityKey));
   for(const k of ['gate1Enabled','gate2Enabled','localNZ'])visible(control[k].closest('.ns-record-card').querySelector('.ns-grid'),filters&&on(k));
   const chain=chainActive();visible(layoutBox,!chain);visible(scope,!chain);if(chain)return;
   const walls=projectionIds.filter(q=>on('wall-'+q)),side=projectionIds.filter(q=>on('side-'+q)),comp=on('composite');
@@ -2611,7 +2611,7 @@ for(const [flag,bounds] of Object.entries(C.axisRangeGroups)){
  for(const k of bounds)control[k].onchange=()=>{if(String(v(k)??'').trim())set(flag,true);else if(bounds.every(b=>!String(v(b)??'').trim()))set(flag,false);if(chain)scheduleRender();else requestRefresh();};
 }
 control.weight.onchange=()=>{set('weightEnabled',!!v('weight'));requestRefresh();};control.weightEnabled.onchange=()=>{if(!v('weight'))set('weightEnabled',false);requestRefresh();};
- for(const k of recordFilterKeys)control[k].onchange=()=>{if(k!=='recordFiltersEnabled'&&k!=='gate1Enabled'&&k!=='gate2Enabled'&&k!=='localNZ')set('recordFiltersEnabled',true);requestRefresh();};
+ for(const k of recordFilterKeys)control[k].onchange=()=>{if(k!=='qualityKey'&&k!=='recordFiltersEnabled'&&k!=='gate1Enabled'&&k!=='gate2Enabled'&&k!=='localNZ')set('recordFiltersEnabled',true);requestRefresh();};
  for(const k of ['gate1Enabled','gate2Enabled','localNZ'])control[k].onchange=()=>{if(on(k))set('recordFiltersEnabled',true);requestRefresh();};
  for(const k of ['x','y','z'])control[k].onchange=()=>{for(const q of layerIds)for(const a of ['x','y','z'])set('axis-caption-'+q+'-'+a,'');requestRefresh();};
  control.sideBasis.onchange=()=>{for(const q of projectionIds)for(const a of ['x','y','z'])set('axis-caption-'+q+'-'+a,'');scheduleRender();};
@@ -3471,7 +3471,7 @@ massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===
  const drawInput=mk('button',{type:'button',class:'zg-btn',text:words('Apply edits & show plot','应用修改并查看图形')});
  const chooseAxes=mk('button',{type:'button',class:'zg-btn zg-btn-ghost',text:words('Change axes or plot type','更改坐标轴或绘图类型')});
  const seeUncertainty=mk('button',{type:'button',class:'zg-btn zg-btn-ghost',text:words('Explore uncertainties','查看不确定度')});
- seeUncertainty.onclick=()=>goTo(control.qualityKey);
+ seeUncertainty.onclick=()=>{syncLayout();goTo(control.qualityKey);};
  editorNext.append(editorHint,drawInput,chooseAxes,seeUncertainty);ta.after(editorNext);
  chooseAxes.onclick=()=>goTo(quickGrid);
  drawInput.onclick=async()=>{

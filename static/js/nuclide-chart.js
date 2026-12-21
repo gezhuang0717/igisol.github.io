@@ -2184,7 +2184,7 @@
     const group=(z,n)=>ch==='Z'?z:ch==='N'?n:z+n, xv=(z,n)=>shellX.value?valenceDefs[shellX.value][1]([z,n]):ch==='Z'?n:z;
     const belongs=(z,n)=>gateAllows(z,n)&&group(z,n)>=first&&group(z,n)<first+shown;
     const inX=(z,n)=>Number.isFinite(xv(z,n))&&(xlo==null||xv(z,n)>=xlo)&&(xhi==null||xv(z,n)<=xhi);
-    const advanced=shown<=6,filter=chainInput('exp-filter').value,maxSigma=axisNumber('max-sigma');
+    const advanced=shown<=11,filter=chainInput('exp-filter').value,maxSigma=axisNumber('max-sigma');
     const ownMatches=!!USER.typed&&(USER.typed.quantity==='custom'?'mine':USER.typed.quantity)===pq.value;
     const ownControl=root.querySelector('[data-series=mine]');ownControl.disabled=!ownMatches;
     root.querySelector('[data-series-mine-label]').textContent=USER.typed?.label||T.m_mine;
@@ -2314,8 +2314,7 @@
           'No new ground-state mass data are loaded; selected input series cannot appear.');
       }
       if(activeModels.length&&!advanced){
-        messages.push(zh?'模型比较需要少于或等于 6 条同时选择的核素链。':
-          'Model comparison requires at most six simultaneously selected nuclide chains.');
+        messages.push(T.loaded_cap);
       }
       if(hasNewGround||hasNewIsomer){
         const ground=plotPts.filter(p=>p.series==='loaded').length,isomer=plotPts.filter(p=>p.series==='loaded-isomer').length;
@@ -2910,7 +2909,7 @@
   oesLab.href=new URL('../oes/?lang='+precisionLanguage,new URL(root.dataset.ame,document.baseURI)).href;
   oesLab.textContent='OES · AME2026 · σ / CSV / SVG';
   oesLab.target='_blank';oesLab.rel='noopener';
-  window.ZGMassSurface.chainPanel(pc,pq,oesLab.href,()=>pin,quantityHelp);
+  window.ZGMassSurface.chainPanel(pc,pq,oesLab.href,()=>chain||pin,quantityHelp);
   // A local comparison window always intersects the shared N/Z gate.
   const nearby=document.createElement('div'),nearNote=document.createElement('small'),spanSelect=document.createElement('select');
   const cn=precisionLanguage==='zh';
