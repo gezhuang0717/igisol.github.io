@@ -2375,8 +2375,18 @@ function render(){
  plotHost.classList.toggle('ns-three-results',n===3&&isMassResult()&&!['xy','xz','yz'].some(key=>on('side-'+key)));
  plotHost.classList.toggle('ns-multi',n>1);plotHost.classList.toggle('ns-wide-projections',v('sideLayout')==='wide');projectionScenes=Array.from({length:n},()=>({}));
  scenes=prepared.map((p,i)=>{
-  const canvas=plotHost.querySelector('[data-studio-canvas="'+i+'"]'),w=Math.max(300,Math.round(canvas.getBoundingClientRect().width)||960),h=on('fitScreen')?Math.max(340,Math.min(Math.round(window.innerHeight*.76),Math.round(w/cap('ratio',1.7,.8,3)))):Math.max(cap('plotHeight',560,340,1200),Math.round(w/cap('ratio',1.7,.8,3))),scale=Math.min(2,window.devicePixelRatio||1);
-  const scene=mainScene(p,i,w,h);canvas.width=Math.round(scene.width*scale);canvas.height=Math.round(scene.height*scale);canvas.style.aspectRatio=scene.width+' / '+scene.height;R.canvas(scene,canvas.getContext('2d'),scale);
+  const canvas=plotHost.querySelector('[data-studio-canvas="'+i+'"]');
+  canvas.style.maxWidth='';
+  const w=Math.max(300,Math.round(canvas.getBoundingClientRect().width)||960),h=on('fitScreen')?Math.max(340,Math.min(Math.round(window.innerHeight*.76),Math.round(w/cap('ratio',1.7,.8,3)))):Math.max(cap('plotHeight',560,340,1200),Math.round(w/cap('ratio',1.7,.8,3))),scale=Math.min(2,window.devicePixelRatio||1);
+  const scene=mainScene(p,i,w,h);
+  // Composite legends and projections can expand the final scene. Scale the
+  // preview uniformly without changing export coordinates or pointer mapping.
+  if(on('fitScreen')&&w>=480&&scene.height>window.innerHeight*.82){
+   canvas.style.maxWidth=Math.min(w,Math.max(300,Math.floor(scene.width*window.innerHeight*.82/scene.height)))+'px';
+   canvas.style.marginInline='auto';
+   canvas.style.display='block';
+  }
+  canvas.width=Math.round(scene.width*scale);canvas.height=Math.round(scene.height*scale);canvas.style.aspectRatio=scene.width+' / '+scene.height;R.canvas(scene,canvas.getContext('2d'),scale);
   const stats=viewStats(canvas,p.prep,p.keys);
   plotHost.querySelector('[data-studio-note="'+i+'"]').textContent=t(49)+': '+p.prep.points.length+'/'+p.prep.total+' · '+stats+' · '+words('Not in selection','未纳入选择')+': '+Math.max(0,p.prep.total-p.prep.points.length)+' · '+localized('Excluded by log domain')+': '+(p.prep.excluded.log||0)+(p.prep.logAudit||[]).filter(a=>a.scale==='log').map(a=>' · '+['X','Y','Z'][a.axis]+': '+a.zero+' zero / '+a.negative+' negative / '+a.missing+' missing (source counts)').join('')+(p.preCommonCount!=null?' · Common cohort '+p.prep.points.length+' of '+p.preCommonCount+' eligible / '+p.sourceCount+' source rows':'')+' · '+scene.note;
   canvas.dataset.referenceLayers=JSON.stringify(scene.referenceLayers||[]);canvas.dataset.composite=String(!!scene.composition);canvas.dataset.compositeLegendOwners=JSON.stringify(scene.layout?.composite?.legendOwners||{});canvas.dataset.dragLayers=String(on('dragLayers')&&!!scene.composition);canvas.style.cursor=on('dragLayers')&&scene.composition?'move':'';canvas.dataset.compositeLayers=JSON.stringify(scene.layout?.composite?.frames||[]);canvas.dataset.wallPositions=JSON.stringify(scene.wallPositions||{});canvas.dataset.projectedPointsByPlane=JSON.stringify(scene.projectedPointsByPlane||{});canvas.dataset.points=String(p.prep.points.length);canvas.dataset.rendered=String(scene.rendered);canvas.dataset.bins=String(scene.bins.length);canvas.dataset.errorBars=String(scene.errorBars);
