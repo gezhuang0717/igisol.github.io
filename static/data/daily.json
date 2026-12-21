@@ -1,6 +1,36 @@
 {
   "entries": [
     {
+      "date": "2026-12-21",
+      "type": "news",
+      "title": "Studying spotted lanternflies' pee could help researchers devise ways to control these invasive insects",
+      "summary": "We know you're supposed to squash these guys if you ever happen to meet one. But not here, at a U.S. Department of Agriculture lab in Massachusetts, where our high-speed cameras with high-magnification lenses focused on spotted lanternflies. These enigmatic red, white and black…",
+      "url": "https://phys.org/news/2026-12-lanternflies-pee-ways-invasive-insects.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-20",
+      "collected_at": "2026-12-21",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-21",
+      "type": "news",
+      "title": "Spotted lanternfly whips its sticky waste away with a built-in catapult",
+      "summary": "The spotted lanternfly, one of the most wanted invasive insects in the United States, has a remarkable way of peeing. By whipping an appendage on its behind with greater acceleration than a cheetah can muster in a sprint, the bug uses a mechanism similar to a catapult to fling…",
+      "url": "https://phys.org/news/2026-12-lanternfly-sticky-built-catapult.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-20",
+      "collected_at": "2026-12-21",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-12-20",
       "type": "news",
       "title": "Researchers develop new ways to understand binding in complex proteins",
@@ -15741,7 +15771,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-20T07:01:48+00:00",
+    "checked_at": "2026-12-21T00:15:23+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
@@ -15758,7 +15788,7 @@
       {
         "source": "INSPIRE-HEP Jobs — nuclear physics",
         "status": "PASS",
-        "matched": 7,
+        "matched": 5,
         "new": 0
       },
       {
@@ -15771,7 +15801,7 @@
         "source": "Phys.org — nuclear physics",
         "status": "PASS",
         "matched": 30,
-        "new": 4
+        "new": 2
       },
       {
         "source": "Physical Review Letters — Nuclear Physics",
