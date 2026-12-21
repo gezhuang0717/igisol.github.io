@@ -1116,7 +1116,7 @@ for(const [id,title,mode] of [['science-sigma',words('Absolute σ map','绝对�
   for(const k of keepXY?['rangeZ']:['rangeZ','rangeX','rangeY'])set(k,false);
   for(const k of keepXY?['zmin','zmax']:['xmin','xmax','ymin','ymax','zmin','zmax'])set(k,'');
   if(bars){
-    set('mode','hist3d');set('histMetric','value');set('palette','viridis');
+    set('histBase','xy');set('histHeightScale','linear');set('mode','hist3d');set('histMetric','value');set('palette','viridis');
     set('barWidth',.86);set('zAspect',.72);enableComposite();set('sideMode','heat-value');set('sharedLegend',true);
   }
   mapFeedback.textContent=(bars?'3D · N–Z / N–A / Z–A':'2D · N–Z')+' · '+z.label+(z.unit?' ['+z.unit+']':'');
@@ -1175,7 +1175,9 @@ function viewStats(canvas,prep,keys){
  const {unknown,flagged,axes}=axisSigmaStats(prep.points,keys),cov=valueCovariance(prep.points,keys);
  canvas.dataset.unknownSigmaRows=String(unknown);
  canvas.dataset.covarianceCounts=cov?JSON.stringify(cov.counts):'';
- return t(50)+': '+unknown+(unknown?' (X '+axes[0]+' / Y '+axes[1]+' / Z '+axes[2]+')':'')+' · '+t(51)+': '+flagged+(cov?' · '+cov.text:'');
+ const nested=/^__science:(sigma|relative):/.test(keys[2])&&unknown>0&&axes[2]===prep.points.length&&!axes[0]&&!axes[1];
+ const info=nested?words('Uncertainty plotted directly. No error bars supplied for σ itself.','已直接绘制不确定度。未提供 σ 本身的误差棒。'):t(50)+': '+unknown+(unknown?' (X '+axes[0]+' / Y '+axes[1]+' / Z '+axes[2]+')':'');
+ return info+' · '+t(51)+': '+flagged+(cov?' · '+cov.text:'');
 }
 function reviewScientificRows(rows,keys){
  const selected=[...new Set(keys.filter(Boolean))],q=C.scienceAudit(rows,selected);
