@@ -286,7 +286,7 @@
   updateInk();
   const X = window.zgExport;
   const lineWidth = () => +(root.querySelector("[name=nc-line-width]")?.value || 1);
-  const DPR = () => Math.min(4, Math.max(2, window.devicePixelRatio || 1));   /* render at ≥ 2× for crisp text and lines */
+  const DPR = () => Math.min(2, Math.max(1, window.devicePixelRatio || 1));   /* Screen only. Exports have separate resolution controls. */
   cv._cw = 960; cv._ch = 600; pc._cw = 960; pc._ch = 480;
   const sizeCanvas = (c, w, h) => {
     const k=DPR(),width=Math.round(w*k),height=Math.round(h*k),ratio=`${w} / ${h}`;
@@ -1294,6 +1294,11 @@
   function chartResizeView(v,oldW,oldH,newW,newH){
     return {s:v.s,x:v.x+(newW-oldW)/2,y:v.y+(newH-oldH)/2};
   }
+  const autoFitBox=document.createElement('input'),fitLabel=document.createElement('label');
+  autoFitBox.type='checkbox';autoFitBox.name='nc-auto-fit';autoFitBox.checked=true;
+  fitLabel.append(autoFitBox,' '+({zh:'自动适应窗口',fi:'Sovita ikkunaan',de:'An Fenster anpassen',fr:'Adapter à la fenêtre',ja:'ウィンドウに合わせる'}[precisionLanguage]||'Auto-fit window'));
+  root.querySelector('[data-nc=fit]').after(fitLabel);
+  autoFitBox.onchange=()=>{if(autoFitBox.checked&&chartReady)fit();};
   let chartFitted=true;
   const W = () => cv._cw, H = () => cv._ch;
   function fittedChartView(gate,data,w,h,numbered){
@@ -1304,14 +1309,14 @@
     return {s:v.s,x:v.x+left,y:v.y+bottom};
   }
   function fit() {
-    cancelAnimationFrame(anim); chartFitted=true;
+    cancelAnimationFrame(anim); chartFitted=true;autoFitBox.checked=true;
     view=fittedChartView(nzGate,allRows(),W(),H(),root.querySelector('[name=nc-axis-scale]')?.checked);
     draw();
   }
   function zoomTo(r, s = 34, done, immediate=false) {
     if(isoMark&&r[11]?.length&&['boxes','both'].includes(conIsomerStyle)&&s>=34)
       s=Math.max(s,Math.min(160,Math.max(156,34+21*r[11].length)));
-    chartFitted=false;
+    chartFitted=false;autoFitBox.checked=false;
     const wide = cv.getBoundingClientRect().width > 640, cxp = wide ? W() * 0.3 : W() / 2;
     const target = { s, x: cxp - (r[1] + 0.5) * s, y: H() / 2 - (r[0] + 0.5) * s }, start = { ...view }, t0 = performance.now();
     cancelAnimationFrame(anim);
@@ -2339,7 +2344,7 @@
     pc.dataset.computedLoadedCount=String(plotPts.filter(p=>p.series==='loaded').length);
     pc.dataset.computedIsomerCount=String(plotPts.filter(p=>p.series==='loaded-isomer').length);
     pc.setAttribute('aria-label',label+'; '+q[0]+'; x '+plotDomain.x0+'–'+plotDomain.x1+'; '+(plotPts.length+modPts.length)+' '+T.points);
-    pointTable();resize();drawPlot();drawResidual();
+    pointTable();if(!resize()){drawPlot();drawResidual();}
   }
   /* "revised": the whole chain with the new inputs (AME2020 values replaced by the New + AME2020 value where one exists);
      "changed": only the segments that touch a changed point. Lines run through the true N; only the markers are offset. */
@@ -2712,11 +2717,11 @@
     chartPointers.set(e.pointerId,p);
     if(chartPointers.size===2&&pinch){const [a,b]=[...chartPointers.values()],m=midpoint(a,b);
       view=chartZoomAt(pinch.v,pinch.v.s*distance(a,b)/pinch.d,pinch.center.x,pinch.center.y,H());
-      view.x+=m.x-pinch.center.x;view.y-=m.y-pinch.center.y;chartFitted=false;moved=true;draw();return;}
+      view.x+=m.x-pinch.center.x;view.y-=m.y-pinch.center.y;chartFitted=false;autoFitBox.checked=false;moved=true;draw();return;}
     if(!drag)return;
     const dx=p.x-drag.p.x,dy=p.y-drag.p.y;
     if(Math.hypot(dx,dy)<5&&!moved)return;
-    moved=true;chartFitted=false;view={...drag.v,x:drag.v.x+dx,y:drag.v.y-dy};draw();
+    moved=true;chartFitted=false;autoFitBox.checked=false;view={...drag.v,x:drag.v.x+dx,y:drag.v.y-dy};draw();
   });
   function endChartPointer(e,cancelled=false){
     if(conLegendDrag?.id===e.pointerId){const d=conLegendDrag;conLegendDrag=null;if(!cancelled&&!d.moved&&d.hit){[...legend.querySelectorAll('[data-class]')].find(b=>b.dataset.class===d.hit.key)?.click();draw();}conSave();return;}
@@ -2737,16 +2742,16 @@
   cv.addEventListener("lostpointercapture",e=>endChartPointer(e,true));
   cv.addEventListener("wheel",e=>{
     if(!chartReady)return;e.preventDefault();cancelAnimationFrame(anim);
-    const p=chartPoint(e);chartFitted=false;view=chartZoomAt(view,view.s*(e.deltaY<0?1.15:1/1.15),p.x,p.y,H());draw();
+    const p=chartPoint(e);chartFitted=false;autoFitBox.checked=false;view=chartZoomAt(view,view.s*(e.deltaY<0?1.15:1/1.15),p.x,p.y,H());draw();
   },{passive:false});
-  const zoomBy=f=>{if(!chartReady)return;cancelAnimationFrame(anim);chartFitted=false;view=chartZoomAt(view,view.s*f,W()/2,H()/2,H());draw();revealChart();};
+  const zoomBy=f=>{if(!chartReady)return;cancelAnimationFrame(anim);chartFitted=false;autoFitBox.checked=false;view=chartZoomAt(view,view.s*f,W()/2,H()/2,H());draw();revealChart();};
   root.querySelector('[name=nc-cell-labels]')?.addEventListener('change',()=>draw());
   root.querySelector('[name=nc-dim-excluded]')?.addEventListener('change',()=>draw());
   root.querySelector('[name=nc-axis-scale]')?.addEventListener('change',()=>{if(chartFitted)fit();else draw();});
   const conZoomSlider=root.querySelector('[name=nc-cell-zoom]');if(conZoomSlider)conZoomSlider.max='160';
   conZoomSlider?.addEventListener('input',e=>{
     if(!chartReady)return;const scale=Number(e.target.value);
-    cancelAnimationFrame(anim);chartFitted=false;
+    cancelAnimationFrame(anim);chartFitted=false;autoFitBox.checked=false;
     if(pin)zoomTo(pin,scale,undefined,true);
     else{view=chartZoomAt(view,scale,W()/2,H()/2,H());draw();}
   });
@@ -3564,10 +3569,10 @@
   /* canvases follow the browser window: width of the card, height limited to ~78 % of the window */
   const resize = () => {
     const w = Math.round(cv.getBoundingClientRect().width), h = Math.round(Math.min(w * 0.62, innerHeight * 0.78, 1100));
-    if (w > 0 && h > 0 && (Math.abs(w - cv._cw) > 2 || Math.abs(h - cv._ch) > 2 || cv.width !== Math.round(w * DPR()))) { const oldW=W(),oldH=H();cancelAnimationFrame(anim);sizeCanvas(cv,w,h);if(chartFitted)fit();else{view=chartResizeView(view,oldW,oldH,w,h);draw();} }
+    if (w > 0 && h > 0 && (Math.abs(w - cv._cw) > 2 || Math.abs(h - cv._ch) > 2 || cv.width !== Math.round(w * DPR()))) { const oldW=W(),oldH=H();cancelAnimationFrame(anim);sizeCanvas(cv,w,h);if(chartFitted&&autoFitBox.checked)fit();else{view=chartResizeView(view,oldW,oldH,w,h);draw();} }
     const pw = Math.round(pc.getBoundingClientRect().width);
     const ph = Math.round(Math.max(260,Math.min(pw * 0.5, innerHeight * 0.6, 700))+legendHeight(pw));
-    if (pw && (Math.abs(pw - pc._cw) > 2 || Math.abs(ph - pc._ch) > 2 || pc.width !== Math.round(pw * DPR()))) { sizeCanvas(pc, pw, ph); drawPlot();drawResidual(); }
+    if (pw && (Math.abs(pw - pc._cw) > 2 || Math.abs(ph - pc._ch) > 2 || pc.width !== Math.round(pw * DPR()))) { sizeCanvas(pc, pw, ph); drawPlot();drawResidual();return true; }
   };
   // ResizeObserver delivery is read-only. Canvas backing-size and aspect-ratio
   // writes can change the observed layout, especially in WebKit.

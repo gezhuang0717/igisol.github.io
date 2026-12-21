@@ -584,7 +584,8 @@ function build(prep,opt={},width=960,height=560){
   r.layout.equalNuclear=equal.length===2;r.layout.unitPixels=[(x1-x0)/(d0[1]-d0[0]),(y0-y1)/(d1[1]-d1[0])];
   const px=x=>x0+C.normalize(x,d0)*(x1-x0),py=y=>y0-C.normalize(y,d1)*(y0-y1);
   r.colourFlagged=bins.filter(isBinColourFlagged).length;r.colourMissing=independentColour?bins.filter(b=>!finite(b.colour_value)).length:0;
-  bins.forEach((b,n)=>{const flagged=isBinColourFlagged(b);rect(px(b.x0),py(b.y1),px(b.x1)-px(b.x0)+.2,py(b.y0)-py(b.y1)+.2,cellColour(b),flagged?colourWarning:'none',flagged?1.2:1);Object.assign(shapes.at(-1),{kind:'heatCell',binId:b.i+','+b.j,colourExtrapolated:flagged,colourValue:cv(b)});r.picks.push({x:(px(b.x0)+px(b.x1))/2,y:(py(b.y0)+py(b.y1))/2,bin:r.bins[n],sourceRow:b.count===1?pt[b.single_point_index]?.row:null});});
+  bins.forEach((b,n)=>{const flagged=isBinColourFlagged(b);const dx=px(b.x1)-px(b.x0),dy=py(b.y0)-py(b.y1),edge=Math.min(dx,dy),stroke=flagged?Math.min(1.2,edge*.22):0,inset=(stroke+Math.min(.6,edge*.1))/2;
+   rect(px(b.x0)+inset,py(b.y1)+inset,dx-2*inset,dy-2*inset,cellColour(b),flagged?colourWarning:'none',stroke);Object.assign(shapes.at(-1),{kind:'heatCell',binId:b.i+','+b.j,colourExtrapolated:flagged,colourValue:cv(b)});r.picks.push({x:(px(b.x0)+px(b.x1))/2,y:(py(b.y0)+py(b.y1))/2,bin:r.bins[n],sourceRow:b.count===1?pt[b.single_point_index]?.row:null});});
   if(opt.axes!==false){for(const t of ticks(d0,i,w<500?4:6))tick(px(t.value),y0+style.font*1.5,t,'center',i);
    for(const t of ticks(d1,j,5))tick(x0-8,py(t.value)+style.font*.3,t,'right',j);
    rect(x0,y1,x1-x0,y0-y1,'none',ink);
@@ -751,6 +752,16 @@ function build(prep,opt={},width=960,height=560){
   r.note+=(r.note?' · ':'')+'Observed-grid facets only; no missing lattice cells interpolated';
  }
  if(mode==='lines'||opt.connect===true||opt.lineMode==='all'||opt.lineMode==='selected'){const effective=opt.lineMode||'all';for(const e of C.projectionSegments(points,lineOptions(opt.group||'Z',effective)))drawConnection(e.a,e.b,P,opt.groupColour===true?groupColour(e.a):clr(e.a),style.line,.66,e.gap,'projectionChainLine');}
+ // Bound the marker and its outline by the projected lattice pitch.
+ let markerLimit=Infinity;
+ if(!is3&&opt.autoMarker&&axisN.every(i=>discrete[i]&&scales[i]==='linear')){
+  const origin=P(low);
+  for(const i of axisN){
+   const next=low.slice();next[i]+=1;
+   const p=P(next),pitch=Math.hypot(p.x-origin.x,p.y-origin.y);
+   if(pitch>0)markerLimit=Math.min(markerLimit,.45*pitch);
+  }
+ }
  if(mode==='stems'&&showPlane==='3d')for(const q of screen){const v=q.point.v.slice();v[2]=low[2];line(p2(v),coords(q),clr(q.point),style.line,.55);}
  for(const q of screen){
   const point=q.point,colour=clr(point),selected=opt.selected===point.row.id,err=opt.errorMode||'none';let visibleError=false;
@@ -776,16 +787,17 @@ function build(prep,opt={},width=960,height=560){
    visibleError=true;r.errorBars++;
   }
   if(opt.points!==false||opt.markersOn!==false&&(opt.overlayKeys||[]).some(k=>point.row.overlays?.includes(k))||selected||highlightRow(point)||!is3&&(opt.markersOn!==false&&opt.magicPoints===true&&physical2D(...axisN)&&magicRow(point))){
-   const sizeValue=C.field(point.row,opt.sizeKey)?.v,sd=opt.sizeDomain,baseSize=opt.autoMarker?Math.min(style.size,Math.max(1,Math.sqrt(inner.w*inner.h/Math.max(1,screen.length))*.30)):style.size,sz=baseSize*(finite(sizeValue)&&sd?(.55+1.55*Math.max(0,Math.min(1,C.normalize(sizeValue,sd)))):1);
+   const sizeValue=C.field(point.row,opt.sizeKey)?.v,sd=opt.sizeDomain,baseSize=opt.autoMarker?Math.min(style.size,Math.max(1,Math.sqrt(inner.w*inner.h/Math.max(1,screen.length))*.30)):style.size,requestedSize=baseSize*(finite(sizeValue)&&sd?(.55+1.55*Math.max(0,Math.min(1,C.normalize(sizeValue,sd)))):1);
+   const unit=Math.min(1,markerLimit/(requestedSize*(style.marker==='triangle'?1.25:1)+(isColourFlagged(point)?2.2:.6))),sz=requestedSize*unit;
    const estimated=point.ds.some(d=>d.estimated||d.sigmaEstimated),fill=estimated?bg:colour,stroke=estimated?colour:selected?ink:'none';
    if(opt.points!==false){
    const markerStart=shapes.length;
-   if(style.marker==='square')rect(q.x-sz,q.y-sz,2*sz,2*sz,fill,stroke,1,style.opacity);
-   else if(style.marker==='triangle')poly([[q.x,q.y-sz*1.25],[q.x-sz,q.y+sz],[q.x+sz,q.y+sz]],fill,stroke,1,style.opacity);
-   else if(style.marker==='diamond')poly([[q.x,q.y-sz],[q.x+sz,q.y],[q.x,q.y+sz],[q.x-sz,q.y]],fill,stroke,1,style.opacity);
-   else circle(q.x,q.y,sz,fill,stroke,1,style.opacity);
+   if(style.marker==='square')rect(q.x-sz,q.y-sz,2*sz,2*sz,fill,stroke,unit,style.opacity);
+   else if(style.marker==='triangle')poly([[q.x,q.y-sz*1.25],[q.x-sz,q.y+sz],[q.x+sz,q.y+sz]],fill,stroke,unit,style.opacity);
+   else if(style.marker==='diamond')poly([[q.x,q.y-sz],[q.x+sz,q.y],[q.x,q.y+sz],[q.x-sz,q.y]],fill,stroke,unit,style.opacity);
+   else circle(q.x,q.y,sz,fill,stroke,unit,style.opacity);
    Object.assign(shapes.at(-1),{rowId:point.row.id,colourValue:point.colour,colourExtrapolated:isColourFlagged(point)});
-   if(isColourFlagged(point)){circle(q.x,q.y,sz+1.6,'none',colourWarning,1.1,Math.max(.7,style.opacity));Object.assign(shapes.at(-1),{kind:'colourFlag',rowId:point.row.id});}
+   if(isColourFlagged(point)){circle(q.x,q.y,sz+1.6*unit,'none',colourWarning,1.1*unit,Math.max(.7,style.opacity));Object.assign(shapes.at(-1),{kind:'colourFlag',rowId:point.row.id});}
    if(is3&&visibleError)for(const shape of shapes.splice(markerStart))errorMarkers.push(shape);
    }
    const marked=(opt.markersOn===false?[]:opt.overlayKeys||[]).filter(k=>point.row.overlays?.includes(k));
