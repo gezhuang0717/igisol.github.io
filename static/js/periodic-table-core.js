@@ -505,7 +505,7 @@
       }
     }
     out.sort((a, b) => Math.abs(a.ppm) - Math.abs(b.ppm) || a.q - b.q);
-    return {targetMz, target: tn, total, list: out.slice(0, limit)};
+    return {targetMz, target: tn, total, truncated: sets.length >= 40000, list: out.slice(0, limit)};
   }
 
   return {U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,

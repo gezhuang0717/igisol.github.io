@@ -18,7 +18,7 @@ function validate(raw){const t=parse(raw);if(t.header.includes('value'))for(cons
  const v=trim(r.value),s=trim(r.sigma);if(!v||/^(?:\?|\*|nan|n\/a|na|null|none|unknown|[—–-])$/i.test(v))continue;
  const d=C.measurement(v,s||null);if(!d)throw Error('Invalid value/sigma at row '+(i+2));
  if(s&&!/^(?:\?|\*|nan|n\/a|na|null|none|unknown|[—–-])$/i.test(s)&&scalar(s,'uncertainty').v<0)throw Error('Negative uncertainty at row '+(i+2));
- for(const [k,q] of [['value_raw',d.v],['sigma_raw',d.s]])if(trim(r[k])&&!['?','*'].includes(trim(r[k]))){const a=C.measurement(r[k]);if(!a||q===null||Math.abs(a.v-q)>Math.max(1e-10,Math.abs(q)*1e-11))throw Error(k+' disagrees with value/sigma at row '+(i+2)+'; update raw fields or use row editor');}
+ for(const [k,q] of [['value_raw',d.v],['sigma_raw',d.s]])if(trim(r[k])&&!['?','*'].includes(trim(r[k]))){const a=C.measurement(r[k]);if(!a&&q===null)continue;/* a text qualifier such as NuDat "AP" has no number to disagree with */if(!a||q===null||Math.abs(a.v-q)>Math.max(1e-10,Math.abs(q)*1e-11))throw Error(k+' disagrees with value/sigma at row '+(i+2)+'; update raw fields or use row editor');}
  }
  // The canonical value/sigma pair is not the only scientific uncertainty.
  // Reject malformed paired uncertainties on any finite numeric observable.

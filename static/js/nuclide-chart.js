@@ -463,7 +463,8 @@
     if (!Number.isFinite(value) || value === 0) return String(value);
     const step = Math.pow(10, Math.floor(Math.log10(Math.abs(value))) - 5);
     if (!(step > 0) || !Number.isFinite(step)) return String(value);
-    const rounded = (upper ? Math.ceil(value / step) : Math.floor(value / step)) * step;
+    let q = value / step; if (Math.abs(q - Math.round(q)) < 1e-9 * Math.max(1, Math.abs(q))) q = Math.round(q); /* -10/1e-4 is not exactly an integer in binary */
+    const rounded = (upper ? Math.ceil(q) : Math.floor(q)) * step;
     return String(Number(rounded.toPrecision(7)));
   }
   const pick = (name, f) => r => { const a = auxGet(name, r); const v = a ? f(a) : null; return v == null || Number.isNaN(v) ? null : v; };

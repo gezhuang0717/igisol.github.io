@@ -340,7 +340,7 @@ function axisTicks(domain,scale='linear',integer=false,count=5){
  if(!domain||!domain.every(finite)||domain[0]>=domain[1])return [];
  count=Math.max(2,Math.min(10,Math.round(count)||5));
  const [lo,hi]=domain,rawLo=inverse(lo,scale),rawHi=inverse(hi,scale),out=[];
- const push=(raw,v=transform(raw,scale))=>{if(finite(raw)&&finite(v)&&v>=lo-1e-10*Math.max(1,Math.abs(lo))&&v<=hi+1e-10*Math.max(1,Math.abs(hi))&&(!integer||Number.isInteger(raw)))out.push({raw:Object.is(raw,-0)?0:raw,value:v,label:integer?String(raw===0?0:raw):String(Number(raw.toPrecision(6)))});};
+ const push=(raw,v=transform(raw,scale))=>{if(finite(raw)&&finite(v)&&v>=lo-1e-10*Math.max(1,Math.abs(lo))&&v<=hi+1e-10*Math.max(1,Math.abs(hi))&&(!integer||Number.isInteger(raw)))out.push({raw:Object.is(raw,-0)?0:raw,value:v,label:Math.abs(raw)>=1e7||(raw!==0&&Math.abs(raw)<1e-6)?Number(raw.toPrecision(3)).toExponential().replace('e+','e'):integer?String(raw===0?0:raw):String(Number(raw.toPrecision(6)))});};
  if(integer&&scale!=='linear'){
    if(scale==='log'){const a=Math.max(0,Math.floor(lo)),b=Math.min(15,Math.ceil(hi));for(let k=a;k<=b;k++)for(const f of [1,2,5])push(f*10**k);}
    else{for(const sign of [-1,1])for(let k=0;k<=15;k++)for(const f of [1,2,5])push(sign*f*10**k);push(0);}
@@ -454,7 +454,10 @@ function uncertainty(d,notation='plusminus',show=true){
 // Compact figure text does not manufacture an uncertainty; exports are unchanged.
 function compactUncertainty(d,notation='plusminus',show=true,exact=false){
  if(!d)return '—';
- return uncertainty(d,notation,show&&!exact&&d.s!==null&&(d.s>0||d.sigmaEstimated));
+ const withSigma=show&&!exact&&d.s!==null&&(d.s>0||d.sigmaEstimated);
+ // Labels without a shown uncertainty stay readable: seven significant digits, not the full binary expansion.
+ if(!withSigma&&!exact&&finite(d.v))d={...d,v:Number(d.v.toPrecision(7))};
+ return uncertainty(d,notation,withSigma);
 }
 function delimited(headers,rows,sep=','){const enc=v=>{if(v===null||v===undefined)return '';let s=String(v);if(typeof v==='string'&&/^[\t\r\n ]*[=+\-@]/.test(s))s="'"+s;return /["\r\n,\t]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};return [headers,...rows].map(r=>r.map(enc).join(sep)).join('\r\n')+'\r\n';}
 /* Ground-state, one-to-one coordinate join only. No cross-source covariance is assumed. */
