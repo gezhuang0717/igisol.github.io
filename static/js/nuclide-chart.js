@@ -2948,6 +2948,38 @@
   oesLab.textContent='OES · AME2026 · σ / CSV / SVG';
   oesLab.target='_blank';oesLab.rel='noopener';
   window.ZGMassSurface.chainPanel(pc,pq,oesLab.href,()=>chain||pin,quantityHelp);
+  // Every chain quantity as folding groups with one-click plot buttons, built from the quantity menu itself.
+  (function quickQuantities(){
+    if(!pq.options||!pc.before||!pq.querySelectorAll)return;
+    const words=({zh:['点击即绘图 · 全部质量滤波量与物理量','全部展开','全部收起'],fi:['Piirrä yhdellä napsautuksella · kaikki suodattimet ja suureet','Avaa kaikki','Sulje kaikki'],de:['Mit einem Klick plotten · alle Filter und Größen','Alle öffnen','Alle schließen'],fr:['Tracer en un clic · tous les filtres et grandeurs','Tout ouvrir','Tout fermer'],ja:['クリックで描画 · 全フィルターと物理量','すべて開く','すべて閉じる']})[precisionLanguage]||['Click to plot · all mass filters and quantities','Open all','Close all'];
+    const make=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
+    const panel=make('details'),buttons=[],folders=[];
+    panel.className='nc-quick-quantities';panel.open=true;
+    panel.style.cssText='flex-basis:100%;max-width:100%;margin:.5rem 0;padding:.4rem .6rem;border:2px solid #7c4dff;border-radius:.6rem';
+    const title=make('summary','⚡ '+words[0]+' ('+[...pq.options].filter(o=>o.value).length+')');title.style.cssText='cursor:pointer;font-weight:700';
+    const bar=make('p');bar.style.margin='.3rem 0';
+    for(const [label,open]of [[words[1],true],[words[2],false]]){const b=make('button',label);b.type='button';b.className='zg-btn zg-btn-ghost';b.onclick=()=>folders.forEach(f=>f.open=open);bar.append(b);}
+    const body=make('section');panel.append(title,bar,body);
+    for(const group of pq.querySelectorAll('optgroup')){
+      const folder=make('details'),head=make('summary',group.label+' ('+group.children.length+')'),row=make('p');
+      head.style.cssText='cursor:pointer;font-weight:600;min-height:30px';
+      folder.style.cssText='border:1px solid #8799a566;border-radius:.5rem;padding:.15rem .5rem;margin:.25rem 0';
+      row.style.cssText='display:flex;flex-wrap:wrap;gap:.3rem;margin:.3rem 0';
+      for(const option of group.children){
+        const b=make('button',option.textContent);b.type='button';b.dataset.quickQuantity=option.value;b.title=quantityHelp(option.value)||option.title||'';
+        b.style.cssText='border:1px solid #7c4dff88;border-radius:999px;padding:.2rem .65rem;cursor:pointer;max-width:100%;white-space:normal;text-align:left;font-size:.85rem';
+        b.onclick=()=>{pq.value=option.value;pq.dispatchEvent(new Event('change',{bubbles:true}));pc.scrollIntoView({block:'nearest',behavior:'smooth'});};
+        buttons.push([b,option,folder]);row.append(b);
+      }
+      folder.append(head,row);folders.push(folder);body.append(folder);
+    }
+    function sync(openCurrent){
+      for(const [b,option,folder]of buttons){const active=option.value===pq.value;b.disabled=option.disabled||!!option.parentElement.disabled;
+        b.setAttribute('aria-pressed',String(active));b.style.background=active?'#7c4dff':'transparent';b.style.color=active?'#fff':'inherit';if(active&&openCurrent)folder.open=true;}
+    }
+    pq.addEventListener('change',()=>sync(true));sync(true);
+    (pq.closest('.nc-bar')||pc).after(panel);
+  })();
   // A local comparison window always intersects the shared N/Z gate.
   const nearby=document.createElement('div'),nearNote=document.createElement('small'),spanSelect=document.createElement('select');
   const cn=precisionLanguage==='zh';
