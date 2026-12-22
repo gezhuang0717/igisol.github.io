@@ -952,6 +952,7 @@ const examples=[
  ['e2frontwalls','Literature_E2plus_NuDat3_78Ni_2019.csv','78Ni · adjustable foreground walls','hist3d','ee','plasma','78Ni'],
  ['e2composite','Literature_E2plus_NuDat3_78Ni_2019.csv','78Ni · combined 3D + 2D figure','hist3d','ee','plasma','78Ni'],
  ['e2walls','Literature_E2plus_NuDat3_78Ni_2019.csv','78Ni · 3D projection walls','hist3d','ee','plasma','78Ni'],
+ ['d2n_walls','AME2026_derived_d2n.csv','AME2026 · δ₂ₙ gap at N = 82, ¹³²Sn · 3D with projections','hist3d','all','plasma','132Sn'],
  ['s2p','AME2026_two_proton_separation_energy.csv','AME2026 · S₂ₚ cell map','heat-value','all','viridis',''],
  ['qa','AME2026_Q_alpha.csv','AME2026 · signed Q(α) map','heat-value','all','coolwarm',''],
  ['e2markers','Literature_E2plus_NuDat3_78Ni_2019.csv','78Ni · 2D markers and labels','scatter','ee','plasma','78Ni'],
@@ -1068,6 +1069,7 @@ button('apply-example-preset',localized('Apply figure example'),exampleControls,
  if(['e2markers','e2cells'].includes(ex[0])){set('plane','xy');set('magicPoints',true);set('nuclideLabels',true);set('labelValues',true);set('heatOverlay',true);set('labelBudget',10);set('sideBasis','nuclear');set('sideMode',ex[3]);for(const q of ['xy','xz','yz']){set('side-'+q,true);set('labels-'+q,true);set('mark-'+q,true);set('side-mode-'+q,'inherit');}}
  if(['e2composite','e2shared'].includes(ex[0])){enableComposite();set('nuclideLabels',true);set('labelValues',true);set('magicPoints',true);set('labelBudget',18);set('sideMode','heat-value');set('heatOverlay',true);if(ex[0]==='e2shared'){set('sharedLegend',true);set('labelBudget',12);}}
  if(['e2walls','e2frontwalls'].includes(ex[0])){set('plane','3d');set('wallIndependent',true);set('wallLabels',true);for(const [i,q] of projectionIds.entries()){set('wall-'+q,true);set('wall-offset-'+q,.05+i*.07);if(ex[0]==='e2frontwalls'){set('wall-size-'+q,2.6-i*.3);set('wall-line-'+q,1.1);set('wall-opacity-'+q,.72);set('wall-outline-'+q,true);set('wall-front-'+q,q==='xy');set('wall-shape-'+q,['square','circle','diamond'][i]);}}}
+ if(ex[0]==='d2n_walls'){camera={...defaults.camera,az:-38,el:26};syncCamera();set('plane','3d');set('magicGuides',true);set('magicPoints',true);set('wallIndependent',true);set('wallLabels',false);for(const [i,q] of projectionIds.entries()){set('wall-'+q,true);set('wall-offset-'+q,.06+i*.07);set('wall-size-'+q,2.4);set('wall-opacity-'+q,.8);set('wall-outline-'+q,true);}}
  await refresh();if(generation!==exampleGeneration||host.dataset.studioState==='error')return;
  delete host.dataset.studioScientificExample;delete host.dataset.studioScientificTarget;
  setGuide('visual',ex[0]);scientificNote.textContent=DH.exampleApplied+' '+sourceLabel();loadGuides();
@@ -2177,7 +2179,7 @@ for(const k of Object.keys(chainDefaults).filter(k=>k!=='chainType'))control[k].
   const p={mode:ex[3],plane:ex[3].startsWith('heat-')?'xy':'3d',palette:ex[5],zAspect:.70,barWidth:.86,composite:false};
   if(['e2markers','e2cells'].includes(ex[0]))Object.assign(p,{plane:'xy',sideBasis:'nuclear',sideMode:ex[3],'side-xy':true,'side-xz':true,'side-yz':true});
   if(['e2composite','e2shared'].includes(ex[0]))Object.assign(p,{composite:true,compositeMain:true,compositeLayout:'arranged',sideBasis:'nuclear',sideMode:'scatter',sharedLegend:ex[0]==='e2shared','composite-xy':true,'composite-xz':true,'composite-yz':true});
-  if(['e2walls','e2frontwalls'].includes(ex[0]))Object.assign(p,{plane:'3d',wallIndependent:true,wallLabels:true,'wall-xy':true,'wall-xz':true,'wall-yz':true});
+  if(['e2walls','e2frontwalls','d2n_walls'].includes(ex[0]))Object.assign(p,{plane:'3d',wallIndependent:true,wallLabels:true,'wall-xy':true,'wall-xz':true,'wall-yz':true});
   applyFigureFormat(C.validateFigureFormat('studio3d',p));
  });
 

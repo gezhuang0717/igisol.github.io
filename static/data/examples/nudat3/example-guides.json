@@ -2701,6 +2701,24 @@
         "target": "78Ni"
       }
     },
+    "d2n_walls": {
+      "label": "AME2026 · δ₂ₙ gap at N = 82, ¹³²Sn · 3D with projections",
+      "hint": {
+        "en": "δ2n = S2n(Z,N) − S2n(Z,N+2). The N = 82 ridge peaks at 132Sn. Wall dots project the same values; outlined bars are extrapolated (#). Drag to rotate.",
+        "zh": "δ2n = S2n(Z,N) − S2n(Z,N+2)。N = 82 脊线在 132Sn 处最高。壁面圆点为同一数值的投影；描边柱为外推值 (#)。拖动可旋转。"
+      },
+      "title": {
+        "en": "δ2n with projections",
+        "zh": "δ2n 投影图"
+      },
+      "source": "AME2026_derived_d2n.csv",
+      "settings": {
+        "mode": "hist3d",
+        "parity": "all",
+        "palette": "plasma",
+        "target": "132Sn"
+      }
+    },
     "e2frontwalls": {
       "label": "78Ni · adjustable foreground walls",
       "hint": {
