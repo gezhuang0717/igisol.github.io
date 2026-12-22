@@ -473,8 +473,8 @@
   for (const l of Object.keys(MORE_UI)) Object.assign(UI[l], MORE_UI[l]);
   // Strings of the Contaminants tab. English and Chinese are complete; other languages fall back to English except the tab name.
   const CONT_UI = {
-    en: {tab_contam: 'Contaminants', c_intro: 'Which molecular or charge-state ions sit near your ion of interest in an MR-TOF or a Penning trap? Choose the target, the elements that may be present, and your instrument settings.', c_target: 'Target element', c_a: 'Mass number A', c_q: 'Charge state q', c_exc: 'Isomer energy (keV)', c_elements: 'Elements that can form molecules (largest number of atoms of each)', c_add: 'Add another element (name or symbol)', c_count: 'How many', c_addbtn: 'Add', c_remove: 'Remove', c_unknown: 'No element with that name or symbol.', c_noiso: '{el} has no naturally occurring isotope, so it cannot be a building block. Choose it as the target, or use the core-nuclide option.', c_trunc: 'Too many combinations: the search was cut short. Lower the atom numbers or use fewer elements.', c_presets: 'Presets', c_p_gas: 'Residual gas', c_p_ox: 'Oxides / hydroxides', c_p_hal: 'Halides', c_p_buf: 'Buffer gas', c_p_hc: 'Hydrocarbons', c_atoms: 'Most atoms attached', c_minor: 'Include minor isotopes (e.g. D, ¹³C, ¹⁸O)', c_core: 'Core nuclide the atoms attach to', c_core_none: 'None (molecules of the chosen elements only)', c_core_nat: 'Naturally occurring isotopes', c_core_all: 'Any AME2026 nuclide (beam and reaction products)', c_qmax: 'Contaminant charge up to', c_ppm: 'Search window ± (ppm of target m/q)', c_rmr: 'MR-TOF mass resolving power', c_b: 'Penning trap field B (T)', c_t: 'Excitation time (ms)', c_run: 'Find contaminants', c_busy: 'Calculating…', c_none: 'No ion of this kind lies inside the window.', c_found: '{n} ions inside the window; the {s} closest are listed.', c_tline: 'Target: m/q = {mz} u · cyclotron frequency {nu} · MR-TOF FWHM {f1} ppm · Penning FWHM {f2} ppm', c_ion: 'Ion', c_mz: 'm/q (u)', c_dppm: 'Δ (ppm)', c_dnu: 'Δν (Hz)', c_need: 'R needed', c_mr: 'MR-TOF', c_pt: 'Penning', c_ab: 'Isotope fraction', c_yes: 'separated', c_no: 'overlaps', c_ex: 'mass extrapolated', c_plot: 'Simulated peaks (equal heights; real yields differ)', c_plot_mr: 'Peaks as seen by MR-TOF', c_plot_pt: 'Peaks as seen by the Penning trap', c_how: 'How this is calculated', c_how_text: 'Ion m/q = (sum of atomic masses − q electron masses) / q, with atomic masses from AME2026 mass excesses. Ionization energies are included for bare atomic ions; molecular binding energies (a few eV) are neglected. MR-TOF: peaks count as separated when R needed ≤ your resolving power (one FWHM apart). Penning: ν = qeB/(2πm) and FWHM ≈ 0.8 / excitation time (single quadrupole pulse). The list shows which ions are possible by mass, not which are produced: formation depends on chemistry, the ion source and the gas purity.', c_src: 'Data sources and further reading', c_cite: 'Please cite the mass evaluation and the data you use.'},
-    zh: {tab_contam: '污染离子', c_intro: '在 MR-TOF 或彭宁阱中，哪些分子离子或其他电荷态会靠近目标离子？请选择目标、可能存在的元素以及仪器参数。', c_target: '目标元素', c_a: '质量数 A', c_q: '电荷态 q', c_exc: '同核异能态能量 (keV)', c_elements: '可形成分子的元素（每种元素的最多原子数）', c_add: '添加其他元素（名称或符号）', c_count: '个数', c_addbtn: '添加', c_remove: '移除', c_unknown: '没有这个名称或符号的元素。', c_noiso: '{el} 没有天然同位素，不能作为组成单元。请将其选为目标，或使用“被附加的核素”选项。', c_trunc: '组合过多：搜索已截断。请减少原子数或元素种类。', c_presets: '预设', c_p_gas: '残余气体', c_p_ox: '氧化物/氢氧化物', c_p_hal: '卤化物', c_p_buf: '缓冲气体', c_p_hc: '碳氢化合物', c_atoms: '最多附加原子数', c_minor: '包含低丰度同位素（如 D、¹³C、¹⁸O）', c_core: '被附加的核素', c_core_none: '无（仅所选元素组成的分子）', c_core_nat: '天然同位素', c_core_all: 'AME2026 任意核素（束流与反应产物）', c_qmax: '污染离子最高电荷', c_ppm: '搜索窗口 ±（目标 m/q 的 ppm）', c_rmr: 'MR-TOF 质量分辨本领', c_b: '彭宁阱磁场 B (T)', c_t: '激发时间 (ms)', c_run: '查找污染离子', c_busy: '计算中…', c_none: '窗口内没有这类离子。', c_found: '窗口内有 {n} 种离子；列出最接近的 {s} 种。', c_tline: '目标：m/q = {mz} u · 回旋频率 {nu} · MR-TOF 半高宽 {f1} ppm · 彭宁阱半高宽 {f2} ppm', c_ion: '离子', c_mz: 'm/q (u)', c_dppm: 'Δ (ppm)', c_dnu: 'Δν (Hz)', c_need: '所需 R', c_mr: 'MR-TOF', c_pt: '彭宁阱', c_ab: '同位素丰度占比', c_yes: '可分辨', c_no: '重叠', c_ex: '质量为外推值', c_plot: '模拟峰形（高度相同；实际产额不同）', c_plot_mr: 'MR-TOF 中的峰', c_plot_pt: '彭宁阱中的峰', c_how: '计算方法', c_how_text: '离子 m/q =（原子质量之和 − q 个电子质量）/ q，原子质量取自 AME2026 质量过剩。裸原子离子计入电离能；忽略分子结合能（几 eV）。MR-TOF：当所需 R ≤ 仪器分辨本领（相隔一个半高宽）视为可分辨。彭宁阱：ν = qeB/(2πm)，半高宽 ≈ 0.8 / 激发时间（单个四极脉冲）。列表给出的是按质量可能出现的离子，并不表示一定产生：是否形成取决于化学性质、离子源和气体纯度。', c_src: '数据来源与延伸阅读', c_cite: '请引用所使用的质量评估与数据。'},
+    en: {tab_contam: 'Contaminants', c_intro: 'Which molecular or charge-state ions sit near your ion of interest in an MR-TOF or a Penning trap? Choose the target, the elements that may be present, and your instrument settings.', c_target: 'Target element', c_typed: 'Type the target nucleus by name', c_nucleus: 'Target nucleus', c_nucleus_hint: 'e.g. 132Sn, Sn-132m, caesium 133, 133Cs2+', c_nucleus_bad: 'Not recognised: write an element symbol or name with a mass number.', c_nucleus_noa: 'No AME2026 mass for {el} with A = {a}.', c_nucleus_nostate: 'NUBASE2026 lists no state "{s}" for this nucleus; the ground state is used.', c_state: 'State', c_ground: 'ground state', c_custom: 'custom energy', c_attach: 'Target is a molecule with (optional)', c_attach_bad: 'Write atoms such as F, OH, F2 or 19F.', c_combine: 'Add presets together', c_clear: 'Clear', c_now: 'Target ion', c_mass: 'neutral mass', c_p_hyd: 'Hydrides', c_p_water: 'Water clusters', c_p_fl: 'Fluorides', c_p_cl: 'Chlorides', c_p_bri: 'Bromides / iodides', c_p_nc: 'Nitrides / carbides', c_p_s: 'Sulfides / sulfates', c_p_fc: 'Fluorocarbons (CF₄)', c_p_ng: 'Ar, Kr, Xe adducts', c_p_cc: 'Carbon clusters', c_p_al: 'Alkali adducts', c_a: 'Mass number A', c_q: 'Charge state q', c_exc: 'Isomer energy (keV)', c_elements: 'Elements that can form molecules (largest number of atoms of each)', c_add: 'Add another element (name or symbol)', c_count: 'How many', c_addbtn: 'Add', c_remove: 'Remove', c_unknown: 'No element with that name or symbol.', c_noiso: '{el} has no naturally occurring isotope, so it cannot be a building block. Choose it as the target, or use the core-nuclide option.', c_trunc: 'Too many combinations: the search was cut short. Lower the atom numbers or use fewer elements.', c_presets: 'Presets', c_p_gas: 'Residual gas', c_p_ox: 'Oxides / hydroxides', c_p_hal: 'Halides', c_p_buf: 'Buffer gas', c_p_hc: 'Hydrocarbons', c_atoms: 'Most atoms attached', c_minor: 'Include minor isotopes (e.g. D, ¹³C, ¹⁸O)', c_core: 'Core nuclide the atoms attach to', c_core_none: 'None (molecules of the chosen elements only)', c_core_nat: 'Naturally occurring isotopes', c_core_all: 'Any AME2026 nuclide (beam and reaction products)', c_qmax: 'Contaminant charge up to', c_ppm: 'Search window ± (ppm of target m/q)', c_rmr: 'MR-TOF mass resolving power', c_b: 'Penning trap field B (T)', c_t: 'Excitation time (ms)', c_run: 'Find contaminants', c_busy: 'Calculating…', c_none: 'No ion of this kind lies inside the window.', c_found: '{n} ions inside the window; the {s} closest are listed.', c_tline: 'Target: m/q = {mz} u · cyclotron frequency {nu} · MR-TOF FWHM {f1} ppm · Penning FWHM {f2} ppm', c_ion: 'Ion', c_mz: 'm/q (u)', c_dppm: 'Δ (ppm)', c_dnu: 'Δν (Hz)', c_need: 'R needed', c_mr: 'MR-TOF', c_pt: 'Penning', c_ab: 'Isotope fraction', c_yes: 'separated', c_no: 'overlaps', c_ex: 'mass extrapolated', c_plot: 'Simulated peaks (equal heights; real yields differ)', c_plot_mr: 'Peaks as seen by MR-TOF', c_plot_pt: 'Peaks as seen by the Penning trap', c_how: 'How this is calculated', c_how_text: 'Ion m/q = (sum of atomic masses − q electron masses) / q, with atomic masses from AME2026 mass excesses. Ionization energies are included for bare atomic ions; molecular binding energies (a few eV) are neglected. MR-TOF: peaks count as separated when R needed ≤ your resolving power (one FWHM apart). Penning: ν = qeB/(2πm) and FWHM ≈ 0.8 / excitation time (single quadrupole pulse). The list shows which ions are possible by mass, not which are produced: formation depends on chemistry, the ion source and the gas purity.', c_src: 'Data sources and further reading', c_cite: 'Please cite the mass evaluation and the data you use.'},
+    zh: {tab_contam: '污染离子', c_intro: '在 MR-TOF 或彭宁阱中，哪些分子离子或其他电荷态会靠近目标离子？请选择目标、可能存在的元素以及仪器参数。', c_target: '目标元素', c_typed: '按名称输入目标核素', c_nucleus: '目标核素', c_nucleus_hint: '如 132Sn、Sn-132m、铯133、133Cs2+', c_nucleus_bad: '无法识别：请输入元素符号或名称及质量数。', c_nucleus_noa: 'AME2026 中没有 {el} A = {a} 的质量。', c_nucleus_nostate: 'NUBASE2026 中该核素没有“{s}”态；按基态处理。', c_state: '能态', c_ground: '基态', c_custom: '自定义能量', c_attach: '目标为分子离子时附加的原子（可选）', c_attach_bad: '请输入原子式，如 F、OH、F2 或 19F。', c_combine: '预设可叠加', c_clear: '清空', c_now: '目标离子', c_mass: '中性质量', c_p_hyd: '氢化物', c_p_water: '水团簇', c_p_fl: '氟化物', c_p_cl: '氯化物', c_p_bri: '溴化物/碘化物', c_p_nc: '氮化物/碳化物', c_p_s: '硫化物/硫酸根', c_p_fc: '氟碳化合物 (CF₄)', c_p_ng: 'Ar、Kr、Xe 加合物', c_p_cc: '碳团簇', c_p_al: '碱金属加合物', c_a: '质量数 A', c_q: '电荷态 q', c_exc: '同核异能态能量 (keV)', c_elements: '可形成分子的元素（每种元素的最多原子数）', c_add: '添加其他元素（名称或符号）', c_count: '个数', c_addbtn: '添加', c_remove: '移除', c_unknown: '没有这个名称或符号的元素。', c_noiso: '{el} 没有天然同位素，不能作为组成单元。请将其选为目标，或使用“被附加的核素”选项。', c_trunc: '组合过多：搜索已截断。请减少原子数或元素种类。', c_presets: '预设', c_p_gas: '残余气体', c_p_ox: '氧化物/氢氧化物', c_p_hal: '卤化物', c_p_buf: '缓冲气体', c_p_hc: '碳氢化合物', c_atoms: '最多附加原子数', c_minor: '包含低丰度同位素（如 D、¹³C、¹⁸O）', c_core: '被附加的核素', c_core_none: '无（仅所选元素组成的分子）', c_core_nat: '天然同位素', c_core_all: 'AME2026 任意核素（束流与反应产物）', c_qmax: '污染离子最高电荷', c_ppm: '搜索窗口 ±（目标 m/q 的 ppm）', c_rmr: 'MR-TOF 质量分辨本领', c_b: '彭宁阱磁场 B (T)', c_t: '激发时间 (ms)', c_run: '查找污染离子', c_busy: '计算中…', c_none: '窗口内没有这类离子。', c_found: '窗口内有 {n} 种离子；列出最接近的 {s} 种。', c_tline: '目标：m/q = {mz} u · 回旋频率 {nu} · MR-TOF 半高宽 {f1} ppm · 彭宁阱半高宽 {f2} ppm', c_ion: '离子', c_mz: 'm/q (u)', c_dppm: 'Δ (ppm)', c_dnu: 'Δν (Hz)', c_need: '所需 R', c_mr: 'MR-TOF', c_pt: '彭宁阱', c_ab: '同位素丰度占比', c_yes: '可分辨', c_no: '重叠', c_ex: '质量为外推值', c_plot: '模拟峰形（高度相同；实际产额不同）', c_plot_mr: 'MR-TOF 中的峰', c_plot_pt: '彭宁阱中的峰', c_how: '计算方法', c_how_text: '离子 m/q =（原子质量之和 − q 个电子质量）/ q，原子质量取自 AME2026 质量过剩。裸原子离子计入电离能；忽略分子结合能（几 eV）。MR-TOF：当所需 R ≤ 仪器分辨本领（相隔一个半高宽）视为可分辨。彭宁阱：ν = qeB/(2πm)，半高宽 ≈ 0.8 / 激发时间（单个四极脉冲）。列表给出的是按质量可能出现的离子，并不表示一定产生：是否形成取决于化学性质、离子源和气体纯度。', c_src: '数据来源与延伸阅读', c_cite: '请引用所使用的质量评估与数据。'},
     fi: {tab_contam: 'Epäpuhtaudet'}, de: {tab_contam: 'Verunreinigungen'}, ja: {tab_contam: '汚染イオン'}, fr: {tab_contam: 'Contaminants'}
   };
   for (const l of Object.keys(CONT_UI)) Object.assign(UI[l], CONT_UI[l]);
@@ -566,6 +566,7 @@
     .pt-root .pt-add{margin-top:.6rem;align-items:flex-end}.pt-root .pt-add input{min-height:40px;font-size:16px;max-width:100%}.pt-root .pt-add input[type=number]{width:5rem}
     .pt-root .pt-contam .pt-field input[type=number]{width:8rem;max-width:100%;min-height:36px;font-size:16px}
     .pt-root .pt-contam .pt-field select{max-width:100%}
+    .pt-root .pt-contam .pt-field input[type=text]{min-height:36px;font-size:16px;max-width:100%;box-sizing:border-box;padding:0 .5rem;border:1px solid var(--zg-line,#c9ced8);border-radius:.4rem;background:transparent;color:inherit}.pt-root .pt-contam .pt-nucleus{width:18rem}.pt-root .pt-contam .pt-target{margin-bottom:.5rem}.pt-root .pt-contam .pt-live{margin:.4rem 0 0;overflow-wrap:anywhere}
     .pt-root .pt-run{margin:.4rem 0;min-height:44px}.pt-root .pt-ok{color:#1b7f3b;white-space:nowrap}.pt-root .pt-bad{color:#c0392b;white-space:nowrap}
     .pt-root .pt-contam .pt-data-scroll{overflow:auto;max-height:30rem}.pt-root .pt-contam table td,.pt-root .pt-contam table th{white-space:nowrap;padding-inline:.4rem}
     .pt-root .pt-formulas{list-style:none;padding:0;margin:0}.pt-root .pt-formulas li{padding:.2rem 0}.pt-root .pt-formula{font-size:1.25rem;font-weight:650}
@@ -1176,12 +1177,20 @@
     };
 
     // ---- Contaminants tab: molecular and charge-state ions near a target in MR-TOF / Penning traps -------------
-    let AME = null, amePromise = null;
+    let AME = null, amePromise = null; const ISOMERS = new Map(); // "Z,A" -> [[label, E keV, half-life, Jπ, …]]
     const loadAme = () => amePromise || (amePromise = fetch(root.dataset.src.split('?')[0].replace(/periodic-table\.json$/, 'ame2026.json'))
-      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { AME = P.nuclides(d); return AME; }).catch(err => { amePromise = null; throw err; }));
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(async d => {
+        // isomers from NUBASE2026; the panel still works without them
+        const nb = await fetch(root.dataset.src.split('?')[0].replace(/periodic-table\.json$/, 'nubase2026.json')).then(r => (r.ok ? r.json() : null)).catch(() => null);
+        for (const r of (nb && nb.rows) || []) if (r[11] && r[11].length) ISOMERS.set(r[0] + ',' + (r[0] + r[1]), r[11].filter(x => Number.isFinite(x[1])));
+        AME = P.nuclides(d); return AME; }).catch(err => { amePromise = null; throw err; }));
     const ELEM_CHOICES = ['H', 'He', 'C', 'N', 'O', 'F', 'Ne', 'Si', 'S', 'Cl', 'Ar', 'Br', 'Kr', 'Xe'];
-    const PRESETS = {c_p_gas: {H: 2, C: 2, N: 2, O: 2}, c_p_ox: {H: 2, O: 3}, c_p_hal: {H: 1, O: 1, F: 3, Cl: 1}, c_p_buf: {He: 2, Ne: 1, Ar: 1}, c_p_hc: {H: 8, C: 4}};
-    S.cont = {z: 55, a: 133, q: 1, exc: 0, els: {...PRESETS.c_p_gas}, atoms: 4, minor: false, core: 'natural', qmax: 2, ppm: 1000, rmr: 100000, b: 7, t: 100, view: 'mr', result: null};
+    // preset -> [largest atom count of each element, most atoms attached]
+    const PRESETS = {c_p_gas: [{H: 2, C: 2, N: 2, O: 2}, 4], c_p_hyd: [{H: 3}, 3], c_p_ox: [{H: 2, O: 3}, 4], c_p_water: [{H: 6, O: 3}, 9],
+      c_p_fl: [{F: 6}, 6], c_p_cl: [{Cl: 4, H: 1, O: 1}, 4], c_p_bri: [{Br: 2, I: 2}, 4], c_p_hal: [{H: 1, O: 1, F: 3, Cl: 1}, 4],
+      c_p_nc: [{N: 3, C: 4}, 5], c_p_s: [{S: 2, O: 3, H: 1}, 4], c_p_hc: [{H: 8, C: 4}, 8], c_p_fc: [{C: 2, F: 6}, 8],
+      c_p_buf: [{He: 2, Ne: 1, Ar: 1}, 4], c_p_ng: [{Ar: 2, Kr: 2, Xe: 1}, 2], c_p_cc: [{C: 10}, 10], c_p_al: [{Na: 1, K: 1, Rb: 1, Cs: 1}, 2]};
+    S.cont = {z: 55, a: 133, q: 1, exc: 0, els: {...PRESETS.c_p_gas[0]}, atoms: 4, typed: false, text: '', state: '', attach: '', combine: false, minor: false, core: 'natural', qmax: 2, ppm: 1000, rmr: 100000, b: 7, t: 100, view: 'mr', result: null};
     const SOURCES = [
       ['AME2026 (I): input data and adjustment, Chinese Phys. C 50, 120002 (2026)', 'https://doi.org/10.1088/1674-1137/aebcec'],
       ['AME2026 (II): tables and references, Chinese Phys. C 50, 120003 (2026)', 'https://doi.org/10.1088/1674-1137/aebceb'],
@@ -1229,14 +1238,70 @@
         return h('div', {class: 'pt-bar-row pt-add'}, h('label', {class: 'pt-field'}, t('c_add'), who), h('label', {class: 'pt-field'}, t('c_count'), n),
           h('button', {type: 'button', class: 'zg-btn', onclick: add}, t('c_addbtn')), h('datalist', {id: 'pt-el-list'}, m.elements.filter(x => (x.iso || []).length).map(x => h('option', {value: x.sym}, name(x)))), msg);
       }
+      const massesOf = z => AME.filter(n => n.z === z);
+      const stableA = z => { const e = m.byZ[z], masses = massesOf(z), iso = (e && e.iso) || []; if (iso.length) return iso.reduce((x, y) => (y.pct > x.pct ? y : x)).a; return masses.length ? masses.reduce((b, n) => (n.mass - n.a < b.mass - b.a ? n : b)).a : 0; };
+      const attached = () => P.parseFormula(m, C.attach);
+      const maxCharge = () => C.z + (attached() || []).reduce((t, p) => t + m.bySym[p.sym].z * p.n, 0);
+      const resetState = () => { C.state = ''; C.exc = 0; };
+      function setNucleus(z, a) { if (z !== C.z || a !== C.a) resetState(); C.z = z; C.a = a; C.q = Math.max(1, Math.min(C.q, maxCharge())); C.result = null; fill(out); }
+      const targetText = () => `${C.a}${m.byZ[C.z].sym}${C.state}`;
+      function targetBlock() {
+        const msg = h('span', {class: 'zg-small pt-bad', role: 'alert'}), pick = h('div', {class: 'pt-bar-row'}), rest = h('div', {class: 'pt-bar-row'}), live = h('p', {class: 'zg-small pt-live', 'aria-live': 'polite'});
+        if (!massesOf(C.z).some(n => n.a === C.a)) C.a = stableA(C.z);
+        C.q = Math.max(1, Math.min(C.q, maxCharge()));
+        function readout() {
+          const extra = attached(); if (extra === null) { fill(live, h('span', {class: 'pt-bad'}, t('c_attach_bad'))); return; }
+          try {
+            const ion = P.targetIon(AME, {z: C.z, a: C.a, q: C.q, excitationKeV: C.exc, attached: extra}, ION), nu = P.cyclotronHz(ion.mz, C.b);
+            const label = supNum(C.a) + (C.exc > 0 ? 'ᵐ' : '') + m.byZ[C.z].sym + ion.parts.map(([sp, n]) => supNum(sp.a) + sp.sym + (n > 1 ? String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]) : '')).join('') + chg(C.q);
+            fill(live, h('strong', {}, `${t('c_now')}: ${label}`), ` · ${t('c_mass')} ${ion.mass.toFixed(7)} u${ion.extrapolated ? ' #' : ''} · m/q ${ion.mz.toFixed(7)} u · ν(${C.b} T) ${nu >= 1e6 ? fmtNum(nu / 1e6, 7) + ' MHz' : fmtNum(nu / 1e3, 6) + ' kHz'}`);
+          } catch (err) { fill(live, h('span', {class: 'pt-bad'}, err.message)); }
+        }
+        function details() { // A, charge, state and excitation energy follow the chosen nucleus
+          const masses = massesOf(C.z), iso = ISOMERS.get(C.z + ',' + C.a) || [], e = m.byZ[C.z];
+          const stateValue = C.state || (C.exc > 0 ? 'custom' : '');
+          fill(rest, select(t('c_a'), C.a, masses.map(n => [n.a, `${n.a}${e.sym}${n.extrapolated ? ' #' : ''}`]), v => { setNucleus(C.z, Number(v)); if (who) who.value = C.text = targetText(); details(); }),
+            h('label', {class: 'pt-field'}, t('c_q'), h('input', {type: 'number', min: 1, max: maxCharge(), step: 1, value: C.q, onchange: ev => { C.q = Math.max(1, Math.min(maxCharge(), Math.round(Number(ev.target.value) || 1))); ev.target.value = C.q; C.result = null; fill(out); readout(); }})),
+            select(t('c_state'), stateValue, [['', t('c_ground')], ...iso.map(x => [x[0], `${x[0]} · ${x[1]} keV · ${x[2] || '?'}${x[5] ? ' #' : ''}`]), ['custom', t('c_custom')]], v => {
+              const hit = iso.find(x => x[0] === v); C.state = hit ? v : ''; if (v !== 'custom') C.exc = hit ? hit[1] : 0; C.result = null; fill(out); if (who) who.value = C.text = targetText(); details(); }),
+            h('label', {class: 'pt-field'}, t('c_exc'), h('input', {type: 'number', min: 0, step: 'any', value: C.exc, onchange: ev => { const v = Number(ev.target.value); C.exc = Number.isFinite(v) && v > 0 ? v : 0; C.state = ''; C.result = null; fill(out); details(); }})),
+            h('label', {class: 'pt-field'}, t('c_attach'), h('input', {type: 'text', value: C.attach, placeholder: 'F, OH, F2 …', autocomplete: 'off', onchange: ev => { C.attach = ev.target.value.trim(); C.q = Math.max(1, Math.min(C.q, maxCharge())); C.result = null; fill(out); details(); }})));
+          readout();
+        }
+        let who = null;
+        if (C.typed) {
+          if (!C.text) C.text = targetText();
+          const apply = () => {
+            C.text = who.value; const p = P.parseNuclide(m, who.value);
+            if (!p) { msg.textContent = who.value.trim() ? t('c_nucleus_bad') : ''; return; }
+            const z = p.element.z, a = p.a === null ? stableA(z) : p.a;
+            if (!massesOf(z).some(n => n.a === a)) { msg.textContent = t('c_nucleus_noa', {el: p.element.sym, a}); return; }
+            msg.textContent = ''; setNucleus(z, a);
+            if (p.q !== null) C.q = Math.max(1, Math.min(maxCharge(), p.q));
+            if (p.state) { const hit = (ISOMERS.get(z + ',' + a) || []).find(x => x[0] === p.state); if (hit) { C.state = hit[0]; C.exc = hit[1]; } else { resetState(); msg.textContent = t('c_nucleus_nostate', {s: p.state}); } }
+            else if (C.state) resetState();
+            details();
+          };
+          who = h('input', {type: 'text', value: C.text, autocomplete: 'off', spellcheck: 'false', placeholder: t('c_nucleus_hint'), class: 'pt-nucleus', oninput: apply, onkeydown: ev => { if (ev.key === 'Enter') { ev.preventDefault(); apply(); run(); } }});
+          fill(pick, h('label', {class: 'pt-field'}, `${t('c_nucleus')} (${t('c_nucleus_hint')})`, who), msg);
+        } else {
+          fill(pick, select(t('c_target'), C.z, m.elements.filter(x => AME.some(n => n.z === x.z)).map(x => [x.z, `${x.z} · ${x.sym} · ${name(x)}`]), v => { setNucleus(Number(v), stableA(Number(v))); details(); }));
+        }
+        details();
+        return h('fieldset', {class: 'pt-els pt-target'}, h('legend', {}, t('c_now')),
+          check(t('c_typed'), C.typed, v => { C.typed = v; C.text = ''; drawForm(); }), pick, rest, live);
+      }
+      function usePreset(k) {
+        const [els, atoms] = PRESETS[k];
+        if (C.combine) { for (const [sym, n] of Object.entries(els)) C.els[sym] = Math.max(C.els[sym] || 0, n); C.atoms = Math.max(C.atoms, atoms); }
+        else { C.els = {...els}; C.atoms = atoms; }
+        drawForm();
+      }
       function drawForm() {
-        const e = m.byZ[C.z], masses = AME.filter(n => n.z === C.z);
-        if (!masses.some(n => n.a === C.a)) C.a = masses.length ? masses.reduce((b, n) => (n.mass - n.a < b.mass - b.a ? n : b)).a : 0;
-        C.q = Math.min(C.q, C.z);
-        fill(form, h('div', {class: 'pt-bar-row'}, select(t('c_target'), C.z, m.elements.filter(x => AME.some(n => n.z === x.z)).map(x => [x.z, `${x.z} · ${x.sym} · ${name(x)}`]), v => { C.z = Number(v); C.a = 0; C.result = null; drawForm(); draw(); }),
-            select(t('c_a'), C.a, masses.map(n => [n.a, `${n.a}${e.sym}${n.extrapolated ? ' #' : ''}`]), v => { C.a = Number(v); }), num(t('c_q'), 'q', {min: 1, max: C.z, step: 1}), num(t('c_exc'), 'exc', {min: 0, step: 'any'})),
+        fill(form, targetBlock(),
           h('fieldset', {class: 'pt-els'}, h('legend', {}, t('c_elements')),
-            h('div', {class: 'pt-bond-chips'}, h('span', {class: 'zg-small zg-muted'}, t('c_presets') + ':'), Object.keys(PRESETS).map(k => h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { C.els = {...PRESETS[k]}; C.atoms = k === 'c_p_hc' ? 8 : 4; drawForm(); }}, t(k)))),
+            h('div', {class: 'pt-bond-chips'}, h('span', {class: 'zg-small zg-muted'}, t('c_presets') + ':'), Object.keys(PRESETS).map(k => h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => usePreset(k)}, t(k))),
+              h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { C.els = {}; drawForm(); }}, t('c_clear')), check(t('c_combine'), C.combine, v => { C.combine = v; })),
             h('div', {class: 'pt-els-grid'}, [...ELEM_CHOICES, ...Object.keys(C.els).filter(x => !ELEM_CHOICES.includes(x))].map(sym => h('label', {class: 'pt-el', title: name(m.bySym[sym])}, sym, h('input', {type: 'number', min: 0, max: 12, step: 1, value: C.els[sym] || 0, 'aria-label': sym, onchange: ev => { C.els[sym] = clampCount(ev.target.value); ev.target.value = C.els[sym]; }}),
               ELEM_CHOICES.includes(sym) ? null : h('button', {type: 'button', class: 'zg-btn zg-btn-ghost pt-el-x', 'aria-label': t('c_remove') + ' ' + sym, onclick: ev => { ev.preventDefault(); delete C.els[sym]; drawForm(); }}, '×')))), addRow()),
           h('div', {class: 'pt-bar-row'}, num(t('c_atoms'), 'atoms', {min: 0, max: 10, step: 1}), check(t('c_minor'), C.minor, v => { C.minor = v; }),
@@ -1250,7 +1315,7 @@
           try {
             const species = P.ligandSpecies(m, AME, Object.entries(C.els).map(([sym, max]) => ({sym, max})), C.minor);
             const natural = new Set(m.elements.flatMap(x => (x.iso || []).map(i => x.sym + i.a)));
-            C.result = P.contaminants({nuclides: AME, species, maxAtoms: C.atoms, core: C.core, natural, target: {z: C.z, a: C.a, q: C.q, excitationKeV: C.exc}, qMax: C.qmax, ppm: C.ppm, ionization: ION, limit: 200});
+            C.result = P.contaminants({nuclides: AME, species, maxAtoms: C.atoms, core: C.core, natural, target: {z: C.z, a: C.a, q: C.q, excitationKeV: C.exc, attached: attached() || []}, qMax: C.qmax, ppm: C.ppm, ionization: ION, limit: 200});
             draw();
           } catch (err) { fill(out, h('p', {role: 'alert'}, err.message)); }
         }, 20);

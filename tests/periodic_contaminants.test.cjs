@@ -27,3 +27,27 @@ test('Isotopologue abundance: natural fraction of 12C16O is about 0.987',()=>{
  const s=P.ligandSets(species([['C',1],['O',1]],true),2),x=s.find(v=>v.parts.map(([sp,n])=>sp.sym+sp.a+n).join()==='C121,O161');
  assert.ok(Math.abs(x.abundance-0.9893*0.99757)<2e-3,String(x.abundance));
 });
+test('a typed nucleus is read with mass number, isomer mark and charge',()=>{
+ const p=t=>{const r=P.parseNuclide(m,t);return r&&[r.element.sym,r.a,r.state,r.q]};
+ assert.deepStrictEqual(p('132Sn'),['Sn',132,'',null]);
+ assert.deepStrictEqual(p('Sn-132m'),['Sn',132,'m',null]);
+ assert.deepStrictEqual(p('132mSn'),['Sn',132,'m',null]);
+ assert.deepStrictEqual(p('178m2Hf'),['Hf',178,'n',null]);
+ assert.deepStrictEqual(p('caesium 133'),['Cs',133,'',null]);
+ assert.deepStrictEqual(p('133Cs2+'),['Cs',133,'',2]);
+ assert.deepStrictEqual(p('铯133'),['Cs',133,'',null]);
+ assert.deepStrictEqual(p('149Sm'),['Sm',149,'',null]);
+ assert.deepStrictEqual(p('Cs'),['Cs',null,'',null]);
+ assert.strictEqual(P.parseNuclide(m,'xyz 12'),null);
+});
+test('formulas and molecular targets',()=>{
+ assert.deepStrictEqual(P.parseFormula(m,'F'),[{sym:'F',a:19,n:1}]);
+ assert.deepStrictEqual(P.parseFormula(m,'13C 16O2'),[{sym:'C',a:13,n:1},{sym:'O',a:16,n:2}]);
+ assert.strictEqual(P.parseFormula(m,'Qq'),null);
+ const bare=P.targetIon(nuc,{z:56,a:138,q:1}),mol=P.targetIon(nuc,{z:56,a:138,q:1,attached:P.parseFormula(m,'F')}),f=nuc.find(n=>n.sym==='F'&&n.a===19);
+ assert.ok(Math.abs(mol.mz-bare.mz-f.mass)<1e-9);
+ const exc=P.targetIon(nuc,{z:50,a:132,q:2,excitationKeV:4848.52});
+ assert.ok(Math.abs((exc.mass-P.targetIon(nuc,{z:50,a:132,q:2}).mass)*P.U_KEV-4848.52)<1e-6);
+ const r=P.contaminants({nuclides:nuc,species:species([['F',1]],false),maxAtoms:1,core:'natural',natural:new Set(['Ba138']),target:{z:56,a:138,q:1,attached:P.parseFormula(m,'F')},qMax:1,ppm:100});
+ assert.ok(!r.list.some(c=>c.core&&c.core.sym==='Ba'&&c.core.a===138),'the molecular target is not its own contaminant');
+});

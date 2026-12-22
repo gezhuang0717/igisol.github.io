@@ -41,11 +41,12 @@
     const quantity=String(row.quantity||'me').toLowerCase().replace(/[ _-]/g,'');
     if(!['me','massexcess','atomic','atomicmass','mass','be','bindingenergy','bea'].includes(quantity))fail('quantity');
     const unit=String(row.unit||'keV').replace(/μ/g,'µ').toLowerCase();
-    const factor={ev:.001,kev:1,mev:1000,u:P.C.uKeV,'µu':P.C.uKeV/1e6,micro_u:P.C.uKeV/1e6,'kev/nucleon':state.A,'mev/nucleon':state.A*1000}[unit];
+    const uKeV=P.constantsFor(catalog.metadata?.mass_edition).uKeV; // constants of the loaded evaluation
+    const factor={ev:.001,kev:1,mev:1000,u:uKeV,'µu':uKeV/1e6,micro_u:uKeV/1e6,'kev/nucleon':state.A,'mev/nucleon':state.A*1000}[unit];
     if(!factor)fail('unit');
     const value=Number(text.replace(/#$/,''))*factor, atomic=['atomic','atomicmass','mass'].includes(quantity),binding=['be','bindingenergy','bea'].includes(quantity);
     if(binding&&!(quantity==='bea'?['kev/nucleon','mev/nucleon']:['ev','kev','mev']).includes(unit)||quantity!=='bea'&&unit.endsWith('/nucleon'))fail('beunit');
-    const me=binding?(state.Z*(catalog.atom(1,'H').value.v-1)+state.N*(catalog.atom(1,'n').value.v-1))*P.C.uKeV-value:value-(atomic?state.A*P.C.uKeV:0), e=unknown?null:Number(sig)*factor;
+    const me=binding?(state.Z*(catalog.atom(1,'H').value.v-1)+state.N*(catalog.atom(1,'n').value.v-1))*uKeV-value:value-(atomic?state.A*uKeV:0), e=unknown?null:Number(sig)*factor;
     if(!Number.isFinite(me)||e!==null&&!Number.isFinite(e))fail('value');
     const mixture=flag(row.mixture), use=row.use===undefined||row.use===''?!mixture:flag(row.use);
     return {state,id:state.id,row:i+1,me,e,est:text.endsWith('#'),use,mixture,

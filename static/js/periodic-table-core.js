@@ -479,19 +479,67 @@
     })(0, [], 0, 0);
     return out;
   }
+  // Name, symbol (any of the six languages) or alternative spelling -> element.
+  const ELEMENT_ALIASES = {caesium: 'Cs', cesium: 'Cs', aluminum: 'Al', aluminium: 'Al', sulphur: 'S'};
+  function elementByText(m, text) {
+    const q = String(text).trim(), low = q.toLowerCase(); if (!q) return null;
+    if (m.bySym[q]) return m.bySym[q];
+    return m.elements.find(e => e.sym.toLowerCase() === low) || m.bySym[ELEMENT_ALIASES[low]] || m.elements.find(e => Object.values(e.names || {}).some(n => String(n).toLowerCase() === low)) || null;
+  }
+  /* A typed nucleus: "132Sn", "Sn-132", "tin 132m", "132mSn", "178m2Hf", "133Cs2+", "铯133", "Cs".
+     Returns {element, a: number|null, state: ''|'m'|'n'|…, q: number|null} or null. */
+  function parseNuclide(m, text) {
+    let s = String(text || '').normalize('NFKC').trim(), q = null, a = null, state = '';
+    const chg = s.match(/\s*(?:\^)?(\d*)\s*\+$/); if (chg) { q = Number(chg[1] || 1); s = s.slice(0, chg.index).trim(); }
+    const num = s.match(/\d+(?:\s*([mnpqrx])(\d?)(?![a-z]))?/);
+    if (num) {
+      a = Number(num[0].match(/\d+/)[0]);
+      if (num[1]) state = num[1] === 'm' && num[2] === '2' ? 'n' : num[1] === 'm' && num[2] === '3' ? 'p' : num[1];
+      s = (s.slice(0, num.index) + ' ' + s.slice(num.index + num[0].length));
+    }
+    s = s.replace(/[-_\s]+/g, ' ').trim();
+    let element = elementByText(m, s);
+    if (!element) { // isomer mark written after the symbol: "132Snm", "Sn m"
+      const tail = s.match(/^(.+?) ?([mnpq])$/); if (tail) { element = elementByText(m, tail[1]); if (element) state = tail[2]; }
+    }
+    return element ? {element, a, state, q} : null;
+  }
+  // A short formula such as "F", "OH", "F2", "H2O", "19F", "13C 16O2" -> [{sym, a, n}] (most abundant isotope unless a mass number is written).
+  function parseFormula(m, text) {
+    const s = String(text || '').normalize('NFKC').replace(/\s+/g, ' ').trim(), out = [], re = /\s*(\d*)([A-Z][a-z]?)(\d*)/y;
+    if (!s) return out;
+    while (re.lastIndex < s.length) {
+      const hit = re.exec(s); if (!hit) return null;
+      const el = m.bySym[hit[2]], n = Number(hit[3] || 1); if (!el || n < 1 || n > 20) return null;
+      const iso = el.iso || [], a = hit[1] ? Number(hit[1]) : iso.length ? iso.reduce((x, y) => (y.pct > x.pct ? y : x)).a : null;
+      if (a === null) return null;
+      out.push({sym: el.sym, a, n});
+    }
+    return out;
+  }
+  // The ion being looked for: nucleus, optionally excited, optionally bound to the atoms in `attached` [{sym, a, n}].
+  function targetIon(nuc, target, ionization) {
+    const tn = nuc.find(n => n.z === target.z && n.a === target.a); if (!tn) throw new RangeError('unknown target nuclide');
+    const parts = (target.attached || []).map(p => { const hit = nuc.find(n => n.sym === p.sym && n.a === p.a); if (!hit) throw new RangeError('unknown attached nuclide ' + p.a + p.sym); return [{sym: p.sym, a: p.a, mass: hit.mass}, p.n]; });
+    const mass = tn.mass + (target.excitationKeV || 0) / U_KEV + parts.reduce((t, [sp, n]) => t + n * sp.mass, 0);
+    const series = !parts.length && ionization && ionization.series && ionization.series[tn.sym];
+    const ie = series ? series.slice(0, target.q).reduce((t, v) => t + v, 0) : 0;
+    return {nuclide: tn, parts, mass, mz: ionMz(mass, target.q, ie), extrapolated: tn.extrapolated};
+  }
   /* Ions whose m/q lies within `ppm` of the target ion.
-     opts: {nuclides, species, maxAtoms, core: 'none'|'natural'|'all', natural: Set("Sn116"), target: {z, a, q, excitationKeV}, qMax, ppm, ionization, limit} */
+     opts: {nuclides, species, maxAtoms, core: 'none'|'natural'|'all', natural: Set("Sn116"), target: {z, a, q, excitationKeV, attached}, qMax, ppm, ionization, limit} */
   function contaminants(opts) {
     const {nuclides: nuc, species, maxAtoms, core, natural, target, qMax, ppm, ionization, limit = 200} = opts;
-    const tn = nuc.find(n => n.z === target.z && n.a === target.a); if (!tn) throw new RangeError('unknown target nuclide');
+    const ion = targetIon(nuc, target, ionization), tn = ion.nuclide, targetMz = ion.mz;
     const ieSum = (sym, q) => { const s = ionization && ionization.series && ionization.series[sym]; return s ? s.slice(0, q).reduce((t, v) => t + v, 0) : 0; };
-    const targetMz = ionMz(tn.mass + (target.excitationKeV || 0) / U_KEV, target.q, ieSum(tn.sym, target.q));
+    const composition = (c, parts) => { const by = {}; if (c) by[c.sym + c.a] = 1; for (const [sp, n] of parts) by[sp.sym + sp.a] = (by[sp.sym + sp.a] || 0) + n; return Object.keys(by).sort().map(k => k + ':' + by[k]).join(); };
+    const own = composition(tn, ion.parts);
     const cores = core === 'none' ? [] : nuc.filter(n => n.z > 0 && (core === 'all' || natural.has(n.sym + n.a))).sort((a, b) => a.mass - b.mass);
     const sets = ligandSets(species, maxAtoms), out = [], half = targetMz * ppm * 1e-6;
     const lower = x => { let lo = 0, hi = cores.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (cores[mid].mass < x) lo = mid + 1; else hi = mid; } return lo; };
     let total = 0;
     const add = (c, set, q) => {
-      if (c && !set.atoms && c.z === target.z && c.a === target.a && q === target.q && !target.excitationKeV) return;
+      if (q === target.q && !target.excitationKeV && composition(c, set.parts) === own) return; // the target itself
       if (q > (c ? c.z : 0) + set.parts.reduce((t, [sp, n]) => t + n, 0) * 100) return;
       const mz = ionMz((c ? c.mass : 0) + set.mass, q, c && !set.atoms ? ieSum(c.sym, q) : 0), d = mz - targetMz;
       if (Math.abs(d) > half) return;
@@ -508,7 +556,7 @@
     return {targetMz, target: tn, total, truncated: sets.length >= 40000, list: out.slice(0, limit)};
   }
 
-  return {U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
+  return {U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, targetIon, elementByText, parseNuclide, parseFormula, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
     unitFor, value, formatNumber, formatValue, rampColor, textColor, originGradient, heatScale, cellStyle, legendCounts, search, trend, niceTicks,
     makeRng, createFindGame, createOriginGame, knownBy, timelineYears, compareRows, bondClass, LAYOUT, rowOffset, tableLayout, CSV_HEADER, csvRows, colourInfo, toCsv, scatter, neighbor, DATA_COLUMNS, dataRows, sortRows, subshells, orbitalFill, electronCount, countryLabel, countryText, countryCounts, CELL_EXTRAS, cellText, fitFont, CELL_TEXT, visualBox, cellLayout, legendItems, layoutChips, wrapText, csvComments};
 });

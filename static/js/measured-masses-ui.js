@@ -13,9 +13,9 @@
     const storageKey=host.ZGIndependentPanels?.storageKey(location.search)||'traps.measured-masses.v1';let raw=[],table=MM.build(raw,catalog),page=0,hash='',revision=0,timer,previousActive=0;
     const exampleKind=panel.querySelector('[name=nc-mass-example]'),exampleText=panel.querySelector('[name=nc-mass-example-text]');
     function example(){
-      const a=base(50,66).v+10,kind=exampleKind.value,unit=kind==='be'?'MeV':kind==='atomic'?'u':'keV',quantity=kind==='be'?'BE':kind==='atomic'?'mass':'ME';
-      const value=kind==='be'?((50*base(1,0).v+66*base(0,1).v-a)/1000).toFixed(12):kind==='atomic'?(116+a/P.C.uKeV).toFixed(13):a.toFixed(3);
-      const sigma=kind==='be'?'0.001':kind==='atomic'?(1/P.C.uKeV).toPrecision(14):'1';
+      const uKeV=P.constantsFor(catalog.metadata?.mass_edition).uKeV,a=base(50,66).v+10,kind=exampleKind.value,unit=kind==='be'?'MeV':kind==='atomic'?'u':'keV',quantity=kind==='be'?'BE':kind==='atomic'?'mass':'ME';
+      const value=kind==='be'?((50*base(1,0).v+66*base(0,1).v-a)/1000).toFixed(12):kind==='atomic'?(116+a/uKeV).toFixed(13):a.toFixed(3);
+      const sigma=kind==='be'?'0.001':kind==='atomic'?(1/uKeV).toPrecision(14):'1';
       const row={nuclide:'116Sn',value,uncertainty:sigma,unit,quantity,reference:'SYNTHETIC +10 keV; not a measurement'};
       const sep=kind==='tsv'?'\t':',';
       exampleText.value=kind==='json'?JSON.stringify([row],null,2):Object.keys(row).join(sep)+'\n'+Object.values(row).join(sep);

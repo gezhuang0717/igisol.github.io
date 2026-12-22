@@ -9,6 +9,7 @@ T½ text, Jπ, discovery year, decay modes, isomers[[s, Ex_keV, T½ text, Jπ], 
 Run: python3 tools/make_chart_nubase.py
 """
 import json, math, re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +29,8 @@ def num(s):
 
 
 def main():
+    if "--overwrite-with-2020" not in sys.argv:
+        sys.exit("Legacy AME2020/NUBASE2020 builder: nubase2026.json is now made by tools/import_ame2026.py. Pass --overwrite-with-2020 to replace it anyway.")
     from make_state_catalogue import generate
     data=generate(SRC);gs={};iso={}
     ame={r[2].lower()+str(r[1]):r for r in json.loads((ROOT/"static/data/ame2020.json").read_text())["rows"]}

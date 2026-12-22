@@ -209,8 +209,8 @@
       "numeric_sigma": 3428,
       "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/mass_1.mas26",
       "note": "Derived from reverse published Q(β⁻) minus 2mₑc²; evaluated marginal uncertainty retained; not a separate published table.",
-      "git_blob_sha1": "049087fe4add10d02fe929b1905affa526a93a25",
-      "txt_git_blob_sha1": "abdf254503cf346f6d0ef6294b4bd1968b5c61dc"
+      "git_blob_sha1": "6e39c33517d4c857cfa887fa3a89f013ecdf7009",
+      "txt_git_blob_sha1": "471f4958a753ea264553cfac532a7006cfb6a42e"
     },
     {
       "id": "half_life",

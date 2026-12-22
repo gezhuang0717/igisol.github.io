@@ -117,7 +117,7 @@
     const TL = T;
     const box = $("#g-tof-hunt"), cv = box.querySelector("canvas"), sl = box.querySelector("input[type=range]");
     const sel = n => box.querySelector(`[name=${n}]`);
-    const U = 1.66053906660e-27, ME = 9.1093837e-31, QE = 1.602176634e-19;
+    const U = window.ZGPhysics.C.uKg, ME = 9.1093837139e-31, QE = window.ZGPhysics.C.e;
     /* ion and field are selectable; ν_c = zeB/(2π m_ion), m_ion = M_atom − z·m_e (selected evaluated mass) */
     let NU_REF = 808795.0115, M_CS = 132.905451933, B = 7.0, ZQ = 1, ION = "¹³³Cs⁺", A_ION = 133, validIon = false, currentIon = null;
     function setIon() {
@@ -195,7 +195,7 @@
     function info() {
       const fw = fwhm(), R = NU_REF / fw;
       box.querySelector(".g-info").innerHTML = `FWHM ≈ ${fw.toFixed(2)} Hz (≈ ${(fw * Trf).toFixed(2)}/T_rf) · R = ν_c/FWHM ≈ ${Math.round(R).toLocaleString()} · ` +
-        `δν = 0.1 Hz ↔ δm/m = ${(0.1 / NU_REF).toExponential(2)} ≈ ${(0.1 / NU_REF * M_CS * 931494.10242).toFixed(2)} keV`;
+        `δν = 0.1 Hz ↔ δm/m = ${(0.1 / NU_REF).toExponential(2)} ≈ ${(0.1 / NU_REF * M_CS * window.ZGPhysics.C.uKeV).toFixed(2)} keV`;
     }
     function reset() {
       validIon = false; ions = []; shots = 0; fit = null; reveal = false; currentIon = null;
@@ -216,7 +216,7 @@
       if (a === "fit") { fit = doFit(); draw(); msg(box, fit ? `${TL.fit_res}: ν_c = ${fmtU(NU_REF + fit.c, fit.s)} Hz (δν/ν = ${(fit.s / NU_REF).toExponential(1)}) · χ²/ν = ${fit.chi2.toFixed(2)}` : TL.fit_need); }
       if (a === "guess") {
         const err = Math.abs(+sl.value - (nuTrue - NU_REF)), fw = fwhm(), sc = Math.max(0, Math.round(100 - 60 * err / fw - shots));
-        const mG = ZQ * QE * B / (2 * Math.PI * (NU_REF + +sl.value)) / U + ZQ * ME / U, dm = (mG - M_CS) * 931494.10242;
+        const mG = ZQ * QE * B / (2 * Math.PI * (NU_REF + +sl.value)) / U + ZQ * ME / U, dm = (mG - M_CS) * window.ZGPhysics.C.uKeV;
         reveal = true; draw();
         msg(box, `ν_c = ${nuTrue.toLocaleString("en", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} Hz · ${TL.yours}: ${(NU_REF + +sl.value).toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Hz (Δ = ${err.toFixed(3)} Hz = ${(err / fw).toFixed(2)} FWHM)<br>` +
           `m = qB/(2πν_c) → ${mG.toFixed(7)} u (${dm >= 0 ? "+" : ""}${dm.toFixed(1)} keV vs ${AME}) · ${TL.score}: <b>${sc}</b> · ${TL.best}: ${best("tof", sc)}`);
@@ -237,7 +237,7 @@
 
   function mrtofGame() {
     const box = $("#g-mr-classic"), [cv, cv2] = box.querySelectorAll("canvas"), sel = n => box.querySelector(`[name=${n}]`);
-    const Physics = window.ZGPhysics, TL = T, UKEV = 931494.10242;
+    const Physics = window.ZGPhysics, TL = T, UKEV = window.ZGPhysics.C.uKeV;
     /* default pairs by name; Δm is computed from the selected NUBASE/AME pair once the data are loaded */
     const names = [["100Sn", "100In"], ["133Cs", "133Xe"], ["84Rb", "84Kr"], ["56Ni", "56Co"], ["129Sb", "129Sn"], ["101Sn", "101In"], ["94Ag", "94Pd"], ["68Se", "68As"]];
     let pairs = [], P = null, hist = null, validModel = false;
@@ -362,7 +362,7 @@
     const box = $("#g-rfq"); if (!box) return;
     const TL = T, RT=JSON.parse(box.querySelector("[data-rfq-labels]").dataset.rfqLabels);
     const [cv, cvd] = box.querySelectorAll("canvas"), sel = n => box.querySelector(`[name=${n}]`), V = n => +sel(n).value;
-    const U_KG = P.C.uKg, QE = P.C.e, ME_U = 5.48579909065e-4, rho = 1.145, Rc = 1 + rho;
+    const U_KG = window.ZGPhysics.C.uKg, QE = window.ZGPhysics.C.e, ME_U = window.ZGPhysics.C.electronU, rho = 1.145, Rc = 1 + rho;
     const cols = ["#3e63dd", "#30a46c", "#e5484d", "#f5b800", "#8e4ec6", "#0894b3", "#d6409f", "#f76b15"];
     let random=P.rng(20261007); const gaussian=()=>P.gaussian(random);
     let species = [], ions = [], sparks = [], xi = 0, running = !matchMedia("(prefers-reduced-motion: reduce)").matches, target = 1;
@@ -502,8 +502,8 @@
   function piicrGame(boxId = "g-pi-classic") {
     const box = $("#" + boxId); if (!box) return;   /* g-pi-classic (original) and g-pi-fancier (double-trap tab) are independent instances */
     const TL = T, [cv, cvh] = box.querySelectorAll("canvas"), sel = n => box.querySelector(`[name=${n}]`), V = n => +sel(n).value;
-    /* CODATA 2018 constants; the nuclear evaluation is recorded separately. */
-    const UKEV = P.C.uKeV, QE = P.C.e, U = P.C.uKg, MEU = P.C.electronU, UNIT = { ys: 1e-24, zs: 1e-21, as: 1e-18, fs: 1e-15, ps: 1e-12, ns: 1e-9, us: 1e-6, "μs": 1e-6, ms: 1e-3, s: 1, m: 60, h: 3600, d: 86400, y: 3.156e7, ky: 3.156e10, My: 3.156e13, Gy: 3.156e16 };
+    /* CODATA 2022 constants (as AME2026); the nuclear evaluation is recorded separately. */
+    const UKEV = window.ZGPhysics.C.uKeV, QE = window.ZGPhysics.C.e, U = window.ZGPhysics.C.uKg, MEU = window.ZGPhysics.C.electronU, UNIT = { ys: 1e-24, zs: 1e-21, as: 1e-18, fs: 1e-15, ps: 1e-12, ns: 1e-9, us: 1e-6, "μs": 1e-6, ms: 1e-3, s: 1, m: 60, h: 3600, d: 86400, y: 3.156e7, ky: 3.156e10, My: 3.156e13, Gy: 3.156e16 };
     const COL = ["#3e63dd", "#e5484d", "#30a46c", "#f76b15", "#8e4ec6", "#0090ff", "#d6409f", "#978365", "#12a594", "#ffb224"];
     const hl = t => { const m = String(t || "").replace("#", "").match(/^([\d.]+)\s*([a-zA-Zμ]+)/); return m && UNIT[m[2]] ? +m[1] * UNIT[m[2]] : t === "stable" ? Infinity : null; };
     let list = [], S = null, hits = [], multi = [], bad = [];
@@ -514,7 +514,7 @@
         try {
           const ground = catalog.resolve(`${state.A}${state.element}`, { massSource: sel("mtab").value });
           const isomer = catalog.resolve(`${state.A}${state.element}[${state.source_state_index}]`, { massSource: sel("mtab").value });
-          list.push({ id: state.id, label: `${state.A}${state.element} / ${state.A}${state.element}[${state.label}]`, A: state.A, me: (ground.M-state.A)*P.C.uKeV, ex: state.excitation.value, exError: state.excitation.uncertainty, exFlag: state.excitation.value_extrapolated, exErrorFlag: state.excitation.uncertainty_extrapolated, gt: ground.atoms[0].state.half_life.raw, it: state.half_life.raw+' '+state.half_life.unit, sym: state.element, ground, isomer });
+          list.push({ id: state.id, label: `${state.A}${state.element} / ${state.A}${state.element}[${state.label}]`, A: state.A, me: (ground.M-state.A)*window.ZGPhysics.C.uKeV, ex: state.excitation.value, exError: state.excitation.uncertainty, exFlag: state.excitation.value_extrapolated, exErrorFlag: state.excitation.uncertainty_extrapolated, gt: ground.atoms[0].state.half_life.raw, it: state.half_life.raw+' '+state.half_life.unit, sym: state.element, ground, isomer });
         } catch (_) { /* Data-only records remain visible in the chart. */ }
       }
       list.sort((a,b)=>a.A-b.A);
@@ -549,7 +549,7 @@
     /* Fancier tab only: with a double-trap calibration panel in this box, νc/ν±/νz come from the trap-2 calibrant(s); the original box has no panel, so calOf() is always null there. */
     const calEl = box.querySelector("[data-cal-panel]"), calOf = () => {if(!calEl?.querySelector("[name=cal-on]")?.checked)return null;const c=window.ZGCal?.active(calEl);if(!c||calEl.dataset.activeEvaluation!==evaluation.edition)throw Error(calEl.zgCal?.state()?.error||"Calibration loading or evaluation mismatch");return c;};
     const fieldB = () => { const c = calOf(); return c ? c.B : V("B"); };
-    function freqs(sp) { const ion={...sp,ionMassU:sp.M-sp.q*P.C.electronU}, c=calOf(); return c ? P.calibratedPenning(ion,c) : P.penning(ion,V("B"),V("u0"),V("dch")/1000); }
+    function freqs(sp) { const ion={...sp,ionMassU:sp.M-sp.q*window.ZGPhysics.C.electronU}, c=calOf(); return c ? P.calibratedPenning(ion,c) : P.penning(ion,V("B"),V("u0"),V("dch")/1000); }
     const syncCalibrationInputs = () => window.ZGCal?.syncManualControls(calEl, box, ["B", "u0", "dch"]);
     syncCalibrationInputs();
     if (calEl) calEl.addEventListener("zg-cal-change", () => { syncCalibrationInputs(); hits = []; phaseOffsets = []; try { draw(); } catch (e) { /* redrawn on next input */ } });
@@ -620,7 +620,7 @@
     const deltaDegrees = cycles => (ph(2*Math.PI*cycles+Math.PI)-Math.PI)*180/Math.PI;
     function doubleTrapNote(p) {   /* fancier tab: trap-1 cleaning νc and RFQ→T1 / T1→T2 TOFs of the reference ion */
       const dt = calEl.zgCal.double(), ref = p.sp[0]; if (!dt) return "";
-      const f = P.doubleTrapFrequencies({...ref, ionMassU: ref.M - ref.q * P.C.electronU}, dt), c = calOf();
+      const f = P.doubleTrapFrequencies({...ref, ionMassU: ref.M - ref.q * window.ZGPhysics.C.electronU}, dt), c = calOf();
       return `⚙ ${c.list.map(x => x.label).join(", ")} · B₂ = ${p.B.toFixed(10)} T · ${c.mode}` + (f.trap1 ? ` · ${ref.label}: νc(T1) = ${f.trap1.nc.toFixed(3)} Hz` : "") +
         (f.tofRfqT1 != null ? ` · TOF RFQ→T1 ${f.tofRfqT1.toFixed(3)} µs` : "") + (f.tofT1T2 != null ? ` · T1→T2 ${f.tofT1T2.toFixed(3)} µs` : "") + "<br>";
     }

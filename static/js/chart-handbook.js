@@ -51,7 +51,7 @@
       const step = (title, ...body) => { const d = folder(title); d.append(...body); top.append(d); };
       step('① M → ME',
         p(w('Tables give the mass M of the neutral atom. The mass excess ME is the small remainder after removing A atomic mass units, so it is convenient in keV.', '数据表给出中性原子质量 M。质量过剩 ME 是扣除 A 个原子质量单位后的余量，用 keV 表示很方便。', 'Taulukot antavat neutraalin atomin massan M. Massaylimäärä ME on jäännös, kun A atomimassayksikköä on vähennetty.', 'Tabellen geben die Masse M des neutralen Atoms. Der Massenexzess ME ist der Rest nach Abzug von A atomaren Masseneinheiten.', 'Les tables donnent la masse M de l’atome neutre. L’excès de masse ME est le reste après retrait de A unités de masse atomique.', '表は中性原子の質量 M を与えます。質量欠損 ME は A 原子質量単位を引いた残りです。')),
-        eq('ME(Z,N) = [ M(Z,N) − A·u ] c²        A = Z + N\nM(Z,N) = A·u + ME/c²\nu c² = ' + u + ' keV (CODATA 2018, used by this site)'),
+        eq('ME(Z,N) = [ M(Z,N) − A·u ] c²        A = Z + N\nM(Z,N) = A·u + ME/c²\nu c² = ' + u + ' keV (' + api.codata + ', as AME' + api.evaluation + ')'),
         eq('M_nucleus c² = M_atom c² − Z·mₑc² + B_e(Z)          mₑc² = ' + me.toFixed(3) + ' keV\nB_e(Z) ≈ 14.4381 Z^2.39 + 1.55468×10⁻⁶ Z^5.35  eV   (Lunney, Pearson, Thibault, RMP 75, 1021, 2003)'));
       step('② ME → B, B/A',
         p(w('Binding energy is the mass lost when Z hydrogen atoms and N neutrons form the atom. Electrons cancel, apart from small electron-binding differences.', '结合能是 Z 个氢原子和 N 个中子组成该原子时减少的质量。电子相互抵消，仅剩很小的电子结合能差。', 'Sidosenergia on massa, joka häviää, kun Z vetyatomia ja N neutronia muodostavat atomin. Elektronit kumoutuvat.', 'Die Bindungsenergie ist der Massenverlust, wenn Z Wasserstoffatome und N Neutronen das Atom bilden. Elektronen heben sich auf.', 'L’énergie de liaison est la masse perdue quand Z atomes d’hydrogène et N neutrons forment l’atome. Les électrons se compensent.', '結合エネルギーは Z 個の水素原子と N 個の中性子が原子になるとき失われる質量です。')),
@@ -181,7 +181,12 @@
         w('Compare mass models where masses are unmeasured: their spread is a rough guide to model uncertainty.', '在无实测处比较多个质量模型：其分散度可粗略反映模型不确定性。', 'Vertaa malleja: hajonta kertoo epävarmuudesta.', 'Modellstreuung gibt ein grobes Unsicherheitsmaß.', 'La dispersion des modèles indique leur incertitude.', 'モデル間のばらつきは不確かさの目安です。'),
         w('Keyboard: M magic lines, I isomers, L legend, D colour, C classes, S search, G fit.', '键盘：M 幻数线，I 同核异能素，L 图例，D 颜色，C 分级，S 搜索，G 适应窗口。', 'Näppäimet: M, I, L, D, C, S, G.', 'Tasten: M, I, L, D, C, S, G.', 'Clavier : M, I, L, D, C, S, G.', 'キー：M, I, L, D, C, S, G。')
       ]) d.append(tip(s));
-      d.append(p(w('Sources: AME2026 / NUBASE2026 (amdc.impcas.ac.cn); CODATA 2018 constants; D. Lunney, J. M. Pearson and C. Thibault, Rev. Mod. Phys. 75, 1021 (2003).', '来源：AME2026 / NUBASE2026（amdc.impcas.ac.cn）；CODATA 2018 常数；D. Lunney、J. M. Pearson、C. Thibault，Rev. Mod. Phys. 75, 1021 (2003)。', 'Lähteet: AME2026/NUBASE2026; CODATA 2018; Rev. Mod. Phys. 75, 1021.', 'Quellen: AME2026/NUBASE2026; CODATA 2018; Rev. Mod. Phys. 75, 1021.', 'Sources : AME2026/NUBASE2026 ; CODATA 2018 ; Rev. Mod. Phys. 75, 1021.', '出典：AME2026/NUBASE2026、CODATA 2018、Rev. Mod. Phys. 75, 1021。')));
+      const old = api.evaluation === '2020';
+      const cite = 'AME' + api.evaluation + ' (I) & (II), Chin. Phys. C ' + (old ? '45, 030002 & 030003 (2021)' : '50, 120002 & 120003 (2026)') +
+        ' · NUBASE' + api.evaluation + ', Chin. Phys. C ' + (old ? '45, 030001 (2021)' : '50, 120001 (2026)') + ' · ' +
+        (old ? 'CODATA 2018: E. Tiesinga et al., Rev. Mod. Phys. 93, 025010 (2021)' : 'CODATA 2022: P. J. Mohr et al., Rev. Mod. Phys. 97, 025002 (2025)') +
+        ' · D. Lunney, J. M. Pearson, C. Thibault, Rev. Mod. Phys. 75, 1021 (2003).';
+      d.append(p(w('Sources: ', '来源：', 'Lähteet: ', 'Quellen: ', 'Sources : ', '出典：') + cite));
       return d;
     }
 

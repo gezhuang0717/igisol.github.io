@@ -24,7 +24,7 @@
       ],
       "converter": [
         "Value and Unit describe the mass you are converting. u, keV/c², MeV/c² and kg are mass units; c is the speed of light.",
-        "A is the integer mass number (protons + neutrons), not the atomic mass in u. Enter A only to also calculate mass excess, (m/u − A) × 931494.10242 keV; leave it blank for unit conversion alone."
+        "A is the integer mass number (protons + neutrons), not the atomic mass in u. Enter A only to also calculate mass excess, (m/u − A) × 931494.10372 keV (AME2026 / CODATA 2022; AME2020: 931494.10242 keV); leave it blank for unit conversion alone."
       ],
       "tof": [
         "Choose an ion, positive charge z, B and excitation time. Rectangular means one RF pulse; Ramsey means two separated pulses. More ions per shot reduces simulated counting noise.",
@@ -77,7 +77,7 @@
       ],
       "converter": [
         "“数值”和“单位”表示待转换的质量。u、keV/c²、MeV/c²、kg 均为质量单位，c 为光速。",
-        "A 是整数质量数（质子数 + 中子数），不是以 u 表示的原子质量。填写 A 可额外计算质量过剩：(m/u − A) × 931494.10242 keV；只换算单位时可留空。"
+        "A 是整数质量数（质子数 + 中子数），不是以 u 表示的原子质量。填写 A 可额外计算质量过剩：(m/u − A) × 931494.10372 keV (AME2026 / CODATA 2022; AME2020: 931494.10242 keV)；只换算单位时可留空。"
       ],
       "tof": [
         "选择离子、正电荷数 z、B 和激发时间。矩形激发为一个 RF 脉冲，Ramsey 为两个分开的脉冲；每次离子数越多，模拟计数噪声越小。",
@@ -289,7 +289,7 @@
       ],
       "converter": [
         "Valeur et Unité décrivent la masse à convertir. u, keV/c², MeV/c² et kg sont des unités de masse ; c est la vitesse de la lumière.",
-        "A est le nombre de masse entier (protons + neutrons), pas la masse atomique en u. Saisissez A seulement pour calculer aussi l'excès de masse, (m/u − A) × 931494,10242 keV ; laissez-le vide pour la seule conversion d'unités."
+        "A est le nombre de masse entier (protons + neutrons), pas la masse atomique en u. Saisissez A seulement pour calculer aussi l'excès de masse, (m/u − A) × 931494,10372 keV (AME2026 / CODATA 2022; AME2020: 931494,10242 keV) ; laissez-le vide pour la seule conversion d'unités."
       ],
       "tof": [
         "Choisissez un ion, la charge positive z, B et le temps d'excitation. Rectangulaire signifie une impulsion RF ; Ramsey signifie deux impulsions séparées. Plus d'ions par tir réduit le bruit de comptage simulé.",

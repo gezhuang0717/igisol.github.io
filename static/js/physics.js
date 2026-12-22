@@ -1,7 +1,13 @@
 (function (host) {
   "use strict";
   if (host.ZGPhysics) { if (typeof module !== "undefined" && module.exports) module.exports = host.ZGPhysics; return; }
-  const C = Object.freeze({ uKeV: 931494.10242, uKg: 1.66053906660e-27, electronU: 5.48579909065e-4, e: 1.602176634e-19, version: "CODATA2018" });
+  // Constants follow the mass evaluation: AME2026 uses CODATA 2022, AME2020 uses CODATA 2018.
+  const CODATA = Object.freeze({
+    "2020": Object.freeze({ uKeV: 931494.10242, uKg: 1.66053906660e-27, electronU: 5.48579909065e-4, e: 1.602176634e-19, version: "CODATA2018" }),
+    "2026": Object.freeze({ uKeV: 931494.10372, uKg: 1.66053906892e-27, electronU: 5.485799090441e-4, e: 1.602176634e-19, version: "CODATA2022" })
+  });
+  const C = CODATA["2026"];
+  const constantsFor = year => CODATA[String(year).replace(/^AME/, "")] || C;
   const FWHM = 2 * Math.sqrt(2 * Math.log(2));
   // An evaluation is a paired release. Historical data must be explicitly
   // selected; missing current assets must never fall back to another edition.
@@ -131,6 +137,7 @@
       throw new Error("Mixed mass/state evaluations: " + massEdition + " with " + stateEdition);
     if (data.source.mass_sha256 && ameData.metadata?.sha256 && data.source.mass_sha256 !== ameData.metadata.sha256)
       throw new Error("Nuclear-state catalogue and AME mass-source checksums disagree");
+    const K = constantsFor(massEdition);
     const states = new Map(data.states.map(s => [s.id, s])), groups = new Map(), ground = new Map();
     data.states.forEach(s => { const k = s.element.toLowerCase() + s.A; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); if (!s.source_state_index) ground.set(k, s); });
     const ame = new Map(ameData.rows.map(r => [r[2].toLowerCase() + r[1], r]));
@@ -143,13 +150,13 @@
       const me = useAme ? am[3] : gs.mass_excess.value, er = useAme ? am[4] : gs.mass_excess.uncertainty;
       if (!numeric(me) || (!useAme && gs.mass_excess.qualifier)) throw new Error(`Mass unavailable: ${A}${element}`);
       const src = useAme ? massEdition : stateEdition;
-      let value = combine([1, constant(A)], [1 / C.uKeV, primitive(`${src}:${gs.id}`, me, er, useAme ? !!am[5] : gs.mass_excess.value_extrapolated, useAme ? !!am[6] : gs.mass_excess.uncertainty_extrapolated)]);
+      let value = combine([1, constant(A)], [1 / K.uKeV, primitive(`${src}:${gs.id}`, me, er, useAme ? !!am[5] : gs.mass_excess.value_extrapolated, useAme ? !!am[6] : gs.mass_excess.uncertainty_extrapolated)]);
       // Preserve the published mass marginal. Subsequent combinations use the original terms.
       if (!state && useAme) {
-        value.e = numeric(er) ? er / C.uKeV : null;
+        value.e = numeric(er) ? er / K.uKeV : null;
         value.uncertainty_model = src + ' published marginal';
       }
-      if (state) value = combine([1, value], [1 / C.uKeV, primitive(`${stateEdition}:Ex:${st.id}`, st.excitation.value, st.excitation.uncertainty, st.excitation.value_extrapolated, st.excitation.uncertainty_extrapolated)]);
+      if (state) value = combine([1, value], [1 / K.uKeV, primitive(`${stateEdition}:Ex:${st.id}`, st.excitation.value, st.excitation.uncertainty, st.excitation.value_extrapolated, st.excitation.uncertainty_extrapolated)]);
       return { value, state: st, A, Z: gs.Z, label: `${A}${gs.element}${state ? `[${st.label}]` : ""}`, source: src + (state ? " + " + stateEdition + " excitation" : "") };
     }
     function resolve(text, options = {}) {
@@ -181,9 +188,9 @@
       if (!variants.length) throw new Error(`Unknown, unavailable or nonnumeric ion/state: ${text}`);
       if (variants.length > 1) throw new Error(`Ambiguous molecular input: ${text}; use an explicit isotope composition.`);
       const atoms = variants[0], value = atoms.length===1 && atoms[0].count===1 ? atoms[0].value : combine(...atoms.map(a => [a.count, a.value]));
-      const M = value.v, ionMassU = M - q * C.electronU;
+      const M = value.v, ionMassU = M - q * K.electronU;
       if (!(ionMassU > 0) || q > atoms.reduce((z, a) => z + a.count * a.Z, 0)) throw new Error("Charge exceeds the ion's electron count.");
-      return { M, e: value.e == null ? null : value.e * C.uKeV, value, est: value.est, uncertainty_extrapolated:value.sigmaEst, q, w, ionMassU,
+      return { M, constants: K, e: value.e == null ? null : value.e * K.uKeV, value, est: value.est, uncertainty_extrapolated:value.sigmaEst, q, w, ionMassU,
         A: atoms.reduce((a, x) => a + x.A * x.count, 0), atoms,
         label: atoms.map(a => a.label + (a.count > 1 ? `×${a.count}` : "")).join("·") + ` +${q}`,
         source: [...new Set(atoms.map(a => a.source))].join("; "), txt: text,
@@ -195,7 +202,7 @@
       const gs=m&&ground.get(m[2].toLowerCase()+Number(m[1]));
       return gs&&/^\d+$/.test(String(index))?states.get(`${gs.Z}-${gs.N}-${Number(index)}`)||null:null;
     }
-    return { states, groups, ground, resolve, atom, lookupState, metadata: {...data.source,ground_mass_source:ameData.metadata || {description:ameData.source},mass_edition:massEdition,state_edition:stateEdition} };
+    return { states, groups, ground, resolve, atom, lookupState, metadata: {...data.source,ground_mass_source:ameData.metadata || {description:ameData.source},mass_edition:massEdition,state_edition:stateEdition,constants:K.version} };
   }
   const loads = new Map();
   function load(catalogueUrl, ameUrl) {
@@ -203,7 +210,7 @@
     if (!loads.has(k)) loads.set(k, Promise.all([... [catalogueUrl, ameUrl].map(async u => { const r = await fetch(u); if (!r.ok) throw new Error(`Nuclear data unavailable (${r.status})`); return r.json(); }),ensureCovariance(ameUrl)]).then(([d, a]) => catalogue(d, a)).catch(error => { loads.delete(k); throw error; }));
     return loads.get(k);
   }
-  function frequency(ion, B) { if (!(B > 0)) throw new Error("B must be positive"); return ion.q * C.e * B / (2 * Math.PI * ion.ionMassU * C.uKg); }
+  function frequency(ion, B) { if (!(B > 0)) throw new Error("B must be positive"); return ion.q * C.e * B / (2 * Math.PI * ion.ionMassU * (ion.constants || C).uKg); }
   function penning(ion, B, voltage, d) {
     const nc = frequency(ion, B), nz = voltage >= 0 && d > 0 ? Math.sqrt(ion.q * C.e * voltage / (ion.ionMassU * C.uKg * d * d)) / (2 * Math.PI) : NaN;
     const D = nc * nc - 2 * nz * nz, stable = D > 0 && nz > 0;
@@ -224,7 +231,7 @@
         survivalEstimated:lives.some(({life})=>life.value_extrapolated), survival_model:"independent nuclear decays of all constituent nuclei; molecular dissociation omitted" }; });
     const pairs = []; for (let i = 0; i < species.length; i++) for (let j = i + 1; j < species.length; j++) {
       const dm = combine([1, species[j].value], [-1, species[i].value]);
-      pairs.push({ i, j, dt: species[j].time - species[i].time, widths: Math.abs(species[j].time - species[i].time) / fw, dmKeV: dm.v * C.uKeV, eKeV: dm.e == null ? null : dm.e * C.uKeV }); }
+      pairs.push({ i, j, dt: species[j].time - species[i].time, widths: Math.abs(species[j].time - species[i].time) / fw, dmKeV: dm.v * (species[i].constants || C).uKeV, eKeV: dm.e == null ? null : dm.e * (species[i].constants || C).uKeV }); }
     return { species, pairs, width: fw, origin: species[0].time, parameters: p };
   }
   function calibration(t, refTime, refIon, q, delay, sigT = 0, sigRef = 0, sigDelay = 0) {
@@ -233,7 +240,7 @@
         [sigT, sigRef, sigDelay].some(x => x < 0)) throw new Error("Calibration requires finite times greater than a nonnegative delay, integer charge, and nonnegative time uncertainties.");
     const a = t - delay, b = refTime - delay, mass = refIon.ionMassU * q / refIon.q * (a / b) ** 2;
     const derivatives = [2 * mass / a, -2 * mass / b, 2 * mass * (1 / b - 1 / a)];
-    const e = refIon.e == null ? null : Math.hypot(...derivatives.map((d, i) => d * [sigT, sigRef, sigDelay][i]), mass / refIon.ionMassU * refIon.e / C.uKeV);
+    const e = refIon.e == null ? null : Math.hypot(...derivatives.map((d, i) => d * [sigT, sigRef, sigDelay][i]), mass / refIon.ionMassU * refIon.e / (refIon.constants || C).uKeV);
     return { atomicMassU: mass + q * C.electronU, uncertaintyU: e, uncertainty_model: "independent times/reference mass; shared time-zero derivative combined" };
   }
   function conversion(detuning, T, scheme = "rect") {
@@ -414,7 +421,7 @@
     else { const nz2 = cal.k * q / m, D = nc * nc - 2 * nz2; nz = Math.sqrt(nz2); stable = D > 0; np = D >= 0 ? (nc + Math.sqrt(D)) / 2 : null; nm = D >= 0 ? (nc - Math.sqrt(D)) / 2 : null; }
     const snm = cal.mode === "fixed-minus" ? Math.sqrt(cal.list.reduce((s, c, i) => s + (cal.weights[i] * c.snm) ** 2, 0)) : null;
     return { nc, snc: rel == null ? null : nc * rel, relSigma: rel, np, nm, nz, snm, stable, marginal: false, B: cal.B, mode: cal.mode, calibrated: true,
-      keVperHz: m * C.uKeV / nc, convention: cal.convention };
+      keVperHz: m * (ion.constants || C).uKeV / nc, convention: cal.convention };
   }
   /* time of flight ∝ √(m/q) relative to a calibrant time (same flight path, same energy per charge) */
   function tofScale(tCal, calIon, ion) {
@@ -441,6 +448,6 @@
       periodsUs: t2 && t2.nz > 0 && t2.np > 0 && t2.nm > 0 ? { axial: 1e6 / t2.nz, cyclotron: 1e6 / t2.np, magnetron: 1e6 / t2.nm } : null,
       keVperHz: t2 ? t2.keVperHz : t1 ? t1.keVperHz : null };
   }
-  const api = { setCovarianceEnabled,covarianceCoverage,ensureCovariance, installCovariance, covarianceReady:()=>!!matrix, C, FWHM, evaluationYear, evaluationLabel, evaluationSources, loadEvaluation, numeric, primitive, combine, constant, pairingIndicator, catalogue, load, frequency, penning, mrtof, calibration, conversion, tof, tofMean, tofShape, mixture, rng, gaussian, acquire, fitSingle, wrapPhase, phaseResolution, mathieuA0: MA0, mathieuB1: MB1, mathieuStable, mathieuParameters, rfqCutoffs, shortestPhaseTime, phaseTiming, phaseEnergyStep, trapCalibration, calibratedPenning, tofScale, doubleTrapCalibration, doubleTrapFrequencies };
+  const api = { setCovarianceEnabled,covarianceCoverage,ensureCovariance, installCovariance, covarianceReady:()=>!!matrix, C, constantsFor, FWHM, evaluationYear, evaluationLabel, evaluationSources, loadEvaluation, numeric, primitive, combine, constant, pairingIndicator, catalogue, load, frequency, penning, mrtof, calibration, conversion, tof, tofMean, tofShape, mixture, rng, gaussian, acquire, fitSingle, wrapPhase, phaseResolution, mathieuA0: MA0, mathieuB1: MB1, mathieuStable, mathieuParameters, rfqCutoffs, shortestPhaseTime, phaseTiming, phaseEnergyStep, trapCalibration, calibratedPenning, tofScale, doubleTrapCalibration, doubleTrapFrequencies };
   host.ZGPhysics = api; if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

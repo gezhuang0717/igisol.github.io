@@ -10,7 +10,7 @@ test('blank, nonfinite and unphysical calculator inputs cannot produce a result'
 test('cyclotron calculator respects field scaling and resolves fine B entry',()=>{
  const a=L.cyclotron('132.905451961','1','7.0000000000'),b=L.cyclotron(132.905451961,1,'7.0000000001');
  // Independent Python Decimal evaluation, 50 digits, with the stated CODATA constants.
- assert.ok(Math.abs(a.Hz-808795.011361913067244180406794908706)<1e-6);
+ assert.ok(Math.abs(a.Hz-808795.010231915783422659242)<1e-6);
  assert.ok(b.Hz>a.Hz);assert.ok(Math.abs(b.Hz/a.Hz-7.0000000001/7)<1e-15);
  assert.equal(L.cyclotron(132.905451961,1,14).Hz,2*a.Hz);
 });

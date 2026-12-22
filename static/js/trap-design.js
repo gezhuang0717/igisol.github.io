@@ -2,7 +2,7 @@
    First-band characteristic values: Hill matrices. beta: independent RK4 Floquet monodromy.
    Source: NIST DLMF 28.2/28.17; Brown & Gabrielse, RMP 58, 233 (1986). */
 (function(host){'use strict';
- const E=1.602176634e-19,U=1.66053906660e-27,TAU=2*Math.PI,cache=new Map();
+ const E=1.602176634e-19,U=1.66053906892e-27,TAU=2*Math.PI,cache=new Map();
  function low(diag,off){let lo=Infinity,hi=-Infinity;diag.forEach((d,i)=>{const r=Math.abs(off[i-1]||0)+Math.abs(off[i]||0);lo=Math.min(lo,d-r);hi=Math.max(hi,d+r);});for(let j=0;j<64;j++){const x=(lo+hi)/2;let count=0,p=1;for(let i=0;i<diag.length;i++){p=diag[i]-x-(i?off[i-1]**2/p:0);if(p===0)p=-1e-300;if(p<0)count++;}if(count)hi=x;else lo=x;}return(lo+hi)/2;}
  function bounds(q){q=Math.abs(q);return[low(Array.from({length:14},(_,i)=>4*i*i),Array.from({length:13},(_,i)=>i?q:Math.SQRT2*q)),low(Array.from({length:14},(_,i)=>i?(2*i+1)**2:1-q),Array(13).fill(q))];}
  function beta(a,q){const key=a+','+q;if(cache.has(key))return cache.get(key);const[lo,hi]=bounds(q);let b=NaN;if(a>lo&&a<hi){let y=[1,0,0,1],h=Math.PI/512;const f=(t,v)=>[v[1],-(a-2*q*Math.cos(2*t))*v[0],v[3],-(a-2*q*Math.cos(2*t))*v[2]];for(let i=0;i<512;i++){const t=i*h,k1=f(t,y),k2=f(t+h/2,y.map((v,j)=>v+h*k1[j]/2)),k3=f(t+h/2,y.map((v,j)=>v+h*k2[j]/2)),k4=f(t+h,y.map((v,j)=>v+h*k3[j]));y=y.map((v,j)=>v+h*(k1[j]+2*k2[j]+2*k3[j]+k4[j])/6);}const tr=(y[0]+y[3])/2;if(Math.abs(tr)<1)b=Math.acos(tr)/Math.PI;}

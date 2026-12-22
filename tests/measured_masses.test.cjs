@@ -20,10 +20,10 @@ test('state names, no unknown-state or ground-state fallback, Z/N identity',()=>
  assert.equal(MM.normalize({...row('116mSn',1),state:'m1'},0,catalog).state.source_state_index,1);
 });
 test('atomic mass and mass-excess unit conversions, positive finite uncertainty',()=>{
- for(const [unit,factor] of [['keV',1],['MeV',1000],['u',P.C.uKeV],['µu',P.C.uKeV/1e6],['μu',P.C.uKeV/1e6]]){
+ for(const [unit,factor] of [['keV',1],['MeV',1000],['u',P.constantsFor('2020').uKeV],['µu',P.constantsFor('2020').uKeV/1e6],['μu',P.constantsFor('2020').uKeV/1e6]]){
   const r=MM.normalize(row('116Sn',2,3,{unit}),0,catalog);near(r.me,2*factor);near(r.e,3*factor);
  }
- const r=MM.normalize(row('116Sn',116-0.1/P.C.uKeV,1e-6,{unit:'u',quantity:'atomic'}),0,catalog);near(r.me,-.1,3e-8);near(r.e,P.C.uKeV*1e-6);
+ const r=MM.normalize(row('116Sn',116-0.1/P.constantsFor('2020').uKeV,1e-6,{unit:'u',quantity:'atomic'}),0,catalog);near(r.me,-.1,3e-8);near(r.e,P.constantsFor('2020').uKeV*1e-6);
  for(const sigma of [0,-1,'',null,'NaN','Infinity'])assert.throws(()=>MM.normalize(row('116Sn',1,sigma),0,catalog));
  assert.throws(()=>MM.normalize(row('116Sn',1,1,{unit:'kg'}),0,catalog));
  assert.throws(()=>MM.normalize(row('116Sn','',1),0,catalog));
@@ -156,7 +156,7 @@ test('case-insensitive ME, atomic mass alias and total binding energy input',()=
  const me=base(50,66).v,be=50*base(1,0).v+66*base(0,1).v-me;
  near(MM.normalize(row('116Sn',me,1,{quantity:'ME'}),0,catalog).me,me);
  near(MM.normalize(row('116Sn',be/1000,.001,{quantity:'BE',unit:'MeV'}),0,catalog).me,me,1e-6);
- near(MM.normalize(row('116Sn',116+me/P.C.uKeV,1e-6,{quantity:'mass',unit:'u'}),0,catalog).me,me,1e-6);
+ near(MM.normalize(row('116Sn',116+me/P.constantsFor('2020').uKeV,1e-6,{quantity:'mass',unit:'u'}),0,catalog).me,me,1e-6);
  assert.throws(()=>MM.normalize(row('116Sn',be,1,{quantity:'BE',unit:'u'}),0,catalog));
 });
 

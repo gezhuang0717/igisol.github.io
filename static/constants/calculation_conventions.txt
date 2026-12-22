@@ -17,7 +17,7 @@ Separation energies depend on the nucleus; they are not universal constants.
 Use evaluated rct1.mas26/rct2.mas26 values and uncertainties when available.
 For a linear combination use variance = a^T C a; diagonal-only is an approximation.
 NUBASE2026 generally includes isomeric states with half-life >=100 ns. Keep evaluated exceptions and unknown half-lives; do not filter out records by threshold.
-Reference table only: existing calculators and historical catalogue conversions may still use CODATA2018 (931494.10242 keV/u). A full edition-aware calculator migration has not been validated; do not interpret this reference page as a change to their numerical backend.
+Calculators and catalogue conversions follow the selected mass evaluation: CODATA2022 (931494.10372 keV/u) with AME2026, the default, and CODATA2018 (931494.10242 keV/u) when AME2020 is selected.
 Sources: W.J. Huang et al., The AME2026 Atomic Mass Evaluation I and II, Chinese Physics C 50 (2026) 120002 and 120003, Table A; https://doi.org/10.1088/1674-1137/aebcec ; https://doi.org/10.1088/1674-1137/aebceb ; F.G. Kondev et al., NUBASE2026, 120001, https://doi.org/10.1088/1674-1137/aebced . AMDC https://amdc.impcas.ac.cn/web/masseval.html
 
 Edition-aware conversion / historical reproducibility:

@@ -677,7 +677,7 @@
         "zh": "从区域三维单值图开始；可切换二维投影，或 X=N、Y=Z、Z=value、XZ 平面且固定 Z 绘制同位素链。M(A,Z)=A+ME/(uc²)。复制当前输入或用新质量与 AME 重算；保存 CSV/TXT 及会话，独立勾选名称、数值、误差并精确高亮核态。"
       },
       "caution": {
-        "en": "M(A,Z)=A+ME/(uc²). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Atomic mass in u; CODATA2018 conversion, not the independent AME atomic-mass column. No interpolation or incomplete-stencil fill.",
+        "en": "M(A,Z)=A+ME/(uc²). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Atomic mass in u; CODATA2022 conversion, not the independent AME atomic-mass column. No interpolation or incomplete-stencil fill.",
         "zh": "M(A,Z)=A+ME/(uc²)；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       }
     },

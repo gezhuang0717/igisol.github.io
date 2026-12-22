@@ -19,7 +19,9 @@ test('default evaluation is 2026 and historical selection is explicit',()=>{
   assert.equal(P.evaluationYear('?nuclide=133Cs&evaluation=2020'),'2020');
   assert.throws(()=>P.evaluationYear('?evaluation=2024'),/Unsupported/);
   assert.equal(P.evaluationLabel('AME2020 / NUBASE2020, CODATA2018','2026'),'AME2026 / NUBASE2026, CODATA2018');
-  assert.equal(P.C.version,'CODATA2018');
+  assert.equal(P.C.version,'CODATA2022');
+  assert.equal(P.constantsFor('2020').uKeV,931494.10242);
+  assert.equal(P.constantsFor('AME2026').uKeV,931494.10372);
 });
 
 test('paired URLs retain root, project and later JYU prefixes',()=>{
@@ -55,7 +57,7 @@ test('published 2026 masses and isomer excitation enter retained teaching physic
 
 test('source identities preserve historical values and prevent cross-edition cancellation',()=>{
   const old=P.catalogue(oldStates,oldMasses).resolve('133Cs'),now=P.catalogue(currentStates,currentMasses).resolve('133Cs');
-  near(old.M,133-88070.943/P.C.uKeV,1e-12);
+  near(old.M,133-88070.943/P.constantsFor('2020').uKeV,1e-12);
   assert.equal(old.source,'AME2020');
   assert.equal(Object.keys(P.combine([1,old.value],[-1,now.value]).terms).length,2);
   assert.equal(Object.keys(P.combine([1,now.value],[-1,now.value]).terms).length,0);

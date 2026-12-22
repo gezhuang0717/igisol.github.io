@@ -1,9 +1,9 @@
 (function(host){
   'use strict';
-  const C={uKeV:931494.10242,uKg:1.66053906660e-27,electronU:5.48579909065e-4,e:1.602176634e-19};
+  const C={uKeV:931494.10372,uKg:1.66053906892e-27,electronU:5.485799090441e-4,e:1.602176634e-19}; // CODATA 2022 (AME2026)
   // Edition-specific conversion constants; no mutation of the evaluated mass table.
   const CONVERSION=Object.freeze({
-    '2020':Object.freeze({...C,version:'CODATA2018',uKeVSigma:0.00028,uKgSigma:5.0e-37}),
+    '2020':Object.freeze({uKeV:931494.10242,uKg:1.66053906660e-27,electronU:5.48579909065e-4,e:1.602176634e-19,version:'CODATA2018',uKeVSigma:0.00028,uKgSigma:5.0e-37}),
     '2026':Object.freeze({uKeV:931494.10372,uKg:1.66053906892e-27,electronU:0.0005485799090441,e:1.602176634e-19,version:'CODATA2022',uKeVSigma:0.00029,uKgSigma:5.2e-37})
   });
   function conversionConstants(edition='2026'){

@@ -929,14 +929,14 @@
       "magic": true,
       "composite": true,
       "expected": [
-        131.917823912356,
+        131.917823912471,
         2.120249e-06
       ],
       "flags": [
         false,
         false
       ],
-      "note": "M(A,Z)=A+ME/(uc²). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Atomic mass in u; CODATA2018 conversion, not the independent AME atomic-mass column. No interpolation or incomplete-stencil fill.",
+      "note": "M(A,Z)=A+ME/(uc²). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Atomic mass in u; CODATA2022 conversion, not the independent AME atomic-mass column. No interpolation or incomplete-stencil fill.",
       "labels": {
         "en": "132Sn · Neutral atomic mass from ME · AME2026-derived",
         "zh": "132Sn · 中性原子质量（由质量过剩换算） · AME2026 质量推导",
@@ -946,7 +946,7 @@
         "fr": "132Sn · Neutral atomic mass from ME · AME2026-derived"
       },
       "notes": {
-        "en": "M(A,Z)=A+ME/(uc²). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Atomic mass in u; CODATA2018 conversion, not the independent AME atomic-mass column. No interpolation or incomplete-stencil fill.",
+        "en": "M(A,Z)=A+ME/(uc²). Derived from unrounded AME2026 masses; AMDC covariance for covered masses, independent remaining inputs; repeated inputs combined. # flags propagate. Atomic mass in u; CODATA2022 conversion, not the independent AME atomic-mass column. No interpolation or incomplete-stencil fill.",
         "zh": "M(A,Z)=A+ME/(uc²)；由 AME2026 未舍入基态质量推导，采用 AMDC 协方差，未覆盖项按独立处理，重复项合并，保留 #。不填补缺失组合，不将质量滤波解释为直接实测或微观矩阵元。"
       },
       "mass_filter": {
@@ -1027,7 +1027,7 @@
       "magic": true,
       "composite": true,
       "expected": [
-        1753.3871,
+        1753.387099,
         0.102351
       ],
       "flags": [
@@ -1076,7 +1076,7 @@
       "magic": true,
       "composite": true,
       "expected": [
-        731.3892,
+        731.389197,
         0.102351
       ],
       "flags": [
@@ -2208,7 +2208,7 @@
       "magic": true,
       "composite": true,
       "expected": [
-        6008.002099999705,
+        6008.002098612334,
         240.0
       ],
       "flags": [

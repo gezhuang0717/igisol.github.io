@@ -5,7 +5,9 @@ const str=x=>String(x??''),trim=x=>str(x).trim(),num=C.number,finite=C.finite;
 const HYP='User-defined hypothetical (not a measurement)',REPORTED='User-supplied reported value (not independently verified)',EDITED='User-edited local observable (not independently verified)';
 const quantities=Object.freeze({me:'Mass excess',atomic:'Neutral atomic mass',BE:'Binding energy',BEA:'Binding energy per nucleon',sn:'Sₙ',s2n:'S₂ₙ',sp:'Sₚ',s2p:'S₂ₚ',qbm:'Q(β⁻)',qec:'Q(EC)',qbp:'Q(β⁺)',qa:'Q(α)',q2bm:'Q(2β⁻)',q2ec:'Q(2EC)',qecbp:'Q(ECβ⁺)',q2bp:'Q(2β⁺)',q4bm:'Q(4β⁻)',qep:'Q(ECp)',qbmn:'Q(β⁻n)',qda:'Q(d,α)',qpa:'Q(p,α)',qna:'Q(n,α)',d2n:'δ₂ₙ',d2p:'δ₂ₚ',d3n:'Δₙ⁽³⁾',d3p:'Δₚ⁽³⁾',d5n:'Δₙ⁽⁵⁾',d5p:'Δₚ⁽⁵⁾',vpn:'δVₚₙ',wig:'Wigner indicator',...Object.fromEntries(Object.entries(S.filters).map(([k,v])=>[k,v.explanation?v.label+" · "+v.formula:v.formula]))});
 const unit=q=>q==='atomic'?'u':q==='BEA'?'keV/nucleon':'keV';
-const qValue=(d,q)=>{if(q==='atomic')return d.me?P.combine([1/P.C.uKeV,d.me],[1,P.constant(d.A)]):null;
+// An AME2020 value converts with CODATA 2018, AME2026 with CODATA 2022.
+const uKeVOf=x=>P.constantsFor(Object.keys(x?.terms||{}).some(k=>k.startsWith('AME2020:'))?'2020':'2026').uKeV;
+const qValue=(d,q)=>{if(q==='atomic')return d.me?P.combine([1/uKeVOf(d.me),d.me],[1,P.constant(d.A)]):null;
  if(q==='qbp'){if(!d.qec)return null;const shift=2*P.C.electronU*P.C.uKeV;return {...d.qec,v:d.qec.v-shift,offset:(d.qec.offset??d.qec.v)-shift};}return d[q];};
 const own=(o,k)=>Object.hasOwn(o,k);
 function table(h,rows,sep=','){const enc=v=>{const s=str(v);return s.includes(sep)||/["\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};return [h,...rows.map(r=>Array.isArray(r)?r:h.map(k=>r[k]??''))].map(r=>r.map(enc).join(sep)).join('\n')+'\n';}
@@ -267,7 +269,7 @@ function massInputs(raw,resolve){
   const q=trim(r.quantity).toLowerCase(),u=trim(r.unit),v=scalar(r.value,'mass'),s=scalar(r.sigma??r.uncertainty,'mass uncertainty',true);
   if(v.estimated||s?.estimated||s&&s.v<0)throw Error('New mass and uncertainty must be unflagged; blank uncertainty is unknown');
   if(q!=='me'&&q!=='atomic'||q==='atomic'&&u!=='u'||q==='me'&&!['keV','MeV'].includes(u)||q==='atomic'&&v.v<=0)throw Error('Use quantity me (keV/MeV) or neutral atomic mass atomic (u)');
-  const f=q==='atomic'?P.C.uKeV:u==='MeV'?1000:1,me=(q==='atomic'?v.v-A:v.v)*f,e=s===null?null:s.v*f;
+  const f=q==='atomic'?P.constantsFor(P.evaluationYear()).uKeV:u==='MeV'?1000:1,me=(q==='atomic'?v.v-A:v.v)*f,e=s===null?null:s.v*f;
   if(!finite(me)||e!==null&&!finite(e))throw Error('Nonfinite mass conversion');
   const kind=trim(r.input_kind)==='reported'?REPORTED:HYP,reference=trim(r.reference);
   if(kind===REPORTED&&!reference)throw Error('Reported input requires a reference');

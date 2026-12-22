@@ -5,7 +5,7 @@ lang: en
 
 # 1. Physical foundation / 物理基础
 
-Use neutral atomic ground-state masses, not bare nuclear masses unless converted consistently. Define $A=Z+N$, $ME(Z,N)=[M_{atom}(Z,N)-Au]c^2$ in keV. The reference constants $ME_H$ and $ME_n$ are the atomic hydrogen and neutron mass excesses. The identity $B=Z ME_H+N ME_n-ME$ holds in this atomic-mass convention (electron binding corrections needed for strictly nuclear binding). $B/A$ is a mean binding energy, not the energy of the last nucleon. Atomic mass $M/u=A+ME/(uc^2)$, with the website's declared $uc^2=931494.10242$ keV.
+Use neutral atomic ground-state masses, not bare nuclear masses unless converted consistently. Define $A=Z+N$, $ME(Z,N)=[M_{atom}(Z,N)-Au]c^2$ in keV. The reference constants $ME_H$ and $ME_n$ are the atomic hydrogen and neutron mass excesses. The identity $B=Z ME_H+N ME_n-ME$ holds in this atomic-mass convention (electron binding corrections needed for strictly nuclear binding). $B/A$ is a mean binding energy, not the energy of the last nucleon. Atomic mass $M/u=A+ME/(uc^2)$, with the website's declared $uc^2=931494.10372$ keV (CODATA 2022, as AME2026; AME2020 uses 931494.10242 keV).
 
 使用中性原子基态质量，$A=Z+N$，质量过剩 $ME=(M-Au)c^2$，单位 keV。氢原子和中子的质量过剩分别作为常数。结合能按该原子质量约定计算；严格核结合能需考虑电子结合能。平均结合能不是末端核子的分离能。所有相邻核必须是相同评价版本与明确核态。
 

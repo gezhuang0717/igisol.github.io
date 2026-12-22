@@ -4,9 +4,9 @@
   "source_blob_sha1": "c193f90f0fc2d2a777adfb4bab6a03747721d9f1",
   "source": "https://amdc.impcas.ac.cn/masstables/Ame2026/mass_1.mas26",
   "constants": {
-    "uKeV": 931494.10242,
-    "electronU": 0.000548579909065,
-    "version": "CODATA2018"
+    "uKeV": 931494.10372,
+    "electronU": 0.0005485799090441,
+    "version": "CODATA2022"
   },
   "recipes": [
     {
@@ -26,7 +26,7 @@
       "parity": "all",
       "target": "132Sn",
       "expected": [
-        131.917823912356,
+        131.917823912471,
         2.120249e-06
       ],
       "flags": [
@@ -82,7 +82,7 @@
       "parity": "ee",
       "target": "106Cd",
       "expected": [
-        1753.3871,
+        1753.387099,
         0.102351
       ],
       "flags": [
@@ -110,7 +110,7 @@
       "parity": "ee",
       "target": "106Cd",
       "expected": [
-        731.3892,
+        731.389197,
         0.102351
       ],
       "flags": [

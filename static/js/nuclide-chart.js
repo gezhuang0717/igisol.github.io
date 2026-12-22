@@ -1404,15 +1404,15 @@
        !new RegExp('\\b'+edition.ame+'\\b').test(data.source||'')||
        !new RegExp('\\b'+edition.nubase+'\\b').test(data.source||''))
       throw new Error('Chart source does not match selected '+edition.ame+'/'+edition.nubase);
-    const identities=new Set();
+    const identities=new Set(),uKeV=/2020/.test(edition.ame)?931494.10242:931494.10372;
     for(const row of data.rows){
       const id=row[0]+'-'+row[1];
       if(!Number.isInteger(row[0])||!Number.isInteger(row[1])||row[0]<0||row[1]<0||identities.has(id)||
          !catalogue.lookupState((row[0]+row[1])+row[2],0))throw new Error('Invalid or mismatched chart nucleus '+id);
       identities.add(id);
       let atom;try{atom=catalogue.atom(row[0]+row[1],row[2],0);}catch(_){continue;}
-      if(!Number.isFinite(row[3])||Math.abs(atom.value.v-(row[0]+row[1]+row[3]/931494.10242))>1e-12||
-        (atom.value.e==null)!=(row[4]==null)||atom.value.e!=null&&Math.abs(atom.value.e*931494.10242-row[4])>1e-8||
+      if(!Number.isFinite(row[3])||Math.abs(atom.value.v-(row[0]+row[1]+row[3]/uKeV))>1e-12||
+        (atom.value.e==null)!=(row[4]==null)||atom.value.e!=null&&Math.abs(atom.value.e*uKeV-row[4])>1e-8||
         !!atom.value.est!==!!row[5]||!!atom.value.sigmaEst!==!!row[13])
         throw new Error('Chart mass or uncertainty differs from selected catalogue at '+id);
     }
@@ -1523,7 +1523,7 @@
     if (N === lo) out.push(T.f_light); if (N === hi) out.push(T.f_heavy);
     if (d.sn && d.sn.v < 0) out.push(T.f_nunb); if (d.sp && d.sp.v < 0) out.push(T.f_punb);
     if (discoveryYear(r)!=null) out.push(T.f_year.replace("{y}", discoveryYear(r)).replace("{n}", new Date().getFullYear() - discoveryYear(r)));
-    if (d.BE && d.A > 1) out.push(T.f_be.replace("{e}", (d.BE.v / 1000).toFixed(1)).replace("{p}", (d.BE.v / (d.A * 931494.1) * 100).toFixed(2)));
+    if (d.BE && d.A > 1) out.push(T.f_be.replace("{e}", (d.BE.v / 1000).toFixed(1)).replace("{p}", (d.BE.v / (d.A * 931494.104) * 100).toFixed(2)));
     if (r[6] !== 99 && r[6] > -90) { const f = 100 * Math.pow(0.5, 86400 / Math.pow(10, r[6]));
       out.push(T.f_left.replace("{p}", f >= 99.995 ? "≈ 100" : f >= 0.01 ? f.toFixed(2) : f > 1e-300 ? f.toExponential(1).replace(/e([+-]\d+)/, (_, x) => " × 10" + String(+x).replace(/-/, "⁻").replace(/\d/g, d => SUP[d])) : "≈ 0")); }
     return out;
@@ -1715,7 +1715,7 @@
   /* ---------- chain plot with error bars ---------- */
   const PQ = {
     me: [T.m_me, d => d.me, "MeV"], be: [T.mf_be, d => d.BE, "MeV"], bea: [T.m_bea, d => d.BEA, "MeV/nucleon"], sn: ["Sₙ", d => d.sn, "MeV"], s2n: ["S₂ₙ", d => d.s2n, "MeV"],
-    atomic: [T.loaded_atomic, d => d.me ? P.combine([1000/P.C.uKeV,d.me],[1000,P.constant(d.A)]) : null, "u"],
+    atomic: [T.loaded_atomic, d => d.me ? P.combine([1000/P.constantsFor(P.evaluationYear()).uKeV,d.me],[1000,P.constant(d.A)]) : null, "u"],
     sp: ["Sₚ", d => d.sp, "MeV"], s2p: [T.mf_s2p, d => d.s2p, "MeV"], qbm: ["Q(β⁻)", d => d.qbm, "MeV"], qec: ["Q(EC)", d => d.qec, "MeV"],
     qa: ["Q(α)", d => d.qa, "MeV"], d2n: ["δ₂ₙ = S₂ₙ(N) − S₂ₙ(N+2)", d => d.d2n, "MeV"], dme: [T.m_dme, d => d.me?.e == null ? null : { v: d.me.e * 1000, e: null, est: d.me.est || d.me.sigmaEst, sigmaEst: d.me.sigmaEst, source: d.me.source, uncertainty_model: 'mass standard uncertainty; uncertainty of the uncertainty unavailable' }, "keV"],
     hl: ["log₁₀(T½ / s)", (d, r) => r[6] > -90 && r[6] !== 99 ? { v: r[6] * 1000, e: 0, est: false } : null, ""],
@@ -2841,7 +2841,7 @@
   pq.addEventListener('change',refreshExplanation);refreshExplanation();
   // Folded physics handbook (chart-handbook.js), fed by the same definitions and mass surface as the plots.
   window.ZGChartHandbook?.mount(root.querySelector('[data-nc-handbook]'),{
-    lang:precisionLanguage, uKeV:P.C.uKeV, meKeV:P.C.electronU*P.C.uKeV,
+    lang:precisionLanguage, ...(c=>({uKeV:c.uKeV,meKeV:c.electronU*c.uKeV,codata:c.version.replace('CODATA','CODATA '),evaluation:P.evaluationYear()}))(P.constantsFor(P.evaluationYear())),
     get, derive:(z,n)=>derivedZN(z,n,'ame'), constants:()=>({MEn,MEH,MEa}),
     symbol:z=>EL.find(e=>e[0]===z)?.[1]||('Z'+z),
     find:text=>{
@@ -3780,7 +3780,7 @@
               return q;
             }
             if(k==='dme')return me?.e==null?null:D(me.e,null,me.est||me.sigmaEst,me.sigmaEst,'Mass standard uncertainty; uncertainty of uncertainty unavailable');
-            if(k==='relmass'){const mass=(z+n)*P.C.uKeV+(me?.v??NaN);return Number.isFinite(me?.e)&&mass>0?D(me.e/mass,null,me.est,me.sigmaEst,'Marginal atomic-mass precision; no relative precision of mass excess'):null;}
+            if(k==='relmass'){const mass=(z+n)*P.constantsFor(P.evaluationYear()).uKeV+(me?.v??NaN);return Number.isFinite(me?.e)&&mass>0?D(me.e/mass,null,me.est,me.sigmaEst,'Marginal atomic-mass precision; no relative precision of mass excess'):null;}
             if(k==='half_life_s')return life(g);
             if(k==='isomer_count')return D(r[11]?.length??0,0);
             if(k==='discovery')return D(discoveryYear(r),null,false,false,'Discovery-year source on chart');

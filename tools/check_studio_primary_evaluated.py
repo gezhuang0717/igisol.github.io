@@ -56,7 +56,7 @@ def check():
                 item=parsed[file][f"{z-step},{n+step}" if reverse else f"{z},{n}"]
                 q=item["values"]["q2bm" if k=="q2ec" else "qbm" if reverse else k]
                 val=-q["value"] if reverse else q["value"]
-                if k=="qbp":val-=2*931494.10242*5.48579909065e-4
+                if k=="qbp":val-=2*931494.10372*5.485799090441e-4
                 assert close(v,val) and close(s,q["uncertainty"]),(path,row["nuclide"],v,val,s,q)
                 assert ("#" in row["value_raw"])==q["value_extrapolated"]
                 assert ("#" in row["sigma_raw"])==q["uncertainty_extrapolated"]
