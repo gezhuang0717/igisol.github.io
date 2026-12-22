@@ -170,6 +170,132 @@
       "verification_status": "feed-collected"
     },
     {
+      "date": "2026-12-22",
+      "type": "job",
+      "title": "PhD Opportunities in Theoretical and Experimental Physics — Aliah U.",
+      "summary": "Asia · deadline 2026-12-24 · PHD. The Department of Physics, Aliah University, Kolkata, invites applications ( the deadline may be extended by one week ) from motivated and enthusiastic students interested in pursuing doctoral research in various areas of theoretical and…",
+      "url": "https://inspirehep.net/jobs/3246532",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "deadline": "2026-12-24",
+      "collected_at": "2026-12-22",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-22",
+      "type": "news",
+      "title": "A phase of matter discovered more than a century ago could help make computers more energy efficient",
+      "summary": "The liquid crystals that beam us the images on our smartphone and television screens may someday be used in an entirely new way to make computers more energy efficient. A team of physicists led by CU Boulder physics professor Ivan Smalyukh has discovered that the crystals, a…",
+      "url": "https://phys.org/news/2026-12-phase-century-energy-efficient.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "collected_at": "2026-12-22",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-22",
+      "type": "news",
+      "title": "Physicists predict 'magic angles' in new family of twisted materials",
+      "summary": "Loughborough University physicists have shown that a recently made class of ultrathin materials could share the remarkable \"magic angle\" properties of twisted graphene.",
+      "url": "https://phys.org/news/2026-12-physicists-magic-angles-family-materials.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "collected_at": "2026-12-22",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-22",
+      "type": "news",
+      "title": "Laser light permanently changes diamond surfaces to tune tiny quantum defects",
+      "summary": "Researchers from the University of Basel have demonstrated that the chemical properties of diamond surfaces can be controlled and permanently altered using laser light. The study could pave the way for the development of powerful quantum technologies.",
+      "url": "https://phys.org/news/2026-12-laser-permanently-diamond-surfaces-tune.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "collected_at": "2026-12-22",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-22",
+      "type": "news",
+      "title": "What makes a cat keep purring—math may have the answer",
+      "summary": "Researchers at the University of Sussex have developed a mathematical model that offers an explanation for why cats purr after you stop stroking them, combining neural and mechanical aspects of how the sound is produced.",
+      "url": "https://phys.org/news/2026-12-cat-purring-math.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "collected_at": "2026-12-22",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-22",
+      "type": "news",
+      "title": "First measurement of charm baryon flow offers clues to how quarks bind together as plasma cools",
+      "summary": "When lead nuclei collide at the extremely high energies reached at CERN's Large Hadron Collider (LHC), they produce a hot, dense state of matter known as a quark–gluon plasma (QGP). Within the QGP, which also existed during the very earliest moments of the universe, quarks and…",
+      "url": "https://phys.org/news/2026-12-charm-baryon-clues-quarks-plasma.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "collected_at": "2026-12-22",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-22",
+      "type": "paper",
+      "title": "Neural-network variational Monte Carlo calculations of $n\\text{−}^{3}\\mathrm{H}$ and $n\\text{−}^{4}\\mathrm{He}$ scattering in harmonic potential traps",
+      "summary": "Author(s): Yilong Yang (杨一龙) and Pengwei Zhao (赵鹏巍) The $^{4}\\mathrm{H}$ and $^{5}\\mathrm{He}$ systems confined in harmonic potential traps are solved using the neural-network variational Monte Carlo approach with the AV18 Hamiltonian. The low-energy elastic…",
+      "url": "http://link.aps.org/doi/10.1103/qk1b-2zmt",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "collected_at": "2026-12-22",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-22",
+      "type": "news",
+      "title": "iRIS project launches its EU-funded phase under Horizon Europe",
+      "summary": "The intelligent Research Infrastructure Sustainability (iRIS) project entered its EU-funded phase under Horizon Europe, building on work already underway for at facilities and experiments such as CERN’s High-Luminosity Large Hadron Collider, the FAIR accelerator at GSI in…",
+      "url": "https://www.ganil-spiral2.eu/2026/12/22/iris-project-launches-its-eu-funded-phase-under-horizon-europe/",
+      "source": "GANIL news",
+      "tags": [
+        "facility"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "collected_at": "2026-12-22",
+      "verification_status": "feed-collected",
+      "facility_ids": [
+        "gsi-fair",
+        "ibs-raon"
+      ]
+    },
+    {
       "date": "2026-12-21",
       "type": "news",
       "title": "Studying spotted lanternflies' pee could help researchers devise ways to control these invasive insects",
@@ -16112,7 +16238,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-22T07:55:05+00:00",
+    "checked_at": "2026-12-22T22:17:53+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
@@ -16124,19 +16250,19 @@
         "source": "arXiv — nuclear masses, Q-values & astrophysics",
         "status": "PASS",
         "matched": 2,
-        "new": 2
+        "new": 0
       },
       {
         "source": "INSPIRE-HEP Jobs — nuclear physics",
         "status": "PASS",
-        "matched": 8,
-        "new": 2
+        "matched": 9,
+        "new": 1
       },
       {
         "source": "APS Physics — news",
         "status": "PASS",
         "matched": 20,
-        "new": 2
+        "new": 0
       },
       {
         "source": "Phys.org — nuclear physics",
@@ -16160,7 +16286,7 @@
         "source": "Physical Review C",
         "status": "PASS",
         "matched": 13,
-        "new": 0
+        "new": 1
       },
       {
         "source": "Nature Physics",
@@ -16178,7 +16304,7 @@
         "source": "GANIL news",
         "status": "PASS",
         "matched": 10,
-        "new": 0
+        "new": 1
       },
       {
         "source": "ECT* news & workshops",
