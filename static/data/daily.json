@@ -1,6 +1,175 @@
 {
   "entries": [
     {
+      "date": "2026-12-22",
+      "type": "preprint",
+      "title": "Global analysis of neutrino oscillations and mass ordering in the light of JUNO",
+      "summary": "Francesco Capozzi et al. — We present a global analysis of solar, atmospheric, accelerator and reactor neutrino oscillation data, including new results released in 2026. We assume the standard three-neutrino ($3ν$) framework, parametrized by three mixing angles…",
+      "url": "https://arxiv.org/abs/2612.34662v1",
+      "source": "arXiv — nuclear masses, Q-values & astrophysics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "arxiv": "2612.34662v1",
+      "collected_at": "2026-12-22",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-22",
+      "type": "preprint",
+      "title": "Thickness-dependent recoil-ion transport and collection from α-emitting thin films: Geant4-based simulation and modelling framework with experimental validation",
+      "summary": "Lauren E. Reed et al. — Thin $α$-emitting recoil-ion sources provide access to rare and short-lived nuclides produced as daughter recoil ions during radioactive decay. Recoil collection efficiency is the fraction of daughter recoil ions that escape the source layer, reach the…",
+      "url": "https://arxiv.org/abs/2612.34620v1",
+      "source": "arXiv — nuclear masses, Q-values & astrophysics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "arxiv": "2612.34620v1",
+      "collected_at": "2026-12-22",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-22",
+      "type": "job",
+      "title": "PhD Research Opportunities in Theoretical High-Energy Nuclear Physics — Aliah U.",
+      "summary": "Asia · deadline 2026-12-24 · PHD. Applications are invited from motivated and enthusiastic students interested in pursuing PhD research in Theoretical High-Energy Nuclear Physics at the Department of Physics, Aliah University, Kolkata, under the supervision of Dr. Chowdhury…",
+      "url": "https://inspirehep.net/jobs/3246059",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "deadline": "2026-12-24",
+      "collected_at": "2026-12-22",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-22",
+      "type": "job",
+      "title": "Preselection for a FWO PhD Fellowship in theoretical physics — U. Gent (main)",
+      "summary": "Europe · deadline 2027-01-15 · PHD. Prof. Michal P. Heller seeks one candidate to apply for the 2027 FWO PhD Fellowship in Fundamental Research in the Theoretical High Energy Physics group at Ghent University, Belgium. You will develop an original project with Prof. Heller and…",
+      "url": "https://inspirehep.net/jobs/3246005",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "deadline": "2027-01-15",
+      "collected_at": "2026-12-22",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-22",
+      "type": "news",
+      "title": "Magnetic-Field-Free Control of Josephson Diodes",
+      "summary": "Author(s): Fei Yang and Junwei Liu In carefully designed devices, geometry can control quantum interference and nonreciprocal currents in Josephson junctions. [Physics 19, 180] Published Mon Dec 21, 2026",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.180",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "collected_at": "2026-12-22",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-22",
+      "type": "news",
+      "title": "Harnessing Tin Defects in Diamond",
+      "summary": "Author(s): Marric Stephens A tin-bearing diamond film hosts robust quantum states. Placing the film in an optical cavity makes those states easier to address. [Physics 19, s159] Published Mon Dec 21, 2026",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.s159",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "collected_at": "2026-12-22",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-22",
+      "type": "news",
+      "title": "Mixing two elements activates the idle surface of an atomically thin catalyst",
+      "summary": "Hydrogen is often described as a clean fuel of the future, but making it efficiently depends on catalysts that speed up the step where hydrogen ions combine into hydrogen gas. The best catalyst, platinum, is rare and expensive. A cheaper family of materials, transition metal…",
+      "url": "https://phys.org/news/2026-12-elements-idle-surface-atomically-thin.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "collected_at": "2026-12-22",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-22",
+      "type": "news",
+      "title": "The anatomy of color: Researchers decode the responses of individual retinal cells",
+      "summary": "A half-second pulse of red light is all it takes to observe how individual cells in the human retina respond. Researchers at ICTER have become the first to distinguish the three types of cone photoreceptors based on their optoretinographic responses, without using…",
+      "url": "https://phys.org/news/2026-12-anatomy-decode-responses-individual-retinal.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "collected_at": "2026-12-22",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-22",
+      "type": "news",
+      "title": "Seeing inside cells in 3D with nanometer precision",
+      "summary": "Understanding how cells function requires knowing precisely where their molecular components are located and how exactly they are arranged in three dimensions. However, imaging multiple structures with nanometer precision remains a major challenge, particularly in the third…",
+      "url": "https://phys.org/news/2026-12-cells-3d-nanometer-precision.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "collected_at": "2026-12-22",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-22",
+      "type": "news",
+      "title": "RNA delivery by specialized nanoparticles could be used to treat muscular dystrophy",
+      "summary": "Muscular dystrophy, a disease that affects about 250,000 people in the United States, is caused by genetic mutations that impair cells' ability to make proteins needed for normal muscle function. In these patients, skeletal muscle becomes weaker over time, leading to difficulty…",
+      "url": "https://phys.org/news/2026-12-rna-delivery-specialized-nanoparticles-muscular.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "collected_at": "2026-12-22",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-22",
+      "type": "news",
+      "title": "Scientists develop machine-learning technique to align the mirrors of future large telescopes",
+      "summary": "A team from the Instituto de Astrofísica de Canarias (IAC) has developed a machine learning technique capable of rapidly estimating how the different mirrors of a distributed-aperture telescope are misaligned. The work, carried out at the Laboratorio para la Innovación en…",
+      "url": "https://phys.org/news/2026-12-scientists-machine-technique-align-mirrors.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-21",
+      "collected_at": "2026-12-22",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-12-21",
       "type": "news",
       "title": "Studying spotted lanternflies' pee could help researchers devise ways to control these invasive insects",
@@ -15943,7 +16112,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-21T22:22:23+00:00",
+    "checked_at": "2026-12-22T07:55:05+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
@@ -15954,20 +16123,20 @@
       {
         "source": "arXiv — nuclear masses, Q-values & astrophysics",
         "status": "PASS",
-        "matched": 0,
-        "new": 0
+        "matched": 2,
+        "new": 2
       },
       {
         "source": "INSPIRE-HEP Jobs — nuclear physics",
         "status": "PASS",
         "matched": 8,
-        "new": 3
+        "new": 2
       },
       {
         "source": "APS Physics — news",
         "status": "PASS",
-        "matched": 21,
-        "new": 0
+        "matched": 20,
+        "new": 2
       },
       {
         "source": "Phys.org — nuclear physics",
@@ -15991,7 +16160,7 @@
         "source": "Physical Review C",
         "status": "PASS",
         "matched": 13,
-        "new": 1
+        "new": 0
       },
       {
         "source": "Nature Physics",
@@ -16009,7 +16178,7 @@
         "source": "GANIL news",
         "status": "PASS",
         "matched": 10,
-        "new": 1
+        "new": 0
       },
       {
         "source": "ECT* news & workshops",
