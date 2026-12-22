@@ -10,3 +10,12 @@ for(const [w,h] of [[320,560],[960,760],[1440,900]])test('compact magic markers 
 test('compact figure labels preserve known measurement uncertainty',()=>{
  assert.equal(C.compactUncertainty(C.datum(82,0),'plusminus',true,true),'82');assert.equal(C.compactUncertainty(C.datum(2,null)),'2');assert.equal(C.compactUncertainty(C.datum(369.28,.64),'parentheses'),'369.28(64)');
 });
+test('figure labels round a long computed uncertainty, and leave published ones alone',()=>{
+ const P=require('../static/js/ame-display-precision.js');
+ const show=(v,s)=>{const d=C.labelRounded({v:Number(v),s:s===null?null:Number(s),rawV:v,rawS:s===null?undefined:s});return P.formatDisplayPair([d.rawV===undefined?String(d.v):d.rawV,d.rawS===undefined?String(d.s??'?'):d.rawS],'?',{notation:'parentheses',show:s!==null});};
+ assert.equal(show('1276.442500000','2.837032226'),'1276.4(28)');
+ assert.equal(show('4629.70250','0.52852'),'4629.70(53)');
+ assert.equal(show('1553.794','0.008'),'1553.794(8)');
+ assert.equal(show('369.2826','0.6424'),'369.2826(6424)');
+ assert.equal(show('3.254610972920555',null),'3.254611');
+});

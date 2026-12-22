@@ -212,7 +212,7 @@
   }
   function frequency(ion, B) { if (!(B > 0)) throw new Error("B must be positive"); return ion.q * C.e * B / (2 * Math.PI * ion.ionMassU * (ion.constants || C).uKg); }
   function penning(ion, B, voltage, d) {
-    const nc = frequency(ion, B), nz = voltage >= 0 && d > 0 ? Math.sqrt(ion.q * C.e * voltage / (ion.ionMassU * C.uKg * d * d)) / (2 * Math.PI) : NaN;
+    const nc = frequency(ion, B), nz = voltage >= 0 && d > 0 ? Math.sqrt(ion.q * C.e * voltage / (ion.ionMassU * (ion.constants || C).uKg * d * d)) / (2 * Math.PI) : NaN;
     const D = nc * nc - 2 * nz * nz, stable = D > 0 && nz > 0;
     const np = D >= 0 ? (nc + Math.sqrt(D)) / 2 : null;
     const nm = np > 0 ? nz * nz / (2 * np) : null;
@@ -317,7 +317,7 @@
   const mathieuStable = (a, q) => q > 0 && q < Q_EDGE && a < MB1(q) && a > MA0(q) && -a < MB1(q) && -a > MA0(q);
 
 
-  function mathieuParameters(ion,U,V,r0,frequencyMHz) { const k=C.e*ion.q/(ion.ionMassU*C.uKg*(r0/1000)**2*(2*Math.PI*frequencyMHz*1e6)**2);return {a:8*k*U,q:4*k*V}; }
+  function mathieuParameters(ion,U,V,r0,frequencyMHz) { const k=C.e*ion.q/(ion.ionMassU*(ion.constants||C).uKg*(r0/1000)**2*(2*Math.PI*frequencyMHz*1e6)**2);return {a:8*k*U,q:4*k*V}; }
   // First simultaneous x/y stability region. Cutoffs are in m/z (u per elementary charge).
   function rfqCutoffs(U,V,r0,frequencyMHz) {
     if(![U,V,r0,frequencyMHz].every(Number.isFinite)||!(r0>0&&frequencyMHz>0&&V>=0))return {status:'invalid'};
@@ -359,7 +359,7 @@
   // Rest-energy increase at fixed charge and field, relative to the input ion.
   function phaseEnergyStep(ion,B,time,energyKeV=1) {
     if(!(ion.ionMassU>0&&time>=0&&energyKeV>=0))throw new Error('Invalid mass-energy phase comparison');
-    const massStepU=energyKeV/C.uKeV,nu=frequency(ion,B);
+    const massStepU=energyKeV/(ion.constants||C).uKeV,nu=frequency(ion,B);
     const deltaHz=-nu*massStepU/(ion.ionMassU+massStepU);
     const turns=deltaHz*time,angleDeg=turns===0?0:360*turns;
     return {energyKeV,massStepU,deltaHz,turns,angleDeg,residualDeg:(wrapPhase(2*Math.PI*turns+Math.PI)-Math.PI)*180/Math.PI};
@@ -382,7 +382,7 @@
       const ion = c.ion, nc = +c.nc, nm = +c.nm, snc = +(c.snc || 0), snm = +(c.snm || 0);
       if (!(ion && ion.ionMassU > 0 && ion.q > 0)) throw new Error("Calibrant ion unavailable.");
       if (!(nc > 0) || !(nm > 0) || !(nm < nc / 2) || !(snc >= 0) || !(snm >= 0)) throw new Error("Calibrant needs νc > 0, 0 < ν− < νc/2 and nonnegative uncertainties.");
-      const m = ion.ionMassU, B = 2 * Math.PI * nc * m * C.uKg / (ion.q * C.e);
+      const m = ion.ionMassU, B = 2 * Math.PI * nc * m * (ion.constants || C).uKg / (ion.q * C.e);
       const terms = massTerms(ion), massSigma = Object.values(terms).some(t => !numeric(t.e)) ? null : Math.sqrt(Object.values(terms).reduce((s, t) => s + (t.c * t.e) ** 2, 0));
       const relB = massSigma == null ? null : Math.hypot(snc / nc, massSigma / m);
       const np = nc - nm, nz2 = 2 * np * nm;
@@ -406,7 +406,7 @@
   function calibratedPenning(ion, cal) {
     if (!cal || !cal.list) throw new Error("Calibration unavailable.");
     if (!(ion.ionMassU > 0 && ion.q > 0)) throw new Error("Ion unavailable.");
-    const m = ion.ionMassU, q = ion.q, nc = q * C.e * cal.B / (2 * Math.PI * m * C.uKg);
+    const m = ion.ionMassU, q = ion.q, nc = q * C.e * cal.B / (2 * Math.PI * m * (ion.constants || C).uKg);
     // B is an arithmetic weighted field: d ln B / d ln B_i = a_i B_i/B.
     // Combine a repeated mass before deciding whether its error is unknown.
     const beta = cal.list.map((c, i) => cal.weights[i] * c.B / cal.B);

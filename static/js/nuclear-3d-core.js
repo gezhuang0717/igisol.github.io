@@ -451,6 +451,22 @@ function uncertainty(d,notation='plusminus',show=true){
 }
 
 
+/* Figure labels only: a computed value can carry ten or more digits. When the uncertainty has more than four significant
+   digits it is rounded to two and the value to the same place. Stored values, details and exports are unchanged. */
+function labelRounded(d,show=true){
+ if(!d||!finite(d.v))return d;
+ const digits=x=>String(x).replace(/e.*$/i,'').replace(/[-+.#]/g,'').replace(/^0+/,'').length;
+ if(!show||d.s===null||!(d.s>0)){
+  const raw=d.rawV===undefined?String(d.v):String(d.rawV);
+  if(digits(raw)<=9)return d;
+  const v=Number(d.v.toPrecision(7));return {...d,v,rawV:undefined,rawS:undefined};
+ }
+ if(digits(d.rawS===undefined?d.s:d.rawS)<=4)return d;
+ const place=Math.floor(Math.log10(d.s))-1,decimals=Math.min(18,Math.max(0,-place)),unit=10**place;
+ const fix=x=>(place>0?Math.round(x/unit)*unit:x).toFixed(decimals);
+ const v=fix(d.v),s=fix(d.s);
+ return {...d,v:Number(v),s:Number(s),rawV:v+(d.estimated?'#':''),rawS:s+(d.sigmaEstimated?'#':'')};
+}
 // Compact figure text does not manufacture an uncertainty; exports are unchanged.
 function compactUncertainty(d,notation='plusminus',show=true,exact=false){
  if(!d)return '—';
@@ -1014,5 +1030,5 @@ function scienceProvenance(scene,lines){
  return {...scene,height:scene.height+h,shapes:[...scene.shapes,...translated]};
 }
 
-return Object.freeze({projectionGroup,projectionSegments,projectionLogAudit,projectionRescale,scienceState,scienceAssignment,scienceLife,scienceFlag,scienceSigma,scienceSelection,scienceAudit,scienceColumns,scienceBaseKeys,scienceData,scienceLinearCombination,scienceProvenance,referenceUnitFactor,referenceAxisMapping,referenceRows,pairingRequirements,physicalColumn,weightSummary,scientificCohort,tableDelimiter,axisRangeGroups,rangeLimits,migrateAxisRangeSettings,migrateStudioChainSettings,figureFormatFields,validateFigureFormat,figureFormatText,readFigureFormat,figureRecipe,chainDelimited,chainAxes,chainState,prepareChain,prepareXY,chainExportRows,columnParts,columnCaption,nuclearPairs,nuclearPlane,validNuclearIdentity,plotIntegerColumn,defaultPlotAxes,histogramMetrics,histogramHeight,reorderPrepared,wallPosition,wallDomains,integerColumn,axisTicks,binAxis,numericGate,filterRecords,classIndex,colourMapping,mappedColor,classColour,applyClassGate,enabledPlanes,projectToPlane,publicStudioSource,sanitizePopupSettings,popupSettingsURL,finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,cssColourHex,nearest,chainDisplay,uncertainty,compactUncertainty,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
+return Object.freeze({projectionGroup,projectionSegments,projectionLogAudit,projectionRescale,scienceState,scienceAssignment,scienceLife,scienceFlag,scienceSigma,scienceSelection,scienceAudit,scienceColumns,scienceBaseKeys,scienceData,scienceLinearCombination,scienceProvenance,referenceUnitFactor,referenceAxisMapping,referenceRows,pairingRequirements,physicalColumn,weightSummary,scientificCohort,tableDelimiter,axisRangeGroups,rangeLimits,migrateAxisRangeSettings,migrateStudioChainSettings,figureFormatFields,validateFigureFormat,figureFormatText,readFigureFormat,figureRecipe,chainDelimited,chainAxes,chainState,prepareChain,prepareXY,chainExportRows,columnParts,columnCaption,nuclearPairs,nuclearPlane,validNuclearIdentity,plotIntegerColumn,defaultPlotAxes,histogramMetrics,histogramHeight,reorderPrepared,wallPosition,wallDomains,integerColumn,axisTicks,binAxis,numericGate,filterRecords,classIndex,colourMapping,mappedColor,classColour,applyClassGate,enabledPlanes,projectToPlane,publicStudioSource,sanitizePopupSettings,popupSettingsURL,finite,number,datum,field,readTable,importTable,measurement,transform,inverse,extent,normalize,prepare,project,segments,mesh,bins2D,bins1D,compareRows,difference,summarize,palettes,color,cssColourHex,nearest,chainDisplay,uncertainty,compactUncertainty,labelRounded,delimited,joinReference,exportRows,exportPoints,crc32,zipStore,xlsx,validatedSettings});
 });

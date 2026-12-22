@@ -551,6 +551,7 @@ function formatD(d,descriptor='',detailed=false){
  if(!d)return '—';const notation=root.dataset.uncertaintyNotation||'parentheses',visible=root.dataset.uncertaintyVisible!=='false',exact=isPlotInteger(descriptor,descriptor)||/^state index$/i.test(descriptor)||d.basis==='Exact nuclear coordinate',show=visible&&!exact&&d.s!==null&&(d.s>0||d.sigmaEstimated);
  const suffix=detailed&&visible&&!exact?(d.s===null?' · '+words('uncertainty unavailable','不确定度未提供'):d.s===0&&!d.sigmaEstimated?' · '+words('reported σ = 0 (source precision)','原始精度所列 σ = 0'):''):'';
 
+ if(!detailed&&!exact)d=C.labelRounded(d,show);
  const F=window.ZGAMEPrecision?.formatDisplayPair;
  if(F){const a=d.rawV||String(d.v)+(d.estimated?'#':''),b=d.rawS&&d.s!==null?d.rawS:String(d.s??'?')+(d.sigmaEstimated?'#':'');return F([a,b],'?',{notation,show})+suffix;}
  return C.compactUncertainty(d,notation,show,exact)+suffix;
