@@ -1665,7 +1665,11 @@ button('clear-my-data',t(58),reset,()=>{api.reset('import');if(values()==='mine'
  const help=mk('details',{class:'ns-inline-help','data-studio-help':''});help.append(mk('summary',{text:localized('Reading and navigating the plots')}));
  for(const line of ['Choose source and axes, then a plot type. For nuclear landscapes choose N, Z and an observable; select unit bins and single cell value.','Drag to rotate. Shift-drag to pan. Pinch or Ctrl/⌘-wheel to zoom. Click or tap a point or cell to inspect it.','Drag to pan. Pinch or Ctrl/⌘-wheel to zoom. Fit restores the full range.','Click or tap an occupied bin. Use the axis filters to select a smaller range.','Hidden colour bars do not change the colour scale. Missing values are not zero; duplicate records need an explicitly chosen statistic.','Screen height is independent of export dimensions. Appearance controls do not change the underlying data.'])help.append(mk('p',{text:localized(line)}));
  quick.append(help,status);quick.append(local.parentElement,massEditor.parentElement,colourControls.parentElement);
- const markerGuide=mk('details',{class:'ns-inline-help','data-studio-marker-guide':''});markerGuide.append(mk('summary',{text:WL('Magic numbers, reference lines and markers','幻数、参考线与标记','Maagiset luvut, viivat ja merkit','Magische Zahlen, Referenzlinien und Marker','魔法数・参照線・マーカー','Nombres magiques, lignes et marqueurs')}));const mg=mk('div',{class:'ns-grid'});markerGuide.append(mg);for(const k of ['magicGuides','magicGuideLabels','magicGuideStyle','magicGuideWidth','magicGuideOpacity','magicPoints','magicPointStyle','magicN','magicZ','ov-magic','ov-isomer','ov-r','ov-rp','ov-sn','ov-s2n','ov-sp','ov-s2p','overlayScale','overlayOpacity','referenceNZ','deltaGuide','deltaNZ','chainGuide','chainNumber'])moveField(k,mg);markerGuide.append(mk('small',{text:words('Use guides for shell closures, or small point outlines. Both magic point and magic overlay options share one outline in 2D. Tap a point to inspect its state, source and values.','壳闭合优先使用参考线，也可用小点轮廓。二维幻数与叠加幻数同时开启时共用轮廓。点击数据点查看核态、来源及数值。')}));quick.append(markerGuide);
+ {const note=overlay.querySelector('small'),all=mk('div',{class:'ns-bar','data-studio-overlay-all':''});
+  for(const [id,value,text] of [['overlay-all-on',true,WL('Show all markers','全部显示','Näytä kaikki merkit','Alle Marker zeigen','すべて表示','Afficher tous les marqueurs')],['overlay-all-off',false,WL('Hide all markers','全部隐藏','Piilota kaikki merkit','Alle Marker ausblenden','すべて非表示','Masquer tous les marqueurs')]])
+   button(id,text,all,()=>{for(const [k] of overlayKeys)set('ov-'+k,value);requestRefresh();});
+  overlay.prepend(all);moveField('overlayScale',overlay);moveField('overlayOpacity',overlay);if(note)overlay.append(note);}
+ const markerGuide=mk('details',{class:'ns-inline-help','data-studio-marker-guide':''});markerGuide.append(mk('summary',{text:WL('Magic numbers, reference lines and markers','幻数、参考线与标记','Maagiset luvut, viivat ja merkit','Magische Zahlen, Referenzlinien und Marker','魔法数・参照線・マーカー','Nombres magiques, lignes et marqueurs')}));const mg=mk('div',{class:'ns-grid'});markerGuide.append(mg);for(const k of ['magicGuides','magicGuideLabels','magicGuideStyle','magicGuideWidth','magicGuideOpacity','magicPoints','magicPointStyle','magicN','magicZ','referenceNZ','deltaGuide','deltaNZ','chainGuide','chainNumber'])moveField(k,mg);markerGuide.append(mk('small',{text:words('Use guides for shell closures, or small point outlines. Both magic point and magic overlay options share one outline in 2D. Tap a point to inspect its state, source and values.','壳闭合优先使用参考线，也可用小点轮廓。二维幻数与叠加幻数同时开启时共用轮廓。点击数据点查看核态、来源及数值。')}));quick.append(markerGuide);
  // Key buttons get a highlight, and the long stack of setting cards is folded into named folders.
  // Runs after the whole panel is built, because later code still moves buttons and cards into place.
  quick.append(mk('style',{text:'.ns-folder{border:1px solid rgba(127,127,127,.35);border-radius:.6rem;padding:.25rem .6rem;margin:.4rem 0}.ns-folder>summary,.ns-guides>summary{cursor:pointer;font-weight:700;min-height:32px;padding:.2rem 0}.ns-folder:not(:has(>section:not([hidden]))){display:none}button.ns-key{border:2px solid #7c4dff!important;box-shadow:0 0 0 3px rgba(124,77,255,.18);font-weight:700}.ns-steps>summary{font-weight:700;border-left:4px solid #7c4dff;padding-left:.5rem}.ns-steps li::marker{font-weight:700;color:#7c4dff}'}));
@@ -2746,7 +2750,7 @@ if(reaction)new MutationObserver(()=>{
 
  // R13.1 — one data workspace shared by 1D, 2D and 3D.
  const startText={
-  hint:WL('Choose a dataset to plot it. For your own file, open the editor and apply the draft.','选择数据集即可绘图。使用自己的文件时，请打开编辑器并应用草稿。','Valitse aineisto. Avaa oma tiedosto editorissa ja ota luonnos käyttöön.','Datensatz zum Zeichnen wählen. Eigene Datei im Editor öffnen und Entwurf anwenden.','データを選ぶと描画します。自分のファイルはエディターで開き、下書きを適用します。','Choisissez les données à tracer. Pour un fichier personnel, ouvrez l’éditeur et appliquez le brouillon.'),
+  hint:WL('Pick data in one of three ways: press a ready-made example, type a name to search, or choose from the list. To plot your own numbers, press “Input data / edit / save” below, paste or upload a table, then apply it.','三种选数据方式：点现成示例、输入名称搜索、或从列表中选择。要画自己的数据，请点下方“输入数据／编辑／保存”，粘贴或上传表格后应用。','Valitse data kolmella tavalla: esimerkki, haku tai luettelo. Omat luvut: avaa alla oleva syöte-editori, liitä tai lataa taulukko ja ota se käyttöön.','Drei Wege zu Daten: Beispiel drücken, Namen suchen oder aus der Liste wählen. Eigene Zahlen: unten den Daten-Editor öffnen, Tabelle einfügen oder laden und anwenden.','データの選び方は3つ：例を押す、名前で検索、一覧から選択。自分の数値は下の入力エディターで表を貼り付けるか読み込み、適用します。','Trois façons de choisir : un exemple prêt, une recherche par nom ou la liste. Pour vos propres valeurs, ouvrez l’éditeur ci-dessous, collez ou importez un tableau, puis appliquez-le.'),
   search:WL('Find a dataset','查找数据集','Hae aineistoa','Datensatz suchen','データを検索','Rechercher des données'),
   loaded:WL('Loaded','已载入','Ladattu','Geladen','読込済み','Données chargées'),
   rows:WL('rows plotted','行用于绘图','riviä kuvaajassa','Zeilen dargestellt','行を描画','lignes tracées'),
@@ -2801,8 +2805,10 @@ if(reaction)new MutationObserver(()=>{
  button('clear-active-source',DH.clear,sourceActions,()=>{resetExampleSelections();set('source','empty');return changeSource(true);});
  moveAction('open-input-editor',sourceActions);moveAction('quick-copy-all',sourceActions);sourceActions.querySelector('[data-studio-action=quick-copy-all]').textContent=DH.edit;
  moveAction('open-mass-editor',sourceActions);
+ const exampleShell=exampleControls.parentElement;
  const exampleLoad=mk('details',{class:'ns-controls','data-studio-example-loader':''});exampleLoad.append(mk('summary',{text:DH.example}),exampleControls);exampleControls.append(scientificNote,guidePanel);moveField('examplePreset',exampleControls);moveAction('apply-example-preset',exampleControls);moveField('scientificExample',exampleControls);moveAction('reapply-scientific',exampleControls);
  exampleControls.append(scientificNote,guidePanel);
+ if(exampleShell&&exampleShell!==exampleLoad&&!exampleShell.contains(exampleControls))exampleShell.remove();
  scientificNote.setAttribute('role','status');
  referencePanel=mk('details',{class:'ns-controls','data-studio-reference-layers':''});referencePanel.open=false;
  referenceList=mk('div',{'data-studio-reference-list':''});referenceStatus=mk('p',{class:'zg-small','aria-live':'polite','data-studio-reference-status':''});
@@ -2852,7 +2858,8 @@ if(reaction)new MutationObserver(()=>{
  `;
  hub.append(menuStyle);
  const starters=mk('div',{class:'ns-bar'}),findSource=mk('input',{type:'search',placeholder:startText.search+' · 132Sn, RIPL, Ag','aria-label':startText.search,'data-source-search':''});
- const found=mk('output',{'aria-live':'polite'});
+ const found=mk('div',{class:'ns-bar','aria-live':'polite','data-source-results':''});
+ const findBox=mk('div',{'data-source-find':''});
  findSource.style.cssText='width:min(100%,26rem);padding:.5rem;box-sizing:border-box';
  const filterList=()=>{
    const q=findSource.value.trim().toLowerCase();let n=0;
@@ -2861,13 +2868,22 @@ if(reaction)new MutationObserver(()=>{
      opt.hidden=!match;if(match)n++;
    }
    for(const group of control.source.querySelectorAll('optgroup'))group.hidden=![...group.children].some(o=>!o.hidden);
-   found.textContent=q?String(n):'';
+   found.replaceChildren();
+   if(!q)return;
+   const hits=[...control.source.options].filter(o=>!o.hidden&&!o.disabled&&o.value!=='empty');
+   found.append(mk('small',{text:hits.length?WL('Click a dataset to plot it','点击数据集即可绘图','Piirrä napsauttamalla aineistoa','Datensatz anklicken zum Zeichnen','クリックして描画','Cliquer sur un jeu pour le tracer')+' ('+hits.length+')':WL('No dataset matches. Try Sn, Q(α), WS4 or half-life.','无匹配数据集。可试 Sn、Q(α)、WS4、half-life。','Ei osumia. Kokeile Sn, Q(α), WS4.','Keine Treffer. Z. B. Sn, Q(α), WS4.','該当なし。Sn、Q(α)、WS4 などで検索。','Aucun résultat. Essayez Sn, Q(α), WS4.')}));
+   for(const opt of hits.slice(0,8)){
+     const b=mk('button',{type:'button',class:'zg-btn','data-source-hit':opt.value,text:opt.textContent});
+     b.onclick=async()=>{if(loading)return;findSource.value='';control.source.value=opt.value;filterList();control.source.value=opt.value;await control.source.onchange();};
+     found.append(b);
+   }
+   if(hits.length>8)found.append(mk('small',{text:'… +'+(hits.length-8)}));
  };
  findSource.oninput=filterList;
  findSource.onkeydown=e=>{
   if(e.key==='Enter'){e.preventDefault();const hits=[...control.source.options].filter(o=>!o.hidden&&!o.disabled);if(hits.length===1){control.source.value=hits[0].value;control.source.onchange();}else control.source.focus();}
  };
- starters.append(findSource,found);
+ findBox.append(findSource,found);
  const snSource='example:AME2026_derived_d3p.csv';
  const snHint=mk('small',{'data-sn-guide':'',text:WL(
   'Column height and all three maps show Δₚ⁽³⁾ in keV. Red marks ¹³²Sn. Amber edges indicate extrapolated heights.',
@@ -2915,7 +2931,7 @@ if(reaction)new MutationObserver(()=>{
   if(key==='maps')b.setAttribute('data-start-sn','');
   b.onclick=()=>showSnLandscape(key);snButtons.push(b);snModes.append(b);
  }
- starters.append(snHint,snModes);sourceGrid.before(starters);
+ starters.append(snHint,snModes);starters.prepend(mk('strong',{text:WL('Ready-made ¹³²Sn examples:','现成示例（¹³²Sn）：','Valmiit ¹³²Sn-esimerkit:','Fertige ¹³²Sn-Beispiele:','¹³²Sn の例：','Exemples ¹³²Sn prêts :')}));starters.append(snHint);sourceGrid.before(starters,findBox);
  const actions=mk('div',{class:'ns-bar'}),issue=mk('p',{'role':'status','data-plot-reason':''});
  const removeGate=mk('button',{type:'button',class:'zg-btn','data-remove-gate':'',text:startText.clear});
  removeGate.onclick=()=>root.zgSetCoordinateGate(false,{});
@@ -3037,7 +3053,7 @@ if(reaction)new MutationObserver(()=>{
   showThumbnail(canPlot);
   const count=api.myDataStatus?.()?.rows||0;
   if(values()!=='mine')previousSource=values();
-  useMine.checked=values()==='mine';useMine.disabled=!!loading||(!count&&!useMine.checked);
+  useMine.checked=values()==='mine';useMine.disabled=!!loading||(!count&&!useMine.checked);chartSource.hidden=!count&&!useMine.checked;
   mineHint.textContent=count?count+' · '+words('Applied chart rows only. Uncheck to return to the previous source.','仅使用核图中已应用的数据行。取消勾选返回上一来源。'):words('First apply a table in Chart My Data. For adopted masses use New masses / AME comparison.','先在核图“我的数据”中应用数据表。已采用质量请使用“新质量 / AME 比较”。');
   expandedCols.disabled=!loaded;
   draftCopy.disabled=!loaded||!!loading;
@@ -3979,7 +3995,7 @@ massText.addEventListener('beforeinput',()=>{if(massText.dataset.entryVersion===
   updateWorkControls(loaded,canPlot);
   syncAxisGuide(loaded,points);
   stepNote.setAttribute('aria-busy',String(!!loading));
-  for(const el of [control.source,actions,starters,sourceActions,quickGrid,exampleLoad,advanced,exportBar,chainActions])if(el)el.toggleAttribute('inert',!!loading);
+  for(const el of [control.source,actions,starters,findBox,sourceActions,quickGrid,exampleLoad,advanced,exportBar,chainActions])if(el)el.toggleAttribute('inert',!!loading);
   for(const b of workflowNav.querySelectorAll('button')){
    const id=b.dataset.studioWorkflowStep;
    b.disabled=!!loading||(id==='export'&&(pendingInput()||staleMassResult()))||(['plot','export'].includes(id)&&!canPlot)||(id==='setup'&&!loaded);
