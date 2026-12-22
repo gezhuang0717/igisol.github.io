@@ -142,7 +142,7 @@ def build():
         body = subprocess.run(['pandoc', '-f', 'markdown', '-t', 'html5', '--mathml', '--wrap=none'], input=markdown(l), capture_output=True, text=True, check=True).stdout
         body = re.sub(r'(<math display="block".*?</math>)', r'<div class="eq">\1</div>', body, flags=re.S)
         toc = ''.join(f'<li><a href="#{l}-{n}">{T[f"h{n}"][l]}</a></li>' for n in range(1, 11))
-        sections.append(f'<article lang="{l}" data-lang="{l}"><h1>{T["title"][l]}</h1><p><a class="back" href="../../../CoN_PT/?studio=3d" data-back>{T["studio"][l]}</a></p>'
+        sections.append(f'<article lang="{l}" data-lang="{l}"><h1>{T["title"][l]}</h1><p><a class="back" href="../../../" data-back>{T["studio"][l]}</a></p>'
                         f'<details open><summary>{T["contents"][l]}</summary><ol>{toc}</ol></details>{body}</article>')
     nav = ''.join(f'<button type="button" data-set="{l}">{n}</button>' for l, n in LANGS)
     return f'''<!DOCTYPE html>

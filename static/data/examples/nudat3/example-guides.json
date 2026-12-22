@@ -2644,6 +2644,102 @@
         "en": "Check the 5 keV uncertainty on 250Cm before interpreting the small difference from 248Cm.",
         "zh": "比较 248Cm 和 250Cm 之间的微小差异时，应先检查 250Cm 的 5 keV 不确定度。"
       }
+    },
+    "paper_view_7": {
+      "label": "Kₙ · Shell-gap changes over the whole chart",
+      "title": {
+        "en": "Kₙ · Shell-gap changes over the whole chart",
+        "zh": "Kₙ · 全核素图的壳隙变化"
+      },
+      "source": "Paper_view_7.csv",
+      "settings": {
+        "N": [
+          6,
+          155
+        ],
+        "Z": [
+          8,
+          102
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "coolwarm",
+        "target": "132Sn",
+        "unit": "keV",
+        "observable": "Kₙ"
+      },
+      "hint": {
+        "en": "Find 132Sn at Z = 50, N = 82 and read Kₙ = 1719.9215 keV. At N_plot = 82.5.",
+        "zh": "在 Z = 50、N = 82 处找到 132Sn，读取 Kₙ = 1719.9215 keV。对应 N_plot = 82.5。"
+      },
+      "caution": {
+        "en": "A mass difference, not a direct measurement of pairing or a shell gap. Uncertainties ignore mass correlations.",
+        "zh": "这是质量差分量，并非对配对或壳隙的直接测量。不确定度未计质量关联。"
+      }
+    },
+    "paper_view_8": {
+      "label": "Āₙ · Parity-averaged OES increment",
+      "title": {
+        "en": "Āₙ · Parity-averaged OES increment",
+        "zh": "Āₙ · 宇称平均的奇偶增量"
+      },
+      "source": "Paper_view_8.csv",
+      "settings": {
+        "N": [
+          6,
+          154
+        ],
+        "Z": [
+          8,
+          102
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "coolwarm",
+        "target": "132Sn",
+        "unit": "keV",
+        "observable": "Āₙ"
+      },
+      "hint": {
+        "en": "Find 132Sn at Z = 50, N = 82 and read Āₙ = 1533.0897 keV. At N_plot = 82.5.",
+        "zh": "在 Z = 50、N = 82 处找到 132Sn，读取 Āₙ = 1533.0897 keV。对应 N_plot = 82.5。"
+      },
+      "caution": {
+        "en": "A mass difference, not a direct measurement of pairing or a shell gap. Uncertainties ignore mass correlations.",
+        "zh": "这是质量差分量，并非对配对或壳隙的直接测量。不确定度未计质量关联。"
+      }
+    },
+    "paper_view_9": {
+      "label": "Cₙ · Change of the transverse OES contrast",
+      "title": {
+        "en": "Cₙ · Change of the transverse OES contrast",
+        "zh": "Cₙ · 横向奇偶对比的变化"
+      },
+      "source": "Paper_view_9.csv",
+      "settings": {
+        "N": [
+          8,
+          155
+        ],
+        "Z": [
+          8,
+          99
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "coolwarm",
+        "target": "132Sn",
+        "unit": "keV",
+        "observable": "Cₙ"
+      },
+      "hint": {
+        "en": "Find 132Sn at Z = 50, N = 82 and read Cₙ = 198.782 keV.",
+        "zh": "在 Z = 50、N = 82 处找到 132Sn，读取 Cₙ = 198.782 keV。"
+      },
+      "caution": {
+        "en": "A mass difference, not a direct measurement of pairing or a shell gap. Uncertainties ignore mass correlations.",
+        "zh": "这是质量差分量，并非对配对或壳隙的直接测量。不确定度未计质量关联。"
+      }
     }
   },
   "visual": {

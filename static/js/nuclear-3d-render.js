@@ -588,7 +588,7 @@ function build(prep,opt={},width=960,height=560){
   r.layout.equalNuclear=equal.length===2;r.layout.unitPixels=[(x1-x0)/(d0[1]-d0[0]),(y0-y1)/(d1[1]-d1[0])];
   const px=x=>x0+C.normalize(x,d0)*(x1-x0),py=y=>y0-C.normalize(y,d1)*(y0-y1);
   r.colourFlagged=bins.filter(isBinColourFlagged).length;r.colourMissing=independentColour?bins.filter(b=>!finite(b.colour_value)).length:0;
-  bins.forEach((b,n)=>{const flagged=isBinColourFlagged(b);const dx=px(b.x1)-px(b.x0),dy=py(b.y0)-py(b.y1),edge=Math.min(dx,dy),stroke=flagged?Math.min(1.2,edge*.22):0,inset=(stroke+Math.min(.6,edge*.1))/2;
+  bins.forEach((b,n)=>{const flagged=isBinColourFlagged(b);const dx=px(b.x1)-px(b.x0),dy=py(b.y0)-py(b.y1),edge=Math.min(dx,dy),stroke=flagged?Math.min(1.2,edge*.22):0,inset=edge<4&&!flagged?-.2:(stroke+Math.min(.6,edge*.1))/2;
    rect(px(b.x0)+inset,py(b.y1)+inset,dx-2*inset,dy-2*inset,cellColour(b),flagged?colourWarning:'none',stroke);Object.assign(shapes.at(-1),{kind:'heatCell',binId:b.i+','+b.j,colourExtrapolated:flagged,colourValue:cv(b)});r.picks.push({x:(px(b.x0)+px(b.x1))/2,y:(py(b.y0)+py(b.y1))/2,bin:r.bins[n],sourceRow:b.count===1?pt[b.single_point_index]?.row:null});});
   if(opt.axes!==false){for(const t of ticks(d0,i,w<500?4:6))tick(px(t.value),y0+style.font*1.5,t,'center',i);
    for(const t of ticks(d1,j,5))tick(x0-8,py(t.value)+style.font*.3,t,'right',j);
@@ -836,8 +836,8 @@ function compositeLayout(width,height,ids,opt={}){
  const w=Math.max(300,Math.round(width)),h=Math.max(340,Math.round(height)),gap=8,main=opt.mainVisible!==false,free=opt.layout==='free',boxes={};let H=h;
  if(free){
   if(main)boxes.main={x:0,y:0,w,h};
-  const defaults={xy:[.02,.04],xz:[.65,.04],yz:[.65,.53]};
-  ids.forEach(id=>{const [x,y]=defaults[id];boxes[id]={x:x*w,y:y*h,w:.33*w,h:.43*h};});
+  const defaults={xy:[0,.13],xz:[.78,.13],yz:[.78,.50]};
+  ids.forEach(id=>{const [x,y]=defaults[id];boxes[id]={x:x*w,y:y*h,w:.22*w,h:.36*h};});
  }else if(w>=900&&main&&ids.length){
   const right=Math.max(300,Math.round(w*.34)),left=w-right-gap*3,sh=Math.max(340,Math.ceil((h-gap*(ids.length+1))/ids.length));
   H=Math.max(h,sh*ids.length+gap*(ids.length+1));
@@ -868,7 +868,7 @@ function compose(main,projections,width=960,height=560,opt={}){
  const flowMobile=layout.width<480&&opt.layout!=='free'&&ids.length>0&&!manualGeometry;let nextY=8;
  // Share only identical observable/statistic/unit, palette and colour mapping.
  // Numerical coincidence of two unrelated scales is not enough.
- const signature=(scene,spec)=>{const m=scene.colourBar;if(!m)return null;const mode=scene.mode,stat=mode==='hist3d'?scene.histMetric:mode.startsWith('heat-')?({'heat-value':'value','heat-weighted':'weightedMean','heat-mean':'mean','heat-median':'median','heat-min':'min','heat-max':'max','heat-std':'std','heat-sum':'sum'})[mode]||'count':'raw';const title=stat==='value'?m.title.replace(/^Single cell value /,''):m.title;const kind=stat==='raw'&&spec.opt.colourKey&&!spec.opt.colourColumnSelected&&spec.opt.colourKey===main.opt.colourKey&&main.opt.histMetric==='value'&&main.opt.mode==='hist3d'&&main.opt.histBase==='xy'&&spec.prep===main.prep?'value':stat;return JSON.stringify([kind,title,m.domain,m.palette,m.integer,m.mapping||null]);};
+ const signature=(scene,spec)=>{const m=scene.colourBar;if(!m)return null;const mode=scene.mode,stat=mode==='hist3d'?scene.histMetric:mode.startsWith('heat-')?({'heat-value':'value','heat-weighted':'weightedMean','heat-mean':'mean','heat-median':'median','heat-min':'min','heat-max':'max','heat-std':'std','heat-sum':'sum'})[mode]||'count':'raw';const title=stat==='value'||stat==='raw'?m.title.replace(/^Single cell value /,'').replace(/\s*[\[(][^\[\]()]*[\])]$/,''):m.title;const kind=stat==='raw'?'value':stat;return JSON.stringify([kind,title,m.domain,m.palette,m.integer,m.mapping||null]);};
  const buildLayer=(spec,id)=>{
   const box=layout.boxes[id];if(!box)return null;
   const lw=Math.max(300,Math.round(box.w)),lh=Math.max(340,Math.round(flowMobile&&id==='main'?Math.min(box.h,Math.max(340,box.w*1.25)):box.h));let scene=build(spec.prep,spec.opt,lw,lh);
