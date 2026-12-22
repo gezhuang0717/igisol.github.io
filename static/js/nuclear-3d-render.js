@@ -538,12 +538,16 @@ function build(prep,opt={},width=960,height=560){
     // Important labels get additional positions; ordinary labels are kept
     // near the point. A small leader line identifies any displaced record.
     const offsets=q.priority<2?[gap,gap+16,gap+32,gap+55,gap+85]:[gap,gap+10];
+    // First try positions clear of the axis numbers (left and bottom); fall back if none fits.
+    const plot=r.layout.frame,axes=heat?{x0:plot.x,x1:plot.x+plot.w,y1:plot.y+plot.h}:r.layout.projectedBounds;
+    for(const strict of axes&&axes.x1-axes.x0>=200?[true,false]:[false])
     for(const g of offsets){
      if(placed)break;
      const offsets0=[[g,-g,'left'],[-g,-g,'right'],[g,g+sz,'left'],[-g,g+sz,'right'],[0,-g-4,'center'],[0,g+sz+4,'center'],[g,0,'left'],[-g,0,'right']],lx=safe(opt.labelOffsetX,-120,120,0),ly=safe(opt.labelOffsetY,-120,120,0);
      for(const [dx,dy,align] of lx||ly?[...offsets0.map(([a,b,c])=>[a+lx,b+ly,c]),...offsets0]:offsets0){
       const x=q.x+dx,y=q.y+dy,xl=x-(align==='left'?0:align==='right'?ww:ww/2),xr=xl+ww;
       if(xl<f.x+2||xr>f.x+f.w-2||y-sz*1.1<f.y||y+sz*.28>f.y+f.h)continue;
+      if(strict&&(xl<axes.x0+2||y+sz*.28>axes.y1))continue;
       const kind=q.priority===0?'selectedPointLabel':q.priority===1?'highlight':'nuclideLabel',colour=q.priority<2?'#dc2626':ink;
       if(text(x,y,caption,align,sz,colour,kind,{halo:bg,rowId:q.row.id,withValue})){
        r.pointLabels++;if(withValue)r.pointValueLabels++;else if(opt.labelValues===true)r.compactLabels++;

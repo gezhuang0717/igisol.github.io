@@ -75,7 +75,7 @@ CHART_JS = (
     "mass-surface.js", "measured-masses.js", "measured-masses-ui.js",
     "chart-user-data.js", "chart-typed-data.js", "chart-classes.js", "chart-stats.js",
     "chart-export.js", "nuclear-card-expansion.js", "nuclear-reference-evidence.js",
-    "ame-display-precision.js", "nuclide-chart.js", "chart-workspace.js",
+    "ame-display-precision.js", "chart-handbook.js", "nuclide-chart.js", "chart-workspace.js",
     "nuclear-3d-core.js", "nuclear-3d-render.js", "nuclear-studio-workspace.js", "nuclear-3d-ui.js",
     "decimal-controls.js",
 )

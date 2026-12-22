@@ -858,17 +858,18 @@
     // Integers only: a short horizontal tick next to Z reads as a minus sign.
     // Keep each number centred on the corresponding nuclide row/column.
     // The left column is right-aligned for one-, two- and three-digit Z.
-    c.save();c.globalAlpha=1;c.font=(12*sc)+'px system-ui';c.fillStyle=sc>1?'#222':ink;
+    const ts=sc*(typeof chartTextScale==='function'?chartTextScale(width/sc):1);
+    c.save();c.globalAlpha=1;c.font=(12*ts)+'px system-ui';c.fillStyle=sc>1?'#222':ink;
     const tickInk=c.fillStyle;
     c.fillStyle=sc>1?'rgba(255,255,255,.94)':(typeof matchMedia==='function'&&matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.classList.contains('dark')?'#121926':'#fff');
-    c.globalAlpha=.92;c.fillRect?.(0,height-22*sc,width,22*sc);c.fillRect?.(0,0,33*sc,height-22*sc);
+    c.globalAlpha=1;c.fillRect?.(0,height-22*ts,width,22*ts);c.fillRect?.(0,0,33*ts,height-22*ts);
     c.globalAlpha=1;c.fillStyle=sc>1||c.fillStyle==='#ffffff'?'#222':tickInk;
     c.textAlign='center';c.textBaseline='bottom';
-    for(const n of ticks.n){const x=v.x+(n+.5)*v.s;if(x<42*sc||x>width-48*sc)continue;
-      c.fillText(String(n),x,height-5*sc);}
+    for(const n of ticks.n){const x=v.x+(n+.5)*v.s;if(x<42*ts||x>width-48*ts)continue;
+      c.fillText(String(n),x,height-5*ts);}
     c.textAlign='right';c.textBaseline='middle';
-    for(const z of ticks.z){const y=height-v.y-(z+.5)*v.s;if(y<24*sc||y>height-28*sc)continue;
-      c.fillText(String(z),28*sc,y);}
+    for(const z of ticks.z){const y=height-v.y-(z+.5)*v.s;if(y<24*ts||y>height-28*ts)continue;
+      c.fillText(String(z),28*ts,y);}
     c.restore();
   }
   const conLegendModes=['row','column','inside-row','inside-column','hidden'];
@@ -984,21 +985,21 @@
   }
   function paintConLegend(c,w,h,sc){
     if(!conLegendMode.startsWith('inside')||!window.ZGChartExport||(c!==g&&root.querySelector('[name=nc-export-colorbar]')?.checked===false)){if(c===g)conLegendRect=null;return;}
-    const k=exportColorKey(),column=conLegendMode==='inside-column',pad=8*sc;
-    c.save();c.font=11*sc+'px system-ui';c.textBaseline='middle';c.textAlign='left';
+    const k=exportColorKey(),column=conLegendMode==='inside-column',ts=sc*(typeof chartTextScale==='function'?chartTextScale(w/sc):1),pad=8*ts;
+    c.save();c.font=11*ts+'px system-ui';c.textBaseline='middle';c.textAlign='left';
     const items=(k.items||[]).map(([color,label,meta])=>({color,label:String(label),key:meta?.classKey}));
     const header=conLegendHeader();
     const notes=[];
-    const inner=Math.max(1,Math.min(w-2*pad,column?Math.max(145*sc,...items.map(i=>c.measureText(i.label).width+24*sc),c.measureText(header).width,c.measureText(notes[0]||'').width):Math.max(220*sc,Math.min(w*.75,620*sc))));
+    const inner=Math.max(1,Math.min(w-2*pad,column?Math.max(145*ts,...items.map(i=>c.measureText(i.label).width+24*ts),c.measureText(header).width,c.measureText(notes[0]||'').width):Math.max(220*ts,Math.min(w*.75,620*ts))));
     const lines=[];let line=[],used=0;
-    const useColumn=column&&(items.length+4)*17*sc<h*.94;
-    for(const i of items){const iw=Math.min(inner,c.measureText(i.label).width+24*sc);if(line.length&&(useColumn||used+iw>inner)){lines.push(line);line=[];used=0;}line.push({...i,width:iw});used+=iw;}if(line.length)lines.push(line);
-    const bar=k.bar,row=Math.max(9*sc,Math.min(17*sc,(h-2*pad)/Math.max(1,1+lines.length+notes.length+(bar?2:0)))),boxW=Math.min(w,inner+2*pad),boxH=Math.min(h,2*pad+row*(1+lines.length+notes.length+(bar?2:0)));c.font=Math.min(11*sc,row*.72)+'px system-ui';
+    const useColumn=column&&(items.length+4)*17*ts<h*.94;
+    for(const i of items){const iw=Math.min(inner,c.measureText(i.label).width+24*ts);if(line.length&&(useColumn||used+iw>inner)){lines.push(line);line=[];used=0;}line.push({...i,width:iw});used+=iw;}if(line.length)lines.push(line);
+    const bar=k.bar,row=Math.max(9*ts,Math.min(17*ts,(h-2*pad)/Math.max(1,1+lines.length+notes.length+(bar?2:0)))),boxW=Math.min(w,inner+2*pad),boxH=Math.min(h,2*pad+row*(1+lines.length+notes.length+(bar?2:0)));c.font=Math.min(11*ts,row*.72)+'px system-ui';
     const x=Math.max(0,Math.min(w-boxW,conLegendPosition.x*w)),y=Math.max(0,Math.min(h-boxH,conLegendPosition.y*h));
-    c.beginPath();c.rect(x,y,boxW,boxH);c.clip();c.fillStyle='rgba(255,255,255,.96)';c.fillRect(x,y,boxW,boxH);c.strokeStyle='#64748b';c.strokeRect(x+.5*sc,y+.5*sc,boxW-sc,boxH-sc);
+    c.beginPath();c.rect(x,y,boxW,boxH);c.clip();c.fillStyle='rgba(255,255,255,.96)';c.fillRect(x,y,boxW,boxH);c.strokeStyle='#64748b';c.strokeRect(x+.5*ts,y+.5*ts,boxW-sc,boxH-sc);
     let yy=y+pad+row/2;c.fillStyle='#111827';quantityText(c,header,x+pad,yy,inner);yy+=row;
     if(bar){const grad=c.createLinearGradient(x+pad,0,x+pad+inner,0);for(const [f,col] of bar.stops)grad.addColorStop(f,col);c.fillStyle=grad;c.fillRect(x+pad,yy-row/2,inner,row*.6);yy+=row;c.fillStyle='#111827';c.fillText(bar.low+' – '+bar.high,x+pad,yy,inner);yy+=row;}
-    const hits=[];for(const line of lines){let xx=x+pad;for(const i of line){c.fillStyle=i.color;c.fillRect(xx,yy-Math.min(5*sc,row*.3),Math.min(10*sc,row*.6),Math.min(10*sc,row*.6));c.fillStyle='#111827';c.fillText(i.label,xx+14*sc,yy,Math.max(1,i.width-15*sc));if(i.key!=null){hits.push({key:i.key,x:xx,y:yy-row/2,w:i.width,h:row});const selected=activeIso();if(selected?.has(['none','extrap'].includes(i.key)?i.key:Number(i.key))){c.strokeStyle='#111827';c.strokeRect(xx,yy-row/2,i.width,row);}}xx+=i.width;}yy+=row;}
+    const hits=[];for(const line of lines){let xx=x+pad;for(const i of line){c.fillStyle=i.color;c.fillRect(xx,yy-Math.min(5*ts,row*.3),Math.min(10*ts,row*.6),Math.min(10*ts,row*.6));c.fillStyle='#111827';c.fillText(i.label,xx+14*ts,yy,Math.max(1,i.width-15*ts));if(i.key!=null){hits.push({key:i.key,x:xx,y:yy-row/2,w:i.width,h:row});const selected=activeIso();if(selected?.has(['none','extrap'].includes(i.key)?i.key:Number(i.key))){c.strokeStyle='#111827';c.strokeRect(xx,yy-row/2,i.width,row);}}xx+=i.width;}yy+=row;}
     for(const note of notes){c.fillStyle='#4c1d95';c.fillText(note,x+pad,yy,inner);yy+=row;}
     c.restore();if(c===g)conLegendRect={x,y,w:boxW,h:boxH,hits};
   }
@@ -1070,9 +1071,10 @@
     if(c===g) [[hover, ink], [pin, "#e5484d"]].forEach(([r, col]) => { if (!r || sc > 1 && r === hover || !gateAllows(r[0],r[1]) || (mode==='mine'&&!USER.map.has(key(r[0],r[1]))&&(!background||!showMissing)) || (!showMissing&&chartCoverageClass(r)==='missing')) return; const [x, y] = P(r[0], r[1]); c.strokeStyle = col; c.lineWidth = 2 * sc; c.strokeRect(x - sc, y - sc, s + sc, s + sc); });
     drawChartAxes(c,v,Wd,Hd,sc);
     // Axis titles must be painted after the tick backgrounds on screen and in exports.
-    c.save();c.globalAlpha=1;c.fillStyle=sc>1?'#222':ink;c.font=(12*sc)+'px system-ui';
-    c.textAlign='right';c.textBaseline='bottom';c.fillText("N →",Wd-5*sc,Hd-5*sc);
-    c.textAlign='left';c.textBaseline='middle';c.fillText("Z ↑",5*sc,10*sc);c.restore();
+    const tt=sc*(typeof chartTextScale==='function'?chartTextScale(Wd/sc):1);
+    c.save();c.globalAlpha=1;c.fillStyle=sc>1?'#222':ink;c.font=(12*tt)+'px system-ui';
+    c.textAlign='right';c.textBaseline='bottom';c.fillText("N →",Wd-5*tt,Hd-5*tt);
+    c.textAlign='left';c.textBaseline='middle';c.fillText("Z ↑",5*tt,10*tt);c.restore();
     paintConLegend(c,Wd,Hd,sc);
     if(c===g){cv.dataset.conView=JSON.stringify(view);cv.dataset.conLegendMode=conLegendMode;cv.dataset.conLegendRect=JSON.stringify(conLegendRect);cv.dataset.conIsomerMarkers=String(counts.isomerMarkers);cv.dataset.conIsomerStates=String(counts.isomerStates);cv.dataset.conSelectedIsomerLines=JSON.stringify(selectedIsomerLines);}
   }
@@ -2748,6 +2750,20 @@
   const zoomBy=f=>{if(!chartReady)return;cancelAnimationFrame(anim);chartFitted=false;view=chartZoomAt(view,view.s*f,W()/2,H()/2,H());draw();revealChart();};
   root.querySelector('[name=nc-cell-labels]')?.addEventListener('change',()=>draw());
   root.querySelector('[name=nc-dim-excluded]')?.addEventListener('change',()=>draw());
+  // Text size of the axis numbers and in-figure legend. Auto follows the canvas width.
+  const textScaleKey='zg-con-text-scale';
+  var textScale='auto';try{textScale=localStorage.getItem(textScaleKey)||'auto';}catch(_){}
+  function chartTextScale(cssWidth){const n=Number(textScale);return n>=.5&&n<=2?n:cssWidth>1500?1.15:1;}
+  const axisBox=root.querySelector('[name=nc-axis-scale]');
+  if(axisBox?.closest){
+    const words=({zh:['坐标与图例字号','自动'],fi:['Akselien ja selitteen tekstikoko','Automaattinen'],de:['Schriftgröße für Achsen und Legende','Automatisch'],fr:['Taille du texte (axes, légende)','Automatique'],ja:['軸と凡例の文字サイズ','自動']})[(document.documentElement.lang||'en').split('-')[0]]||['Axis and legend text size','Auto'];
+    const wrap=document.createElement('label'),pick=document.createElement('select');
+    pick.name='nc-text-scale';
+    for(const v of ['auto','0.8','1','1.2','1.4','1.6']){const o=document.createElement('option');o.value=v;o.textContent=v==='auto'?words[1]:Math.round(v*100)+'%';pick.append(o);}
+    pick.value=textScale;if(pick.selectedIndex<0){textScale=pick.value='auto';}
+    pick.addEventListener('change',()=>{textScale=pick.value;try{localStorage.setItem(textScaleKey,textScale);}catch(_){}draw();});
+    wrap.append(words[0]+' ',pick);(axisBox.closest('label')||axisBox).after(wrap);
+  }
   root.querySelector('[name=nc-axis-scale]')?.addEventListener('change',()=>{if(chartFitted)fit();else draw();});
   const conZoomSlider=root.querySelector('[name=nc-cell-zoom]');if(conZoomSlider)conZoomSlider.max='160';
   conZoomSlider?.addEventListener('input',e=>{
@@ -2823,6 +2839,22 @@
   (pq.closest('label')||pq).after(chainHint);
   function refreshExplanation(){chainHint.textContent=window.ZGMassSurface.paper[pq.value]?'':quantityHelp(pq.value);chainHint.hidden=!chainHint.textContent;}
   pq.addEventListener('change',refreshExplanation);refreshExplanation();
+  // Folded physics handbook (chart-handbook.js), fed by the same definitions and mass surface as the plots.
+  window.ZGChartHandbook?.mount(root.querySelector('[data-nc-handbook]'),{
+    lang:precisionLanguage, uKeV:P.C.uKeV, meKeV:P.C.electronU*P.C.uKeV,
+    get, derive:(z,n)=>derivedZN(z,n,'ame'), constants:()=>({MEn,MEH,MEa}),
+    symbol:z=>EL.find(e=>e[0]===z)?.[1]||('Z'+z),
+    find:text=>{
+      const m=String(text).trim().match(/^(\d{1,3})\s*-?\s*([A-Za-z]{1,2})$/)||String(text).trim().match(/^([A-Za-z]{1,2})\s*-?\s*(\d{1,3})$/);
+      if(!m)return null;
+      const [sym,A]=/^\d/.test(m[1])?[m[2],+m[1]]:[m[1],+m[2]];
+      const e=EL.find(x=>x[1].toLowerCase()===sym.toLowerCase());
+      return e&&M.has(key(e[0],A-e[0]))?[e[0],A-e[0]]:null;
+    },
+    quantities:()=>Object.keys(PQ).filter(k=>k!=='mine').map(k=>({name:String(PQ[k][0]),text:[quantityHelp(k),PQ[k][2]?'['+PQ[k][2]+']':''].filter(Boolean).join('\n'),terms:formulaDefinitions[k]?.terms})),
+    massFilters:()=>Object.entries(formulaDefinitions).map(([name,f])=>({name:String(f.label||(PQ[name]?PQ[name][0]:name)),text:[f.formula,f.explanation,f.inputs,T.mf_neighbours+': '+offsets(f)].filter(Boolean).join('\n'),terms:f.terms})),
+    selections:()=>Object.values(FILTERS).map(f=>({name:String(f[0]),text:''}))
+  });
   const exampleErrors=({
     fi:['Valitse ensin AME2026.','Poista yhteinen N/Z-rajaus käytöstä.','Esimerkin ydintä ei löydy.','3D-työtila ei ole käytettävissä.','3D-työtila ei ole vielä valmis.'],
     de:['Zuerst AME2026 wählen.','Gemeinsame N/Z-Auswahl deaktivieren.','Ausgangskern fehlt.','3D-Studio nicht verfügbar.','3D-Studio noch nicht bereit.'],
