@@ -2799,7 +2799,7 @@
       atomic:['M = Au + ME/c². Neutral ground-state atomic mass.','M = Au + ME/c²。中性原子基态质量。'],
       be:['B = Z ME(¹H) + N ME(n) − ME. Energy required to separate the nucleus into nucleons.','B = Z ME(¹H) + N ME(n) − ME。分解成自由核子所需的能量。'],
       bea:['B/A. Higher values indicate greater average binding per nucleon.','B/A。数值越高，平均每个核子的结合越强。'],
-      vpn:['δVpn = [B(Z,N) − B(Z−a,N) − B(Z,N−b) + B(Z−a,N−b)]/(ab). Use step 2 for an even coordinate, 1 for odd. Positive means extra binding in the mixed difference.','δVpn = [B(Z,N) − B(Z−a,N) − B(Z,N−b) + B(Z−a,N−b)]/(ab)。偶数坐标步长为 2，奇数为 1。正值表示混合差分中有额外结合。'],
+      vpn:['δVpn = [B(Z,N) − B(Z−dZ,N) − B(Z,N−dN) + B(Z−dZ,N−dN)]/(dZ·dN). dZ is 2 for even Z and 1 for odd Z; dN likewise for N. Positive means extra binding in the mixed difference.','δVpn = [B(Z,N) − B(Z−dZ,N) − B(Z,N−dN) + B(Z−dZ,N−dN)]/(dZ·dN)。Z 为偶数时 dZ = 2，奇数时为 1；dN 对 N 同理。正值表示混合差分中有额外结合。'],
       wig:['W = δVpn(N) − [δVpn(N−2)+δVpn(N+2)]/2. Positive means a local enhancement relative to both neighbours on average.','W = δVpn(N) − [δVpn(N−2)+δVpn(N+2)]/2。正值表示相对邻点平均值局部增强。'],
       dme:['Mass-excess uncertainty. Smaller values indicate better precision.','质量过剩不确定度。越小表示精度越高。'],
       dmod:['ME(AME) − ME(model). Positive means the model predicts a lighter atom.','ME(AME) − ME(模型)。正值表示模型预测的原子质量较轻。'],
@@ -2948,38 +2948,6 @@
   oesLab.textContent='OES · AME2026 · σ / CSV / SVG';
   oesLab.target='_blank';oesLab.rel='noopener';
   window.ZGMassSurface.chainPanel(pc,pq,oesLab.href,()=>chain||pin,quantityHelp);
-  // Every chain quantity as folding groups with one-click plot buttons, built from the quantity menu itself.
-  (function quickQuantities(){
-    if(!pq.options||!pc.before||!pq.querySelectorAll)return;
-    const words=({zh:['点击即绘图 · 全部质量滤波量与物理量','全部展开','全部收起'],fi:['Piirrä yhdellä napsautuksella · kaikki suodattimet ja suureet','Avaa kaikki','Sulje kaikki'],de:['Mit einem Klick plotten · alle Filter und Größen','Alle öffnen','Alle schließen'],fr:['Tracer en un clic · tous les filtres et grandeurs','Tout ouvrir','Tout fermer'],ja:['クリックで描画 · 全フィルターと物理量','すべて開く','すべて閉じる']})[precisionLanguage]||['Click to plot · all mass filters and quantities','Open all','Close all'];
-    const make=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
-    const panel=make('details'),buttons=[],folders=[];
-    panel.className='nc-quick-quantities';panel.open=true;
-    panel.style.cssText='flex-basis:100%;max-width:100%;margin:.5rem 0;padding:.4rem .6rem;border:2px solid #7c4dff;border-radius:.6rem';
-    const title=make('summary','⚡ '+words[0]+' ('+[...pq.options].filter(o=>o.value).length+')');title.style.cssText='cursor:pointer;font-weight:700';
-    const bar=make('p');bar.style.margin='.3rem 0';
-    for(const [label,open]of [[words[1],true],[words[2],false]]){const b=make('button',label);b.type='button';b.className='zg-btn zg-btn-ghost';b.onclick=()=>folders.forEach(f=>f.open=open);bar.append(b);}
-    const body=make('section');panel.append(title,bar,body);
-    for(const group of pq.querySelectorAll('optgroup')){
-      const folder=make('details'),head=make('summary',group.label+' ('+group.children.length+')'),row=make('p');
-      head.style.cssText='cursor:pointer;font-weight:600;min-height:30px';
-      folder.style.cssText='border:1px solid #8799a566;border-radius:.5rem;padding:.15rem .5rem;margin:.25rem 0';
-      row.style.cssText='display:flex;flex-wrap:wrap;gap:.3rem;margin:.3rem 0';
-      for(const option of group.children){
-        const b=make('button',option.textContent);b.type='button';b.dataset.quickQuantity=option.value;b.title=quantityHelp(option.value)||option.title||'';
-        b.style.cssText='border:1px solid #7c4dff88;border-radius:999px;padding:.2rem .65rem;cursor:pointer;max-width:100%;white-space:normal;text-align:left;font-size:.85rem';
-        b.onclick=()=>{pq.value=option.value;pq.dispatchEvent(new Event('change',{bubbles:true}));pc.scrollIntoView({block:'nearest',behavior:'smooth'});};
-        buttons.push([b,option,folder]);row.append(b);
-      }
-      folder.append(head,row);folders.push(folder);body.append(folder);
-    }
-    function sync(openCurrent){
-      for(const [b,option,folder]of buttons){const active=option.value===pq.value;b.disabled=option.disabled||!!option.parentElement.disabled;
-        b.setAttribute('aria-pressed',String(active));b.style.background=active?'#7c4dff':'transparent';b.style.color=active?'#fff':'inherit';if(active&&openCurrent)folder.open=true;}
-    }
-    pq.addEventListener('change',()=>sync(true));sync(true);
-    (pq.closest('.nc-bar')||pc).after(panel);
-  })();
   // A local comparison window always intersects the shared N/Z gate.
   const nearby=document.createElement('div'),nearNote=document.createElement('small'),spanSelect=document.createElement('select');
   const cn=precisionLanguage==='zh';
@@ -2991,19 +2959,37 @@
   nearButton.textContent=cn?'绘制相邻链':'Plot nearby chains';
   nearNote.style.flex='1 1 17rem';nearNote.setAttribute('role','status');
   const picks=document.createElement('div');picks.style.cssText='display:flex;flex-wrap:wrap;gap:.35rem;flex-basis:100%';
-  for(const [id,title] of [['me','ME'],['s2n','S₂ₙ'],['s2p','S₂ₚ'],['d2n','δ₂ₙ'],['d3n','Δₙ⁽³⁾'],['d3p','Δₚ⁽³⁾'],['d5n','Δₙ⁽⁵⁾'],['d5p','Δₚ⁽⁵⁾']]){
-    const option=Array.from(pq.options).find(o=>o.value===id);if(!option)continue;
-    const b=document.createElement('button');b.type='button';b.textContent=title;b.title=option.textContent;
-    b.dataset.quickQuantity=id;b.className='zg-btn zg-btn-ghost';b.style.cssText='min-width:3.2rem;padding:.38rem .65rem;border-radius:.45rem';
+  // One-click filters: the common ones stay visible, every other chain quantity sits in one fold below. All rows wrap.
+  const MAIN=[['me','ME'],['bea','B/A'],['sn','Sₙ'],['s2n','S₂ₙ'],['sp','Sₚ'],['s2p','S₂ₚ'],['d2n','δ₂ₙ'],['d2p','δ₂ₚ'],['d3n','Δₙ⁽³⁾'],['d3p','Δₚ⁽³⁾'],['d5n','Δₙ⁽⁵⁾'],['d5p','Δₚ⁽⁵⁾'],['vpn','δVₚₙ'],['qbm','Q(β⁻)'],['qec','Q(EC)'],['qa','Q(α)']];
+  const moreWord=({zh:'更多滤波量与物理量',fi:'Lisää suodattimia ja suureita',de:'Weitere Filter und Größen',ja:'その他のフィルターと物理量',fr:'Plus de filtres et de grandeurs'})[precisionLanguage]||'More filters and quantities';
+  const more=document.createElement('details');more.className='nc-quick-quantities';more.style.cssText='flex-basis:100%;min-width:0';
+  const moreHead=document.createElement('summary');moreHead.style.cssText='cursor:pointer;font-weight:700;min-height:32px';more.append(moreHead);
+  const choice=(option,title)=>{
+    const id=option.value,b=document.createElement('button');b.type='button';b.textContent=title;b.title=quantityHelp(id)||option.textContent;
+    b.dataset.quickQuantity=id;b.className='zg-btn zg-btn-ghost';b.style.cssText='min-width:3.2rem;max-width:100%;white-space:normal;text-align:left;padding:.38rem .65rem;border-radius:.45rem';
     b.onclick=()=>{if(option.disabled||option.parentElement.disabled)return;pq.value=id;pq.dispatchEvent(new Event('change',{bubbles:true}));showNearby();};
-    picks.append(b);
+    return b;
+  };
+  const all=Array.from(pq.options||[]).filter(o=>o.value),shown=new Set();
+  for(const [id,title] of MAIN){const option=all.find(o=>o.value===id);if(option){picks.append(choice(option,title));shown.add(id);}}
+  let moreCount=0;
+  for(const group of pq.querySelectorAll?pq.querySelectorAll('optgroup'):[]){
+    const rest=Array.from(group.children).filter(o=>!shown.has(o.value));if(!rest.length)continue;
+    const head=document.createElement('strong'),row=document.createElement('div');head.textContent=group.label;head.style.cssText='display:block;margin-top:.5rem;font-size:.9em';
+    row.style.cssText='display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.25rem';
+    for(const option of rest){row.append(choice(option,option.textContent));moreCount++;}
+    more.append(head,row);
   }
+  moreHead.textContent='➕ '+moreWord+' ('+moreCount+')';
+  if(moreCount)picks.append(more);
+  if(pq.addEventListener)pq.addEventListener('change',()=>showNearby());
   nearby.append(picks,spanSelect,nearButton,nearNote);pq.closest('.nc-bar').before(nearby);
   function showNearby(){
     const a=chain||pin,ch=pchain.value;
-    for(const b of picks.children){
+    for(const b of picks.querySelectorAll('[data-quick-quantity]')){
       const active=b.dataset.quickQuantity===pq.value;b.setAttribute('aria-pressed',String(active));
       b.style.background=active?'#116c67':'';b.style.color=active?'white':'';
+      const option=Array.from(pq.options||[]).find(o=>o.value===b.dataset.quickQuantity);b.disabled=!!option&&(option.disabled||!!option.parentElement?.disabled);
     }
     nearButton.disabled=!a;
     if(!a){nearNote.textContent=cn?'请先在核素图中选择一个核素或载入论文示例。':'Select a nucleus on the chart or load a manuscript example first.';return;}

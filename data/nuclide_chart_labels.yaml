@@ -91,7 +91,7 @@ en:
     - "S<sub>n</sub> = ME(Z,N−1) + ME(n) − ME(Z,N); S<sub>2n</sub>, S<sub>p</sub>, S<sub>2p</sub> analogous. A drip line is where the separation energy becomes negative: beyond it the nucleus is unbound to n / 2n / p / 2p emission. With AME2020 a line is drawn only where an unbound nucleus is known; with a model it is the model's last bound nucleus."
     - "δ<sub>2n</sub> = S<sub>2n</sub>(N) − S<sub>2n</sub>(N+2): peaks at shell closures (magic numbers)."
     - "Δ<sub>n</sub><sup>(3)</sup> = (−1)<sup>N</sup>/2 · [ME(N+1) − 2ME(N) + ME(N−1)]: odd–even mass staggering, a measure of the pairing gap (Δ<sub>p</sub><sup>(3)</sup> in Z)."
-    - "δV<sub>pn</sub> (even–even) = ¼ [B(Z,N) − B(Z,N−2) − B(Z−2,N) + B(Z−2,N−2)], with the odd-A and odd–odd forms of Cakirli &amp; Casten, PRL 94, 092501 (2005): average interaction of the last protons with the last neutrons; large near N = Z."
+    - "δV<sub>pn</sub> = [B(Z,N) − B(Z−d<sub>Z</sub>,N) − B(Z,N−d<sub>N</sub>) + B(Z−d<sub>Z</sub>,N−d<sub>N</sub>)] / (d<sub>Z</sub> d<sub>N</sub>), where d<sub>Z</sub> = 2 for even Z and 1 for odd Z, and d<sub>N</sub> = 2 for even N and 1 for odd N (even–even: factor ¼). Average interaction of the last protons with the last neutrons; large near N = Z. Cakirli &amp; Casten, PRL 94, 092501 (2005)."
     - "Wigner indicator W = δV<sub>pn</sub>(N) − ½ [δV<sub>pn</sub>(N+2) + δV<sub>pn</sub>(N−2)]: the extra binding of N = Z nuclei (Wigner energy) shows up as a peak at N = Z."
     - "Uncertainties are added in quadrature from the AME2020 mass uncertainties (correlations neglected); # marks values that use extrapolated masses. Theory masses have no uncertainty."
     - "Models: FRDM (1995) — Möller, Nix, Myers, Swiatecki, ADNDT 59, 185 (1995); HFB-17 — Goriely, Chamel, Pearson, PRL 102, 152503 (2009); HFB-D1M — Goriely, Hilaire, Girod, Péru, PRL 102, 242501 (2009). Tables as distributed with TALYS 1.95. r-process path: digitised from ApJ 815, 82 (2015); rp-process path approximate."
@@ -313,7 +313,7 @@ zh:
     - "S<sub>n</sub> = ME(Z,N−1) + ME(n) − ME(Z,N)；S<sub>2n</sub>、S<sub>p</sub>、S<sub>2p</sub> 类似。滴线是分离能变为负值的位置：越过滴线，原子核对 n / 2n / p / 2p 发射不束缚。使用 AME2020 时，只在已知存在不束缚核的地方画线；使用模型时为模型中最后一个束缚核。"
     - "δ<sub>2n</sub> = S<sub>2n</sub>(N) − S<sub>2n</sub>(N+2)：在壳层闭合（幻数）处出现峰值。"
     - "Δ<sub>n</sub><sup>(3)</sup> = (−1)<sup>N</sup>/2 · [ME(N+1) − 2ME(N) + ME(N−1)]：奇偶质量差，衡量配对能隙（质子为 Δ<sub>p</sub><sup>(3)</sup>）。"
-    - "δV<sub>pn</sub>（偶偶核）= ¼ [B(Z,N) − B(Z,N−2) − B(Z−2,N) + B(Z−2,N−2)]，奇 A 与奇奇核采用 Cakirli & Casten, PRL 94, 092501 (2005) 的形式：最后几个质子与中子之间的平均相互作用，在 N = Z 附近很大。"
+    - "δV<sub>pn</sub> = [B(Z,N) − B(Z−d<sub>Z</sub>,N) − B(Z,N−d<sub>N</sub>) + B(Z−d<sub>Z</sub>,N−d<sub>N</sub>)] / (d<sub>Z</sub> d<sub>N</sub>)，其中 Z 为偶数时 d<sub>Z</sub> = 2、奇数时为 1；N 为偶数时 d<sub>N</sub> = 2、奇数时为 1（偶偶核时系数为 ¼）。最后几个质子与中子之间的平均相互作用，在 N = Z 附近很大。 Cakirli &amp; Casten, PRL 94, 092501 (2005)."
     - "Wigner 指标 W = δV<sub>pn</sub>(N) − ½ [δV<sub>pn</sub>(N+2) + δV<sub>pn</sub>(N−2)]：N = Z 核的额外结合（Wigner 能）表现为 N = Z 处的峰。"
     - "不确定度由 AME2020 质量误差按平方和合成（忽略相关性）；# 表示用到了外推质量。此处的理论质量表未提供不确定度，并不意味着理论预测没有误差。"
     - "模型：FRDM (1995) — Möller, Nix, Myers, Swiatecki, ADNDT 59, 185 (1995)；HFB-17 — Goriely, Chamel, Pearson, PRL 102, 152503 (2009)；HFB-D1M — Goriely, Hilaire, Girod, Péru, PRL 102, 242501 (2009)。表格取自 TALYS 1.95。r 过程路径数字化自 ApJ 815, 82 (2015)；rp 过程路径为近似。"
@@ -537,7 +537,7 @@ fi:
     - "S<sub>n</sub> = ME(Z,N−1) + ME(n) − ME(Z,N); S<sub>2n</sub>, S<sub>p</sub>, S<sub>2p</sub> vastaavasti. Tihkumisraja (drip line) on kohta, jossa separaatioenergia muuttuu negatiiviseksi: sen ylitse ydin on sitoutumaton n / 2n / p / 2p -emission suhteen. AME2020:n kanssa viiva piirretään vain siellä, missä sitoutumaton ydin tunnetaan; mallin kanssa se on mallin viimeinen sitoutunut ydin."
     - "δ<sub>2n</sub> = S<sub>2n</sub>(N) − S<sub>2n</sub>(N+2): huiput kuoren sulkeutumisissa (maagisissa luvuissa)."
     - "Δ<sub>n</sub><sup>(3)</sup> = (−1)<sup>N</sup>/2 · [ME(N+1) − 2ME(N) + ME(N−1)]: pariton–parillinen massojen porrastus, parinmuodostusaukon mitta (Δ<sub>p</sub><sup>(3)</sup> Z:n suhteen)."
-    - "δV<sub>pn</sub> (parillinen–parillinen) = ¼ [B(Z,N) − B(Z,N−2) − B(Z−2,N) + B(Z−2,N−2)], pariton A:n ja pariton–pariton -muodot Cakirlin &amp; Castenin mukaan, PRL 94, 092501 (2005): viimeisten protonien ja viimeisten neutronien keskimääräinen vuorovaikutus; suuri lähellä N = Z."
+    - "δV<sub>pn</sub> = [B(Z,N) − B(Z−d<sub>Z</sub>,N) − B(Z,N−d<sub>N</sub>) + B(Z−d<sub>Z</sub>,N−d<sub>N</sub>)] / (d<sub>Z</sub> d<sub>N</sub>), missä d<sub>Z</sub> = 2 parilliselle Z:lle ja 1 parittomalle, ja d<sub>N</sub> = 2 parilliselle N:lle ja 1 parittomalle (parillinen–parillinen: kerroin ¼). Viimeisten protonien ja neutronien keskimääräinen vuorovaikutus; suuri lähellä N = Z. Cakirli &amp; Casten, PRL 94, 092501 (2005)."
     - "Wigner-indikaattori W = δV<sub>pn</sub>(N) − ½ [δV<sub>pn</sub>(N+2) + δV<sub>pn</sub>(N−2)]: N = Z -ytimien lisäsidos (Wigner-energia) näkyy huippuna kohdassa N = Z."
     - "Epävarmuudet lasketaan neliöllisesti yhteen AME2020:n massaepävarmuuksista (korrelaatiot laiminlyödään); # merkitsee arvoja, jotka käyttävät ekstrapoloituja massoja. Teoreettisilla massoilla ei ole epävarmuutta."
     - "Mallit: FRDM (1995) — Möller, Nix, Myers, Swiatecki, ADNDT 59, 185 (1995); HFB-17 — Goriely, Chamel, Pearson, PRL 102, 152503 (2009); HFB-D1M — Goriely, Hilaire, Girod, Péru, PRL 102, 242501 (2009). Taulukot TALYS 1.95:n mukana jaettuina. r-prosessin polku: digitoitu lähteestä ApJ 815, 82 (2015); rp-prosessin polku likimääräinen."
@@ -759,7 +759,7 @@ de:
     - "S<sub>n</sub> = ME(Z,N−1) + ME(n) − ME(Z,N); S<sub>2n</sub>, S<sub>p</sub>, S<sub>2p</sub> analog. Eine Drip-Line liegt dort, wo die Separationsenergie negativ wird: jenseits davon ist der Kern gegenüber n / 2n / p / 2p-Emission ungebunden. Mit AME2020 wird eine Linie nur dort gezeichnet, wo ein ungebundener Kern bekannt ist; mit einem Modell ist es der letzte gebundene Kern des Modells."
     - "δ<sub>2n</sub> = S<sub>2n</sub>(N) − S<sub>2n</sub>(N+2): Maxima bei Schalenabschlüssen (magische Zahlen)."
     - "Δ<sub>n</sub><sup>(3)</sup> = (−1)<sup>N</sup>/2 · [ME(N+1) − 2ME(N) + ME(N−1)]: gerade–ungerade Massenstaffelung, ein Maß für die Paarungslücke (Δ<sub>p</sub><sup>(3)</sup> in Z)."
-    - "δV<sub>pn</sub> (gerade–gerade) = ¼ [B(Z,N) − B(Z,N−2) − B(Z−2,N) + B(Z−2,N−2)], mit den Formen für ungerades A und ungerade–ungerade nach Cakirli &amp; Casten, PRL 94, 092501 (2005): mittlere Wechselwirkung der letzten Protonen mit den letzten Neutronen; groß nahe N = Z."
+    - "δV<sub>pn</sub> = [B(Z,N) − B(Z−d<sub>Z</sub>,N) − B(Z,N−d<sub>N</sub>) + B(Z−d<sub>Z</sub>,N−d<sub>N</sub>)] / (d<sub>Z</sub> d<sub>N</sub>), mit d<sub>Z</sub> = 2 für gerades und 1 für ungerades Z sowie d<sub>N</sub> = 2 für gerades und 1 für ungerades N (gerade–gerade: Faktor ¼). Mittlere Wechselwirkung der letzten Protonen mit den letzten Neutronen; groß nahe N = Z. Cakirli &amp; Casten, PRL 94, 092501 (2005)."
     - "Wigner-Indikator W = δV<sub>pn</sub>(N) − ½ [δV<sub>pn</sub>(N+2) + δV<sub>pn</sub>(N−2)]: die zusätzliche Bindung von N = Z-Kernen (Wigner-Energie) zeigt sich als Maximum bei N = Z."
     - "Unsicherheiten werden quadratisch aus den AME2020-Massenunsicherheiten addiert (Korrelationen vernachlässigt); # kennzeichnet Werte, die extrapolierte Massen verwenden. Theoretische Massen haben keine Unsicherheit."
     - "Modelle: FRDM (1995) — Möller, Nix, Myers, Swiatecki, ADNDT 59, 185 (1995); HFB-17 — Goriely, Chamel, Pearson, PRL 102, 152503 (2009); HFB-D1M — Goriely, Hilaire, Girod, Péru, PRL 102, 242501 (2009). Tabellen wie mit TALYS 1.95 verteilt. r-Prozess-Pfad: digitalisiert nach ApJ 815, 82 (2015); rp-Prozess-Pfad näherungsweise."
@@ -981,7 +981,7 @@ ja:
     - "S<sub>n</sub> = ME(Z,N−1) + ME(n) − ME(Z,N)。S<sub>2n</sub>、S<sub>p</sub>、S<sub>2p</sub> も同様です。ドリップラインは分離エネルギーが負になる境界で、その外側では原子核は n / 2n / p / 2p 放出に対して非束縛です。AME2020 では非束縛核が知られている所にだけ線を引き、モデルではモデルが与える最後の束縛核を使います。"
     - "δ<sub>2n</sub> = S<sub>2n</sub>(N) − S<sub>2n</sub>(N+2)：殻閉鎖（魔法数）でピークを示します。"
     - "Δ<sub>n</sub><sup>(3)</sup> = (−1)<sup>N</sup>/2 · [ME(N+1) − 2ME(N) + ME(N−1)]：偶奇質量の振動（ステッガリング）で、対ギャップの尺度です（陽子側は Z についての Δ<sub>p</sub><sup>(3)</sup>）。"
-    - "δV<sub>pn</sub>（偶–偶）= ¼ [B(Z,N) − B(Z,N−2) − B(Z−2,N) + B(Z−2,N−2)]。奇数 A と奇–奇の形は Cakirli &amp; Casten, PRL 94, 092501 (2005) に従います。最後の陽子と最後の中性子の平均的な相互作用で、N = Z 付近で大きくなります。"
+    - "δV<sub>pn</sub> = [B(Z,N) − B(Z−d<sub>Z</sub>,N) − B(Z,N−d<sub>N</sub>) + B(Z−d<sub>Z</sub>,N−d<sub>N</sub>)] / (d<sub>Z</sub> d<sub>N</sub>)。ここで Z が偶数なら d<sub>Z</sub> = 2、奇数なら 1、N が偶数なら d<sub>N</sub> = 2、奇数なら 1 です（偶–偶核では係数 ¼）。最後の陽子と最後の中性子の平均的な相互作用で、N = Z 付近で大きくなります。 Cakirli &amp; Casten, PRL 94, 092501 (2005)."
     - "ウィグナー指標 W = δV<sub>pn</sub>(N) − ½ [δV<sub>pn</sub>(N+2) + δV<sub>pn</sub>(N−2)]：N = Z 核の追加の結合（ウィグナーエネルギー）が N = Z でのピークとして現れます。"
     - "不確かさは AME2020 の質量の不確かさから二乗和で合成します（相関は無視）。# は外挿された質量を使う値を示します。理論質量には不確かさがありません。"
     - "モデル：FRDM (1995) — Möller, Nix, Myers, Swiatecki, ADNDT 59, 185 (1995)；HFB-17 — Goriely, Chamel, Pearson, PRL 102, 152503 (2009)；HFB-D1M — Goriely, Hilaire, Girod, Péru, PRL 102, 242501 (2009)。表は TALYS 1.95 に同梱のものです。r 過程の経路は ApJ 815, 82 (2015) からデジタイズ、rp 過程の経路は近似です。"
@@ -1205,8 +1205,7 @@ fr:
   - 'δ<sub>2n</sub> = S<sub>2n</sub>(N) − S<sub>2n</sub>(N+2) : les pics peuvent révéler une fermeture de couche.'
   - 'Δ<sub>n</sub><sup>(3)</sup> = (−1)<sup>N</sup>/2 · [ME(N+1) − 2ME(N) + ME(N−1)] : indicateur de l’alternance
     pair-impair ; analogue protonique en Z.'
-  - δV<sub>pn</sub> pair-pair = ¼ [B(Z,N) − B(Z,N−2) − B(Z−2,N) + B(Z−2,N−2)]. Les autres parités suivent Cakirli
-    et Casten, PRL 94, 092501 (2005). Cet indicateur estime une interaction moyenne, importante près de N = Z.
+  - "δV<sub>pn</sub> = [B(Z,N) − B(Z−d<sub>Z</sub>,N) − B(Z,N−d<sub>N</sub>) + B(Z−d<sub>Z</sub>,N−d<sub>N</sub>)] / (d<sub>Z</sub> d<sub>N</sub>), avec d<sub>Z</sub> = 2 pour Z pair et 1 pour Z impair, et d<sub>N</sub> = 2 pour N pair et 1 pour N impair (pair-pair : facteur ¼). Interaction moyenne des derniers protons avec les derniers neutrons ; grande près de N = Z. Cakirli &amp; Casten, PRL 94, 092501 (2005)."
   - 'W = δV<sub>pn</sub>(N) − ½ [δV<sub>pn</sub>(N+2) + δV<sub>pn</sub>(N−2)] : indicateur local de Wigner, susceptible de montrer un pic à N = Z.'
   - 'Les termes de masse communs s’annulent avant propagation ; les incertitudes restantes se combinent avec une
     approximation diagonale. # signale une contribution extrapolée. L’incertitude des modèles est inconnue.'

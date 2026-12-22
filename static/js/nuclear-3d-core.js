@@ -473,6 +473,7 @@ function compactUncertainty(d,notation='plusminus',show=true,exact=false){
  const withSigma=show&&!exact&&d.s!==null&&(d.s>0||d.sigmaEstimated);
  // Labels without a shown uncertainty stay readable: seven significant digits, not the full binary expansion.
  if(!withSigma&&!exact&&finite(d.v))d={...d,v:Number(d.v.toPrecision(7))};
+ if(withSigma)d=labelRounded(d,true); // figure text: an uncertainty to two digits, the value to the same place
  return uncertainty(d,notation,withSigma);
 }
 function delimited(headers,rows,sep=','){const enc=v=>{if(v===null||v===undefined)return '';let s=String(v);if(typeof v==='string'&&/^[\t\r\n ]*[=+\-@]/.test(s))s="'"+s;return /["\r\n,\t]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};return [headers,...rows].map(r=>r.map(enc).join(sep)).join('\r\n')+'\r\n';}
