@@ -3,7 +3,7 @@
   document.querySelectorAll('[data-daily-reading]').forEach(async root => {
     const T=JSON.parse(root.dataset.labels),lang=root.dataset.lang,select=root.querySelector('select'),next=root.querySelector('button'),content=root.querySelector('.zg-reading-content');
     try {
-      const response=await fetch(root.dataset.src);if(!response.ok)throw Error('readings');const data=await response.json(),entries=data.entries;
+      let response=await fetch(root.dataset.src);if(!response.ok){response=await fetch(root.dataset.src.replace(/[^/]+\.json$/,'en.json'));}if(!response.ok)throw Error('readings');const data=await response.json(),entries=data.entries;
       const text=(selector,value)=>root.querySelector(selector).textContent=value;
       let current=null,bag=[];
       const pool=()=>entries.filter(e=>select.value==='all'||e.original_language===select.value);
