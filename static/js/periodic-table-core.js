@@ -440,7 +440,75 @@
     return out;
   }
 
-  return {ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
+  // ---- ion contaminants for MR-TOF and Penning traps (masses: data/ame2026.json) ----
+  const U_KEV = 931494.10372, ELECTRON_U = 0.000548579909044; // CODATA 2022
+  const E_C = 1.602176634e-19, U_KG = 1.66053906892e-27;
+  // rows [Z, A, element, mass excess keV, uncertainty keV, value extrapolated, uncertainty extrapolated]
+  function nuclides(ame) {
+    return ame.rows.map(r => ({z: r[0], a: r[1], sym: r[2], mass: r[1] + r[3] / U_KEV, unc: r[4] / U_KEV, extrapolated: !!r[5]}));
+  }
+  // Mass-to-charge ratio (u per elementary charge) of an ion made from a neutral of mass `mass`, after removing q electrons costing `ieSum` eV.
+  const ionMz = (mass, q, ieSum = 0) => (mass - q * ELECTRON_U + ieSum / (U_KEV * 1000)) / q;
+  const cyclotronHz = (mz, B) => E_C * B / (2 * Math.PI * mz * U_KG);
+  // Ligand species: natural isotopes of the chosen elements (minor ones only when asked), with the element's maximum count.
+  function ligandSpecies(m, nuc, elements, minor) {
+    const byKey = new Map(nuc.map(n => [n.sym + n.a, n])), out = [];
+    for (const {sym, max} of elements) {
+      const iso = (m.bySym[sym] && m.bySym[sym].iso) || [];
+      if (!iso.length || !(max > 0)) continue;
+      const top = iso.reduce((a, b) => (b.pct > a.pct ? b : a));
+      for (const i of iso) if (i === top || (minor && i.pct >= 0.01)) {
+        const n = byKey.get(sym + i.a); if (n) out.push({sym, a: i.a, mass: n.mass, frac: i.pct / 100, main: i === top, max});
+      }
+    }
+    return out;
+  }
+  // Every combination of ligand isotopes with at most maxAtoms atoms (and each element within its own maximum).
+  function ligandSets(species, maxAtoms, limit = 40000) {
+    const out = [{parts: [], mass: 0, atoms: 0, abundance: 1}], used = {};
+    const fact = n => (n <= 1 ? 1 : n * fact(n - 1));
+    const abundance = parts => { const by = {}; let p = 1; for (const [sp, n] of parts) { (by[sp.sym] = by[sp.sym] || []).push(n); p *= Math.pow(sp.frac, n) / fact(n); } for (const list of Object.values(by)) p *= fact(list.reduce((t, n) => t + n, 0)); return p; };
+    (function walk(start, parts, mass, atoms) {
+      for (let i = start; i < species.length && out.length < limit; i++) {
+        const sp = species[i];
+        for (let n = 1; atoms + n <= maxAtoms && (used[sp.sym] || 0) + n <= sp.max && out.length < limit; n++) {
+          const next = [...parts, [sp, n]]; out.push({parts: next, mass: mass + n * sp.mass, atoms: atoms + n, abundance: abundance(next)});
+          used[sp.sym] = (used[sp.sym] || 0) + n; walk(i + 1, next, mass + n * sp.mass, atoms + n); used[sp.sym] -= n;
+        }
+      }
+    })(0, [], 0, 0);
+    return out;
+  }
+  /* Ions whose m/q lies within `ppm` of the target ion.
+     opts: {nuclides, species, maxAtoms, core: 'none'|'natural'|'all', natural: Set("Sn116"), target: {z, a, q, excitationKeV}, qMax, ppm, ionization, limit} */
+  function contaminants(opts) {
+    const {nuclides: nuc, species, maxAtoms, core, natural, target, qMax, ppm, ionization, limit = 200} = opts;
+    const tn = nuc.find(n => n.z === target.z && n.a === target.a); if (!tn) throw new RangeError('unknown target nuclide');
+    const ieSum = (sym, q) => { const s = ionization && ionization.series && ionization.series[sym]; return s ? s.slice(0, q).reduce((t, v) => t + v, 0) : 0; };
+    const targetMz = ionMz(tn.mass + (target.excitationKeV || 0) / U_KEV, target.q, ieSum(tn.sym, target.q));
+    const cores = core === 'none' ? [] : nuc.filter(n => n.z > 0 && (core === 'all' || natural.has(n.sym + n.a))).sort((a, b) => a.mass - b.mass);
+    const sets = ligandSets(species, maxAtoms), out = [], half = targetMz * ppm * 1e-6;
+    const lower = x => { let lo = 0, hi = cores.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (cores[mid].mass < x) lo = mid + 1; else hi = mid; } return lo; };
+    let total = 0;
+    const add = (c, set, q) => {
+      if (c && !set.atoms && c.z === target.z && c.a === target.a && q === target.q && !target.excitationKeV) return;
+      if (q > (c ? c.z : 0) + set.parts.reduce((t, [sp, n]) => t + n, 0) * 100) return;
+      const mz = ionMz((c ? c.mass : 0) + set.mass, q, c && !set.atoms ? ieSum(c.sym, q) : 0), d = mz - targetMz;
+      if (Math.abs(d) > half) return;
+      total++; out.push({core: c, parts: set.parts, q, mz, delta: d, ppm: d / targetMz * 1e6, resolving: d === 0 ? Infinity : targetMz / Math.abs(d), abundance: set.abundance, extrapolated: !!(c && c.extrapolated)});
+    };
+    for (let q = 1; q <= qMax; q++) {
+      const need = (targetMz + 0) * q + q * ELECTRON_U;
+      for (const set of sets) {
+        if (set.atoms) add(null, set, q);
+        if (cores.length) { const slack = half * q + 1e-3; for (let i = lower(need - set.mass - slack); i < cores.length && cores[i].mass <= need - set.mass + slack; i++) if (q <= cores[i].z) add(cores[i], set, q); }
+      }
+    }
+    out.sort((a, b) => Math.abs(a.ppm) - Math.abs(b.ppm) || a.q - b.q);
+    return {targetMz, target: tn, total, list: out.slice(0, limit)};
+  }
+
+  return {U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
     unitFor, value, formatNumber, formatValue, rampColor, textColor, originGradient, heatScale, cellStyle, legendCounts, search, trend, niceTicks,
     makeRng, createFindGame, createOriginGame, knownBy, timelineYears, compareRows, bondClass, LAYOUT, rowOffset, tableLayout, CSV_HEADER, csvRows, colourInfo, toCsv, scatter, neighbor, DATA_COLUMNS, dataRows, sortRows, subshells, orbitalFill, electronCount, countryLabel, countryText, countryCounts, CELL_EXTRAS, cellText, fitFont, CELL_TEXT, visualBox, cellLayout, legendItems, layoutChips, wrapText, csvComments};
 });

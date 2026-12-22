@@ -471,6 +471,13 @@
  }
 };
   for (const l of Object.keys(MORE_UI)) Object.assign(UI[l], MORE_UI[l]);
+  // Strings of the Contaminants tab. English and Chinese are complete; other languages fall back to English except the tab name.
+  const CONT_UI = {
+    en: {tab_contam: 'Contaminants', c_intro: 'Which molecular or charge-state ions sit near your ion of interest in an MR-TOF or a Penning trap? Choose the target, the elements that may be present, and your instrument settings.', c_target: 'Target element', c_a: 'Mass number A', c_q: 'Charge state q', c_exc: 'Isomer energy (keV)', c_elements: 'Elements that can form molecules (largest number of atoms of each)', c_presets: 'Presets', c_p_gas: 'Residual gas', c_p_ox: 'Oxides / hydroxides', c_p_hal: 'Halides', c_p_buf: 'Buffer gas', c_p_hc: 'Hydrocarbons', c_atoms: 'Most atoms attached', c_minor: 'Include minor isotopes (e.g. D, ¹³C, ¹⁸O)', c_core: 'Core nuclide the atoms attach to', c_core_none: 'None (molecules of the chosen elements only)', c_core_nat: 'Naturally occurring isotopes', c_core_all: 'Any AME2026 nuclide (beam and reaction products)', c_qmax: 'Contaminant charge up to', c_ppm: 'Search window ± (ppm of target m/q)', c_rmr: 'MR-TOF mass resolving power', c_b: 'Penning trap field B (T)', c_t: 'Excitation time (ms)', c_run: 'Find contaminants', c_busy: 'Calculating…', c_none: 'No ion of this kind lies inside the window.', c_found: '{n} ions inside the window; the {s} closest are listed.', c_tline: 'Target: m/q = {mz} u · cyclotron frequency {nu} · MR-TOF FWHM {f1} ppm · Penning FWHM {f2} ppm', c_ion: 'Ion', c_mz: 'm/q (u)', c_dppm: 'Δ (ppm)', c_dnu: 'Δν (Hz)', c_need: 'R needed', c_mr: 'MR-TOF', c_pt: 'Penning', c_ab: 'Isotope fraction', c_yes: 'separated', c_no: 'overlaps', c_ex: 'mass extrapolated', c_plot: 'Simulated peaks (equal heights; real yields differ)', c_plot_mr: 'Peaks as seen by MR-TOF', c_plot_pt: 'Peaks as seen by the Penning trap', c_how: 'How this is calculated', c_how_text: 'Ion m/q = (sum of atomic masses − q electron masses) / q, with atomic masses from AME2026 mass excesses. Ionization energies are included for bare atomic ions; molecular binding energies (a few eV) are neglected. MR-TOF: peaks count as separated when R needed ≤ your resolving power (one FWHM apart). Penning: ν = qeB/(2πm) and FWHM ≈ 0.8 / excitation time (single quadrupole pulse). The list shows which ions are possible by mass, not which are produced: formation depends on chemistry, the ion source and the gas purity.', c_src: 'Data sources and further reading', c_cite: 'Please cite the mass evaluation and the data you use.'},
+    zh: {tab_contam: '污染离子', c_intro: '在 MR-TOF 或彭宁阱中，哪些分子离子或其他电荷态会靠近目标离子？请选择目标、可能存在的元素以及仪器参数。', c_target: '目标元素', c_a: '质量数 A', c_q: '电荷态 q', c_exc: '同核异能态能量 (keV)', c_elements: '可形成分子的元素（每种元素的最多原子数）', c_presets: '预设', c_p_gas: '残余气体', c_p_ox: '氧化物/氢氧化物', c_p_hal: '卤化物', c_p_buf: '缓冲气体', c_p_hc: '碳氢化合物', c_atoms: '最多附加原子数', c_minor: '包含低丰度同位素（如 D、¹³C、¹⁸O）', c_core: '被附加的核素', c_core_none: '无（仅所选元素组成的分子）', c_core_nat: '天然同位素', c_core_all: 'AME2026 任意核素（束流与反应产物）', c_qmax: '污染离子最高电荷', c_ppm: '搜索窗口 ±（目标 m/q 的 ppm）', c_rmr: 'MR-TOF 质量分辨本领', c_b: '彭宁阱磁场 B (T)', c_t: '激发时间 (ms)', c_run: '查找污染离子', c_busy: '计算中…', c_none: '窗口内没有这类离子。', c_found: '窗口内有 {n} 种离子；列出最接近的 {s} 种。', c_tline: '目标：m/q = {mz} u · 回旋频率 {nu} · MR-TOF 半高宽 {f1} ppm · 彭宁阱半高宽 {f2} ppm', c_ion: '离子', c_mz: 'm/q (u)', c_dppm: 'Δ (ppm)', c_dnu: 'Δν (Hz)', c_need: '所需 R', c_mr: 'MR-TOF', c_pt: '彭宁阱', c_ab: '同位素丰度占比', c_yes: '可分辨', c_no: '重叠', c_ex: '质量为外推值', c_plot: '模拟峰形（高度相同；实际产额不同）', c_plot_mr: 'MR-TOF 中的峰', c_plot_pt: '彭宁阱中的峰', c_how: '计算方法', c_how_text: '离子 m/q =（原子质量之和 − q 个电子质量）/ q，原子质量取自 AME2026 质量过剩。裸原子离子计入电离能；忽略分子结合能（几 eV）。MR-TOF：当所需 R ≤ 仪器分辨本领（相隔一个半高宽）视为可分辨。彭宁阱：ν = qeB/(2πm)，半高宽 ≈ 0.8 / 激发时间（单个四极脉冲）。列表给出的是按质量可能出现的离子，并不表示一定产生：是否形成取决于化学性质、离子源和气体纯度。', c_src: '数据来源与延伸阅读', c_cite: '请引用所使用的质量评估与数据。'},
+    fi: {tab_contam: 'Epäpuhtaudet'}, de: {tab_contam: 'Verunreinigungen'}, ja: {tab_contam: '汚染イオン'}, fr: {tab_contam: 'Contaminants'}
+  };
+  for (const l of Object.keys(CONT_UI)) Object.assign(UI[l], CONT_UI[l]);
   const NS = 'http://www.w3.org/2000/svg';
   function h(tag, attrs = {}, ...kids) {
     const el = tag.startsWith('svg:') ? document.createElementNS(NS, tag.slice(4)) : document.createElement(tag);
@@ -500,7 +507,7 @@
     const nameLang = () => S.lang;
     const fullNamesLabel = () => t('fullnames')+' · '+[1,26].map(z=>name(m.elements.find(e=>e.z===z))).join(' / ');
     const cellName = e => P.displayName(e, nameLang());
-    const TABS = ['table', 'origins', 'game', 'defs', 'iso', 'ions', 'bond', 'trend', 'trendz', 'data', 'sources'];
+    const TABS = ['table', 'origins', 'game', 'defs', 'iso', 'ions', 'bond', 'contam', 'trend', 'trendz', 'data', 'sources'];
     const numProps = P.NUMERIC;
 
     // ---- shared pieces -----------------------------------------------------------------------
@@ -551,6 +558,14 @@
     .pt-root .pt-ion-canvas{display:block;max-width:none;touch-action:manipulation;cursor:crosshair}
     .pt-root .pt-ion-key{position:relative;max-width:420px;margin:.4rem 0 1.5rem}.pt-root .pt-ion-ramp{display:block;height:10px;border-radius:5px}
     .pt-root .pt-ion-ticks{position:relative;display:block;height:1rem;font-size:11px}.pt-root .pt-ion-ticks>span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+    .pt-root .pt-els{border:1px solid var(--zg-line,#cbd5e1);border-radius:.6rem;margin:.5rem 0;min-width:0}
+    .pt-root .pt-els-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5rem,1fr));gap:.35rem}
+    .pt-root .pt-el{display:flex;align-items:center;justify-content:space-between;gap:.3rem;font-weight:650}
+    .pt-root .pt-el input{width:3.4rem;min-height:36px;font-size:16px}
+    .pt-root .pt-contam .pt-field input[type=number]{width:8rem;max-width:100%;min-height:36px;font-size:16px}
+    .pt-root .pt-contam .pt-field select{max-width:100%}
+    .pt-root .pt-run{margin:.4rem 0;min-height:44px}.pt-root .pt-ok{color:#1b7f3b;white-space:nowrap}.pt-root .pt-bad{color:#c0392b;white-space:nowrap}
+    .pt-root .pt-contam .pt-data-scroll{overflow:auto;max-height:30rem}.pt-root .pt-contam table td,.pt-root .pt-contam table th{white-space:nowrap;padding-inline:.4rem}
     .pt-root .pt-formulas{list-style:none;padding:0;margin:0}.pt-root .pt-formulas li{padding:.2rem 0}.pt-root .pt-formula{font-size:1.25rem;font-weight:650}
     .pt-root .pt-bond-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0}
     @media(max-width:760px){.pt-dialog{margin:auto 0 0;width:100vw;max-width:100vw;max-height:88vh;border-radius:1rem 1rem 0 0}.pt-dialog .pt-fold>summary,.pt-dialog .zg-btn{min-height:44px}}
@@ -1156,6 +1171,92 @@
           h('p', {class: 'zg-small zg-muted'}, t('bond_hint')), h('p', {class: 'zg-small zg-muted'}, t('bond_caveat')));
       }
       draw(); fill(host, h('p', {class: 'zg-muted'}, t('bond_intro')), ctrl, out); return host;
+    };
+
+    // ---- Contaminants tab: molecular and charge-state ions near a target in MR-TOF / Penning traps -------------
+    let AME = null, amePromise = null;
+    const loadAme = () => amePromise || (amePromise = fetch(root.dataset.src.split('?')[0].replace(/periodic-table\.json$/, 'ame2026.json'))
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { AME = P.nuclides(d); return AME; }).catch(err => { amePromise = null; throw err; }));
+    const ELEM_CHOICES = ['H', 'He', 'C', 'N', 'O', 'F', 'Ne', 'Si', 'S', 'Cl', 'Ar', 'Br', 'Kr', 'Xe'];
+    const PRESETS = {c_p_gas: {H: 2, C: 2, N: 2, O: 2}, c_p_ox: {H: 2, O: 3}, c_p_hal: {H: 1, O: 1, F: 3, Cl: 1}, c_p_buf: {He: 2, Ne: 1, Ar: 1}, c_p_hc: {H: 8, C: 4}};
+    S.cont = {z: 55, a: 133, q: 1, exc: 0, els: {...PRESETS.c_p_gas}, atoms: 4, minor: false, core: 'natural', qmax: 2, ppm: 1000, rmr: 100000, b: 7, t: 100, view: 'mr', result: null};
+    const SOURCES = [
+      ['AME2026 (I): input data and adjustment, Chinese Phys. C 50, 120002 (2026)', 'https://doi.org/10.1088/1674-1137/aebcec'],
+      ['AME2026 (II): tables and references, Chinese Phys. C 50, 120003 (2026)', 'https://doi.org/10.1088/1674-1137/aebceb'],
+      ['AMDC mass tables (IMP, Lanzhou)', 'https://amdc.impcas.ac.cn/'],
+      ['CODATA 2022 fundamental constants (NIST)', 'https://physics.nist.gov/cuu/Constants/'],
+      ['NIST Atomic Spectra Database: ionization energies', 'https://physics.nist.gov/asd'],
+      ['NIST Chemistry WebBook: molecular and ion thermochemistry', 'https://webbook.nist.gov/chemistry/'],
+      ['K. Blaum, High-accuracy mass spectrometry with stored ions, Phys. Rep. 425, 1 (2006)', 'https://doi.org/10.1016/j.physrep.2005.10.011'],
+      ['L. S. Brown and G. Gabrielse, Geonium theory, Rev. Mod. Phys. 58, 233 (1986)', 'https://doi.org/10.1103/RevModPhys.58.233'],
+      ['M. König et al., Quadrupole excitation of stored ion motion at the true cyclotron frequency, Int. J. Mass Spectrom. Ion Processes 142, 95 (1995)', 'https://doi.org/10.1016/0168-1176(95)04146-C'],
+      ['T. Eronen et al., JYFLTRAP: a Penning trap for precision mass spectroscopy and isobaric purification, Eur. Phys. J. A 48, 46 (2012)', 'https://doi.org/10.1140/epja/i2012-12046-1'],
+      ['R. N. Wolf et al., ISOLTRAP’s multi-reflection time-of-flight mass separator/spectrometer, Int. J. Mass Spectrom. 349–350, 123 (2013)', 'https://doi.org/10.1016/j.ijms.2013.03.020'],
+      ['W. R. Plaß, T. Dickel and C. Scheidenberger, Multiple-reflection time-of-flight mass spectrometry, Int. J. Mass Spectrom. 349–350, 134 (2013)', 'https://doi.org/10.1016/j.ijms.2013.06.005']];
+    const supNum = n => String(n).replace(/\d/g, d => SUP[d]);
+    const ionText = c => (c.core ? supNum(c.core.a) + c.core.sym : '') + c.parts.map(([sp, n]) => (sp.main ? '' : supNum(sp.a)) + sp.sym + (n > 1 ? String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]) : '')).join('') + chg(c.q);
+    const fmtNum = (v, d) => (Number.isFinite(v) ? P.formatNumber(v, S.lang, d) : '∞');
+    function peakPlot(res, C, resolving) { // Gaussians of width target m/q / R, centred on each ion, in ppm from the target
+      const fwhm = 1e6 / resolving, near = res.list.slice(0, 12), span = Math.min(C.ppm, Math.max(3 * fwhm, ...near.slice(0, 4).map(c => Math.abs(c.ppm) * 1.3)));
+      const W = 640, H = 240, L = 14, R = 14, T = 26, B = 40, X = v => L + (v + span) / (2 * span) * (W - L - R), sig = fwhm / 2.3548;
+      const curve = c0 => { let d = ''; for (let i = 0; i <= 600; i++) { const x = -span + 2 * span * i / 600, y = Math.exp(-((x - c0) ** 2) / (2 * sig * sig)); d += (i ? 'L' : 'M') + X(x).toFixed(1) + ' ' + (H - B - y * (H - T - B)).toFixed(1); } return d; };
+      const kids = [h('svg:rect', {x: 0, y: 0, width: W, height: H, fill: 'var(--zg-card,#fff)'})];
+      for (const v of niceTicksLin(-span, span)) kids.push(h('svg:line', {x1: X(v), x2: X(v), y1: H - B, y2: H - B + 4, stroke: 'currentColor'}), h('svg:text', {x: X(v), y: H - B + 16, 'text-anchor': 'middle', 'font-size': 11, fill: 'currentColor'}, fmtNum(v, 3)));
+      const labelled = []; // label at most four peaks, only where the text has room
+      near.filter(c => Math.abs(c.ppm) <= span).forEach(c => { const room = labelled.length < 4 && labelled.every(x => Math.abs(X(c.ppm) - x) > 74); if (room) labelled.push(X(c.ppm)); kids.push(h('svg:path', {d: curve(c.ppm), fill: 'none', stroke: '#c0392b', 'stroke-width': 1.2, opacity: 0.75}, h('svg:title', {}, ionText(c))),
+        room ? h('svg:text', {x: X(c.ppm), y: T - 8, 'text-anchor': 'middle', 'font-size': 11, fill: '#c0392b'}, ionText(c)) : null); });
+      kids.push(h('svg:path', {d: curve(0), fill: 'rgba(36,87,165,.18)', stroke: '#2457a5', 'stroke-width': 2}, h('svg:title', {}, t('c_target'))),
+        h('svg:line', {x1: L, x2: W - R, y1: H - B, y2: H - B, stroke: 'currentColor'}), h('svg:text', {x: W / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 12, fill: 'currentColor'}, 'Δ(m/q) (ppm)'));
+      return h('svg:svg', {viewBox: `0 0 ${W} ${H}`, class: 'pt-ion-svg', role: 'img', 'aria-label': t('c_plot'), xmlns: NSURI}, ...kids);
+    }
+    tabs.contam = () => {
+      const host = h('div', {class: 'pt-contam'}), C = S.cont, form = h('div'), out = h('div', {'aria-live': 'polite'});
+      const num = (label, key, attrs = {}) => h('label', {class: 'pt-field'}, label, h('input', {type: 'number', value: C[key], ...attrs, onchange: ev => { const v = Number(ev.target.value), lo = attrs.min === undefined ? -Infinity : Number(attrs.min), hi = attrs.max === undefined ? Infinity : Number(attrs.max); if (ev.target.value !== '' && Number.isFinite(v)) C[key] = Math.min(hi, Math.max(lo, v)); ev.target.value = C[key]; if (C.result) draw(); }}));
+      function drawForm() {
+        const e = m.byZ[C.z], masses = AME.filter(n => n.z === C.z);
+        if (!masses.some(n => n.a === C.a)) C.a = masses.length ? masses.reduce((b, n) => (n.mass - n.a < b.mass - b.a ? n : b)).a : 0;
+        C.q = Math.min(C.q, C.z);
+        fill(form, h('div', {class: 'pt-bar-row'}, select(t('c_target'), C.z, m.elements.filter(x => AME.some(n => n.z === x.z)).map(x => [x.z, `${x.z} · ${x.sym} · ${name(x)}`]), v => { C.z = Number(v); C.a = 0; C.result = null; drawForm(); draw(); }),
+            select(t('c_a'), C.a, masses.map(n => [n.a, `${n.a}${e.sym}${n.extrapolated ? ' #' : ''}`]), v => { C.a = Number(v); }), num(t('c_q'), 'q', {min: 1, max: C.z, step: 1}), num(t('c_exc'), 'exc', {min: 0, step: 'any'})),
+          h('fieldset', {class: 'pt-els'}, h('legend', {}, t('c_elements')),
+            h('div', {class: 'pt-bond-chips'}, h('span', {class: 'zg-small zg-muted'}, t('c_presets') + ':'), Object.keys(PRESETS).map(k => h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { C.els = {...PRESETS[k]}; C.atoms = k === 'c_p_hc' ? 8 : 4; drawForm(); }}, t(k)))),
+            h('div', {class: 'pt-els-grid'}, ELEM_CHOICES.map(sym => h('label', {class: 'pt-el'}, sym, h('input', {type: 'number', min: 0, max: 8, step: 1, value: C.els[sym] || 0, 'aria-label': sym, onchange: ev => { C.els[sym] = Math.max(0, Math.min(8, Math.round(Number(ev.target.value) || 0))); ev.target.value = C.els[sym]; }}))))),
+          h('div', {class: 'pt-bar-row'}, num(t('c_atoms'), 'atoms', {min: 0, max: 8, step: 1}), check(t('c_minor'), C.minor, v => { C.minor = v; }),
+            select(t('c_core'), C.core, [['none', t('c_core_none')], ['natural', t('c_core_nat')], ['all', t('c_core_all')]], v => { C.core = v; }), num(t('c_qmax'), 'qmax', {min: 1, max: 5, step: 1}), num(t('c_ppm'), 'ppm', {min: 1, max: 20000, step: 'any'})),
+          h('div', {class: 'pt-bar-row'}, num(t('c_rmr'), 'rmr', {min: 100, step: 'any'}), num(t('c_b'), 'b', {min: 0.1, max: 30, step: 'any'}), num(t('c_t'), 't', {min: 0.1, max: 100000, step: 'any'})),
+          h('button', {type: 'button', class: 'zg-btn pt-run', onclick: run}, t('c_run')));
+      }
+      function run() {
+        fill(out, h('p', {role: 'status'}, t('c_busy')));
+        setTimeout(() => {
+          try {
+            const species = P.ligandSpecies(m, AME, Object.entries(C.els).map(([sym, max]) => ({sym, max})), C.minor);
+            const natural = new Set(m.elements.flatMap(x => (x.iso || []).map(i => x.sym + i.a)));
+            C.result = P.contaminants({nuclides: AME, species, maxAtoms: C.atoms, core: C.core, natural, target: {z: C.z, a: C.a, q: C.q, excitationKeV: C.exc}, qMax: C.qmax, ppm: C.ppm, ionization: ION, limit: 200});
+            draw();
+          } catch (err) { fill(out, h('p', {role: 'alert'}, err.message)); }
+        }, 20);
+      }
+      function draw() {
+        const res = C.result; if (!res) { fill(out); return; }
+        const nu = P.cyclotronHz(res.targetMz, C.b), rPt = nu * (C.t / 1000) / 0.8, mrOk = c => c.resolving <= C.rmr, ptOk = c => c.resolving <= rPt;
+        const dnu = c => P.cyclotronHz(c.mz, C.b) - nu, flag = ok => h('span', {class: ok ? 'pt-ok' : 'pt-bad'}, ok ? '✓ ' + t('c_yes') : '✗ ' + t('c_no'));
+        const rows = res.list.map(c => h('tr', {}, h('th', {}, ionText(c), c.extrapolated ? h('span', {class: 'zg-muted', title: t('c_ex')}, ' #') : null), h('td', {}, c.q), h('td', {}, c.mz.toFixed(7)), h('td', {}, fmtNum(c.ppm, 4)),
+          h('td', {}, fmtNum(c.resolving, 3)), h('td', {}, flag(mrOk(c))), h('td', {}, fmtNum(dnu(c), 4)), h('td', {}, flag(ptOk(c))), h('td', {}, c.parts.length ? fmtNum(c.abundance * 100, 3) + ' %' : '—')));
+        const csv = [['ion', 'charge', 'm_over_q_u', 'delta_ppm', 'resolving_power_needed', 'mrtof_separated', 'delta_nu_Hz', 'penning_separated', 'ligand_isotope_fraction', 'mass_extrapolated'],
+          ...res.list.map(c => [ionText(c), c.q, c.mz, c.ppm, Number.isFinite(c.resolving) ? c.resolving : '', mrOk(c), dnu(c), ptOk(c), c.abundance, c.extrapolated])];
+        fill(out, h('p', {}, h('strong', {}, t('c_tline', {mz: res.targetMz.toFixed(7), nu: nu >= 1e6 ? fmtNum(nu / 1e6, 7) + ' MHz' : fmtNum(nu / 1e3, 6) + ' kHz', f1: fmtNum(1e6 / C.rmr, 3), f2: fmtNum(1e6 / rPt, 3)}))),
+          res.list.length ? [h('p', {class: 'zg-small zg-muted'}, t('c_found', {n: res.total, s: res.list.length})),
+            h('h3', {}, t('c_plot')), select(t('ions_mode'), C.view, [['mr', t('c_plot_mr')], ['pt', t('c_plot_pt')]], v => { C.view = v; draw(); }), peakPlot(res, C, C.view === 'mr' ? C.rmr : rPt),
+            h('div', {class: 'pt-data-scroll'}, h('table', {class: 'pt-table pt-data'}, h('thead', {}, h('tr', {}, ['c_ion', null, 'c_mz', 'c_dppm', 'c_need', 'c_mr', 'c_dnu', 'c_pt', 'c_ab'].map(k => h('th', {}, k ? t(k) : 'q')))), h('tbody', {}, rows))),
+            h('div', {class: 'pt-bar-row'}, dlBtn('CSV', 'CSV', () => csvDownload(csv, `contaminants-${C.a}${m.byZ[C.z].sym}-${C.q}plus`)))] : h('p', {}, t('c_none')));
+      }
+      const foot = h('div', {}, h('details', {class: 'pt-fold'}, h('summary', {}, '💡 ' + t('c_how')), h('p', {class: 'zg-small'}, t('c_how_text'))),
+        h('details', {class: 'pt-fold'}, h('summary', {}, '📚 ' + t('c_src')), h('p', {class: 'zg-small'}, t('c_cite')), h('ul', {class: 'zg-small'}, SOURCES.map(([text, url]) => h('li', {}, h('a', {href: url, target: '_blank', rel: 'noopener'}, text))))));
+      fill(host, h('p', {class: 'zg-muted'}, t('c_intro')), form, out, foot);
+      fill(form, h('p', {role: 'status'}, t('loading')));
+      loadAme().then(() => { drawForm(); if (C.result) draw(); else run(); }).catch(() => fill(form, h('p', {role: 'alert'}, t('ion_missing').replace(/.*/, 'AME2026 data could not be loaded.'))));
+      return host;
     };
 
     // ---- shell -------------------------------------------------------------------------------

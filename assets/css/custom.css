@@ -646,3 +646,6 @@ html.dark .zg-cal-pop{background:#1c1c24;color:#e8e8ef}
 
 /* CoN_PT phone tab: the shorter label replaces the long one (an earlier rule kept the long label visible and showed both) */
 @media(max-width:480px){.conpt-shell #conpt-tabs>#conpt-tab-periodic[data-short]{font-size:0!important}.conpt-shell #conpt-tabs>#conpt-tab-periodic[data-short]::after{content:attr(data-short);font-size:.89rem}}
+
+/* Isotope-jump periodic table on phones: cells scroll sideways instead of overlapping each other */
+@media(max-width:640px){.nc-ptable{grid-template-columns:repeat(18,minmax(44px,1fr))!important;overflow-x:auto;padding-bottom:.4rem}.nc-ptable button:hover{transform:none;box-shadow:none}}
