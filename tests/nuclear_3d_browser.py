@@ -1230,6 +1230,9 @@ with sync_playwright() as pw:
             loc("workspaceMode").select_option("studio3d");loc("multi").uncheck();loc("composite").uncheck();loc("mode").select_option("scatter");loc("plane").select_option("3d")
             for k,name in [("x","N"),("y","Z"),("z","value [MeV]")]:loc(k).select_option(axis_key(k,name))
             ready(page,4,source="local",mode="scatter")
+            # Settings cards are grouped in folders; open them as a user would before using their controls.
+            assert studio.locator("details[data-studio-folder=filters]").count()==1
+            studio.locator("details.ns-folder").evaluate_all("a=>a.forEach(d=>d.open=true)")
             filters=studio.locator("[data-studio-learning=filters]")
             filters.locator("[data-studio-example-menu=filters]").select_option("p5both")
             old=revision(studio);action("learn-apply-filters").click();ready(page,2,source="local",after=old)

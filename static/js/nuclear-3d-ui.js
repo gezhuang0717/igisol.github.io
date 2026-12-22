@@ -1673,7 +1673,7 @@ button('clear-my-data',t(58),reset,()=>{api.reset('import');if(values()==='mine'
    ['layout',WL('📐 Layout and shared data','📐 布局与共享数据','📐 Asettelu ja yhteiset tiedot','📐 Layout und gemeinsame Daten','📐 レイアウトと共有データ','📐 Disposition et données communes'),false,(c,n)=>n<2],
    ['ranges',WL('🎚️ Ranges and weights','🎚️ 范围与权重','🎚️ Rajat ja painot','🎚️ Bereiche und Gewichte','🎚️ 範囲と重み','🎚️ Plages et poids'),true,(c,n)=>n>=2&&!c.classList.contains('ns-magic-quick')&&!c.classList.contains('ns-record-filters')],
    ['filters',WL('🔬 Scientific data filters','🔬 科学数据筛选','🔬 Tieteelliset suodattimet','🔬 Wissenschaftliche Filter','🔬 科学データフィルター','🔬 Filtres scientifiques'),false,c=>c.classList.contains('ns-record-filters')],
-   ['magic',WL('✨ Magic-number guides','✨ 幻数参考线','✨ Maagiset luvut','✨ Magische Zahlen','✨ 魔法数ガイド','✨ Nombres magiques'),false,c=>c.classList.contains('ns-magic-quick')]]){
+   ['magic',WL('✨ Magic-number guides','✨ 幻数参考线','✨ Maagiset luvut','✨ Magische Zahlen','✨ 魔法数ガイド','✨ Nombres magiques'),true,c=>c.classList.contains('ns-magic-quick')]]){
    const mine=cards.filter((c,n)=>c.parentElement===quick&&match(c,n));if(!mine.length)continue;
    const folder=mk('details',{class:'ns-folder','data-studio-folder':id});folder.open=open;folder.append(mk('summary',{text:label}));mine[0].before(folder);folder.append(...mine);
   }

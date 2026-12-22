@@ -502,6 +502,13 @@ with sync_playwright() as pw:
             assert pt.locator(".pt-grid .pt-cell").count()==118, ("table count",pt.locator(".pt-grid .pt-cell").count())
             pt.locator('.pt-cell[data-sym="Fe"]').click()
             assert "sel" in (pt.locator('.pt-grid .pt-cell[data-sym="Fe"]').first.get_attribute("class") or ""), "Fe not selected"
+            # On a phone the details open as a popup by default; check it, then close it before using the tabs.
+            dialog=page.locator("dialog.pt-dialog[open]")
+            if width<600:
+                dialog.wait_for(timeout=10000)
+                page.keyboard.press("Escape")
+                dialog.wait_for(state="detached",timeout=10000) if dialog.count() else None
+                assert dialog.count()==0,"element popup did not close"
             pt.get_by_role("tab",name="Origins",exact=True).click()
             assert pt.locator(".pt-grid .pt-cell").count()>=118, ("Origins count",pt.locator(".pt-grid .pt-cell").count())
             page.screenshot(path=str(out/("periodic-"+str(width)+".png")))
