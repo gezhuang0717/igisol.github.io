@@ -643,3 +643,6 @@ html.dark .zg-cal-pop{background:#1c1c24;color:#e8e8ef}
  .pt-root .pt-field:has(select){display:grid;grid-template-columns:minmax(0,1fr)}
  .pt-root input.pt-search{font-size:16px;padding-inline:.6rem}
 }
+
+/* CoN_PT phone tab: the shorter label replaces the long one (an earlier rule kept the long label visible and showed both) */
+@media(max-width:480px){.conpt-shell #conpt-tabs>#conpt-tab-periodic[data-short]{font-size:0!important}.conpt-shell #conpt-tabs>#conpt-tab-periodic[data-short]::after{content:attr(data-short);font-size:.89rem}}

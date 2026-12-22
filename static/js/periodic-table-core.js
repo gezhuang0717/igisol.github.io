@@ -410,7 +410,37 @@
   }
   const electronCount = (m, sym) => subshells(m, sym).reduce((t, x) => t + x.e, 0);
 
-  return {seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
+  // ---- ionization energies of highly charged ions (data/ionization-energies.json: ion.series[sym][k-1] = energy to remove the k-th electron, eV) ----
+  const ionSeries = (ion, sym) => (ion && ion.series && ion.series[sym]) || null;
+  const ionTotal = series => (series ? series.reduce((t, v) => t + v, 0) : null);
+  // Charge states grouped by the principal shell the removed electron came from, outermost shell first: [{n, from, to}] (k = from..to).
+  function ionGroups(m, sym) {
+    const byN = {}; subshells(m, sym).forEach(x => { byN[x.n] = (byN[x.n] || 0) + x.e; });
+    const z = m.bySym[sym].z; let k = 0;
+    const groups = Object.keys(byN).map(Number).sort((a, b) => b - a).map(n => { const g = {n, from: k + 1, to: k + byN[n]}; k += byN[n]; return g; });
+    return k === z ? groups : [{n: 0, from: 1, to: z}];
+  }
+  // Isoelectronic sequence: energy to remove one more electron from the ion that keeps `electrons` electrons, for every element that has it.
+  function isoelectronic(ion, m, electrons) {
+    const out = [];
+    for (const e of m.elements) { const s = ionSeries(ion, e.sym); if (s && e.z >= electrons) out.push({z: e.z, sym: e.sym, charge: e.z - electrons, ev: s[e.z - electrons]}); }
+    return out;
+  }
+  const parseOx = e => (String(e.ox || '').match(/[+-]\d+/g) || []).map(Number);
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  // Charge-balanced formulas of two elements from their listed oxidation states (a rule of thumb, not a proof that the compound exists).
+  function formulas(m, symA, symB) {
+    const A = m.bySym[symA], B = m.bySym[symB];
+    if (symA === symB) { const neg = parseOx(A).some(v => v < 0); return neg || A.state === 'Gas' ? [{a: symA, na: 2, b: null, nb: 0, qa: 0, qb: 0, kind: 'molecule'}] : []; }
+    let cat = A, an = B;
+    const chiA = A.chi === null ? Infinity : A.chi, chiB = B.chi === null ? Infinity : B.chi;
+    if (chiA > chiB) { cat = B; an = A; }
+    const pos = parseOx(cat).filter(v => v > 0), neg = parseOx(an).filter(v => v < 0).map(Math.abs), out = [];
+    for (const c of pos) for (const a of neg) { const g = gcd(c, a); out.push({a: cat.sym, na: a / g, b: an.sym, nb: c / g, qa: c, qb: -a, kind: 'ionic'}); }
+    return out;
+  }
+
+  return {ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
     unitFor, value, formatNumber, formatValue, rampColor, textColor, originGradient, heatScale, cellStyle, legendCounts, search, trend, niceTicks,
     makeRng, createFindGame, createOriginGame, knownBy, timelineYears, compareRows, bondClass, LAYOUT, rowOffset, tableLayout, CSV_HEADER, csvRows, colourInfo, toCsv, scatter, neighbor, DATA_COLUMNS, dataRows, sortRows, subshells, orbitalFill, electronCount, countryLabel, countryText, countryCounts, CELL_EXTRAS, cellText, fitFont, CELL_TEXT, visualBox, cellLayout, legendItems, layoutChips, wrapText, csvComments};
 });

@@ -203,6 +203,274 @@
     return hanPaths[name] ? h('svg:svg',{viewBox:'0 0 1000 1000',width:'1em',height:'1em',style:{display:'block',width:'1em',height:'1em',maxWidth:'none',pointerEvents:'none'},'aria-hidden':'true'},
       h('svg:title',{},name),h('svg:path',{fill:'currentColor',d:hanPaths[name]})) : name;
   }
+  // Strings of the Ions and Bonding tabs and of the phone popup option.
+  const MORE_UI = {
+ "en": {
+  "tab_ions": "Ions",
+  "tab_bond": "Bonding",
+  "loading": "Loading…",
+  "ion_title": "Successive ionization energies ({n} charge states)",
+  "ion_note": "Folders group the states by the shell the electron comes from. Energy to strip every electron: {total}.",
+  "ion_shell": "Shell n = {n} · states {a}–{b}",
+  "ion_all": "States {a}–{b}",
+  "ion_missing": "Ionization-energy data could not be loaded.",
+  "ion_nodata": "No data for this selection.",
+  "ion_prev": "Previous",
+  "ion_next": "Next",
+  "ion_element": "Element",
+  "ion_like": "like",
+  "ion_source": "Energy to remove the k-th electron from the ground state of the (k−1)+ ion. Data: NIST ASD / CRC Handbook values via the mendeleev package; heavy highly charged states are partly calculated. Z > 103 is not tabulated.",
+  "ions_intro": "Highly charged ions: the energy needed to remove each successive electron. Thousands of states are shown as a colour matrix, a plot, or folded lists.",
+  "ions_mode": "View",
+  "ions_m_matrix": "Matrix: element × charge state",
+  "ions_m_element": "One element",
+  "ions_m_iso": "Isoelectronic sequence",
+  "ions_hint": "Colour = energy to remove the k-th electron (log scale). Click a cell for details in a popup.",
+  "ions_hint_el": "Dashed lines mark shell closures. Click a point for details in a popup.",
+  "ions_hint_iso": "Same number of electrons, rising Z. Click a point for details in a popup.",
+  "ions_electrons": "Electrons left in the ion",
+  "ions_idle": "Move over or tap the matrix.",
+  "ions_x": "Electron removed (k)",
+  "ions_y": "Energy (eV)",
+  "ions_xz": "Atomic number Z",
+  "auto_details": "Show details in a popup when I tap an element",
+  "bond_intro": "Pick two elements: electronegativity difference gives the bond type and the listed oxidation states give charge-balanced formulas.",
+  "bond_a": "Element A",
+  "bond_b": "Element B",
+  "bond_formulas": "Charge-balanced formulas",
+  "bond_none": "No charge-balanced formula from the listed oxidation states (two metals form alloys instead).",
+  "bond_caveat": "A rule of thumb from electronegativity and listed oxidation states; it does not prove that a compound exists or is stable.",
+  "bond_nonpolar": "Nonpolar covalent",
+  "bond_polar": "Polar covalent",
+  "bond_ionic": "Mostly ionic",
+  "ionic_char": "Ionic character (Pauling estimate)",
+  "bond_nochi": "No electronegativity value for one of these elements.",
+  "bond_molecule": "molecule {a}₂",
+  "bond_props": "Property comparison",
+  "more_n": "{n} more"
+ },
+ "zh": {
+  "tab_ions": "离子",
+  "tab_bond": "成键",
+  "loading": "加载中…",
+  "ion_title": "逐级电离能（{n} 个电荷态）",
+  "ion_note": "折叠组按电子所在壳层分组。剥去全部电子所需能量：{total}。",
+  "ion_shell": "壳层 n = {n} · 第 {a}–{b} 级",
+  "ion_all": "第 {a}–{b} 级",
+  "ion_missing": "无法加载电离能数据。",
+  "ion_nodata": "所选内容没有数据。",
+  "ion_prev": "上一级",
+  "ion_next": "下一级",
+  "ion_element": "元素",
+  "ion_like": "类",
+  "ion_source": "从 (k−1)+ 离子基态移去第 k 个电子所需能量。数据：NIST ASD / CRC 手册（经 mendeleev 软件包）；重元素高电荷态部分为计算值。不含 Z > 103。",
+  "ions_intro": "高电荷离子：依次移去每个电子所需的能量。数千个电荷态以颜色矩阵、曲线或折叠列表呈现。",
+  "ions_mode": "视图",
+  "ions_m_matrix": "矩阵：元素 × 电荷态",
+  "ions_m_element": "单个元素",
+  "ions_m_iso": "等电子序列",
+  "ions_hint": "颜色 = 移去第 k 个电子的能量（对数）。点击格子在弹窗中查看详情。",
+  "ions_hint_el": "虚线为壳层闭合。点击数据点在弹窗中查看详情。",
+  "ions_hint_iso": "电子数相同，Z 递增。点击数据点在弹窗中查看详情。",
+  "ions_electrons": "离子中剩余电子数",
+  "ions_idle": "移动指针或点按矩阵。",
+  "ions_x": "移去的电子序号 k",
+  "ions_y": "能量 (eV)",
+  "ions_xz": "原子序数 Z",
+  "auto_details": "点按元素时用弹窗显示详情",
+  "bond_intro": "选择两个元素：电负性差给出键型，所列氧化态给出电荷平衡的化学式。",
+  "bond_a": "元素 A",
+  "bond_b": "元素 B",
+  "bond_formulas": "电荷平衡的化学式",
+  "bond_none": "按所列氧化态无法得到电荷平衡的化学式（两种金属通常形成合金）。",
+  "bond_caveat": "这是基于电负性和所列氧化态的经验规则，并不证明该化合物存在或稳定。",
+  "bond_nonpolar": "非极性共价",
+  "bond_polar": "极性共价",
+  "bond_ionic": "以离子键为主",
+  "ionic_char": "离子性（Pauling 估计）",
+  "bond_nochi": "其中一个元素没有电负性数据。",
+  "bond_molecule": "分子 {a}₂",
+  "bond_props": "性质对比",
+  "more_n": "另外 {n} 个"
+ },
+ "fi": {
+  "tab_ions": "Ionit",
+  "tab_bond": "Sidokset",
+  "loading": "Ladataan…",
+  "ion_title": "Peräkkäiset ionisaatioenergiat ({n} varaustilaa)",
+  "ion_note": "Kansiot ryhmittelevät tilat elektronin kuoren mukaan. Kaikkien elektronien irrotus vaatii: {total}.",
+  "ion_shell": "Kuori n = {n} · tilat {a}–{b}",
+  "ion_all": "Tilat {a}–{b}",
+  "ion_missing": "Ionisaatioenergiadataa ei voitu ladata.",
+  "ion_nodata": "Valinnalle ei ole dataa.",
+  "ion_prev": "Edellinen",
+  "ion_next": "Seuraava",
+  "ion_element": "Alkuaine",
+  "ion_like": "kaltainen",
+  "ion_source": "Energia k:nnen elektronin irrotukseen (k−1)+-ionin perustilasta. Data: NIST ASD / CRC Handbook mendeleev-paketin kautta; raskaiden ionien korkeat varaustilat osin laskettuja. Z > 103 ei taulukoitu.",
+  "ions_intro": "Voimakkaasti varautuneet ionit: kunkin peräkkäisen elektronin irrotusenergia. Tilat näytetään värimatriisina, kuvaajana tai taitettuina listoina.",
+  "ions_mode": "Näkymä",
+  "ions_m_matrix": "Matriisi: alkuaine × varaustila",
+  "ions_m_element": "Yksi alkuaine",
+  "ions_m_iso": "Isoelektroninen sarja",
+  "ions_hint": "Väri = k:nnen elektronin irrotusenergia (logaritminen). Napsauta ruutua nähdäksesi tiedot ponnahdusikkunassa.",
+  "ions_hint_el": "Katkoviivat osoittavat suljetut kuoret. Napsauta pistettä.",
+  "ions_hint_iso": "Sama elektronimäärä, kasvava Z. Napsauta pistettä.",
+  "ions_electrons": "Ionin elektroneja jäljellä",
+  "ions_idle": "Siirrä osoitin matriisin päälle tai napauta.",
+  "ions_x": "Irrotettu elektroni (k)",
+  "ions_y": "Energia (eV)",
+  "ions_xz": "Järjestysluku Z",
+  "auto_details": "Näytä tiedot ponnahdusikkunassa kun napautan alkuainetta",
+  "bond_intro": "Valitse kaksi alkuainetta: elektronegatiivisuuseron perusteella saadaan sidostyyppi ja hapetusluvuista varaustasapainoiset kaavat.",
+  "bond_a": "Alkuaine A",
+  "bond_b": "Alkuaine B",
+  "bond_formulas": "Varaustasapainoiset kaavat",
+  "bond_none": "Listatuista hapetusluvuista ei saada varaustasapainoista kaavaa (kaksi metallia muodostaa seoksen).",
+  "bond_caveat": "Nyrkkisääntö elektronegatiivisuudesta ja hapetusluvuista; ei todista yhdisteen olemassaoloa tai pysyvyyttä.",
+  "bond_nonpolar": "Poolittomasti kovalenttinen",
+  "bond_polar": "Polaarisesti kovalenttinen",
+  "bond_ionic": "Pääosin ioninen",
+  "ionic_char": "Ionisuus (Paulingin arvio)",
+  "bond_nochi": "Toiselle alkuaineelle ei ole elektronegatiivisuutta.",
+  "bond_molecule": "molekyyli {a}₂",
+  "bond_props": "Ominaisuuksien vertailu",
+  "more_n": "{n} lisää"
+ },
+ "de": {
+  "tab_ions": "Ionen",
+  "tab_bond": "Bindung",
+  "loading": "Lädt…",
+  "ion_title": "Aufeinanderfolgende Ionisierungsenergien ({n} Ladungszustände)",
+  "ion_note": "Ordner gruppieren die Zustände nach der Schale des Elektrons. Energie, um alle Elektronen zu entfernen: {total}.",
+  "ion_shell": "Schale n = {n} · Zustände {a}–{b}",
+  "ion_all": "Zustände {a}–{b}",
+  "ion_missing": "Ionisierungsdaten konnten nicht geladen werden.",
+  "ion_nodata": "Keine Daten für diese Auswahl.",
+  "ion_prev": "Vorher",
+  "ion_next": "Nächste",
+  "ion_element": "Element",
+  "ion_like": "artig",
+  "ion_source": "Energie zum Entfernen des k-ten Elektrons aus dem Grundzustand des (k−1)+-Ions. Daten: NIST ASD / CRC Handbook über das Paket mendeleev; schwere hochgeladene Zustände teils berechnet. Z > 103 nicht tabelliert.",
+  "ions_intro": "Hochgeladene Ionen: Energie für jedes weitere Elektron. Die vielen Zustände erscheinen als Farbmatrix, Diagramm oder in Ordnern.",
+  "ions_mode": "Ansicht",
+  "ions_m_matrix": "Matrix: Element × Ladungszustand",
+  "ions_m_element": "Ein Element",
+  "ions_m_iso": "Isoelektronische Reihe",
+  "ions_hint": "Farbe = Energie für das k-te Elektron (logarithmisch). Klick auf eine Zelle öffnet Details im Popup.",
+  "ions_hint_el": "Gestrichelte Linien markieren Schalenabschlüsse. Punkt anklicken.",
+  "ions_hint_iso": "Gleiche Elektronenzahl, steigendes Z. Punkt anklicken.",
+  "ions_electrons": "Verbleibende Elektronen im Ion",
+  "ions_idle": "Über die Matrix fahren oder tippen.",
+  "ions_x": "Entferntes Elektron (k)",
+  "ions_y": "Energie (eV)",
+  "ions_xz": "Ordnungszahl Z",
+  "auto_details": "Details im Popup zeigen, wenn ich ein Element antippe",
+  "bond_intro": "Zwei Elemente wählen: Die Elektronegativitätsdifferenz gibt den Bindungstyp, die Oxidationsstufen ladungsneutrale Formeln.",
+  "bond_a": "Element A",
+  "bond_b": "Element B",
+  "bond_formulas": "Ladungsneutrale Formeln",
+  "bond_none": "Mit den gelisteten Oxidationsstufen ergibt sich keine ladungsneutrale Formel (zwei Metalle bilden Legierungen).",
+  "bond_caveat": "Faustregel aus Elektronegativität und gelisteten Oxidationsstufen; sie beweist weder Existenz noch Stabilität einer Verbindung.",
+  "bond_nonpolar": "Unpolar kovalent",
+  "bond_polar": "Polar kovalent",
+  "bond_ionic": "Überwiegend ionisch",
+  "ionic_char": "Ionischer Charakter (Pauling-Schätzung)",
+  "bond_nochi": "Für eines der Elemente fehlt die Elektronegativität.",
+  "bond_molecule": "Molekül {a}₂",
+  "bond_props": "Eigenschaftsvergleich",
+  "more_n": "{n} weitere"
+ },
+ "ja": {
+  "tab_ions": "イオン",
+  "tab_bond": "結合",
+  "loading": "読み込み中…",
+  "ion_title": "逐次イオン化エネルギー（{n} 価数）",
+  "ion_note": "フォルダーは電子の殻ごとに価数をまとめます。全電子を剥がすエネルギー：{total}。",
+  "ion_shell": "殻 n = {n} · {a}–{b} 番目",
+  "ion_all": "{a}–{b} 番目",
+  "ion_missing": "イオン化エネルギーのデータを読み込めませんでした。",
+  "ion_nodata": "この選択のデータはありません。",
+  "ion_prev": "前",
+  "ion_next": "次",
+  "ion_element": "元素",
+  "ion_like": "様",
+  "ion_source": "(k−1)+ イオンの基底状態から k 番目の電子を取り除くエネルギー。データ：NIST ASD / CRC Handbook（mendeleev パッケージ経由）。重い元素の高価数は一部計算値。Z > 103 は未収録。",
+  "ions_intro": "多価イオン：電子を順に 1 つずつ取り除くエネルギー。多数の状態を色マトリクス、グラフ、折りたたみリストで表示します。",
+  "ions_mode": "表示",
+  "ions_m_matrix": "マトリクス：元素 × 価数",
+  "ions_m_element": "1 元素",
+  "ions_m_iso": "等電子系列",
+  "ions_hint": "色 = k 番目の電子を取り除くエネルギー（対数）。セルをクリックするとポップアップで詳細を表示。",
+  "ions_hint_el": "破線は閉殻。点をクリックすると詳細を表示。",
+  "ions_hint_iso": "電子数が同じで Z が増加。点をクリックすると詳細を表示。",
+  "ions_electrons": "イオンに残る電子数",
+  "ions_idle": "マトリクス上に移動またはタップ。",
+  "ions_x": "取り除く電子 (k)",
+  "ions_y": "エネルギー (eV)",
+  "ions_xz": "原子番号 Z",
+  "auto_details": "元素をタップしたらポップアップで詳細を表示",
+  "bond_intro": "2 つの元素を選択：電気陰性度の差で結合の種類、酸化数で電荷の釣り合う化学式を表示します。",
+  "bond_a": "元素 A",
+  "bond_b": "元素 B",
+  "bond_formulas": "電荷の釣り合う化学式",
+  "bond_none": "記載された酸化数からは電荷の釣り合う化学式は得られません（金属どうしは合金）。",
+  "bond_caveat": "電気陰性度と酸化数に基づく経験則で、化合物の存在や安定性を保証するものではありません。",
+  "bond_nonpolar": "無極性共有結合",
+  "bond_polar": "極性共有結合",
+  "bond_ionic": "主にイオン結合",
+  "ionic_char": "イオン性（Pauling の推定）",
+  "bond_nochi": "片方の元素に電気陰性度の値がありません。",
+  "bond_molecule": "分子 {a}₂",
+  "bond_props": "性質の比較",
+  "more_n": "他 {n} 件"
+ },
+ "fr": {
+  "tab_ions": "Ions",
+  "tab_bond": "Liaison",
+  "loading": "Chargement…",
+  "ion_title": "Énergies d’ionisation successives ({n} états de charge)",
+  "ion_note": "Les dossiers regroupent les états selon la couche de l’électron. Énergie pour arracher tous les électrons : {total}.",
+  "ion_shell": "Couche n = {n} · états {a}–{b}",
+  "ion_all": "États {a}–{b}",
+  "ion_missing": "Impossible de charger les données d’ionisation.",
+  "ion_nodata": "Aucune donnée pour cette sélection.",
+  "ion_prev": "Précédent",
+  "ion_next": "Suivant",
+  "ion_element": "Élément",
+  "ion_like": "-like",
+  "ion_source": "Énergie pour arracher le k-ième électron à l’ion (k−1)+ dans son état fondamental. Données : NIST ASD / CRC Handbook via le paquet mendeleev ; états très chargés des éléments lourds en partie calculés. Z > 103 non tabulé.",
+  "ions_intro": "Ions très chargés : énergie pour arracher chaque électron successif. Les nombreux états sont montrés en matrice de couleurs, en courbe ou en dossiers repliés.",
+  "ions_mode": "Vue",
+  "ions_m_matrix": "Matrice : élément × état de charge",
+  "ions_m_element": "Un élément",
+  "ions_m_iso": "Séquence isoélectronique",
+  "ions_hint": "Couleur = énergie du k-ième électron (échelle log). Cliquez une cellule pour les détails dans une fenêtre.",
+  "ions_hint_el": "Les pointillés marquent les fermetures de couche. Cliquez un point.",
+  "ions_hint_iso": "Même nombre d’électrons, Z croissant. Cliquez un point.",
+  "ions_electrons": "Électrons restant dans l’ion",
+  "ions_idle": "Survolez ou touchez la matrice.",
+  "ions_x": "Électron arraché (k)",
+  "ions_y": "Énergie (eV)",
+  "ions_xz": "Numéro atomique Z",
+  "auto_details": "Afficher les détails dans une fenêtre quand je touche un élément",
+  "bond_intro": "Choisissez deux éléments : la différence d’électronégativité donne le type de liaison, les degrés d’oxydation donnent des formules équilibrées.",
+  "bond_a": "Élément A",
+  "bond_b": "Élément B",
+  "bond_formulas": "Formules à charge équilibrée",
+  "bond_none": "Aucune formule équilibrée avec les degrés d’oxydation listés (deux métaux forment des alliages).",
+  "bond_caveat": "Règle empirique fondée sur l’électronégativité et les degrés d’oxydation ; elle ne prouve ni l’existence ni la stabilité d’un composé.",
+  "bond_nonpolar": "Covalente apolaire",
+  "bond_polar": "Covalente polaire",
+  "bond_ionic": "Surtout ionique",
+  "ionic_char": "Caractère ionique (estimation de Pauling)",
+  "bond_nochi": "Pas d’électronégativité pour l’un des éléments.",
+  "bond_molecule": "molécule {a}₂",
+  "bond_props": "Comparaison des propriétés",
+  "more_n": "{n} de plus"
+ }
+};
+  for (const l of Object.keys(MORE_UI)) Object.assign(UI[l], MORE_UI[l]);
   const NS = 'http://www.w3.org/2000/svg';
   function h(tag, attrs = {}, ...kids) {
     const el = tag.startsWith('svg:') ? document.createElementNS(NS, tag.slice(4)) : document.createElement(tag);
@@ -223,12 +491,16 @@
       trend: {kind: 'group', index: 1, prop: 'mass', lines: true, log: false}, trendz: {prop: 'mass', lines: true, log: false}, iso: 'Fe', find: null, findTimer: 0, findMsg: '', findSeconds: 60, findUseTimer: false, og: null, ogMode: 'select', ogMsg: ''};
     // The outline of the selected element is shown only after the user picks an element (or marks one); Esc or the "Clear selection" button hides it, so saved figures stay clean.
     let selValue = S.sel; Object.defineProperty(S, 'sel', {get: () => selValue, set: v => { selValue = v; S.showSel = true; }, enumerable: true}); S.showSel = false;
+    try { S.autoDetails = localStorage.getItem('zg-pt-auto-details') !== '0'; } catch (_) { S.autoDetails = true; }
+    Object.assign(S, {ions: {mode: 'matrix', log: true, n: 1}, bond: {a: 'Na', b: 'Cl'}});
+    let ION = null, ionDone = false; // successive ionization energies, loaded beside the main table
+    fetch(root.dataset.src.split('?')[0].replace(/periodic-table\.json$/, 'ionization-energies.json')).then(r => (r.ok ? r.json() : null)).catch(() => null).then(d => { ION = d; ionDone = true; if (S.tab === 'ions') show(); });
     const t = (key, vars = {}) => (UI[S.lang][key] || UI.en[key] || key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
     const name = e => P.displayName(e, S.lang);
     const nameLang = () => S.lang;
     const fullNamesLabel = () => t('fullnames')+' · '+[1,26].map(z=>name(m.elements.find(e=>e.z===z))).join(' / ');
     const cellName = e => P.displayName(e, nameLang());
-    const TABS = ['table', 'origins', 'game', 'defs', 'iso', 'trend', 'trendz', 'data', 'sources'];
+    const TABS = ['table', 'origins', 'game', 'defs', 'iso', 'ions', 'bond', 'trend', 'trendz', 'data', 'sources'];
     const numProps = P.NUMERIC;
 
     // ---- shared pieces -----------------------------------------------------------------------
@@ -269,6 +541,20 @@
       .pt-root .pt-phone-settings summary::before{content:'＋';margin-right:.45rem}
       .pt-root .pt-phone-settings[open] summary::before{content:'−'}
     }`));
+    root.append(h('style',{},`
+    .pt-root .pt-fold{border:1px solid var(--zg-line,#cbd5e1);border-radius:.6rem;padding:.25rem .7rem;margin:.35rem 0}
+    .pt-root .pt-fold>summary{cursor:pointer;font-weight:600;min-height:34px;display:flex;align-items:center}
+    .pt-root .pt-fold-in,.pt-dialog .pt-fold-in{margin-inline-start:.5rem}.pt-dialog .pt-fold{border:1px solid var(--zg-line,#cbd5e1);border-radius:.6rem;padding:.25rem .7rem;margin:.3rem 0}
+    .pt-dialog .pt-fold>summary{cursor:pointer;font-weight:600;min-height:34px;display:flex;align-items:center}
+    .pt-hit{background:rgba(37,99,235,.18)}.pt-ion-big{font-size:1.5rem;margin:0}
+    .pt-root .pt-ion-svg{width:100%;height:auto;max-width:720px;color:var(--zg-ink,#111)}
+    .pt-root .pt-ion-canvas{display:block;max-width:none;touch-action:manipulation;cursor:crosshair}
+    .pt-root .pt-ion-key{position:relative;max-width:420px;margin:.4rem 0 1.5rem}.pt-root .pt-ion-ramp{display:block;height:10px;border-radius:5px}
+    .pt-root .pt-ion-ticks{position:relative;display:block;height:1rem;font-size:11px}.pt-root .pt-ion-ticks>span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+    .pt-root .pt-formulas{list-style:none;padding:0;margin:0}.pt-root .pt-formulas li{padding:.2rem 0}.pt-root .pt-formula{font-size:1.25rem;font-weight:650}
+    .pt-root .pt-bond-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0}
+    @media(max-width:760px){.pt-dialog{margin:auto 0 0;width:100vw;max-width:100vw;max-height:88vh;border-radius:1rem 1rem 0 0}.pt-dialog .pt-fold>summary,.pt-dialog .zg-btn{min-height:44px}}
+    `));
     mobile.addEventListener?.('change',()=>{if(S.tab==='table')show()});
     function autoCell() { const w = app.clientWidth || 640; return Math.max(26, Math.min(64, Math.floor((w - 26) / 18) - 2)); }
     function grid(opts) { // opts: scheme, prop, unit, full, highlight(Set), onPick, selected, plain, found(Set), flash(sym, cls)
@@ -339,10 +625,8 @@
       dlg.append(h('div', {class: 'pt-dialog-body'}, ...elementCard(e).slice(0, 1), h('h3', {}, P.label(m, S.lang, 'origin')),
         originChips(e), ...e.origin.map(c => h('p', {class: 'zg-small'}, h('b', {}, P.originLabel(m, S.lang, c) + ': '), P.originDesc(m, S.lang, c))), e.trace ? h('p', {class: 'zg-small zg-muted'}, m.i18n.origins.trace[S.lang]) : null,
         h('h3', {}, P.label(m, S.lang, 'config')), orbitalDiagram(e),
-        h('table', {class: 'pt-table'}, h('tbody', {}, rows)), h('button', {type: 'button', class: 'zg-btn', onclick: () => { dlg.close(); dlg.remove(); }}, t('close'))));
-      dlg.addEventListener('click', ev => { if (ev.target === dlg) { dlg.close(); dlg.remove(); } });
-      dlg.addEventListener('close', () => dlg.remove());
-      document.body.append(dlg); dlg.showModal();
+        h('table', {class: 'pt-table'}, h('tbody', {}, rows)), ION ? ionFolders(e) : null, h('button', {type: 'button', class: 'zg-btn', onclick: () => { dlg.close(); dlg.remove(); }}, t('close'))));
+      showDialog(dlg);
     }
     const select = (label, value, options, onchange, extra = {}) => h('label', {class: 'pt-field'}, label, h('select', {onchange: ev => onchange(ev.target.value), ...extra}, options.map(([v, text]) => h('option', {value: v, selected: String(v) === String(value)}, text))));
     const check = (label, on, onchange) => h('label', {class: 'pt-field pt-check'}, h('input', {type: 'checkbox', checked: on, onchange: ev => onchange(ev.target.checked)}), label);
@@ -578,7 +862,7 @@
         if (S.filter) hl = new Set(m.elements.filter(e => S.scheme === 'origin' ? e.origin.includes(S.filter) : S.scheme === 'country' ? e.cc.includes(S.filter) : e.block === S.filter).map(e => e.sym));
         if (known) hl = hl ? new Set([...hl].filter(x => known.has(x))) : known;
         const hideValue = !prop;
-        const g = grid({scheme: S.scheme, prop, heatKey, unit: S.unit, full: S.full, highlight: hl, selected: S.showSel ? S.sel : '', marked: S.mark, onPick: (sym, shift) => { S.showSel = true; if (shift) S.mark = S.mark === sym ? '' : sym; else S.sel = sym; draw(); }, hideValue});
+        const g = grid({scheme: S.scheme, prop, heatKey, unit: S.unit, full: S.full, highlight: hl, selected: S.showSel ? S.sel : '', marked: S.mark, onPick: (sym, shift) => { S.showSel = true; if (shift) S.mark = S.mark === sym ? '' : sym; else S.sel = sym; draw(); if (mobile.matches && S.autoDetails && !shift) openDialog(m.bySym[sym]); }, hideValue});
         S.snap = {scheme: S.scheme, prop, heatKey, textScale: S.textScale, unit: S.unit, full: S.full, nameLang: nameLang(), hl, sel: S.showSel ? S.sel : '', mark: S.mark, scale: g.scale, hideValue};
         if (yearOut) yearOut.textContent = `${t('known_by')}: ${S.year} (${known.size})`;
         const e = m.bySym[S.sel], sizeText = () => { const sz = imageSize(S.snap, S.imgScale, S.exKey); return `→ ${sz.W} × ${sz.H} ${t('pixels')}`; };
@@ -604,7 +888,7 @@
           scroller.addEventListener('scroll',remember,{passive:true});
           requestAnimationFrame(()=>{if(scroller.isConnected){scroller.scrollLeft=offset;remember()}});
         }
-        const info=phone?h('div',{class:'pt-phone-head'},h('strong',{},S.showSel?e.z+' · '+e.sym+' · '+name(e):words[4]),S.showSel?button(t('all_props'),()=>openDialog(e)):null):narrow;
+        const info=phone?h('div',{},h('div',{class:'pt-phone-head'},h('strong',{},S.showSel?e.z+' · '+e.sym+' · '+name(e):words[4]),S.showSel?button(t('all_props'),()=>openDialog(e)):null),check(t('auto_details'),S.autoDetails,v=>{S.autoDetails=v;try{localStorage.setItem('zg-pt-auto-details',v?'1':'0')}catch(_){}})):narrow;
         fill(body, info,phone?nav:null,scroller, legend(S.scheme, g.scale, heatKey, S.unit, c => { S.filter = S.filter === c ? null : c; draw(); }, S.filter),
           (S.scheme === 'block' || S.scheme === 'origin' || S.scheme === 'country') ? h('p', {class: 'zg-small zg-muted'}, S.scheme === 'origin' ? t('legend_hint') + ' · ' + t('src_caveat') : t('legend_hint')) : null, found ? h('p', {class: 'zg-small'}, t('n_el', {n: found.size})) : null,
           h('p', {class: 'zg-small zg-muted'}, t('kbd_hint')),
@@ -626,7 +910,7 @@
     tabs.origins = () => {
       const host = h('div'), top = h('div'), game = h('div', {class: 'pt-game'});
       function drawTop() {
-        const gr = grid({scheme: 'origin', full: S.full, selected: S.showSel ? S.sel : '', highlight: S.filter ? new Set(m.elements.filter(e => e.origin.includes(S.filter)).map(e => e.sym)) : null, hideValue: true, onPick: sym => { S.sel = sym; drawTop(); }});
+        const gr = grid({scheme: 'origin', full: S.full, selected: S.showSel ? S.sel : '', highlight: S.filter ? new Set(m.elements.filter(e => e.origin.includes(S.filter)).map(e => e.sym)) : null, hideValue: true, onPick: sym => { S.sel = sym; drawTop(); if (mobile.matches && S.autoDetails) openDialog(m.bySym[sym]); }});
         const e = m.bySym[S.sel], cards = h('div', {class: 'pt-origin-cards'}, m.i18n.origins.order.map(c => h('button', {type: 'button', class: 'pt-origin-card' + (S.filter === c ? ' on' : ''), style: {'--pt-oc': m.i18n.origins.color[c]}, onclick: () => { S.filter = S.filter === c ? null : c; drawTop(); }}, h('b', {}, P.originLabel(m, S.lang, c)), h('span', {}, P.originDesc(m, S.lang, c)))));
         gr.el.append(h('div', {class: 'pt-card'}, ...elementCard(e, true).filter(Boolean)));
         fill(top, h('div', {class: 'pt-bar-row'}, check(fullNamesLabel(), S.full, v => { S.full = v; drawTop(); }), h('label', {class: 'pt-field'}, `${t('cell_text')} (${Math.round(S.textScale * 100)} %)`, h('input', {type: 'range', min: 50, max: 200, step: 5, value: Math.round(S.textScale * 100), 'aria-label': t('cell_text'), oninput: ev => { S.textScale = Number(ev.target.value) / 100; drawTop(); }}))), h('div', {class: 'pt-card pt-card-narrow'}, ...elementCard(e).filter(Boolean)), h('div', {class: 'pt-scroll'}, gr.el), h('p', {class: 'zg-small zg-muted'}, t('legend_hint')), cards, h('p', {class: 'zg-small zg-muted'}, t('src_caveat')));
@@ -759,6 +1043,119 @@
     tabs.sources = () => {
       const meta = m.data.meta;
       return h('div', {}, h('p', {}, t('src_caveat')), h('h3', {}, t('src_list')), h('ul', {}, meta.sources.filter(x => x.id !== 'gui').map(x => h('li', {}, x.url ? h('a', {href: x.url, rel: 'noopener', target: '_blank'}, x.text) : x.text))));
+    };
+
+    // ---- Ions (highly charged ions) and Bonding tabs ------------------------------------------------------------
+    const SUP = {0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹'};
+    const chg = q => (q === 0 ? '' : (q === 1 ? '' : String(q).replace(/\d/g, d => SUP[d])) + '⁺');
+    const ionLabel = (sym, k) => `${sym}${chg(k - 1)} → ${sym}${chg(k)}`;
+    const fmtEv = v => (v >= 1e4 ? P.formatNumber(v / 1000, S.lang, 5) + ' keV' : P.formatNumber(v, S.lang, 5) + ' eV');
+    const LIKE = {1: 'H', 2: 'He', 3: 'Li', 4: 'Be', 5: 'B', 6: 'C', 7: 'N', 8: 'O', 9: 'F', 10: 'Ne', 11: 'Na', 12: 'Mg', 13: 'Al', 14: 'Si', 15: 'P', 16: 'S', 17: 'Cl', 18: 'Ar', 19: 'K', 20: 'Ca', 26: 'Fe', 28: 'Ni', 36: 'Kr'};
+    function ionFolders(e, focusK) { // one closed folder for all charge states, then one folder per electron shell (long lists stay out of sight)
+      const ser = P.ionSeries(ION, e.sym); if (!ser) return null;
+      return h('details', {class: 'pt-fold', open: focusK ? true : null}, h('summary', {}, '💡 ' + t('ion_title', {n: ser.length})),
+        h('p', {class: 'zg-small zg-muted'}, t('ion_note', {total: fmtEv(P.ionTotal(ser))})),
+        P.ionGroups(m, e.sym).map(g => h('details', {class: 'pt-fold pt-fold-in', open: focusK && focusK >= g.from && focusK <= g.to ? true : null},
+          h('summary', {}, g.n ? t('ion_shell', {n: g.n, a: g.from, b: g.to}) : t('ion_all', {a: g.from, b: g.to})),
+          h('table', {class: 'pt-table'}, h('tbody', {}, ser.slice(g.from - 1, g.to).map((v, i) => { const k = g.from + i;
+            return h('tr', {class: k === focusK ? 'pt-hit' : null}, h('th', {}, ionLabel(e.sym, k)), h('td', {}, fmtEv(v))); }))))));
+    }
+    function showDialog(dlg) {
+      dlg.addEventListener('click', ev => { if (ev.target === dlg) { dlg.close(); dlg.remove(); } });
+      dlg.addEventListener('close', () => dlg.remove());
+      document.body.append(dlg); dlg.showModal();
+    }
+    function openIonDialog(sym, k) { // popup for one charge state, with the folders of the whole series
+      const e = m.bySym[sym], ser = P.ionSeries(ION, sym), ev = ser[k - 1], prev = k > 1 ? ser[k - 2] : null, next = k < ser.length ? ser[k] : null;
+      const dlg = h('dialog', {class: 'pt-dialog', 'aria-label': ionLabel(sym, k)});
+      dlg.append(h('div', {class: 'pt-dialog-body'}, h('h3', {}, `${e.z} · ${name(e)}`), h('p', {class: 'pt-ion-big'}, ionLabel(sym, k)),
+        h('p', {}, h('strong', {}, fmtEv(ev)), ` · ${P.formatNumber(ev * m.evToKj, S.lang, 5)} kJ/mol`),
+        h('p', {class: 'zg-small zg-muted'}, [prev !== null ? `${t('ion_prev')}: ${fmtEv(prev)} (×${P.formatNumber(ev / prev, S.lang, 3)})` : null, next !== null ? `${t('ion_next')}: ${fmtEv(next)} (×${P.formatNumber(next / ev, S.lang, 3)})` : null].filter(Boolean).join(' · ')),
+        ionFolders(e, k), h('div', {class: 'pt-bar-row'}, h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { dlg.close(); openDialog(e); }}, t('all_props')),
+          h('button', {type: 'button', class: 'zg-btn', onclick: () => { dlg.close(); dlg.remove(); }}, t('close')))));
+      showDialog(dlg);
+    }
+    function niceTicksLin(lo, hi) { const span = (hi - lo) || 1, raw = span / 5, pow = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / pow, step = (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * pow, out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(v); return out; }
+    function plotSvg(pts, o) { // pts [{x, y, click}]; o {xLabel, yLabel, log, marks: [{x, text}], title}
+      const W = 640, H = 330, L = 62, R = 14, T = 14, B = 46, xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), f = o.log ? Math.log10 : (v => v);
+      let a = f(Math.min(...ys)), b = f(Math.max(...ys)); if (o.log) { a = Math.floor(a); b = Math.ceil(b); } else { a = Math.min(0, a); }
+      const X = x => L + (x1 === x0 ? 0.5 : (x - x0) / (x1 - x0)) * (W - L - R), Y = y => T + (1 - (f(y) - a) / ((b - a) || 1)) * (H - T - B);
+      const yt = o.log ? Array.from({length: b - a + 1}, (_, i) => Math.pow(10, a + i)) : niceTicksLin(a, b), xt = niceTicksLin(x0, x1).filter(v => Number.isInteger(v));
+      const kids = [h('svg:rect', {x: 0, y: 0, width: W, height: H, fill: 'var(--zg-card,#fff)'})];
+      yt.forEach(v => kids.push(h('svg:line', {x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: '#8885', 'stroke-width': 1}), h('svg:text', {x: L - 6, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'currentColor'}, o.log ? (v >= 1000 ? v / 1000 + 'k' : String(v)) : P.formatNumber(v, 'en', 3))));
+      xt.forEach(v => kids.push(h('svg:line', {x1: X(v), x2: X(v), y1: H - B, y2: H - B + 4, stroke: 'currentColor'}), h('svg:text', {x: X(v), y: H - B + 17, 'text-anchor': 'middle', 'font-size': 11, fill: 'currentColor'}, String(v))));
+      (o.marks || []).forEach(mk => kids.push(h('svg:line', {x1: X(mk.x), x2: X(mk.x), y1: T, y2: H - B, stroke: '#c0392b', 'stroke-dasharray': '4 3', 'stroke-width': 1}), h('svg:text', {x: X(mk.x) - 3, y: T + 10, 'text-anchor': 'end', 'font-size': 10, fill: '#c0392b'}, mk.text)));
+      kids.push(h('svg:path', {d: pts.map((p, i) => (i ? 'L' : 'M') + X(p.x).toFixed(1) + ' ' + Y(p.y).toFixed(1)).join(''), fill: 'none', stroke: '#2457a5', 'stroke-width': 1.6}));
+      pts.forEach(p => kids.push(h('svg:circle', {cx: X(p.x), cy: Y(p.y), r: pts.length > 60 ? 2.6 : 3.8, fill: '#2457a5', style: {cursor: 'pointer'}, tabindex: 0, role: 'button', 'aria-label': p.label || '', onclick: p.click, onkeydown: ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); p.click(); } }}, h('svg:title', {}, p.label || ''))));
+      kids.push(h('svg:line', {x1: L, x2: L, y1: T, y2: H - B, stroke: 'currentColor'}), h('svg:line', {x1: L, x2: W - R, y1: H - B, y2: H - B, stroke: 'currentColor'}),
+        h('svg:text', {x: (L + W - R) / 2, y: H - 8, 'text-anchor': 'middle', 'font-size': 12, fill: 'currentColor'}, o.xLabel),
+        h('svg:text', {x: 14, y: (T + H - B) / 2, 'text-anchor': 'middle', 'font-size': 12, fill: 'currentColor', transform: `rotate(-90 14 ${(T + H - B) / 2})`}, o.yLabel));
+      return h('svg:svg', {viewBox: `0 0 ${W} ${H}`, class: 'pt-ion-svg', role: 'group', 'aria-label': o.title, xmlns: NSURI}, ...kids);
+    }
+    let ionRange = null;
+    const ionMinMax = () => { if (!ionRange) { let lo = Infinity, hi = 0; for (const s of Object.values(ION.series)) for (const v of s) { if (v < lo) lo = v; if (v > hi) hi = v; } ionRange = [Math.log10(lo), Math.log10(hi)]; } return ionRange; };
+    tabs.ions = () => {
+      const host = h('div', {class: 'pt-ions'}), I = S.ions;
+      if (!ION) { fill(host, h('p', {class: 'zg-muted', role: 'status'}, ionDone ? t('ion_missing') : t('loading'))); return host; }
+      const syms = m.elements.filter(e => P.ionSeries(ION, e.sym));
+      if (!P.ionSeries(ION, S.sel)) S.sel = 'Fe';
+      const out = h('div'), ctrl = h('div', {class: 'pt-bar-row'});
+      function draw() {
+        const e = m.bySym[S.sel], ser = P.ionSeries(ION, S.sel), N = syms.length, bar = h('div', {class: 'pt-bar-row'});
+        fill(ctrl, select(t('ions_mode'), I.mode, [['matrix', t('ions_m_matrix')], ['element', t('ions_m_element')], ['iso', t('ions_m_iso')]], v => { I.mode = v; draw(); }),
+          I.mode !== 'iso' ? select(t('ion_element'), S.sel, syms.map(x => [x.sym, `${x.z} · ${x.sym} · ${name(x)}`]), v => { S.sel = v; draw(); }) : select(t('ions_electrons'), I.n, Object.keys(Array.from({length: 54})).map(i => Number(i) + 1).map(n => [n, LIKE[n] ? `${n} (${LIKE[n]}-${t('ion_like')})` : String(n)]), v => { I.n = Number(v); draw(); }),
+          I.mode === 'matrix' ? null : check(t('logscale'), I.log, v => { I.log = v; draw(); }));
+        let main, rows;
+        if (I.mode === 'matrix') {
+          const avail = Math.max(300, (app.clientWidth || 640) - 12), cs = Math.max(mobile.matches ? 4 : 2, Math.min(6, Math.floor((avail - 34) / N))), pad = 32, W = pad + N * cs, H = N * cs + pad, dpr = Math.min(2, window.devicePixelRatio || 1);
+          const cv = h('canvas', {class: 'pt-ion-canvas', role: 'img', 'aria-label': t('ions_m_matrix'), tabindex: 0}); cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+          const g = cv.getContext('2d'), [lo, hi] = ionMinMax(); g.scale(dpr, dpr); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+          for (const x of syms) { const s = P.ionSeries(ION, x.sym); for (let k = 1; k <= s.length; k++) { g.fillStyle = P.rampColor((Math.log10(s[k - 1]) - lo) / (hi - lo)); g.fillRect(pad + (k - 1) * cs, (N - x.z) * cs, cs, cs); } }
+          g.strokeStyle = '#111'; g.lineWidth = 1.2; g.strokeRect(pad + 0.5, (N - e.z) * cs + 0.5, e.z * cs, cs); g.fillStyle = '#111'; g.font = '10px sans-serif'; g.textAlign = 'center';
+          for (let v = 10; v <= N; v += 10) { g.fillText(String(v), pad + (v - 0.5) * cs, N * cs + 12); g.textAlign = 'right'; g.fillText(String(v), pad - 4, (N - v + 0.5) * cs + 3); g.textAlign = 'center'; }
+          g.fillText('k →', pad + N * cs / 2, N * cs + 26); g.save(); g.translate(9, N * cs / 2); g.rotate(-Math.PI / 2); g.fillText('Z →', 0, 0); g.restore();
+          const read = h('p', {class: 'zg-small', role: 'status'}, t('ions_idle'));
+          const hit = ev => { const r = cv.getBoundingClientRect(), k = Math.floor((ev.clientX - r.left - pad) / cs) + 1, z = N - Math.floor((ev.clientY - r.top) / cs); return k >= 1 && z >= 1 && z <= N && k <= z ? {z, k, sym: m.byZ[z].sym} : null; };
+          cv.addEventListener('pointermove', ev => { const x = hit(ev); read.textContent = x ? `${ionLabel(x.sym, x.k)} : ${fmtEv(P.ionSeries(ION, x.sym)[x.k - 1])}` : t('ions_idle'); });
+          cv.addEventListener('click', ev => { const x = hit(ev); if (x) { S.sel = x.sym; draw(); openIonDialog(x.sym, x.k); } });
+          cv.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); openIonDialog(S.sel, ser.length); } });
+          const key = h('div', {class: 'pt-ion-key'}, h('span', {class: 'pt-ion-ramp', style: {background: 'linear-gradient(90deg,' + P.RAMP.join(',') + ')'}}),
+            h('span', {class: 'pt-ion-ticks'}, [10, 100, 1000, 1e4, 1e5].map(v => h('span', {style: {left: ((Math.log10(v) - lo) / (hi - lo) * 100) + '%'}}, v >= 1000 ? v / 1000 + ' keV' : v + ' eV'))));
+          main = h('div', {}, h('p', {class: 'zg-small zg-muted'}, t('ions_hint')), h('div', {class: 'pt-scroll'}, cv), key, read);
+          bar.append(dlBtn('PNG', t('image_scale'), () => cv.toBlob(b => (b ? download(b, `ionization-matrix-${stamp()}.png`) : note(t('dl_failed'))), 'image/png')));
+        } else {
+          const pts = I.mode === 'element' ? ser.map((v, i) => ({x: i + 1, y: v, label: `${ionLabel(e.sym, i + 1)}: ${fmtEv(v)}`, click: () => openIonDialog(e.sym, i + 1)}))
+            : P.isoelectronic(ION, m, I.n).map(p => ({x: p.z, y: p.ev, label: `${p.sym}${chg(p.charge)} → ${p.sym}${chg(p.charge + 1)}: ${fmtEv(p.ev)}`, click: () => openIonDialog(p.sym, p.charge + 1)}));
+          const marks = I.mode === 'element' ? P.ionGroups(m, e.sym).slice(0, -1).reverse().map(gr => ({x: gr.to + 0.5, text: 'n=' + gr.n})) : [];
+          const svg = pts.length ? plotSvg(pts, {log: I.log, xLabel: I.mode === 'element' ? t('ions_x') : t('ions_xz'), yLabel: t('ions_y'), marks, title: I.mode === 'element' ? e.sym : t('ions_m_iso')}) : h('p', {}, t('ion_nodata'));
+          main = h('div', {}, h('p', {class: 'zg-small zg-muted'}, I.mode === 'element' ? t('ions_hint_el') : t('ions_hint_iso')), svg);
+          bar.append(dlBtn('SVG', 'SVG', () => download(new Blob([new XMLSerializer().serializeToString(svg)], {type: 'image/svg+xml'}), `ionization-${I.mode}-${stamp()}.svg`)));
+          rows = [[I.mode === 'element' ? 'k' : 'Z', 'symbol', 'charge_before', 'energy_eV'], ...pts.map(p => (I.mode === 'element' ? [p.x, e.sym, p.x - 1, p.y] : [p.x, m.byZ[p.x].sym, p.x - I.n, p.y]))];
+        }
+        rows = rows || [['k', 'symbol', 'charge_before', 'energy_eV', 'energy_kJ_mol'], ...ser.map((v, i) => [i + 1, e.sym, i, v, v * m.evToKj])];
+        bar.append(dlBtn('CSV', 'CSV', () => csvDownload(rows, 'ionization-' + (I.mode === 'iso' ? 'iso' + I.n : e.sym))));
+        fill(out, main, bar, I.mode === 'iso' ? null : ionFolders(e), h('p', {class: 'zg-small zg-muted'}, t('ion_source')));
+      }
+      draw(); fill(host, h('p', {class: 'zg-muted'}, t('ions_intro')), ctrl, out); return host;
+    };
+    const subTxt = n => (n > 1 ? h('sub', {}, n) : null);
+    tabs.bond = () => {
+      const host = h('div', {class: 'pt-bond'}), B = S.bond, out = h('div'), ctrl = h('div', {class: 'pt-bar-row'});
+      const opts = m.elements.map(x => [x.sym, `${x.z} · ${x.sym} · ${name(x)}`]);
+      function draw() {
+        const A = m.bySym[B.a], C = m.bySym[B.b], delta = A.chi !== null && C.chi !== null ? Math.abs(A.chi - C.chi) : null, cls = P.bondClass(delta), fs = P.formulas(m, B.a, B.b);
+        const one = f => h('li', {}, h('span', {class: 'pt-formula'}, f.a, subTxt(f.na), f.b, subTxt(f.nb)), ' ', h('span', {class: 'zg-small zg-muted'}, f.kind === 'molecule' ? t('bond_molecule', {a: f.a}) : `(${f.a}${chg(f.qa)} + ${f.b}${f.qb < -1 ? String(-f.qb).replace(/\d/g, d => SUP[d]) : ''}⁻)`));
+        fill(ctrl, select(t('bond_a'), B.a, opts, v => { B.a = v; draw(); }), select(t('bond_b'), B.b, opts, v => { B.b = v; draw(); }));
+        fill(out, h('div', {class: 'pt-bond-chips'}, [['Na', 'Cl'], ['Mg', 'O'], ['H', 'O'], ['C', 'O'], ['Si', 'O'], ['Al', 'O'], ['Ca', 'F'], ['Fe', 'O'], ['N', 'H']].map(([a, b]) => h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { B.a = a; B.b = b; draw(); }}, a + '–' + b))),
+          h('p', {}, delta === null ? t('bond_nochi') : [h('strong', {}, t('bond_' + cls)), ` · Δχ = ${P.formatNumber(delta, S.lang, 3)} · ${t('ionic_char')}: ${Math.round((1 - Math.exp(-delta * delta / 4)) * 100)} %`]),
+          h('h3', {}, t('bond_formulas')), fs.length ? h('ul', {class: 'pt-formulas'}, fs.slice(0, 6).map(one)) : h('p', {class: 'zg-muted'}, t('bond_none')),
+          fs.length > 6 ? h('details', {class: 'pt-fold'}, h('summary', {}, t('more_n', {n: fs.length - 6})), h('ul', {class: 'pt-formulas'}, fs.slice(6).map(one))) : null,
+          h('details', {class: 'pt-fold'}, h('summary', {}, '💡 ' + t('bond_props')), h('table', {class: 'pt-table'}, h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, A.sym), h('th', {}, C.sym))),
+            h('tbody', {}, P.compareRows(m, A.sym, C.sym, S.unit).map(r => h('tr', {}, h('td', {}, P.label(m, S.lang, r.key)), h('td', {}, P.formatValue(m, A, r.key, S.lang, S.unit)), h('td', {}, P.formatValue(m, C, r.key, S.lang, S.unit))))))),
+          h('p', {class: 'zg-small zg-muted'}, t('bond_hint')), h('p', {class: 'zg-small zg-muted'}, t('bond_caveat')));
+      }
+      draw(); fill(host, h('p', {class: 'zg-muted'}, t('bond_intro')), ctrl, out); return host;
     };
 
     // ---- shell -------------------------------------------------------------------------------
