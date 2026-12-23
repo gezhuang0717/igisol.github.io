@@ -2998,7 +2998,8 @@
     for(const [file,extra,en,zh] of [['','','Laboratory','实验室'],['figures.html','','Paper figures (39) + CSV','论文图（39）+ CSV'],['atlas.html','&fig=7','Paper 3D plots','论文三维图'],['ld.html','','LD5 / LD9 fits','LD5 / LD9 拟合']]){
       const link=document.createElement('a');link.href=new URL(file+'?lang='+precisionLanguage+extra,oesLab.href).href;link.textContent=cnRow?zh:en;row.append(link);
     }
-    root.prepend(row);
+    const before=[...root.querySelectorAll('h3')].find(h=>h.textContent.includes('📈')); // between chart and chain plot
+    if(before)before.before(row);else root.append(row);
   }
   // A local comparison window always intersects the shared N/Z gate.
   const nearby=document.createElement('div'),nearNote=document.createElement('small'),spanSelect=document.createElement('select');

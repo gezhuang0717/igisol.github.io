@@ -87,4 +87,4 @@ $('gate').onchange=()=>{if($('quick').value===''){load();return}optionsForMass(t
 optionsForMass(false);
 $('nu').addEventListener('change',()=>{$('quick').value='';optionsForMass(false)});$('recipe').addEventListener('change',()=>{$('quick').value='';optionsForMass(false)});
 $('inputcsv').onclick=()=>{draw();if(!table)return;let a=M.get($('nu').value);save(new Blob(['Z,N,A,nuclide,state,quantity,value,sigma,unit,input_kind,reference\n'+[a[0],a[1]-a[0],a[1],a[1]+a[2],'g','me',$('me').value,$('sig').value,'keV','hypothetical','Synthetic scenario relative to AME2026 for '+recipe.q].join(',')+'\n'],{type:'text/csv'}),'csv',a[1]+a[2]+'_input')};
-</script></html>
+</script><script src="english-default.js?v=1"></script></html>

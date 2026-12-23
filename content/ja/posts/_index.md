@@ -2,3 +2,5 @@
 title: "ブログ"
 description: "イオントラップ、質量測定、装置開発に関するメモ。"
 ---
+
+{{< blog-links >}}

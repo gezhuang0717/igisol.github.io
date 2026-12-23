@@ -1,0 +1,17 @@
+{{- /* Blog entries for the OES pages, in the same style as the CoN_PT and trap_funs entries. */ -}}
+{{- $all := dict
+ "en" (slice "Open" (slice "Paper figures (39) with CSV data" "All main and supplemental figures of the odd-even-staggering paper, each with its PNG and data.") (slice "Paper 3D plots" "Rotate the three-dimensional versions of the paper figures and download the plotted numbers.") (slice "Odd-even staggering laboratory" "Explore mass filters and odd-even staggering with AME2026 masses.") (slice "LD5 / LD9 liquid-drop fits" "Compare five- and nine-term liquid-drop fits with the measured masses."))
+ "zh" (slice "打开" (slice "论文图（39 幅）与 CSV 数据" "奇偶差论文的全部正文图与补充图，每幅附 PNG 与数据。") (slice "论文三维图" "旋转查看论文图的三维版本，并下载绘图数据。") (slice "奇偶差实验室" "用 AME2026 质量探索质量滤波量与奇偶差。") (slice "LD5 / LD9 液滴模型拟合" "比较五项和九项液滴拟合与实测质量。"))
+ "fi" (slice "Avaa" (slice "Artikkelin kuvat (39) ja CSV-data" "Kaikki parillis–pariton-vaihtelua käsittelevän artikkelin kuvat PNG-kuvina ja datana.") (slice "Artikkelin 3D-kuvat" "Pyöritä kuvien kolmiulotteisia versioita ja lataa piirretyt luvut.") (slice "Parillis–pariton-laboratorio" "Tutki massasuodattimia AME2026-massoilla.") (slice "LD5 / LD9 -nestepisarasovitukset" "Vertaa viiden ja yhdeksän termin sovituksia mitattuihin massoihin."))
+ "de" (slice "Öffnen" (slice "Abbildungen der Arbeit (39) mit CSV-Daten" "Alle Abbildungen der Arbeit zur Gerade-Ungerade-Staffelung, jeweils mit PNG und Daten.") (slice "3D-Plots der Arbeit" "Die dreidimensionalen Fassungen drehen und die Zahlen herunterladen.") (slice "Labor zur Gerade-Ungerade-Staffelung" "Massenfilter mit AME2026-Massen untersuchen.") (slice "LD5- / LD9-Tröpfchenmodell-Anpassungen" "Anpassungen mit fünf und neun Termen mit gemessenen Massen vergleichen."))
+ "ja" (slice "開く" (slice "論文の図（39）と CSV データ" "偶奇差の論文の本文図と補足図すべて。PNG とデータ付き。") (slice "論文の 3D 図" "図の三次元版を回転し、数値をダウンロードできます。") (slice "偶奇差ラボ" "AME2026 の質量で質量フィルターを調べます。") (slice "LD5 / LD9 液滴模型フィット" "5 項と 9 項のフィットを実測質量と比較します。"))
+ "fr" (slice "Ouvrir" (slice "Figures de l’article (39) et données CSV" "Toutes les figures de l’article sur l’alternance pair-impair, avec PNG et données.") (slice "Tracés 3D de l’article" "Faites pivoter les versions 3D des figures et téléchargez les valeurs.") (slice "Laboratoire de l’alternance pair-impair" "Explorez les filtres de masse avec les masses AME2026.") (slice "Ajustements LD5 / LD9 (goutte liquide)" "Comparez les ajustements à cinq et neuf termes aux masses mesurées.")) -}}
+{{- $w := index $all .Page.Language.Lang | default (index $all "en") }}{{ $q := cond (eq .Page.Language.Lang "zh") "zh" "en" }}
+{{- range $i, $u := slice (printf "oes/figures.html?lang=%s" $q) (printf "oes/atlas.html?fig=7&lang=%s" $q) (printf "oes/?lang=%s" $q) (printf "oes/ld.html?lang=%s" $q) }}
+{{- $e := index $w (add $i 1) }}
+<article data-oes-blog class="zg-card" style="margin:1rem 0;padding:1rem;border:1px solid var(--zg-line,#cbd5e1);border-radius:12px;max-width:48rem">
+<h2 style="font-size:1.2rem;font-weight:650;margin:0 0 .45rem"><a href="{{ $u | relURL | safeURL }}" style="color:inherit;text-decoration:underline;text-underline-offset:3px">{{ index $e 0 }}</a></h2>
+<p style="margin:.4rem 0 .75rem;line-height:1.55">{{ index $e 1 }}</p>
+<p style="margin:0"><a class="zg-btn" href="{{ $u | relURL | safeURL }}">{{ index $w 0 }} &rarr;</a></p>
+</article>
+{{- end }}
