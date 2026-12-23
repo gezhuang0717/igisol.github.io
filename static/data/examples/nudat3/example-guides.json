@@ -2740,6 +2740,454 @@
         "en": "A mass difference, not a direct measurement of pairing or a shell gap. Uncertainties ignore mass correlations.",
         "zh": "这是质量差分量，并非对配对或壳隙的直接测量。不确定度未计质量关联。"
       }
+    },
+    "paper_view_10": {
+      "label": "δ₂ₙ − LD9 · Neutron shell gap over the whole chart",
+      "title": {
+        "en": "δ₂ₙ − LD9 · Neutron shell gap over the whole chart",
+        "zh": "δ₂ₙ − LD9 · 全核素图的中子壳隙"
+      },
+      "source": "Paper_view_10.csv",
+      "settings": {
+        "N": [
+          10,
+          159
+        ],
+        "Z": [
+          8,
+          110
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "coolwarm",
+        "target": "132Sn",
+        "unit": "keV",
+        "observable": "δ₂ₙ − LD9"
+      },
+      "hint": {
+        "en": "Find 132Sn at Z = 50, N = 82 and read 5747.3389 keV.",
+        "zh": "在 Z = 50、N = 82 处找到 132Sn，读取 5747.3389 keV。"
+      },
+      "caution": {
+        "en": "A difference of masses, not a direct measurement. Uncertainties ignore mass correlations.",
+        "zh": "这是质量差分量，并非直接测量。不确定度未计质量关联。"
+      }
+    },
+    "paper_view_11": {
+      "label": "δ₂ₚ − LD9 · Proton shell gap over the whole chart",
+      "title": {
+        "en": "δ₂ₚ − LD9 · Proton shell gap over the whole chart",
+        "zh": "δ₂ₚ − LD9 · 全核素图的质子壳隙"
+      },
+      "source": "Paper_view_11.csv",
+      "settings": {
+        "N": [
+          8,
+          157
+        ],
+        "Z": [
+          10,
+          108
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "coolwarm",
+        "target": "132Sn",
+        "unit": "keV",
+        "observable": "δ₂ₚ − LD9"
+      },
+      "hint": {
+        "en": "Find 132Sn at Z = 50, N = 82 and read 6761.7064 keV.",
+        "zh": "在 Z = 50、N = 82 处找到 132Sn，读取 6761.7064 keV。"
+      },
+      "caution": {
+        "en": "A difference of masses, not a direct measurement. Uncertainties ignore mass correlations.",
+        "zh": "这是质量差分量，并非直接测量。不确定度未计质量关联。"
+      }
+    },
+    "paper_view_12": {
+      "label": "δVpn · Proton–neutron interaction over the whole chart",
+      "title": {
+        "en": "δVpn · Proton–neutron interaction over the whole chart",
+        "zh": "δVpn · 全核素图的质子–中子相互作用"
+      },
+      "source": "Paper_view_12.csv",
+      "settings": {
+        "N": [
+          13,
+          159
+        ],
+        "Z": [
+          16,
+          110
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "viridis",
+        "target": "208Pb",
+        "unit": "keV",
+        "observable": "δVpn"
+      },
+      "hint": {
+        "en": "Find 208Pb at Z = 82, N = 126 and read 429.7553 keV.",
+        "zh": "在 Z = 82、N = 126 处找到 208Pb，读取 429.7553 keV。"
+      },
+      "caution": {
+        "en": "A difference of masses, not a direct measurement. Uncertainties ignore mass correlations.",
+        "zh": "这是质量差分量，并非直接测量。不确定度未计质量关联。"
+      }
+    },
+    "paper_view_13": {
+      "label": "δVpn − LD9 · AME2026",
+      "title": {
+        "en": "δVpn − LD9 · AME2026",
+        "zh": "δVpn − LD9 · AME2026"
+      },
+      "source": "Paper_view_13.csv",
+      "settings": {
+        "N": [
+          13,
+          159
+        ],
+        "Z": [
+          16,
+          110
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "coolwarm",
+        "target": "208Pb",
+        "unit": "keV",
+        "observable": "δVpn − LD9"
+      },
+      "hint": {
+        "en": "Find 208Pb at Z = 82, N = 126 and read 197.1951 keV.",
+        "zh": "在 Z = 82、N = 126 处找到 208Pb，读取 197.1951 keV。"
+      },
+      "caution": {
+        "en": "A difference of masses, not a direct measurement. Uncertainties ignore mass correlations.",
+        "zh": "这是质量差分量，并非直接测量。不确定度未计质量关联。"
+      }
+    },
+    "paper_view_14": {
+      "label": "δVpn − LD9 · mean of four mass models",
+      "title": {
+        "en": "δVpn − LD9 · mean of four mass models",
+        "zh": "δVpn − LD9 · 四个质量模型平均"
+      },
+      "source": "Paper_view_14.csv",
+      "settings": {
+        "N": [
+          13,
+          159
+        ],
+        "Z": [
+          16,
+          110
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "coolwarm",
+        "target": "208Pb",
+        "unit": "keV",
+        "observable": "δVpn − LD9"
+      },
+      "hint": {
+        "en": "Find 208Pb at Z = 82, N = 126 and read 81.1774 keV.",
+        "zh": "在 Z = 82、N = 126 处找到 208Pb，读取 81.1774 keV。"
+      },
+      "caution": {
+        "en": "A model prediction. The spread of models is not an uncertainty.",
+        "zh": "这是模型预言。模型之间的差异并不是不确定度。"
+      }
+    },
+    "paper_view_15": {
+      "label": "δ₂ₙ · WS4 minus AME2026",
+      "title": {
+        "en": "δ₂ₙ · WS4 minus AME2026",
+        "zh": "δ₂ₙ · WS4 减 AME2026"
+      },
+      "source": "Paper_view_15.csv",
+      "settings": {
+        "N": [
+          10,
+          159
+        ],
+        "Z": [
+          8,
+          110
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "coolwarm",
+        "target": "132Sn",
+        "unit": "keV",
+        "observable": "δ₂ₙ error"
+      },
+      "hint": {
+        "en": "Find 132Sn at Z = 50, N = 82 and read -1114.702 keV.",
+        "zh": "在 Z = 50、N = 82 处找到 132Sn，读取 -1114.702 keV。"
+      },
+      "caution": {
+        "en": "A model prediction. The spread of models is not an uncertainty.",
+        "zh": "这是模型预言。模型之间的差异并不是不确定度。"
+      }
+    },
+    "paper_view_16": {
+      "label": "δ₂ₙ · HFB-27 minus AME2026",
+      "title": {
+        "en": "δ₂ₙ · HFB-27 minus AME2026",
+        "zh": "δ₂ₙ · HFB-27 减 AME2026"
+      },
+      "source": "Paper_view_16.csv",
+      "settings": {
+        "N": [
+          10,
+          159
+        ],
+        "Z": [
+          8,
+          110
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "coolwarm",
+        "target": "132Sn",
+        "unit": "keV",
+        "observable": "δ₂ₙ error"
+      },
+      "hint": {
+        "en": "Find 132Sn at Z = 50, N = 82 and read -482.702 keV.",
+        "zh": "在 Z = 50、N = 82 处找到 132Sn，读取 -482.702 keV。"
+      },
+      "caution": {
+        "en": "A model prediction. The spread of models is not an uncertainty.",
+        "zh": "这是模型预言。模型之间的差异并不是不确定度。"
+      }
+    },
+    "paper_view_17": {
+      "label": "δ₂ₙ · FRDM-2012 minus AME2026",
+      "title": {
+        "en": "δ₂ₙ · FRDM-2012 minus AME2026",
+        "zh": "δ₂ₙ · FRDM-2012 减 AME2026"
+      },
+      "source": "Paper_view_17.csv",
+      "settings": {
+        "N": [
+          10,
+          159
+        ],
+        "Z": [
+          8,
+          110
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "coolwarm",
+        "target": "132Sn",
+        "unit": "keV",
+        "observable": "δ₂ₙ error"
+      },
+      "hint": {
+        "en": "Find 132Sn at Z = 50, N = 82 and read -1449.702 keV.",
+        "zh": "在 Z = 50、N = 82 处找到 132Sn，读取 -1449.702 keV。"
+      },
+      "caution": {
+        "en": "A model prediction. The spread of models is not an uncertainty.",
+        "zh": "这是模型预言。模型之间的差异并不是不确定度。"
+      }
+    },
+    "paper_view_18": {
+      "label": "δ₂ₙ · BSkG4 minus AME2026",
+      "title": {
+        "en": "δ₂ₙ · BSkG4 minus AME2026",
+        "zh": "δ₂ₙ · BSkG4 减 AME2026"
+      },
+      "source": "Paper_view_18.csv",
+      "settings": {
+        "N": [
+          10,
+          159
+        ],
+        "Z": [
+          8,
+          110
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "coolwarm",
+        "target": "132Sn",
+        "unit": "keV",
+        "observable": "δ₂ₙ error"
+      },
+      "hint": {
+        "en": "Find 132Sn at Z = 50, N = 82 and read -55.102 keV.",
+        "zh": "在 Z = 50、N = 82 处找到 132Sn，读取 -55.102 keV。"
+      },
+      "caution": {
+        "en": "A model prediction. The spread of models is not an uncertainty.",
+        "zh": "这是模型预言。模型之间的差异并不是不确定度。"
+      }
+    },
+    "paper_view_19": {
+      "label": "AME2026 − AME2020 in AME2020 uncertainties",
+      "title": {
+        "en": "AME2026 − AME2020 in AME2020 uncertainties",
+        "zh": "AME2026 − AME2020（以 AME2020 不确定度为单位）"
+      },
+      "source": "Paper_view_19.csv",
+      "settings": {
+        "N": [
+          0,
+          160
+        ],
+        "Z": [
+          0,
+          110
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "coolwarm",
+        "target": "79Y",
+        "unit": "1",
+        "observable": "change / σ"
+      },
+      "hint": {
+        "en": "Find 79Y at Z = 39, N = 40 and read -2.317 (dimensionless, unit 1).",
+        "zh": "在 Z = 39、N = 40 处找到 79Y，读取 -2.317（无量纲，单位 1）。"
+      },
+      "caution": {
+        "en": "A difference of masses, not a direct measurement. Uncertainties ignore mass correlations.",
+        "zh": "这是质量差分量，并非直接测量。不确定度未计质量关联。"
+      }
+    },
+    "paper_view_20": {
+      "label": "Δₙ⁽³⁾ at odd N · Neutron pairing gap",
+      "title": {
+        "en": "Δₙ⁽³⁾ at odd N · Neutron pairing gap",
+        "zh": "Δₙ⁽³⁾（奇数 N）· 中子配对能隙"
+      },
+      "source": "Paper_view_20.csv",
+      "settings": {
+        "N": [
+          5,
+          157
+        ],
+        "Z": [
+          8,
+          108
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "viridis",
+        "target": "131Sn",
+        "unit": "keV",
+        "observable": "Δₙ⁽³⁾"
+      },
+      "hint": {
+        "en": "Find 131Sn at Z = 50, N = 81 and read 1059.738 keV.",
+        "zh": "在 Z = 50、N = 81 处找到 131Sn，读取 1059.738 keV。"
+      },
+      "caution": {
+        "en": "A difference of masses, not a direct measurement. Uncertainties ignore mass correlations.",
+        "zh": "这是质量差分量，并非直接测量。不确定度未计质量关联。"
+      }
+    },
+    "paper_view_21": {
+      "label": "Δₚ⁽³⁾ at odd Z · Proton pairing gap",
+      "title": {
+        "en": "Δₚ⁽³⁾ at odd Z · Proton pairing gap",
+        "zh": "Δₚ⁽³⁾（奇数 Z）· 质子配对能隙"
+      },
+      "source": "Paper_view_21.csv",
+      "settings": {
+        "N": [
+          5,
+          157
+        ],
+        "Z": [
+          9,
+          105
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "viridis",
+        "target": "133Sb",
+        "unit": "keV",
+        "observable": "Δₚ⁽³⁾"
+      },
+      "hint": {
+        "en": "Find 133Sb at Z = 51, N = 82 and read 619.2555 keV.",
+        "zh": "在 Z = 51、N = 82 处找到 133Sb，读取 619.2555 keV。"
+      },
+      "caution": {
+        "en": "A difference of masses, not a direct measurement. Uncertainties ignore mass correlations.",
+        "zh": "这是质量差分量，并非直接测量。不确定度未计质量关联。"
+      }
+    },
+    "paper_view_22": {
+      "label": "Unmeasured masses · model spread of δ₂ₙ or δ₂ₚ",
+      "title": {
+        "en": "Unmeasured masses · model spread of δ₂ₙ or δ₂ₚ",
+        "zh": "未测质量 · 模型对 δ₂ₙ 或 δ₂ₚ 的差异"
+      },
+      "source": "Paper_view_22.csv",
+      "settings": {
+        "N": [
+          9,
+          163
+        ],
+        "Z": [
+          11,
+          110
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "viridis",
+        "target": "78Zr",
+        "unit": "keV",
+        "observable": "model spread"
+      },
+      "hint": {
+        "en": "Find 78Zr at Z = 40, N = 38 and read 2350.0 keV.",
+        "zh": "在 Z = 40、N = 38 处找到 78Zr，读取 2350.0 keV。"
+      },
+      "caution": {
+        "en": "A model prediction. The spread of models is not an uncertainty.",
+        "zh": "这是模型预言。模型之间的差异并不是不确定度。"
+      }
+    },
+    "paper_view_23": {
+      "label": "Unmeasured masses · model spread of δVpn",
+      "title": {
+        "en": "Unmeasured masses · model spread of δVpn",
+        "zh": "未测质量 · 模型对 δVpn 的差异"
+      },
+      "source": "Paper_view_23.csv",
+      "settings": {
+        "N": [
+          9,
+          161
+        ],
+        "Z": [
+          11,
+          108
+        ],
+        "parity": "all",
+        "mode": "hist3d",
+        "palette": "viridis",
+        "target": "135In",
+        "unit": "keV",
+        "observable": "model spread"
+      },
+      "hint": {
+        "en": "Find 135In at Z = 49, N = 86 and read 352.25 keV.",
+        "zh": "在 Z = 49、N = 86 处找到 135In，读取 352.25 keV。"
+      },
+      "caution": {
+        "en": "A model prediction. The spread of models is not an uncertainty.",
+        "zh": "这是模型预言。模型之间的差异并不是不确定度。"
+      }
     }
   },
   "visual": {

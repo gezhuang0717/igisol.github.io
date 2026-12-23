@@ -17,7 +17,7 @@ for(const r of M.manuscriptExamples){
  assert(!M.fitsExample(r,{enabled:true,nMin:r.N[0]+1}));
  assert(!M.fitsExample(r,{enabled:true,zMax:r.Z[1]-1}));
 }
-for(const p of [...files.map(file=>({file})),...(presets.presets||presets),...extra,...visuals]){
+for(const p of [...files.map(file=>({file})),...(presets.presets||presets),...extra,...JSON.parse(fs.readFileSync(dir+'/paper-presets.json')).presets,...visuals]){
  try{
  const read=f=>C.importTable(fs.readFileSync(dir+'/'+f,'utf8'),f);
  let d=read(p.file);

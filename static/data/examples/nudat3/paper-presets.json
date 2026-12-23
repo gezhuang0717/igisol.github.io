@@ -1,0 +1,556 @@
+{
+ "schema": "studio-paper-examples-v1",
+ "source": "https://arxiv.org/abs/2612.31895",
+ "presets": [
+  {
+   "id": "paper_view_10",
+   "file": "Paper_view_10.csv",
+   "label": "δ₂ₙ − LD9 · Neutron shell gap over the whole chart",
+   "zh": "δ₂ₙ − LD9 · 全核素图的中子壳隙",
+   "labels": {
+    "en": "δ₂ₙ − LD9 · Neutron shell gap over the whole chart",
+    "zh": "δ₂ₙ − LD9 · 全核素图的中子壳隙",
+    "fi": "δ₂ₙ − LD9 · Neutronikuorirako · koko nuklidikartta",
+    "de": "δ₂ₙ − LD9 · Neutronenschalenlücke · ganze Nuklidkarte",
+    "ja": "δ₂ₙ − LD9 · 中性子殻ギャップ · 核図表全体",
+    "fr": "δ₂ₙ − LD9 · Écart de couche neutronique · carte entière"
+   },
+   "target": "132Sn",
+   "unit": "keV",
+   "observable": "δ₂ₙ − LD9",
+   "N": [
+    10,
+    159
+   ],
+   "Z": [
+    8,
+    110
+   ],
+   "parity": "all",
+   "mode": "hist3d",
+   "palette": "coolwarm",
+   "composite": true,
+   "magic": true,
+   "colour": [
+    -4000,
+    4000
+   ],
+   "note": "δ₂ₙ = S₂ₙ(N) − S₂ₙ(N + 2) minus the liquid drop LD9. Fig. S27 of the paper; measured AME2026 masses.",
+   "notes": {
+    "en": "δ₂ₙ = S₂ₙ(N) − S₂ₙ(N + 2) minus the liquid drop LD9. Fig. S27 of the paper; measured AME2026 masses.",
+    "zh": "δ₂ₙ = S₂ₙ(N) − S₂ₙ(N + 2)，再减去液滴 LD9。论文图 S27；AME2026 实测质量。"
+   }
+  },
+  {
+   "id": "paper_view_11",
+   "file": "Paper_view_11.csv",
+   "label": "δ₂ₚ − LD9 · Proton shell gap over the whole chart",
+   "zh": "δ₂ₚ − LD9 · 全核素图的质子壳隙",
+   "labels": {
+    "en": "δ₂ₚ − LD9 · Proton shell gap over the whole chart",
+    "zh": "δ₂ₚ − LD9 · 全核素图的质子壳隙",
+    "fi": "δ₂ₚ − LD9 · Protonikuorirako · koko nuklidikartta",
+    "de": "δ₂ₚ − LD9 · Protonenschalenlücke · ganze Nuklidkarte",
+    "ja": "δ₂ₚ − LD9 · 陽子殻ギャップ · 核図表全体",
+    "fr": "δ₂ₚ − LD9 · Écart de couche protonique · carte entière"
+   },
+   "target": "132Sn",
+   "unit": "keV",
+   "observable": "δ₂ₚ − LD9",
+   "N": [
+    8,
+    157
+   ],
+   "Z": [
+    10,
+    108
+   ],
+   "parity": "all",
+   "mode": "hist3d",
+   "palette": "coolwarm",
+   "composite": true,
+   "magic": true,
+   "colour": [
+    -4000,
+    4000
+   ],
+   "note": "δ₂ₚ = S₂ₚ(Z) − S₂ₚ(Z + 2) minus the liquid drop LD9. Fig. S27 of the paper; measured AME2026 masses.",
+   "notes": {
+    "en": "δ₂ₚ = S₂ₚ(Z) − S₂ₚ(Z + 2) minus the liquid drop LD9. Fig. S27 of the paper; measured AME2026 masses.",
+    "zh": "δ₂ₚ = S₂ₚ(Z) − S₂ₚ(Z + 2)，再减去液滴 LD9。论文图 S27；AME2026 实测质量。"
+   }
+  },
+  {
+   "id": "paper_view_12",
+   "file": "Paper_view_12.csv",
+   "label": "δVpn · Proton–neutron interaction over the whole chart",
+   "zh": "δVpn · 全核素图的质子–中子相互作用",
+   "labels": {
+    "en": "δVpn · Proton–neutron interaction over the whole chart",
+    "zh": "δVpn · 全核素图的质子–中子相互作用",
+    "fi": "δVpn · Protoni–neutroni-vuorovaikutus · koko nuklidikartta",
+    "de": "δVpn · Proton-Neutron-Wechselwirkung · ganze Nuklidkarte",
+    "ja": "δVpn · 陽子–中性子相互作用 · 核図表全体",
+    "fr": "δVpn · Interaction proton–neutron · carte entière"
+   },
+   "target": "208Pb",
+   "unit": "keV",
+   "observable": "δVpn",
+   "N": [
+    13,
+    159
+   ],
+   "Z": [
+    16,
+    110
+   ],
+   "parity": "all",
+   "mode": "hist3d",
+   "palette": "viridis",
+   "composite": true,
+   "magic": true,
+   "colour": [
+    0,
+    1500
+   ],
+   "note": "Two-step form. Fig. S28 of the paper; measured AME2026 masses.",
+   "notes": {
+    "en": "Two-step form. Fig. S28 of the paper; measured AME2026 masses.",
+    "zh": "两步形式。论文图 S28；AME2026 实测质量。"
+   }
+  },
+  {
+   "id": "paper_view_13",
+   "file": "Paper_view_13.csv",
+   "label": "δVpn − LD9 · AME2026",
+   "zh": "δVpn − LD9 · AME2026",
+   "labels": {
+    "en": "δVpn − LD9 · AME2026",
+    "zh": "δVpn − LD9 · AME2026",
+    "fi": "δVpn − LD9 · AME2026",
+    "de": "δVpn − LD9 · AME2026",
+    "ja": "δVpn − LD9 · AME2026",
+    "fr": "δVpn − LD9 · AME2026"
+   },
+   "target": "208Pb",
+   "unit": "keV",
+   "observable": "δVpn − LD9",
+   "N": [
+    13,
+    159
+   ],
+   "Z": [
+    16,
+    110
+   ],
+   "parity": "all",
+   "mode": "hist3d",
+   "palette": "coolwarm",
+   "composite": true,
+   "magic": true,
+   "colour": [
+    -300,
+    300
+   ],
+   "note": "Two-step δVpn minus the liquid drop LD9. Fig. S34 of the paper; measured AME2026 masses.",
+   "notes": {
+    "en": "Two-step δVpn minus the liquid drop LD9. Fig. S34 of the paper; measured AME2026 masses.",
+    "zh": "两步形式的 δVpn 减去液滴 LD9。论文图 S34；AME2026 实测质量。"
+   }
+  },
+  {
+   "id": "paper_view_14",
+   "file": "Paper_view_14.csv",
+   "label": "δVpn − LD9 · mean of four mass models",
+   "zh": "δVpn − LD9 · 四个质量模型平均",
+   "labels": {
+    "en": "δVpn − LD9 · mean of four mass models",
+    "zh": "δVpn − LD9 · 四个质量模型平均",
+    "fi": "δVpn − LD9 · neljän massamallin keskiarvo",
+    "de": "δVpn − LD9 · Mittel von vier Massenmodellen",
+    "ja": "δVpn − LD9 · 4 つの質量模型の平均",
+    "fr": "δVpn − LD9 · moyenne de quatre modèles de masse"
+   },
+   "target": "208Pb",
+   "unit": "keV",
+   "observable": "δVpn − LD9",
+   "N": [
+    13,
+    159
+   ],
+   "Z": [
+    16,
+    110
+   ],
+   "parity": "all",
+   "mode": "hist3d",
+   "palette": "coolwarm",
+   "composite": true,
+   "magic": true,
+   "colour": [
+    -300,
+    300
+   ],
+   "note": "Mean of WS4, HFB-27, FRDM-2012 and BSkG4 minus the liquid drop LD9. Fig. S34 of the paper; measured AME2026 masses.",
+   "notes": {
+    "en": "Mean of WS4, HFB-27, FRDM-2012 and BSkG4 minus the liquid drop LD9. Fig. S34 of the paper; measured AME2026 masses.",
+    "zh": "WS4、HFB-27、FRDM-2012 与 BSkG4 的平均减去液滴 LD9。论文图 S34；AME2026 实测质量。"
+   }
+  },
+  {
+   "id": "paper_view_15",
+   "file": "Paper_view_15.csv",
+   "label": "δ₂ₙ · WS4 minus AME2026",
+   "zh": "δ₂ₙ · WS4 减 AME2026",
+   "labels": {
+    "en": "δ₂ₙ · WS4 minus AME2026",
+    "zh": "δ₂ₙ · WS4 减 AME2026",
+    "fi": "δ₂ₙ · WS4 miinus AME2026",
+    "de": "δ₂ₙ · WS4 minus AME2026",
+    "ja": "δ₂ₙ · WS4 − AME2026",
+    "fr": "δ₂ₙ · WS4 moins AME2026"
+   },
+   "target": "132Sn",
+   "unit": "keV",
+   "observable": "δ₂ₙ error",
+   "N": [
+    10,
+    159
+   ],
+   "Z": [
+    8,
+    110
+   ],
+   "parity": "all",
+   "mode": "hist3d",
+   "palette": "coolwarm",
+   "composite": true,
+   "magic": true,
+   "colour": [
+    -1500,
+    1500
+   ],
+   "note": "Neutron shell gap of the model minus AME2026. The uncertainty is that of AME2026. Fig. S31 of the paper; measured AME2026 masses.",
+   "notes": {
+    "en": "Neutron shell gap of the model minus AME2026. The uncertainty is that of AME2026. Fig. S31 of the paper; measured AME2026 masses.",
+    "zh": "模型的中子壳隙减 AME2026。不确定度为 AME2026 的不确定度。论文图 S31；AME2026 实测质量。"
+   }
+  },
+  {
+   "id": "paper_view_16",
+   "file": "Paper_view_16.csv",
+   "label": "δ₂ₙ · HFB-27 minus AME2026",
+   "zh": "δ₂ₙ · HFB-27 减 AME2026",
+   "labels": {
+    "en": "δ₂ₙ · HFB-27 minus AME2026",
+    "zh": "δ₂ₙ · HFB-27 减 AME2026",
+    "fi": "δ₂ₙ · HFB-27 miinus AME2026",
+    "de": "δ₂ₙ · HFB-27 minus AME2026",
+    "ja": "δ₂ₙ · HFB-27 − AME2026",
+    "fr": "δ₂ₙ · HFB-27 moins AME2026"
+   },
+   "target": "132Sn",
+   "unit": "keV",
+   "observable": "δ₂ₙ error",
+   "N": [
+    10,
+    159
+   ],
+   "Z": [
+    8,
+    110
+   ],
+   "parity": "all",
+   "mode": "hist3d",
+   "palette": "coolwarm",
+   "composite": true,
+   "magic": true,
+   "colour": [
+    -1500,
+    1500
+   ],
+   "note": "Neutron shell gap of the model minus AME2026. The uncertainty is that of AME2026. Fig. S31 of the paper; measured AME2026 masses.",
+   "notes": {
+    "en": "Neutron shell gap of the model minus AME2026. The uncertainty is that of AME2026. Fig. S31 of the paper; measured AME2026 masses.",
+    "zh": "模型的中子壳隙减 AME2026。不确定度为 AME2026 的不确定度。论文图 S31；AME2026 实测质量。"
+   }
+  },
+  {
+   "id": "paper_view_17",
+   "file": "Paper_view_17.csv",
+   "label": "δ₂ₙ · FRDM-2012 minus AME2026",
+   "zh": "δ₂ₙ · FRDM-2012 减 AME2026",
+   "labels": {
+    "en": "δ₂ₙ · FRDM-2012 minus AME2026",
+    "zh": "δ₂ₙ · FRDM-2012 减 AME2026",
+    "fi": "δ₂ₙ · FRDM-2012 miinus AME2026",
+    "de": "δ₂ₙ · FRDM-2012 minus AME2026",
+    "ja": "δ₂ₙ · FRDM-2012 − AME2026",
+    "fr": "δ₂ₙ · FRDM-2012 moins AME2026"
+   },
+   "target": "132Sn",
+   "unit": "keV",
+   "observable": "δ₂ₙ error",
+   "N": [
+    10,
+    159
+   ],
+   "Z": [
+    8,
+    110
+   ],
+   "parity": "all",
+   "mode": "hist3d",
+   "palette": "coolwarm",
+   "composite": true,
+   "magic": true,
+   "colour": [
+    -1500,
+    1500
+   ],
+   "note": "Neutron shell gap of the model minus AME2026. The uncertainty is that of AME2026. Fig. S31 of the paper; measured AME2026 masses.",
+   "notes": {
+    "en": "Neutron shell gap of the model minus AME2026. The uncertainty is that of AME2026. Fig. S31 of the paper; measured AME2026 masses.",
+    "zh": "模型的中子壳隙减 AME2026。不确定度为 AME2026 的不确定度。论文图 S31；AME2026 实测质量。"
+   }
+  },
+  {
+   "id": "paper_view_18",
+   "file": "Paper_view_18.csv",
+   "label": "δ₂ₙ · BSkG4 minus AME2026",
+   "zh": "δ₂ₙ · BSkG4 减 AME2026",
+   "labels": {
+    "en": "δ₂ₙ · BSkG4 minus AME2026",
+    "zh": "δ₂ₙ · BSkG4 减 AME2026",
+    "fi": "δ₂ₙ · BSkG4 miinus AME2026",
+    "de": "δ₂ₙ · BSkG4 minus AME2026",
+    "ja": "δ₂ₙ · BSkG4 − AME2026",
+    "fr": "δ₂ₙ · BSkG4 moins AME2026"
+   },
+   "target": "132Sn",
+   "unit": "keV",
+   "observable": "δ₂ₙ error",
+   "N": [
+    10,
+    159
+   ],
+   "Z": [
+    8,
+    110
+   ],
+   "parity": "all",
+   "mode": "hist3d",
+   "palette": "coolwarm",
+   "composite": true,
+   "magic": true,
+   "colour": [
+    -1500,
+    1500
+   ],
+   "note": "Neutron shell gap of the model minus AME2026. The uncertainty is that of AME2026. Fig. S31 of the paper; measured AME2026 masses.",
+   "notes": {
+    "en": "Neutron shell gap of the model minus AME2026. The uncertainty is that of AME2026. Fig. S31 of the paper; measured AME2026 masses.",
+    "zh": "模型的中子壳隙减 AME2026。不确定度为 AME2026 的不确定度。论文图 S31；AME2026 实测质量。"
+   }
+  },
+  {
+   "id": "paper_view_19",
+   "file": "Paper_view_19.csv",
+   "label": "AME2026 − AME2020 in AME2020 uncertainties",
+   "zh": "AME2026 − AME2020（以 AME2020 不确定度为单位）",
+   "labels": {
+    "en": "AME2026 − AME2020 in AME2020 uncertainties",
+    "zh": "AME2026 − AME2020（以 AME2020 不确定度为单位）",
+    "fi": "AME2026 − AME2020 · muutos / σ(AME2020)",
+    "de": "AME2026 − AME2020 · Änderung / σ(AME2020)",
+    "ja": "AME2026 − AME2020 · 変化 / σ(AME2020)",
+    "fr": "AME2026 − AME2020 · variation / σ(AME2020)"
+   },
+   "target": "79Y",
+   "unit": "1",
+   "observable": "change / σ",
+   "N": [
+    0,
+    160
+   ],
+   "Z": [
+    0,
+    110
+   ],
+   "parity": "all",
+   "mode": "hist3d",
+   "palette": "coolwarm",
+   "composite": true,
+   "magic": true,
+   "height": [
+    -10,
+    10
+   ],
+   "colour": [
+    -5,
+    5
+   ],
+   "note": "Change of the mass excess divided by its AME2020 uncertainty. Fig. S30 of the paper; measured in both editions. Five nuclei that changed by more than 10σ are not shown; clear the height limits to see them.",
+   "notes": {
+    "en": "Change of the mass excess divided by its AME2020 uncertainty. Fig. S30 of the paper; measured in both editions. Five nuclei that changed by more than 10σ are not shown; clear the height limits to see them.",
+    "zh": "质量过剩的变化除以其 AME2020 不确定度。论文图 S30；两版中均有实测质量。五个变化超过 10σ 的核素不显示，清空高度范围即可看到。"
+   }
+  },
+  {
+   "id": "paper_view_20",
+   "file": "Paper_view_20.csv",
+   "label": "Δₙ⁽³⁾ at odd N · Neutron pairing gap",
+   "zh": "Δₙ⁽³⁾（奇数 N）· 中子配对能隙",
+   "labels": {
+    "en": "Δₙ⁽³⁾ at odd N · Neutron pairing gap",
+    "zh": "Δₙ⁽³⁾（奇数 N）· 中子配对能隙",
+    "fi": "Δₙ⁽³⁾, pariton N · Neutronien pariutumisrako",
+    "de": "Δₙ⁽³⁾ bei ungeradem N · Neutronen-Paarungslücke",
+    "ja": "Δₙ⁽³⁾（奇数 N）· 中性子対ギャップ",
+    "fr": "Δₙ⁽³⁾, N impair · Écart d’appariement neutronique"
+   },
+   "target": "131Sn",
+   "unit": "keV",
+   "observable": "Δₙ⁽³⁾",
+   "N": [
+    5,
+    157
+   ],
+   "Z": [
+    8,
+    108
+   ],
+   "parity": "all",
+   "mode": "hist3d",
+   "palette": "viridis",
+   "composite": true,
+   "magic": true,
+   "colour": [
+    0,
+    3000
+   ],
+   "note": "Only odd N, where the level spacing contributes least. Fig. S32 of the paper; measured AME2026 masses.",
+   "notes": {
+    "en": "Only odd N, where the level spacing contributes least. Fig. S32 of the paper; measured AME2026 masses.",
+    "zh": "仅取奇数 N，此处能级间距的贡献最小。论文图 S32；AME2026 实测质量。"
+   }
+  },
+  {
+   "id": "paper_view_21",
+   "file": "Paper_view_21.csv",
+   "label": "Δₚ⁽³⁾ at odd Z · Proton pairing gap",
+   "zh": "Δₚ⁽³⁾（奇数 Z）· 质子配对能隙",
+   "labels": {
+    "en": "Δₚ⁽³⁾ at odd Z · Proton pairing gap",
+    "zh": "Δₚ⁽³⁾（奇数 Z）· 质子配对能隙",
+    "fi": "Δₚ⁽³⁾, pariton Z · Protonien pariutumisrako",
+    "de": "Δₚ⁽³⁾ bei ungeradem Z · Protonen-Paarungslücke",
+    "ja": "Δₚ⁽³⁾（奇数 Z）· 陽子対ギャップ",
+    "fr": "Δₚ⁽³⁾, Z impair · Écart d’appariement protonique"
+   },
+   "target": "133Sb",
+   "unit": "keV",
+   "observable": "Δₚ⁽³⁾",
+   "N": [
+    5,
+    157
+   ],
+   "Z": [
+    9,
+    105
+   ],
+   "parity": "all",
+   "mode": "hist3d",
+   "palette": "viridis",
+   "composite": true,
+   "magic": true,
+   "colour": [
+    0,
+    3000
+   ],
+   "note": "Only odd Z, where the level spacing contributes least. Fig. S32 of the paper; measured AME2026 masses.",
+   "notes": {
+    "en": "Only odd Z, where the level spacing contributes least. Fig. S32 of the paper; measured AME2026 masses.",
+    "zh": "仅取奇数 Z，此处能级间距的贡献最小。论文图 S32；AME2026 实测质量。"
+   }
+  },
+  {
+   "id": "paper_view_22",
+   "file": "Paper_view_22.csv",
+   "label": "Unmeasured masses · model spread of δ₂ₙ or δ₂ₚ",
+   "zh": "未测质量 · 模型对 δ₂ₙ 或 δ₂ₚ 的差异",
+   "labels": {
+    "en": "Unmeasured masses · model spread of δ₂ₙ or δ₂ₚ",
+    "zh": "未测质量 · 模型对 δ₂ₙ 或 δ₂ₚ 的差异",
+    "fi": "Mittaamattomat massat · mallien ero, δ₂ₙ tai δ₂ₚ",
+    "de": "Ungemessene Massen · Modellstreuung von δ₂ₙ oder δ₂ₚ",
+    "ja": "未測定質量 · δ₂ₙ・δ₂ₚ の模型差",
+    "fr": "Masses non mesurées · écart entre modèles, δ₂ₙ ou δ₂ₚ"
+   },
+   "target": "78Zr",
+   "unit": "keV",
+   "observable": "model spread",
+   "N": [
+    9,
+    163
+   ],
+   "Z": [
+    11,
+    110
+   ],
+   "parity": "all",
+   "mode": "hist3d",
+   "palette": "viridis",
+   "composite": true,
+   "magic": true,
+   "colour": [
+    0,
+    4000
+   ],
+   "note": "Largest difference between four models for the shell gap that this one mass would complete. Fig. S33 of the paper; nuclei without a measured mass, neighbours from AME2026.",
+   "notes": {
+    "en": "Largest difference between four models for the shell gap that this one mass would complete. Fig. S33 of the paper; nuclei without a measured mass, neighbours from AME2026.",
+    "zh": "测得该质量后即可得到一个壳隙；数值为四个模型对它的最大差异。论文图 S33；尚无实测质量的核素，邻核取自 AME2026。"
+   }
+  },
+  {
+   "id": "paper_view_23",
+   "file": "Paper_view_23.csv",
+   "label": "Unmeasured masses · model spread of δVpn",
+   "zh": "未测质量 · 模型对 δVpn 的差异",
+   "labels": {
+    "en": "Unmeasured masses · model spread of δVpn",
+    "zh": "未测质量 · 模型对 δVpn 的差异",
+    "fi": "Mittaamattomat massat · mallien ero, δVpn",
+    "de": "Ungemessene Massen · Modellstreuung von δVpn",
+    "ja": "未測定質量 · δVpn の模型差",
+    "fr": "Masses non mesurées · écart entre modèles, δVpn"
+   },
+   "target": "135In",
+   "unit": "keV",
+   "observable": "model spread",
+   "N": [
+    9,
+    161
+   ],
+   "Z": [
+    11,
+    108
+   ],
+   "parity": "all",
+   "mode": "hist3d",
+   "palette": "viridis",
+   "composite": true,
+   "magic": true,
+   "colour": [
+    0,
+    500
+   ],
+   "note": "Largest difference between four models for the δVpn that this one mass would complete. Fig. S33 of the paper; nuclei without a measured mass, neighbours from AME2026.",
+   "notes": {
+    "en": "Largest difference between four models for the δVpn that this one mass would complete. Fig. S33 of the paper; nuclei without a measured mass, neighbours from AME2026.",
+    "zh": "测得该质量后即可得到一个 δVpn；数值为四个模型对它的最大差异。论文图 S33；尚无实测质量的核素，邻核取自 AME2026。"
+   }
+  }
+ ]
+}

@@ -11,7 +11,8 @@ const ui = fs.readFileSync(path.join(__dirname, '../static/js/nuclear-3d-ui.js')
 // Include recipes inserted by the UI. Checking the JSON catalogue alone misses
 // the six paper views and the regional E(2+) examples.
 const inline = JSON.parse(ui.match(/\.\.\.data\.presets\.slice\(0,\s*1\),\s*\.\.\.(\[[\s\S]*?\]),\s*\.\.\.data\.presets\.slice\(1\)/)[1]);
-const scientific = [...presets, ...inline];
+const paper = JSON.parse(read('paper-presets.json')).presets;
+const scientific = [...presets, ...inline, ...paper];
 
 function menuIDs(name) {
   const match = ui.match(new RegExp('^const ' + name + '\\s*=\\s*\\[([\\s\\S]*?)\\];', 'm'));
@@ -42,7 +43,7 @@ test('each scientific guide agrees with its source and active settings', () => {
 });
 
 const tables = new Map();
-for (const p of inline) test('target and bilingual readout for ' + p.id, () => {
+for (const p of [...inline, ...paper]) test('target and bilingual readout for ' + p.id, () => {
   if (!tables.has(p.file)) tables.set(p.file, core.readTable(read(p.file)));
   const {header, rows} = tables.get(p.file);
   const hits = rows.filter(r => r[header.indexOf('nuclide')] === p.target);

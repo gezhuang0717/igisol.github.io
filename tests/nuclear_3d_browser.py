@@ -6,8 +6,8 @@ from urllib.parse import urlsplit, unquote
 from playwright.sync_api import sync_playwright
 
 def check_scientific_menu(page, scientific):
-    # The base catalogue and the nine paper + 23 regional views are loaded together.
-    ids=[p["id"] for p in scientific]+["paper_view_"+str(j) for j in range(1,10)]
+    # The base catalogue, the 23 paper views and the 23 regional views are loaded together.
+    ids=[p["id"] for p in scientific]+["paper_view_"+str(j) for j in range(1,24)]
     ids+=["region_e2_"+str(j) for j in (8,14,16,20,28,32,34,40,50,56,60,64,70,82,88,90,92,100,104,108,116,126,152)]
     page.wait_for_function("(n)=>document.querySelector('[data-studio=scientificExample]').options.length===n",arg=len(ids)+1,timeout=60000)
     actual=page.locator("[data-studio=scientificExample] option").evaluate_all("opts=>opts.map(o=>o.value)")

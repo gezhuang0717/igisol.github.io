@@ -1,5 +1,7 @@
 """The public gallery is self-contained and cannot accidentally disclose personal repository URLs."""
 from pathlib import Path
+import csv
+import json
 import re
 import unittest
 
@@ -29,3 +31,20 @@ class PublicAtlasTest(unittest.TestCase):
                     path=GALLERY.parent/'manuscript'/lang/'figures'/f'{name}.{extension}'
                     self.assertTrue(path.is_file(),str(path))
                     with path.open('rb') as f:self.assertEqual(f.read(len(magic)),magic,str(path))
+
+    def test_paper_figures_and_whole_chart_examples(self):
+        """47 paper figures with picture and data; every on-demand 3D example finds its columns."""
+        oes=GALLERY.parent;html=GALLERY.read_text(encoding='utf-8')
+        names=['fig%02d'%i for i in range(1,14)]+['S%02d'%i if (oes/('paper/S%02d.png'%i)).is_file() else 'S%d'%i for i in range(1,35)]
+        for name in names:
+            self.assertIn(f'paper/{name}.png',html)
+            self.assertTrue((oes/f'paper/{name}.png').is_file(),name)
+            self.assertTrue((oes/f'paper/data/{name}.csv').is_file(),name)
+        charts=json.loads((oes/'atlas-chart.js').read_text(encoding='utf-8').split('window.ATLAS_CHART=',1)[1].strip().rstrip(';'))
+        self.assertEqual(len(charts),16)
+        self.assertIn('atlas-chart.js',(oes/'atlas.html').read_text(encoding='utf-8'))
+        for d in charts:
+            with (oes/d['file']).open(encoding='utf-8') as f:rows=[r for r in csv.DictReader(f) if r['panel'] in d['panel']]
+            for value in d['f'].values():
+                for column in value if isinstance(value,list) else [value]:self.assertIn(column,rows[0],d['tab'])
+            self.assertIn(str(d['z']),{r[d['f']['y']] for r in rows},d['tab'])

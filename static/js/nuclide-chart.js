@@ -3095,7 +3095,7 @@
     const row=document.createElement('p'),cnRow=precisionLanguage==='zh',title=document.createElement('strong');
     row.className='nc-paper-links';row.dataset.oesLinks='';
     title.textContent=cnRow?'奇偶差（OES）页面：':'Odd-even staggering (OES) pages:';row.append(title);
-    for(const [file,extra,en,zh] of [['','','Laboratory','实验室'],['figures.html','','Paper figures (39) + CSV','论文图（39）+ CSV'],['atlas.html','&fig=7','Paper 3D plots','论文三维图'],['ld.html','','LD5 / LD9 fits','LD5 / LD9 拟合']]){
+    for(const [file,extra,en,zh] of [['','','Laboratory','实验室'],['figures.html','','Paper figures (47) + CSV','论文图（47）+ CSV'],['atlas.html','&fig=7','Paper 3D plots','论文三维图'],['ld.html','','LD5 / LD9 fits','LD5 / LD9 拟合']]){
       const link=document.createElement('a');link.href=new URL(file+'?lang='+precisionLanguage+extra,oesLab.href).href;link.textContent=cnRow?zh:en;row.append(link);
     }
     const before=[...root.querySelectorAll('h3')].find(h=>h.textContent.includes('📈')); // between chart and chain plot

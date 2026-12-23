@@ -77,7 +77,7 @@
     "U · uncertainty": ["U · 不确定度", "U · epävarmuus", "U · Unsicherheit", "U · 不確かさ", "U · incertitude"],
     "Odd-even staggering (OES) pages:": ["奇偶差（OES）页面：", null, null, null, null],
     "Laboratory": ["实验室", null, null, null, null],
-    "Paper figures (39) + CSV": ["论文图（39）+ CSV", null, null, null, null],
+    "Paper figures (47) + CSV": ["论文图（47）+ CSV", null, null, null, null],
     "Paper 3D plots": ["论文三维图", null, null, null, null],
     "LD5 / LD9 fits": ["LD5 / LD9 拟合", null, null, null, null],
     /* ---- chart page: measured masses and chain plot ---- */

@@ -68,10 +68,10 @@ test('Explicit homogeneous quantity, signed tick edge cases and physical zero co
  const big=Array.from({length:160000},(_,i)=>[i%400,Math.floor(i/400),i%31-15]),P=R.fittedProjection([[0,399],[0,399],[-15,15]],{az:-30,el:22,zoom:1},{x:0,y:0,w:800,h:600},'3d',undefined,false,big);assert.ok(Number.isFinite(P(big.at(-1)).x));
 });
 test('Complete catalogue source census: all declared example files and exact row counts',()=>{
- const t=C.readTable(read('catalogue.csv')),seen=new Set();const snapshots=t.rows.filter(r=>/^Paper_view_[1-9]\.csv$/.test(r[0]));
- assert.equal(t.rows.length,111);
+ const t=C.readTable(read('catalogue.csv')),seen=new Set();const snapshots=t.rows.filter(r=>/^Paper_view_\d+\.csv$/.test(r[0]));
+ assert.equal(t.rows.length,125);
  assert.equal(t.rows.length-snapshots.length,102);
- assert.deepEqual(snapshots.sort((a,b)=>a[0].localeCompare(b[0])).map(r=>[r[0],Number(r[6])]),[2151,2136,1992,326,425,130,2040,1943,1773].map((n,i)=>['Paper_view_'+(i+1)+'.csv',n]));
+ assert.deepEqual(snapshots.sort((a,b)=>a[0].localeCompare(b[0],'en',{numeric:true})).map(r=>[r[0],Number(r[6])]),[2151,2136,1992,326,425,130,2040,1943,1773,2155,1963,1972,1972,1972,2155,2155,2155,2154,2538,1191,1137,563,348].map((n,i)=>['Paper_view_'+(i+1)+'.csv',n]));
  assert.equal(t.rows.filter(r=>r[0].startsWith('Tutorial_RN')).length,2);
  for(const row of t.rows){const [name,,,,,,count]=row;assert.ok(!seen.has(name),name);seen.add(name);const source=C.readTable(read(name));assert.equal(source.rows.length,Number(count),name);}
 });
