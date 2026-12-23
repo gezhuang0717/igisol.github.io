@@ -1,4 +1,4 @@
-/* Contaminants (with the trap simulation) and Bonding as sub-tabs of the MR-TOF, TOF-ICR, PI-ICR and Penning-trap tools.
+/* Contaminants (with the trap simulation), Bonding and Measure the mass as sub-tabs of the MR-TOF, TOF-ICR, PI-ICR and Penning-trap tools.
    Must run before topic-navigation.js, which connects the buttons and panels made here. The periodic-table panel itself
    (periodic-table.js, about 340 kB, and its data) is loaded when one of the sub-tabs is opened for the first time. */
 (() => {
@@ -6,12 +6,12 @@
   const me = document.currentScript; if (!me) return;
   const TOOLS = {"g-mr": ["mr", "tof", "mr"], "g-tof": ["tof", "icr", "tof"], "g-pi": ["pi", "pi", "pi"], "penning-tools": ["penning", "pt", "penning"]};
   const WORDS = {
-    en: ["Contaminants & simulation", "Bonding", "Loading…", "This tool could not be loaded. Reload the page to try again."],
-    zh: ["污染离子与模拟", "成键", "正在加载…", "无法加载此工具。请刷新页面重试。"],
-    fi: ["Epäpuhtaudet ja simulaatio", "Sidokset", "Ladataan…", "Työkalua ei voitu ladata. Lataa sivu uudelleen."],
-    de: ["Verunreinigungen & Simulation", "Bindung", "Wird geladen…", "Dieses Werkzeug konnte nicht geladen werden. Bitte die Seite neu laden."],
-    ja: ["汚染イオンとシミュレーション", "結合", "読み込み中…", "このツールを読み込めませんでした。ページを再読み込みしてください。"],
-    fr: ["Contaminants et simulation", "Liaison", "Chargement…", "Cet outil n’a pas pu être chargé. Rechargez la page."]};
+    en: ["Contaminants & simulation", "Bonding", "Loading…", "This tool could not be loaded. Reload the page to try again.", "Measure the mass"],
+    zh: ["污染离子与模拟", "成键", "正在加载…", "无法加载此工具。请刷新页面重试。", "测量质量"],
+    fi: ["Epäpuhtaudet ja simulaatio", "Sidokset", "Ladataan…", "Työkalua ei voitu ladata. Lataa sivu uudelleen.", "Mittaa massa"],
+    de: ["Verunreinigungen & Simulation", "Bindung", "Wird geladen…", "Dieses Werkzeug konnte nicht geladen werden. Bitte die Seite neu laden.", "Masse messen"],
+    ja: ["汚染イオンとシミュレーション", "結合", "読み込み中…", "このツールを読み込めませんでした。ページを再読み込みしてください。", "質量を測る"],
+    fr: ["Contaminants et simulation", "Liaison", "Chargement…", "Cet outil n’a pas pu être chargé. Rechargez la page.", "Mesurer la masse"]};
   const lang = (document.documentElement.lang || "en").slice(0, 2).toLowerCase(), W = WORDS[lang] || WORDS.en;
   const NAMES = {contam: "contaminants", bond: "bonding"};
   const script = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.append(s); });
@@ -70,6 +70,13 @@
       .then(api => { own.api = last = api; if (own.wanted !== name) api.open(own.wanted); })
       .catch(() => { own.wait = null; own.note.textContent = W[3]; own.root.querySelector("[data-pt-app]").replaceChildren(own.note); });
   }
+  // Measure the mass (measure-lab.js) has its own data and is loaded the same way.
+  let measuring = null;
+  function measure(kind, slot) {
+    if (slot.childElementCount) return; const note = document.createElement("p"), box = document.createElement("div"); note.setAttribute("role", "status"); note.textContent = W[2]; slot.append(note);
+    measuring = measuring || script(me.dataset.measureCore).then(() => script(me.dataset.measure)).catch(e => { measuring = null; throw e; });
+    measuring.then(() => { note.remove(); slot.append(box); return window.ZGMeasureLab.mount(box, {kind, data: me.dataset.src.split("?")[0].replace(/[^/]*$/, "")}); }).catch(() => { if (note.isConnected) { note.textContent = W[3]; } });
+  }
   for (const [id, [prefix, view, kind]] of Object.entries(TOOLS)) {
     const tool = document.getElementById(id), bar = tool?.matches("[data-local-tabs]") && tool.querySelector(":scope > .zg-local-tabs");
     if (!bar || tool.zgIons) continue;
@@ -84,6 +91,12 @@
       bar.append(button); tool.append(panel); tool.zgIons.slots[name] = slot;
       new MutationObserver(() => { if (!panel.hidden && root.parentNode !== slot) open(tool, name); }).observe(panel, {attributes: true, attributeFilter: ["hidden"]});
     });
+    if (me.dataset.measure) {
+      const button = document.createElement("button"), panel = document.createElement("div"), slot = document.createElement("section");
+      button.type = "button"; button.className = "zg-btn zg-btn-ghost"; button.id = `${prefix}-measure-tab`; button.dataset.localTab = "measure"; button.setAttribute("role", "tab"); button.setAttribute("aria-selected", "false"); button.textContent = W[4];
+      slot.className = "zg-card g-box"; slot.id = `${kind === "penning" ? "penning" : id}-measure`; panel.dataset.localPanel = "measure"; panel.hidden = true; panel.append(slot); bar.append(button); tool.append(panel);
+      new MutationObserver(() => { if (!panel.hidden) measure(prefix, slot); }).observe(panel, {attributes: true, attributeFilter: ["hidden"]});
+    }
     // "Use these elements in Contaminants" in the Bonding tab
     root.addEventListener("zg-pt-tab", e => document.getElementById(`${prefix}-${NAMES[e.detail]}-tab`)?.click());
   }

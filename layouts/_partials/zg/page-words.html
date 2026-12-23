@@ -1,0 +1,2 @@
+{{- /* Words the tools write in English, in the language of the page. English pages do not need the file. */ -}}
+{{- if ne site.Language.Lang "en" }}<script defer src="{{ "js/page-words.js" | relURL }}?v={{ readFile "static/js/page-words.js" | sha256 }}"></script>{{ end -}}

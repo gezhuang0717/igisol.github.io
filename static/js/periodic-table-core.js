@@ -733,7 +733,7 @@
     return {peaks: starts.map((p, i) => ({x: v[2 * i + 1], ex: err(2 * i + 1), n: v[2 * i], en: err(2 * i), w: p.w * (freeWidth ? v[2 * m] : 1)})), scale: freeWidth ? v[2 * m] : 1, escale: freeWidth ? err(2 * m) : null, background: background ? v[G] : 0, ebackground: background ? err(G) : null, mu: Array.from(now.mu), deviance: now.deviance, chi2, ndf: Math.max(0, groups - k), bic: now.deviance + k * Math.log(Math.max(2, total)), converged, determined: !!cov, total};
   }
   // Number of peaks chosen by the data: one is added while the Bayesian information criterion improves by more than 6.
-  function findPeaks({lo, bw, counts, width, freeWidth = false, tail = 0, background = false, most = 12}) {
+  function findPeaks({lo, bw, counts, width, freeWidth = false, tail = 0, background = false, most = 24}) {
     const total = counts.reduce((a, b) => a + b, 0), half = Math.max(0, Math.round(width / bw / 2)), at = i => lo + (i + 0.5) * bw;
     const best = mu => { let top = -Infinity, where = 0; for (let i = 0; i < counts.length; i++) { let n = 0, e = 0; for (let j = Math.max(0, i - half); j <= Math.min(counts.length - 1, i + half); j++) { n += counts[j]; e += mu ? mu[j] : 0; } const v = (n - e) / Math.sqrt(Math.max(1, e)); if (v > top) { top = v; where = i; } } return where; };
     if (total < 3) return null;

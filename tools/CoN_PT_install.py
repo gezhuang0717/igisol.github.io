@@ -77,9 +77,10 @@ CHART_JS = (
     "chart-export.js", "nuclear-card-expansion.js", "nuclear-reference-evidence.js",
     "ame-display-precision.js", "chart-handbook.js", "nuclide-chart.js", "chart-workspace.js",
     "nuclear-3d-core.js", "nuclear-3d-render.js", "nuclear-studio-workspace.js", "nuclear-3d-ui.js",
-    "decimal-controls.js",
+    "decimal-controls.js", "page-words.js",
 )
 PT_JS = ("periodic-table-core.js", "periodic-table.js")
+WORDS_VERSION = "?v=20261226"
 URL_DATA = {
     "data-child","data-lab","data-workspace-route","data-reference-index","data-aux",
     "data-mass-full","data-mass-rounded","data-discovery","data-catalogue","data-ame",
@@ -459,7 +460,13 @@ def make_page(sources, lang="en"):
         source=pages[1] if name in PT_JS else pages[0]
         doc=docs[source];a=doc.scripts.get(name)
         if not a:
-            if name=="glossary.js":continue
+            if name=="glossary.js" or (name=="page-words.js" and lang=="en"):continue
+            if name=="page-words.js":
+                # Pages rendered before this file existed (JYU): address it beside the chart script.
+                chart_js=attr_url(doc.scripts["nuclide-chart.js"]["src"],source).split("?")[0]
+                url=chart_js.rsplit("/",1)[0]+"/page-words.js";deps.add(shared_path(url))
+                scripts.append(asset_tag("script",[("defer",None),("src",url+WORDS_VERSION)])+"</script>")
+                continue
             # Traps has its own existing precision/formatting implementation.
             # Never introduce an undeclared scientific module into that site.
             if name=="ame-display-precision.js" and BASE.endswith("/traps.github.io/"):continue

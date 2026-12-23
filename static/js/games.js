@@ -521,12 +521,13 @@
         try {
           const ground = catalog.resolve(`${state.A}${state.element}`, { massSource: sel("mtab").value });
           const isomer = catalog.resolve(`${state.A}${state.element}[${state.source_state_index}]`, { massSource: sel("mtab").value });
-          list.push({ id: state.id, label: `${state.A}${state.element} / ${state.A}${state.element}[${state.label}]`, A: state.A, me: (ground.M-state.A)*window.ZGPhysics.C.uKeV, ex: state.excitation.value, exError: state.excitation.uncertainty, exFlag: state.excitation.value_extrapolated, exErrorFlag: state.excitation.uncertainty_extrapolated, gt: ground.atoms[0].state.half_life.raw, it: state.half_life.raw+' '+state.half_life.unit, sym: state.element, ground, isomer });
+          list.push({ id: state.id, label: `${state.A}${state.element} / ${state.A}${state.element}[${state.label}]`, A: state.A, me: (ground.M-state.A)*window.ZGPhysics.C.uKeV, ex: state.excitation.value, exError: state.excitation.uncertainty, exFlag: state.excitation.value_extrapolated, exErrorFlag: state.excitation.uncertainty_extrapolated, gt: lifeText(ground.atoms[0].state.half_life), it: lifeText(state.half_life), sym: state.element, ground, isomer });
         } catch (_) { /* Data-only records remain visible in the chart. */ }
       }
       list.sort((a,b)=>a.A-b.A);
       filterList(preferred || "54-79-1");
     }
+    function lifeText(life) { return /^(stbl|stable)$/i.test(life.raw) ? "stable" : [life.raw, life.unit].filter(Boolean).join(" "); }
     function filterList(preferred) {
       const query = sel("iso-search").value.trim().toLowerCase(), prior = preferred || sel("iso").value;
       const matches = list.filter(s=>s.label.toLowerCase().includes(query));

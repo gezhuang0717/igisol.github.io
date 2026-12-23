@@ -31,3 +31,7 @@ test('exponential tail and flat background: areas, centres and uncertainties sta
   for(let i=0;i<150;i++){const sp={lo:-200,bw:5,bins:100,background:3,tail:1.5,peaks:[{x:4,n:800,s:20}]},f=P.fitPeaks({lo:-200,bw:5,counts:P.countSpectrum(sp,r,poisson),tail:1.5,background:true,starts:[{x:0,n:600,w:20*S}]});assert.ok(f.determined&&f.converged);pull.push((f.peaks[0].x-4)/f.peaks[0].ex);bias.push((f.background-3)/f.ebackground);}
   const m=a=>a.reduce((x,y)=>x+y)/a.length,sd=Math.sqrt(m(pull.map(x=>(x-m(pull))**2)));assert.ok(Math.abs(m(pull))<0.3&&sd>0.85&&sd<1.15,`${m(pull)} ${sd}`);assert.ok(Math.abs(m(bias))<0.4,`${m(bias)}`);
 });
+test('fifteen neighbouring peaks are all found and the fit describes the counts',()=>{
+  const at=[2.006,4.233,-5.682,5.9,-8.027,-8.817,9.988,11.1,11.98,-12.48,13.3,-14.14,-16.5,20.5,0],w=0.809,f=P.findPeaks({...sample(at.map(x=>({x,n:400,w})),{lo:-20,bw:0.12,bins:360},rng(11)),width:w});
+  assert.equal(f.peaks.length,at.length);assert.ok(f.chi2<f.ndf+5*Math.sqrt(2*f.ndf),`${f.chi2} / ${f.ndf}`);
+});
