@@ -51,3 +51,10 @@ test('formulas and molecular targets',()=>{
  const r=P.contaminants({nuclides:nuc,species:species([['F',1]],false),maxAtoms:1,core:'natural',natural:new Set(['Ba138']),target:{z:56,a:138,q:1,attached:P.parseFormula(m,'F')},qMax:1,ppm:100});
  assert.ok(!r.list.some(c=>c.core&&c.core.sym==='Ba'&&c.core.a===138),'the molecular target is not its own contaminant');
 });
+test('known gases and fragments: C3F8 and CF3 are found and named, also beyond the atom limit',()=>{
+ const lib=P.libraryIons(m,nuc),r=P.contaminants({nuclides:nuc,species:[],maxAtoms:0,core:'none',natural,target:{z:82,a:188,q:1},qMax:1,ppm:1000,library:lib,limit:200});
+ const hit=r.list.find(c=>c.molecule&&c.molecule.formula==='C3F8');
+ assert.ok(hit,'C3F8 missing');assert.equal(hit.molecule.is.zh,'八氟丙烷');assert.ok(Math.abs(hit.mz-187.986677)<2e-6,String(hit.mz));
+ const cf3=lib.find(x=>x.formula==='CF3');assert.ok(cf3.of.some(x=>x.formula==='C3F8'));assert.ok(Math.abs(P.ionMz(cf3.mass,1)-68.994661)<2e-6);
+ for(const mol of P.MOLECULES)for(const f of [mol.formula,...mol.fragments])assert.ok(P.moleculeSet(m,nuc,f),f);
+});

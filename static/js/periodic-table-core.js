@@ -510,7 +510,7 @@
     if (!s) return out;
     while (re.lastIndex < s.length) {
       const hit = re.exec(s); if (!hit) return null;
-      const el = m.bySym[hit[2]], n = Number(hit[3] || 1); if (!el || n < 1 || n > 20) return null;
+      const el = m.bySym[hit[2]], n = Number(hit[3] || 1); if (!el || n < 1 || n > 40) return null;
       const iso = el.iso || [], a = hit[1] ? Number(hit[1]) : iso.length ? iso.reduce((x, y) => (y.pct > x.pct ? y : x)).a : null;
       if (a === null) return null;
       out.push({sym: el.sym, a, n});
@@ -525,6 +525,46 @@
     const series = !parts.length && ionization && ionization.series && ionization.series[tn.sym];
     const ie = series ? series.slice(0, target.q).reduce((t, v) => t + v, 0) : 0;
     return {nuclide: tn, parts, mass, mz: ionMz(mass, target.q, ie), extrapolated: tn.extrapolated};
+  }
+  // Real gases, solvents and calibrants with their usual fragment ions: [formula, English, Chinese, fragments, ring size].
+  const MOLECULES = [
+    ['C3F8', 'octafluoropropane', '八氟丙烷', 'CF CF2 CF3 C2F4 C2F5 C3F5 C3F6 C3F7'], ['CF4', 'tetrafluoromethane', '四氟化碳', 'C F CF CF2 CF3'],
+    ['C2F6', 'hexafluoroethane', '六氟乙烷', 'CF CF2 CF3 C2F4 C2F5'], ['C4F8', 'octafluorocyclobutane', '八氟环丁烷', 'CF CF3 C2F4 C3F5'],
+    ['C4F10', 'perfluorobutane', '全氟丁烷', 'CF3 C2F4 C2F5 C3F7 C4F9'], ['SF6', 'sulfur hexafluoride', '六氟化硫', 'SF SF2 SF3 SF4 SF5'],
+    ['NF3', 'nitrogen trifluoride', '三氟化氮', 'N F NF NF2'], ['SiF4', 'silicon tetrafluoride', '四氟化硅', 'Si SiF SiF2 SiF3'],
+    ['CHF3', 'trifluoromethane', '三氟甲烷', 'CF CHF2 CF3'], ['C2H2F4', 'tetrafluoroethane (R134a)', '四氟乙烷（R134a）', 'CH2F CF3 C2H2F3'],
+    ['C12F27N', 'perfluorotributylamine (calibrant)', '全氟三丁胺（校准物）', 'CF3 C2F4 C3F5 C4F9 C5F10N C8F16N'],
+    ['H2', 'hydrogen', '氢气', 'H'], ['H2O', 'water', '水', 'H O OH'], ['N2', 'nitrogen', '氮气', 'N'], ['O2', 'oxygen', '氧气', 'O'],
+    ['CO', 'carbon monoxide', '一氧化碳', 'C O'], ['CO2', 'carbon dioxide', '二氧化碳', 'C O CO'], ['NH3', 'ammonia', '氨', 'N NH NH2'],
+    ['NO', 'nitric oxide', '一氧化氮', 'N O'], ['NO2', 'nitrogen dioxide', '二氧化氮', 'N O NO'], ['N2O', 'nitrous oxide', '一氧化二氮', 'N O N2 NO'],
+    ['SO2', 'sulfur dioxide', '二氧化硫', 'S O SO'], ['H2S', 'hydrogen sulfide', '硫化氢', 'S HS'], ['HCl', 'hydrogen chloride', '氯化氢', 'H Cl'],
+    ['CCl4', 'carbon tetrachloride', '四氯化碳', 'Cl CCl CCl2 CCl3'], ['CH4', 'methane', '甲烷', 'C CH CH2 CH3'],
+    ['C2H2', 'acetylene', '乙炔', 'C C2 C2H'], ['C2H4', 'ethylene', '乙烯', 'C2H2 C2H3'], ['C2H6', 'ethane', '乙烷', 'C2H2 C2H3 C2H4 C2H5'],
+    ['C3H8', 'propane', '丙烷', 'C2H3 C2H4 C2H5 C3H3 C3H5 C3H7'], ['C4H10', 'butane', '丁烷', 'C2H5 C3H5 C3H7 C4H9'],
+    ['C6H6', 'benzene', '苯', 'C4H4 C6H5', 6], ['C7H8', 'toluene', '甲苯', 'C5H5 C7H7', 6],
+    ['CH4O', 'methanol', '甲醇', 'CH3 CHO CH2O CH3O'], ['C2H6O', 'ethanol', '乙醇', 'CH3O C2H5 C2H5O'],
+    ['C3H6O', 'acetone', '丙酮', 'CH3 C2H3O'], ['C3H8O', 'isopropanol', '异丙醇', 'C2H3O C2H5O C3H7']
+  ].map(([formula, en, zh, frags, ring]) => ({formula, en, zh, fragments: frags.split(' '), ring: ring || 0}));
+  // Ion building block of a formula such as "C3F8" (most abundant isotopes).
+  function moleculeSet(m, nuc, formula) {
+    const atoms = parseFormula(m, formula); if (!atoms || !atoms.length) return null;
+    let mass = 0, abundance = 1, count = 0; const parts = [];
+    for (const p of atoms) {
+      const hit = nuc.find(n => n.sym === p.sym && n.a === p.a); if (!hit) return null;
+      const iso = ((m.bySym[p.sym] || {}).iso || []).find(i => i.a === p.a), frac = iso ? iso.pct / 100 : 1;
+      parts.push([{sym: p.sym, a: p.a, mass: hit.mass, frac, main: !/^\s*\d/.test(formula)}, p.n]); mass += p.n * hit.mass; count += p.n; abundance *= Math.pow(frac, p.n);
+    }
+    return {parts, mass, atoms: count, abundance};
+  }
+  // Every library molecule and fragment once, remembering which molecules it can come from.
+  function libraryIons(m, nuc) {
+    const by = new Map();
+    for (const mol of MOLECULES) for (const [formula, parent] of [[mol.formula, true], ...mol.fragments.map(f => [f, false])]) {
+      let ion = by.get(formula);
+      if (!ion) { const set = moleculeSet(m, nuc, formula); if (!set) continue; by.set(formula, ion = {...set, formula, is: null, of: []}); }
+      if (parent) ion.is = mol; else ion.of.push(mol);
+    }
+    return [...by.values()];
   }
   /* Ions whose m/q lies within `ppm` of the target ion.
      opts: {nuclides, species, maxAtoms, core: 'none'|'natural'|'all', natural: Set("Sn116"), target: {z, a, q, excitationKeV, attached}, qMax, ppm, ionization, limit} */
@@ -552,11 +592,19 @@
         if (cores.length) { const slack = half * q + 1e-3; for (let i = lower(need - set.mass - slack); i < cores.length && cores[i].mass <= need - set.mass + slack; i++) if (q <= cores[i].z) add(cores[i], set, q); }
       }
     }
+    if (opts.library) { // known molecules and fragments, also those with more atoms than the combinations above
+      const key = (c, parts, q) => composition(c, parts) + '/' + q, seen = new Map(out.map(x => [key(x.core, x.parts, x.q), x]));
+      for (let q = 1; q <= qMax; q++) for (const ion2 of opts.library) {
+        let hit = seen.get(key(null, ion2.parts, q));
+        if (!hit) { const n = out.length; add(null, ion2, q); if (out.length > n) seen.set(key(null, ion2.parts, q), hit = out[n]); }
+        if (hit) hit.molecule = ion2;
+      }
+    }
     out.sort((a, b) => Math.abs(a.ppm) - Math.abs(b.ppm) || a.q - b.q);
     return {targetMz, target: tn, total, truncated: sets.length >= 40000, list: out.slice(0, limit)};
   }
 
-  return {U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, targetIon, elementByText, parseNuclide, parseFormula, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
+  return {U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, targetIon, MOLECULES, moleculeSet, libraryIons, elementByText, parseNuclide, parseFormula, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
     unitFor, value, formatNumber, formatValue, rampColor, textColor, originGradient, heatScale, cellStyle, legendCounts, search, trend, niceTicks,
     makeRng, createFindGame, createOriginGame, knownBy, timelineYears, compareRows, bondClass, LAYOUT, rowOffset, tableLayout, CSV_HEADER, csvRows, colourInfo, toCsv, scatter, neighbor, DATA_COLUMNS, dataRows, sortRows, subshells, orbitalFill, electronCount, countryLabel, countryText, countryCounts, CELL_EXTRAS, cellText, fitFont, CELL_TEXT, visualBox, cellLayout, legendItems, layoutChips, wrapText, csvComments};
 });

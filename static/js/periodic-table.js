@@ -473,11 +473,19 @@
   for (const l of Object.keys(MORE_UI)) Object.assign(UI[l], MORE_UI[l]);
   // Strings of the Contaminants tab. English and Chinese are complete; other languages fall back to English except the tab name.
   const CONT_UI = {
-    en: {tab_contam: 'Contaminants', c_intro: 'Which molecular or charge-state ions sit near your ion of interest in an MR-TOF or a Penning trap? Choose the target, the elements that may be present, and your instrument settings.', c_target: 'Target element', c_typed: 'Type the target nucleus by name', c_nucleus: 'Target nucleus', c_nucleus_hint: 'e.g. 132Sn, Sn-132m, caesium 133, 133Cs2+', c_nucleus_bad: 'Not recognised: write an element symbol or name with a mass number.', c_nucleus_noa: 'No AME2026 mass for {el} with A = {a}.', c_nucleus_nostate: 'NUBASE2026 lists no state "{s}" for this nucleus; the ground state is used.', c_state: 'State', c_ground: 'ground state', c_custom: 'custom energy', c_attach: 'Target is a molecule with (optional)', c_attach_bad: 'Write atoms such as F, OH, F2 or 19F.', c_combine: 'Add presets together', c_clear: 'Clear', c_now: 'Target ion', c_mass: 'neutral mass', c_p_hyd: 'Hydrides', c_p_water: 'Water clusters', c_p_fl: 'Fluorides', c_p_cl: 'Chlorides', c_p_bri: 'Bromides / iodides', c_p_nc: 'Nitrides / carbides', c_p_s: 'Sulfides / sulfates', c_p_fc: 'Fluorocarbons (CF₄)', c_p_ng: 'Ar, Kr, Xe adducts', c_p_cc: 'Carbon clusters', c_p_al: 'Alkali adducts', c_a: 'Mass number A', c_q: 'Charge state q', c_exc: 'Isomer energy (keV)', c_elements: 'Elements that can form molecules (largest number of atoms of each)', c_add: 'Add another element (name or symbol)', c_count: 'How many', c_addbtn: 'Add', c_remove: 'Remove', c_unknown: 'No element with that name or symbol.', c_noiso: '{el} has no naturally occurring isotope, so it cannot be a building block. Choose it as the target, or use the core-nuclide option.', c_trunc: 'Too many combinations: the search was cut short. Lower the atom numbers or use fewer elements.', c_presets: 'Presets', c_p_gas: 'Residual gas', c_p_ox: 'Oxides / hydroxides', c_p_hal: 'Halides', c_p_buf: 'Buffer gas', c_p_hc: 'Hydrocarbons', c_atoms: 'Most atoms attached', c_minor: 'Include minor isotopes (e.g. D, ¹³C, ¹⁸O)', c_core: 'Core nuclide the atoms attach to', c_core_none: 'None (molecules of the chosen elements only)', c_core_nat: 'Naturally occurring isotopes', c_core_all: 'Any AME2026 nuclide (beam and reaction products)', c_qmax: 'Contaminant charge up to', c_ppm: 'Search window ± (ppm of target m/q)', c_rmr: 'MR-TOF mass resolving power', c_b: 'Penning trap field B (T)', c_t: 'Excitation time (ms)', c_run: 'Find contaminants', c_busy: 'Calculating…', c_none: 'No ion of this kind lies inside the window.', c_found: '{n} ions inside the window; the {s} closest are listed.', c_tline: 'Target: m/q = {mz} u · cyclotron frequency {nu} · MR-TOF FWHM {f1} ppm · Penning FWHM {f2} ppm', c_ion: 'Ion', c_mz: 'm/q (u)', c_dppm: 'Δ (ppm)', c_dnu: 'Δν (Hz)', c_need: 'R needed', c_mr: 'MR-TOF', c_pt: 'Penning', c_ab: 'Isotope fraction', c_yes: 'separated', c_no: 'overlaps', c_ex: 'mass extrapolated', c_plot: 'Simulated peaks (equal heights; real yields differ)', c_plot_mr: 'Peaks as seen by MR-TOF', c_plot_pt: 'Peaks as seen by the Penning trap', c_how: 'How this is calculated', c_how_text: 'Ion m/q = (sum of atomic masses − q electron masses) / q, with atomic masses from AME2026 mass excesses. Ionization energies are included for bare atomic ions; molecular binding energies (a few eV) are neglected. MR-TOF: peaks count as separated when R needed ≤ your resolving power (one FWHM apart). Penning: ν = qeB/(2πm) and FWHM ≈ 0.8 / excitation time (single quadrupole pulse). The list shows which ions are possible by mass, not which are produced: formation depends on chemistry, the ion source and the gas purity.', c_src: 'Data sources and further reading', c_cite: 'Please cite the mass evaluation and the data you use.'},
-    zh: {tab_contam: '污染离子', c_intro: '在 MR-TOF 或彭宁阱中，哪些分子离子或其他电荷态会靠近目标离子？请选择目标、可能存在的元素以及仪器参数。', c_target: '目标元素', c_typed: '按名称输入目标核素', c_nucleus: '目标核素', c_nucleus_hint: '如 132Sn、Sn-132m、铯133、133Cs2+', c_nucleus_bad: '无法识别：请输入元素符号或名称及质量数。', c_nucleus_noa: 'AME2026 中没有 {el} A = {a} 的质量。', c_nucleus_nostate: 'NUBASE2026 中该核素没有“{s}”态；按基态处理。', c_state: '能态', c_ground: '基态', c_custom: '自定义能量', c_attach: '目标为分子离子时附加的原子（可选）', c_attach_bad: '请输入原子式，如 F、OH、F2 或 19F。', c_combine: '预设可叠加', c_clear: '清空', c_now: '目标离子', c_mass: '中性质量', c_p_hyd: '氢化物', c_p_water: '水团簇', c_p_fl: '氟化物', c_p_cl: '氯化物', c_p_bri: '溴化物/碘化物', c_p_nc: '氮化物/碳化物', c_p_s: '硫化物/硫酸根', c_p_fc: '氟碳化合物 (CF₄)', c_p_ng: 'Ar、Kr、Xe 加合物', c_p_cc: '碳团簇', c_p_al: '碱金属加合物', c_a: '质量数 A', c_q: '电荷态 q', c_exc: '同核异能态能量 (keV)', c_elements: '可形成分子的元素（每种元素的最多原子数）', c_add: '添加其他元素（名称或符号）', c_count: '个数', c_addbtn: '添加', c_remove: '移除', c_unknown: '没有这个名称或符号的元素。', c_noiso: '{el} 没有天然同位素，不能作为组成单元。请将其选为目标，或使用“被附加的核素”选项。', c_trunc: '组合过多：搜索已截断。请减少原子数或元素种类。', c_presets: '预设', c_p_gas: '残余气体', c_p_ox: '氧化物/氢氧化物', c_p_hal: '卤化物', c_p_buf: '缓冲气体', c_p_hc: '碳氢化合物', c_atoms: '最多附加原子数', c_minor: '包含低丰度同位素（如 D、¹³C、¹⁸O）', c_core: '被附加的核素', c_core_none: '无（仅所选元素组成的分子）', c_core_nat: '天然同位素', c_core_all: 'AME2026 任意核素（束流与反应产物）', c_qmax: '污染离子最高电荷', c_ppm: '搜索窗口 ±（目标 m/q 的 ppm）', c_rmr: 'MR-TOF 质量分辨本领', c_b: '彭宁阱磁场 B (T)', c_t: '激发时间 (ms)', c_run: '查找污染离子', c_busy: '计算中…', c_none: '窗口内没有这类离子。', c_found: '窗口内有 {n} 种离子；列出最接近的 {s} 种。', c_tline: '目标：m/q = {mz} u · 回旋频率 {nu} · MR-TOF 半高宽 {f1} ppm · 彭宁阱半高宽 {f2} ppm', c_ion: '离子', c_mz: 'm/q (u)', c_dppm: 'Δ (ppm)', c_dnu: 'Δν (Hz)', c_need: '所需 R', c_mr: 'MR-TOF', c_pt: '彭宁阱', c_ab: '同位素丰度占比', c_yes: '可分辨', c_no: '重叠', c_ex: '质量为外推值', c_plot: '模拟峰形（高度相同；实际产额不同）', c_plot_mr: 'MR-TOF 中的峰', c_plot_pt: '彭宁阱中的峰', c_how: '计算方法', c_how_text: '离子 m/q =（原子质量之和 − q 个电子质量）/ q，原子质量取自 AME2026 质量过剩。裸原子离子计入电离能；忽略分子结合能（几 eV）。MR-TOF：当所需 R ≤ 仪器分辨本领（相隔一个半高宽）视为可分辨。彭宁阱：ν = qeB/(2πm)，半高宽 ≈ 0.8 / 激发时间（单个四极脉冲）。列表给出的是按质量可能出现的离子，并不表示一定产生：是否形成取决于化学性质、离子源和气体纯度。', c_src: '数据来源与延伸阅读', c_cite: '请引用所使用的质量评估与数据。'},
+    en: {tab_contam: 'Contaminants', c_intro: 'Which molecular or charge-state ions sit near your ion of interest in an MR-TOF or a Penning trap? Choose the target, the elements that may be present, and your instrument settings.', c_target: 'Target element', c_typed: 'Type the target nucleus by name', c_nucleus: 'Target nucleus', c_nucleus_hint: 'e.g. 132Sn, Sn-132m, caesium 133, 133Cs2+', c_nucleus_bad: 'Not recognised: write an element symbol or name with a mass number.', c_nucleus_noa: 'No AME2026 mass for {el} with A = {a}.', c_nucleus_nostate: 'NUBASE2026 lists no state "{s}" for this nucleus; the ground state is used.', c_state: 'State', c_ground: 'ground state', c_custom: 'custom energy', c_attach: 'Target is a molecule with (optional)', c_attach_bad: 'Write atoms such as F, OH, F2 or 19F.', c_combine: 'Add presets together', c_clear: 'Clear', c_now: 'Target ion', c_mass: 'neutral mass', c_p_hyd: 'Hydrides', c_p_water: 'Water clusters', c_p_fl: 'Fluorides', c_p_cl: 'Chlorides', c_p_bri: 'Bromides / iodides', c_p_nc: 'Nitrides / carbides', c_p_s: 'Sulfides / sulfates', c_p_fc: 'Fluorocarbons (CF₄)', c_p_ng: 'Ar, Kr, Xe adducts', c_p_cc: 'Carbon clusters', c_p_al: 'Alkali adducts', c_a: 'Mass number A', c_q: 'Charge state q', c_exc: 'Isomer energy (keV)', c_elements: 'Elements that can form molecules (largest number of atoms of each)', c_add: 'Add another element (name or symbol)', c_count: 'How many', c_addbtn: 'Add', c_remove: 'Remove', c_unknown: 'No element with that name or symbol.', c_noiso: '{el} has no naturally occurring isotope, so it cannot be a building block. Choose it as the target, or use the core-nuclide option.', c_trunc: 'Too many combinations: the search was cut short. Lower the atom numbers or use fewer elements.', c_presets: 'Presets', c_p_gas: 'Residual gas', c_p_ox: 'Oxides / hydroxides', c_p_hal: 'Halides', c_p_buf: 'Buffer gas', c_p_hc: 'Hydrocarbons', c_atoms: 'Most atoms attached', c_minor: 'Include minor isotopes (e.g. D, ¹³C, ¹⁸O)', c_core: 'Core nuclide the atoms attach to', c_core_none: 'None (molecules of the chosen elements only)', c_core_nat: 'Naturally occurring isotopes', c_core_all: 'Any AME2026 nuclide (beam and reaction products)', c_qmax: 'Contaminant charge up to', c_ppm: 'Search window ± (ppm of target m/q)', c_rmr: 'MR-TOF mass resolving power', c_b: 'Penning trap field B (T)', c_t: 'Excitation time (ms)', c_run: 'Find contaminants', c_busy: 'Calculating…', c_none: 'No ion of this kind lies inside the window.', c_found: '{n} ions inside the window.', c_tline: 'Target: m/q = {mz} u · cyclotron frequency {nu} · MR-TOF FWHM {f1} ppm · Penning FWHM {f2} ppm', c_ion: 'Ion', c_mz: 'm/q (u)', c_dppm: 'Δ (ppm)', c_dnu: 'Δν (Hz)', c_need: 'R needed', c_mr: 'MR-TOF', c_pt: 'Penning', c_ab: 'Isotope fraction', c_yes: 'separated', c_no: 'overlaps', c_ex: 'mass extrapolated', c_plot: 'Simulated peaks (equal heights; real yields differ)', c_plot_mr: 'Peaks as seen by MR-TOF', c_plot_pt: 'Peaks as seen by the Penning trap', c_how: 'How this is calculated', c_how_text: 'Ion m/q = (sum of atomic masses − q electron masses) / q, with atomic masses from AME2026 mass excesses. Ionization energies are included for bare atomic ions; molecular binding energies (a few eV) are neglected. MR-TOF: peaks count as separated when R needed ≤ your resolving power (one FWHM apart). Penning: ν = qeB/(2πm) and FWHM ≈ 0.8 / excitation time (single quadrupole pulse). The list shows which ions are possible by mass, not which are produced: formation depends on chemistry, the ion source and the gas purity.', c_src: 'Data sources and further reading', c_cite: 'Please cite the mass evaluation and the data you use.'},
+    zh: {tab_contam: '污染离子', c_intro: '在 MR-TOF 或彭宁阱中，哪些分子离子或其他电荷态会靠近目标离子？请选择目标、可能存在的元素以及仪器参数。', c_target: '目标元素', c_typed: '按名称输入目标核素', c_nucleus: '目标核素', c_nucleus_hint: '如 132Sn、Sn-132m、铯133、133Cs2+', c_nucleus_bad: '无法识别：请输入元素符号或名称及质量数。', c_nucleus_noa: 'AME2026 中没有 {el} A = {a} 的质量。', c_nucleus_nostate: 'NUBASE2026 中该核素没有“{s}”态；按基态处理。', c_state: '能态', c_ground: '基态', c_custom: '自定义能量', c_attach: '目标为分子离子时附加的原子（可选）', c_attach_bad: '请输入原子式，如 F、OH、F2 或 19F。', c_combine: '预设可叠加', c_clear: '清空', c_now: '目标离子', c_mass: '中性质量', c_p_hyd: '氢化物', c_p_water: '水团簇', c_p_fl: '氟化物', c_p_cl: '氯化物', c_p_bri: '溴化物/碘化物', c_p_nc: '氮化物/碳化物', c_p_s: '硫化物/硫酸根', c_p_fc: '氟碳化合物 (CF₄)', c_p_ng: 'Ar、Kr、Xe 加合物', c_p_cc: '碳团簇', c_p_al: '碱金属加合物', c_a: '质量数 A', c_q: '电荷态 q', c_exc: '同核异能态能量 (keV)', c_elements: '可形成分子的元素（每种元素的最多原子数）', c_add: '添加其他元素（名称或符号）', c_count: '个数', c_addbtn: '添加', c_remove: '移除', c_unknown: '没有这个名称或符号的元素。', c_noiso: '{el} 没有天然同位素，不能作为组成单元。请将其选为目标，或使用“被附加的核素”选项。', c_trunc: '组合过多：搜索已截断。请减少原子数或元素种类。', c_presets: '预设', c_p_gas: '残余气体', c_p_ox: '氧化物/氢氧化物', c_p_hal: '卤化物', c_p_buf: '缓冲气体', c_p_hc: '碳氢化合物', c_atoms: '最多附加原子数', c_minor: '包含低丰度同位素（如 D、¹³C、¹⁸O）', c_core: '被附加的核素', c_core_none: '无（仅所选元素组成的分子）', c_core_nat: '天然同位素', c_core_all: 'AME2026 任意核素（束流与反应产物）', c_qmax: '污染离子最高电荷', c_ppm: '搜索窗口 ±（目标 m/q 的 ppm）', c_rmr: 'MR-TOF 质量分辨本领', c_b: '彭宁阱磁场 B (T)', c_t: '激发时间 (ms)', c_run: '查找污染离子', c_busy: '计算中…', c_none: '窗口内没有这类离子。', c_found: '窗口内有 {n} 种离子。', c_tline: '目标：m/q = {mz} u · 回旋频率 {nu} · MR-TOF 半高宽 {f1} ppm · 彭宁阱半高宽 {f2} ppm', c_ion: '离子', c_mz: 'm/q (u)', c_dppm: 'Δ (ppm)', c_dnu: 'Δν (Hz)', c_need: '所需 R', c_mr: 'MR-TOF', c_pt: '彭宁阱', c_ab: '同位素丰度占比', c_yes: '可分辨', c_no: '重叠', c_ex: '质量为外推值', c_plot: '模拟峰形（高度相同；实际产额不同）', c_plot_mr: 'MR-TOF 中的峰', c_plot_pt: '彭宁阱中的峰', c_how: '计算方法', c_how_text: '离子 m/q =（原子质量之和 − q 个电子质量）/ q，原子质量取自 AME2026 质量过剩。裸原子离子计入电离能；忽略分子结合能（几 eV）。MR-TOF：当所需 R ≤ 仪器分辨本领（相隔一个半高宽）视为可分辨。彭宁阱：ν = qeB/(2πm)，半高宽 ≈ 0.8 / 激发时间（单个四极脉冲）。列表给出的是按质量可能出现的离子，并不表示一定产生：是否形成取决于化学性质、离子源和气体纯度。', c_src: '数据来源与延伸阅读', c_cite: '请引用所使用的质量评估与数据。'},
     fi: {tab_contam: 'Epäpuhtaudet'}, de: {tab_contam: 'Verunreinigungen'}, ja: {tab_contam: '汚染イオン'}, fr: {tab_contam: 'Contaminants'}
   };
+  Object.assign(CONT_UI.en, {c_lines: 'Centre lines', c_shapes: 'Peak shapes', c_count_peaks: 'Peaks drawn', hover_pop: 'Popup on hover', hover_shells: 'Electrons per shell', c_lib: 'Include known gases, solvents and their fragments (C₃F₈, CF₃⁺, …)', c_what: 'What it is', c_frag: 'fragment of', c_all: 'Show all {n} ions', c_key: 'Peaks by number',
+    m_title: 'Molecules and their fragments', m_pick: 'Molecule', m_type: 'or type a formula', m_mass: 'Monoisotopic mass', m_comp: 'Composition by mass', m_frags: 'Common fragment ions (1+)', m_ion: 'Ion', m_lost: 'Lost from the molecule', m_bad: 'Write atoms such as C3F8 or C2H5OH.', m_note: 'The drawing shows which atoms are present; it is schematic, not the measured structure. Fragment intensities depend on the ion source and are not given.'});
+  Object.assign(CONT_UI.zh, {c_lines: '峰中心线', c_shapes: '峰形', c_count_peaks: '绘制峰数', hover_pop: '悬停弹出性质', hover_shells: '各壳层电子数', c_lib: '包含常见气体、溶剂及其碎片（C₃F₈、CF₃⁺ 等）', c_what: '名称／来源', c_frag: '碎片，来自', c_all: '显示全部 {n} 个离子', c_key: '按编号对照峰',
+    m_title: '分子及其碎片', m_pick: '分子', m_type: '或输入化学式', m_mass: '单同位素质量', m_comp: '质量组成', m_frags: '常见碎片离子（1+）', m_ion: '离子', m_lost: '从分子中失去', m_bad: '请输入如 C3F8 或 C2H5OH 的原子组成。', m_note: '图仅示意所含原子，并非实测分子结构。碎片强度取决于离子源，此处不给出。'});
   for (const l of Object.keys(CONT_UI)) Object.assign(UI[l], CONT_UI[l]);
+  const ATOM_COLOUR = {H: '#f4f6f8', C: '#454b54', N: '#2b59c3', O: '#d63a32', F: '#3fa34d', Cl: '#1f7a5c', Br: '#8b3a2a', I: '#6a2c91', S: '#d9b310', P: '#e07b1f', Si: '#b98d52', B: '#d98880'};
+  const PEAK_COLOURS = ['#c0392b', '#d35400', '#7d3c98', '#117a65', '#9a7d0a', '#a93262', '#5d6d7e', '#1e8449'];
+  const subNum = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
+  const formulaText = f => f.replace(/([A-Za-z])(\d+)/g, (_, a, n) => a + subNum(n));
   const NS = 'http://www.w3.org/2000/svg';
   function h(tag, attrs = {}, ...kids) {
     const el = tag.startsWith('svg:') ? document.createElementNS(NS, tag.slice(4)) : document.createElement(tag);
@@ -559,7 +567,14 @@
     .pt-root .pt-ion-key{position:relative;max-width:420px;margin:.4rem 0 1.5rem}.pt-root .pt-ion-ramp{display:block;height:10px;border-radius:5px}
     .pt-root .pt-ion-ticks{position:relative;display:block;height:1rem;font-size:11px}.pt-root .pt-ion-ticks>span{position:absolute;transform:translateX(-50%);white-space:nowrap}
     .pt-root .pt-els{border:1px solid var(--zg-line,#cbd5e1);border-radius:.6rem;margin:.5rem 0;min-width:0}
-    .pt-root .pt-els-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5rem,1fr));gap:.35rem}
+    .pt-root .pt-els-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.2rem,1fr));gap:.45rem}
+    .pt-root .pt-els-grid .pt-el{flex-direction:column;justify-content:flex-start;padding:.35rem .25rem;border:1px solid var(--zg-line,#cbd5e1);border-radius:.55rem}
+    .pt-root .pt-els-grid .pt-el:has(input:not([value="0"])){border-color:#2457a5;background:rgba(36,87,165,.09)}
+    .pt-root .pt-contam table.pt-data{width:100%}.pt-root .pt-key{display:flex;flex-wrap:wrap;gap:.35rem;margin:.3rem 0 .8rem;padding:0;list-style:none}
+    .pt-root .pt-key li{border:1px solid var(--zg-line,#cbd5e1);border-left-width:.45rem;border-radius:.4rem;padding:.15rem .5rem;font-size:.85rem}
+    .pt-root .pt-mol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;align-items:start;border:1px solid var(--zg-line,#cbd5e1);border-radius:.8rem;padding:.8rem}
+    .pt-root .pt-mol svg{width:100%;height:auto;max-height:17rem;color:var(--zg-ink,#111)}.pt-root .pt-mol-name{font-size:1.9rem;font-weight:700;margin:0}
+    .pt-root .pt-comp{display:flex;height:1.1rem;border-radius:.5rem;overflow:hidden;margin:.3rem 0}.pt-root .pt-comp span{display:block;border-right:2px solid var(--zg-card,#fff)}
     .pt-root .pt-el{display:flex;align-items:center;justify-content:space-between;gap:.3rem;font-weight:650}
     .pt-root .pt-el input{width:3.4rem;min-height:36px;font-size:16px}
     .pt-root .pt-el .pt-el-x{min-height:32px!important;padding:0 .45rem}
@@ -569,6 +584,15 @@
     .pt-root .pt-contam .pt-field input[type=text]{min-height:36px;font-size:16px;max-width:100%;box-sizing:border-box;padding:0 .5rem;border:1px solid var(--zg-line,#c9ced8);border-radius:.4rem;background:transparent;color:inherit}.pt-root .pt-contam .pt-nucleus{width:18rem}.pt-root .pt-contam .pt-target{margin-bottom:.5rem}.pt-root .pt-contam .pt-live{margin:.4rem 0 0;overflow-wrap:anywhere}
     .pt-root .pt-run{margin:.4rem 0;min-height:44px}.pt-root .pt-ok{color:#1b7f3b;white-space:nowrap}.pt-root .pt-bad{color:#c0392b;white-space:nowrap}
     .pt-root .pt-contam .pt-data-scroll{overflow:auto;max-height:30rem}.pt-root .pt-contam table td,.pt-root .pt-contam table th{white-space:nowrap;padding-inline:.4rem}
+    .pt-root .pt-peaks{overflow-x:auto}.pt-root .pt-peaks svg{max-width:none;min-width:640px}
+    .pt-root .pt-hover-opt{display:inline-flex;align-items:center;gap:.3rem;font-size:.8rem;cursor:pointer;white-space:nowrap}
+    .pt-root .pt-pop{position:fixed;z-index:60;width:min(30rem,calc(100vw - 12px));pointer-events:none;background:var(--zg-card,#fff);color:var(--zg-ink,#111);border:1px solid var(--zg-line,#cbd5e1);border-radius:.9rem;box-shadow:0 14px 40px rgba(0,0,0,.28);overflow:hidden;font-size:.8rem;line-height:1.3}
+    .pt-root .pt-pop-head{display:flex;gap:.7rem;align-items:center;padding:.5rem .7rem}.pt-root .pt-pop-head strong{font-size:1.15rem}
+    .pt-root .pt-pop-sym{display:flex;flex-direction:column;align-items:center;min-width:3rem}.pt-root .pt-pop-sym b{font-size:1.8rem;line-height:1}
+    .pt-root .pt-pop>:not(.pt-pop-head):not(.pt-pop-body){padding:.3rem .7rem 0}
+    .pt-root .pt-pop-body{display:grid;grid-template-columns:1fr 10rem;gap:.5rem;padding:.4rem .7rem .6rem}.pt-root .pt-pop-body table{border-collapse:collapse;width:100%;margin:0}
+    .pt-root .pt-pop-body th{text-align:left;font-weight:600;opacity:.75;padding:.08rem .3rem .08rem 0;vertical-align:top}.pt-root .pt-pop-body td{padding:.08rem 0;overflow-wrap:anywhere}
+    .pt-root .pt-pop-shells{display:flex;flex-direction:column;align-items:center;gap:.2rem;text-align:center}.pt-root .pt-pop-shells svg{width:100%;height:auto}
     .pt-root .pt-formulas{list-style:none;padding:0;margin:0}.pt-root .pt-formulas li{padding:.2rem 0}.pt-root .pt-formula{font-size:1.25rem;font-weight:650}
     .pt-root .pt-bond-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0}
     @media(max-width:760px){.pt-dialog{margin:auto 0 0;width:100vw;max-width:100vw;max-height:88vh;border-radius:1rem 1rem 0 0}.pt-dialog .pt-fold>summary,.pt-dialog .zg-btn{min-height:44px}}
@@ -625,11 +649,51 @@
     function originChips(e) {
       return h('span', {class: 'pt-chips'}, e.origin.map(c => h('span', {class: 'pt-chip static', title: P.originDesc(m, S.lang, c)}, h('i', {style: {background: m.i18n.origins.color[c]}}), P.originLabel(m, S.lang, c))));
     }
+    // Optional popup while the mouse (or keyboard focus) is on an element box: properties and a shell picture.
+    const hoverOn = () => { if (S.hover === undefined) { try { S.hover = localStorage.getItem('zg-pt-hover') === '1'; } catch (_) { S.hover = false; } } return S.hover; };
+    function setHover(on) {
+      S.hover = on; try { localStorage.setItem('zg-pt-hover', on ? '1' : '0'); } catch (_) {}
+      for (const box of root.querySelectorAll('[data-hover-pop] input')) box.checked = on;
+      if (!on) hidePop();
+    }
+    let pop = null;
+    const hidePop = () => { if (pop) { pop.remove(); pop = null; } };
+    function shellSvg(e) {
+      const shells = []; for (const x of P.subshells(m, e.sym)) shells[x.n - 1] = (shells[x.n - 1] || 0) + x.e;
+      const kids = [h('svg:circle', {cx: 80, cy: 80, r: 13, fill: '#2457a5'}), h('svg:text', {x: 80, y: 84, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#fff'}, e.sym)];
+      shells.forEach((count, i) => {
+        const r = 22 + i * (56 / Math.max(1, shells.length - 1) || 0); kids.push(h('svg:circle', {cx: 80, cy: 80, r, fill: 'none', stroke: '#8a94a3', 'stroke-width': 0.8}));
+        for (let k = 0; k < count; k++) { const a = 2 * Math.PI * k / count - Math.PI / 2; kids.push(h('svg:circle', {cx: 80 + r * Math.cos(a), cy: 80 + r * Math.sin(a), r: 2.3, fill: '#d35400'})); }
+      });
+      return h('div', {class: 'pt-pop-shells'}, h('svg:svg', {viewBox: '0 0 160 160', role: 'img', 'aria-label': t('hover_shells'), xmlns: NSURI}, ...kids), h('small', {}, `${t('hover_shells')}: ${shells.join(' · ')}`));
+    }
+    function showPop(cell) {
+      const e = m.bySym[cell.dataset.sym]; if (!e || (pop && pop.dataset.for === e.sym)) return;
+      hidePop();
+      const bg = P.cellStyle(m, e, 'block'), keys = m.i18n.properties.order.filter(k => !['origin', 'name', 'symbol', 'z', 'number'].includes(k)).slice(0, 14);
+      pop = h('div', {class: 'pt-pop', role: 'tooltip', 'data-for': e.sym},
+        h('div', {class: 'pt-pop-head', style: {background: bg.background, color: bg.color}}, h('span', {class: 'pt-pop-sym'}, h('small', {}, e.z), h('b', {}, e.sym)), h('span', {}, h('strong', {}, name(e)), h('br'), P.groupLabel(m, S.lang, e.block) + ' · ' + P.stateLabel(m, S.lang, e.state))),
+        originChips(e),
+        h('div', {class: 'pt-pop-body'}, h('table', {}, h('tbody', {}, keys.map(k => h('tr', {}, h('th', {}, P.label(m, S.lang, k)), h('td', {}, P.formatValue(m, e, k, S.lang, S.unit)))))), shellSvg(e)));
+      app.append(pop);
+      const c = cell.getBoundingClientRect(), w = pop.offsetWidth, height = pop.offsetHeight;
+      const left = c.right + 10 + w <= window.innerWidth ? c.right + 10 : Math.max(6, c.left - 10 - w);
+      pop.style.left = left + 'px'; pop.style.top = Math.max(6, Math.min(c.top - 20, window.innerHeight - height - 6)) + 'px';
+    }
+    // Not in the games: the popup would give the answers away.
+    const popCell = target => (hoverOn() && (S.tab === 'table' || S.tab === 'origins') && !target.closest?.('.pt-game') && target.closest?.('.pt-cell[data-sym]')) || null;
+    app.addEventListener('pointerover', ev => { if (ev.pointerType !== 'mouse') return; const cell = popCell(ev.target); if (cell) showPop(cell); else hidePop(); });
+    app.addEventListener('pointerleave', hidePop);
+    app.addEventListener('focusin', ev => { const cell = popCell(ev.target); if (cell && cell.matches(':focus-visible')) showPop(cell); else hidePop(); });
+    app.addEventListener('pointerdown', hidePop);
+    window.addEventListener('scroll', hidePop, {passive: true, capture: true});
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape') hidePop(); });
     function elementCard(e, compact) { // compact = card inside the table gap (little room): no trace note
       const bg = P.cellStyle(m, e, 'origin');
       return [h('div', {class: 'pt-card-head'}, h('span', {class: 'pt-big' + (bg.striped ? ' striped' : ''), style: {background: bg.background, color: bg.color}}, h('small', {}, e.z), h('b', {}, e.sym)),
         h('div', {class: 'pt-card-text'}, h('strong', {}, name(e)), h('div', {class: 'zg-small zg-muted'}, P.groupLabel(m, S.lang, e.block) + ' · ' + P.stateLabel(m, S.lang, e.state) + ' · ' + P.formatValue(m, e, 'mass', S.lang))),
-        h('button', {type: 'button', class: 'zg-btn zg-btn-ghost pt-more', onclick: () => openDialog(e)}, t('all_props'))),
+        h('button', {type: 'button', class: 'zg-btn zg-btn-ghost pt-more', onclick: () => openDialog(e)}, t('all_props')),
+        h('label', {class: 'pt-hover-opt', 'data-hover-pop': ''}, h('input', {type: 'checkbox', checked: hoverOn(), onchange: ev => setHover(ev.target.checked)}), t('hover_pop'))),
         originChips(e), !compact && e.trace ? h('div', {class: 'zg-small zg-muted'}, m.i18n.origins.trace[S.lang]) : null];
     }
     function orbitalDiagram(e) { // one row per subshell: boxes with arrows (Hund's rule); the electron count is checked against Z
@@ -1158,6 +1222,60 @@
       draw(); fill(host, h('p', {class: 'zg-muted'}, t('ions_intro')), ctrl, out); return host;
     };
     const subTxt = n => (n > 1 ? h('sub', {}, n) : null);
+    // Schematic drawing: non-halogen atoms form the backbone (or ring), the rest sit around them.
+    function moleculeSvg(atoms, ring) {
+      const list = atoms.flatMap(p => Array(p.n).fill(p.sym)), rank = {C: 0, Si: 0, S: 0, P: 0, B: 0, N: 1, O: 3};
+      let centres = list.filter(s => !['H', 'F', 'Cl', 'Br', 'I'].includes(s)), subs = list.filter(s => ['H', 'F', 'Cl', 'Br', 'I'].includes(s));
+      if (centres.filter(s => s !== 'O').length === 1) { subs = [...centres.filter(s => s === 'O'), ...subs]; centres = centres.filter(s => s !== 'O'); }
+      if (!centres.length) { centres = subs; subs = []; }
+      centres.sort((a, b) => (rank[a] ?? 2) - (rank[b] ?? 2));
+      const n = centres.length, step = 62, isRing = ring && n >= ring;
+      const pos = centres.map((_, i) => { if (isRing && i < ring) { const a = 2 * Math.PI * i / ring; return [Math.cos(a) * 62, Math.sin(a) * 62]; } return isRing ? [62 + (i - ring + 1) * step, 0] : [(i - (n - 1) / 2) * step, 0]; });
+      const own = centres.map(() => []), cap = i => (n === 1 ? 99 : isRing ? (i < ring ? 1 : 3) : i === 0 || i === n - 1 ? 3 : 2);
+      let k = 0; for (let round = 0; k < subs.length; round++) for (let i = 0; i < n && k < subs.length; i++) if (own[i].length < cap(i) || round > 6) own[i].push(subs[k++]);
+      const bonds = [], balls = [], ball = (s, x, y, r) => balls.push(h('svg:circle', {cx: x, cy: y, r, fill: ATOM_COLOUR[s] || '#8e7cc3', stroke: '#00000055'}), h('svg:text', {x, y: y + 4, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: s === 'H' || s === 'S' ? '#111' : '#fff'}, s));
+      const line = (a, b) => bonds.push(h('svg:line', {x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: '#8a94a3', 'stroke-width': 5}));
+      pos.forEach((p, i) => {
+        if (i) line(pos[i - 1], p); if (isRing && i === ring - 1) line(p, pos[0]);
+        const count = own[i].length;
+        own[i].forEach((s, j) => {
+          const angle = isRing && i < ring ? Math.atan2(p[1], p[0]) + (j - (count - 1) / 2) * 0.7 : n === 1 ? -Math.PI / 2 + 2 * Math.PI * j / count
+            : (i === 0 ? [Math.PI, -Math.PI / 2, Math.PI / 2] : i === n - 1 ? [0, -Math.PI / 2, Math.PI / 2] : [-Math.PI / 2, Math.PI / 2])[j] ?? (Math.PI / 4 + j * Math.PI / 2);
+          const q = [p[0] + Math.cos(angle) * 48, p[1] + Math.sin(angle) * 48]; line(p, q); ball(s, q[0], q[1], s === 'H' ? 11 : 14);
+        });
+      });
+      pos.forEach((p, i) => ball(centres[i], p[0], p[1], 18));
+      const xs = [-80, ...pos.map(p => p[0] - 66), ...pos.map(p => p[0] + 66)], ys = [-80, ...pos.map(p => p[1] - 66), ...pos.map(p => p[1] + 66)];
+      const x0 = Math.min(...xs), y0 = Math.min(...ys), svg = h('svg:svg', {viewBox: `${x0} ${y0} ${Math.max(...xs) - x0} ${Math.max(...ys) - y0}`, role: 'img', 'aria-label': atoms.map(p => p.sym + p.n).join(' '), xmlns: NSURI}, ...bonds, ...balls);
+      return svg;
+    }
+    function moleculePanel(B) {
+      const card = h('div', {'aria-live': 'polite'}), msg = h('span', {class: 'zg-small pt-bad', role: 'alert'}), zh = () => S.lang === 'zh';
+      const counts = atoms => atoms.reduce((o, p) => { o[p.sym] = (o[p.sym] || 0) + p.n; return o; }, {});
+      const written = o => Object.entries(o).filter(([, v]) => v > 0).map(([s, v]) => s + (v > 1 ? v : '')).join('');
+      function show() {
+        const set = AME && P.moleculeSet(m, AME, B.mol);
+        msg.textContent = set || !AME ? '' : t('m_bad'); if (!set) return;
+        const atoms = P.parseFormula(m, B.mol), mol = P.MOLECULES.find(x => x.formula === B.mol), all = counts(atoms), total = set.mass;
+        const share = set.parts.map(([sp, k]) => ({sym: sp.sym, pct: 100 * k * sp.mass / total}));
+        fill(card, h('div', {class: 'pt-mol'}, moleculeSvg(atoms, mol ? mol.ring : 0), h('div', {},
+          h('p', {class: 'pt-mol-name'}, formulaText(B.mol)), mol ? h('p', {}, h('strong', {}, zh() ? mol.zh : mol.en)) : null,
+          h('p', {}, `${t('m_mass')}: ${set.mass.toFixed(6)} u · m/z (1+) ${P.ionMz(set.mass, 1).toFixed(6)}`),
+          h('p', {class: 'zg-small'}, t('m_comp')), h('div', {class: 'pt-comp'}, share.map(x => h('span', {style: {width: x.pct + '%', background: ATOM_COLOUR[x.sym] || '#8e7cc3'}, title: x.sym}))),
+          h('p', {class: 'zg-small'}, share.map(x => `${x.sym} ${P.formatNumber(x.pct, S.lang, 3)} %`).join(' · ')))),
+          mol ? [h('h4', {}, t('m_frags')), h('div', {class: 'pt-data-scroll'}, h('table', {class: 'pt-table'}, h('thead', {}, h('tr', {}, h('th', {}, t('m_ion')), h('th', {}, 'm/z'), h('th', {}, t('m_lost')))),
+            h('tbody', {}, mol.fragments.map(f => ({f, set: P.moleculeSet(m, AME, f)})).filter(x => x.set).sort((a, b) => b.set.mass - a.set.mass).map(x => {
+              const left = {...all}; for (const [s, v] of Object.entries(counts(P.parseFormula(m, x.f)))) left[s] = (left[s] || 0) - v;
+              return h('tr', {}, h('th', {}, formulaText(x.f) + '⁺'), h('td', {}, P.ionMz(x.set.mass, 1).toFixed(6)), h('td', {}, formulaText(written(left))));
+            }))))] : null,
+          h('p', {class: 'zg-small zg-muted'}, t('m_note')));
+      }
+      const typed = h('input', {type: 'text', value: B.mol, autocomplete: 'off', spellcheck: 'false', 'aria-label': t('m_type'), onchange: ev => { B.mol = ev.target.value.replace(/\s+/g, ''); show(); }});
+      const list = select(t('m_pick'), B.mol, P.MOLECULES.map(x => [x.formula, `${formulaText(x.formula)} · ${zh() ? x.zh : x.en}`]), v => { B.mol = typed.value = v; show(); });
+      const chips = h('div', {class: 'pt-bond-chips'}, ['C3F8', 'CF4', 'SF6', 'C2F6', 'H2O', 'CO2', 'N2', 'C6H6', 'C3H6O', 'C12F27N'].map(f => h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { B.mol = typed.value = f; list.querySelector('select').value = f; show(); }}, formulaText(f))));
+      loadAme().then(show).catch(() => fill(card, h('p', {role: 'alert'}, 'AME2026 data could not be loaded.')));
+      return h('section', {}, h('h3', {}, t('m_title')), chips, h('div', {class: 'pt-bar-row'}, list, h('label', {class: 'pt-field'}, t('m_type'), typed), msg), card);
+    }
     tabs.bond = () => {
       const host = h('div', {class: 'pt-bond'}), B = S.bond, out = h('div'), ctrl = h('div', {class: 'pt-bar-row'});
       const opts = m.elements.map(x => [x.sym, `${x.z} · ${x.sym} · ${name(x)}`]);
@@ -1173,7 +1291,8 @@
             h('tbody', {}, P.compareRows(m, A.sym, C.sym, S.unit).map(r => h('tr', {}, h('td', {}, P.label(m, S.lang, r.key)), h('td', {}, P.formatValue(m, A, r.key, S.lang, S.unit)), h('td', {}, P.formatValue(m, C, r.key, S.lang, S.unit))))))),
           h('p', {class: 'zg-small zg-muted'}, t('bond_hint')), h('p', {class: 'zg-small zg-muted'}, t('bond_caveat')));
       }
-      draw(); fill(host, h('p', {class: 'zg-muted'}, t('bond_intro')), ctrl, out); return host;
+      if (!B.mol) B.mol = 'C3F8';
+      draw(); fill(host, h('p', {class: 'zg-muted'}, t('bond_intro')), ctrl, out, moleculePanel(B)); return host;
     };
 
     // ---- Contaminants tab: molecular and charge-state ions near a target in MR-TOF / Penning traps -------------
@@ -1190,7 +1309,7 @@
       c_p_fl: [{F: 6}, 6], c_p_cl: [{Cl: 4, H: 1, O: 1}, 4], c_p_bri: [{Br: 2, I: 2}, 4], c_p_hal: [{H: 1, O: 1, F: 3, Cl: 1}, 4],
       c_p_nc: [{N: 3, C: 4}, 5], c_p_s: [{S: 2, O: 3, H: 1}, 4], c_p_hc: [{H: 8, C: 4}, 8], c_p_fc: [{C: 2, F: 6}, 8],
       c_p_buf: [{He: 2, Ne: 1, Ar: 1}, 4], c_p_ng: [{Ar: 2, Kr: 2, Xe: 1}, 2], c_p_cc: [{C: 10}, 10], c_p_al: [{Na: 1, K: 1, Rb: 1, Cs: 1}, 2]};
-    S.cont = {z: 55, a: 133, q: 1, exc: 0, els: {...PRESETS.c_p_gas[0]}, atoms: 4, typed: false, text: '', state: '', attach: '', combine: false, minor: false, core: 'natural', qmax: 2, ppm: 1000, rmr: 100000, b: 7, t: 100, view: 'mr', result: null};
+    S.cont = {z: 55, a: 133, q: 1, exc: 0, els: {...PRESETS.c_p_gas[0]}, atoms: 4, typed: false, text: '', state: '', attach: '', combine: false, minor: false, core: 'natural', qmax: 2, ppm: 1000, rmr: 100000, b: 7, t: 100, view: 'mr', lib: true, all: false, lines: true, shapes: true, peaks: 15, result: null};
     const SOURCES = [
       ['AME2026 (I): input data and adjustment, Chinese Phys. C 50, 120002 (2026)', 'https://doi.org/10.1088/1674-1137/aebcec'],
       ['AME2026 (II): tables and references, Chinese Phys. C 50, 120003 (2026)', 'https://doi.org/10.1088/1674-1137/aebceb'],
@@ -1208,17 +1327,32 @@
     const ionText = c => (c.core ? supNum(c.core.a) + c.core.sym : '') + c.parts.map(([sp, n]) => (sp.main ? '' : supNum(sp.a)) + sp.sym + (n > 1 ? String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]) : '')).join('') + chg(c.q);
     const fmtNum = (v, d) => (Number.isFinite(v) ? P.formatNumber(v, S.lang, d) : '∞');
     function peakPlot(res, C, resolving) { // Gaussians of width target m/q / R, centred on each ion, in ppm from the target
-      const fwhm = 1e6 / resolving, near = res.list.slice(0, 12), span = Math.min(C.ppm, Math.max(3 * fwhm, ...near.slice(0, 4).map(c => Math.abs(c.ppm) * 1.3)));
-      const W = 640, H = 240, L = 14, R = 14, T = 26, B = 40, X = v => L + (v + span) / (2 * span) * (W - L - R), sig = fwhm / 2.3548;
-      const curve = c0 => { let d = ''; for (let i = 0; i <= 600; i++) { const x = -span + 2 * span * i / 600, y = Math.exp(-((x - c0) ** 2) / (2 * sig * sig)); d += (i ? 'L' : 'M') + X(x).toFixed(1) + ' ' + (H - B - y * (H - T - B)).toFixed(1); } return d; };
+      const fwhm = 1e6 / resolving, near = res.list.slice(0, C.peaks), sig = fwhm / 2.3548;
+      // The axis covers only where the ions are (and the target), so that close peaks get as much room as possible.
+      const at = [0, ...near.map(c => c.ppm)], lo = Math.min(...at) - 1.5 * fwhm, hi = Math.max(...at) + 1.5 * fwhm;
+      const sym = m.elements.find(e => e.z === Number(C.z))?.sym || '', goal = `★ ${String(C.a).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])}${sym}${C.q > 1 ? String(C.q).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]) : ''}⁺`;
+      const W = 900, H = 400, L = 14, R = 14, T = 140, B = 40, base = H - B, X = v => L + (v - lo) / (hi - lo) * (W - L - R);
+      const curve = c0 => { let d = ''; for (let i = 0; i <= 600; i++) { const x = lo + (hi - lo) * i / 600, y = Math.exp(-((x - c0) ** 2) / (2 * sig * sig)); d += (i ? 'L' : 'M') + X(x).toFixed(1) + ' ' + (base - y * (base - T)).toFixed(1); } return d; };
       const kids = [h('svg:rect', {x: 0, y: 0, width: W, height: H, fill: 'var(--zg-card,#fff)'})];
-      for (const v of niceTicksLin(-span, span)) kids.push(h('svg:line', {x1: X(v), x2: X(v), y1: H - B, y2: H - B + 4, stroke: 'currentColor'}), h('svg:text', {x: X(v), y: H - B + 16, 'text-anchor': 'middle', 'font-size': 11, fill: 'currentColor'}, fmtNum(v, 3)));
-      const labelled = []; // label at most four peaks, only where the text has room
-      near.filter(c => Math.abs(c.ppm) <= span).forEach(c => { const room = labelled.length < 4 && labelled.every(x => Math.abs(X(c.ppm) - x) > 74); if (room) labelled.push(X(c.ppm)); kids.push(h('svg:path', {d: curve(c.ppm), fill: 'none', stroke: '#c0392b', 'stroke-width': 1.2, opacity: 0.75}, h('svg:title', {}, ionText(c))),
-        room ? h('svg:text', {x: X(c.ppm), y: T - 8, 'text-anchor': 'middle', 'font-size': 11, fill: '#c0392b'}, ionText(c)) : null); });
-      kids.push(h('svg:path', {d: curve(0), fill: 'rgba(36,87,165,.18)', stroke: '#2457a5', 'stroke-width': 2}, h('svg:title', {}, t('c_target'))),
-        h('svg:line', {x1: L, x2: W - R, y1: H - B, y2: H - B, stroke: 'currentColor'}), h('svg:text', {x: W / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 12, fill: 'currentColor'}, 'Δ(m/q) (ppm)'));
-      return h('svg:svg', {viewBox: `0 0 ${W} ${H}`, class: 'pt-ion-svg', role: 'img', 'aria-label': t('c_plot'), xmlns: NSURI}, ...kids);
+      for (const v of niceTicksLin(lo, hi).filter(v => v >= lo && v <= hi)) kids.push(h('svg:line', {x1: X(v), x2: X(v), y1: base, y2: base + 4, stroke: 'currentColor'}), h('svg:text', {x: X(v), y: base + 16, 'text-anchor': 'middle', 'font-size': 12, fill: 'currentColor'}, fmtNum(v, 3)));
+      const shown = near.map((c, i) => ({c, i, x: X(c.ppm)})).filter(p => p.c.ppm >= lo && p.c.ppm <= hi);
+      // Every drawn peak gets its name, written upwards; labels are moved apart sideways and joined to their peak by a leader.
+      const tags = [...shown, {x: X(0), target: true}].sort((p, q) => p.x - q.x), gap = Math.min(16, (W - 16) / tags.length);
+      tags.forEach((p, i) => { p.lx = Math.max(p.x, i ? tags[i - 1].lx + gap : 10); });
+      for (let i = tags.length - 1; i >= 0; i--) tags[i].lx = Math.min(tags[i].lx, i === tags.length - 1 ? W - 8 : tags[i + 1].lx - gap);
+      if (C.shapes) kids.push(h('svg:path', {d: curve(0), fill: 'rgba(36,87,165,.18)', stroke: '#2457a5', 'stroke-width': 2}, h('svg:title', {}, t('c_target'))));
+      for (const p of tags) {
+        const col = p.target ? '#2457a5' : PEAK_COLOURS[p.i % PEAK_COLOURS.length], label = p.target ? goal : `${p.i + 1} ${ionText(p.c)}`, tip = p.target ? t('c_target') : `${ionText(p.c)}  ${fmtNum(p.c.ppm, 4)} ppm`;
+        if (C.shapes && !p.target) kids.push(h('svg:path', {d: curve(p.c.ppm), fill: 'none', stroke: col, 'stroke-width': 1.3, opacity: 0.8}, h('svg:title', {}, tip)));
+        if (C.lines) kids.push(h('svg:line', {x1: p.x, x2: p.x, y1: T, y2: base, stroke: col, 'stroke-width': p.target ? 2 : 1.2, 'stroke-dasharray': p.target ? '' : '4 3'}, h('svg:title', {}, tip)));
+        kids.push(h('svg:path', {d: `M${p.lx} ${T - 22}L${p.x} ${T - 4}L${p.x} ${T}`, fill: 'none', stroke: col, 'stroke-width': 1}),
+          h('svg:text', {x: p.lx + 4, y: T - 26, transform: `rotate(-90 ${p.lx + 4} ${T - 26})`, 'font-size': 12, 'font-weight': p.target ? 700 : 500, fill: col}, label, h('svg:title', {}, tip)));
+      }
+      kids.push(h('svg:line', {x1: L, x2: W - R, y1: base, y2: base, stroke: 'currentColor'}), h('svg:text', {x: W / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 13, fill: 'currentColor'}, 'Δ(m/q) (ppm)'));
+      return h('div', {}, h('div', {class: 'pt-bar-row'}, check(t('c_lines'), C.lines, v => { C.lines = v; C.redraw(); }), check(t('c_shapes'), C.shapes, v => { C.shapes = v; C.redraw(); }),
+          select(t('c_count_peaks'), C.peaks, [8, 15, 30, 50].map(n => [n, String(n)]), v => { C.peaks = Number(v); C.redraw(); })),
+        h('div', {class: 'pt-peaks'}, h('svg:svg', {viewBox: `0 0 ${W} ${H}`, class: 'pt-ion-svg', role: 'img', 'aria-label': t('c_plot'), xmlns: NSURI}, ...kids)),
+        h('details', {class: 'pt-fold'}, h('summary', {}, t('c_key')), h('ol', {class: 'pt-key'}, near.map((c, i) => h('li', {style: {borderLeftColor: PEAK_COLOURS[i % PEAK_COLOURS.length]}}, `${i + 1} · ${ionText(c)} · ${c.ppm > 0 ? '+' : ''}${fmtNum(c.ppm, 3)} ppm`)))));
     }
     tabs.contam = () => {
       const host = h('div', {class: 'pt-contam'}), C = S.cont, form = h('div'), out = h('div', {'aria-live': 'polite'});
@@ -1304,7 +1438,7 @@
               h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { C.els = {}; drawForm(); }}, t('c_clear')), check(t('c_combine'), C.combine, v => { C.combine = v; })),
             h('div', {class: 'pt-els-grid'}, [...ELEM_CHOICES, ...Object.keys(C.els).filter(x => !ELEM_CHOICES.includes(x))].map(sym => h('label', {class: 'pt-el', title: name(m.bySym[sym])}, sym, h('input', {type: 'number', min: 0, max: 12, step: 1, value: C.els[sym] || 0, 'aria-label': sym, onchange: ev => { C.els[sym] = clampCount(ev.target.value); ev.target.value = C.els[sym]; }}),
               ELEM_CHOICES.includes(sym) ? null : h('button', {type: 'button', class: 'zg-btn zg-btn-ghost pt-el-x', 'aria-label': t('c_remove') + ' ' + sym, onclick: ev => { ev.preventDefault(); delete C.els[sym]; drawForm(); }}, '×')))), addRow()),
-          h('div', {class: 'pt-bar-row'}, num(t('c_atoms'), 'atoms', {min: 0, max: 10, step: 1}), check(t('c_minor'), C.minor, v => { C.minor = v; }),
+          h('div', {class: 'pt-bar-row'}, num(t('c_atoms'), 'atoms', {min: 0, max: 10, step: 1}), check(t('c_minor'), C.minor, v => { C.minor = v; }), check(t('c_lib'), C.lib, v => { C.lib = v; C.result = null; fill(out); }),
             select(t('c_core'), C.core, [['none', t('c_core_none')], ['natural', t('c_core_nat')], ['all', t('c_core_all')]], v => { C.core = v; }), num(t('c_qmax'), 'qmax', {min: 1, max: 5, step: 1}), num(t('c_ppm'), 'ppm', {min: 1, max: 20000, step: 'any'})),
           h('div', {class: 'pt-bar-row'}, num(t('c_rmr'), 'rmr', {min: 100, step: 'any'}), num(t('c_b'), 'b', {min: 0.1, max: 30, step: 'any'}), num(t('c_t'), 't', {min: 0.1, max: 100000, step: 'any'})),
           h('button', {type: 'button', class: 'zg-btn pt-run', onclick: run}, t('c_run')));
@@ -1315,25 +1449,27 @@
           try {
             const species = P.ligandSpecies(m, AME, Object.entries(C.els).map(([sym, max]) => ({sym, max})), C.minor);
             const natural = new Set(m.elements.flatMap(x => (x.iso || []).map(i => x.sym + i.a)));
-            C.result = P.contaminants({nuclides: AME, species, maxAtoms: C.atoms, core: C.core, natural, target: {z: C.z, a: C.a, q: C.q, excitationKeV: C.exc, attached: attached() || []}, qMax: C.qmax, ppm: C.ppm, ionization: ION, limit: 200});
+            C.result = P.contaminants({nuclides: AME, species, maxAtoms: C.atoms, core: C.core, natural, target: {z: C.z, a: C.a, q: C.q, excitationKeV: C.exc, attached: attached() || []}, qMax: C.qmax, ppm: C.ppm, ionization: ION, limit: 200, library: C.lib ? P.libraryIons(m, AME) : null});
+          C.all = false;
             draw();
           } catch (err) { fill(out, h('p', {role: 'alert'}, err.message)); }
         }, 20);
       }
       function draw() {
-        const res = C.result; if (!res) { fill(out); return; }
+        const res = C.result; C.redraw = draw; if (!res) { fill(out); return; }
         const nu = P.cyclotronHz(res.targetMz, C.b), rPt = nu * (C.t / 1000) / 0.8, mrOk = c => c.resolving <= C.rmr, ptOk = c => c.resolving <= rPt;
         const dnu = c => P.cyclotronHz(c.mz, C.b) - nu, flag = ok => h('span', {class: ok ? 'pt-ok' : 'pt-bad'}, ok ? '✓ ' + t('c_yes') : '✗ ' + t('c_no'));
-        const rows = res.list.map(c => h('tr', {}, h('th', {}, ionText(c), c.extrapolated ? h('span', {class: 'zg-muted', title: t('c_ex')}, ' #') : null), h('td', {}, c.q), h('td', {}, c.mz.toFixed(7)), h('td', {}, fmtNum(c.ppm, 4)),
-          h('td', {}, fmtNum(c.resolving, 3)), h('td', {}, flag(mrOk(c))), h('td', {}, fmtNum(dnu(c), 4)), h('td', {}, flag(ptOk(c))), h('td', {}, c.parts.length ? fmtNum(c.abundance * 100, 3) + ' %' : '—')));
-        const csv = [['ion', 'charge', 'm_over_q_u', 'delta_ppm', 'resolving_power_needed', 'mrtof_separated', 'delta_nu_Hz', 'penning_separated', 'ligand_isotope_fraction', 'mass_extrapolated'],
-          ...res.list.map(c => [ionText(c), c.q, c.mz, c.ppm, Number.isFinite(c.resolving) ? c.resolving : '', mrOk(c), dnu(c), ptOk(c), c.abundance, c.extrapolated])];
+        const what = c => { const x = c.molecule; if (!x) return ''; const nm = y => `${formulaText(y.formula)} ${S.lang === 'zh' ? y.zh : y.en}`; return [x.is ? nm(x.is) : null, x.of.length ? `${t('c_frag')} ${x.of.slice(0, 2).map(nm).join(', ')}` : null].filter(Boolean).join('; '); };
+        const rows = res.list.slice(0, C.all ? res.list.length : 25).map(c => h('tr', {}, h('th', {}, ionText(c), c.extrapolated ? h('span', {class: 'zg-muted', title: t('c_ex')}, ' #') : null), h('td', {}, c.q), h('td', {}, c.mz.toFixed(7)), h('td', {}, fmtNum(c.ppm, 4)),
+          h('td', {}, fmtNum(c.resolving, 3)), h('td', {}, flag(mrOk(c))), h('td', {}, fmtNum(dnu(c), 4)), h('td', {}, flag(ptOk(c))), h('td', {}, c.parts.length ? fmtNum(c.abundance * 100, 3) + ' %' : '—'), h('td', {}, what(c))));
+        const csv = [['ion', 'charge', 'm_over_q_u', 'delta_ppm', 'resolving_power_needed', 'mrtof_separated', 'delta_nu_Hz', 'penning_separated', 'ligand_isotope_fraction', 'mass_extrapolated', 'molecule'],
+          ...res.list.map(c => [ionText(c), c.q, c.mz, c.ppm, Number.isFinite(c.resolving) ? c.resolving : '', mrOk(c), dnu(c), ptOk(c), c.abundance, c.extrapolated, what(c)])];
         fill(out, h('p', {}, h('strong', {}, t('c_tline', {mz: res.targetMz.toFixed(7), nu: nu >= 1e6 ? fmtNum(nu / 1e6, 7) + ' MHz' : fmtNum(nu / 1e3, 6) + ' kHz', f1: fmtNum(1e6 / C.rmr, 3), f2: fmtNum(1e6 / rPt, 3)}))),
           res.truncated ? h('p', {class: 'pt-bad', role: 'alert'}, t('c_trunc')) : null,
           res.list.length ? [h('p', {class: 'zg-small zg-muted'}, t('c_found', {n: res.total, s: res.list.length})),
             h('h3', {}, t('c_plot')), select(t('ions_mode'), C.view, [['mr', t('c_plot_mr')], ['pt', t('c_plot_pt')]], v => { C.view = v; draw(); }), peakPlot(res, C, C.view === 'mr' ? C.rmr : rPt),
-            h('div', {class: 'pt-data-scroll'}, h('table', {class: 'pt-table pt-data'}, h('thead', {}, h('tr', {}, ['c_ion', null, 'c_mz', 'c_dppm', 'c_need', 'c_mr', 'c_dnu', 'c_pt', 'c_ab'].map(k => h('th', {}, k ? t(k) : 'q')))), h('tbody', {}, rows))),
-            h('div', {class: 'pt-bar-row'}, dlBtn('CSV', 'CSV', () => csvDownload(csv, `contaminants-${C.a}${m.byZ[C.z].sym}-${C.q}plus`)))] : h('p', {}, t('c_none')));
+            h('div', {class: 'pt-data-scroll'}, h('table', {class: 'pt-table pt-data'}, h('thead', {}, h('tr', {}, ['c_ion', null, 'c_mz', 'c_dppm', 'c_need', 'c_mr', 'c_dnu', 'c_pt', 'c_ab', 'c_what'].map(k => h('th', {}, k ? t(k) : 'q')))), h('tbody', {}, rows))),
+            h('div', {class: 'pt-bar-row'}, !C.all && res.list.length > 25 ? h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { C.all = true; draw(); }}, t('c_all', {n: res.list.length})) : null, dlBtn('CSV', 'CSV', () => csvDownload(csv, `contaminants-${C.a}${m.byZ[C.z].sym}-${C.q}plus`)))] : h('p', {}, t('c_none')));
       }
       const foot = h('div', {}, h('details', {class: 'pt-fold'}, h('summary', {}, '💡 ' + t('c_how')), h('p', {class: 'zg-small'}, t('c_how_text'))),
         h('details', {class: 'pt-fold'}, h('summary', {}, '📚 ' + t('c_src')), h('p', {class: 'zg-small'}, t('c_cite')), h('ul', {class: 'zg-small'}, SOURCES.map(([text, url]) => h('li', {}, h('a', {href: url, target: '_blank', rel: 'noopener'}, text))))));
