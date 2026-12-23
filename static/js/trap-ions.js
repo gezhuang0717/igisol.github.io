@@ -60,7 +60,7 @@
 
   // ---- the two sub-tabs ----
   // The next tool starts with the ion, gas and instrument settings last used on this page.
-  const KEEP = "z a q exc state attach els atoms text typed combine minor core qmax ppm rmr mrCalc tof width lap t0 grow sep rpt ptCalc b t pr ps ratio n".split(" ");
+  const KEEP = "z a q exc state attach els atoms text typed combine minor core qmax ppm rmr mrCalc tof width lap t0 out grow sep rpt ptCalc b t pr ps ratio ratios logy n".split(" ");
   function open(tool, name) {
     const own = tool.zgIons, slot = own.slots[name];
     if (own.api) { slot.append(own.root); own.api.open(name); last = own.api; return; }

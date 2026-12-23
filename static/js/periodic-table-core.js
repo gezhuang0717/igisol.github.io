@@ -658,12 +658,16 @@
   // ---- MR-TOF and Penning-trap settings of the Contaminants tab ----------------------------------------------
   // Times in µs. For the ion of interest: total = offset + through + laps * lap, where `through` is the flight without
   // any closed lap (0 < through <= lap), so the three numbers a user knows (total, lap, offset) fix the lap number.
-  function mrInstrument({total, lap, offset = 0, width, resolving, fromWidth = false, perLap = 0}) {
-    const flight = total - offset;
-    if (!(flight > 0 && lap > 0 && offset >= 0 && perLap >= 0) || !(fromWidth ? width > 0 : resolving > 0)) throw new Error('Invalid MR-TOF time, width or resolving power');
-    const laps = Math.max(0, Math.ceil(flight / lap - 1e-9) - 1), through = flight - laps * lap;
+  // t = delay + t0 + N * lap. t0 (`through`) is the flight outside the turns; it is what remains of `total`
+  // unless `outside` gives it, and then the total follows from the nearest whole number of turns.
+  // Width: w(N)^2 = w0^2 + (N * perLap)^2, so R = (t0 + N * lap) / (2 w) approaches lap / (2 perLap).
+  function mrInstrument({total, lap, offset = 0, width, resolving, fromWidth = false, perLap = 0, outside = null}) {
+    if (outside !== null && !(outside > 0)) throw new Error('Invalid MR-TOF time outside the turns');
+    if (!(total - offset > 0 && lap > 0 && offset >= 0 && perLap >= 0) || !(fromWidth ? width > 0 : resolving > 0)) throw new Error('Invalid MR-TOF time, width or resolving power');
+    const laps = outside === null ? Math.max(0, Math.ceil((total - offset) / lap - 1e-9) - 1) : Math.max(0, Math.round((total - offset - outside) / lap));
+    const time = outside === null ? total : offset + outside + laps * lap, flight = time - offset, through = outside === null ? flight - laps * lap : outside;
     const base = fromWidth ? width : flight / (2 * resolving), growth = fromWidth ? perLap : 0, fwhm = Math.hypot(base, laps * growth);
-    return {total, lap, offset, flight, laps, through, base, perLap: growth, fwhm, resolving: flight / (2 * fwhm), fromWidth};
+    return {total: time, lap, offset, flight, laps, through, base, perLap: growth, fwhm, resolving: flight / (2 * fwhm), limit: growth > 0 ? lap / (2 * growth) : Infinity, fromWidth};
   }
   const mrResolvingAt = (inst, laps) => (inst.through + laps * inst.lap) / (2 * Math.hypot(inst.base, laps * inst.perLap)); // same bunch width, other lap numbers
   function erfc(x) { // Numerical Recipes rational approximation, relative error < 1.2e-7

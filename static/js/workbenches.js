@@ -249,6 +249,8 @@
     for (let i = 0; i < ionRows; i++) syncStates(i, false, kind === "mr" && i === 1 ? 1 : 0);
     if (calEl) calEl.addEventListener("zg-cal-change", () => update());
     update();
+    addEventListener("zg-covariance", () => update(false));
+    if (kind !== "penning" && evaluation.edition === "2026") P.covarianceControl(controls, evaluation.ame);
     if (kind === "tof" && model) { acquisition = P.acquire(ions, parameters, origin - model.span, origin + model.span); fit = P.fitSingle(acquisition.scan, parameters, origin); renderTOF(); }
     new ResizeObserver(() => { if (!model) return; if (kind === "mr") renderMR(); else if (kind === "tof") renderTOF(); else paintOrbit(); }).observe(plots);
     if (kind === "penning") { let last = 0; function animate(time) { if (!paused && model?.stable && root.getBoundingClientRect().bottom > 0 && root.getBoundingClientRect().top < innerHeight && time - last > 70) { play = (play + .015 * val("playback")) % 1; paintOrbit(); last = time; } frame = requestAnimationFrame(animate); } frame = requestAnimationFrame(animate); }

@@ -3060,21 +3060,31 @@
   paperPicker.after(undoExampleGate);
   const covWrap=document.createElement('label');
   const covInput=document.createElement('input');
-  covInput.type='checkbox';covInput.disabled=true;covInput.name='nc-amdc-covariance';
+  covInput.type='checkbox';covInput.disabled=true;covInput.autocomplete='off';covInput.name='nc-amdc-covariance';
   const covNote=document.createElement('small');covNote.setAttribute('role','status');
   covWrap.append(covInput,' '+ow[10]+' ',covNote);
   oesHint.after(covWrap);
   function refreshCovNote(){
-    covNote.textContent=(covInput.disabled?ow[11]+' · '+ow[13]:covInput.checked?ow[12]:ow[13])+' · '+ow[16];
+    covNote.textContent=(covInput.disabled?ow[11]+' · '+ow[13]:covInput.checked?ow[12]:P.covarianceReady()?ow[13]:P.covarianceWords()[1])+' · '+ow[16];
   }
-  covInput.onchange=()=>{
-    const active=P.setCovarianceEnabled(covInput.checked);
+  // The covariance table is fetched only when this box is ticked for the first time.
+  covInput.onchange=async()=>{
+    if(!covInput.checked){P.useCovariance(false);return;}
+    if(!P.covarianceReady()){covInput.disabled=true;covNote.textContent=P.covarianceWords()[2];}
+    const ok=await P.useCovariance(true,root.dataset.ame);
+    covInput.disabled=false;
+    if(!ok){covInput.checked=false;covNote.textContent=P.covarianceWords()[4];}else refreshCovNote();
+  };
+  addEventListener('zg-covariance',()=>{
+    if(EDITION.year!=='2026')return;
+    const active=P.covarianceActive();
     covInput.checked=active;root.dataset.covarianceStatus=active?'AMDC':'diagonal';
     refreshCovNote();memo.clear();autoCache.clear();dripCache.clear();
+    if(!chartReady)return;
     if(reactionStatus)updateReactionStatus(evaluated?'ready':evaluatedWarning?'error':'loading');
-    if(chartReady){drawLegend();draw();plotChain();if(pin||hover)showCard(pin||hover);}
+    drawLegend();draw();plotChain();if(pin||hover)showCard(pin||hover);impactRebuild();
     root.querySelector('[data-studio-action="refresh"]')?.click();
-  };
+  });
   const oesLab=document.createElement('a');
   oesLab.href=new URL('../oes/?lang='+precisionLanguage,new URL(root.dataset.ame,document.baseURI)).href;
   oesLab.textContent='OES · AME2026 · σ / CSV / SVG';
@@ -4074,9 +4084,9 @@
     }
     root.addEventListener('click',e=>{if(e.target.closest('[data-nc=csv],[data-nc=pcsv],[data-nc=ppng],[data-nc-studio],.nc-plot-toolbar'))watch();},true);
   }
-  Promise.all([fetch(root.dataset.src).then(r=>{if(!r.ok)throw new Error("Nuclear data unavailable");return r.json();}),loadChartCatalogue(),P.ensureCovariance?.(root.dataset.ame)]).then(([d,c,ok]) => {
-    covInput.disabled=!ok;covInput.checked=!!ok;refreshCovNote();
-    root.dataset.covarianceStatus=ok?"AMDC":"diagonal";
+  Promise.all([fetch(root.dataset.src).then(r=>{if(!r.ok)throw new Error("Nuclear data unavailable");return r.json();}),loadChartCatalogue()]).then(([d,c]) => {
+    covInput.disabled=EDITION.year!=='2026';covInput.checked=P.covarianceActive();
+    root.dataset.covarianceStatus=covInput.checked?'AMDC':'diagonal';refreshCovNote();
     if(reactionStatus)updateReactionStatus(evaluated?'ready':evaluatedWarning?'error':'loading');
     if(c.metadata.mass_edition!==EDITION.ame||c.metadata.state_edition!==EDITION.nubase)throw Error('Mass and state catalogue do not match selected evaluation');
     validateChartPair(d,c,EDITION,null);

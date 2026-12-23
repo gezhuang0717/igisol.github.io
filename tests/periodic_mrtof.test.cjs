@@ -33,3 +33,12 @@ test('Penning trap: R = 1e6 for 133Cs+ at 7 T needs about one second',()=>{
  const nu=P.cyclotronHz(132.905,7),T=P.ptTime(nu,1e6);assert.ok(T>0.9&&T<1.05,String(T));near(P.ptResolving(nu,T),1e6);
 });
 test('impossible settings are refused',()=>{for(const x of [{total:0},{lap:0},{resolving:0},{offset:10000},{offset:-1},{fromWidth:true,width:0}])assert.throws(()=>P.mrInstrument({...base,...x}));});
+test('t = delay + t0 + N x lap with a typed t0: the total snaps to whole laps, and only the delay is not scaled',()=>{
+ const i=P.mrInstrument({total:10000,lap:20,offset:2,outside:35,width:0.05,fromWidth:true,perLap:1e-4});assert.equal(i.laps,498);near(i.total,2+35+498*20);near(i.through,35);
+ near(i.fwhm,Math.hypot(0.05,498e-4));near(i.resolving,(i.total-2)/(2*i.fwhm));near(i.limit,1e5);
+ const x=P.mrIon(i,133,133*(1+1e-5));near(x.tof-2,(i.total-2)*Math.sqrt(1+1e-5));assert.throws(()=>P.mrInstrument({...base,outside:0}));
+});
+test('resolving power rises with the laps towards lap / (2 x width per lap)',()=>{
+ const o={lap:20,offset:0,outside:20,width:0.05,fromWidth:true,perLap:1e-4},R=n=>P.mrInstrument({...o,total:20+20*n}).resolving;assert.ok(R(100)<R(1000)&&R(1000)<R(20000)&&R(20000)<1e5);near(R(1e5),1e5,1e-3);
+ assert.equal(P.mrInstrument({...base,fromWidth:true}).limit,Infinity);
+});

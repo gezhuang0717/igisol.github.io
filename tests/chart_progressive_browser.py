@@ -43,7 +43,7 @@ with sync_playwright() as playwright:
     }
     status = chart.locator("[data-nc-reaction-status]")
     assert status.get_attribute("data-ready") == "loading", status.inner_text()
-    assert "provisional" in status.inner_text().lower()
+    assert "loading reactions" in status.inner_text().lower()
     assert held, "Test did not intercept the real evaluated AME2026 reaction payload"
     page.screenshot(path=str(ART / "chart2026-progressive-mass-before-reactions.png"))
     for route in held:
@@ -52,7 +52,7 @@ with sync_playwright() as playwright:
         "() => document.querySelector('[data-nc-reaction-status]')?.dataset.ready === 'ready'",
         timeout=65000,
     )
-    assert "AME2026" in status.inner_text() and "covariance" in status.inner_text()
+    assert "AME2026" in status.inner_text() and "independent mass approximation" in status.inner_text().lower()
     # The chart is not merely on screen: the same nucleus can still be selected
     # after reaction hydration, so derived values and exports can be refreshed.
     chart.locator("[name=nc-search]").fill("155Eu")

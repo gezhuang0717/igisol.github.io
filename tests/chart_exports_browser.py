@@ -353,11 +353,15 @@ with tempfile.TemporaryDirectory(prefix="chart-acceptance-") as tmp:
             assert set(entries.evaluate_all("rows=>rows.map(r=>r.dataset.filter)"))=={"oes_"+f+"_"+axis for f in ("r","ro","k","a","g","cd","c","t") for axis in ("n","p")}
             assert entries.evaluate_all("rows=>rows.every(r=>r.querySelector('summary') && r.querySelector('p').textContent.includes('='))")
             switch=audit.locator("[name=nc-amdc-covariance]")
+            # The large covariance table is fetched only on request.
+            assert switch.is_enabled() and not switch.is_checked()
+            assert audit.locator("#nuclide-chart").get_attribute("data-covariance-status")=="diagonal"
+            assert not audit.evaluate("()=>performance.getEntriesByType('resource').some(r=>r.name.includes('covariance.bin'))")
+            switch.evaluate("(b)=>b.click()")
+            audit.wait_for_function("()=>document.querySelector('#nuclide-chart').dataset.covarianceStatus==='AMDC'",timeout=60000)
             assert switch.is_checked()
             switch.evaluate("(b)=>b.click()")
             assert audit.locator("#nuclide-chart").get_attribute("data-covariance-status")=="diagonal"
-            switch.evaluate("(b)=>b.click()")
-            assert audit.locator("#nuclide-chart").get_attribute("data-covariance-status")=="AMDC"
             audit.reload(wait_until="domcontentloaded")
             audit.wait_for_function("()=>document.getElementById('nuclide-chart')?.dataset.chartReady==='true'",timeout=90000)
             measured_plot_acceptance(audit,temp)

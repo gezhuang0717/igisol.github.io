@@ -98,6 +98,12 @@ def check(browser, base, built, language, width, screenshots=None):
     with zipfile.ZipFile(io.BytesIO(download('save-mass-xlsx'))) as xlsx:
         assert xlsx.testzip() is None
         assert b'132Sn' in xlsx.read('xl/worksheets/sheet1.xml')
+    if language=='en':
+        # The AMDC table is off until the reader ticks the box.
+        cov=page.locator('input[name=nc-amdc-covariance]')
+        assert not cov.is_checked()
+        cov.evaluate('e=>e.click()')
+        page.wait_for_function("()=>document.querySelector('[data-nuclide-chart]').dataset.covarianceStatus==='AMDC'",timeout=60000)
     field('massQuantity').select_option('s2n')
     button('mass-delta-3d').click()
     ready(5)

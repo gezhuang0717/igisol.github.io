@@ -61,7 +61,45 @@
       if (!state) index.set('AME2026:'+(z*1000+n),i);
     }
     matrix={index, at:(i,j)=>view.getFloat64(4*count+8*(Math.max(i,j)*(Math.max(i,j)+1)/2+Math.min(i,j)),true)};
+    announceCovariance();
     return true;
+  }
+  // The table is large, so it is fetched only after the reader asks for correlated uncertainties.
+  const covarianceActive=()=>useMatrix&&!!matrix;
+  function announceCovariance() {
+    if (typeof host.dispatchEvent==='function'&&typeof host.Event==='function') host.dispatchEvent(new host.Event('zg-covariance'));
+  }
+  async function useCovariance(on,url) {
+    useMatrix=Boolean(on);
+    if (on&&!matrix) return await ensureCovariance(url)&&covarianceActive();
+    announceCovariance();
+    return covarianceActive();
+  }
+  // One check box per tool; every box on the page shows the same state.
+  const COV_WORDS = {
+    en: ['Correlated σ: AMDC covariance', 'off: masses treated as independent; ticking loads 7.4 MB once', 'loading…', 'on', 'could not load; masses treated as independent'],
+    zh: ['相关 σ：AMDC 协方差', '未启用：各质量按相互独立处理；勾选后一次性加载 7.4 MB', '加载中…', '已启用', '加载失败；各质量按相互独立处理'],
+    fi: ['Korreloitu σ: AMDC-kovarianssi', 'pois: massat käsitellään riippumattomina; valinta lataa kerran 7,4 Mt', 'ladataan…', 'käytössä', 'lataus epäonnistui; massat käsitellään riippumattomina'],
+    de: ['Korreliertes σ: AMDC-Kovarianz', 'aus: Massen gelten als unabhängig; Anhaken lädt einmalig 7,4 MB', 'wird geladen…', 'ein', 'Laden fehlgeschlagen; Massen gelten als unabhängig'],
+    ja: ['相関を含む σ：AMDC 共分散', 'オフ：質量は独立とみなします。チェックすると 7.4 MB を一度だけ読み込みます', '読み込み中…', 'オン', '読み込めません。質量は独立とみなします'],
+    fr: ['σ corrélé : covariance AMDC', 'désactivée : masses supposées indépendantes ; cocher charge 7,4 Mo une seule fois', 'chargement…', 'activée', 'échec du chargement ; masses supposées indépendantes']
+  };
+  const covarianceWords = () => COV_WORDS[(host.document?.documentElement.lang || 'en').split('-')[0]] || COV_WORDS.en;
+  function covarianceControl(place, url) {
+    const words = covarianceWords(), label = host.document.createElement('label'), box = host.document.createElement('input'), note = host.document.createElement('small');
+    label.className = 'zg-cov'; box.type = 'checkbox'; box.name = 'amdc-covariance'; box.autocomplete = 'off'; note.setAttribute('role', 'status');
+    label.append(box, ' ' + words[0] + ' ', note);
+    const show = () => { box.checked = covarianceActive(); note.textContent = '(' + words[box.checked ? 3 : 1] + ')'; };
+    box.addEventListener('change', async e => {
+      e.stopPropagation();
+      if (!box.checked) { useCovariance(false); return; }
+      box.disabled = true; note.textContent = '(' + words[2] + ')';
+      const ok = await useCovariance(true, url);
+      box.disabled = false; if (!ok) { show(); note.textContent = '(' + words[4] + ')'; }
+    });
+    box.addEventListener('input', e => e.stopPropagation());
+    host.addEventListener('zg-covariance', show); show(); place.append(label);
+    return label;
   }
   function ensureCovariance(url) {
     if (!/ame2026\.json(?:[?#]|$)/i.test(url)) return Promise.resolve(false);
@@ -70,7 +108,7 @@
       const response=await fetch(file);
       if (!response.ok) throw Error('AME2026 covariance unavailable');
       return installCovariance(await response.arrayBuffer());
-    })().catch(error=>{host.console?.warn('Using diagonal mass uncertainties',error);return false;});
+    })().catch(error=>{host.console?.warn('Using diagonal mass uncertainties',error);matrixJob=null;return false;});
     return matrixJob;
   }
   function propagate(p) {
@@ -207,7 +245,7 @@
   const loads = new Map();
   function load(catalogueUrl, ameUrl) {
     const k = catalogueUrl + "|" + ameUrl;
-    if (!loads.has(k)) loads.set(k, Promise.all([... [catalogueUrl, ameUrl].map(async u => { const r = await fetch(u); if (!r.ok) throw new Error(`Nuclear data unavailable (${r.status})`); return r.json(); }),ensureCovariance(ameUrl)]).then(([d, a]) => catalogue(d, a)).catch(error => { loads.delete(k); throw error; }));
+    if (!loads.has(k)) loads.set(k, Promise.all([... [catalogueUrl, ameUrl].map(async u => { const r = await fetch(u); if (!r.ok) throw new Error(`Nuclear data unavailable (${r.status})`); return r.json(); })]).then(([d, a]) => catalogue(d, a)).catch(error => { loads.delete(k); throw error; }));
     return loads.get(k);
   }
   function frequency(ion, B) { if (!(B > 0)) throw new Error("B must be positive"); return ion.q * C.e * B / (2 * Math.PI * ion.ionMassU * (ion.constants || C).uKg); }
@@ -448,6 +486,6 @@
       periodsUs: t2 && t2.nz > 0 && t2.np > 0 && t2.nm > 0 ? { axial: 1e6 / t2.nz, cyclotron: 1e6 / t2.np, magnetron: 1e6 / t2.nm } : null,
       keVperHz: t2 ? t2.keVperHz : t1 ? t1.keVperHz : null };
   }
-  const api = { setCovarianceEnabled,covarianceCoverage,ensureCovariance, installCovariance, covarianceReady:()=>!!matrix, C, constantsFor, FWHM, evaluationYear, evaluationLabel, evaluationSources, loadEvaluation, numeric, primitive, combine, constant, pairingIndicator, catalogue, load, frequency, penning, mrtof, calibration, conversion, tof, tofMean, tofShape, mixture, rng, gaussian, acquire, fitSingle, wrapPhase, phaseResolution, mathieuA0: MA0, mathieuB1: MB1, mathieuStable, mathieuParameters, rfqCutoffs, shortestPhaseTime, phaseTiming, phaseEnergyStep, trapCalibration, calibratedPenning, tofScale, doubleTrapCalibration, doubleTrapFrequencies };
+  const api = { setCovarianceEnabled,useCovariance,covarianceActive,covarianceControl,covarianceWords,covarianceCoverage,ensureCovariance, installCovariance, covarianceReady:()=>!!matrix, C, constantsFor, FWHM, evaluationYear, evaluationLabel, evaluationSources, loadEvaluation, numeric, primitive, combine, constant, pairingIndicator, catalogue, load, frequency, penning, mrtof, calibration, conversion, tof, tofMean, tofShape, mixture, rng, gaussian, acquire, fitSingle, wrapPhase, phaseResolution, mathieuA0: MA0, mathieuB1: MB1, mathieuStable, mathieuParameters, rfqCutoffs, shortestPhaseTime, phaseTiming, phaseEnergyStep, trapCalibration, calibratedPenning, tofScale, doubleTrapCalibration, doubleTrapFrequencies };
   host.ZGPhysics = api; if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

@@ -159,11 +159,11 @@ jobs:
           test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py")" = 'd6ac96a987181cadd741e799c85a2d6d1e9c3638'
           python "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py" --self-test
           python "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py" --build-tree --root public --base-url "$SITE_BASE_URL"
-          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/67a77627edd7ec7153b641069792c303c325becf/tools/trap_funs_install.py' -o "$RUNNER_TEMP/conpt-common/trap_funs_install.py"
-          test "$(git hash-object "$RUNNER_TEMP/conpt-common/trap_funs_install.py")" = '59fa8682a396734bbdc91fbbb56d1512d35c8124'
-          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/67a77627edd7ec7153b641069792c303c325becf/tools/trap_funs_blog_install.py' -o "$RUNNER_TEMP/conpt-common/trap_funs_blog_install.py"
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/ce46558c84228ec0f02b1759c23b096dafef2a35/tools/trap_funs_install.py' -o "$RUNNER_TEMP/conpt-common/trap_funs_install.py"
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/trap_funs_install.py")" = '467015c6581ba98676cfe24e80118bf1e6ea2187'
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/ce46558c84228ec0f02b1759c23b096dafef2a35/tools/trap_funs_blog_install.py' -o "$RUNNER_TEMP/conpt-common/trap_funs_blog_install.py"
           test "$(git hash-object "$RUNNER_TEMP/conpt-common/trap_funs_blog_install.py")" = '4c9d9ec6d293574b05e0d01873f1af1ec82fe8ba'
-          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/67a77627edd7ec7153b641069792c303c325becf/tests/trap_funs_browser.py' -o "$RUNNER_TEMP/conpt-common/trap_funs_browser.py"
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/ce46558c84228ec0f02b1759c23b096dafef2a35/tests/trap_funs_browser.py' -o "$RUNNER_TEMP/conpt-common/trap_funs_browser.py"
           test "$(git hash-object "$RUNNER_TEMP/conpt-common/trap_funs_browser.py")" = '2fff493e7c0ad747f5c1cc9067c9a7d622d29171'
           python "$RUNNER_TEMP/conpt-common/trap_funs_install.py" --build-tree --root public --base-url "$SITE_BASE_URL"
           python "$RUNNER_TEMP/conpt-common/trap_funs_blog_install.py" --self-test
@@ -258,11 +258,11 @@ jobs:
           curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/8928a778f5432a64f504fd13d69a5aea4efd8cec/tools/CoN_PT_blog_install.py' -o "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py"
           test "$(git hash-object "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py")" = 'd6ac96a987181cadd741e799c85a2d6d1e9c3638'
           python "$RUNNER_TEMP/conpt-common/CoN_PT_blog_install.py" --live-check --base-url "$base"
-          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/67a77627edd7ec7153b641069792c303c325becf/tools/trap_funs_install.py' -o "$RUNNER_TEMP/conpt-common/trap_funs_install.py"
-          test "$(git hash-object "$RUNNER_TEMP/conpt-common/trap_funs_install.py")" = '59fa8682a396734bbdc91fbbb56d1512d35c8124'
-          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/67a77627edd7ec7153b641069792c303c325becf/tools/trap_funs_blog_install.py' -o "$RUNNER_TEMP/conpt-common/trap_funs_blog_install.py"
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/ce46558c84228ec0f02b1759c23b096dafef2a35/tools/trap_funs_install.py' -o "$RUNNER_TEMP/conpt-common/trap_funs_install.py"
+          test "$(git hash-object "$RUNNER_TEMP/conpt-common/trap_funs_install.py")" = '467015c6581ba98676cfe24e80118bf1e6ea2187'
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/ce46558c84228ec0f02b1759c23b096dafef2a35/tools/trap_funs_blog_install.py' -o "$RUNNER_TEMP/conpt-common/trap_funs_blog_install.py"
           test "$(git hash-object "$RUNNER_TEMP/conpt-common/trap_funs_blog_install.py")" = '4c9d9ec6d293574b05e0d01873f1af1ec82fe8ba'
-          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/67a77627edd7ec7153b641069792c303c325becf/tests/trap_funs_browser.py' -o "$RUNNER_TEMP/conpt-common/trap_funs_browser.py"
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/gezhuang0717/gezhuang0717.github.io/ce46558c84228ec0f02b1759c23b096dafef2a35/tests/trap_funs_browser.py' -o "$RUNNER_TEMP/conpt-common/trap_funs_browser.py"
           test "$(git hash-object "$RUNNER_TEMP/conpt-common/trap_funs_browser.py")" = '2fff493e7c0ad747f5c1cc9067c9a7d622d29171'
           python "$RUNNER_TEMP/conpt-common/trap_funs_browser.py" --live --base-url "$base"
           python "$RUNNER_TEMP/conpt-common/trap_funs_blog_install.py" --live-check --base-url "$base"

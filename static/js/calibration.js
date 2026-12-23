@@ -158,6 +158,7 @@
     el.addEventListener("keydown", e => { if (e.key === "Escape" && !pop.hidden) { show(false); toggle.focus(); } });
     el.zgCal = { get: active, double: () => (on() ? dt : null), resolve, state: () => ({ dt, error }), ready: loading, record };
     loading.then(update);
+    window.addEventListener('zg-covariance', () => { if (catalog) update(); });
   }
   // In calibrated mode these inputs are inactive; keep their manual values for switching back.
   function syncManualControls(panel, scope, names) {

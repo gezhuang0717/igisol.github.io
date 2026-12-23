@@ -249,7 +249,7 @@
     function pairOf(a,b) {
       const x=nuc(a),y=nuc(b); if(!x||!y)return null;
       const delta=Physics.combine([UKEV,y.value],[-UKEV,x.value]);
-      return {a:x,b:y,m:x.M,dm:delta.v,e:delta.e,est:delta.est};
+      return {a:x,b:y,text:[a,b],m:x.M,dm:delta.v,e:delta.e,est:delta.est};
     }
     function model(N=V("laps")) {
       const z=V("z"), dt0=V("dt0"),dl=V("dlap")/1000;
@@ -348,6 +348,13 @@
     addEventListener("resize", () => draw(false));
     const init = () => { if (!rows.length) return setTimeout(init, 200);
       pairs = names.map(([a, b]) => pairOf(a, b)).filter(Boolean); fillPairs(); P = pairs[0]; draw(true); };
+    if (evaluation.edition === "2026") Physics.covarianceControl(sel("logr").closest(".g-opts-row"), evaluation.ame);
+    window.addEventListener("zg-covariance", () => {
+      if (!P) return;
+      const again = p => pairOf(p.text[0], p.text[1]), at = pairs.indexOf(P);
+      pairs = pairs.map(again); P = at < 0 ? again(P) : pairs[at];
+      const chosen = sel("pair").value; fillPairs(); sel("pair").value = chosen; draw(false);
+    });
     init();
   }
 
