@@ -674,6 +674,80 @@
     const z = Math.abs(x), t = 1 / (1 + z / 2), c = [-1.26551223, 1.00002368, 0.37409196, 0.09678418, -0.18628806, 0.27886807, -1.13520398, 1.48851587, -0.82215223, 0.17087277];
     const y = t * Math.exp(-z * z + c.reduceRight((a, b) => a * t + b, 0)); return x >= 0 ? y : 2 - y;
   }
+  // ---- fit of a counted spectrum ------------------------------------------------------------
+  // Gaussian peaks integrated over each bin; Poisson likelihood; Fisher scoring with damping. Peak p has the
+  // width scale * start.w (one common scale, fixed at 1 unless freeWidth). Uncertainties: inverse Fisher matrix.
+  function solveSpd(A, B) { // Cholesky solution of A X = B; null when A is not positive definite
+    const n = A.length, L = A.map(() => new Float64Array(n));
+    for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) { let v = A[i][j]; for (let k = 0; k < j; k++) v -= L[i][k] * L[j][k]; if (i === j) { if (!(v > 1e-12 * A[i][i])) return null; L[i][i] = Math.sqrt(v); } else L[i][j] = v / L[j][j]; }
+    return B.map(b => { const y = Array.from(b); for (let i = 0; i < n; i++) { for (let k = 0; k < i; k++) y[i] -= L[i][k] * y[k]; y[i] /= L[i][i]; } for (let i = n - 1; i >= 0; i--) { for (let k = i + 1; k < n; k++) y[i] -= L[k][i] * y[k]; y[i] /= L[i][i]; } return y; });
+  }
+  // Unit peak: a Gaussian of standard deviation 1, folded with an exponential tail of length tail towards larger z when tail > 0.
+  function peakShape(tail = 0) {
+    const cdf = z => (z < 0 ? erfc(-z / Math.SQRT2) / 2 : 1 - erfc(z / Math.SQRT2) / 2);
+    if (!(tail > 0)) return {tail: 0, cdf, pdf: z => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI), end: 7};
+    const k = Math.max(0.05, tail), late = z => { const c = cdf(z - 1 / k); return c > 0 ? Math.exp(Math.log(c) - z / k + 1 / (2 * k * k)) : 0; };
+    return {tail: k, cdf: z => Math.max(0, cdf(z) - late(z)), pdf: z => late(z) / k, end: 7 + 14 * k};
+  }
+  // One counted spectrum: Poisson numbers from the exact content of every bin. random gives numbers in [0, 1); draw(mean, random) a Poisson number.
+  function countSpectrum({lo, bw, bins, peaks, background = 0, tail = 0}, random, draw) {
+    const {cdf, end} = peakShape(tail), counts = new Array(bins).fill(0);
+    for (const p of peaks) for (let i = Math.max(0, Math.floor((p.x - 5 * p.s - lo) / bw)), last = Math.min(bins - 1, Math.floor((p.x + (end - 2) * p.s - lo) / bw)); i <= last; i++) counts[i] += draw(p.n * (cdf((lo + (i + 1) * bw - p.x) / p.s) - cdf((lo + i * bw - p.x) / p.s)), random);
+    if (background > 0) for (let i = 0; i < bins; i++) counts[i] += draw(background, random);
+    return counts;
+  }
+  function fitPeaks({lo, bw, counts, starts, freeWidth = false, tail = 0, background = false}) {
+    const bins = counts.length, total = counts.reduce((a, b) => a + b, 0), m = starts.length, W = freeWidth ? 2 * m : -1, G = background ? 2 * m + (freeWidth ? 1 : 0) : -1, k = 2 * m + (freeWidth ? 1 : 0) + (background ? 1 : 0), FWHM = 2.354820045, EPS = 1e-6;
+    if (!(bw > 0) || !bins || !m || !starts.every(p => p.w > 0 && Number.isFinite(p.x) && p.n > 0)) throw new Error('Invalid peak fit input');
+    if (total < 3 * m) return null;
+    const {cdf, pdf: phi, end} = peakShape(tail), wide = Math.max(...starts.map(p => p.w));
+    function model(v, slopes) {
+      const mu = new Float64Array(bins).fill(EPS + (background ? v[G] : 0)), J = slopes ? [] : null, scale = freeWidth ? v[W] : 1;
+      for (let p = 0; p < m; p++) {
+        const s = starts[p].w * scale / FWHM, n = v[2 * p], x = v[2 * p + 1], a = Math.max(0, Math.floor((x - 7 * s - lo) / bw)), b = Math.min(bins - 1, Math.floor((x + end * s - lo) / bw));
+        let z0 = (lo + a * bw - x) / s, c0 = cdf(z0), f0 = phi(z0);
+        for (let i = a; i <= b; i++) { const z1 = (lo + (i + 1) * bw - x) / s, c1 = cdf(z1), f1 = phi(z1); mu[i] += n * (c1 - c0); if (J) J.push([i, p, c1 - c0, n * (f0 - f1) / s, n * (f0 * z0 - f1 * z1) / scale]); z0 = z1; c0 = c1; f0 = f1; }
+      }
+      let deviance = 0; for (let i = 0; i < bins; i++) deviance += 2 * (mu[i] - counts[i] + (counts[i] ? counts[i] * Math.log(counts[i] / mu[i]) : 0));
+      return {mu, J, deviance};
+    }
+    function normal(v) {
+      const {mu, J, deviance} = model(v, true), F = Array.from({length: k}, () => new Float64Array(k)), g = new Float64Array(k), rows = Array.from({length: bins}, () => []);
+      for (const [i, p, dn, dx, ds] of J) { const row = rows[i]; row.push([2 * p, dn], [2 * p + 1, dx]); if (freeWidth) { const last = row.find(e => e[0] === 2 * m); if (last) last[1] += ds; else row.push([2 * m, ds]); } }
+      if (background) for (const row of rows) row.push([G, 1]);
+      rows.forEach((row, i) => { const r = counts[i] / mu[i] - 1; for (const [a, da] of row) { g[a] += r * da; for (const [b, db] of row) F[a][b] += da * db / mu[i]; } });
+      return {F, g, deviance, mu};
+    }
+    let v = starts.flatMap(p => [p.n, p.x]).concat(freeWidth ? [1] : [], background ? [Math.max(0.05, Math.min(...[0.1, 0.25, 0.5].map(q => [...counts].sort((a, b) => a - b)[Math.floor(q * (bins - 1))])))] : []), now = normal(v), lambda = 1e-3, converged = false;
+    for (let step = 0; step < 200; step++) {
+      // Finished when the remaining step is below 0.003 standard deviations.
+      const rest = solveSpd(now.F, [now.g]); if (rest && now.g.reduce((a, g, i) => a + g * rest[0][i], 0) < 1e-5) { converged = true; break; }
+      const A = now.F.map((row, i) => { const r = Array.from(row); r[i] = r[i] * (1 + lambda) + 1e-12; return r; }), d = solveSpd(A, [now.g]);
+      if (!d) { lambda *= 10; if (lambda > 1e12) break; continue; }
+      const next = v.map((x, i) => (i === G ? Math.max(1e-4, x + d[0][i]) : i === W ? Math.min(5, Math.max(0.2, x + d[0][i])) : i % 2 ? Math.min(lo + bins * bw, Math.max(lo, x + Math.max(-wide, Math.min(wide, d[0][i])))) : Math.max(1e-3, x + d[0][i]))), trial = model(next);
+      if (trial.deviance <= now.deviance + 1e-12) { v = next; now = normal(v); lambda = Math.max(1e-9, lambda / 10); } else { lambda *= 10; if (lambda > 1e12) break; }
+    }
+    const unit = Array.from({length: k}, (_, i) => Array.from({length: k}, (_, j) => (i === j ? 1 : 0))), cov = solveSpd(now.F, unit), err = i => { const e = cov ? Math.sqrt(cov[i][i]) : NaN; return Number.isFinite(e) ? e : null; };
+    // Pearson chi-square over neighbouring bins joined until each expects at least five counts.
+    let chi2 = 0, groups = 0, sumN = 0, sumMu = 0; for (let i = 0; i < bins; i++) { sumN += counts[i]; sumMu += now.mu[i]; if (sumMu >= 5) { chi2 += (sumN - sumMu) ** 2 / sumMu; groups++; sumN = sumMu = 0; } }
+    return {peaks: starts.map((p, i) => ({x: v[2 * i + 1], ex: err(2 * i + 1), n: v[2 * i], en: err(2 * i), w: p.w * (freeWidth ? v[2 * m] : 1)})), scale: freeWidth ? v[2 * m] : 1, escale: freeWidth ? err(2 * m) : null, background: background ? v[G] : 0, ebackground: background ? err(G) : null, mu: Array.from(now.mu), deviance: now.deviance, chi2, ndf: Math.max(0, groups - k), bic: now.deviance + k * Math.log(Math.max(2, total)), converged, determined: !!cov, total};
+  }
+  // Number of peaks chosen by the data: one is added while the Bayesian information criterion improves by more than 6.
+  function findPeaks({lo, bw, counts, width, freeWidth = false, tail = 0, background = false, most = 12}) {
+    const total = counts.reduce((a, b) => a + b, 0), half = Math.max(0, Math.round(width / bw / 2)), at = i => lo + (i + 0.5) * bw;
+    const best = mu => { let top = -Infinity, where = 0; for (let i = 0; i < counts.length; i++) { let n = 0, e = 0; for (let j = Math.max(0, i - half); j <= Math.min(counts.length - 1, i + half); j++) { n += counts[j]; e += mu ? mu[j] : 0; } const v = (n - e) / Math.sqrt(Math.max(1, e)); if (v > top) { top = v; where = i; } } return where; };
+    if (total < 3) return null;
+    let fit = fitPeaks({lo, bw, counts, freeWidth, tail, background, starts: [{x: at(best(null)), n: total, w: width}]});
+    while (fit && fit.peaks.length < most) {
+      const old = fit.peaks.map(p => ({x: p.x, n: Math.max(1, p.n), w: width})), extra = at(best(fit.mu)), tries = [[...old, {x: extra, n: Math.max(3, total / (4 * old.length)), w: width}]];
+      const near = old.reduce((a, p, i) => (Math.abs(p.x - extra) < Math.abs(old[a].x - extra) ? i : a), 0), split = old[near];
+      tries.push([...old.filter((_, i) => i !== near), {...split, x: split.x - 0.35 * width, n: split.n / 2}, {...split, x: split.x + 0.35 * width, n: split.n / 2}]);
+      const next = tries.map(starts => fitPeaks({lo, bw, counts, freeWidth, tail, background, starts})).filter(f => f && f.determined && f.peaks.every(p => p.en !== null && p.n > p.en)).sort((a, b) => a.bic - b.bic)[0];
+      if (!next || next.bic > fit.bic - 6) break;
+      fit = next;
+    }
+    return fit && {...fit, peaks: fit.peaks.sort((a, b) => a.x - b.x)};
+  }
   const peakOverlap = separation => erfc(Math.abs(separation) * 2.354820045 / (2 * Math.SQRT2)); // shared area of two equal Gaussians, separation in FWHM
   // One ion beside the ion of interest (m/q = mzRef). `criterion` is the separation asked for, in FWHM.
   function mrIon(inst, mzRef, mz, criterion = 1) {
@@ -699,7 +773,7 @@
   function icrConversion(detuning, T) { const d = 2 * Math.PI * detuning, g = Math.PI / (2 * T), o = Math.hypot(2 * g, d); return (2 * g / o) ** 2 * Math.sin(o * T / 2) ** 2; }
   const icrTof = F => 62 + 193 / Math.sqrt(1 + 1.876 * F), icrMean = F => 0.92 * icrTof(F) + 0.08 * 255, icrSquare = F => 0.92 * (icrTof(F) ** 2 + 49) + 0.08 * (255 ** 2 + 81);
   const phaseTime = (dnu, blur, k = 1) => (dnu > 0 ? k * 2.354820045 * blur / (2 * Math.PI * dnu) : Infinity);
-  return {icrConversion, icrMean, icrSquare, phaseTime, erfc, mrInstrument, mrResolvingAt, mrIon, peakOverlap, ptResolving, ptTime, U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, targetIon, MOLECULES, moleculeSet, libraryIons, elementByText, parseNuclide, parseFormula, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, atomCounts, formulaKey, COMPOUNDS, COMPOUND_NAMES, compoundName, knownCompounds, balancedFormulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
+  return {fitPeaks, findPeaks, peakShape, countSpectrum, icrConversion, icrMean, icrSquare, phaseTime, erfc, mrInstrument, mrResolvingAt, mrIon, peakOverlap, ptResolving, ptTime, U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, targetIon, MOLECULES, moleculeSet, libraryIons, elementByText, parseNuclide, parseFormula, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, atomCounts, formulaKey, COMPOUNDS, COMPOUND_NAMES, compoundName, knownCompounds, balancedFormulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
     unitFor, value, formatNumber, formatValue, rampColor, textColor, originGradient, heatScale, cellStyle, legendCounts, search, trend, niceTicks,
     makeRng, createFindGame, createOriginGame, knownBy, timelineYears, compareRows, bondClass, LAYOUT, rowOffset, tableLayout, CSV_HEADER, csvRows, colourInfo, toCsv, scatter, neighbor, DATA_COLUMNS, dataRows, sortRows, subshells, orbitalFill, electronCount, countryLabel, countryText, countryCounts, CELL_EXTRAS, cellText, fitFont, CELL_TEXT, visualBox, cellLayout, legendItems, layoutChips, wrapText, csvComments};
 });

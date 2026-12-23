@@ -573,6 +573,14 @@
     fr: ['Rapport à l’ion étudié', 'Même rapport pour tous', 'Pureté à ±1 largeur à mi-hauteur de l’ion étudié', 'plus forte contribution', 'parmi les ions tracés']
   };
   const AXIS_UI = {en: ['Vertical axis', 'linear', 'logarithmic'], zh: ['纵轴', '线性', '对数'], fi: ['Pystyakseli', 'lineaarinen', 'logaritminen'], de: ['Senkrechte Achse', 'linear', 'logarithmisch'], ja: ['縦軸', '線形', '対数'], fr: ['Axe vertical', 'linéaire', 'logarithmique']};
+  const PLAY_KEYS = ["g_unit", "g_gap", "g_off", "g_star", "g_next", "g_pair", "g_share", "g_tail", "g_bg", "f_fit", "f_off", "f_one", "f_known", "f_auto", "f_width", "f_title", "f_peak", "f_centre", "f_dev", "f_counts", "f_true", "f_shift", "f_limit", "f_bad", "f_ok", "f_none", "f_twin", "f_repeat", "f_mean", "f_note", "f_wfit", "f_resid", "f_more"], PLAY_UI = {
+    en: ["Unit of the axis", "Separations", "off", "from the ion of interest", "between neighbours", "Peak pair", "Shared area", "Tail to later times (× σ)", "Background (counts per bin)", "Fit of the counts", "no fit", "one peak at the ion of interest", "all drawn ions", "find the peaks", "Fit the width too", "Fit result", "Peak", "Centre", "Shift from the true position", "Counts", "true", "Shift of the measured mass of {ion}", "Statistical limit FWHM / (2.355 √N)", "The shift is larger than 3 σ: a peak hidden under this one falsifies the mass.", "The shift agrees with zero within 3 σ.", "Too few counts for a fit.", "Two or more of these peaks lie so close together that the counts cannot separate them; fit fewer peaks.", "Repeat 100 times", "Mean of {n} repeated measurements: {v} ± {e} keV; scatter of one measurement {s} keV", "Maximum-likelihood fit for Poisson counts; the peak shape is the simulated one. “One peak” uses only the counts within ±2.5 FWHM of the ion of interest, as when nobody knows about the contaminant.", "fitted width / set width", "(counts − fit) / √fit", "Separations of the drawn peaks"],
+    zh: ["横轴单位", "峰间距", "关", "相对目标离子", "相邻峰之间", "峰对", "重叠面积", "后沿拖尾（× σ）", "本底（每道计数）", "计数拟合", "不拟合", "目标离子处单峰", "所有画出的离子", "自动寻峰", "同时拟合峰宽", "拟合结果", "峰", "中心", "相对真实位置的偏移", "计数", "真值", "{ion} 测得质量的偏移", "统计极限 FWHM / (2.355 √N)", "偏移超过 3 σ：藏在该峰下的峰使质量失真。", "偏移在 3 σ 内与零一致。", "计数太少，无法拟合。", "其中有些峰靠得太近，现有计数无法区分；请减少拟合的峰。", "重复 100 次", "{n} 次重复测量的平均：{v} ± {e} keV；单次测量的离散 {s} keV", "对泊松计数的最大似然拟合；峰形与模拟相同。“单峰”只用目标离子 ±2.5 FWHM 内的计数，相当于不知道有污染离子。", "拟合峰宽 / 设定峰宽", "(计数 − 拟合) / √拟合", "所画各峰的间距"],
+    fi: ["Akselin yksikkö", "Erotukset", "ei", "tutkittavasta ionista", "naapurien välillä", "Piikkipari", "Yhteinen pinta-ala", "Häntä myöhempiin aikoihin (× σ)", "Tausta (pulssia kanavaa kohti)", "Pulssien sovitus", "ei sovitusta", "yksi piikki tutkittavan ionin kohdalla", "kaikki piirretyt ionit", "etsi piikit", "Sovita myös leveys", "Sovituksen tulos", "Piikki", "Keskikohta", "Siirtymä todellisesta paikasta", "Pulssit", "todellinen", "Mitatun massan siirtymä: {ion}", "Tilastollinen raja FWHM / (2,355 √N)", "Siirtymä on yli 3 σ: tämän piikin alle jäänyt piikki vääristää massaa.", "Siirtymä on nolla 3 σ:n tarkkuudella.", "Liian vähän pulsseja sovitukseen.", "Osa piikeistä on niin lähekkäin, etteivät pulssit erota niitä; sovita vähemmän piikkejä.", "Toista 100 kertaa", "{n} toistetun mittauksen keskiarvo: {v} ± {e} keV; yhden mittauksen hajonta {s} keV", "Suurimman uskottavuuden sovitus Poisson-jakautuneille pulsseille; piikin muoto on sama kuin simulaatiossa. ”Yksi piikki” käyttää vain pulsseja ±2,5 FWHM:n sisällä, kuten silloin kun epäpuhtaudesta ei tiedetä.", "sovitettu leveys / asetettu leveys", "(pulssit − sovitus) / √sovitus", "Piirrettyjen piikkien erotukset"],
+    de: ["Einheit der Achse", "Abstände", "aus", "vom gesuchten Ion", "zwischen Nachbarn", "Peakpaar", "Gemeinsame Fläche", "Ausläufer zu späteren Zeiten (× σ)", "Untergrund (Ereignisse pro Kanal)", "Anpassung an die Ereignisse", "keine Anpassung", "ein Peak beim gesuchten Ion", "alle gezeichneten Ionen", "Peaks suchen", "Auch die Breite anpassen", "Ergebnis der Anpassung", "Peak", "Mitte", "Verschiebung gegen die wahre Lage", "Ereignisse", "wahr", "Verschiebung der gemessenen Masse von {ion}", "Statistische Grenze FWHM / (2,355 √N)", "Die Verschiebung ist größer als 3 σ: Ein verdeckter Peak verfälscht die Masse.", "Die Verschiebung ist innerhalb von 3 σ mit null verträglich.", "Zu wenige Ereignisse für eine Anpassung.", "Einige dieser Peaks liegen so dicht beieinander, dass die Ereignisse sie nicht trennen; weniger Peaks anpassen.", "100-mal wiederholen", "Mittel aus {n} wiederholten Messungen: {v} ± {e} keV; Streuung einer Messung {s} keV", "Maximum-Likelihood-Anpassung für Poisson-verteilte Ereignisse; die Peakform ist die simulierte. „Ein Peak“ nutzt nur Ereignisse innerhalb ±2,5 FWHM, als wäre die Verunreinigung unbekannt.", "angepasste Breite / eingestellte Breite", "(Ereignisse − Anpassung) / √Anpassung", "Abstände der gezeichneten Peaks"],
+    ja: ["横軸の単位", "ピーク間隔", "なし", "対象イオンから", "隣どうし", "ピークの組", "重なり面積", "遅い側の裾（× σ）", "バックグラウンド（1ビンあたり計数）", "計数のフィット", "フィットなし", "対象イオンに1ピーク", "描いた全イオン", "ピークを探す", "幅もフィットする", "フィット結果", "ピーク", "中心", "真の位置からのずれ", "計数", "真値", "{ion} の測定質量のずれ", "統計限界 FWHM / (2.355 √N)", "ずれが 3 σ を超えています。このピークに隠れたピークが質量を狂わせています。", "ずれは 3 σ 以内でゼロと一致します。", "計数が少なすぎてフィットできません。", "近すぎて計数では分離できないピークがあります。フィットするピークを減らしてください。", "100回くり返す", "{n} 回の測定の平均：{v} ± {e} keV、1回の測定のばらつき {s} keV", "ポアソン計数に対する最尤フィット。ピーク形状はシミュレーションと同じです。「1ピーク」は対象イオンの ±2.5 FWHM 内の計数だけを使い、混入イオンを知らない場合に相当します。", "フィット幅 / 設定幅", "(計数 − フィット) / √フィット", "描いたピークの間隔"],
+    fr: ["Unité de l’axe", "Écarts", "aucun", "depuis l’ion étudié", "entre voisins", "Paire de pics", "Aire commune", "Traîne vers les temps longs (× σ)", "Fond (coups par canal)", "Ajustement des coups", "aucun ajustement", "un pic à l’ion étudié", "tous les ions tracés", "chercher les pics", "Ajuster aussi la largeur", "Résultat de l’ajustement", "Pic", "Centre", "Décalage par rapport à la vraie position", "Coups", "vrai", "Décalage de la masse mesurée de {ion}", "Limite statistique FWHM / (2,355 √N)", "Le décalage dépasse 3 σ : un pic caché sous celui-ci fausse la masse.", "Le décalage est compatible avec zéro à 3 σ.", "Trop peu de coups pour un ajustement.", "Certains de ces pics sont trop proches pour être séparés par les coups ; ajustez moins de pics.", "Répéter 100 fois", "Moyenne de {n} mesures répétées : {v} ± {e} keV ; dispersion d’une mesure {s} keV", "Ajustement par maximum de vraisemblance pour des coups de Poisson ; la forme du pic est celle de la simulation. « Un pic » n’utilise que les coups à ±2,5 FWHM de l’ion étudié, comme si le contaminant était inconnu.", "largeur ajustée / largeur réglée", "(coups − ajustement) / √ajustement", "Écarts des pics tracés"]};
+  for (const l of Object.keys(PLAY_UI)) PLAY_KEYS.forEach((k, i) => { CONT_UI[l][k] = PLAY_UI[l][i]; });
   for (const l of Object.keys(AXIS_UI)) ['a_axis', 'a_lin', 'a_log'].forEach((k, i) => { CONT_UI[l][k] = AXIS_UI[l][i]; });
   for (const l of Object.keys(RATIO_UI)) ['r_ratio', 'r_same', 'r_pure', 'r_worst', 'r_drawn'].forEach((k, i) => { CONT_UI[l][k] = RATIO_UI[l][i]; });
   for (const l of Object.keys(HAND_UI)) ['h_range', 'h_left', 'h_right', 'h_pick', 'h_all', 'h_none', 'h_draw'].forEach((k, i) => { CONT_UI[l][k] = HAND_UI[l][i]; });
@@ -1487,7 +1495,7 @@
       c_p_nc: [{N: 3, C: 4}, 5], c_p_s: [{S: 2, O: 3, H: 1}, 4], c_p_hc: [{H: 8, C: 4}, 8], c_p_fc: [{C: 2, F: 6}, 8],
       c_p_buf: [{He: 2, Ne: 1, Ar: 1}, 4], c_p_ng: [{Ar: 2, Kr: 2, Xe: 1}, 2], c_p_cc: [{C: 10}, 10], c_p_al: [{Na: 1, K: 1, Rb: 1, Cs: 1}, 2]};
     const CONT_SET = {rmr: 100000, mrCalc: false, tof: 10000, width: 0.01, lap: 20, t0: 0, out: null, grow: 0, sep: 1, rpt: 1000000, ptCalc: false, b: 7, t: 100}; // instrument settings and their defaults
-    S.cont = {z: 55, a: 133, q: 1, exc: 0, els: {...PRESETS.c_p_gas[0]}, atoms: 4, typed: false, text: '', state: '', attach: '', combine: false, minor: false, core: 'natural', qmax: 2, ppm: 1000, ...CONT_SET, view: 'tof', zoom: 0, counts: true, n: 400, ratio: 1, sum: true, seed: 1, curve: 'R', log: false, pr: 10, ps: 0.6, f: 1, pick: '', cols: {mr: true, pt: true, info: true}, lib: true, all: false, lines: true, shapes: true, peaks: 15, hand: false, range: {}, handPeaks: false, chosen: [], ratios: {}, logy: false, result: null};
+    S.cont = {z: 55, a: 133, q: 1, exc: 0, els: {...PRESETS.c_p_gas[0]}, atoms: 4, typed: false, text: '', state: '', attach: '', combine: false, minor: false, core: 'natural', qmax: 2, ppm: 1000, ...CONT_SET, view: 'tof', zoom: 0, counts: true, n: 400, ratio: 1, sum: true, seed: 1, curve: 'R', log: false, pr: 10, ps: 0.6, f: 1, pick: '', cols: {mr: true, pt: true, info: true}, lib: true, all: false, lines: true, shapes: true, peaks: 15, hand: false, range: {}, handPeaks: false, chosen: [], ratios: {}, logy: false, axis: {pt: 'Hz', mr: 'ppm'}, gap: 'star', tail: 0, bg: 0, fit: 'off', fitw: false, gapOpen: false, result: null};
     const SOURCES = [
       ['AME2026 (I): input data and adjustment, Chinese Phys. C 50, 120002 (2026)', 'https://doi.org/10.1088/1674-1137/aebcec'],
       ['AME2026 (II): tables and references, Chinese Phys. C 50, 120003 (2026)', 'https://doi.org/10.1088/1674-1137/aebceb'],
@@ -1516,7 +1524,7 @@
       const ions = [{x: 0, n: 1}, ...near.map(c => ({x: ax.at(c), n: ratioOf(C, c)}))], sum = ions.reduce((a, p) => a + p.n, 0), one = d => P.icrMean(P.icrConversion(d, T));
       const mix = v => ions.reduce((a, p) => a + p.n * one(v - p.x), 0) / sum, w = 1 / T, inside = v => v >= lo && v <= hi;
       const grid = [...new Set([...Array.from({length: 401}, (_, i) => lo + (hi - lo) * i / 400), ...ions.flatMap(p => Array.from({length: 97}, (_, i) => p.x + (i - 48) / 16 * w))].filter(inside))].sort((a, b) => a - b);
-      const low = Math.min(...grid.map(one).concat(grid.map(mix))), kids = [h('svg:rect', {x: 0, y: 0, width: W, height: H, fill: 'var(--zg-card,#fff)'})], span = [Math.floor((low - 8) / 10) * 10, 280];
+      const low = Math.min(...grid.map(one).concat(grid.map(mix))), strip = gapStrip(C, ax, {W, H, L, R, X}), kids = [h('svg:rect', {x: 0, y: 0, width: W, height: H + strip.height, fill: 'var(--zg-card,#fff)'}), ...strip.kids], span = [Math.floor((low - 8) / 10) * 10, 280];
       const Yv = v => base - (v - span[0]) / (span[1] - span[0]) * (base - top), curve = fn => grid.map((x, i) => (i ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Yv(fn(x)).toFixed(1)).join('');
       for (const v of niceTicksLin(lo, hi).filter(inside)) kids.push(h('svg:line', {x1: X(v), x2: X(v), y1: base, y2: base + 4, stroke: 'currentColor'}), h('svg:text', {x: X(v), y: base + 17, 'text-anchor': 'middle', 'font-size': 12, fill: 'currentColor'}, fmtNum(Math.abs(v) < (hi - lo) * 1e-9 ? 0 : v, 4)));
       for (const v of niceTicksLin(span[0], span[1]).filter(v => v >= span[0] && v <= span[1])) kids.push(h('svg:line', {x1: L, x2: W - R, y1: Yv(v), y2: Yv(v), stroke: 'currentColor', opacity: 0.12}), h('svg:text', {x: L - 6, y: Yv(v) + 4, 'text-anchor': 'end', 'font-size': 12, fill: 'currentColor'}, fmtNum(v, 4)));
@@ -1530,7 +1538,7 @@
       }
       kids.push(h('svg:line', {x1: L, x2: W - R, y1: base, y2: base, stroke: 'currentColor'}), h('svg:text', {x: (L + W - R) / 2, y: H - 7, 'text-anchor': 'middle', 'font-size': 13, fill: 'currentColor'}, `${t('s_axis_icr')} (${unit})`),
         h('svg:text', {x: 14, y: (top + base) / 2, transform: `rotate(-90 14 ${(top + base) / 2})`, 'text-anchor': 'middle', 'font-size': 12, fill: 'currentColor'}, t('s_mean')));
-      return h('svg:svg', {viewBox: `0 0 ${W} ${H}`, class: 'pt-ion-svg pt-icr', role: 'img', 'aria-label': t('s_icr'), xmlns: NSURI}, ...kids);
+      return h('svg:svg', {viewBox: `0 0 ${W} ${H + strip.height}`, class: 'pt-ion-svg pt-icr', role: 'img', 'aria-label': t('s_icr'), xmlns: NSURI}, ...kids);
     }
     // PI-ICR: spots on the position-sensitive detector. The ion of interest points up; the others are turned by 360° × Δν × time.
     function phasePlot(C, ax) {
@@ -1572,20 +1580,20 @@
         h('svg:text', {x: (a + b) / 2, y: 90, 'text-anchor': 'middle', 'font-size': 13, fill: 'currentColor'}, `${t('x_laps')}: ${laps} · ${t('s_sketch')}`));
     }
     function peakPlot(C, ax) {
-      const {near, lo, hi} = ax;
+      const {near, lo, hi} = ax, shape = P.peakShape(ax.tailed ? C.tail : 0), end = 6 + 8 * shape.tail, unit = z => shape.pdf(z) * Math.sqrt(2 * Math.PI);
       const sym = m.elements.find(e => e.z === Number(C.z))?.sym || '', goal = `★ ${supNum(C.a)}${sym}${C.q > 1 ? supNum(C.q) : ''}⁺`;
       const W = 900, H = 420, L = C.counts ? 58 : 14, R = 14, T = 140, B = 44, base = H - B, X = v => L + (v - lo) / (hi - lo) * (W - L - R), clip = v => Math.max(lo, Math.min(hi, v));
       const peaks = [{x: 0, w: ax.main, n: C.n}, ...near.map(c => ({x: ax.at(c), w: ax.fwhm(c), n: C.n * ratioOf(C, c)}))].map(p => ({...p, s: p.w / 2.354820045}));
       // Channels: at least six per peak width where the picture allows it.
       const bins = Math.round(Math.max(120, Math.min(900, (hi - lo) / ax.main * 6))), bw = (hi - lo) / bins, high = p => (C.counts ? p.n * bw / (p.s * Math.sqrt(2 * Math.PI)) : p.n / C.n);
-      const cdf = z => 1 - P.erfc(z / Math.SQRT2) / 2, hist = C.counts ? new Array(bins).fill(0) : null, value = x => peaks.reduce((a, p) => { const z = (x - p.x) / p.s; return Math.abs(z) > 6 ? a : a + high(p) * Math.exp(-z * z / 2); }, 0);
-      if (hist) { const random = rngOf(C.seed * 7919); for (const p of peaks) for (let i = Math.max(0, Math.floor((p.x - 5 * p.s - lo) / bw)), end = Math.min(bins - 1, Math.floor((p.x + 5 * p.s - lo) / bw)); i <= end; i++) hist[i] += poisson(p.n * (cdf((lo + (i + 1) * bw - p.x) / p.s) - cdf((lo + i * bw - p.x) / p.s)), random); }
+      const spectrum = {lo, bw, bins, peaks, background: C.bg, tail: shape.tail}, hist = C.counts ? P.countSpectrum(spectrum, rngOf(C.seed * 7919), poisson) : null, value = x => peaks.reduce((a, p) => { const z = (x - p.x) / p.s; return z < -6 || z > end ? a : a + high(p) * unit(z); }, C.counts ? C.bg : 0);
+      const fit = ax.fitted = hist && C.fit !== 'off' && !ax.moving ? fitSpectrum(C, spectrum, hist, ax.main) : null;
       // Curve points sit where the peaks are, so that even very narrow peaks keep their full height.
-      const fine = C.logy ? 24 : 6, local = p => Array.from({length: 12 * fine + 1}, (_, i) => p.x + p.s * (i / fine - 6)).filter(x => x >= lo && x <= hi), grid = [...new Set([lo, hi, ...peaks.flatMap(local)])].sort((a, b) => a - b), total = grid.map(value);
+      const fine = C.logy ? 24 : 6, local = p => Array.from({length: Math.ceil((6 + end) * fine) + 1}, (_, i) => p.x + p.s * (i / fine - 6)).filter(x => x >= lo && x <= hi), grid = [...new Set([lo, hi, ...peaks.flatMap(local)])].sort((a, b) => a - b), total = grid.map(value);
       const peak = Math.max(...(hist || [0]), ...(C.sum ? total : []), ...(C.shapes ? peaks.map(high) : []), C.counts ? 1 : 0.01), floor = C.counts ? 0.5 : peak * 1e-4, top = C.logy ? Math.max(peak * 1.3, floor * 10) : 1.06 * peak;
       const Y = C.logy ? v => base - Math.log(Math.max(v, floor) / floor) / Math.log(top / floor) * (base - T) : v => base - v / top * (base - T);
-      const path = (xs, f) => xs.map((x, i) => (i ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(f(x)).toFixed(1)).join(''), bell = p => path([clip(p.x - 6 * p.s), ...local(p), clip(p.x + 6 * p.s)], x => high(p) * Math.exp(-(((x - p.x) / p.s) ** 2) / 2));
-      const kids = [h('svg:rect', {x: 0, y: 0, width: W, height: H, fill: 'var(--zg-card,#fff)'})];
+      const path = (xs, f) => xs.map((x, i) => (i ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(f(x)).toFixed(1)).join(''), bell = p => path([clip(p.x - 6 * p.s), ...local(p), clip(p.x + end * p.s)], x => high(p) * unit((x - p.x) / p.s));
+      const room = fit?.mu ? 78 : 0, strip = gapStrip(C, ax, {W, H: H + room, L, R, X}), kids = [h('svg:rect', {x: 0, y: 0, width: W, height: H + room + strip.height, fill: 'var(--zg-card,#fff)'}), ...strip.kids];
       for (const v of niceTicksLin(lo, hi).filter(v => v >= lo && v <= hi)) kids.push(h('svg:line', {x1: X(v), x2: X(v), y1: base, y2: base + 4, stroke: 'currentColor'}), h('svg:text', {x: X(v), y: base + 17, 'text-anchor': 'middle', 'font-size': 12, fill: 'currentColor'}, fmtNum(Math.abs(v) < (hi - lo) * 1e-9 ? 0 : v, 4)));
       if (hist) {
         for (const v of C.logy ? Array.from({length: 1 + Math.floor(Math.log10(top))}, (_, i) => 10 ** i) : niceTicksLin(0, top).filter(v => v <= top && Number.isInteger(v))) kids.push(h('svg:line', {x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: 'currentColor', opacity: 0.12}), h('svg:text', {x: L - 6, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 12, fill: 'currentColor'}, fmtNum(v, 4)));
@@ -1599,6 +1607,13 @@
       for (let i = tags.length - 1; i >= 0; i--) tags[i].lx = Math.min(tags[i].lx, i === tags.length - 1 ? W - 8 : tags[i + 1].lx - gap);
       if (C.shapes) kids.push(h('svg:path', {d: bell(peaks[0]), fill: 'rgba(36,87,165,.18)', stroke: '#2457a5', 'stroke-width': 2}, h('svg:title', {}, t('c_now'))));
       if (C.sum) kids.push(h('svg:path', {d: path(grid, value), fill: 'none', stroke: 'currentColor', 'stroke-width': 1.4, 'stroke-dasharray': '5 3', class: 'pt-sum'}));
+      if (fit?.mu) {
+        const xs = fit.mu.map((_, i) => fit.lo + (i + 0.5) * bw), y0 = H + 40, pull = fit.counts.map((n, i) => Math.max(-5, Math.min(5, (n - fit.mu[i]) / Math.sqrt(Math.max(fit.mu[i], 0.25)))));
+        kids.push(h('svg:path', {d: xs.map((x, i) => (i ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(fit.mu[i]).toFixed(1)).join(''), fill: 'none', stroke: '#c0392b', 'stroke-width': 2.2, class: 'pt-fit'}, h('svg:title', {}, t('f_title'))),
+          h('svg:path', {d: xs.map((x, i) => (pull[i] ? `M${X(x).toFixed(1)} ${y0}V${(y0 - 5.4 * pull[i]).toFixed(1)}` : '')).join(''), stroke: '#c0392b', 'stroke-width': Math.max(0.8, Math.min(5, (W - L - R) / bins - 0.4)), opacity: 0.7}),
+          h('svg:line', {x1: L, x2: W - R, y1: y0, y2: y0, stroke: 'currentColor', opacity: 0.5}), ...[-3, 3].map(v => h('svg:line', {x1: L, x2: W - R, y1: y0 - 5.4 * v, y2: y0 - 5.4 * v, stroke: 'currentColor', opacity: 0.25, 'stroke-dasharray': '3 3'})),
+          ...[-3, 0, 3].map(v => h('svg:text', {x: L - 6, y: y0 - 5.4 * v + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'currentColor'}, String(v).replace('-', '−'))), h('svg:text', {x: L + 4, y: H + 9, 'font-size': 11, fill: 'currentColor'}, t('f_resid')));
+      }
       const place = c => `${ax.at(c) > 0 ? '+' : ''}${fmtNum(ax.at(c), 4)} ${ax.unit}`;
       for (const p of tags) {
         const col = p.target ? '#2457a5' : PEAK_COLOURS[p.i % PEAK_COLOURS.length], label = p.target ? goal : `${p.i + 1} ${ionText(p.c)}`, tip = p.target ? t('c_now') : `${ionText(p.c)}  ${place(p.c)}`;
@@ -1608,7 +1623,65 @@
           h('svg:text', {x: p.lx + 4, y: T - 26, transform: `rotate(-90 ${p.lx + 4} ${T - 26})`, 'font-size': 12, 'font-weight': p.target ? 700 : 500, fill: col}, label, h('svg:title', {}, tip)));
       }
       kids.push(h('svg:line', {x1: L, x2: W - R, y1: base, y2: base, stroke: 'currentColor'}), h('svg:text', {x: (L + W - R) / 2, y: H - 7, 'text-anchor': 'middle', 'font-size': 13, fill: 'currentColor'}, `${ax.title} (${ax.unit})`));
-      return h('svg:svg', {viewBox: `0 0 ${W} ${H}`, class: 'pt-ion-svg', role: 'img', 'aria-label': t('c_plot'), xmlns: NSURI}, ...kids);
+      return h('svg:svg', {viewBox: `0 0 ${W} ${H + room + strip.height}`, class: 'pt-ion-svg', role: 'img', 'aria-label': t('c_plot'), xmlns: NSURI}, ...kids);
+    }
+    // Pairs whose separation is shown: every drawn peak with the ion of interest (null), or each peak with the next one along the axis.
+    function gapPairs(C, near, at) {
+      if (C.gap === 'star') return near.map(c => [null, c]);
+      if (C.gap !== 'next') return [];
+      const all = [null, ...near].sort((a, b) => (a ? at(a) : 0) - (b ? at(b) : 0)); return all.slice(1).map((c, i) => [all[i], c]);
+    }
+    const withSign = v => (v > 0 ? '+' : v < 0 ? '−' : '') + fmtNum(Math.abs(v), 4);
+    // Double arrows with the separations, drawn under the axis so that they never cover a peak.
+    function gapStrip(C, ax, {W, H, L, R, X}) {
+      const pairs = ax.gapText ? gapPairs(C, ax.near, ax.at).slice(0, 12) : [], kids = [];
+      pairs.forEach(([a, b], i) => {
+        const x1 = X(a ? ax.at(a) : 0), x2 = X(b ? ax.at(b) : 0), from = Math.min(x1, x2), to = Math.max(x1, x2), y = H + 12 + i * 19, mark = c => (c ? ax.near.indexOf(c) + 1 : '★'), col = PEAK_COLOURS[ax.near.indexOf(b || a) % PEAK_COLOURS.length], text = `${mark(a)}–${mark(b)}: ${ax.gapText(a, b)}`, wide = 6.7 * text.length;
+        const tip = (x, s) => `M${(x + s * 5).toFixed(1)} ${y - 3.5}L${x.toFixed(1)} ${y}L${(x + s * 5).toFixed(1)} ${y + 3.5}`, side = to + 8 + wide <= W ? [to + 8, 'start'] : from - 8 - wide >= 0 ? [from - 8, 'end'] : [(from + to) / 2, 'middle'];
+        kids.push(h('svg:path', {d: `M${from.toFixed(1)} ${y}H${to.toFixed(1)}` + (to - from > 12 ? tip(from, 1) + tip(to, -1) : `M${from.toFixed(1)} ${y - 4}v8M${to.toFixed(1)} ${y - 4}v8`), fill: 'none', stroke: col, 'stroke-width': 1.5, class: 'pt-gap'}));
+        if (side[1] === 'middle') kids.push(h('svg:rect', {x: side[0] - wide / 2 - 3, y: y - 8, width: wide + 6, height: 16, fill: 'var(--zg-card,#fff)'}));
+        kids.push(h('svg:text', {x: side[0], y: y + 4, 'text-anchor': side[1], 'font-size': 12, fill: 'currentColor', class: 'pt-gap-text'}, text));
+      });
+      return {kids, height: pairs.length ? pairs.length * 19 + 10 : 0};
+    }
+    // ---- fit of the simulated counts ----
+    function fitSpectrum(C, sp, counts, main) {
+      const options = {bw: sp.bw, freeWidth: C.fitw, tail: sp.tail, background: sp.background > 0}, S2F = 2.354820045;
+      let from = 0, to = counts.length;
+      if (C.fit === 'one') { from = Math.max(0, Math.floor((-2.5 * main - sp.lo) / sp.bw)); to = Math.min(counts.length, Math.ceil(((2.5 + sp.tail) * main - sp.lo) / sp.bw)); }
+      const cut = counts.slice(from, to), lo = sp.lo + from * sp.bw, n = cut.reduce((a, b) => a + b, 0), hi = lo + cut.length * sp.bw, known = [];
+      // Peaks closer than 0.15 of their width cannot be told apart; they are fitted as one.
+      for (const p of sp.peaks.map((p, i) => ({...p, i})).filter(p => p.n > 0 && p.x > lo && p.x < hi).sort((a, b) => a.x - b.x)) { const last = known[known.length - 1]; if (last && p.x - last.x < 0.15 * S2F * p.s) { last.x = (last.x * last.n + p.x * p.n) / (last.n + p.n); last.n += p.n; last.all.push(p.i); } else known.push({...p, all: [p.i]}); }
+      const r = n < 3 ? null : C.fit === 'one' ? P.fitPeaks({...options, lo, counts: cut, starts: [{x: 0, n, w: main}]}) : C.fit === 'auto' ? P.findPeaks({...options, lo, counts: cut, width: main}) : known.length ? P.fitPeaks({...options, lo, counts: cut, starts: known.map(p => ({x: p.x, n: p.n, w: p.s * S2F}))}) : null;
+      return r ? {...r, lo, counts: cut, known: C.fit === 'known' ? known : null} : {none: true};
+    }
+    // The fitted peak that would be taken for the ion of interest, and every other fitted peak with its nearest true peak.
+    function fitMatch(fit, peaks, main) {
+      if (fit.known) return fit.known.map(p => Math.min(...p.all));
+      const far = fit.peaks.map(p => peaks.reduce((best, q, i) => (q.n > 0 && Math.abs(q.x - p.x) < Math.abs(peaks[best].x - p.x) ? i : best), 0)), own = fit.peaks.reduce((best, p, i) => (Math.abs(p.x) < Math.abs(fit.peaks[best].x) ? i : best), 0);
+      if (Math.abs(fit.peaks[own].x) < 1.5 * main) far[own] = 0;
+      return far.map((k, i) => (Math.abs(peaks[k].x - fit.peaks[i].x) < 1.5 * main && (k || i === own) ? k : -1));
+    }
+    function fitReport(C, ax, goal, keV) {
+      const fit = ax.fitted; if (!fit) return null;
+      if (fit.none) return h('p', {class: 'pt-bad', role: 'status', 'data-fit': 'none'}, t('f_none'));
+      const peaks = [{x: 0, w: ax.main, n: C.n}, ...ax.near.map(c => ({x: ax.at(c), w: ax.fwhm(c), n: C.n * ratioOf(C, c)}))].map(p => ({...p, s: p.w / 2.354820045}));
+      const match = fitMatch(fit, peaks, ax.main), slope = Math.abs(ax.toPpm(ax.main / 100) - ax.toPpm(0)) / (ax.main / 100), one = k => (k < 0 ? '—' : k ? `${k} ${ionText(ax.near[k - 1])}` : '★ ' + goal), name = i => (fit.known ? fit.known[i].all.map(one).join(' + ') : one(match[i])), truth = i => (fit.known && match[i] ? fit.known[i].x : peaks[match[i]].x), wanted = i => (fit.known ? fit.known[i].n : peaks[match[i]].n), sig = e => (e === null ? '∞' : fmtNum(e, 2)), shift = i => ax.toPpm(fit.peaks[i].x) - ax.toPpm(truth(i));
+      const own = match.indexOf(0), p0 = fit.peaks[own], ds = p0 ? shift(own) * keV : 0, es = p0 && p0.ex !== null ? p0.ex * slope * keV : null, off = es !== null && Math.abs(ds) > 3 * es, limit = p0 ? ax.main / 2.354820045 / Math.sqrt(Math.max(1, p0.n)) * slope * keV : 0;
+      const cell = (tag, v) => h(tag, {}, v), said = h('output', {class: 'zg-small', 'data-fit-repeat': ''});
+      const again = () => {
+        const bins = Math.round((ax.hi - ax.lo) / ax.bw), sp = {lo: ax.lo, bw: ax.bw, bins, peaks, background: C.bg, tail: ax.tailed ? C.tail : 0}, got = [], stop = performance.now() + 4000;
+        for (let i = 1; i <= 100 && performance.now() < stop; i++) { const f = fitSpectrum(C, sp, P.countSpectrum(sp, rngOf(C.seed * 7919 + i * 104729), poisson), ax.main); if (f.none || !f.determined) continue; const m = fitMatch(f, peaks, ax.main).indexOf(0); if (m >= 0) got.push(ax.toPpm(f.peaks[m].x) * keV); }
+        if (got.length < 3) { said.textContent = t('f_none'); return; }
+        const mean = got.reduce((a, b) => a + b, 0) / got.length, sd = Math.sqrt(got.reduce((a, b) => a + (b - mean) ** 2, 0) / (got.length - 1));
+        said.textContent = t('f_mean', {n: got.length, v: withSign(mean), e: fmtNum(sd / Math.sqrt(got.length), 2), s: fmtNum(sd, 3)});
+      };
+      return h('div', {'data-fit': fit.determined ? 'ok' : 'twin'}, h('h3', {}, t('f_title')), fit.determined ? null : h('p', {class: 'pt-bad', role: 'status'}, t('f_twin')),
+        p0 && fit.determined ? h('p', {}, h('strong', {}, `${t('f_shift', {ion: goal})}: ${withSign(ds)} ± ${sig(es)} keV`), ` (${withSign(shift(own))} ± ${sig(es === null ? null : es / keV)} ppm) · `, h('span', {class: off ? 'pt-bad' : 'pt-ok'}, t(off ? 'f_bad' : 'f_ok'))) : null,
+        h('div', {class: 'pt-data-scroll'}, h('table', {class: 'pt-table'}, h('thead', {}, h('tr', {}, [t('f_peak'), `${t('f_centre')} (${ax.unit})`, `${t('f_dev')} (keV)`, t('f_counts'), `${t('f_counts')} (${t('f_true')})`].map(v => cell('th', v)))),
+          h('tbody', {}, fit.peaks.map((p, i) => h('tr', {}, cell('td', name(i)), cell('td', `${withSign(p.x)} ± ${sig(p.ex)}`), cell('td', match[i] < 0 ? '—' : `${withSign(shift(i) * keV)} ± ${sig(p.ex === null ? null : p.ex * slope * keV)}`), cell('td', `${fmtNum(p.n, 5)} ± ${sig(p.en)}`), cell('td', match[i] < 0 ? '—' : fmtNum(wanted(i), 5))))))),
+        h('p', {class: 'zg-small'}, `χ² / ndf = ${fmtNum(fit.chi2, 4)} / ${fit.ndf} · ${t('f_limit')}: ${fmtNum(limit, 3)} keV`, fit.escale !== null ? ` · ${t('f_wfit')}: ${fmtNum(fit.scale, 4)} ± ${sig(fit.escale)}` : '', C.bg > 0 ? ` · ${t('g_bg')}: ${fmtNum(fit.background, 3)} ± ${sig(fit.ebackground)}` : ''),
+        h('div', {class: 'pt-bar-row'}, h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', 'data-repeat': '', onclick: again}, '🎲 ' + t('f_repeat')), said), h('p', {class: 'zg-small zg-muted'}, t('f_note')));
     }
     // Left and right end of the drawn axis, typed in the unit of the plot and kept in the unit of the calculation.
     function rangeByHand(C) {
@@ -1621,10 +1694,16 @@
     // Amount of one ion relative to the ion of interest: its own value from the table, else the common one.
     const ratioOf = (C, c) => C.ratios[ionText(c)] ?? C.ratio;
     // Share of the ion of interest among all drawn ions inside a window of +-1 FWHM around its peak (Gaussian peaks).
-    function purity(C, near, at, fwhm, main) {
-      const part = (x, w) => { const s = w / 2.354820045 * Math.SQRT2, cdf = z => 1 - P.erfc(z) / 2; return cdf((main - x) / s) - cdf((-main - x) / s); };
+    function purity(C, near, at, fwhm, main, tail = 0) {
+      const {cdf} = P.peakShape(tail), part = (x, w) => { const s = w / 2.354820045; return cdf((main - x) / s) - cdf((-main - x) / s); };
       const own = part(0, main), rest = near.map(c => ({c, v: ratioOf(C, c) * part(at(c), fwhm(c))})), sum = rest.reduce((a, x) => a + x.v, own);
       return {share: own / sum, worst: rest.filter(x => x.v / sum > 1e-4).sort((a, b) => b.v - a.v)[0], sum};
+    }
+    function gapTable(C, near, at, fwhm, main, dnu, keV, goal) {
+      const pairs = gapPairs(C, near, at); if (!pairs.length || C.view === 'pi') return null;
+      const name = c => (c ? `${near.indexOf(c) + 1} ${ionText(c)}` : '★ ' + goal), diff = (a, b, g) => (b ? g(b) : 0) - (a ? g(a) : 0);
+      return h('details', {class: 'pt-fold', 'data-gap-table': '', open: C.gapOpen, ontoggle: ev => { C.gapOpen = ev.target.open; }}, h('summary', {}, t('f_more')), h('div', {class: 'pt-data-scroll'}, h('table', {class: 'pt-table'}, h('thead', {}, h('tr', {}, [t('g_pair'), 'Δ(m/q) (ppm)', 'Δm c² (keV)', 'Δν_c (Hz)', 'ΔT (ns)', 'Δ / FWHM', t('g_share')].map(v => h('th', {}, v)))),
+        h('tbody', {}, pairs.map(([a, b]) => { const d = Math.abs(diff(a, b, at)) / (((a ? fwhm(a) : main) + (b ? fwhm(b) : main)) / 2); return h('tr', {}, [`${name(a)} – ${name(b)}`, withSign(diff(a, b, c => c.ppm)), withSign(diff(a, b, c => c.ppm) * keV), withSign(diff(a, b, dnu)), withSign(diff(a, b, c => c.mr.dT) * 1000), fmtNum(d, 3), P.peakOverlap(d) < 1e-4 ? '< 0.01 %' : `${fmtNum(P.peakOverlap(d) * 100, 3)} %`].map(v => h('td', {}, v))); })))));
     }
     function choosePeak(C, name, on) {
       if (!C.handPeaks) { C.handPeaks = true; C.chosen = [...C.shown.names]; }
@@ -1641,11 +1720,15 @@
       return h('div', {class: 'pt-picker'}, h('div', {class: 'pt-bar-row'}, h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: all(list.map(ionText))}, t('h_all')), h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: all([])}, t('h_none'))),
         h('div', {class: 'pt-picks'}, list.map(c => { const name = ionText(c); return h('label', {class: 'pt-check'}, h('input', {type: 'checkbox', 'data-pick': name, checked: C.chosen.includes(name), onchange: ev => choosePeak(C, name, ev.target.checked)}), ' ' + name); })));
     }
+    const AXES = {pt: ['Hz', 'ppm', 'keV'], mr: ['ppm', 'keV']};
     function plotControls(C) {
       const set = (key, number) => v => { C[key] = number ? Number(v) : v; C.redraw(); };
       const size = (key, label, max) => h('label', {class: 'pt-field'}, label, h('input', {type: 'number', min: 0.05, max, step: 'any', value: C[key], 'data-set': key, onchange: ev => { const v = Number(ev.target.value); if (v > 0) C[key] = Math.min(max, Math.max(0.05, v)); ev.target.value = C[key]; C.redraw(); }}));
+      const amount = (key, label, max) => h('label', {class: 'pt-field'}, label, h('input', {type: 'number', min: 0, max, step: 'any', value: C[key], 'data-set': key, onchange: ev => { const v = Number(ev.target.value); C[key] = v >= 0 ? Math.min(max, v) : C[key]; C.redraw(); }}));
       return h('div', {}, h('div', {class: 'pt-bar-row'}, C.view === 'pi' ? [size('pr', t('s_pr'), 40), size('ps', t('s_ps'), 10)] : [C.hand ? null : select(t('x_zoom'), C.zoom, [[0, t('x_auto')], ...[100, 30, 10, 3].map(n => [n, `± ${n} FWHM`])], set('zoom', true)), rangeByHand(C)], peaksByHand(C),
           check(t('c_lines'), C.lines, set('lines')), check(t('c_shapes'), C.shapes, set('shapes')), C.view === 'pi' ? null : check(t('x_sum'), C.sum, set('sum')), check(t('x_counts'), C.counts, set('counts')), C.view === 'icr' || C.view === 'pi' ? null : select(t('a_axis'), C.logy ? 'log' : 'lin', [['lin', t('a_lin')], ['log', t('a_log')]], v => { C.logy = v === 'log'; C.redraw(); })),
+        h('div', {class: 'pt-bar-row', 'data-play-options': ''}, AXES[C.view] ? select(t('g_unit'), C.axis[C.view], AXES[C.view].map(u => [u, u === 'Hz' ? 'Hz (Δν_c)' : u]), v => { C.axis[C.view] = v; delete C.range[C.view]; C.redraw(); }, {'data-axis-unit': ''}) : null, C.view === 'pi' ? null : select(t('g_gap'), C.gap, [['off', t('g_off')], ['star', t('g_star')], ['next', t('g_next')]], set('gap'), {'data-gap': ''}),
+          C.view === 'tof' || C.view === 'mr' ? amount('tail', t('g_tail'), 10) : null, C.counts && C.view !== 'icr' && C.view !== 'pi' ? [amount('bg', t('g_bg'), 1000), select(t('f_fit'), C.fit, [['off', t('f_off')], ['one', t('f_one')], ['known', t('f_known')], ['auto', t('f_auto')]], set('fit'), {'data-fit-mode': ''}), C.fit === 'off' ? null : check(t('f_width'), C.fitw, set('fitw'))] : null),
         h('div', {class: 'pt-bar-row'}, C.counts ? select(t(C.view === 'icr' ? 's_ionspp' : 'x_n'), C.n, [100, 400, 2000, 10000].map(n => [n, String(n)]), set('n', true)) : null, select(t('x_ratio'), C.ratio, [[1, '1 : 1'], [0.5, '0.5 : 1'], [0.2, '0.2 : 1'], [0.05, '0.05 : 1'], [0.01, '0.01 : 1'], [2, '2 : 1'], [5, '5 : 1'], [20, '20 : 1']], set('ratio', true)),
           C.counts ? h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { C.seed++; C.redraw(); }}, '🎲 ' + t('x_again')) : null));
     }
@@ -1838,31 +1921,36 @@
         const count = ok => t('x_nsep', {n: res.list.filter(ok).length, k: res.list.length}), byTime = [...res.list].sort((a, b) => a.mr.separation - b.mr.separation), hard = byTime[0], pick = res.list.find(c => ionText(c) === C.pick) || hard;
         const Tsec = C.ptCalc ? C.t / 1000 : P.ptTime(nu, C.rpt), view = C.view, sorted = [...res.list].sort((a, b) => (view === 'tof' ? Math.abs(a.mr.dT) - Math.abs(b.mr.dT) : Math.abs(a.ppm) - Math.abs(b.ppm))), wanted = C.handPeaks ? sorted.filter(c => C.chosen.includes(ionText(c))) : sorted, small = Math.max(...wanted.slice(0, C.handPeaks ? wanted.length : C.peaks).map(c => Math.abs(c.mr.dT)), 0) <= 5 || (C.zoom && !C.hand), us = small ? 1000 : 1;
         // Everything a view needs at the moment f of the run (0–1): laps in the MR-TOF, excitation time in the Penning trap.
-        const MAIN = {tof: inst.fwhm * us, mr: 1e6 / inst.resolving, pt: 1e6 / rPt, icr: 0.8 / Tsec, pi: 1}[view], AT = {tof: c => c.mr.dT * us, mr: c => c.ppm, pt: c => c.ppm, icr: dnu, pi: c => c.ppm}[view];
+        const keV = res.targetMz * C.q * P.U_KEV / 1e6, axis = view === 'pt' || view === 'mr' ? C.axis[view] : view === 'icr' ? 'Hz' : 'ppm', per = axis === 'keV' ? keV : 1, axisTitle = axis === 'Hz' ? 'Δν_c' : axis === 'keV' ? 'Δm c²' : 'Δ(m/q)';
+        const MAIN = {tof: inst.fwhm * us, mr: 1e6 / inst.resolving * per, pt: axis === 'Hz' ? nu / rPt : 1e6 / rPt * per, icr: 0.8 / Tsec, pi: 1}[view], AT = {tof: c => c.mr.dT * us, mr: c => c.ppm * per, pt: axis === 'Hz' ? dnu : c => c.ppm * per, icr: dnu, pi: c => c.ppm}[view];
         const typed = C.hand && view !== 'pi' ? C.range[view] : null, half = C.zoom && !C.hand && view !== 'pi' ? C.zoom * MAIN : Infinity, scaleBy = view === 'tof' ? us : 1, inside = c => (typed ? AT(c) >= typed[0] * scaleBy && AT(c) <= typed[1] * scaleBy : Math.abs(AT(c)) <= half);
         const near = wanted.filter(inside).slice(0, C.handPeaks ? wanted.length : C.peaks), ends = [0, ...near.map(AT)], pad = (view === 'icr' ? 4 : 1.5) * MAIN, lo = typed ? typed[0] * scaleBy : half < Infinity ? -half : Math.min(...ends) - pad, hi = typed ? typed[1] * scaleBy : half < Infinity ? half : Math.max(...ends) + pad;
-        C.shown = {lo, hi, us: scaleBy, unit: view === 'tof' ? (small ? 'ns' : 'µs') : view === 'icr' ? 'Hz' : 'ppm', names: near.map(ionText)};
+        C.shown = {lo, hi, us: scaleBy, unit: view === 'tof' ? (small ? 'ns' : 'µs') : axis, names: near.map(ionText)};
         const plotAt = f => {
-          const n = Math.round(f * inst.laps), at = f >= 1 ? inst : P.mrInstrument({total: inst.offset + inst.through + n * inst.lap, lap: inst.lap, offset: inst.offset, outside: inst.through, width: inst.base, fromWidth: true, perLap: inst.perLap}), T = Math.max(1e-6, f * Tsec), scan = {near, lo, hi, main: MAIN, goal: '★ ' + goal};
-          if (view === 'icr') return {svg: icrPlot(C, {...scan, T, unit: 'Hz', at: dnu}), T};
+          const n = Math.round(f * inst.laps), at = f >= 1 ? inst : P.mrInstrument({total: inst.offset + inst.through + n * inst.lap, lap: inst.lap, offset: inst.offset, outside: inst.through, width: inst.base, fromWidth: true, perLap: inst.perLap}), T = Math.max(1e-6, f * Tsec), scan = {near, lo, hi, main: MAIN, goal: '★ ' + goal, moving: frame !== 0, tailed: view === 'tof' || view === 'mr'};
+          // Text of one separation: the unit of the axis first, then the frequency or mass, then the number of peak widths.
+          const text = ax => { const v = (a, b, g) => (b ? g(b) : 0) - (a ? g(a) : 0); ax.gapText = (a, b) => { const d = v(a, b, ax.at), w = (ax.fwhm ? (a ? ax.fwhm(a) : ax.main) + (b ? ax.fwhm(b) : ax.main) : 2 * MAIN) / 2; return [`${withSign(d)} ${ax.unit}`, view === 'pt' && ax.unit !== 'Hz' ? `${withSign(v(a, b, dnu))} Hz` : null, ax.unit !== 'ppm' ? `${withSign(v(a, b, c => c.ppm))} ppm` : null, `${fmtNum(Math.abs(d) / w, 3)} FWHM`].filter(Boolean).join(' · '); };
+            ax.toPpm = view === 'tof' ? x => ((1 + x / us / at.flight) ** 2 - 1) * 1e6 : ax.unit === 'Hz' ? x => (nu / (nu + x) - 1) * 1e6 : x => x / per; const bins = Math.round(Math.max(120, Math.min(900, (hi - lo) / ax.main * 6))); ax.bw = (hi - lo) / bins; return ax; };
+          if (view === 'icr') return {svg: icrPlot(C, text({...scan, T, unit: 'Hz', at: dnu})), T};
           if (view === 'pi') return {svg: phasePlot(C, {...scan, T, dnu}), T};
-          if (view === 'pt') return {svg: peakPlot(C, {...scan, at: AT, fwhm: () => 1e6 / P.ptResolving(nu, T), title: 'Δ(m/q)', unit: 'ppm', main: 1e6 / P.ptResolving(nu, T)}), T};
-          if (view === 'mr') return {svg: peakPlot(C, {...scan, at: AT, fwhm: () => 1e6 / at.resolving, title: 'Δ(m/q)', unit: 'ppm', main: 1e6 / at.resolving}), at};
+          if (view === 'pt') { const w = axis === 'Hz' ? nu / P.ptResolving(nu, T) : 1e6 / P.ptResolving(nu, T) * per, ax = text({...scan, at: AT, fwhm: () => w, title: axisTitle, unit: axis, main: w}); return {svg: peakPlot(C, ax), T, ax}; }
+          if (view === 'mr') { const w = 1e6 / at.resolving * per, ax = text({...scan, at: AT, fwhm: () => w, title: axisTitle, unit: axis, main: w}); return {svg: peakPlot(C, ax), at, ax}; }
           const now = new Map(near.map(c => [c, f >= 1 ? c.mr : P.mrIon(at, res.targetMz, c.mz, k)]));
-          return {svg: peakPlot(C, {...scan, at: c => now.get(c).dT * us, fwhm: c => now.get(c).width * us, main: at.fwhm * us, title: t('x_axis'), unit: small ? 'ns' : 'µs'}), at, sketch: true};
+          const ax = text({...scan, at: c => now.get(c).dT * us, fwhm: c => now.get(c).width * us, main: at.fwhm * us, title: t('x_axis'), unit: small ? 'ns' : 'µs'}); return {svg: peakPlot(C, ax), at, ax, sketch: true};
         };
-        const stage = h('div', {class: 'pt-peaks'}), sketch = h('div', {class: 'pt-peaks'}), say = h('output', {class: 'zg-small pt-moment'}), slider = h('input', {type: 'range', min: 0, max: 1000, step: 1, class: 'pt-slide', 'aria-label': t('s_progress'), 'data-progress': '', oninput: ev => { C.stop(); C.f = Number(ev.target.value) / 1000; paint(); }}), playText = on => (on ? '■ ' + t('s_stop') : '▶ ' + t('s_play'));
+        let frame = 0;
+        const report = h('div', {'data-fit-report': ''}), stage = h('div', {class: 'pt-peaks'}), sketch = h('div', {class: 'pt-peaks'}), say = h('output', {class: 'zg-small pt-moment'}), slider = h('input', {type: 'range', min: 0, max: 1000, step: 1, class: 'pt-slide', 'aria-label': t('s_progress'), 'data-progress': '', oninput: ev => { C.stop(); C.f = Number(ev.target.value) / 1000; paint(); }}), playText = on => (on ? '■ ' + t('s_stop') : '▶ ' + t('s_play'));
         const pureLine = h('p', {class: 'zg-small', 'data-purity': ''});
         const showPurity = at => {
           if (view === 'icr' || view === 'pi') { fill(pureLine); return; }
-          const x = view === 'tof' ? at.tof : AT, w = view === 'tof' ? at.width : view === 'mr' ? () => 1e6 / inst.resolving : () => 1e6 / rPt, u = purity(C, near, x, w, view === 'tof' ? inst.fwhm : view === 'mr' ? 1e6 / inst.resolving : 1e6 / rPt);
+          const x = view === 'tof' ? at.tof : AT, w = view === 'tof' ? at.width : () => MAIN, u = purity(C, near, x, w, view === 'tof' ? inst.fwhm : MAIN, view === 'pt' ? 0 : C.tail);
           fill(pureLine, h('strong', {}, `${t('r_pure')}: ${fmtNum(u.share * 100, 4)} %`), ` (${t('r_drawn')})`, u.worst ? ` · ${t('r_worst')}: ${ionText(u.worst.c)} ${fmtNum(u.worst.v / u.sum * 100, 3)} %` : '');
         };
         showPurity({tof: c => c.mr.dT, width: c => c.mr.width});
-        const paint = () => { const r = plotAt(C.f); fill(stage, r.svg); fill(sketch, r.sketch ? mirrorSketch(near, C.f, r.at.laps) : null); slider.value = Math.round(C.f * 1000); say.textContent = r.at ? `${t('x_laps')}: ${r.at.laps} · ${fmtNum(r.at.total, 6)} µs · R ${whole(Math.round(r.at.resolving))}` : `${t('s_exctime')}: ${fmtNum(r.T * 1000, 4)} ms · R ${whole(Math.round(P.ptResolving(nu, r.T)))}`; };
-        C.stop?.(); let frame = 0;
+        const paint = () => { const r = plotAt(C.f); fill(stage, r.svg); fill(report, r.ax ? fitReport(C, r.ax, goal, keV) : null); fill(sketch, r.sketch ? mirrorSketch(near, C.f, r.at.laps) : null); slider.value = Math.round(C.f * 1000); say.textContent = r.at ? `${t('x_laps')}: ${r.at.laps} · ${fmtNum(r.at.total, 6)} µs · R ${whole(Math.round(r.at.resolving))}` : `${t('s_exctime')}: ${fmtNum(r.T * 1000, 4)} ms · R ${whole(Math.round(P.ptResolving(nu, r.T)))}`; };
+        C.stop?.();
         const player = h('button', {type: 'button', class: 'zg-btn', 'data-play': '', onclick: () => { if (frame) { C.stop(); return; } const from = C.f >= 1 ? 0 : C.f, begun = performance.now(); let last = 0; player.textContent = playText(true);
-          const step = now => { if (!stage.isConnected || !stage.getClientRects().length) { C.stop(); return; } C.f = Math.min(1, from + Math.max(0, now - begun) / 8000); if (now - last > 60 || C.f >= 1) { last = now; paint(); } if (C.f < 1) frame = requestAnimationFrame(step); else C.stop(); }; frame = requestAnimationFrame(step); }}, playText(false));
+          const step = now => { if (!stage.isConnected || !stage.getClientRects().length) { C.stop(); return; } C.f = Math.min(1, from + Math.max(0, now - begun) / 8000); if (now - last > 60 || C.f >= 1) { last = now; paint(); } if (C.f < 1) frame = requestAnimationFrame(step); else { C.stop(); paint(); } }; frame = requestAnimationFrame(step); }}, playText(false));
         C.stop = () => { cancelAnimationFrame(frame); frame = 0; player.textContent = playText(false); };
         paint();
         const useful = pick && Number.isFinite(pick.mr.minLaps) && inst.offset + inst.through + pick.mr.minLaps * inst.lap <= MAX_TOF, lapSvg = pick ? lapPlot(inst, C, pick, k) : null;
@@ -1871,10 +1959,10 @@
           res.list.length ? [h('div', {class: 'pt-tiles'}, tile('MR-TOF', count(mrOk), `R ${whole(Math.round(inst.resolving))} · FWHM ${fmtNum(inst.fwhm, 4)} µs`, '#7d3c98'), tile(t('x_ptn'), count(ptOk), `R ${whole(Math.round(rPt))} · FWHM ${fmtNum(nu / rPt, 3)} Hz`, '#117a65'),
               tile(t('x_hard') + ' (MR-TOF)', ionText(hard), `ΔT ${signed(hard.mr.dT, 3)} µs · ${fmtNum(hard.mr.separation, 3)} FWHM`, '#c0392b')),
             h('p', {class: 'zg-small zg-muted'}, t('c_found', {n: res.total, s: res.list.length}) + ' ' + t('x_cand')),
-            h('h3', {}, t('c_plot')), h('div', {class: 'pt-seg', role: 'group', 'aria-label': t('ions_mode')}, [['tof', 'x_v_tof'], ['icr', 's_icr'], ['pi', 's_pi'], ['mr', 'c_plot_mr'], ['pt', 'c_plot_pt']].map(([v, key]) => h('button', {type: 'button', class: 'zg-btn' + (C.view === v ? '' : ' zg-btn-ghost'), 'aria-pressed': String(C.view === v), 'data-view': v, onclick: () => { C.view = v; C.f = 1; draw(); }}, t(key) + (v === 'mr' || v === 'pt' ? ' (ppm)' : '')))), plotControls(C), peakPicker(C, sorted),
-              h('div', {class: 'pt-bar-row pt-player'}, player, slider, say), sketch, stage, pureLine, view === 'icr' || view === 'pi' ? h('p', {class: 'zg-small zg-muted'}, t(view === 'icr' ? 's_simnote' : 's_pnote')) : null,
+            h('h3', {}, t('c_plot')), h('div', {class: 'pt-seg', role: 'group', 'aria-label': t('ions_mode')}, [['tof', 'x_v_tof'], ['icr', 's_icr'], ['pi', 's_pi'], ['mr', 'c_plot_mr'], ['pt', 'c_plot_pt']].map(([v, key]) => h('button', {type: 'button', class: 'zg-btn' + (C.view === v ? '' : ' zg-btn-ghost'), 'aria-pressed': String(C.view === v), 'data-view': v, onclick: () => { C.view = v; C.f = 1; draw(); }}, t(key) + (AXES[v] ? ` (${C.axis[v]})` : '')))), plotControls(C), peakPicker(C, sorted),
+              h('div', {class: 'pt-bar-row pt-player'}, player, slider, say), sketch, stage, pureLine, report, gapTable(C, near, view === 'tof' ? c => c.mr.dT : AT, view === 'tof' ? c => c.mr.width : () => MAIN, view === 'tof' ? inst.fwhm : MAIN, dnu, keV, goal), view === 'icr' || view === 'pi' ? h('p', {class: 'zg-small zg-muted'}, t(view === 'icr' ? 's_simnote' : 's_pnote')) : null,
               h('div', {class: 'pt-bar-row'}, chartButtons(() => stage.querySelector('svg'), `contaminants-${view}-${C.a}${m.byZ[C.z].sym}`), sender()),
-              h('details', {class: 'pt-fold'}, h('summary', {}, t('c_key')), h('ol', {class: 'pt-key'}, near.map((c, i) => h('li', {style: {borderLeftColor: PEAK_COLOURS[i % PEAK_COLOURS.length]}}, `${i + 1} · ${ionText(c)} · ${signed(AT(c), 4)} ${view === 'tof' ? (small ? 'ns' : 'µs') : view === 'icr' ? 'Hz' : 'ppm'}`)))),
+              h('details', {class: 'pt-fold'}, h('summary', {}, t('c_key')), h('ol', {class: 'pt-key'}, near.map((c, i) => h('li', {style: {borderLeftColor: PEAK_COLOURS[i % PEAK_COLOURS.length]}}, `${i + 1} · ${ionText(c)} · ${signed(AT(c), 4)} ${view === 'tof' ? (small ? 'ns' : 'µs') : axis}`)))),
             h('h3', {}, t('x_curve')), h('div', {class: 'pt-bar-row'}, select(t('x_pair'), ionText(pick), [...new Set([ionText(pick), ...byTime.slice(0, 50).map(ionText)])].map(x => [x, x]), v => { C.pick = v; draw(); }), select(t('ions_mode'), C.curve, [['R', t('x_r_l')], ['dT', t('x_dt_l')]], v => { C.curve = v; draw(); }), check(t('x_log'), C.log, v => { C.log = v; draw(); }),
               h('button', {type: 'button', class: 'zg-btn', 'data-fewest': '', disabled: !useful, onclick: () => { C.width = tidy(Math.max(0.001, Math.min(500, inst.base))); if (!C.mrCalc) C.grow = 0; C.pick = ionText(pick); C.mrCalc = true; C.tof = tidy(inst.offset + inst.through + pick.mr.minLaps * inst.lap); drawSettings(); const on = gear.querySelector('input[type=checkbox]'); if (on) on.checked = true; draw(); }}, t('x_use'))),
             h('p', {class: 'zg-small', 'data-pair': ''}, h('strong', {}, `${goal} – ${ionText(pick)}: `), `ΔT ${signed(pick.mr.dT, 4)} µs · ${fmtNum(pick.mr.separation, 3)} FWHM · R ${t('x_need')} ${whole(Math.ceil(pick.resolving * k))} · ${t('x_c_minl')}: ${Number.isFinite(pick.mr.minLaps) ? whole(pick.mr.minLaps) : t('x_never')} · ${t('x_c_mint')}: ${fmtNum(pick.mr.minTof, 6)} · ${t('x_c_ptt')}: ${fmtNum(ptMs(pick), 4)}`),
