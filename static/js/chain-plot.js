@@ -201,6 +201,14 @@
     return out;
   }
 
+  // What the current axes show: points in view, points cut off, and error bars hidden by their own symbol.
+  function viewSummary(points,d,pixelsPerUnit=0,radius=0){
+    const all=points.filter(valid),inside=all.filter(p=>p.x>=d.x0&&p.x<=d.x1&&p.y>=d.y0&&p.y<=d.y1);
+    return {total:all.length,inside:inside.length,outside:all.length-inside.length,small:inside.filter(p=>p.e>0&&p.e*pixelsPerUnit<radius).length};
+  }
+  // An extrapolated (#) evaluation value, or a new value that still needs one as a neighbour.
+  const referenceExtrapolated=p=>!!p.est&&p.usesReference===true;
+
   // Display-only legend keys preserve arbitrary source labels in tabular sessions.
   // Hex UTF-16 code units are reversible and valid in the existing series-key grammar.
   function legendKey(styleKey){
@@ -213,7 +221,7 @@
   function restoreLegendHidden(series){
     return new Set(Object.entries(series||{}).filter(([k,v])=>v===false&&/^legend:(?:[0-9a-f]{4})+$/.test(k)).map(([k])=>k));
   }
-  const api = { legendKey, visibleLegendPoints, restoreLegendHidden, importedOnlyRows, emptyLattice, coordinateGate, inCoordinateGate, coordinateGateFit, coordinateGateClip, chartCellVisible, chainExtent, geometry, nearest, connects, lineSegments, revisedSegments, seriesShift, mergeDuplicateInputs, rangeFor, zoomExtent, panExtent, chartFit, composition, experimentalFilter, experimentalBands, residualStyle, markers, markerPath, paintMarker };
+  const api = { viewSummary, referenceExtrapolated, legendKey, visibleLegendPoints, restoreLegendHidden, importedOnlyRows, emptyLattice, coordinateGate, inCoordinateGate, coordinateGateFit, coordinateGateClip, chartCellVisible, chainExtent, geometry, nearest, connects, lineSegments, revisedSegments, seriesShift, mergeDuplicateInputs, rangeFor, zoomExtent, panExtent, chartFit, composition, experimentalFilter, experimentalBands, residualStyle, markers, markerPath, paintMarker };
   host.ZGChainPlot = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

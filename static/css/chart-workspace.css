@@ -25,3 +25,4 @@
 .nc-paper-links a{display:inline-flex;align-items:center;min-height:36px;padding:.3rem .9rem;border-radius:2rem;border:1px solid #16877e;font-weight:600;text-decoration:none}
 .nc-paper-links a:hover{background:rgba(22,135,126,.15)}
 @media(max-width:700px){.nc-paper-links a{min-height:44px}}
+.nc-view-note{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.4rem 0}.nc-view-note.nc-view-cut{font-weight:600;border-left:3px solid #c45309;padding-left:.5rem}

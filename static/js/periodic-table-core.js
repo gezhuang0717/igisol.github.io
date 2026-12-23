@@ -440,6 +440,53 @@
     return out;
   }
 
+  // Atom counts of a formula that may contain brackets: "Ca(OH)2" -> {Ca: 1, O: 2, H: 2}; null when it cannot be read.
+  function atomCounts(text) {
+    const stack = [{}], re = /([A-Z][a-z]?)(\d*)|(\()|\)(\d*)/y, s = String(text); let hit;
+    while (re.lastIndex < s.length) {
+      hit = re.exec(s); if (!hit) return null;
+      if (hit[1]) { const top = stack[stack.length - 1]; top[hit[1]] = (top[hit[1]] || 0) + Number(hit[2] || 1); }
+      else if (hit[3]) stack.push({});
+      else { if (stack.length < 2) return null; const inner = stack.pop(), top = stack[stack.length - 1]; for (const [k, v] of Object.entries(inner)) top[k] = (top[k] || 0) + v * Number(hit[4] || 1); }
+    }
+    return stack.length === 1 ? stack[0] : null;
+  }
+  const formulaKey = counts => Object.keys(counts).sort().map(k => k + counts[k]).join(' ');
+  // Well-known compounds, used to mark which charge-balanced formulas are real substances: formula, English, Chinese.
+  const COMPOUNDS = `NaCl|sodium chloride|氯化钠;KCl|potassium chloride|氯化钾;LiF|lithium fluoride|氟化锂;NaF|sodium fluoride|氟化钠;KBr|potassium bromide|溴化钾;CsI|caesium iodide|碘化铯;NaI|sodium iodide|碘化钠;AgCl|silver chloride|氯化银;AgBr|silver bromide|溴化银;CaF2|calcium fluoride (fluorite)|氟化钙（萤石）;CaCl2|calcium chloride|氯化钙;MgCl2|magnesium chloride|氯化镁;BaF2|barium fluoride|氟化钡;AlF3|aluminium fluoride|氟化铝;AlCl3|aluminium chloride|氯化铝;FeCl2|iron(II) chloride|氯化亚铁;FeCl3|iron(III) chloride|氯化铁;UF4|uranium tetrafluoride|四氟化铀;UF6|uranium hexafluoride|六氟化铀;MgO|magnesium oxide|氧化镁;CaO|calcium oxide (quicklime)|氧化钙（生石灰）;BaO|barium oxide|氧化钡;Al2O3|aluminium oxide (alumina)|氧化铝;SiO2|silicon dioxide (quartz)|二氧化硅（石英）;TiO2|titanium dioxide|二氧化钛;ZrO2|zirconium dioxide|二氧化锆;Fe2O3|iron(III) oxide (hematite)|氧化铁（赤铁矿）;FeO|iron(II) oxide|氧化亚铁;Fe3O4|magnetite|四氧化三铁（磁铁矿）;CuO|copper(II) oxide|氧化铜;Cu2O|copper(I) oxide|氧化亚铜;ZnO|zinc oxide|氧化锌;PbO|lead(II) oxide|氧化铅;PbO2|lead dioxide|二氧化铅;MnO2|manganese dioxide|二氧化锰;Cr2O3|chromium(III) oxide|氧化铬;WO3|tungsten trioxide|三氧化钨;MoO3|molybdenum trioxide|三氧化钼;Y2O3|yttrium oxide|氧化钇;La2O3|lanthanum oxide|氧化镧;UO2|uranium dioxide|二氧化铀;U3O8|triuranium octoxide|八氧化三铀;ThO2|thorium dioxide|二氧化钍;Li2O|lithium oxide|氧化锂;P2O5|phosphorus pentoxide|五氧化二磷;SO3|sulfur trioxide|三氧化硫;ZnS|zinc sulfide|硫化锌;PbS|lead sulfide (galena)|硫化铅（方铅矿）;FeS2|pyrite|二硫化亚铁（黄铁矿）;CdTe|cadmium telluride|碲化镉;GaAs|gallium arsenide|砷化镓;GaN|gallium nitride|氮化镓;InP|indium phosphide|磷化铟;AlN|aluminium nitride|氮化铝;BN|boron nitride|氮化硼;TiN|titanium nitride|氮化钛;Si3N4|silicon nitride|氮化硅;SiC|silicon carbide|碳化硅;B4C|boron carbide|碳化硼;WC|tungsten carbide|碳化钨;LiH|lithium hydride|氢化锂;NaH|sodium hydride|氢化钠;CaH2|calcium hydride|氢化钙;PH3|phosphine|磷化氢;SiH4|silane|硅烷;HF|hydrogen fluoride|氟化氢;HBr|hydrogen bromide|溴化氢;H2O2|hydrogen peroxide|过氧化氢;NaOH|sodium hydroxide|氢氧化钠;KOH|potassium hydroxide|氢氧化钾;Ca(OH)2|calcium hydroxide|氢氧化钙;Mg(OH)2|magnesium hydroxide|氢氧化镁;Al(OH)3|aluminium hydroxide|氢氧化铝;Fe(OH)3|iron(III) hydroxide|氢氧化铁;H2SO4|sulfuric acid|硫酸;H2SO3|sulfurous acid|亚硫酸;HNO3|nitric acid|硝酸;HNO2|nitrous acid|亚硝酸;H3PO4|phosphoric acid|磷酸;H2CO3|carbonic acid|碳酸;HClO4|perchloric acid|高氯酸;HClO|hypochlorous acid|次氯酸;H3BO3|boric acid|硼酸;CaCO3|calcium carbonate (calcite)|碳酸钙（方解石）;Na2CO3|sodium carbonate|碳酸钠;K2CO3|potassium carbonate|碳酸钾;MgCO3|magnesium carbonate|碳酸镁;Li2CO3|lithium carbonate|碳酸锂;BaCO3|barium carbonate|碳酸钡;NaHCO3|sodium hydrogencarbonate|碳酸氢钠;CaMg(CO3)2|dolomite|白云石;Na2SO4|sodium sulfate|硫酸钠;CaSO4|calcium sulfate|硫酸钙;BaSO4|barium sulfate|硫酸钡;CuSO4|copper(II) sulfate|硫酸铜;FeSO4|iron(II) sulfate|硫酸亚铁;ZnSO4|zinc sulfate|硫酸锌;MgSO4|magnesium sulfate|硫酸镁;Al2(SO4)3|aluminium sulfate|硫酸铝;NaHSO4|sodium hydrogensulfate|硫酸氢钠;NaNO3|sodium nitrate|硝酸钠;KNO3|potassium nitrate|硝酸钾;AgNO3|silver nitrate|硝酸银;Ca(NO3)2|calcium nitrate|硝酸钙;Pb(NO3)2|lead(II) nitrate|硝酸铅;Na3PO4|sodium phosphate|磷酸钠;Ca3(PO4)2|calcium phosphate|磷酸钙;Ca5(PO4)3(OH)|hydroxyapatite|羟基磷灰石;Ca5(PO4)3F|fluorapatite|氟磷灰石;LiFePO4|lithium iron phosphate|磷酸铁锂;KMnO4|potassium permanganate|高锰酸钾;K2MnO4|potassium manganate|锰酸钾;K2Cr2O7|potassium dichromate|重铬酸钾;K2CrO4|potassium chromate|铬酸钾;KClO3|potassium chlorate|氯酸钾;NaClO|sodium hypochlorite|次氯酸钠;NaClO4|sodium perchlorate|高氯酸钠;NH4Cl|ammonium chloride|氯化铵;NH4NO3|ammonium nitrate|硝酸铵;(NH4)2SO4|ammonium sulfate|硫酸铵;BaTiO3|barium titanate|钛酸钡;SrTiO3|strontium titanate|钛酸锶;CaTiO3|perovskite|钛酸钙（钙钛矿）;PbTiO3|lead titanate|钛酸铅;LiNbO3|lithium niobate|铌酸锂;LiCoO2|lithium cobalt oxide|钴酸锂;LiMn2O4|lithium manganese oxide|锰酸锂;LaMnO3|lanthanum manganite|锰酸镧;YBa2Cu3O7|YBCO superconductor|钇钡铜氧超导体;MgAl2O4|spinel|尖晶石;Y3Al5O12|yttrium aluminium garnet (YAG)|钇铝石榴石;Mg2SiO4|forsterite|镁橄榄石;ZrSiO4|zircon|锆石;CaSiO3|wollastonite|硅灰石;Na2SiO3|sodium silicate|硅酸钠;KAlSi3O8|potassium feldspar|钾长石;NaAlSi3O8|albite|钠长石;CaWO4|scheelite|钨酸钙（白钨矿）;Na3AlF6|cryolite|冰晶石;CuFeS2|chalcopyrite|黄铜矿;CsPbBr3|caesium lead bromide|溴铅铯;CH3Cl|chloromethane|氯甲烷;CH2Cl2|dichloromethane|二氯甲烷;CHCl3|chloroform|氯仿;HCN|hydrogen cyanide|氰化氢;CH2O|formaldehyde|甲醛;CH2O2|formic acid|甲酸;C2H4O2|acetic acid|乙酸;C6H12O6|glucose|葡萄糖;CH4N2O|urea|尿素;C2H6OS|dimethyl sulfoxide|二甲基亚砜;COCl2|phosgene|光气;CS2|carbon disulfide|二硫化碳;OCS|carbonyl sulfide|硫化羰;SO2F2|sulfuryl fluoride|硫酰氟;SOF2|thionyl fluoride|亚硫酰氟`
+    .split(';').map(x => { const [formula, en, zh] = x.split('|'), counts = atomCounts(formula); return {formula, en, zh, counts, key: formulaKey(counts)}; });
+  // Library compounds built only from the chosen elements; those that use every one of them come first.
+  function knownCompounds(symbols) {
+    const chosen = new Set(symbols), all = [...COMPOUNDS, ...MOLECULES.map(x => { const counts = atomCounts(x.formula); return {formula: x.formula, en: x.en, zh: x.zh, counts, key: formulaKey(counts)}; })];
+    return all.filter(c => { const used = Object.keys(c.counts); return used.every(s => chosen.has(s)) && (used.length > 1 || chosen.size === 1); })
+      .map(c => ({...c, full: Object.keys(c.counts).length === chosen.size})).sort((a, b) => Object.keys(b.counts).length - Object.keys(a.counts).length);
+  }
+  // Charge-balanced formulas that contain every chosen element once, each in one of its listed oxidation states. A state set is kept only when no
+  // positive element is more electronegative than a negative one. Returns [{counts, states: [[sym, n, charge]], atoms}], smallest first.
+  function balancedFormulas(m, symbols, maxAtoms = 14) {
+    const els = [...new Set(symbols)].map(s => m.bySym[s]); if (els.length < 2 || els.some(e => !e || e.chi === null)) return [];
+    els.sort((a, b) => a.chi - b.chi || a.z - b.z);
+    const options = els.map(parseOx), found = new Map();
+    if (options.some(o => !o.some(v => v))) return [];
+    const count = (qs, i, left, sum, ns) => {
+      if (i === qs.length) {
+        if (sum || ns.reduce((g, n) => gcd(g, n)) !== 1) return;
+        const counts = {}; els.forEach((e, k) => { counts[e.sym] = ns[k]; });
+        const key = formulaKey(counts), cost = els.reduce((t, e, k) => t + options[k].indexOf(qs[k]), 0), old = found.get(key);
+        if (!old || cost < old.cost) found.set(key, {key, counts, cost, atoms: ns.reduce((a, b) => a + b), states: els.map((e, k) => [e.sym, ns[k], qs[k]])});
+        return;
+      }
+      for (let n = 1; n <= left - (qs.length - 1 - i); n++) count(qs, i + 1, left - n, sum + n * qs[i], [...ns, n]);
+    };
+    const pick = (i, qs) => {
+      if (i === els.length) { if (qs[0] > 0 && qs[qs.length - 1] < 0) count(qs, 0, maxAtoms, 0, []); return; }
+      // Sorted by electronegativity: once a negative element appears, all later ones must be negative too.
+      for (const q of options[i]) if (q && !(i && qs[i - 1] < 0 && q > 0 && els[i].chi > els[i - 1].chi)) pick(i + 1, [...qs, q]);
+    };
+    pick(0, []);
+    return [...found.values()].sort((a, b) => a.atoms - b.atoms || a.cost - b.cost);
+  }
+
   // ---- ion contaminants for MR-TOF and Penning traps (masses: data/ame2026.json) ----
   const U_KEV = 931494.10372, ELECTRON_U = 0.0005485799090441; // CODATA 2022
   const E_C = 1.602176634e-19, U_KG = 1.66053906892e-27;
@@ -604,7 +651,7 @@
     return {targetMz, target: tn, total, truncated: sets.length >= 40000, list: out.slice(0, limit)};
   }
 
-  return {U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, targetIon, MOLECULES, moleculeSet, libraryIons, elementByText, parseNuclide, parseFormula, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
+  return {U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, targetIon, MOLECULES, moleculeSet, libraryIons, elementByText, parseNuclide, parseFormula, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, atomCounts, formulaKey, COMPOUNDS, knownCompounds, balancedFormulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
     unitFor, value, formatNumber, formatValue, rampColor, textColor, originGradient, heatScale, cellStyle, legendCounts, search, trend, niceTicks,
     makeRng, createFindGame, createOriginGame, knownBy, timelineYears, compareRows, bondClass, LAYOUT, rowOffset, tableLayout, CSV_HEADER, csvRows, colourInfo, toCsv, scatter, neighbor, DATA_COLUMNS, dataRows, sortRows, subshells, orbitalFill, electronCount, countryLabel, countryText, countryCounts, CELL_EXTRAS, cellText, fitFont, CELL_TEXT, visualBox, cellLayout, legendItems, layoutChips, wrapText, csvComments};
 });

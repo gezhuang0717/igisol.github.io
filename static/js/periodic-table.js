@@ -481,7 +481,39 @@
     m_title: 'Molecules and their fragments', m_pick: 'Molecule', m_type: 'or type a formula', m_mass: 'Monoisotopic mass', m_comp: 'Composition by mass', m_frags: 'Common fragment ions (1+)', m_ion: 'Ion', m_lost: 'Lost from the molecule', m_bad: 'Write atoms such as C3F8 or C2H5OH.', m_note: 'The drawing shows which atoms are present; it is schematic, not the measured structure. Fragment intensities depend on the ion source and are not given.'});
   Object.assign(CONT_UI.zh, {c_lines: '峰中心线', c_shapes: '峰形', c_count_peaks: '绘制峰数', hover_pop: '悬停弹出性质', hover_shells: '各壳层电子数', c_lib: '包含常见气体、溶剂及其碎片（C₃F₈、CF₃⁺ 等）', c_what: '名称／来源', c_frag: '碎片，来自', c_all: '显示全部 {n} 个离子', c_key: '按编号对照峰',
     m_title: '分子及其碎片', m_pick: '分子', m_type: '或输入化学式', m_mass: '单同位素质量', m_comp: '质量组成', m_frags: '常见碎片离子（1+）', m_ion: '离子', m_lost: '从分子中失去', m_bad: '请输入如 C3F8 或 C2H5OH 的原子组成。', m_note: '图仅示意所含原子，并非实测分子结构。碎片强度取决于离子源，此处不给出。'});
+  // Strings of the many-element Bonding builder.
+  const BOND_KEYS = ['bond_intro', 'b_el', 'b_add', 'b_remove', 'b_net', 'b_known', 'b_known_none', 'b_pred', 'b_pred_none', 'b_mass', 'b_real', 'b_lookup', 'b_problem', 'b_steps', 'b_go', 'b_refs', 'b_try', 'b_subset'];
+  const BOND_UI = {
+    en: ['Choose two to six elements. The network shows the bond type of every pair, and below it are known compounds and all charge-balanced formulas of these elements.', 'Element', 'Add element', 'Remove', 'Bond network: Δχ of every pair', 'Known compounds of these elements', 'None in the built-in list. Use the database links below.', 'Charge-balanced formulas with every element', 'No charge-balanced formula up to 14 atoms from the listed oxidation states.', 'Mass and fragments', 'known', 'Search databases for', 'How to find a problem compound (unknown peak or contaminant)',
+      ['Convert the peak to m/z and note its uncertainty and charge state.', 'List what can be in the beam line: buffer gas, residual gas (H, C, N, O), cleaning solvents, fluorinated gases or oils (C, F), target and ion-source materials.', 'Choose those elements here and press the button below: the Contaminants tab lists every combination near your target mass.', 'Check the isotope pattern: Cl, Br, S and metals must also show their other isotopes in the natural ratio.', 'Look for the usual fragments of the parent molecule, and compare with the mass spectra in the NIST WebBook.', 'Confirm by changing one thing: another gas, a bake-out, a different charge state or a longer flight time.'],
+      'Search these elements in Contaminants', 'References', 'Try', 'uses only some of the elements'],
+    zh: ['选择两到六种元素。网络图给出每一对元素的键型，下方列出已知化合物以及这些元素的全部电荷平衡化学式。', '元素', '添加元素', '移除', '成键网络：每对元素的 Δχ', '这些元素的已知化合物', '内置列表中没有，请使用下方数据库链接。', '含全部所选元素的电荷平衡化学式', '按所列氧化态，14 个原子以内没有电荷平衡的化学式。', '质量与碎片', '已知', '在数据库中检索', '如何查找问题化合物（未知峰或污染物）',
+      ['将峰换算为 m/z，并记下不确定度和电荷态。', '列出束线中可能存在的物质：缓冲气体、残余气体（H、C、N、O）、清洗溶剂、含氟气体或油（C、F）、靶和离子源材料。', '在此选择这些元素并按下方按钮：“污染物”页会列出目标质量附近的所有组合。', '检查同位素分布：Cl、Br、S 和金属还应按天然比例出现其他同位素。', '寻找母体分子的常见碎片，并与 NIST WebBook 质谱比较。', '改变一个条件加以确认：更换气体、烘烤、改变电荷态或延长飞行时间。'],
+      '在“污染物”中检索这些元素', '参考文献', '试试', '只含部分所选元素'],
+    fi: ['Valitse kahdesta kuuteen alkuainetta. Verkko näyttää jokaisen parin sidostyypin; alla ovat tunnetut yhdisteet ja kaikki varaustasapainoiset kaavat.', 'Alkuaine', 'Lisää alkuaine', 'Poista', 'Sidosverkko: jokaisen parin Δχ', 'Näiden alkuaineiden tunnetut yhdisteet', 'Ei sisäisessä luettelossa. Käytä alla olevia tietokantalinkkejä.', 'Varaustasapainoiset kaavat, joissa on kaikki alkuaineet', 'Ei varaustasapainoista kaavaa 14 atomiin asti.', 'Massa ja fragmentit', 'tunnettu', 'Hae tietokannoista', 'Ongelmayhdisteen etsiminen (tuntematon piikki tai epäpuhtaus)',
+      ['Muunna piikki m/z-arvoksi ja kirjaa epävarmuus ja varaustila.', 'Luettele mahdolliset aineet: puskurikaasu, jäännöskaasu (H, C, N, O), liuottimet, fluoratut kaasut tai öljyt (C, F), kohtio- ja ionilähdemateriaalit.', 'Valitse alkuaineet tässä ja paina alla olevaa painiketta: Epäpuhtaudet-välilehti luettelee yhdistelmät kohdemassan lähellä.', 'Tarkista isotooppikuvio: Cl, Br, S ja metallit näkyvät myös muina isotooppeina luonnollisessa suhteessa.', 'Etsi emomolekyylin tavalliset fragmentit ja vertaa NIST WebBookin massaspektreihin.', 'Varmista muuttamalla yhtä asiaa: kaasu, kuumennus, varaustila tai lentoaika.'],
+      'Hae näitä alkuaineita epäpuhtauksista', 'Viitteet', 'Kokeile', 'sisältää vain osan alkuaineista'],
+    de: ['Zwei bis sechs Elemente wählen. Das Netz zeigt den Bindungstyp jedes Paares; darunter stehen bekannte Verbindungen und alle ladungsneutralen Formeln.', 'Element', 'Element hinzufügen', 'Entfernen', 'Bindungsnetz: Δχ jedes Paares', 'Bekannte Verbindungen dieser Elemente', 'Keine in der eingebauten Liste. Bitte die Datenbank-Links unten nutzen.', 'Ladungsneutrale Formeln mit allen Elementen', 'Keine ladungsneutrale Formel bis 14 Atome aus den gelisteten Oxidationsstufen.', 'Masse und Fragmente', 'bekannt', 'In Datenbanken suchen:', 'Eine Störverbindung finden (unbekannter Peak oder Kontamination)',
+      ['Den Peak in m/z umrechnen; Unsicherheit und Ladungszustand notieren.', 'Mögliche Stoffe auflisten: Puffergas, Restgas (H, C, N, O), Lösungsmittel, fluorierte Gase oder Öle (C, F), Target- und Ionenquellenmaterial.', 'Diese Elemente hier wählen und den Knopf unten drücken: Der Reiter Kontaminanten listet jede Kombination nahe der Zielmasse.', 'Isotopenmuster prüfen: Cl, Br, S und Metalle müssen auch ihre anderen Isotope im natürlichen Verhältnis zeigen.', 'Übliche Fragmente des Muttermoleküls suchen und mit Massenspektren im NIST WebBook vergleichen.', 'Durch eine einzelne Änderung bestätigen: anderes Gas, Ausheizen, anderer Ladungszustand oder längere Flugzeit.'],
+      'Diese Elemente bei Kontaminanten suchen', 'Literatur', 'Beispiele', 'enthält nur einen Teil der Elemente'],
+    ja: ['2～6 種類の元素を選択します。ネットワークは各組の結合の種類を示し、その下に既知の化合物と電荷の釣り合う化学式を表示します。', '元素', '元素を追加', '削除', '結合ネットワーク：各組の Δχ', 'これらの元素の既知化合物', '内蔵リストにはありません。下のデータベースリンクを利用してください。', '全元素を含む電荷の釣り合う化学式', '記載の酸化数では 14 原子以内に電荷の釣り合う化学式がありません。', '質量とフラグメント', '既知', 'データベースで検索', '問題となる化合物の探し方（未知ピーク・混入物）',
+      ['ピークを m/z に換算し、不確かさと電荷状態を記録します。', '存在しうる物質を挙げます：バッファーガス、残留ガス（H、C、N、O）、洗浄溶剤、フッ素系ガスや油（C、F）、標的・イオン源の材料。', 'その元素をここで選び、下のボタンを押すと、混入物タブに目標質量付近の組み合わせが表示されます。', '同位体パターンを確認します：Cl、Br、S、金属では他の同位体も天然比で現れます。', '親分子の代表的なフラグメントを探し、NIST WebBook の質量スペクトルと比較します。', '条件を一つ変えて確認します：ガス、ベーキング、電荷状態、飛行時間。'],
+      'これらの元素を混入物タブで検索', '参考文献', '例', '一部の元素のみを含む'],
+    fr: ['Choisissez deux à six éléments. Le réseau montre le type de liaison de chaque paire ; en dessous, les composés connus et toutes les formules neutres.', 'Élément', 'Ajouter un élément', 'Retirer', 'Réseau de liaisons : Δχ de chaque paire', 'Composés connus de ces éléments', 'Aucun dans la liste intégrée. Utilisez les liens ci-dessous.', 'Formules neutres contenant tous les éléments', 'Aucune formule neutre jusqu’à 14 atomes avec les états d’oxydation listés.', 'Masse et fragments', 'connu', 'Chercher dans les bases', 'Trouver un composé gênant (pic inconnu ou contaminant)',
+      ['Convertir le pic en m/z ; noter l’incertitude et l’état de charge.', 'Lister ce qui peut être présent : gaz tampon, gaz résiduel (H, C, N, O), solvants, gaz ou huiles fluorés (C, F), matériaux de cible et de source.', 'Choisir ces éléments ici puis le bouton ci-dessous : l’onglet Contaminants liste toutes les combinaisons proches de la masse cible.', 'Vérifier le motif isotopique : Cl, Br, S et les métaux doivent montrer leurs autres isotopes dans le rapport naturel.', 'Chercher les fragments habituels de la molécule mère et comparer aux spectres du NIST WebBook.', 'Confirmer en changeant un seul paramètre : gaz, étuvage, état de charge ou temps de vol.'],
+      'Chercher ces éléments dans Contaminants', 'Références', 'Essayer', 'ne contient qu’une partie des éléments']
+  };
+  const BOND_REFS = [
+    ['L. Pauling, The nature of the chemical bond. IV. The energy of single bonds and the relative electronegativity of atoms, J. Am. Chem. Soc. 54, 3570 (1932)', 'https://doi.org/10.1021/ja01348a011'],
+    ['P. Karen, P. McArdle and J. Takats, Comprehensive definition of oxidation state (IUPAC Recommendations 2016), Pure Appl. Chem. 88, 831 (2016)', 'https://doi.org/10.1515/pac-2015-1204'],
+    ['D. W. Davies et al., Computational screening of all stoichiometric inorganic materials, Chem 1, 617 (2016): charge balance and electronegativity order, as used here', 'https://doi.org/10.1016/j.chempr.2016.09.010'],
+    ['T. Kind and O. Fiehn, Seven golden rules for heuristic filtering of molecular formulas obtained by accurate mass spectrometry, BMC Bioinformatics 8, 105 (2007)', 'https://doi.org/10.1186/1471-2105-8-105'],
+    ['S. Kim et al., PubChem 2023 update, Nucleic Acids Res. 51, D1373 (2023)', 'https://doi.org/10.1093/nar/gkac956'],
+    ['A. Jain et al., The Materials Project, APL Mater. 1, 011002 (2013)', 'https://doi.org/10.1063/1.4812323'],
+    ['NIST Chemistry WebBook: mass spectra and ion thermochemistry', 'https://webbook.nist.gov/chemistry/']];
+  const BOND_COLOUR = {nonpolar: '#2e8b57', polar: '#2b59c3', ionic: '#c2510c', none: '#8a94a3'}, BOND_DASH = {nonpolar: null, polar: '9 4', ionic: '2 5', none: '1 7'};
   for (const l of Object.keys(CONT_UI)) Object.assign(UI[l], CONT_UI[l]);
+  for (const l of Object.keys(BOND_UI)) BOND_KEYS.forEach((k, i) => { UI[l][k] = BOND_UI[l][i]; });
   const ATOM_COLOUR = {H: '#f4f6f8', C: '#454b54', N: '#2b59c3', O: '#d63a32', F: '#3fa34d', Cl: '#1f7a5c', Br: '#8b3a2a', I: '#6a2c91', S: '#d9b310', P: '#e07b1f', Si: '#b98d52', B: '#d98880'};
   const PEAK_COLOURS = ['#c0392b', '#d35400', '#7d3c98', '#117a65', '#9a7d0a', '#a93262', '#5d6d7e', '#1e8449'];
   const subNum = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
@@ -507,7 +539,7 @@
     // The outline of the selected element is shown only after the user picks an element (or marks one); Esc or the "Clear selection" button hides it, so saved figures stay clean.
     let selValue = S.sel; Object.defineProperty(S, 'sel', {get: () => selValue, set: v => { selValue = v; S.showSel = true; }, enumerable: true}); S.showSel = false;
     try { S.autoDetails = localStorage.getItem('zg-pt-auto-details') !== '0'; } catch (_) { S.autoDetails = true; }
-    Object.assign(S, {ions: {mode: 'matrix', log: true, n: 1}, bond: {a: 'Na', b: 'Cl'}});
+    Object.assign(S, {ions: {mode: 'matrix', log: true, n: 1}, bond: {els: ['Na', 'Cl']}});
     let ION = null, ionDone = false; // successive ionization energies, loaded beside the main table
     fetch(root.dataset.src.split('?')[0].replace(/periodic-table\.json$/, 'ionization-energies.json')).then(r => (r.ok ? r.json() : null)).catch(() => null).then(d => { ION = d; ionDone = true; if (S.tab === 'ions') show(); });
     const t = (key, vars = {}) => (UI[S.lang][key] || UI.en[key] || key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
@@ -594,6 +626,9 @@
     .pt-root .pt-pop-body th{text-align:left;font-weight:600;opacity:.75;padding:.08rem .3rem .08rem 0;vertical-align:top}.pt-root .pt-pop-body td{padding:.08rem 0;overflow-wrap:anywhere}
     .pt-root .pt-pop-shells{display:flex;flex-direction:column;align-items:center;gap:.2rem;text-align:center}.pt-root .pt-pop-shells svg{width:100%;height:auto}
     .pt-root .pt-formulas{list-style:none;padding:0;margin:0}.pt-root .pt-formulas li{padding:.2rem 0}.pt-root .pt-formula{font-size:1.25rem;font-weight:650}
+    .pt-root .pt-bond-els{display:flex;flex-wrap:wrap;gap:.6rem;align-items:end;margin:.6rem 0}.pt-root .pt-bond-el{display:flex;align-items:end;gap:.25rem;border:1px solid var(--zg-line,#cbd5e1);border-top:5px solid var(--el);border-radius:.7rem;padding:.4rem .5rem;max-width:100%}.pt-root .pt-bond-el select{max-width:12rem}
+    .pt-root .pt-net-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;align-items:center;border:1px solid var(--zg-line,#cbd5e1);border-radius:.8rem;padding:.6rem .8rem;margin:.5rem 0}.pt-root .pt-net{width:100%;height:auto;max-height:19rem;color:var(--zg-ink,#111)}.pt-root .pt-chi{width:auto}.pt-root .pt-chi td,.pt-root .pt-chi th{padding:.2rem .5rem;text-align:center}.pt-root .pt-net-key{list-style:none;padding:0;margin:.4rem 0}
+    .pt-root .pt-tag{margin-left:.4rem;padding:.05rem .45rem;border-radius:1rem;background:#1f7a4d;color:#fff;font-size:.75rem;white-space:nowrap}.pt-root .pt-links{display:inline-flex;flex-wrap:wrap;gap:.3rem .8rem;align-items:center;margin-left:.6rem}.pt-root p.pt-links{display:flex;margin-left:0}.pt-root .pt-links .zg-btn{padding:.15rem .6rem;min-height:0;font-size:.8rem}
     .pt-root .pt-bond-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0}
     @media(max-width:760px){.pt-dialog{margin:auto 0 0;width:100vw;max-width:100vw;max-height:88vh;border-radius:1rem 1rem 0 0}.pt-dialog .pt-fold>summary,.pt-dialog .zg-btn{min-height:44px}}
     `));
@@ -1272,27 +1307,69 @@
       }
       const typed = h('input', {type: 'text', value: B.mol, autocomplete: 'off', spellcheck: 'false', 'aria-label': t('m_type'), onchange: ev => { B.mol = ev.target.value.replace(/\s+/g, ''); show(); }});
       const list = select(t('m_pick'), B.mol, P.MOLECULES.map(x => [x.formula, `${formulaText(x.formula)} · ${zh() ? x.zh : x.en}`]), v => { B.mol = typed.value = v; show(); });
+      B.showMol = f => { B.mol = typed.value = f; const known = P.MOLECULES.some(x => x.formula === f); list.querySelector('select').value = known ? f : ''; show(); };
       const chips = h('div', {class: 'pt-bond-chips'}, ['C3F8', 'CF4', 'SF6', 'C2F6', 'H2O', 'CO2', 'N2', 'C6H6', 'C3H6O', 'C12F27N'].map(f => h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { B.mol = typed.value = f; list.querySelector('select').value = f; show(); }}, formulaText(f))));
       loadAme().then(show).catch(() => fill(card, h('p', {role: 'alert'}, 'AME2026 data could not be loaded.')));
       return h('section', {}, h('h3', {}, t('m_title')), chips, h('div', {class: 'pt-bar-row'}, list, h('label', {class: 'pt-field'}, t('m_type'), typed), msg), card);
     }
+    // Ring of the chosen elements; every line is one pair, coloured and dashed by bond type, with its electronegativity difference.
+    function bondNetwork(els, chiDelta) {
+      const n = els.length, R = n === 2 ? 95 : 105, W = 420, H = n === 2 ? 130 : n === 3 ? 230 : 300, cx = W / 2, cy = n === 3 ? 145 : H / 2, lines = [], tags = [], balls = [];
+      const pos = els.map((_, i) => { const a = n === 2 ? Math.PI * (1 - i) : -Math.PI / 2 + 2 * Math.PI * i / n; return [cx + Math.cos(a) * R * 1.35, cy + (n === 2 ? 0 : Math.sin(a) * R)]; });
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        const d = chiDelta(els[i], els[j]), cls = P.bondClass(d) || 'none', [x1, y1] = pos[i], [x2, y2] = pos[j];
+        const x = (x1 + x2) / 2, y = (y1 + y2) / 2, text = d === null ? '?' : d.toFixed(2);
+        lines.push(h('svg:line', {x1, y1, x2, y2, stroke: BOND_COLOUR[cls], 'stroke-width': 4, 'stroke-dasharray': BOND_DASH[cls]}, h('svg:title', {}, `${els[i]}–${els[j]}: ${d === null ? t('bond_nochi') : t('bond_' + cls) + ', Δχ = ' + text}`)));
+        if (n < 4) tags.push(h('svg:rect', {x: x - 19, y: y - 10, width: 38, height: 20, rx: 6, fill: 'var(--zg-card,#fff)', stroke: BOND_COLOUR[cls]}), h('svg:text', {x, y: y + 4.5, 'text-anchor': 'middle', 'font-size': 12.5, fill: 'currentColor'}, text));
+      }
+      pos.forEach(([x, y], i) => { const s0 = els[i], light = s0 === 'H' || s0 === 'S'; balls.push(h('svg:circle', {cx: x, cy: y, r: 25, fill: ATOM_COLOUR[s0] || '#7b68b5', stroke: '#00000055', 'stroke-width': 1.5}), h('svg:text', {x, y: y + 6, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: light ? '#111' : '#fff'}, s0)); });
+      return h('svg:svg', {class: 'pt-net', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': t('b_net'), xmlns: NSURI}, ...lines, ...tags, ...balls);
+    }
     tabs.bond = () => {
-      const host = h('div', {class: 'pt-bond'}), B = S.bond, out = h('div'), ctrl = h('div', {class: 'pt-bar-row'});
+      const host = h('div', {class: 'pt-bond'}), B = S.bond, out = h('div'), ctrl = h('div', {class: 'pt-bond-els'}), zh = () => S.lang === 'zh', MAX = 6;
       const opts = m.elements.map(x => [x.sym, `${x.z} · ${x.sym} · ${name(x)}`]);
+      if (!B.mol) B.mol = 'C3F8';
+      const panel = moleculePanel(B);
+      const chiDelta = (a, b) => (m.bySym[a].chi !== null && m.bySym[b].chi !== null ? Math.round(Math.abs(m.bySym[a].chi - m.bySym[b].chi) * 100) / 100 : null);
+      const link = (text, url) => h('a', {href: url, target: '_blank', rel: 'noopener'}, text);
+      const flat = counts => Object.entries(counts).map(([s0, n]) => s0 + (n > 1 ? n : '')).join('');
+      const nice = f => f.split(/(\d+)/).map((x, i) => (i % 2 ? h('sub', {}, x) : x));
+      const pretty = (c, extra) => h('li', {class: extra.known ? 'pt-known' : null}, h('span', {class: 'pt-formula'}, nice(c.text)), extra.name ? h('span', {}, ' ' + extra.name) : null, extra.known ? h('span', {class: 'pt-tag'}, '✓ ' + t('b_real')) : null,
+        extra.note ? h('span', {class: 'zg-small zg-muted'}, ' ' + extra.note) : null, h('span', {class: 'pt-links zg-small'},
+          h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { B.showMol(flat(c.counts)); panel.scrollIntoView({block: 'start', behavior: 'smooth'}); }}, t('b_mass')), link('PubChem', 'https://pubchem.ncbi.nlm.nih.gov/#query=' + encodeURIComponent(flat(c.counts))), link('NIST', `https://webbook.nist.gov/cgi/cbook.cgi?Formula=${encodeURIComponent(flat(c.counts))}&NoIon=on&Units=SI`)));
+      const charge = q => (Math.abs(q) > 1 ? String(Math.abs(q)).replace(/\d/g, d => SUP[d]) : '') + (q > 0 ? '⁺' : '⁻');
+      const fold = (items, n) => [h('ul', {class: 'pt-formulas'}, items.slice(0, n)), items.length > n ? h('details', {class: 'pt-fold'}, h('summary', {}, t('more_n', {n: items.length - n})), h('ul', {class: 'pt-formulas'}, items.slice(n))) : null];
       function draw() {
-        const A = m.bySym[B.a], C = m.bySym[B.b], delta = A.chi !== null && C.chi !== null ? Math.abs(A.chi - C.chi) : null, cls = P.bondClass(delta), fs = P.formulas(m, B.a, B.b);
-        const one = f => h('li', {}, h('span', {class: 'pt-formula'}, f.a, subTxt(f.na), f.b, subTxt(f.nb)), ' ', h('span', {class: 'zg-small zg-muted'}, f.kind === 'molecule' ? t('bond_molecule', {a: f.a}) : `(${f.a}${chg(f.qa)} + ${f.b}${f.qb < -1 ? String(-f.qb).replace(/\d/g, d => SUP[d]) : ''}⁻)`));
-        fill(ctrl, select(t('bond_a'), B.a, opts, v => { B.a = v; draw(); }), select(t('bond_b'), B.b, opts, v => { B.b = v; draw(); }));
-        fill(out, h('div', {class: 'pt-bond-chips'}, [['Na', 'Cl'], ['Mg', 'O'], ['H', 'O'], ['C', 'O'], ['Si', 'O'], ['Al', 'O'], ['Ca', 'F'], ['Fe', 'O'], ['N', 'H']].map(([a, b]) => h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { B.a = a; B.b = b; draw(); }}, a + '–' + b))),
-          h('p', {}, delta === null ? t('bond_nochi') : [h('strong', {}, t('bond_' + cls)), ` · Δχ = ${P.formatNumber(delta, S.lang, 3)} · ${t('ionic_char')}: ${Math.round((1 - Math.exp(-delta * delta / 4)) * 100)} %`]),
-          h('h3', {}, t('bond_formulas')), fs.length ? h('ul', {class: 'pt-formulas'}, fs.slice(0, 6).map(one)) : h('p', {class: 'zg-muted'}, t('bond_none')),
-          fs.length > 6 ? h('details', {class: 'pt-fold'}, h('summary', {}, t('more_n', {n: fs.length - 6})), h('ul', {class: 'pt-formulas'}, fs.slice(6).map(one))) : null,
-          h('details', {class: 'pt-fold'}, h('summary', {}, '💡 ' + t('bond_props')), h('table', {class: 'pt-table'}, h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, A.sym), h('th', {}, C.sym))),
-            h('tbody', {}, P.compareRows(m, A.sym, C.sym, S.unit).map(r => h('tr', {}, h('td', {}, P.label(m, S.lang, r.key)), h('td', {}, P.formatValue(m, A, r.key, S.lang, S.unit)), h('td', {}, P.formatValue(m, C, r.key, S.lang, S.unit))))))),
+        const els = B.els, uniq = [...new Set(els)], pair = els.length === 2, delta = pair ? chiDelta(els[0], els[1]) : null, cls = P.bondClass(delta);
+        fill(ctrl, els.map((sym, i) => h('div', {class: 'pt-bond-el', style: {'--el': ATOM_COLOUR[sym] || '#7b68b5'}}, select(`${t('b_el')} ${'ABCDEF'[i]}`, sym, opts, v => { els[i] = v; draw(); }),
+          els.length > 2 ? h('button', {type: 'button', class: 'zg-btn zg-btn-ghost pt-el-x', 'aria-label': t('b_remove') + ' ' + sym, onclick: () => { els.splice(i, 1); draw(); }}, '×') : null)),
+          h('button', {type: 'button', class: 'zg-btn', 'data-bond-add': '', disabled: els.length >= MAX, onclick: () => { els.push(['O', 'H', 'C', 'N', 'F', 'S', 'Cl'].find(x => !els.includes(x))); draw(); ctrl.querySelectorAll('select')[els.length - 1].focus(); }}, '＋ ' + t('b_add')));
+        // Existing substances first, then every formula that balances the listed oxidation states.
+        const known = P.knownCompounds(uniq), byKey = new Map(known.map(k => [k.key, k])), title = k => (zh() ? k.zh : k.en);
+        const single = uniq.length === 1 ? P.formulas(m, uniq[0], uniq[0]) : [], made = uniq.length > 1 ? (uniq.length === 2 ? P.formulas(m, uniq[0], uniq[1]).map(f => { const counts = {[f.a]: f.na, [f.b]: f.nb}; return {counts, key: P.formulaKey(counts), states: [[f.a, f.na, f.qa], [f.b, f.nb, f.qb]]}; }) : P.balancedFormulas(m, uniq)) : [];
+        made.sort((a, b) => byKey.has(b.key) - byKey.has(a.key));
+        const rows = made.slice(0, 60).map(f => { const k = byKey.get(f.key); return pretty({text: k ? k.formula : flat(Object.fromEntries(f.states)), counts: f.counts}, {known: !!k, name: k ? title(k) : '', note: '(' + f.states.map(([s0, , q]) => s0 + charge(q)).join(' ') + ')'}); });
+        const knownRows = known.map(k => pretty({text: k.formula, counts: k.counts}, {known: true, name: title(k), note: k.full ? '' : '· ' + t('b_subset')}));
+        const chem = uniq.join('-');
+        fill(out, h('div', {class: 'pt-bond-chips'}, h('span', {class: 'zg-small zg-muted'}, t('b_try') + ':'), ['Na Cl', 'H O', 'Si O', 'Fe O', 'Ca C O', 'H S O', 'K Mn O', 'Ba Ti O', 'Na Al F', 'C H O', 'Li Fe P O', 'Ca P O H', 'Y Ba Cu O', 'K Al Si O'].map(x => h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { B.els = x.split(' '); draw(); }}, x.replace(/ /g, '–')))),
+          uniq.length > 1 ? h('div', {class: 'pt-net-box'}, bondNetwork(uniq, chiDelta), h('div', {}, h('strong', {}, t('b_net')),
+            h('ul', {class: 'pt-net-key'}, ['nonpolar', 'polar', 'ionic'].map(k => h('li', {}, h('svg:svg', {viewBox: '0 0 34 8', width: 34, height: 8, 'aria-hidden': 'true'}, h('svg:line', {x1: 1, x2: 33, y1: 4, y2: 4, stroke: BOND_COLOUR[k], 'stroke-width': 4, 'stroke-dasharray': BOND_DASH[k]})), ` ${t('bond_' + k)} (Δχ ${{nonpolar: '< 0.4', polar: '0.4–1.7', ionic: '> 1.7'}[k]})`))),
+            uniq.length > 3 ? h('table', {class: 'pt-table pt-chi'}, h('thead', {}, h('tr', {}, h('th', {}, 'Δχ'), uniq.slice(1).map(x => h('th', {scope: 'col'}, x)))), h('tbody', {}, uniq.slice(0, -1).map((a, i) => h('tr', {}, h('th', {scope: 'row'}, a),
+              uniq.slice(1).map((b, j) => { if (j < i) return h('td', {}); const d = chiDelta(a, b), k = P.bondClass(d) || 'none'; return h('td', {title: `${a}–${b}: ` + t(d === null ? 'bond_nochi' : 'bond_' + k), style: {borderLeft: '5px solid ' + BOND_COLOUR[k]}}, d === null ? '?' : d.toFixed(2)); }))))) : null,
+            uniq.some(x => m.bySym[x].chi === null) ? h('p', {class: 'zg-small'}, '? = ' + t('bond_nochi')) : null,
+            pair && delta !== null ? h('p', {}, h('strong', {}, t('bond_' + cls)), ` · Δχ = ${P.formatNumber(delta, S.lang, 3)} · ${t('ionic_char')}: ${Math.round((1 - Math.exp(-delta * delta / 4)) * 100)} %`) : null)) : null,
+          single.length ? h('p', {}, h('span', {class: 'pt-formula'}, uniq[0], h('sub', {}, 2)), ' ', t('bond_molecule', {a: uniq[0]})) : null,
+          h('h3', {}, t('b_known') + (known.length ? ` (${known.length})` : '')), known.length ? fold(knownRows, 8) : h('p', {class: 'zg-muted'}, t('b_known_none')),
+          uniq.length > 1 ? [h('h3', {}, (uniq.length > 2 ? t('b_pred') : t('bond_formulas')) + (made.length ? ` (${made.length > 60 ? '60 / ' : ''}${made.length})` : '')), made.length ? fold(rows, 8) : h('p', {class: 'zg-muted'}, uniq.length > 2 ? t('b_pred_none') : t('bond_none'))] : null,
+          h('p', {class: 'pt-links'}, h('strong', {}, `${t('b_lookup')} ${chem}: `), link('Materials Project', 'https://next-gen.materialsproject.org/materials?chemsys=' + encodeURIComponent(chem)), link('NIST WebBook', 'https://webbook.nist.gov/chemistry/form-ser/'), link('PubChem', 'https://pubchem.ncbi.nlm.nih.gov/'), link('Crystallography Open Database', 'https://www.crystallography.net/cod/search.html')),
+          h('details', {class: 'pt-fold', open: B.help || null, ontoggle: ev => { B.help = ev.target.open; }}, h('summary', {}, '🔎 ' + t('b_problem')), h('ol', {}, UI[S.lang].b_steps.map(x => h('li', {}, x))),
+            h('button', {type: 'button', class: 'zg-btn', 'data-bond-contam': '', onclick: () => { S.cont.els = Object.fromEntries(uniq.map(x => [x, 3])); S.cont.atoms = Math.max(4, uniq.length); S.cont.result = null; S.tab = 'contam'; show(); }}, t('b_go') + ' (' + uniq.join(', ') + ')')),
+          h('details', {class: 'pt-fold'}, h('summary', {}, '💡 ' + t('bond_props')), h('div', {class: 'pt-data-scroll'}, h('table', {class: 'pt-table'}, h('thead', {}, h('tr', {}, h('th', {}, ''), uniq.map(x => h('th', {}, x)))),
+            h('tbody', {}, P.NUMERIC.map(key => h('tr', {}, h('td', {}, P.label(m, S.lang, key)), uniq.map(x => h('td', {}, P.formatValue(m, m.bySym[x], key, S.lang, S.unit))))))))),
+          h('details', {class: 'pt-fold'}, h('summary', {}, '📚 ' + t('b_refs')), h('ul', {class: 'zg-small'}, BOND_REFS.map(([text, url]) => h('li', {}, link(text, url))))),
           h('p', {class: 'zg-small zg-muted'}, t('bond_hint')), h('p', {class: 'zg-small zg-muted'}, t('bond_caveat')));
       }
-      if (!B.mol) B.mol = 'C3F8';
-      draw(); fill(host, h('p', {class: 'zg-muted'}, t('bond_intro')), ctrl, out, moleculePanel(B)); return host;
+      draw(); fill(host, h('p', {class: 'zg-muted'}, t('bond_intro')), ctrl, out, panel); return host;
     };
 
     // ---- Contaminants tab: molecular and charge-state ions near a target in MR-TOF / Penning traps -------------

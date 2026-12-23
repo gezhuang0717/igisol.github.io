@@ -31,7 +31,7 @@ test('all-source setting is outside imports and both controls synchronize',()=>{
  const js=fs.readFileSync('static/js/nuclide-chart.js','utf8'),html=fs.readFileSync('layouts/_shortcodes/nuclide-chart.html','utf8');
  assert.ok(html.indexOf('name="nc-mine-show-uncertainty"')<html.indexOf('name="nc-mine-text"'));
  assert.ok(html.includes('data-nc-global-show')&&html.includes('data-nc-global-notation'));
- assert.ok(js.includes('if(showErr&&p.e>0)')&&!js.includes("p.series!=='mine'||USER.showUncertainty"));
+ assert.ok(js.includes('if(showErr&&p.e>0)')&&js.includes('if(showErr)for(const p of ps)')&&!js.includes("p.series!=='mine'||USER.showUncertainty"));
  assert.ok(js.includes('if(USER.typed)renderImportPreview(USER.typed);'));
  assert.ok(js.includes('draw();drawPlot();drawResidual();pointTable();'));
  assert.ok(js.includes('value=formatPlotMeasurement(p)')&&js.includes('escape(formatPlotMeasurement(p))'));
