@@ -655,7 +655,42 @@
     return {targetMz, target: tn, total, truncated: sets.length >= 40000, list: out.slice(0, limit)};
   }
 
-  return {U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, targetIon, MOLECULES, moleculeSet, libraryIons, elementByText, parseNuclide, parseFormula, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, atomCounts, formulaKey, COMPOUNDS, COMPOUND_NAMES, compoundName, knownCompounds, balancedFormulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
+  // ---- MR-TOF and Penning-trap settings of the Contaminants tab ----------------------------------------------
+  // Times in µs. For the ion of interest: total = offset + through + laps * lap, where `through` is the flight without
+  // any closed lap (0 < through <= lap), so the three numbers a user knows (total, lap, offset) fix the lap number.
+  function mrInstrument({total, lap, offset = 0, width, resolving, fromWidth = false, perLap = 0}) {
+    const flight = total - offset;
+    if (!(flight > 0 && lap > 0 && offset >= 0 && perLap >= 0) || !(fromWidth ? width > 0 : resolving > 0)) throw new Error('Invalid MR-TOF time, width or resolving power');
+    const laps = Math.max(0, Math.ceil(flight / lap - 1e-9) - 1), through = flight - laps * lap;
+    const base = fromWidth ? width : flight / (2 * resolving), growth = fromWidth ? perLap : 0, fwhm = Math.hypot(base, laps * growth);
+    return {total, lap, offset, flight, laps, through, base, perLap: growth, fwhm, resolving: flight / (2 * fwhm), fromWidth};
+  }
+  const mrResolvingAt = (inst, laps) => (inst.through + laps * inst.lap) / (2 * Math.hypot(inst.base, laps * inst.perLap)); // same bunch width, other lap numbers
+  function erfc(x) { // Numerical Recipes rational approximation, relative error < 1.2e-7
+    const z = Math.abs(x), t = 1 / (1 + z / 2), c = [-1.26551223, 1.00002368, 0.37409196, 0.09678418, -0.18628806, 0.27886807, -1.13520398, 1.48851587, -0.82215223, 0.17087277];
+    const y = t * Math.exp(-z * z + c.reduceRight((a, b) => a * t + b, 0)); return x >= 0 ? y : 2 - y;
+  }
+  const peakOverlap = separation => erfc(Math.abs(separation) * 2.354820045 / (2 * Math.SQRT2)); // shared area of two equal Gaussians, separation in FWHM
+  // One ion beside the ion of interest (m/q = mzRef). `criterion` is the separation asked for, in FWHM.
+  function mrIon(inst, mzRef, mz, criterion = 1) {
+    const s = Math.sqrt(mz / mzRef), d = Math.abs(s - 1), at = n => inst.offset + s * (inst.through + n * inst.lap);
+    // The exit mirror opens half a lap before the ion of interest leaves; every other ion leaves at its next passage.
+    const open = inst.total - inst.lap / 2, laps = Math.max(0, Math.ceil(((open - inst.offset) / s - inst.through) / inst.lap - 1e-9));
+    const tof = at(laps), dT = laps === inst.laps ? (s - 1) * inst.flight : tof - inst.total, resolving = inst.fromWidth ? (tof - inst.offset) / (2 * inst.fwhm) : inst.resolving;
+    const width = inst.fromWidth ? inst.fwhm : (tof - inst.offset) / (2 * resolving), separation = Math.abs(dT) / ((inst.fwhm + width) / 2);
+    // Shortest flight with both ions on the same lap: d (through + n lap) = criterion * hypot(w0, n growth)
+    const w0 = inst.fromWidth ? inst.base : inst.base * (1 + s) / 2, k = criterion, A = (d * inst.lap) ** 2 - (k * inst.perLap) ** 2, B = d * d * inst.through * inst.lap, c = (d * inst.through) ** 2 - (k * w0) ** 2;
+    let n = Infinity;
+    if (d > 0) { if (c >= 0) n = 0; else { const disc = B * B - A * c, x = A === 0 ? -c / (2 * B) : disc >= 0 ? (-B + Math.sqrt(disc)) / A : NaN; if (x >= 0) n = x; } }
+    const minLaps = Number.isFinite(n) ? Math.ceil(n - 1e-9) : Infinity;
+    const minTof = c >= 0 && d > 0 ? inst.offset + k * w0 / d : inst.offset + inst.through + n * inst.lap;
+    return {tof, dT, width, resolving, lap: inst.lap * s, offset: inst.offset, laps, lapDifference: (inst.flight / s - inst.through) / inst.lap - inst.laps,
+      separation, overlap: peakOverlap(separation), separated: separation >= criterion - 1e-9, minLaps, minTof};
+  }
+  // Penning trap, one rectangular quadrupole pulse: FWHM of the resonance = 0.8 / T, so R = nu T / 0.8.
+  const ptResolving = (nu, seconds) => nu * seconds / 0.8, ptTime = (nu, resolving) => 0.8 * resolving / nu;
+
+  return {erfc, mrInstrument, mrResolvingAt, mrIon, peakOverlap, ptResolving, ptTime, U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, targetIon, MOLECULES, moleculeSet, libraryIons, elementByText, parseNuclide, parseFormula, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, atomCounts, formulaKey, COMPOUNDS, COMPOUND_NAMES, compoundName, knownCompounds, balancedFormulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
     unitFor, value, formatNumber, formatValue, rampColor, textColor, originGradient, heatScale, cellStyle, legendCounts, search, trend, niceTicks,
     makeRng, createFindGame, createOriginGame, knownBy, timelineYears, compareRows, bondClass, LAYOUT, rowOffset, tableLayout, CSV_HEADER, csvRows, colourInfo, toCsv, scatter, neighbor, DATA_COLUMNS, dataRows, sortRows, subshells, orbitalFill, electronCount, countryLabel, countryText, countryCounts, CELL_EXTRAS, cellText, fitFont, CELL_TEXT, visualBox, cellLayout, legendItems, layoutChips, wrapText, csvComments};
 });
