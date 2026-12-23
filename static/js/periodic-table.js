@@ -2007,6 +2007,29 @@
     if (embed) { S.tab = embed.tab || 'contam'; if (embed.view) S.cont.view = embed.view; Object.assign(S.cont, embed.from || {}); }
     show();
     if (typeof ResizeObserver !== 'undefined') { let w = app.clientWidth; new ResizeObserver(() => { if (!S.cell && Math.abs(app.clientWidth - w) > 24 && ['table', 'origins'].includes(S.tab)) { w = app.clientWidth; show(); } }).observe(app); }
+    // ---- save and load (setup-store.js): only known fields of the right type are taken from a file ----
+    const count = v => Number.isInteger(v) && v >= 0 && v <= 12, text = (v, n = 200) => typeof v === 'string' && v.length <= n;
+    const FREE = {els: (k, v) => !!m.bySym[k] && count(v), ratios: (k, v) => k.length < 80 && Number.isFinite(v) && v >= 0, range: (k, v) => k.length < 12 && Array.isArray(v) && v.length === 2 && v.every(Number.isFinite)};
+    const LIMIT = {atoms: [1, 12], qmax: [1, 6], peaks: [1, 50], n: [1, 1e7], z: [1, 118], a: [1, 400], q: [1, 118], ppm: [0.001, 1e6], cell: [0, 200], imgScale: [1, 10], textScale: [0.5, 3]};
+    const plain = o => Object.fromEntries(Object.entries(o).filter(([k, v]) => !['result', 'shown', 'ranks', 'stop', 'redraw', 'playTimer', 'findTimer', 'snap', 'filter', 'find', 'note', 'og', 'lang', 'cont', 'bond', 'ions'].includes(k) && typeof v !== 'function' && !(v instanceof Node)).map(([k, v]) => [k, v && typeof v === 'object' && !Array.isArray(v) ? plain(v) : v]));
+    function take(own, from, top = {}) {
+      if (!from || typeof from !== 'object') return;
+      for (const k of Object.keys(plain(own))) {
+        if (!Object.hasOwn(from, k)) continue; const v = from[k], o = own[k];
+        if (FREE[k] && !Array.isArray(o)) { if (v && typeof v === 'object') own[k] = Object.fromEntries(Object.entries(v).slice(0, 200).filter(([x, y]) => FREE[k](x, y))); }
+        else if (Array.isArray(o)) { if (Array.isArray(v)) own[k] = v.filter(x => text(x, 80)).slice(0, 200); }
+        else if (o && typeof o === 'object') take(o, v);
+        else if (o === null || top[k] === null) { if (v === null || Number.isFinite(v)) own[k] = v; }
+        else if (typeof v === typeof o && (typeof v !== 'number' || (Number.isFinite(v) && (!LIMIT[k] || (v >= LIMIT[k][0] && v <= LIMIT[k][1])))) && (typeof v !== 'string' || text(v))) own[k] = v;
+      }
+    }
+    const EMPTY = {out: null}, whole = () => ({tab: S.tab, page: embed ? null : plain(S), cont: plain(S.cont), bond: {els: [...(S.bond.els || [])], mol: S.bond.mol || ''}, ions: plain(S.ions)});
+    const put = d => {
+      if (!embed) take(S, d.page); take(S.cont, d.cont, EMPTY); take(S.ions, d.ions);
+      if (d.bond && Array.isArray(d.bond.els)) S.bond.els = d.bond.els.filter(x => m.bySym[x]).slice(0, 6); if (d.bond && text(d.bond.mol, 60) && d.bond.mol) S.bond.mol = d.bond.mol;
+      S.cont.result = null; if (tabs[d.tab] && (!embed || S.tab === d.tab)) S.tab = d.tab; show();
+    };
+    root.zgSetup = {get: whole, set: d => { const old = JSON.parse(JSON.stringify(whole())); try { put(d); } catch (e) { put(old); throw e; } }};
     root.__pt = {open(tab, view) { S.tab = tab; if (view) S.cont.view = view; show(); }, state: S, model: m, tableCanvas, tableSvg, inlineSvg, download}; ready(root.__pt);
   }
   });

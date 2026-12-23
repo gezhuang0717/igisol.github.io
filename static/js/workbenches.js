@@ -246,6 +246,9 @@
         error.hidden = true;
       } catch (err) { error.hidden = false; error.textContent = err.message; }
     });
+    // Save and load (setup-store.js): the simulated scan follows from its seed, so only its presence is stored.
+    let wanted = null; root.zgSetup = { owns: "[data-no-fields]", get: () => ({ scan: !!acquisition, fit: !!fit, view }), set: d => { wanted = d; },
+      after: () => { const d = wanted; wanted = null; if (!d) return; const press = q => root.querySelector(q)?.click(); if (kind === "tof" && d.scan === true) { press('[data-wb="generate"]'); if (d.fit === true) press('[data-wb="fit"]'); } if (kind === "penning" && ["top", "side", "3D"].includes(d.view)) press(`[data-wb="view"][data-view="${d.view}"]`); } };
     for (let i = 0; i < ionRows; i++) syncStates(i, false, kind === "mr" && i === 1 ? 1 : 0);
     if (calEl) calEl.addEventListener("zg-cal-change", () => update());
     update();

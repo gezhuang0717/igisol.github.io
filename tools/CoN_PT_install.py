@@ -77,10 +77,10 @@ CHART_JS = (
     "chart-export.js", "nuclear-card-expansion.js", "nuclear-reference-evidence.js",
     "ame-display-precision.js", "chart-handbook.js", "nuclide-chart.js", "chart-workspace.js",
     "nuclear-3d-core.js", "nuclear-3d-render.js", "nuclear-studio-workspace.js", "nuclear-3d-ui.js",
-    "decimal-controls.js", "page-words.js",
+    "decimal-controls.js", "setup-store.js", "page-words.js",
 )
 PT_JS = ("periodic-table-core.js", "periodic-table.js")
-WORDS_VERSION = "?v=20261226"
+WORDS_VERSION = "?v=20261227"
 URL_DATA = {
     "data-child","data-lab","data-workspace-route","data-reference-index","data-aux",
     "data-mass-full","data-mass-rounded","data-discovery","data-catalogue","data-ame",
@@ -461,10 +461,10 @@ def make_page(sources, lang="en"):
         doc=docs[source];a=doc.scripts.get(name)
         if not a:
             if name=="glossary.js" or (name=="page-words.js" and lang=="en"):continue
-            if name=="page-words.js":
-                # Pages rendered before this file existed (JYU): address it beside the chart script.
+            if name in ("page-words.js","setup-store.js"):
+                # Pages rendered before these files existed (JYU): address them beside the chart script.
                 chart_js=attr_url(doc.scripts["nuclide-chart.js"]["src"],source).split("?")[0]
-                url=chart_js.rsplit("/",1)[0]+"/page-words.js";deps.add(shared_path(url))
+                url=chart_js.rsplit("/",1)[0]+"/"+name;deps.add(shared_path(url))
                 scripts.append(asset_tag("script",[("defer",None),("src",url+WORDS_VERSION)])+"</script>")
                 continue
             # Traps has its own existing precision/formatting implementation.

@@ -1,0 +1,2 @@
+{{- /* Save, load and share the setup of every tool. Once per page: the lab contains the chart. */ -}}
+{{- if not (.Page.Store.Get "zg-setup-store") }}{{ .Page.Store.Set "zg-setup-store" true }}<script defer src="{{ "js/setup-store.js" | relURL }}?v={{ readFile "static/js/setup-store.js" | sha256 }}"></script>{{ end -}}

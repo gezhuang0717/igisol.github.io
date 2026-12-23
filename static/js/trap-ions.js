@@ -74,7 +74,7 @@
   let measuring = null;
   function measure(kind, slot) {
     if (slot.childElementCount) return; const note = document.createElement("p"), box = document.createElement("div"); note.setAttribute("role", "status"); note.textContent = W[2]; slot.append(note);
-    measuring = measuring || script(me.dataset.measureCore).then(() => script(me.dataset.measure)).catch(e => { measuring = null; throw e; });
+    measuring = measuring || (window.ZGPeriodicTable ? Promise.resolve() : script(me.dataset.core)).then(() => script(me.dataset.measureCore)).then(() => script(me.dataset.measure)).catch(e => { measuring = null; throw e; });
     measuring.then(() => { note.remove(); slot.append(box); return window.ZGMeasureLab.mount(box, {kind, data: me.dataset.src.split("?")[0].replace(/[^/]*$/, "")}); }).catch(() => { if (note.isConnected) { note.textContent = W[3]; } });
   }
   for (const [id, [prefix, view, kind]] of Object.entries(TOOLS)) {

@@ -199,9 +199,64 @@
   // Longest safe steps: at every time the frequency known so far must leave one choice of the whole turns, with a margin of z standard deviations.
   function planTimes(sGuess, sigma, longest, z = 4) {
     const step = Math.sqrt((180 / (z * sigma)) ** 2 - 1); if (!(step > 1.05)) return null; const out = []; let t = 1000 * Math.sqrt((180 / z) ** 2 - sigma ** 2) / (360 * sGuess);
-    while (t < longest && out.length < 40) { out.push(t); t *= step; } out.push(longest); return {times: out, step};
+    while (t < longest && out.length < 40) { out.push(t); t *= step; } if (t < longest) return null; out.push(longest); return {times: out, step};
   }
 
-  const api = {U_KEV, ME_U, FWHM, random, gauss, poisson, median, robustWidth, inverse, ions, excessOf, cyclotron, simulateRatio, field, ratios, combine, polynomialRatio, analyseRatio, massFromRatio, flight, calibrateTof, massFromTime, lapMatches, mzFromShift, simulateDrift, driftCurve, applyDrift, groupScan, simulateBunches, storedIons, extrapolate, wrap, simulatePhases, phaseLadder, planTimes};
+  // ---- 6. a measured flight-time spectrum ----
+  // Text of a file: two columns (time, counts) or one column (time of every event). Header and comment lines are left out.
+  function readSpectrum(text) {
+    const lines = String(text).split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^[#%\/]/.test(l)), comma = lines.some(l => /\d,\d+\s*[;\t]/.test(l)) || (lines.length > 0 && lines.every(l => /^\s*"?[A-Za-z]|^-?\d+,\d+$/.test(l))), rows = [];
+    let bad = 0; for (const l of lines) { const v = (comma ? l.replace(/(\d),(\d)/g, '$1.$2') : l).split(/[,;\t ]+/).filter(Boolean).map(x => Number(x.replace(/^"|"$/g, ''))); if (Number.isFinite(v[0]) && (v.length < 2 || Number.isFinite(v[1]))) rows.push(v); else bad++; }
+    if (rows.length < 3) return null; const two = rows.filter(r => r.length > 1).length > rows.length / 2, used = two ? rows.filter(r => r.length > 1) : rows, x = used.map(r => r[0]);
+    if (!two) return {kind: 'events', x: x.sort((p, q) => p - q), n: null, total: x.length, bad, whole: true};
+    const pairs = used.map(r => [r[0], r[1]]).sort((p, q) => p[0] - q[0]); if (pairs.some(r => r[1] < 0)) return null;
+    return {kind: 'counts', x: pairs.map(r => r[0]), n: pairs.map(r => r[1]), total: sum(pairs, r => r[1]), bad, whole: pairs.every(r => Math.abs(r[1] - Math.round(r[1])) < 1e-9)};
+  }
+  const spacing = d => { const g = d.x.slice(1).map((v, i) => v - d.x[i]).filter(v => v > 0).sort((p, q) => p - q); return g.length ? g[Math.floor(g.length / 2)] : NaN; };
+  // Counts in equal bins. A bin of a file with counts is a whole number of its own bins, so no count is divided.
+  function binSpectrum(d, {lo, hi, bw}) {
+    if (d.kind === 'events') { const bins = Math.max(1, Math.ceil((hi - lo) / bw)), counts = Array(bins).fill(0); for (const v of d.x) { const i = Math.floor((v - lo) / bw); if (i >= 0 && i < bins) counts[i]++; } return {lo, bw, counts}; }
+    const one = spacing(d), k = Math.max(1, Math.round(bw / one)), first = d.x.findIndex(v => v >= lo - one / 2), x0 = d.x[Math.max(0, first)] - one / 2, bins = Math.max(1, Math.floor((hi - x0) / (k * one) + 1e-6)), counts = Array(bins).fill(0);
+    d.x.forEach((v, j) => { const i = Math.floor((v - x0) / (k * one)); if (i >= 0 && i < bins) counts[i] += d.n[j]; }); return {lo: x0, bw: k * one, counts};
+  }
+  // Tallest place and its width at half height: only a start for the fit.
+  function highest(d) {
+    const N = d.x.length; let mid, w;
+    if (d.kind === 'events') { const k = Math.max(3, Math.min(100, Math.ceil(N * 0.05))); let best = 0; for (let i = 0; i + k < N; i++) if (d.x[i + k] - d.x[i] < d.x[best + k] - d.x[best]) best = i; mid = (d.x[best] + d.x[best + k]) / 2; w = Math.max(d.x[best + k] - d.x[best], 1e-12); }
+    else { w = 3 * spacing(d); let top = -1; d.n.forEach((v, i) => { const m = v + (d.n[i - 1] || 0) + (d.n[i + 1] || 0); if (m > top) { top = m; mid = d.x[i]; } }); }
+    for (let pass = 0; pass < 3; pass++) {
+      const bw = w / 6, h = binSpectrum(d, {lo: mid - 12 * w, hi: mid + 12 * w, bw}), m = h.counts.map((_, i) => sum([-1, 0, 1], j => h.counts[i + j] || 0)); let c = m.reduce((a, v, i) => (v > m[a] ? i : a), 0), l = c, r = c; const half = m[c] / 2;
+      while (l > 0 && m[l - 1] > half) l--; while (r < m.length - 1 && m[r + 1] > half) r++; const wide = (r - l + 1) * h.bw; mid = h.lo + (l + r + 1) / 2 * h.bw; const next = Math.sqrt(Math.max((wide * 0.5) ** 2, wide ** 2 - (3 * h.bw) ** 2 / 2)); if (Math.abs(next / w - 1) < 0.1) { w = next; break; } w = next;
+    }
+    return {at: mid, width: w};
+  }
+  // Fit of all peaks (P = periodic-table-core.js). Range: typed, or everything, or 1200 bins around the tallest peak.
+  function fitSpectrum(P, d, {from = null, to = null, width = null, tail = 'auto', most = 12} = {}) {
+    const top = highest(d), w = width || top.width; need(w > 0 && Number.isFinite(w), 'width'); let lo = from ?? d.x[0] - w, hi = to ?? d.x.at(-1) + w; const bw = w / 6, wide = (hi - lo) / bw > 1200;
+    if (wide) { const mid = Math.min(hi - 600 * bw, Math.max(lo + 600 * bw, top.at)); lo = mid - 600 * bw; hi = mid + 600 * bw; } need(hi > lo, 'range');
+    const h = binSpectrum(d, {lo, hi, bw}), find = (k, n) => { const f = P.findPeaks({...h, width: w, freeWidth: true, background: true, tail: k, most: n}); return f && {...f, tail: k}; };
+    // The tail is chosen with few peaks: a wrong tail would otherwise be filled up with false ones.
+    let k = Number(tail) || 0; if (tail === 'auto') k = [0, 0.5, 1, 2].map(x => find(x, Math.min(most, 4))).filter(Boolean).reduce((a, f) => (a && f.bic > a.bic - 6 ? a : f), null)?.tail ?? 0;
+    let best = find(k, most); if (k && tail === 'auto') { const plain = find(0, most); if (plain && (!best || plain.bic < best.bic + 6)) best = plain; }
+    return best && {...best, ...h, part: wide, width: best.peaks[0].w};
+  }
+  // Ions near a mass-to-charge ratio, nearest first: at most `ppm` or three standard deviations away.
+  const nearIons = (list, mz, s, ppm) => list.map(ion => ({ion, ppm: (mz / ion.mz - 1) * 1e6, keV: (mz - ion.mz) * ion.q * U_KEV, sigma: Math.abs(mz - ion.mz) / Math.hypot(s, ion.smz)})).filter(x => Math.abs(x.ppm) <= Math.max(ppm, 3e6 * Math.hypot(s, x.ion.smz) / mz)).sort((x, y) => Math.abs(x.keV) - Math.abs(y.keV));
+  // Events of several peaks, times in µs, widths (FWHM) in ns.
+  function simulateEvents({peaks, fwhm, background = 0, from, to, tail = 0, seed = 1}) { const r = random(seed), out = []; for (const p of peaks) for (let i = poisson(p.n, r); i > 0; i--) out.push(p.t + fwhm / 1000 / FWHM * (gauss(r) + (tail > 0 ? -tail * Math.log(1 - r()) : 0))); for (let i = poisson(background, r); i > 0; i--) out.push(from + (to - from) * r()); return out.sort((x, y) => x - y); }
+
+  // ---- 7. guess the ion ----
+  // One ion of interest, one stranger and four answers that differ by at least `gap` widths at the resolving power R.
+  function question(I, {R, gap = 1.5, far = 25, seconds = 60, seed = 1}) {
+    const r = random(seed), pool = [...I.table.values()].filter(n => n.logT !== null && n.logT > Math.log10(seconds) && !n.extrapolated && n.unc < 20 && n.a >= 40 && n.a <= 230), all = I.all({seconds, qmax: 2, attach: ['1H', '16O', '16O-1H', '1H2-16O', '14N2']}).filter(i => !i.extrapolated && i.unc < 30);
+    for (let go = 0; go < 200; go++) {
+      const n = pool[Math.floor(r() * pool.length)], home = I.parse(n.a + n.sym, 1), w = home.mz / R, near = all.filter(i => i.name !== home.name && Math.abs(i.mz - home.mz) > gap * w && Math.abs(i.mz - home.mz) < far * w), out = [];
+      for (const i of near.map(i => [r(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1])) { if (out.every(o => Math.abs(o.mz - i.mz) > gap * w)) out.push(i); if (out.length === 4) break; }
+      if (out.length === 4) return {home, answers: out.slice().sort((a, b) => a.A - b.A || a.name.localeCompare(b.name)), truth: out[Math.floor(r() * 4)], width: w};
+    }
+    return null;
+  }
+
+  const api = {U_KEV, ME_U, FWHM, readSpectrum, binSpectrum, highest, fitSpectrum, nearIons, simulateEvents, question, random, gauss, poisson, median, robustWidth, inverse, ions, excessOf, cyclotron, simulateRatio, field, ratios, combine, polynomialRatio, analyseRatio, massFromRatio, flight, calibrateTof, massFromTime, lapMatches, mzFromShift, simulateDrift, driftCurve, applyDrift, groupScan, simulateBunches, storedIons, extrapolate, wrap, simulatePhases, phaseLadder, planTimes};
   if (typeof module === 'object' && module.exports) module.exports = api; else root.ZGMeasure = api;
 })(typeof window === 'object' ? window : globalThis);

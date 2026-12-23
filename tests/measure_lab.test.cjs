@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const M=require('../static/js/measure-lab-core.js'),read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),json=f=>JSON.parse(read('static/data/'+f));
+const M=require('../static/js/measure-lab-core.js'),P=require('../static/js/periodic-table-core.js'),read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),json=f=>JSON.parse(read('static/data/'+f));
 const I=M.ions(json('ame2026.json'),json('nubase2026.json'),json('ionization-energies.json')),cs=I.parse('133Cs'),sn=I.parse('132Sn');
 const near=(a,b,e,m)=>assert.ok(Math.abs(a-b)<=e,`${m||''} ${a} vs ${b} ± ${e}`);
 // Pulls of n repeated experiments: mean 0 and width 1 within five standard errors.
@@ -70,12 +70,30 @@ test('phase ladder: the planned times give the right turns, two far times do not
  let right=0,wrong=0;for(let s=1;s<=300;s++){const g=808500+20*M.gauss(M.random(s+900));if(Math.abs(M.phaseLadder(M.simulatePhases({f:808500,ms:plan.times,sigma:5,seed:s}),g,20)[0].f-808500)<.2)right++;if(Math.abs(M.phaseLadder(M.simulatePhases({f:808500,ms:[1,1000],sigma:5,seed:s}),g,20)[0].f-808500)>.2)wrong++;}
  assert.ok(right>=299,String(right));assert.ok(wrong>200,String(wrong));
  honest(400,s=>{const L=M.phaseLadder(M.simulatePhases({f:808500,ms:plan.times,sigma:5,seed:s}),808500+20*M.gauss(M.random(s+5e4)),20)[0];return (L.f-808500)/L.s;},'ladder');
- const L=M.phaseLadder(M.simulatePhases({f:808500.25,ms:[1000],sigma:5,seed:1}),808500,20);near(L.reduce((a,c)=>a+c.p,0),.1,.09);assert.equal(M.planTimes(20,60,1000),null);assert.equal(M.wrap(350),-10);
+ const L=M.phaseLadder(M.simulatePhases({f:808500.25,ms:[1000],sigma:5,seed:1}),808500,20);near(L.reduce((a,c)=>a+c.p,0),.1,.09);assert.equal(M.planTimes(20,60,1000),null);
+ for(let sg=.5;sg<45;sg+=.25){const q=M.planTimes(20,sg,1000);if(q)assert.ok(q.times.every((t,i)=>!i||t/q.times[i-1]<=q.step+1e-9),String(sg));}assert.equal(M.planTimes(20,30.5,1000),null);assert.equal(M.wrap(350),-10);
+});
+test('my spectrum: files with counts, with single times and with comments are read; bad ones give nothing',()=>{
+ const a=M.readSpectrum('time (us);counts\n# note\n1,0;2\n1,1;5\n1,2;1\n');assert.equal(a.kind,'counts');assert.deepEqual(a.x,[1,1.1,1.2]);assert.equal(a.total,8);assert.ok(a.whole);
+ const b=M.readSpectrum('10.5\n10.1\n10.3\n');assert.equal(b.kind,'events');assert.deepEqual(b.x,[10.1,10.3,10.5]);
+ assert.equal(M.readSpectrum('hello\nworld'),null);assert.equal(M.readSpectrum('1,2\n2,-3\n3,4'),null);assert.equal(M.readSpectrum('1 2.5\n2 3\n3 4').whole,false);
+ const h=M.binSpectrum(a,{lo:0.9,hi:1.5,bw:0.2});assert.equal(h.counts.reduce((x,y)=>x+y,0),8);
+});
+test('my spectrum: four fitted peaks return the masses with honest uncertainties, from events and from a histogram',()=>{
+ const inst={b:0.15,through:25,lap:17,laps:500},ions=['133Cs','133I','133Te','133Sb'].map(n=>I.parse(n,1)),T=ions.map(i=>M.flight(inst,i.mz));let sum=0,n=0;
+ for(let seed=1;seed<=16;seed++){const e=M.simulateEvents({peaks:T.map((t,i)=>({t,n:[3000,800,400,120][i]})),fwhm:T[0]/400,background:60,from:T[0]-0.12,to:T[3]+0.25,seed});let text=e.map(v=>v.toFixed(6)).join('\n');
+  if(seed%2){const h=M.binSpectrum({kind:'events',x:e},{lo:T[0]-0.12,hi:T[3]+0.25,bw:0.002});text='time,counts\n'+h.counts.map((c,i)=>`${(h.lo+(i+0.5)*h.bw).toFixed(6)},${c}`).join('\n');}
+  const f=M.fitSpectrum(P,M.readSpectrum(text),{tail:'0'});assert.equal(f.peaks.length,4);assert.ok(Math.abs(f.width*1000-T[0]/400)<1.5);const R=f.peaks[0],cal=M.calibrateTof([{mz:ions[0].mz,smz:ions[0].smz,t:R.x,s:R.ex}],{b0:0.15});
+  for(const k of [1,2,3]){const m=M.massFromTime(cal,ions[k],f.peaks[k].x,f.peaks[k].ex);sum+=((m.excess-ions[k].excess)/Math.hypot(m.parts.time,m.parts.references))**2;n++;assert.equal(M.nearIons(ions,m.mz,m.error/M.U_KEV,1)[0].ion.name,ions[k].name);}}
+ assert.ok(sum/n>0.5&&sum/n<1.7,'pull '+sum/n);
+});
+test('guess the ion: four answers that the instrument separates, one of them true',()=>{
+ for(const R of [2e5,1e6])for(let seed=1;seed<=12;seed++){const q=M.question(I,{R,gap:3,far:30,seed});assert.equal(q.answers.length,4);assert.ok(q.answers.includes(q.truth));assert.ok(q.answers.every((a,i)=>Math.abs(a.mz-q.home.mz)>3*q.width&&q.answers.every((b,j)=>i===j||Math.abs(a.mz-b.mz)>3*q.width)));}
 });
 test('all words exist in six languages and the sub-tab is connected on every page',()=>{
  const s=read('static/js/measure-lab.js'),T=new Function('return '+s.match(/const TEXT = (\{[\s\S]*?\n  \});/)[1])();const same=new Set(['ame','st','mq']);
  for(const [k,v] of Object.entries(T)){assert.equal(v.length,6,k);assert.ok(v.every(x=>typeof x==='string'&&x),k);if(!same.has(k))for(const i of [1,4])assert.match(v[i],/[\u3040-\u30ff\u4e00-\u9fff]/,k+' '+i);for(const n of v[0].match(/\{\w\}/g)||[])assert.ok(v.every(x=>x.includes(n)),k);}
- for(const m of s.matchAll(/\bt\('([a-z_0-9A-Z]+)'/g))assert.ok(T[m[1]],m[1]);
+ for(const m of s.matchAll(/\bt\('([a-z_0-9A-Z]+)'(?! \+)/g))assert.ok(T[m[1]],m[1]);
  for(const m of s.matchAll(/c\.(?:number|choose|word)\('(\w+)'(?:[^)]*?label: (?:time \? '(\w+)' : )?'(\w+)')?/g))assert.ok(T[m[3]||m[1]],m[0]);
  for(const f of ['games','lab']){const h=read(`layouts/_shortcodes/${f}.html`);for(const k of ['data-measure-core="{{ "js/measure-lab-core.js"','data-measure="{{ "js/measure-lab.js"'])assert.equal(h.split(k).length,2,f+k);}
  const w=new Function('return '+read('static/js/trap-ions.js').match(/const WORDS = (\{[\s\S]*?\});/)[1])();for(const v of Object.values(w))assert.equal(v.length,5);

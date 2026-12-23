@@ -114,4 +114,5 @@
 <script defer src="{{ "js/decimal-controls.js" | relURL }}?v={{ readFile "static/js/decimal-controls.js" | sha256 }}"></script>
 <script src="{{ "js/zg-export.js" | relURL }}?v={{ readFile "static/js/zg-export.js" | sha256 }}"></script>
 <script defer src="{{ "js/lab-calculators.js" | relURL }}?v={{ readFile "static/js/lab-calculators.js" | sha256 }}"></script>
+{{ partial "zg/setup-store.html" . }}
 {{ partial "zg/page-words.html" . }}

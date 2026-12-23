@@ -156,6 +156,10 @@
     pop.addEventListener('click',e=>{if(e.target!==pop)return;const r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)show(false);});
     document.addEventListener("click", e => { if (!pop.hidden && !el.contains(e.target)) show(false); });
     el.addEventListener("keydown", e => { if (e.key === "Escape" && !pop.hidden) { show(false); toggle.focus(); } });
+    // Save and load (setup-store.js): the calibrant rows can be added and removed, so they are stored as a list.
+    const FIELDS = ["c-ion", "c-q", "c-nc", "c-snc", "c-nm", "c-snm"], KEYS = ["ion", "q", "nc", "snc", "nm", "snm"];
+    el.zgSetup = { owns: "[data-trap-table]", get: () => ({ traps: Object.fromEntries(["1", "2"].map(k => [k, [...body(k).querySelectorAll("tr")].map(tr => Object.fromEntries(FIELDS.map((n, i) => [KEYS[i], tr.querySelector(`[name=${n}]`).value])))])) }),
+      set: d => { for (const k of ["1", "2"]) if (Array.isArray(d.traps?.[k])) { body(k).innerHTML = ""; d.traps[k].slice(0, 60).forEach(c => row(k, Object.fromEntries(KEYS.map((n, i) => [n, i ? (Number.isFinite(Number(c[n])) ? String(c[n]).slice(0, 30) : "") : String(c[n] ?? "").slice(0, 60)])))); } update(); } };
     el.zgCal = { get: active, double: () => (on() ? dt : null), resolve, state: () => ({ dt, error }), ready: loading, record };
     loading.then(update);
     window.addEventListener('zg-covariance', () => { if (catalog) update(); });
