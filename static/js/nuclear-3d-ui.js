@@ -2932,6 +2932,19 @@ if(reaction)new MutationObserver(()=>{
   b.onclick=()=>showSnLandscape(key);snButtons.push(b);snModes.append(b);
  }
  starters.append(snHint,snModes);starters.prepend(mk('strong',{text:WL('Ready-made ¹³²Sn examples:','现成示例（¹³²Sn）：','Valmiit ¹³²Sn-esimerkit:','Fertige ¹³²Sn-Beispiele:','¹³²Sn の例：','Exemples ¹³²Sn prêts :')}));starters.append(snHint);sourceGrid.before(starters,findBox);
+ // Paper plots: one click loads each in the Studio; the links open the figure page, 3D atlas and OES pages.
+ const paperBar=mk('div',{class:'nc-paper-links','data-paper-examples':''});
+ paperBar.append(mk('strong',{text:WL('Paper plots (click to load here):','论文图（点击即在此载入）：','Artikkelin kuvaajat:','Plots der Arbeit:','論文の図：','Tracés de l’article :')}));
+ ['Rᴼᴱˢ','Rᴼᴱˢ − LD9','2026 − 2020','Parity chains','σ correlations','K · N = 90','Kₙ','Āₙ','Cₙ'].forEach((name,index)=>{
+   const b=mk('button',{type:'button',class:'zg-btn','data-paper-view':String(index+1),text:(index+1)+' · '+name});
+   b.onclick=async()=>{if(loading||scientificBusy)return;b.disabled=true;try{await scientificCatalogue();scientificControl.value='paper_view_'+(index+1);await applyScientificExample();}finally{b.disabled=false;}};
+   paperBar.append(b);
+ });
+ const oesBase=new URL('../oes/',new URL(root.dataset.ame||'../data/x',document.baseURI));
+ for(const [file,label] of [['figures.html',WL('All paper figures (39) + CSV','全部论文图（39）+ CSV','Kaikki artikkelin kuvat + CSV','Alle Abbildungen + CSV','論文の全図 + CSV','Toutes les figures + CSV')],['atlas.html?fig=7',WL('Paper 3D plots','论文三维图','Artikkelin 3D-kuvat','3D-Plots der Arbeit','論文の 3D 図','Tracés 3D de l’article')],['index.html',WL('OES laboratory','OES 实验室','OES-laboratorio','OES-Labor','OES ラボ','Laboratoire OES')],['ld.html','LD5 / LD9']]){
+   const link=mk('a',{text:label+' ↗',target:'_blank',rel:'noopener'});const url=new URL(file,oesBase);url.searchParams.set('lang',lang);link.href=url.href;paperBar.append(link);
+ }
+ starters.append(paperBar);
  const actions=mk('div',{class:'ns-bar'}),issue=mk('p',{'role':'status','data-plot-reason':''});
  const removeGate=mk('button',{type:'button',class:'zg-btn','data-remove-gate':'',text:startText.clear});
  removeGate.onclick=()=>root.zgSetCoordinateGate(false,{});

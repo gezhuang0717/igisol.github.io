@@ -1,0 +1,123 @@
+﻿panel,title,kind,series,label,x,y,x_end,y_end
+1,(a) Uncertainty ratio,line,0,,1.0,0.0
+1,(a) Uncertainty ratio,line,0,,1.0,1.0
+1,(a) Uncertainty ratio,error bar,0,,0.1673827139134418,0.0,1.0001020740703337,0.0
+1,(a) Uncertainty ratio,error bar,0,,0.1962361384834257,1.0,1.000116052077333,1.0
+1,(a) Uncertainty ratio,error bar,0,,0.2084662345616681,2.0,1.0001136838586258,2.0
+1,(a) Uncertainty ratio,error bar,0,,0.3348797538341587,3.0,1.0000284571735063,3.0
+1,(a) Uncertainty ratio,error bar,0,,0.3348797538341587,4.0,1.0000284571735063,4.0
+1,(a) Uncertainty ratio,error bar,0,,0.3978240537432705,5.0,1.0000965692660433,5.0
+1,(a) Uncertainty ratio,error bar,0,,0.2956268619558753,6.0,1.002746826334991,6.0
+1,(a) Uncertainty ratio,error bar,0,,0.2900368056368514,7.0,1.0000670645673717,7.0
+1,(a) Uncertainty ratio,error bar,0,,0.3978499116773633,8.0,1.0002228225868817,8.0
+1,(a) Uncertainty ratio,error bar,0,,0.6664093136089376,9.0,1.045430206958855,9.0
+1,(a) Uncertainty ratio,error bar,0,,0.3258910007207347,10.0,1.093573766460841,10.0
+1,(a) Uncertainty ratio,error bar,0,,0.5369107650406859,11.0,1.212848828103958,11.0
+1,(a) Uncertainty ratio,error bar,0,,0.1401517184391506,12.0,1.0741821188197678,12.0
+1,(a) Uncertainty ratio,error bar,0,,0.6535521712234146,13.0,0.9998140412982356,13.0
+1,(a) Uncertainty ratio,error bar,0,,0.0858983082294326,14.0,1.000055704983,14.0
+1,(a) Uncertainty ratio,error bar,0,,0.3237592986249966,15.0,1.0000610816036746,15.0
+1,(a) Uncertainty ratio,point,1,Neutron / mixed,0.9936702402424538,0.0
+1,(a) Uncertainty ratio,point,1,Neutron / mixed,0.985978547561589,1.0
+1,(a) Uncertainty ratio,point,1,Neutron / mixed,0.9820632532283816,2.0
+1,(a) Uncertainty ratio,point,1,Neutron / mixed,0.992312737971674,3.0
+1,(a) Uncertainty ratio,point,1,Neutron / mixed,0.992312737971674,4.0
+1,(a) Uncertainty ratio,point,1,Neutron / mixed,0.9983357505799813,5.0
+1,(a) Uncertainty ratio,point,1,Neutron / mixed,0.9931162443725764,6.0
+1,(a) Uncertainty ratio,point,1,Neutron / mixed,0.9824291165167256,7.0
+1,(a) Uncertainty ratio,point,1,Neutron / mixed,0.9875624251990166,8.0
+1,(a) Uncertainty ratio,point,1,Neutron / mixed,0.972037004099227,9.0
+1,(a) Uncertainty ratio,point,1,Neutron / mixed,0.9779153104378276,10.0
+1,(a) Uncertainty ratio,point,1,Neutron / mixed,0.999193023467478,11.0
+1,(a) Uncertainty ratio,point,1,Neutron / mixed,0.9982630624396676,12.0
+1,(a) Uncertainty ratio,point,1,Neutron / mixed,0.9819188017298578,13.0
+1,(a) Uncertainty ratio,point,1,Neutron / mixed,0.9990559950603228,14.0
+1,(a) Uncertainty ratio,point,1,Neutron / mixed,0.9995171192415871,15.0
+1,(a) Uncertainty ratio,error bar,2,,0.5772155939653364,0.27,1.0001157715646196,0.27
+1,(a) Uncertainty ratio,error bar,2,,0.5811551326255211,1.27,1.0000673982402055,1.27
+1,(a) Uncertainty ratio,error bar,2,,0.602814974568123,2.27,1.0000675102503915,2.27
+1,(a) Uncertainty ratio,error bar,2,,0.7159231917304043,3.27,1.0000374339885698,3.27
+1,(a) Uncertainty ratio,error bar,2,,0.7159231917304043,4.27,1.0000374339885698,4.27
+1,(a) Uncertainty ratio,error bar,2,,0.6480875005297647,5.27,1.0001314628980182,5.27
+1,(a) Uncertainty ratio,error bar,2,,0.7283349434472386,6.27,1.0040395372986088,6.27
+1,(a) Uncertainty ratio,error bar,2,,0.7319264836410626,7.27,1.0000298281780284,7.27
+1,(a) Uncertainty ratio,error bar,2,,0.8282178514397611,8.27,1.000001964353225,8.27
+1,(a) Uncertainty ratio,error bar,2,,0.7077825256234747,9.27,1.0549725035928748,9.27
+1,(a) Uncertainty ratio,error bar,2,,0.3258910007207348,10.27,1.0935737664608411,10.27
+1,(a) Uncertainty ratio,error bar,2,,0.5340285394583035,11.27,1.0000784112831846,11.27
+1,(a) Uncertainty ratio,error bar,2,,0.6047435275172011,12.27,1.0000919738117822,12.27
+1,(a) Uncertainty ratio,point,3,Proton,0.9976828829968584,0.27
+1,(a) Uncertainty ratio,point,3,Proton,0.99351391695264,1.27
+1,(a) Uncertainty ratio,point,3,Proton,0.9912297614413428,2.27
+1,(a) Uncertainty ratio,point,3,Proton,0.9962664359748306,3.27
+1,(a) Uncertainty ratio,point,3,Proton,0.9962664359748306,4.27
+1,(a) Uncertainty ratio,point,3,Proton,0.9995240648686372,5.27
+1,(a) Uncertainty ratio,point,3,Proton,0.9939519299543996,6.27
+1,(a) Uncertainty ratio,point,3,Proton,0.9861019410460188,7.27
+1,(a) Uncertainty ratio,point,3,Proton,0.9738645764088568,8.27
+1,(a) Uncertainty ratio,point,3,Proton,0.960278062287818,9.27
+1,(a) Uncertainty ratio,point,3,Proton,0.9779153104378276,10.27
+1,(a) Uncertainty ratio,point,3,Proton,0.9993137504193405,11.27
+1,(a) Uncertainty ratio,point,3,Proton,0.999846012746004,12.27
+2,(b) All LD cases,line,0,,0.0,0.0
+2,(b) All LD cases,line,0,,0.0,1.0
+2,(b) All LD cases,point,0,,-13.950566338368786,0.0
+2,(b) All LD cases,point,0,,-15.15070703179644,1.0
+2,(b) All LD cases,point,0,,-15.728357476040545,2.0
+2,(b) All LD cases,point,0,,-1.6712038858621714,3.0
+2,(b) All LD cases,point,0,,-1.6712038858621714,4.0
+2,(b) All LD cases,point,0,,-10.734970645346309,5.0
+2,(b) All LD cases,point,0,,-5.66109759085025,6.0
+2,(b) All LD cases,point,0,,0.2961609274879873,7.0
+2,(b) All LD cases,point,0,,-1.1960246283700626,8.0
+2,(b) All LD cases,point,0,,11.773241670013036,9.0
+2,(b) All LD cases,point,0,,-13.457239117703356,10.0
+2,(b) All LD cases,point,0,,-37.92668028189472,11.0
+2,(b) All LD cases,point,0,,-16.25761015684456,12.0
+2,(b) All LD cases,point,0,,-1.0058168327397476,13.0
+2,(b) All LD cases,point,0,,-19.944020263619834,14.0
+2,(b) All LD cases,point,0,,-20.579389886238395,15.0
+2,(b) All LD cases,point,1,,-15.0085171866291,0.27
+2,(b) All LD cases,point,1,,-14.11619041011627,1.27
+2,(b) All LD cases,point,1,,-14.783728620578806,2.27
+2,(b) All LD cases,point,1,,-1.7870755126660587,3.27
+2,(b) All LD cases,point,1,,-1.7870755126660587,4.27
+2,(b) All LD cases,point,1,,-23.84762676841673,5.27
+2,(b) All LD cases,point,1,,-5.578475376587022,6.27
+2,(b) All LD cases,point,1,,-0.212745422879701,7.27
+2,(b) All LD cases,point,1,,-0.9078891127054067,8.27
+2,(b) All LD cases,point,1,,9.121263483089702,9.27
+2,(b) All LD cases,point,1,,-13.457239117703335,10.27
+2,(b) All LD cases,point,1,,-36.08072036572414,11.27
+2,(b) All LD cases,point,1,,-39.079143895702195,12.27
+3,(c) AMDC subset,line,0,,0.0,0.0
+3,(c) AMDC subset,line,0,,0.0,1.0
+3,(c) AMDC subset,point,0,,-4.865496841790717,0.0
+3,(c) AMDC subset,point,0,,-10.356017328856337,1.0
+3,(c) AMDC subset,point,0,,-10.716200918248052,2.0
+3,(c) AMDC subset,point,0,,1.6688205902334552,3.0
+3,(c) AMDC subset,point,0,,1.6688205902334552,4.0
+3,(c) AMDC subset,point,0,,-5.513354563470429,5.0
+3,(c) AMDC subset,point,0,,-5.29366082360373,6.0
+3,(c) AMDC subset,point,0,,0.09458460093845211,7.0
+3,(c) AMDC subset,point,0,,-0.44781467459277247,8.0
+3,(c) AMDC subset,point,0,,0.0006962671967425393,9.0
+3,(c) AMDC subset,point,0,,-6.543620251607296,10.0
+3,(c) AMDC subset,point,0,,-41.942787419449765,11.0
+3,(c) AMDC subset,point,0,,-5.376584289861053,12.0
+3,(c) AMDC subset,point,0,,3.5885770983370424,13.0
+3,(c) AMDC subset,point,0,,-9.466137970836087,14.0
+3,(c) AMDC subset,point,0,,-10.445822189808329,15.0
+3,(c) AMDC subset,point,1,,-17.598478144637355,0.27
+3,(c) AMDC subset,point,1,,-19.439737898191346,1.27
+3,(c) AMDC subset,point,1,,-15.73949329216987,2.27
+3,(c) AMDC subset,point,1,,-8.264195842004929,3.27
+3,(c) AMDC subset,point,1,,-8.264195842004929,4.27
+3,(c) AMDC subset,point,1,,-17.55485584339548,5.27
+3,(c) AMDC subset,point,1,,-22.256820018301482,6.27
+3,(c) AMDC subset,point,1,,-26.588891206737586,7.27
+3,(c) AMDC subset,point,1,,-12.78220006266464,8.27
+3,(c) AMDC subset,point,1,,-5.60789204808686,9.27
+3,(c) AMDC subset,point,1,,-6.543620251607263,10.27
+3,(c) AMDC subset,point,1,,-23.23133352241521,11.27
+3,(c) AMDC subset,point,1,,-29.448158971123874,12.27

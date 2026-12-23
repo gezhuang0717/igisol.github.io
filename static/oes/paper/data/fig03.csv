@@ -1,0 +1,97 @@
+﻿panel,title,kind,series,label,x,y,x_end,y_end
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,0,,8.0,0.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,0,,8.0,1.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,1,,0.0,8.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,1,,1.0,8.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,2,,20.0,0.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,2,,20.0,1.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,3,,0.0,20.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,3,,1.0,20.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,4,,28.0,0.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,4,,28.0,1.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,5,,0.0,28.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,5,,1.0,28.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,6,,50.0,0.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,6,,50.0,1.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,7,,0.0,50.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,7,,1.0,50.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,8,,82.0,0.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,8,,82.0,1.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,9,,0.0,82.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,9,,1.0,82.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,10,,126.0,0.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,10,,126.0,1.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,11,,0.0,126.0
+1,$R_n^{\rm OES}=\Delta^{(3)}_n(N)-\Delta^{(3)}_n(N-2)$,line,11,,1.0,126.0
+2,$K_n$: Shell-gap half-difference,line,0,,8.0,0.0
+2,$K_n$: Shell-gap half-difference,line,0,,8.0,1.0
+2,$K_n$: Shell-gap half-difference,line,1,,0.0,8.0
+2,$K_n$: Shell-gap half-difference,line,1,,1.0,8.0
+2,$K_n$: Shell-gap half-difference,line,2,,20.0,0.0
+2,$K_n$: Shell-gap half-difference,line,2,,20.0,1.0
+2,$K_n$: Shell-gap half-difference,line,3,,0.0,20.0
+2,$K_n$: Shell-gap half-difference,line,3,,1.0,20.0
+2,$K_n$: Shell-gap half-difference,line,4,,28.0,0.0
+2,$K_n$: Shell-gap half-difference,line,4,,28.0,1.0
+2,$K_n$: Shell-gap half-difference,line,5,,0.0,28.0
+2,$K_n$: Shell-gap half-difference,line,5,,1.0,28.0
+2,$K_n$: Shell-gap half-difference,line,6,,50.0,0.0
+2,$K_n$: Shell-gap half-difference,line,6,,50.0,1.0
+2,$K_n$: Shell-gap half-difference,line,7,,0.0,50.0
+2,$K_n$: Shell-gap half-difference,line,7,,1.0,50.0
+2,$K_n$: Shell-gap half-difference,line,8,,82.0,0.0
+2,$K_n$: Shell-gap half-difference,line,8,,82.0,1.0
+2,$K_n$: Shell-gap half-difference,line,9,,0.0,82.0
+2,$K_n$: Shell-gap half-difference,line,9,,1.0,82.0
+2,$K_n$: Shell-gap half-difference,line,10,,126.0,0.0
+2,$K_n$: Shell-gap half-difference,line,10,,126.0,1.0
+2,$K_n$: Shell-gap half-difference,line,11,,0.0,126.0
+2,$K_n$: Shell-gap half-difference,line,11,,1.0,126.0
+3,$\bar A_n$: OES increment,line,0,,8.0,0.0
+3,$\bar A_n$: OES increment,line,0,,8.0,1.0
+3,$\bar A_n$: OES increment,line,1,,0.0,8.0
+3,$\bar A_n$: OES increment,line,1,,1.0,8.0
+3,$\bar A_n$: OES increment,line,2,,20.0,0.0
+3,$\bar A_n$: OES increment,line,2,,20.0,1.0
+3,$\bar A_n$: OES increment,line,3,,0.0,20.0
+3,$\bar A_n$: OES increment,line,3,,1.0,20.0
+3,$\bar A_n$: OES increment,line,4,,28.0,0.0
+3,$\bar A_n$: OES increment,line,4,,28.0,1.0
+3,$\bar A_n$: OES increment,line,5,,0.0,28.0
+3,$\bar A_n$: OES increment,line,5,,1.0,28.0
+3,$\bar A_n$: OES increment,line,6,,50.0,0.0
+3,$\bar A_n$: OES increment,line,6,,50.0,1.0
+3,$\bar A_n$: OES increment,line,7,,0.0,50.0
+3,$\bar A_n$: OES increment,line,7,,1.0,50.0
+3,$\bar A_n$: OES increment,line,8,,82.0,0.0
+3,$\bar A_n$: OES increment,line,8,,82.0,1.0
+3,$\bar A_n$: OES increment,line,9,,0.0,82.0
+3,$\bar A_n$: OES increment,line,9,,1.0,82.0
+3,$\bar A_n$: OES increment,line,10,,126.0,0.0
+3,$\bar A_n$: OES increment,line,10,,126.0,1.0
+3,$\bar A_n$: OES increment,line,11,,0.0,126.0
+3,$\bar A_n$: OES increment,line,11,,1.0,126.0
+4,$C_n$: Change in OES contrast,line,0,,8.0,0.0
+4,$C_n$: Change in OES contrast,line,0,,8.0,1.0
+4,$C_n$: Change in OES contrast,line,1,,0.0,8.0
+4,$C_n$: Change in OES contrast,line,1,,1.0,8.0
+4,$C_n$: Change in OES contrast,line,2,,20.0,0.0
+4,$C_n$: Change in OES contrast,line,2,,20.0,1.0
+4,$C_n$: Change in OES contrast,line,3,,0.0,20.0
+4,$C_n$: Change in OES contrast,line,3,,1.0,20.0
+4,$C_n$: Change in OES contrast,line,4,,28.0,0.0
+4,$C_n$: Change in OES contrast,line,4,,28.0,1.0
+4,$C_n$: Change in OES contrast,line,5,,0.0,28.0
+4,$C_n$: Change in OES contrast,line,5,,1.0,28.0
+4,$C_n$: Change in OES contrast,line,6,,50.0,0.0
+4,$C_n$: Change in OES contrast,line,6,,50.0,1.0
+4,$C_n$: Change in OES contrast,line,7,,0.0,50.0
+4,$C_n$: Change in OES contrast,line,7,,1.0,50.0
+4,$C_n$: Change in OES contrast,line,8,,82.0,0.0
+4,$C_n$: Change in OES contrast,line,8,,82.0,1.0
+4,$C_n$: Change in OES contrast,line,9,,0.0,82.0
+4,$C_n$: Change in OES contrast,line,9,,1.0,82.0
+4,$C_n$: Change in OES contrast,line,10,,126.0,0.0
+4,$C_n$: Change in OES contrast,line,10,,126.0,1.0
+4,$C_n$: Change in OES contrast,line,11,,0.0,126.0
+4,$C_n$: Change in OES contrast,line,11,,1.0,126.0

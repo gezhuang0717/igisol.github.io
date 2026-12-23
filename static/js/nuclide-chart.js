@@ -2993,9 +2993,9 @@
   // Pages that are not built from the site templates (JYU) still get the permanent OES links.
   if(!document.querySelector('[data-oes-links]')){
     const row=document.createElement('p'),cnRow=precisionLanguage==='zh',title=document.createElement('strong');
-    row.className='zg-small';row.dataset.oesLinks='';row.style.cssText='display:flex;flex-wrap:wrap;gap:.3rem 1rem';
+    row.className='nc-paper-links';row.dataset.oesLinks='';
     title.textContent=cnRow?'奇偶差（OES）页面：':'Odd-even staggering (OES) pages:';row.append(title);
-    for(const [file,extra,en,zh] of [['','','Laboratory','实验室'],['figures.html','','Figures + CSV','图与 CSV 数据'],['atlas.html','&fig=7','3D examples','三维示例'],['ld.html','','LD5 / LD9 fits','LD5 / LD9 拟合']]){
+    for(const [file,extra,en,zh] of [['','','Laboratory','实验室'],['figures.html','','Paper figures (39) + CSV','论文图（39）+ CSV'],['atlas.html','&fig=7','Paper 3D plots','论文三维图'],['ld.html','','LD5 / LD9 fits','LD5 / LD9 拟合']]){
       const link=document.createElement('a');link.href=new URL(file+'?lang='+precisionLanguage+extra,oesLab.href).href;link.textContent=cnRow?zh:en;row.append(link);
     }
     root.prepend(row);
