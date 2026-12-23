@@ -1,8 +1,12 @@
 /* Periodic-table panel (Games page). Logic: periodic-table-core.js; data: data/periodic-table.json. Panel languages: en zh fi de ja fr. */
 (() => {
   'use strict';
-  const P = window.ZGPeriodicTable, root = document.querySelector('[data-periodic-table]');
-  if (!P || !root) return;
+  const P = window.ZGPeriodicTable;
+  if (!P) return;
+  // embed: only the Contaminants and Bonding tabs, inside another tool (topic-navigation.js puts them into the trap tools).
+  let panels = 0;
+  const start = (root, embed) => new Promise(ready => {
+  const listId = 'pt-el-list' + (embed ? '-' + ++panels : '');
   const LANGS = [['en', 'English'], ['zh', '中文'], ['fi', 'Suomi'], ['de', 'Deutsch'], ['ja', '日本語'], ['fr', 'Français']];
   const UI = {
     en: {tab_table: 'Table', tab_origins: 'Origins', tab_game: 'Find the element', tab_defs: 'Definitions', tab_iso: 'Isotopes', tab_trend: 'Trends', tab_trendz: 'Trends by Z', tab_sources: 'Sources',
@@ -534,6 +538,15 @@
     ja: ["装置の設定（結果はすぐに更新）", "飛行時間と幅から R を計算", "目的イオンの飛行時間 (µs)", "ピーク幅、半値全幅 (µs)", "1 周の時間 (µs)", "周回数", "時間オフセット t₀ (µs)", "1 周ごとの追加の広がり (ps)", "分離とみなす間隔", "周回以外の飛行時間：{t} µs", "ペニングトラップ", "ペニングトラップの分解能", "磁場と励起時間から R を計算", "設定を戻す", "{k} 個中 {n} 個を分離", "最も分離しにくいイオン", "飛行時間のピーク (MR-TOF)", "ズーム", "描いたすべてのピーク", "模擬カウント", "主ピークのカウント数", "主ピークに対する各汚染イオンの比", "合計曲線", "再サンプリング", "ビンごとのカウント", "飛行時間 − 目的イオン", "周回数を増やす効果", "分解能", "時間差と幅", "対数目盛", "必要", "比較するイオン", "最少の周回数にする", "周回数を増やしても不可", "飛行時間 (µs)", "基準との ΔT (µs)", "間隔（半値全幅）", "重なり (%)", "幅 (µs)", "1 周の時間 (µs)", "周回数の差", "分離に必要な最短飛行時間 (µs)", "分離に必要な最少周回数", "最短励起時間 (ms)", "基準", "MR-TOF の列", "ペニングの列", "組成の列", "質量から見た候補であり、同定されたピークではありません。", "時間：t = t₀ +（周回以外の飛行時間）+ 周回数 × 1 周の時間。t₀ 以外はすべて √(m/q) に比例します。分解能：R = (t − t₀) / (2 × 半値全幅)。チェックなしでは幅を R から求め、チェックありでは入力した幅から R を求めます。最少周回数と最短飛行時間は、イオン束が現在の幅（1 周ごとの追加の広がりを加えたもの）を保ち、両方のイオンが同じ周回にあると仮定します。出口ミラーは目的イオンが出る半周前に開くため、m/q が大きく異なるイオンは別の周回で出て、目的のピークに重なることがあります。これは「周回数」の列でわかります。重なりは同じガウス型ピーク 2 本の共有面積で、半値全幅 1 つ分の間隔では 24 % です。", "模擬ピーク（高さは仮定。実際の収量は異なります）", "電気陰性度の差の目盛", "フラグメントの m/z 位置（高さに意味はありません）"],
     fr: ["Réglages de l’instrument (résultats immédiats)", "Calculer R à partir du temps de vol et de la largeur", "Temps de vol de l’ion étudié (µs)", "Largeur du pic à mi-hauteur (µs)", "Durée d’un tour (µs)", "Tours", "Décalage temporel t₀ (µs)", "Élargissement par tour (ps)", "Séparé à partir de", "Vol avant et après les tours : {t} µs", "Piège de Penning", "Pouvoir de résolution du piège de Penning", "Calculer R à partir du champ et de la durée d’excitation", "Réinitialiser", "{n} sur {k} séparés", "Ion le plus difficile à séparer", "Pics en temps de vol (MR-TOF)", "Zoom", "tous les pics tracés", "Comptage simulé", "Coups dans le pic principal", "Chaque contaminant par rapport au pic principal", "Courbe somme", "Nouveau tirage", "Coups par canal", "Temps de vol − ion étudié", "Effet de tours supplémentaires", "Pouvoir de résolution", "Écart de temps et largeur", "Échelle logarithmique", "nécessaire", "Comparer avec", "Prendre le minimum de tours", "à aucun nombre de tours", "Temps de vol (µs)", "ΔT à la réf. (µs)", "Écart (largeurs)", "Recouvrement (%)", "Largeur (µs)", "Un tour (µs)", "Différence de tours", "Temps de vol minimal pour séparer (µs)", "Tours minimaux pour séparer", "Excitation minimale (ms)", "réf.", "Colonnes MR-TOF", "Colonnes Penning", "Colonnes de composition", "Ce sont des candidats d’après la masse, pas des pics identifiés.", "Temps : t = t₀ + (vol avant et après les tours) + tours × durée d’un tour ; tout sauf t₀ varie comme √(m/q). Pouvoir de résolution : R = (t − t₀) / (2 × largeur à mi-hauteur). Case décochée, la largeur découle de R ; case cochée, R découle de la largeur saisie. Le nombre minimal de tours et le temps de vol minimal supposent que le paquet d’ions garde sa largeur actuelle (plus l’élargissement par tour) et que les deux ions sont au même tour. Le miroir de sortie s’ouvre un demi-tour avant la sortie de l’ion étudié : les ions de m/q nettement différent sortent donc à un autre tour et peuvent tomber sur son pic ; la colonne Tours le montre. Le recouvrement est l’aire commune de deux pics gaussiens égaux : 24 % à une largeur à mi-hauteur de distance.", "Pics simulés (hauteurs supposées ; les rendements réels diffèrent)", "Différence d’électronégativité sur une échelle", "Position des fragments en m/z (la hauteur n’a pas de sens)"]};
   for (const l of Object.keys(MRT_UI)) MRT_KEYS.forEach((k, i) => { CONT_UI[l][k] = MRT_UI[l][i]; });
+  // Trap simulations (TOF-ICR, PI-ICR, playback) of the Contaminants tab.
+  const SIM_KEYS = "s_play s_stop s_progress s_icr s_pi s_axis_icr s_mean s_ionspp s_pr s_ps s_sketch s_phase s_ptpi s_send s_pnote s_exctime s_simnote".split(' '), SIM_UI = {
+    en: ["Play", "Stop", "Progress", "TOF-ICR resonance", "PI-ICR phase spots", "Excitation frequency − ν(ion of interest)", "Mean time of flight (µs)", "Ions per point", "Spot radius on the detector (mm)", "Spot width σ (mm)", "sketch, distances enlarged", "Phase difference (°)", "Shortest PI-ICR time (ms)", "Open these ions in the simulation", "Angle = 360° × Δν × time. Angles repeat after each full turn, so a distant ion can land on the same spot. The small mass dependence of the magnetron frequency is neglected.", "Excitation / phase time", "The points are simulated. Dashed: ion of interest alone; solid: all drawn ions together."],
+    zh: ["播放", "停止", "进度", "TOF-ICR 共振", "PI-ICR 相位斑点", "激发频率 − ν（目标离子）", "平均飞行时间 (µs)", "每点离子数", "探测器上的斑点半径 (mm)", "斑点宽度 σ (mm)", "示意图，间距已放大", "相位差 (°)", "PI-ICR 最短时间 (ms)", "在模拟中打开这些离子", "角度 = 360° × Δν × 时间。每转一整圈角度重复，因此质量相差较远的离子也可能落在同一位置。忽略了磁控频率对质量的微弱依赖。", "激发 / 相位积累时间", "数据点为模拟结果。虚线：仅目标离子；实线：所绘全部离子。"],
+    fi: ["Toista", "Pysäytä", "Edistyminen", "TOF-ICR-resonanssi", "PI-ICR-vaihepisteet", "Viritystaajuus − ν(tutkittava ioni)", "Keskimääräinen lentoaika (µs)", "Ioneja pistettä kohti", "Täplän säde ilmaisimella (mm)", "Täplän leveys σ (mm)", "luonnos, etäisyydet suurennettu", "Vaihe-ero (°)", "Lyhin PI-ICR-aika (ms)", "Avaa nämä ionit simulaatiossa", "Kulma = 360° × Δν × aika. Kulmat toistuvat joka kierroksella, joten massaltaan kaukainen ioni voi osua samaan kohtaan. Magnetronitaajuuden pieni massariippuvuus on jätetty pois.", "Heräte- tai vaiheaika", "Pisteet ovat simuloituja. Katkoviiva: vain tutkittava ioni; yhtenäinen: kaikki piirretyt ionit yhdessä."],
+    de: ["Abspielen", "Stopp", "Fortschritt", "TOF-ICR-Resonanz", "PI-ICR-Phasenbild", "Anregungsfrequenz − ν(gesuchtes Ion)", "Mittlere Flugzeit (µs)", "Ionen pro Punkt", "Radius auf dem Detektor (mm)", "Fleckbreite σ (mm)", "Skizze, Abstände vergrößert", "Phasendifferenz (°)", "Kürzeste PI-ICR-Zeit (ms)", "Diese Ionen in der Simulation öffnen", "Winkel = 360° × Δν × Zeit. Winkel wiederholen sich nach jeder vollen Drehung, daher kann ein weit entferntes Ion auf derselben Stelle landen. Die kleine Massenabhängigkeit der Magnetronfrequenz ist vernachlässigt.", "Anregungs- / Phasenzeit", "Die Punkte sind simuliert. Gestrichelt: nur das gesuchte Ion; durchgezogen: alle gezeichneten Ionen zusammen."],
+    ja: ["再生", "停止", "進み具合", "TOF-ICR 共鳴", "PI-ICR の位相スポット", "励起周波数 − ν（目的イオン）", "平均飛行時間 (µs)", "1 点あたりのイオン数", "検出器上のスポット半径 (mm)", "スポット幅 σ (mm)", "概略図、間隔は拡大表示", "位相差 (°)", "PI-ICR の最短時間 (ms)", "このイオンをシミュレーションで開く", "角度 = 360° × Δν × 時間。1 回転ごとに角度は繰り返すため、質量が離れたイオンも同じ位置に来ることがあります。マグネトロン周波数のわずかな質量依存性は無視しています。", "励起・位相蓄積時間", "点は模擬データです。破線は目的イオンのみ、実線は描いたすべてのイオンの合計です。"],
+    fr: ["Lire", "Arrêter", "Progression", "Résonance TOF-ICR", "Taches de phase PI-ICR", "Fréquence d’excitation − ν(ion étudié)", "Temps de vol moyen (µs)", "Ions par point", "Rayon de la tache sur le détecteur (mm)", "Largeur σ de la tache (mm)", "schéma, distances agrandies", "Différence de phase (°)", "Temps PI-ICR minimal (ms)", "Ouvrir ces ions dans la simulation", "Angle = 360° × Δν × temps. Les angles se répètent à chaque tour : un ion de masse éloignée peut donc tomber au même endroit. La faible dépendance en masse de la fréquence magnétron est négligée.", "Durée d’excitation / de phase", "Les points sont simulés. Tirets : ion étudié seul ; trait plein : tous les ions tracés ensemble."]};
+  for (const l of Object.keys(SIM_UI)) SIM_KEYS.forEach((k, i) => { CONT_UI[l][k] = SIM_UI[l][i]; });
   for (const l of Object.keys(CONT_UI)) Object.assign(UI[l], CONT_UI[l]);
   for (const l of Object.keys(BOND_UI)) BOND_KEYS.forEach((k, i) => { UI[l][k] = BOND_UI[l][i]; });
   const ATOM_COLOUR = {H: '#f4f6f8', C: '#454b54', N: '#2b59c3', O: '#d63a32', F: '#3fa34d', Cl: '#1f7a5c', Br: '#8b3a2a', I: '#6a2c91', S: '#d9b310', P: '#e07b1f', Si: '#b98d52', B: '#d98880'};
@@ -638,6 +651,7 @@
     .pt-root .pt-contam .pt-field input[type=text]{min-height:36px;font-size:16px;max-width:100%;box-sizing:border-box;padding:0 .5rem;border:1px solid var(--zg-line,#c9ced8);border-radius:.4rem;background:transparent;color:inherit}.pt-root .pt-contam .pt-nucleus{width:18rem}.pt-root .pt-contam .pt-target{margin-bottom:.5rem}.pt-root .pt-contam .pt-live{margin:.4rem 0 0;overflow-wrap:anywhere}
     .pt-root .pt-run{margin:.4rem 0;min-height:44px}.pt-root .pt-ok{color:#1b7f3b;white-space:nowrap}.pt-root .pt-bad{color:#c0392b;white-space:nowrap}
     .pt-root .pt-contam .pt-data-scroll{overflow:auto;max-height:30rem}.pt-root .pt-contam table td,.pt-root .pt-contam table th{white-space:nowrap;padding-inline:.4rem}
+    .pt-root .pt-player{align-items:center;flex-wrap:wrap}.pt-root .pt-player .pt-slide{flex:1 1 12rem;width:auto}.pt-root .pt-moment{flex:1 1 15rem;font-variant-numeric:tabular-nums}
     .pt-root .pt-gears{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:.8rem}.pt-root .pt-gearbox{border:1px solid var(--zg-line,#cbd5e1);border-top:5px solid var(--el);border-radius:.8rem;padding:.5rem .8rem;min-width:0}.pt-root .pt-gearbox h4{margin:.1rem 0 .4rem}
     .pt-root .pt-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8rem),1fr));gap:.5rem .7rem;align-items:end;margin:.4rem 0}.pt-root .pt-contam .pt-fields .pt-field{display:flex;flex-direction:column;justify-content:flex-end;gap:.2rem}.pt-root .pt-contam .pt-fields .pt-field input{width:100%;box-sizing:border-box}
     .pt-root input.pt-derived{background:var(--zg-soft,#f1f5f9);border-style:dashed;opacity:.85}.pt-root .pt-slide{width:100%;min-height:32px;accent-color:#7d3c98}
@@ -920,7 +934,7 @@
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text);
     }
     const scaleSelect = after => select(t('image_scale'), S.imgScale, [1, 2, 3, 4, 6, 8].map(x => [x, x + '×']), v => { S.imgScale = Number(v); if (after) after(); });
-    const chartButtons = (svg, stem) => [scaleSelect(), svg.getAttribute('data-key') ? check(t('ex_key'), S.exKey, v => { S.exKey = v; }) : null, dlBtn('PNG', 'PNG', () => svgPng(svg, S.imgScale, `${stem}-${stamp()}.png`)), window.zgExport?.pdf ? dlBtn('PDF', 'PDF', () => svgPng(svg,S.imgScale,stem,true)) : null, dlBtn('SVG', 'SVG', () => download(new Blob([inlineSvg(svg, S.exKey).text], {type: 'image/svg+xml'}), `${stem}-${stamp()}.svg`))];
+    const chartButtons = (chart, stem) => { const now = typeof chart === 'function' ? chart : () => chart, svg = now(); return [scaleSelect(), svg.getAttribute('data-key') ? check(t('ex_key'), S.exKey, v => { S.exKey = v; }) : null, dlBtn('PNG', 'PNG', () => svgPng(now(), S.imgScale, `${stem}-${stamp()}.png`)), window.zgExport?.pdf ? dlBtn('PDF', 'PDF', () => svgPng(now(),S.imgScale,stem,true)) : null, dlBtn('SVG', 'SVG', () => download(new Blob([inlineSvg(now(), S.exKey).text], {type: 'image/svg+xml'}), `${stem}-${stamp()}.svg`))]; };
     const csvDownload = (rows, stem, comments = []) => download(new Blob(['﻿' + P.toCsv(rows, comments)], {type: 'text/csv;charset=utf-8'}), `${stem}-${stamp()}.csv`);
     // Description lines for the colour columns of the CSV: scheme, its explanation and the colour of every class.
     function colourNotes(snap) {
@@ -1416,7 +1430,7 @@
           uniq.length > 1 ? [h('h3', {}, (uniq.length > 2 ? t('b_pred') : t('bond_formulas')) + (made.length ? ` (${made.length > 60 ? '60 / ' : ''}${made.length})` : '')), made.length ? fold(rows, 8) : h('p', {class: 'zg-muted'}, uniq.length > 2 ? t('b_pred_none') : t('bond_none'))] : null,
           h('p', {class: 'pt-links'}, h('strong', {}, `${t('b_lookup')} ${chem}: `), link('Materials Project', 'https://next-gen.materialsproject.org/materials?chemsys=' + encodeURIComponent(chem)), link('NIST WebBook', 'https://webbook.nist.gov/chemistry/form-ser/'), link('PubChem', 'https://pubchem.ncbi.nlm.nih.gov/'), link('Crystallography Open Database', 'https://www.crystallography.net/cod/search.html')),
           h('details', {class: 'pt-fold', open: B.help || null, ontoggle: ev => { B.help = ev.target.open; }}, h('summary', {}, '🔎 ' + t('b_problem')), h('ol', {}, UI[S.lang].b_steps.map(x => h('li', {}, x))),
-            h('button', {type: 'button', class: 'zg-btn', 'data-bond-contam': '', onclick: () => { S.cont.els = Object.fromEntries(uniq.map(x => [x, 3])); S.cont.atoms = Math.max(4, uniq.length); S.cont.result = null; S.tab = 'contam'; show(); }}, t('b_go') + ' (' + uniq.join(', ') + ')')),
+            h('button', {type: 'button', class: 'zg-btn', 'data-bond-contam': '', onclick: () => { S.cont.els = Object.fromEntries(uniq.map(x => [x, 3])); S.cont.atoms = Math.max(4, uniq.length); S.cont.result = null; if (embed) root.dispatchEvent(new CustomEvent('zg-pt-tab', {bubbles: true, detail: 'contam'})); else { S.tab = 'contam'; show(); } }}, t('b_go') + ' (' + uniq.join(', ') + ')')),
           h('details', {class: 'pt-fold'}, h('summary', {}, '💡 ' + t('bond_props')), h('div', {class: 'pt-data-scroll'}, h('table', {class: 'pt-table'}, h('thead', {}, h('tr', {}, h('th', {}, ''), uniq.map(x => h('th', {}, x)))),
             h('tbody', {}, P.NUMERIC.map(key => h('tr', {}, h('td', {}, P.label(m, S.lang, key)), uniq.map(x => h('td', {}, P.formatValue(m, m.bySym[x], key, S.lang, S.unit))))))))),
           h('details', {class: 'pt-fold'}, h('summary', {}, '📚 ' + t('b_refs')), h('ul', {class: 'zg-small'}, BOND_REFS.map(([text, url]) => h('li', {}, link(text, url))))),
@@ -1440,7 +1454,7 @@
       c_p_nc: [{N: 3, C: 4}, 5], c_p_s: [{S: 2, O: 3, H: 1}, 4], c_p_hc: [{H: 8, C: 4}, 8], c_p_fc: [{C: 2, F: 6}, 8],
       c_p_buf: [{He: 2, Ne: 1, Ar: 1}, 4], c_p_ng: [{Ar: 2, Kr: 2, Xe: 1}, 2], c_p_cc: [{C: 10}, 10], c_p_al: [{Na: 1, K: 1, Rb: 1, Cs: 1}, 2]};
     const CONT_SET = {rmr: 100000, mrCalc: false, tof: 10000, width: 0.01, lap: 20, t0: 0, grow: 0, sep: 1, rpt: 1000000, ptCalc: false, b: 7, t: 100}; // instrument settings and their defaults
-    S.cont = {z: 55, a: 133, q: 1, exc: 0, els: {...PRESETS.c_p_gas[0]}, atoms: 4, typed: false, text: '', state: '', attach: '', combine: false, minor: false, core: 'natural', qmax: 2, ppm: 1000, ...CONT_SET, view: 'tof', zoom: 0, counts: true, n: 400, ratio: 1, sum: true, seed: 1, curve: 'R', log: false, pick: '', cols: {mr: true, pt: true, info: true}, lib: true, all: false, lines: true, shapes: true, peaks: 15, result: null};
+    S.cont = {z: 55, a: 133, q: 1, exc: 0, els: {...PRESETS.c_p_gas[0]}, atoms: 4, typed: false, text: '', state: '', attach: '', combine: false, minor: false, core: 'natural', qmax: 2, ppm: 1000, ...CONT_SET, view: 'tof', zoom: 0, counts: true, n: 400, ratio: 1, sum: true, seed: 1, curve: 'R', log: false, pr: 10, ps: 0.6, f: 1, pick: '', cols: {mr: true, pt: true, info: true}, lib: true, all: false, lines: true, shapes: true, peaks: 15, result: null};
     const SOURCES = [
       ['AME2026 (I): input data and adjustment, Chinese Phys. C 50, 120002 (2026)', 'https://doi.org/10.1088/1674-1137/aebcec'],
       ['AME2026 (II): tables and references, Chinese Phys. C 50, 120003 (2026)', 'https://doi.org/10.1088/1674-1137/aebceb'],
@@ -1463,10 +1477,69 @@
       let k = 0; for (let p = random(), limit = Math.exp(-mean); p > limit; k++) p *= random(); return k;
     }
     // Gaussian peaks around the ion of interest. ax: {at(c) position, fwhm(c) width, main width of the reference, title, unit}
-    function peakPlot(res, C, ax) {
-      const half = C.zoom ? C.zoom * ax.main : Infinity;
-      const near = res.list.filter(c => Math.abs(ax.at(c)) <= half).sort((p, q) => Math.abs(ax.at(p)) - Math.abs(ax.at(q))).slice(0, C.peaks);
-      const at = [0, ...near.map(ax.at)], lo = C.zoom ? -half : Math.min(...at) - 1.5 * ax.main, hi = C.zoom ? half : Math.max(...at) + 1.5 * ax.main;
+    // TOF-ICR resonance: mean time of flight of the detected ions against the excitation frequency (one rectangular pulse of length T).
+    function icrPlot(C, ax) {
+      const {near, lo, hi, T, unit, f} = ax, W = 900, H = 420, L = 62, R = 14, top = 140, B = 44, base = H - B, X = v => L + (v - lo) / (hi - lo) * (W - L - R);
+      const ions = [{x: 0, n: 1}, ...near.map(c => ({x: ax.at(c), n: C.ratio}))], sum = ions.reduce((a, p) => a + p.n, 0), one = d => P.icrMean(P.icrConversion(d, T));
+      const mix = v => ions.reduce((a, p) => a + p.n * one(v - p.x), 0) / sum, w = 1 / T, inside = v => v >= lo && v <= hi;
+      const grid = [...new Set([...Array.from({length: 401}, (_, i) => lo + (hi - lo) * i / 400), ...ions.flatMap(p => Array.from({length: 97}, (_, i) => p.x + (i - 48) / 16 * w))].filter(inside))].sort((a, b) => a - b);
+      const low = Math.min(...grid.map(one).concat(grid.map(mix))), kids = [h('svg:rect', {x: 0, y: 0, width: W, height: H, fill: 'var(--zg-card,#fff)'})], span = [Math.floor((low - 8) / 10) * 10, 280];
+      const Yv = v => base - (v - span[0]) / (span[1] - span[0]) * (base - top), curve = fn => grid.map((x, i) => (i ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Yv(fn(x)).toFixed(1)).join('');
+      for (const v of niceTicksLin(lo, hi).filter(inside)) kids.push(h('svg:line', {x1: X(v), x2: X(v), y1: base, y2: base + 4, stroke: 'currentColor'}), h('svg:text', {x: X(v), y: base + 17, 'text-anchor': 'middle', 'font-size': 12, fill: 'currentColor'}, fmtNum(Math.abs(v) < (hi - lo) * 1e-9 ? 0 : v, 4)));
+      for (const v of niceTicksLin(span[0], span[1]).filter(v => v >= span[0] && v <= span[1])) kids.push(h('svg:line', {x1: L, x2: W - R, y1: Yv(v), y2: Yv(v), stroke: 'currentColor', opacity: 0.12}), h('svg:text', {x: L - 6, y: Yv(v) + 4, 'text-anchor': 'end', 'font-size': 12, fill: 'currentColor'}, fmtNum(v, 4)));
+      kids.push(...peakTags(C, near, c => X(ax.at(c)), X(0), top, base, c => `${ionText(c)}  ${signedNum(ax.at(c), 4)} ${unit}`));
+      if (C.shapes) kids.push(h('svg:path', {d: curve(one), fill: 'none', stroke: '#2457a5', 'stroke-width': 1.6, 'stroke-dasharray': '6 4', class: 'pt-icr-one'}));
+      if (C.sum) kids.push(h('svg:path', {d: curve(mix), fill: 'none', stroke: 'currentColor', 'stroke-width': 2, class: 'pt-sum'}));
+      if (C.counts) { // means of C.n detected ions per frequency step, with their standard errors
+        const random = rngOf(C.seed * 7919), gauss = () => Math.sqrt(-2 * Math.log(random() || 1e-12)) * Math.cos(2 * Math.PI * random());
+        for (let i = 0; i <= 80; i++) { const x = lo + (hi - lo) * (i + 0.5) / 81, mean = mix(x), sq = ions.reduce((a, p) => a + p.n * P.icrSquare(P.icrConversion(x - p.x, T)), 0) / sum, se = Math.sqrt(Math.max(0, sq - mean * mean) / C.n), y = mean + se * gauss();
+          kids.push(h('svg:path', {d: `M${X(x).toFixed(1)} ${Yv(y - se).toFixed(1)}V${Yv(y + se).toFixed(1)}`, stroke: '#7d3c98', 'stroke-width': 1.2}), h('svg:circle', {cx: X(x).toFixed(1), cy: Yv(y).toFixed(1), r: 2.6, fill: '#7d3c98', class: 'pt-icr-point'})); }
+      }
+      kids.push(h('svg:line', {x1: L, x2: W - R, y1: base, y2: base, stroke: 'currentColor'}), h('svg:text', {x: (L + W - R) / 2, y: H - 7, 'text-anchor': 'middle', 'font-size': 13, fill: 'currentColor'}, `${t('s_axis_icr')} (${unit})`),
+        h('svg:text', {x: 14, y: (top + base) / 2, transform: `rotate(-90 14 ${(top + base) / 2})`, 'text-anchor': 'middle', 'font-size': 12, fill: 'currentColor'}, t('s_mean')));
+      return h('svg:svg', {viewBox: `0 0 ${W} ${H}`, class: 'pt-ion-svg pt-icr', role: 'img', 'aria-label': t('s_icr'), xmlns: NSURI}, ...kids);
+    }
+    // PI-ICR: spots on the position-sensitive detector. The ion of interest points up; the others are turned by 360° × Δν × time.
+    function phasePlot(C, ax) {
+      const {near, T} = ax, W = 900, H = 520, cx = W / 2, cy = H / 2, ring = 150, scale = ring / C.pr, s = C.ps * scale, random = rngOf(C.seed * 7919), gauss = () => Math.sqrt(-2 * Math.log(random() || 1e-12)) * Math.cos(2 * Math.PI * random());
+      const spots = [{c: null, turn: 0, n: 1}, ...near.map((c, i) => ({c, i, turn: ax.dnu(c) * T, n: C.ratio}))].map(p => { const a = Math.PI / 2 + 2 * Math.PI * (p.turn % 1); return {...p, x: cx + ring * Math.cos(a), y: cy - ring * Math.sin(a), col: p.c ? PEAK_COLOURS[p.i % PEAK_COLOURS.length] : '#2457a5'}; });
+      const outer = Math.min(H / 2 - 12, ring + Math.max(4 * s, 40)), kids = [h('svg:rect', {x: 0, y: 0, width: W, height: H, fill: 'var(--zg-card,#fff)'}), h('svg:circle', {cx, cy, r: outer, fill: 'none', stroke: 'currentColor', opacity: 0.45}), h('svg:circle', {cx, cy, r: ring, fill: 'none', stroke: 'currentColor', opacity: 0.25, 'stroke-dasharray': '3 4'}), h('svg:path', {d: `M${cx - 6} ${cy}H${cx + 6}M${cx} ${cy - 6}V${cy + 6}`, stroke: 'currentColor'})];
+      const dots = Math.max(20, Math.min(400, C.n)), limit = spots.length * dots > 4000 ? 4000 / spots.length : dots;
+      for (const p of [...spots].reverse()) {
+        const tip = p.c ? `${ionText(p.c)}  ${signedNum(p.turn * 360, 5)}°` : t('c_now');
+        if (C.shapes) kids.push(h('svg:circle', {cx: p.x, cy: p.y, r: Math.max(2, 1.1774 * s), fill: p.col, 'fill-opacity': 0.16, stroke: p.col, 'stroke-width': p.c ? 1.4 : 2.4, class: 'pt-spot'}, h('svg:title', {}, tip)));
+        if (C.counts) { let d = ''; for (let i = 0, k = Math.min(2000, Math.max(1, Math.round(limit * Math.min(5, p.n)))); i < k; i++) d += `M${(p.x + s * gauss()).toFixed(1)} ${(p.y + s * gauss()).toFixed(1)}h0`; kids.push(h('svg:path', {d, stroke: p.col, 'stroke-width': 2, 'stroke-linecap': 'round', opacity: 0.55})); }
+        if (C.lines) kids.push(h('svg:line', {x1: cx, y1: cy, x2: p.x, y2: p.y, stroke: p.col, 'stroke-width': p.c ? 1 : 2, 'stroke-dasharray': p.c ? '4 3' : ''}));
+      }
+      for (const side of [1, -1]) { // names in a column on each side, joined to their spot
+        const list = spots.filter(p => (p.x >= cx - 0.01 ? 1 : -1) === side).sort((a, b) => a.y - b.y), gap = Math.min(17, (H - 24) / Math.max(1, list.length));
+        list.forEach((p, i) => { p.ly = Math.max(p.y, i ? list[i - 1].ly + gap : 14); }); for (let i = list.length - 1; i >= 0; i--) list[i].ly = Math.min(list[i].ly, i === list.length - 1 ? H - 10 : list[i + 1].ly - gap);
+        for (const p of list) { const x = cx + side * (outer + 34); kids.push(h('svg:path', {d: `M${p.x.toFixed(1)} ${p.y.toFixed(1)}L${x - side * 14} ${p.ly.toFixed(1)}H${x - side * 3}`, fill: 'none', stroke: p.col, opacity: 0.7}), h('svg:text', {x, y: p.ly + 4, 'text-anchor': side > 0 ? 'start' : 'end', 'font-size': Math.min(13, gap), 'font-weight': p.c ? 500 : 700, fill: p.col}, p.c ? `${p.i + 1} ${ionText(p.c)} ${signedNum(((p.turn * 360 + 180) % 360 + 360) % 360 - 180, 3)}°` : ax.goal)); }
+      }
+      return h('svg:svg', {viewBox: `0 0 ${W} ${H}`, class: 'pt-ion-svg pt-phase', role: 'img', 'aria-label': t('s_pi'), xmlns: NSURI}, ...kids);
+    }
+    const signedNum = (v, d) => (v > 0 ? '+' : '') + fmtNum(v, d);
+    // Names of the drawn ions above the plot, moved apart sideways, each joined to its position.
+    function peakTags(C, near, at, zero, T, base, tip) {
+      const W = 900, tags = [...near.map((c, i) => ({c, i, x: at(c)})), {x: zero}].filter(p => p.x > 0 && p.x < W).sort((p, q) => p.x - q.x), gap = Math.min(16, (W - 70) / tags.length), out = [];
+      tags.forEach((p, i) => { p.lx = Math.max(p.x, i ? tags[i - 1].lx + gap : 10); }); for (let i = tags.length - 1; i >= 0; i--) tags[i].lx = Math.min(tags[i].lx, i === tags.length - 1 ? W - 8 : tags[i + 1].lx - gap);
+      for (const p of tags) { const col = p.c ? PEAK_COLOURS[p.i % PEAK_COLOURS.length] : '#2457a5', title = p.c ? tip(p.c) : t('c_now');
+        if (C.lines) out.push(h('svg:line', {x1: p.x, x2: p.x, y1: T, y2: base, stroke: col, 'stroke-width': p.c ? 1.2 : 2, 'stroke-dasharray': p.c ? '4 3' : '', opacity: 0.55}, h('svg:title', {}, title)));
+        out.push(h('svg:path', {d: `M${p.lx} ${T - 22}L${p.x} ${T - 4}L${p.x} ${T}`, fill: 'none', stroke: col}), h('svg:text', {x: p.lx + 4, y: T - 26, transform: `rotate(-90 ${p.lx + 4} ${T - 26})`, 'font-size': 12, 'font-weight': p.c ? 500 : 700, fill: col}, p.c ? `${p.i + 1} ${ionText(p.c)}` : `★ ${supNum(S.cont.a)}${m.byZ[S.cont.z].sym}${S.cont.q > 1 ? supNum(S.cont.q) : ''}⁺`, h('svg:title', {}, title))); }
+      return out;
+    }
+    // MR-TOF sketch: bunches bouncing between the two mirrors. Their distance is enlarged; it grows with the number of laps.
+    function mirrorSketch(near, f, laps) {
+      const W = 900, H = 96, a = 90, b = 640, y = 44, phase = f >= 1 ? 0 : f * 9 % 1, list = [...near].slice(0, 8).sort((p, q) => p.mr.dT - q.mr.dT), before = list.filter(c => c.mr.dT < 0).length;
+      const where = lag => { if (f >= 1) return {x: 800 - lag * 11, y}; let u = ((phase - lag * f * 0.022) % 1 + 1) % 1; return u < 0.5 ? {x: a + 2 * u * (b - a), y: y - 6} : {x: b - (2 * u - 1) * (b - a), y: y + 6}; };
+      const ball = (lag, col, r, tip) => { const p = where(lag); return h('svg:circle', {cx: p.x.toFixed(1), cy: p.y, r, fill: col, stroke: 'var(--zg-card,#fff)'}, h('svg:title', {}, tip)); }, mirror = (x, dir) => [0, 1, 2, 3].map(i => h('svg:path', {d: `M${x + dir * i * 12} ${y - 30}v18M${x + dir * i * 12} ${y + 12}v18`, stroke: 'currentColor', 'stroke-width': 5, opacity: 0.35 + i * 0.15}));
+      return h('svg:svg', {viewBox: `0 0 ${W} ${H}`, class: 'pt-ion-svg pt-mirrors', role: 'img', 'aria-label': t('s_sketch'), xmlns: NSURI}, h('svg:rect', {x: 0, y: 0, width: W, height: H, fill: 'var(--zg-card,#fff)'}), ...mirror(a - 10, -1), ...(f >= 1 ? mirror(b + 10, 1).map(n => { n.setAttribute('opacity', 0.15); return n; }) : mirror(b + 10, 1)),
+        h('svg:path', {d: `M${a} ${y}H${f >= 1 ? 840 : b}`, stroke: 'currentColor', opacity: 0.25, 'stroke-dasharray': '4 5'}), h('svg:rect', {x: 842, y: y - 26, width: 8, height: 52, fill: '#5d6d7e'}),
+        ...list.map((c, i) => ball(c.mr.dT < 0 ? i - before : i - before + 1, PEAK_COLOURS[near.indexOf(c) % PEAK_COLOURS.length], 6, ionText(c))), ball(0, '#2457a5', 8, t('c_now')),
+        h('svg:text', {x: (a + b) / 2, y: 90, 'text-anchor': 'middle', 'font-size': 13, fill: 'currentColor'}, `${t('x_laps')}: ${laps} · ${t('s_sketch')}`));
+    }
+    function peakPlot(C, ax) {
+      const {near, lo, hi} = ax;
       const sym = m.elements.find(e => e.z === Number(C.z))?.sym || '', goal = `★ ${supNum(C.a)}${sym}${C.q > 1 ? supNum(C.q) : ''}⁺`;
       const W = 900, H = 420, L = C.counts ? 58 : 14, R = 14, T = 140, B = 44, base = H - B, X = v => L + (v - lo) / (hi - lo) * (W - L - R), clip = v => Math.max(lo, Math.min(hi, v));
       const peaks = [{x: 0, w: ax.main, n: C.n}, ...near.map(c => ({x: ax.at(c), w: ax.fwhm(c), n: C.n * C.ratio}))].map(p => ({...p, s: p.w / 2.354820045}));
@@ -1501,13 +1574,15 @@
           h('svg:text', {x: p.lx + 4, y: T - 26, transform: `rotate(-90 ${p.lx + 4} ${T - 26})`, 'font-size': 12, 'font-weight': p.target ? 700 : 500, fill: col}, label, h('svg:title', {}, tip)));
       }
       kids.push(h('svg:line', {x1: L, x2: W - R, y1: base, y2: base, stroke: 'currentColor'}), h('svg:text', {x: (L + W - R) / 2, y: H - 7, 'text-anchor': 'middle', 'font-size': 13, fill: 'currentColor'}, `${ax.title} (${ax.unit})`));
-      const svg = h('svg:svg', {viewBox: `0 0 ${W} ${H}`, class: 'pt-ion-svg', role: 'img', 'aria-label': t('c_plot'), xmlns: NSURI}, ...kids), set = (key, number) => v => { C[key] = number ? Number(v) : v; C.redraw(); };
-      return h('div', {}, h('div', {class: 'pt-bar-row'}, select(t('x_zoom'), C.zoom, [[0, t('x_auto')], ...[100, 30, 10, 3].map(n => [n, `± ${n} FWHM`])], set('zoom', true)), select(t('c_count_peaks'), C.peaks, [8, 15, 30, 50].map(n => [n, String(n)]), set('peaks', true)),
-          check(t('c_lines'), C.lines, set('lines')), check(t('c_shapes'), C.shapes, set('shapes')), check(t('x_sum'), C.sum, set('sum')), check(t('x_counts'), C.counts, set('counts'))),
-        h('div', {class: 'pt-bar-row'}, C.counts ? select(t('x_n'), C.n, [100, 400, 2000, 10000].map(n => [n, String(n)]), set('n', true)) : null, select(t('x_ratio'), C.ratio, [[1, '1 : 1'], [0.5, '0.5 : 1'], [0.2, '0.2 : 1'], [0.05, '0.05 : 1'], [0.01, '0.01 : 1'], [2, '2 : 1'], [5, '5 : 1'], [20, '20 : 1']], set('ratio', true)),
-          C.counts ? h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { C.seed++; C.redraw(); }}, '🎲 ' + t('x_again')) : null),
-        h('div', {class: 'pt-peaks'}, svg), h('div', {class: 'pt-bar-row'}, chartButtons(svg, `contaminant-peaks-${C.a}${sym}`)),
-        h('details', {class: 'pt-fold'}, h('summary', {}, t('c_key')), h('ol', {class: 'pt-key'}, near.map((c, i) => h('li', {style: {borderLeftColor: PEAK_COLOURS[i % PEAK_COLOURS.length]}}, `${i + 1} · ${ionText(c)} · ${place(c)}`)))));
+      return h('svg:svg', {viewBox: `0 0 ${W} ${H}`, class: 'pt-ion-svg', role: 'img', 'aria-label': t('c_plot'), xmlns: NSURI}, ...kids);
+    }
+    function plotControls(C) {
+      const set = (key, number) => v => { C[key] = number ? Number(v) : v; C.redraw(); };
+      const size = (key, label, max) => h('label', {class: 'pt-field'}, label, h('input', {type: 'number', min: 0.05, max, step: 'any', value: C[key], 'data-set': key, onchange: ev => { const v = Number(ev.target.value); if (v > 0) C[key] = Math.min(max, Math.max(0.05, v)); ev.target.value = C[key]; C.redraw(); }}));
+      return h('div', {}, h('div', {class: 'pt-bar-row'}, C.view === 'pi' ? [size('pr', t('s_pr'), 40), size('ps', t('s_ps'), 10)] : select(t('x_zoom'), C.zoom, [[0, t('x_auto')], ...[100, 30, 10, 3].map(n => [n, `± ${n} FWHM`])], set('zoom', true)), select(t('c_count_peaks'), C.peaks, [8, 15, 30, 50].map(n => [n, String(n)]), set('peaks', true)),
+          check(t('c_lines'), C.lines, set('lines')), check(t('c_shapes'), C.shapes, set('shapes')), C.view === 'pi' ? null : check(t('x_sum'), C.sum, set('sum')), check(t('x_counts'), C.counts, set('counts'))),
+        h('div', {class: 'pt-bar-row'}, C.counts ? select(t(C.view === 'icr' ? 's_ionspp' : 'x_n'), C.n, [100, 400, 2000, 10000].map(n => [n, String(n)]), set('n', true)) : null, select(t('x_ratio'), C.ratio, [[1, '1 : 1'], [0.5, '0.5 : 1'], [0.2, '0.2 : 1'], [0.05, '0.05 : 1'], [0.01, '0.01 : 1'], [2, '2 : 1'], [5, '5 : 1'], [20, '20 : 1']], set('ratio', true)),
+          C.counts ? h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { C.seed++; C.redraw(); }}, '🎲 ' + t('x_again')) : null));
     }
     // Resolving power, or time difference and width, against the number of laps for one pair; the present lap number is the dot.
     function lapPlot(inst, C, c, k) {
@@ -1533,7 +1608,7 @@
       const findElement = text => { const q = String(text).trim().toLowerCase(); return q ? m.elements.find(x => x.sym.toLowerCase() === q) || m.elements.find(x => Object.values(x.names).some(n => n.toLowerCase() === q) || String(x.z) === q) : undefined; };
       function addRow() { // any element, typed by symbol, name (any of the six languages) or Z, with its largest count
         const msg = h('span', {class: 'zg-small pt-bad', role: 'alert'});
-        const who = h('input', {type: 'text', list: 'pt-el-list', autocomplete: 'off', placeholder: `Ta, ${name(m.bySym.Ta)}, 73`, 'aria-label': t('c_add')}), n = h('input', {type: 'number', min: 1, max: 12, step: 1, value: 1, 'aria-label': t('c_count')});
+        const who = h('input', {type: 'text', list: listId, autocomplete: 'off', placeholder: `Ta, ${name(m.bySym.Ta)}, 73`, 'aria-label': t('c_add')}), n = h('input', {type: 'number', min: 1, max: 12, step: 1, value: 1, 'aria-label': t('c_count')});
         const add = () => {
           const x = findElement(who.value);
           if (!x) { msg.textContent = t('c_unknown'); return; }
@@ -1542,7 +1617,7 @@
         };
         for (const el of [who, n]) el.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); add(); } });
         return h('div', {class: 'pt-bar-row pt-add'}, h('label', {class: 'pt-field'}, t('c_add'), who), h('label', {class: 'pt-field'}, t('c_count'), n),
-          h('button', {type: 'button', class: 'zg-btn', onclick: add}, t('c_addbtn')), h('datalist', {id: 'pt-el-list'}, m.elements.filter(x => (x.iso || []).length).map(x => h('option', {value: x.sym}, name(x)))), msg);
+          h('button', {type: 'button', class: 'zg-btn', onclick: add}, t('c_addbtn')), h('datalist', {id: listId}, m.elements.filter(x => (x.iso || []).length).map(x => h('option', {value: x.sym}, name(x)))), msg);
       }
       const massesOf = z => AME.filter(n => n.z === z);
       const stableA = z => { const e = m.byZ[z], masses = massesOf(z), iso = (e && e.iso) || []; if (iso.length) return iso.reduce((x, y) => (y.pct > x.pct ? y : x)).a; return masses.length ? masses.reduce((b, n) => (n.mass - n.a < b.mass - b.a ? n : b)).a : 0; };
@@ -1604,15 +1679,17 @@
         else { C.els = {...els}; C.atoms = atoms; }
         drawForm();
       }
+      // Inside a trap tool the long lists are folded, so that the simulation follows soon after the ion of interest.
+      const folded = (key, title, ...kids) => (embed ? h('details', {class: 'pt-fold', open: C['open_' + key] ? '' : null, 'data-fold': key, ontoggle: ev => { C['open_' + key] = ev.target.open; }}, h('summary', {}, title), ...kids) : kids);
       function drawForm() {
-        fill(form, targetBlock(),
+        fill(form, targetBlock(), folded('els', '🧪 ' + t('c_elements'),
           h('fieldset', {class: 'pt-els'}, h('legend', {}, t('c_elements')),
             h('div', {class: 'pt-bond-chips'}, h('span', {class: 'zg-small zg-muted'}, t('c_presets') + ':'), Object.keys(PRESETS).map(k => h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => usePreset(k)}, t(k))),
               h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { C.els = {}; drawForm(); }}, t('c_clear')), check(t('c_combine'), C.combine, v => { C.combine = v; })),
             h('div', {class: 'pt-els-grid'}, [...ELEM_CHOICES, ...Object.keys(C.els).filter(x => !ELEM_CHOICES.includes(x))].map(sym => h('label', {class: 'pt-el', title: name(m.bySym[sym])}, sym, h('input', {type: 'number', min: 0, max: 12, step: 1, value: C.els[sym] || 0, 'aria-label': sym, onchange: ev => { C.els[sym] = clampCount(ev.target.value); ev.target.value = C.els[sym]; }}),
               ELEM_CHOICES.includes(sym) ? null : h('button', {type: 'button', class: 'zg-btn zg-btn-ghost pt-el-x', 'aria-label': t('c_remove') + ' ' + sym, onclick: ev => { ev.preventDefault(); delete C.els[sym]; drawForm(); }}, '×')))), addRow()),
           h('div', {class: 'pt-bar-row'}, num(t('c_atoms'), 'atoms', {min: 0, max: 10, step: 1}), check(t('c_minor'), C.minor, v => { C.minor = v; }), check(t('c_lib'), C.lib, v => { C.lib = v; C.result = null; fill(out); }),
-            select(t('c_core'), C.core, [['none', t('c_core_none')], ['natural', t('c_core_nat')], ['all', t('c_core_all')]], v => { C.core = v; }), num(t('c_qmax'), 'qmax', {min: 1, max: 5, step: 1}), num(t('c_ppm'), 'ppm', {min: 1, max: 20000, step: 'any'})),
+            select(t('c_core'), C.core, [['none', t('c_core_none')], ['natural', t('c_core_nat')], ['all', t('c_core_all')]], v => { C.core = v; }), num(t('c_qmax'), 'qmax', {min: 1, max: 5, step: 1}), num(t('c_ppm'), 'ppm', {min: 1, max: 20000, step: 'any'}))),
           h('button', {type: 'button', class: 'zg-btn pt-run', onclick: run}, t('c_run')));
         drawSettings();
       }
@@ -1657,11 +1734,17 @@
         };
         sync();
       }
+      const isotopes = parts => parts.map(([sp, n]) => sp.a + sp.sym + (n > 1 ? n : '')).join('');
+      function sender() { // only inside a trap tool, and only for ground states: the target of that tool receives the same ions
+        const chosen = () => { const near = [...C.result.list].sort((a, b) => Math.abs(a.ppm) - Math.abs(b.ppm)), pick = near.find(c => ionText(c) === C.pick); return [...new Set([pick, ...near].filter(Boolean))].slice(0, 2).map(c => ({text: (c.core ? c.core.a + c.core.sym : '') + isotopes(c.parts), q: c.q, w: Math.min(1000, 50 * C.ratio)})); };
+        return embed && !C.exc && embed.send?.(null) ? h('button', {type: 'button', class: 'zg-btn', 'data-send': '', onclick: () => { const own = P.targetIon(AME, {z: C.z, a: C.a, q: C.q, attached: attached() || []}, ION), i = instrument(), nu = targetNu();
+          embed.send({ions: [{text: C.a + m.byZ[C.z].sym + isotopes(own.parts), q: C.q, w: 50}, ...chosen()], scale: Math.sqrt(own.mz / 100), mr: {laps: i.laps, lap: i.lap, through: i.through, offset: i.offset, widthNs: i.base * 1000, broadeningPs: i.perLap * 1e6}, B: C.b, ms: (C.ptCalc ? C.t / 1000 : P.ptTime(nu, C.rpt)) * 1000, radius: C.pr, spot: C.ps}); }}, '🚀 ' + t('s_send')) : null;
+      }
       function draw() {
         const res = C.result; C.redraw = draw; if (!res) { fill(out); return; }
         sync(); const old = out.querySelector('.pt-contam-table'), scroll = old ? [old.scrollTop, old.scrollLeft] : null;
         const nu = P.cyclotronHz(res.targetMz, C.b), rPt = penningR(nu), inst = instrument(), k = C.sep; for (const c of res.list) c.mr = P.mrIon(inst, res.targetMz, c.mz, k);
-        const mrOk = c => c.mr.separated, ptOk = c => c.resolving * k <= rPt, dnu = c => P.cyclotronHz(c.mz, C.b) - nu, ptMs = c => P.ptTime(nu, c.resolving * k) * 1000, flag = ok => h('span', {class: ok ? 'pt-ok' : 'pt-bad'}, ok ? '✓ ' + t('c_yes') : '✗ ' + t('c_no'));
+        const mrOk = c => c.mr.separated, ptOk = c => c.resolving * k <= rPt, dnu = c => P.cyclotronHz(c.mz, C.b) - nu, ptMs = c => P.ptTime(nu, c.resolving * k) * 1000, phaseOf = c => { const d = dnu(c) * (C.ptCalc ? C.t / 1000 : P.ptTime(nu, C.rpt)) * 360; return ((d + 180) % 360 + 360) % 360 - 180; }, piMs = c => P.phaseTime(Math.abs(dnu(c)), C.ps / C.pr, k) * 1000, flag = ok => h('span', {class: ok ? 'pt-ok' : 'pt-bad'}, ok ? '✓ ' + t('c_yes') : '✗ ' + t('c_no'));
         const what = c => { const x = c.molecule; if (!x) return ''; const nm = y => `${formulaText(y.formula)} ${P.compoundName(y, S.lang)}`; return [x.is ? nm(x.is) : null, x.of.length ? `${t('c_frag')} ${x.of.slice(0, 2).map(nm).join(', ')}` : null].filter(Boolean).join('; '); };
         const signed = (v, d) => (v > 0 ? '+' : '') + fmtNum(v, d), whole = v => (Number.isFinite(v) ? v.toLocaleString(S.lang) : '∞');
         // [group, heading, cell, CSV heading, CSV value, cell of the ion of interest]
@@ -1673,22 +1756,44 @@
           ['mr', t('x_c_lap'), c => c.mr.lap.toFixed(6), 'lap_time_us', c => c.mr.lap, ref.lap.toFixed(6)], ['mr', 't₀ (µs)', () => fmtNum(C.t0, 6), 'offset_t0_us', () => C.t0, fmtNum(C.t0, 6)], ['mr', t('x_laps'), c => (c.mr.laps === inst.laps ? c.mr.laps : h('strong', {class: 'pt-otherlap'}, `${c.mr.laps} (${signed(c.mr.laps - inst.laps, 4)})`)), 'laps', c => c.mr.laps, ref.laps],
           ['mr', t('x_c_dl'), c => signed(c.mr.lapDifference, 3), 'lap_difference_to_ref', c => c.mr.lapDifference, '0'], ['mr', t('x_c_mint'), c => fmtNum(c.mr.minTof, 6), 'shortest_tof_to_separate_us', c => c.mr.minTof, '—'], ['mr', t('x_c_minl'), c => whole(c.mr.minLaps), 'fewest_laps_to_separate', c => c.mr.minLaps, '—'],
           ['pt', t('c_pt'), c => flag(ptOk(c)), 'penning_separated', ptOk, '—'], ['pt', t('c_dnu'), c => signed(dnu(c), 4), 'delta_nu_Hz', dnu, '0'], ['pt', t('x_c_ptt'), c => fmtNum(ptMs(c), 4), 'shortest_excitation_ms', ptMs, '—'],
+          ['pt', t('s_phase'), c => signed(phaseOf(c), 4), 'pi_icr_phase_difference_deg', phaseOf, '0'], ['pt', t('s_ptpi'), c => fmtNum(piMs(c), 4), 'shortest_pi_icr_time_ms', piMs, '—'],
           ['info', t('c_ab'), c => (c.parts.length ? fmtNum(c.abundance * 100, 3) + ' %' : '—'), 'ligand_isotope_fraction', c => c.abundance, '—'], ['info', t('c_what'), what, 'molecule', what, t('c_now')]];
         const cols = COLS.filter(c => !c[0] || C.cols[c[0]]), goal = supNum(C.a) + (C.exc > 0 ? 'ᵐ' : '') + m.byZ[C.z].sym + (C.attach ? '·' + formulaText(C.attach) : '') + chg(C.q);
         const rows = [h('tr', {class: 'pt-refrow'}, h('th', {}, `★ ${goal} (${t('x_ref')})`), cols.map(c => h('td', {class: c[0] ? 'pt-g-' + c[0] : null}, c[5]))), ...res.list.slice(0, C.all ? res.list.length : 25).map(c => h('tr', {}, h('th', {}, ionText(c), c.extrapolated ? h('span', {class: 'zg-muted', title: t('c_ex')}, ' #') : null), cols.map(k0 => h('td', {class: k0[0] ? 'pt-g-' + k0[0] : null}, k0[2](c)))))];
         const finite = v => (typeof v === 'number' && !Number.isFinite(v) ? '' : v), csv = [['ion', ...COLS.map(c => c[3]), 'mass_extrapolated'], ...res.list.map(c => [ionText(c), ...COLS.map(k0 => finite(k0[4](c))), c.extrapolated])];
-        const comments = [`ion of interest ${goal}; m/q ${res.targetMz} u`, `MR-TOF: TOF ${C.tof} us; t0 ${C.t0} us; lap ${inst.lap} us; laps ${inst.laps}; flight outside laps ${inst.through} us; FWHM ${inst.fwhm} us; R ${inst.resolving}`, `Penning trap: B ${C.b} T; R ${rPt}; separation criterion ${k} FWHM`];
+        const comments = [`ion of interest ${goal}; m/q ${res.targetMz} u`, `MR-TOF: TOF ${C.tof} us; t0 ${C.t0} us; lap ${inst.lap} us; laps ${inst.laps}; flight outside laps ${inst.through} us; FWHM ${inst.fwhm} us; R ${inst.resolving}`, `Penning trap: B ${C.b} T; R ${rPt}; separation criterion ${k} FWHM; excitation or phase time ${(C.ptCalc ? C.t / 1000 : P.ptTime(nu, C.rpt)) * 1000} ms; PI-ICR spot radius ${C.pr} mm, sigma ${C.ps} mm`];
         const tile = (head, big, small, col) => h('div', {class: 'pt-tile', style: {'--el': col}}, h('span', {class: 'zg-small'}, head), h('strong', {}, big), h('span', {class: 'zg-small zg-muted'}, small));
         const count = ok => t('x_nsep', {n: res.list.filter(ok).length, k: res.list.length}), byTime = [...res.list].sort((a, b) => a.mr.separation - b.mr.separation), hard = byTime[0], pick = res.list.find(c => ionText(c) === C.pick) || hard;
-        const usec = Math.max(...res.list.slice(0, C.peaks).map(c => Math.abs(c.mr.dT)), 0) > 5 && !C.zoom, f = usec ? 1 : 1000, AX = {
-          tof: {at: c => c.mr.dT * f, fwhm: c => c.mr.width * f, main: inst.fwhm * f, title: t('x_axis'), unit: usec ? 'µs' : 'ns'}, mr: {at: c => c.ppm, fwhm: () => 1e6 / inst.resolving, main: 1e6 / inst.resolving, title: 'Δ(m/q)', unit: 'ppm'}, pt: {at: c => c.ppm, fwhm: () => 1e6 / rPt, main: 1e6 / rPt, title: 'Δ(m/q)', unit: 'ppm'}};
+        const Tsec = C.ptCalc ? C.t / 1000 : P.ptTime(nu, C.rpt), view = C.view, sorted = [...res.list].sort((a, b) => (view === 'tof' ? Math.abs(a.mr.dT) - Math.abs(b.mr.dT) : Math.abs(a.ppm) - Math.abs(b.ppm))), small = Math.max(...sorted.slice(0, C.peaks).map(c => Math.abs(c.mr.dT)), 0) <= 5 || C.zoom, us = small ? 1000 : 1;
+        // Everything a view needs at the moment f of the run (0–1): laps in the MR-TOF, excitation time in the Penning trap.
+        const MAIN = {tof: inst.fwhm * us, mr: 1e6 / inst.resolving, pt: 1e6 / rPt, icr: 0.8 / Tsec, pi: 1}[view], AT = {tof: c => c.mr.dT * us, mr: c => c.ppm, pt: c => c.ppm, icr: dnu, pi: c => c.ppm}[view];
+        const half = C.zoom && view !== 'pi' ? C.zoom * MAIN : Infinity, near = sorted.filter(c => Math.abs(AT(c)) <= half).slice(0, C.peaks), ends = [0, ...near.map(AT)], pad = (view === 'icr' ? 4 : 1.5) * MAIN, lo = half < Infinity ? -half : Math.min(...ends) - pad, hi = half < Infinity ? half : Math.max(...ends) + pad;
+        const plotAt = f => {
+          const n = Math.round(f * inst.laps), at = f >= 1 ? inst : P.mrInstrument({total: inst.offset + inst.through + n * inst.lap, lap: inst.lap, offset: inst.offset, width: inst.base, fromWidth: true, perLap: inst.perLap}), T = Math.max(1e-6, f * Tsec), scan = {near, lo, hi, main: MAIN, goal: '★ ' + goal};
+          if (view === 'icr') return {svg: icrPlot(C, {...scan, T, unit: 'Hz', at: dnu}), T};
+          if (view === 'pi') return {svg: phasePlot(C, {...scan, T, dnu}), T};
+          if (view === 'pt') return {svg: peakPlot(C, {...scan, at: AT, fwhm: () => 1e6 / P.ptResolving(nu, T), title: 'Δ(m/q)', unit: 'ppm', main: 1e6 / P.ptResolving(nu, T)}), T};
+          if (view === 'mr') return {svg: peakPlot(C, {...scan, at: AT, fwhm: () => 1e6 / at.resolving, title: 'Δ(m/q)', unit: 'ppm', main: 1e6 / at.resolving}), at};
+          const now = new Map(near.map(c => [c, f >= 1 ? c.mr : P.mrIon(at, res.targetMz, c.mz, k)]));
+          return {svg: peakPlot(C, {...scan, at: c => now.get(c).dT * us, fwhm: c => now.get(c).width * us, main: at.fwhm * us, title: t('x_axis'), unit: small ? 'ns' : 'µs'}), at, sketch: true};
+        };
+        const stage = h('div', {class: 'pt-peaks'}), sketch = h('div', {class: 'pt-peaks'}), say = h('output', {class: 'zg-small pt-moment'}), slider = h('input', {type: 'range', min: 0, max: 1000, step: 1, class: 'pt-slide', 'aria-label': t('s_progress'), 'data-progress': '', oninput: ev => { C.stop(); C.f = Number(ev.target.value) / 1000; paint(); }}), playText = on => (on ? '■ ' + t('s_stop') : '▶ ' + t('s_play'));
+        const paint = () => { const r = plotAt(C.f); fill(stage, r.svg); fill(sketch, r.sketch ? mirrorSketch(near, C.f, r.at.laps) : null); slider.value = Math.round(C.f * 1000); say.textContent = r.at ? `${t('x_laps')}: ${r.at.laps} · ${fmtNum(r.at.total, 6)} µs · R ${whole(Math.round(r.at.resolving))}` : `${t('s_exctime')}: ${fmtNum(r.T * 1000, 4)} ms · R ${whole(Math.round(P.ptResolving(nu, r.T)))}`; };
+        C.stop?.(); let frame = 0;
+        const player = h('button', {type: 'button', class: 'zg-btn', 'data-play': '', onclick: () => { if (frame) { C.stop(); return; } const from = C.f >= 1 ? 0 : C.f, begun = performance.now(); let last = 0; player.textContent = playText(true);
+          const step = now => { if (!stage.isConnected || !stage.getClientRects().length) { C.stop(); return; } C.f = Math.min(1, from + Math.max(0, now - begun) / 8000); if (now - last > 60 || C.f >= 1) { last = now; paint(); } if (C.f < 1) frame = requestAnimationFrame(step); else C.stop(); }; frame = requestAnimationFrame(step); }}, playText(false));
+        C.stop = () => { cancelAnimationFrame(frame); frame = 0; player.textContent = playText(false); };
+        paint();
         const useful = pick && Number.isFinite(pick.mr.minLaps) && inst.offset + inst.through + pick.mr.minLaps * inst.lap <= MAX_TOF, lapSvg = pick ? lapPlot(inst, C, pick, k) : null;
         fill(out, h('p', {}, h('strong', {}, t('c_tline', {mz: res.targetMz.toFixed(7), nu: nu >= 1e6 ? fmtNum(nu / 1e6, 7) + ' MHz' : fmtNum(nu / 1e3, 6) + ' kHz', f1: fmtNum(1e6 / inst.resolving, 3), f2: fmtNum(1e6 / rPt, 3)}))),
           res.truncated ? h('p', {class: 'pt-bad', role: 'alert'}, t('c_trunc')) : null,
           res.list.length ? [h('div', {class: 'pt-tiles'}, tile('MR-TOF', count(mrOk), `R ${whole(Math.round(inst.resolving))} · FWHM ${fmtNum(inst.fwhm, 4)} µs`, '#7d3c98'), tile(t('x_ptn'), count(ptOk), `R ${whole(Math.round(rPt))} · FWHM ${fmtNum(nu / rPt, 3)} Hz`, '#117a65'),
               tile(t('x_hard') + ' (MR-TOF)', ionText(hard), `ΔT ${signed(hard.mr.dT, 3)} µs · ${fmtNum(hard.mr.separation, 3)} FWHM`, '#c0392b')),
             h('p', {class: 'zg-small zg-muted'}, t('c_found', {n: res.total, s: res.list.length}) + ' ' + t('x_cand')),
-            h('h3', {}, t('c_plot')), h('div', {class: 'pt-seg', role: 'group', 'aria-label': t('ions_mode')}, [['tof', 'x_v_tof'], ['mr', 'c_plot_mr'], ['pt', 'c_plot_pt']].map(([v, key]) => h('button', {type: 'button', class: 'zg-btn' + (C.view === v ? '' : ' zg-btn-ghost'), 'aria-pressed': String(C.view === v), 'data-view': v, onclick: () => { C.view = v; draw(); }}, t(key) + (v === 'tof' ? '' : ' (ppm)')))), peakPlot(res, C, AX[C.view]),
+            h('h3', {}, t('c_plot')), h('div', {class: 'pt-seg', role: 'group', 'aria-label': t('ions_mode')}, [['tof', 'x_v_tof'], ['icr', 's_icr'], ['pi', 's_pi'], ['mr', 'c_plot_mr'], ['pt', 'c_plot_pt']].map(([v, key]) => h('button', {type: 'button', class: 'zg-btn' + (C.view === v ? '' : ' zg-btn-ghost'), 'aria-pressed': String(C.view === v), 'data-view': v, onclick: () => { C.view = v; C.f = 1; draw(); }}, t(key) + (v === 'mr' || v === 'pt' ? ' (ppm)' : '')))), plotControls(C),
+              h('div', {class: 'pt-bar-row pt-player'}, player, slider, say), sketch, stage, view === 'icr' || view === 'pi' ? h('p', {class: 'zg-small zg-muted'}, t(view === 'icr' ? 's_simnote' : 's_pnote')) : null,
+              h('div', {class: 'pt-bar-row'}, chartButtons(() => stage.querySelector('svg'), `contaminants-${view}-${C.a}${m.byZ[C.z].sym}`), sender()),
+              h('details', {class: 'pt-fold'}, h('summary', {}, t('c_key')), h('ol', {class: 'pt-key'}, near.map((c, i) => h('li', {style: {borderLeftColor: PEAK_COLOURS[i % PEAK_COLOURS.length]}}, `${i + 1} · ${ionText(c)} · ${signed(AT(c), 4)} ${view === 'tof' ? (small ? 'ns' : 'µs') : view === 'icr' ? 'Hz' : 'ppm'}`)))),
             h('h3', {}, t('x_curve')), h('div', {class: 'pt-bar-row'}, select(t('x_pair'), ionText(pick), [...new Set([ionText(pick), ...byTime.slice(0, 50).map(ionText)])].map(x => [x, x]), v => { C.pick = v; draw(); }), select(t('ions_mode'), C.curve, [['R', t('x_r_l')], ['dT', t('x_dt_l')]], v => { C.curve = v; draw(); }), check(t('x_log'), C.log, v => { C.log = v; draw(); }),
               h('button', {type: 'button', class: 'zg-btn', 'data-fewest': '', disabled: !useful, onclick: () => { C.width = tidy(Math.max(0.001, Math.min(500, inst.base))); if (!C.mrCalc) C.grow = 0; C.pick = ionText(pick); C.mrCalc = true; C.tof = tidy(inst.offset + inst.through + pick.mr.minLaps * inst.lap); drawSettings(); const on = gear.querySelector('input[type=checkbox]'); if (on) on.checked = true; draw(); }}, t('x_use'))),
             h('p', {class: 'zg-small', 'data-pair': ''}, h('strong', {}, `${goal} – ${ionText(pick)}: `), `ΔT ${signed(pick.mr.dT, 4)} µs · ${fmtNum(pick.mr.separation, 3)} FWHM · R ${t('x_need')} ${whole(Math.ceil(pick.resolving * k))} · ${t('x_c_minl')}: ${Number.isFinite(pick.mr.minLaps) ? whole(pick.mr.minLaps) : t('x_never')} · ${t('x_c_mint')}: ${fmtNum(pick.mr.minTof, 6)} · ${t('x_c_ptt')}: ${fmtNum(ptMs(pick), 4)}`),
@@ -1696,11 +1801,12 @@
             h('div', {class: 'pt-bar-row'}, [['mr', 'x_g_mr'], ['pt', 'x_g_pt'], ['info', 'x_g_info']].map(([g, key]) => check(t(key), C.cols[g], v => { C.cols[g] = v; draw(); }))),
             h('div', {class: 'pt-data-scroll pt-contam-table', tabindex: '0'}, h('table', {class: 'pt-table pt-data'}, h('thead', {}, h('tr', {}, h('th', {}, t('c_ion')), cols.map(c => h('th', {class: c[0] ? 'pt-g-' + c[0] : null}, c[1])))), h('tbody', {}, rows))),
             h('div', {class: 'pt-bar-row'}, !C.all && res.list.length > 25 ? h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { C.all = true; draw(); }}, t('c_all', {n: res.list.length})) : null, dlBtn('CSV', 'CSV', () => csvDownload(csv, `contaminants-${C.a}${m.byZ[C.z].sym}-${C.q}plus`, comments)))] : h('p', {}, t('c_none')));
+        for (const box of [stage, sketch]) box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2; // narrow screens start at the ion of interest
         const table = out.querySelector('.pt-contam-table'); if (table && scroll) [table.scrollTop, table.scrollLeft] = scroll;
       }
       const foot = h('div', {}, h('details', {class: 'pt-fold'}, h('summary', {}, '💡 ' + t('c_how')), h('p', {class: 'zg-small'}, t('c_how_text')), h('p', {class: 'zg-small'}, t('x_how'))),
         h('details', {class: 'pt-fold'}, h('summary', {}, '📚 ' + t('c_src')), h('p', {class: 'zg-small'}, t('c_cite')), h('ul', {class: 'zg-small'}, SOURCES.map(([text, url]) => h('li', {}, h('a', {href: url, target: '_blank', rel: 'noopener'}, text))))));
-      fill(host, h('p', {class: 'zg-muted'}, t('c_intro')), form, gear, out, foot);
+      fill(host, h('p', {class: 'zg-muted'}, t('c_intro')), form, folded('gear', '⚙ ' + t('x_set'), gear), out, foot);
       fill(form, h('p', {role: 'status'}, t('loading')));
       loadAme().then(() => { drawForm(); if (C.result) draw(); else run(); }).catch(() => fill(form, h('p', {role: 'alert'}, t('ame_fail'))));
       return host;
@@ -1708,13 +1814,13 @@
 
     // ---- shell -------------------------------------------------------------------------------
     function show() {
-      clearInterval(S.findTimer); S.findTimer = 0; clearInterval(S.playTimer); S.playTimer = 0;
+      clearInterval(S.findTimer); S.findTimer = 0; clearInterval(S.playTimer); S.playTimer = 0; S.cont.stop?.();
       const head = h('div', {class: 'pt-head'}, h('div', {class: 'zg-local-tabs', role: 'tablist'}, TABS.map(k => h('button', {type: 'button', role: 'tab', class: 'zg-btn' + (S.tab === k ? '' : ' zg-btn-ghost'), 'aria-selected': String(S.tab === k), onclick: () => { S.tab = k; show(); }}, t('tab_' + k)))),
         select(t('language'), S.lang, LANGS, v => { S.lang = v; S.full=true; show(); }));
       const title = root.querySelector(':scope > h2'), intro = root.querySelector(':scope > p.zg-muted');
       if (title) title.textContent = (title.textContent.startsWith('🧪') ? '🧪 ' : '') + t('p_title');
       if (intro) intro.textContent = t('p_intro');
-      fill(app, head, h('div', {class: 'pt-panel', role: 'tabpanel'}, tabs[S.tab]()));
+      fill(app, embed ? null : head, h('div', {class: 'pt-panel', role: 'tabpanel'}, tabs[S.tab]()));
       const active=head.querySelector('[aria-selected=true]');
       if(mobile.matches&&active)active.parentNode.scrollLeft=Math.max(0,active.offsetLeft-active.parentNode.offsetLeft-12);
     }
@@ -1727,8 +1833,13 @@
       ev.preventDefault(); clearSelection();
     });
     function refresh() { show(); }
+    if (embed) { S.tab = embed.tab || 'contam'; if (embed.view) S.cont.view = embed.view; Object.assign(S.cont, embed.from || {}); }
     show();
     if (typeof ResizeObserver !== 'undefined') { let w = app.clientWidth; new ResizeObserver(() => { if (!S.cell && Math.abs(app.clientWidth - w) > 24 && ['table', 'origins'].includes(S.tab)) { w = app.clientWidth; show(); } }).observe(app); }
-    root.__pt = {state: S, model: m, tableCanvas, tableSvg, inlineSvg, download};
+    root.__pt = {open(tab, view) { S.tab = tab; if (view) S.cont.view = view; show(); }, state: S, model: m, tableCanvas, tableSvg, inlineSvg, download}; ready(root.__pt);
   }
+  });
+  P.embed = (root, options) => start(root, options || {});
+  const main = document.querySelector('[data-periodic-table]');
+  if (main) start(main, null);
 })();

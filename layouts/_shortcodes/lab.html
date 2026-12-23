@@ -109,6 +109,7 @@
 <script defer src="{{ "js/physics.js" | relURL }}?v={{ readFile "static/js/physics.js" | sha256 }}"></script>
 <script defer src="{{ "js/calibration.js" | relURL }}?v={{ readFile "static/js/calibration.js" | sha256 }}"></script>
 <script defer src="{{ "js/workbenches.js" | relURL }}?v={{ readFile "static/js/workbenches.js" | sha256 }}"></script>
+<script defer src="{{ "js/trap-ions.js" | relURL }}?v={{ substr (md5 (os.ReadFile "static/js/trap-ions.js")) 0 10 }}" data-core="{{ "js/periodic-table-core.js" | relURL }}?v={{ substr (md5 (os.ReadFile "static/js/periodic-table-core.js")) 0 10 }}" data-panel="{{ "js/periodic-table.js" | relURL }}?v={{ substr (md5 (os.ReadFile "static/js/periodic-table.js")) 0 10 }}" data-src="{{ "data/periodic-table.json" | relURL }}?v={{ substr (md5 (os.ReadFile "static/data/periodic-table.json")) 0 10 }}"></script>
 <script defer src="{{ "js/topic-navigation.js" | relURL }}?v={{ readFile "static/js/topic-navigation.js" | sha256 }}"></script>
 <script defer src="{{ "js/decimal-controls.js" | relURL }}?v={{ readFile "static/js/decimal-controls.js" | sha256 }}"></script>
 <script src="{{ "js/zg-export.js" | relURL }}?v={{ readFile "static/js/zg-export.js" | sha256 }}"></script>

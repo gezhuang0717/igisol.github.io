@@ -1981,6 +1981,7 @@
     fr:['Inclure les valeurs extrapolées {e} (#)','Réinitialiser le graphique','Rétablit tous les réglages par défaut et l’étendue complète des axes de ce graphique. Le nucléide, la grandeur, le type de chaîne et les données importées sont conservés.','{n} points sur {t} visibles','{n} hors des axes','{n} extrapolées (#) exclues','{n} masqués dans la légende','{n} sans incertitude connue (pas de barre)','{n} barres plus petites que le symbole','Afficher tous les points','Le filtre « mesurées » exclut déjà les valeurs extrapolées.','Extrapolées (#)']
   })[(document.documentElement.lang||'en').split('-')[0]]||['Include {e} extrapolated values (#)','Reset chain plot','Restores every default setting and the full axis range of this plot. The selected nuclide, quantity, chain type and imported data are kept.','{n} of {t} points in view','{n} outside the axis range','{n} extrapolated (#) left out','{n} hidden in the legend','{n} without a known uncertainty (no bar)','{n} error bars smaller than the symbol','Show all points','The measured-only filter already leaves extrapolated values out.','Extrapolated (#)'];
   const estControl=document.createElement('input');estControl.type='checkbox';estControl.name='nc-est';estControl.defaultChecked=true;
+  chainInput('exp-filter').value='all'; // a reloaded page must not keep an older choice
   {const lab=document.createElement('label');lab.className='nc-chk';lab.append(estControl,document.createTextNode(' '+chainWords[0].replace('{e}',EDITION.ame)));chainInput('err').closest('label').after(lab);}
   const chainReset=document.createElement('button');chainReset.type='button';chainReset.className='zg-btn zg-btn-ghost';chainReset.dataset.plot='reset';chainReset.textContent='↺ '+chainWords[1];chainReset.title=chainWords[2];
   root.querySelector('[data-plot=fit]').after(chainReset);
@@ -3005,7 +3006,7 @@
     if(view==='chain'){
       hiddenLegend.clear();pq.value=r.q;refreshExplanation();pchain.value=r.axis==='N'?'Z':'N';shellX.value='';
       root.querySelector('[data-series=ame]').checked=true;
-      chainInput('err').checked=true;chainInput('est').checked=true;chainInput('exp-filter').value='measured';chainInput('max-sigma').value='';
+      chainInput('err').checked=true;chainInput('est').checked=true;chainInput('exp-filter').value='all';chainInput('max-sigma').value='';
       chainInput('range').checked=true;root.querySelector('.nc-prange-in').hidden=false;
       // Commit the new window before drawing. Never render with the previous chain's limits.
       if(activeChainType!==pchain.value){

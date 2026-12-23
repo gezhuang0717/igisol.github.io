@@ -25,6 +25,7 @@
   const scope='[data-games], [data-workbench], .zg-lab';
   const syncState=new WeakMap();
   function decorate(n) {
+    if(n.closest('.pt-root'))return; // the periodic-table panel has its own number boxes
     if(n.dataset.decimalControl){syncState.get(n)?.();return;}
     const precise=!!n.dataset.stepIncrement;
     if(n.dataset.decimalControl||n.readOnly||n.disabled||n.step==='1'||['zg-c-m','zg-r-m1','zg-r-m2','zg-u-v'].includes(n.id)||(n.closest('[data-full-precision]')&&!precise)||!n.closest(scope))return;

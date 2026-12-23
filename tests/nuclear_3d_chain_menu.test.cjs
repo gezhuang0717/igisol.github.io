@@ -62,7 +62,7 @@ test('chart example actions, forward and reverse, with open and conflicting gate
    const {fixed,fixedAxis,variable}=M.exampleWindow(r);
    assert.equal(ctx.pchain.value,fixedAxis);
    assert.deepEqual(['c0','c1','x0','x1'].map(k=>Number(fields[k].value)),[fixed[0],fixed.at(-1),...variable]);
-   assert.equal(fields['exp-filter'].value,'measured');
+   assert.equal(fields['exp-filter'].value,'all');
    gate={enabled:false};
    for(const v of ['2d','3d','landscape']){await action(r,v);assert.deepEqual(target,[r.id,v]);}
  }

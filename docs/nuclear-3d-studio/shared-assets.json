@@ -4,9 +4,9 @@
   "canonical_source_commit": "2c5809f6df1eba360eeed2999fc748f84d8e2ce4",
   "release": "20261219-Studio-editions",
   "files": {
-    "layouts/_shortcodes/nuclide-chart.html": "87b7f606f5e4c551e7a58e0266dce04f95a15563",
+    "layouts/_shortcodes/nuclide-chart.html": "eaac60918a01a1d56ca9134d268c1f44b6807ace",
     "data/nuclide_chart_labels.yaml": "2c5b7b93ca9339ce2baae85ed8b4df0582abb41c",
-    "static/js/nuclide-chart.js": "a5deaade9b5c76f1acaf905ca718d57c17c34b93",
+    "static/js/nuclide-chart.js": "688551a7e0935360bcb258b4435c4a38dd0bfd60",
     "static/js/ame-display-precision.js": "48046109cf5234923837b6be3168688acd52150b",
     "static/js/chart-workspace.js": "979270d4b0cdd9c770700735e469b2acc7984e5e",
     "static/js/chain-plot.js": "e1d647a243e3835ca350e3c9abfb56ed2b84ff7b",
