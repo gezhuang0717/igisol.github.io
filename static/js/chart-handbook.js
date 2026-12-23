@@ -46,13 +46,14 @@
     const warn = text => el('div', { class: 'nc-hb-tip nc-hb-warn zg-small', text: '⚠️ ' + text });
 
     function derivations() {
-      const u = api.uKeV, me = api.meKeV;
+      // Published CODATA strings: show every quoted digit, never a rounded value.
+      const K = /2018/.test(api.codata) ? { u: '931494.10242(28)', me: '510.99895000(15)', me2: '1021.99790000' } : { u: '931494.10372(29)', me: '510.99895069(16)', me2: '1021.99790138' };
       const top = folder(w('1 · Derivations, step by step', '1 · 逐步推导', '1 · Johdot vaihe vaiheelta', '1 · Herleitungen Schritt für Schritt', '1 · Dérivations pas à pas', '1 · 導出を順に'), true);
       const step = (title, ...body) => { const d = folder(title); d.append(...body); top.append(d); };
       step('① M → ME',
         p(w('Tables give the mass M of the neutral atom. The mass excess ME is the small remainder after removing A atomic mass units, so it is convenient in keV.', '数据表给出中性原子质量 M。质量过剩 ME 是扣除 A 个原子质量单位后的余量，用 keV 表示很方便。', 'Taulukot antavat neutraalin atomin massan M. Massaylimäärä ME on jäännös, kun A atomimassayksikköä on vähennetty.', 'Tabellen geben die Masse M des neutralen Atoms. Der Massenexzess ME ist der Rest nach Abzug von A atomaren Masseneinheiten.', 'Les tables donnent la masse M de l’atome neutre. L’excès de masse ME est le reste après retrait de A unités de masse atomique.', '表は中性原子の質量 M を与えます。質量欠損 ME は A 原子質量単位を引いた残りです。')),
-        eq('ME(Z,N) = [ M(Z,N) − A·u ] c²        A = Z + N\nM(Z,N) = A·u + ME/c²\nu c² = ' + u + ' keV (' + api.codata + ', as AME' + api.evaluation + ')'),
-        eq('M_nucleus c² = M_atom c² − Z·mₑc² + B_e(Z)          mₑc² = ' + me.toFixed(3) + ' keV\nB_e(Z) ≈ 14.4381 Z^2.39 + 1.55468×10⁻⁶ Z^5.35  eV   (Lunney, Pearson, Thibault, RMP 75, 1021, 2003)'));
+        eq('ME(Z,N) = [ M(Z,N) − A·u ] c²        A = Z + N\nM(Z,N) = A·u + ME/c²\nu c² = ' + K.u + ' keV (' + api.codata + ', as AME' + api.evaluation + ')'),
+        eq('M_nucleus c² = M_atom c² − Z·mₑc² + B_e(Z)          mₑc² = ' + K.me + ' keV\nB_e(Z) ≈ 14.4381 Z^2.39 + 1.55468×10⁻⁶ Z^5.35  eV   (Lunney, Pearson, Thibault, RMP 75, 1021, 2003)'));
       step('② ME → B, B/A',
         p(w('Binding energy is the mass lost when Z hydrogen atoms and N neutrons form the atom. Electrons cancel, apart from small electron-binding differences.', '结合能是 Z 个氢原子和 N 个中子组成该原子时减少的质量。电子相互抵消，仅剩很小的电子结合能差。', 'Sidosenergia on massa, joka häviää, kun Z vetyatomia ja N neutronia muodostavat atomin. Elektronit kumoutuvat.', 'Die Bindungsenergie ist der Massenverlust, wenn Z Wasserstoffatome und N Neutronen das Atom bilden. Elektronen heben sich auf.', 'L’énergie de liaison est la masse perdue quand Z atomes d’hydrogène et N neutrons forment l’atome. Les électrons se compensent.', '結合エネルギーは Z 個の水素原子と N 個の中性子が原子になるとき失われる質量です。')),
         eq('B(Z,N) = Z·ME(¹H) + N·ME(n) − ME(Z,N)\nB/A = B(Z,N) / (Z+N)'),
@@ -64,7 +65,7 @@
         warn(w('Sₙ < 0 or Sₚ < 0 means the nucleus is unbound to that emission; it may still live briefly behind a barrier.', 'Sₙ < 0 或 Sₚ < 0 表示对该发射不束缚；仍可能因势垒短暂存在。', 'Sₙ < 0 tai Sₚ < 0: ydin on sitomaton, mutta voi elää hetken vallin takana.', 'Sₙ < 0 oder Sₚ < 0: ungebunden, kann aber hinter einer Barriere kurz existieren.', 'Sₙ < 0 ou Sₚ < 0 : noyau non lié, qui peut survivre brièvement derrière une barrière.', 'Sₙ < 0 や Sₚ < 0 は非束縛ですが、障壁により短時間存在し得ます。')));
       step('④ Q values',
         p(w('Q is initial mass minus final mass. Q > 0 means the channel is energetically open; it says nothing about the rate.', 'Q 为初态质量减末态质量。Q > 0 表示能量上允许，但不说明速率。', 'Q on alkumassa miinus loppumassa. Q > 0: energeettisesti mahdollinen.', 'Q ist Anfangs- minus Endmasse. Q > 0: energetisch erlaubt.', 'Q = masse initiale − masse finale. Q > 0 : voie énergétiquement ouverte.', 'Q は始状態 − 終状態の質量。Q > 0 はエネルギー的に可能。')),
-        eq('Q(β⁻)  = ME(Z,N) − ME(Z+1,N−1)\nQ(EC)  = ME(Z,N) − ME(Z−1,N+1)          (minus the captured electron’s binding energy)\nQ(β⁺)  = Q(EC) − 2mₑc²  = Q(EC) − ' + (2 * me).toFixed(3) + ' keV\nQ(α)   = ME(Z,N) − ME(Z−2,N−2) − ME(⁴He)\nQ(2β⁻) = ME(Z,N) − ME(Z+2,N−2)'),
+        eq('Q(β⁻)  = ME(Z,N) − ME(Z+1,N−1)\nQ(EC)  = ME(Z,N) − ME(Z−1,N+1)          (minus the captured electron’s binding energy)\nQ(β⁺)  = Q(EC) − 2mₑc²  = Q(EC) − ' + K.me2 + ' keV\nQ(α)   = ME(Z,N) − ME(Z−2,N−2) − ME(⁴He)\nQ(2β⁻) = ME(Z,N) − ME(Z+2,N−2)'),
         tip(w('Small Q(β) or Q(EC) values are of interest for neutrino-mass studies: check them with the “low Q” filter, and compare with level energies of the daughter.', '很小的 Q(β) 或 Q(EC) 与中微子质量研究有关：可用“低 Q”筛选，并与子核能级比较。', 'Pienet Q-arvot kiinnostavat neutriinomassatutkimuksessa.', 'Kleine Q-Werte sind für Neutrinomassen-Studien interessant.', 'Les faibles valeurs de Q intéressent les études de masse du neutrino.', '小さな Q 値はニュートリノ質量研究で重要です。')));
       step('⑤ δ₂ₙ, δ₂ₚ — ' + w('shell gaps', '壳能隙', 'kuorivälit', 'Schalenlücken', 'gaps de couche', '殻ギャップ'),
         eq('δ₂ₙ(Z,N) = S₂ₙ(Z,N) − S₂ₙ(Z,N+2) = ME(Z,N−2) − 2ME(Z,N) + ME(Z,N+2)\nδ₂ₚ(Z,N) = S₂ₚ(Z,N) − S₂ₚ(Z+2,N)'),

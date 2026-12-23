@@ -441,7 +441,7 @@
   }
 
   // ---- ion contaminants for MR-TOF and Penning traps (masses: data/ame2026.json) ----
-  const U_KEV = 931494.10372, ELECTRON_U = 0.000548579909044; // CODATA 2022
+  const U_KEV = 931494.10372, ELECTRON_U = 0.0005485799090441; // CODATA 2022
   const E_C = 1.602176634e-19, U_KG = 1.66053906892e-27;
   // rows [Z, A, element, mass excess keV, uncertainty keV, value extrapolated, uncertainty extrapolated]
   function nuclides(ame) {

@@ -1523,7 +1523,7 @@
     if (N === lo) out.push(T.f_light); if (N === hi) out.push(T.f_heavy);
     if (d.sn && d.sn.v < 0) out.push(T.f_nunb); if (d.sp && d.sp.v < 0) out.push(T.f_punb);
     if (discoveryYear(r)!=null) out.push(T.f_year.replace("{y}", discoveryYear(r)).replace("{n}", new Date().getFullYear() - discoveryYear(r)));
-    if (d.BE && d.A > 1) out.push(T.f_be.replace("{e}", (d.BE.v / 1000).toFixed(1)).replace("{p}", (d.BE.v / (d.A * 931494.104) * 100).toFixed(2)));
+    if (d.BE && d.A > 1) out.push(T.f_be.replace("{e}", (d.BE.v / 1000).toFixed(1)).replace("{p}", (d.BE.v / (d.A * (/2020/.test(EDITION.ame) ? 931494.10242 : 931494.10372)) * 100).toFixed(2)));
     if (r[6] !== 99 && r[6] > -90) { const f = 100 * Math.pow(0.5, 86400 / Math.pow(10, r[6]));
       out.push(T.f_left.replace("{p}", f >= 99.995 ? "≈ 100" : f >= 0.01 ? f.toFixed(2) : f > 1e-300 ? f.toExponential(1).replace(/e([+-]\d+)/, (_, x) => " × 10" + String(+x).replace(/-/, "⁻").replace(/\d/g, d => SUP[d])) : "≈ 0")); }
     return out;
@@ -2004,6 +2004,7 @@
      filled marker (measured) and one for the hollow marker with # (extrapolated) of every series that has both. */
   function seriesLegendLines(w){
     const out=[],split=!!chainInput('legendsplit')?.checked;
+    if(!legendOnFigure)return out;
     for(const s of visibleSeries.slice(0,16)){
       const filled=s.shape==='model'?'– –':CP.markers[s.shape][0],hollow=(CP.markers[s.shape]?.[1]||'○')+'#',est=split&&hasEstimated(s),meas=hasMeasured(s);
       const entries=est?(meas?[{glyph:filled,suffix:' · '+T.leg_measured},{glyph:hollow,suffix:' · '+T.leg_extrapolated}]:[{glyph:hollow,suffix:' · '+T.leg_extrapolated}]):[{glyph:null,suffix:''}];
@@ -2012,6 +2013,13 @@
     if(visibleSeries.length>16)out.push({text:T.marker_more.replace('{n}',visibleSeries.length-16)});return out;
   }
   // This is a separate display mask, not a mass/model source selection.
+  let legendOnFigure=true,pointsShown=true,legendFocus=null,legendBoxes=[];
+  const legendViewWords=({zh:['图上图例','连线','数据点','误差棒','点击图例显示或隐藏；双击只看该项；悬停高亮。导出与图一致。','已隐藏 {n} 项 · 点击恢复'],
+    fi:['Selite kuvassa','Viivat','Pisteet','Virherajat','Napsauta näyttääksesi tai piilottaaksesi; kaksoisnapsautus: vain tämä; osoitin korostaa.','{n} piilotettu · palauta'],
+    de:['Legende im Bild','Linien','Punkte','Fehlerbalken','Klick zeigt oder verbirgt; Doppelklick: nur diese; Zeigen hebt hervor.','{n} verborgen · zurückholen'],
+    ja:['図中の凡例','線','点','誤差棒','クリックで表示/非表示、ダブルクリックでその系列のみ、ホバーで強調。','{n} 件非表示 · クリックで復元'],
+    fr:['Légende sur la figure','Lignes','Points','Barres d’erreur','Cliquer pour afficher ou masquer ; double-clic : seule ; survol : mise en évidence.','{n} masquée(s) · restaurer']
+  })[(document.documentElement.lang||'en').split('-')[0]]||['Legend on figure','Lines','Points','Error bars','Click a legend entry to show or hide it; double-click to see only that one; hover to highlight. Exports follow the figure.','{n} hidden · click to restore'];
   const legendHost=root.querySelector('.nc-series-legend');
   const legendLang=()=>({
     en:['Visible series','Show all','Hide all','No available series','Select to show or hide a curve. Point table and figure exports follow the visible series.'],
@@ -2022,7 +2030,7 @@
     fr:['Séries visibles','Tout afficher','Tout masquer','Aucune série','Choisir les courbes visibles. Les exports suivent la sélection.']
   }[(document.documentElement.lang||'en').split('-')[0]]||['Visible series','Show all','Hide all','No available series','Select to show or hide a curve.']);
   function renderInteractiveLegend(){
-    const labels=legendLang(),active=document.activeElement,focusKey=legendHost.contains(active)?active.dataset.legendSeries:null,focusAction=legendHost.contains(active)?active.dataset.legendAction:null;
+    const labels=legendLang(),active=document.activeElement,focusKey=legendHost.contains(active)?active.dataset.legendSeries:null,focusAction=legendHost.contains(active)?active.dataset.legendAction:null,focusView=legendHost.contains(active)?active.dataset.legendView:null;
     const visible=legendSeries.filter(s=>!hiddenLegend.has(CP.legendKey(s.key))).length;
     legendHost.replaceChildren();
     const tools=document.createElement('div');tools.className='nc-legend-tools';
@@ -2031,20 +2039,39 @@
       const btn=document.createElement('button');btn.type='button';btn.className='zg-btn zg-btn-ghost';btn.dataset.legendAction=action;btn.textContent=label;btn.disabled=!legendSeries.length;tools.append(btn);
     }
     legendHost.append(tools);
+    const view=document.createElement('div');view.className='nc-legend-view';
+    for(const [name,checked,text] of [['legend',legendOnFigure,legendViewWords[0]],['lines',chainInput('lines').checked,legendViewWords[1]],['points',pointsShown,legendViewWords[2]],['err',chainInput('err').checked,legendViewWords[3]]]){
+      const lab=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.dataset.legendView=name;box.checked=checked;lab.append(box,document.createTextNode(' '+text));view.append(lab);
+    }
+    legendHost.append(view);
     const entries=document.createElement('div');entries.className='nc-legend-entries';
     for(const s of legendSeries){
       const k=CP.legendKey(s.key),lab=document.createElement('label'),check=document.createElement('input'),glyph=document.createElement('b'),caption=document.createElement('span');
-      lab.className='nc-legend-entry';lab.style.setProperty('--series-color',legendColor(s));
+      lab.className='nc-legend-entry';lab.dataset.legendKey=k;lab.style.setProperty('--series-color',legendColor(s));
       check.type='checkbox';check.dataset.legendSeries=k;check.checked=!hiddenLegend.has(k);check.setAttribute('aria-label',s.name);
       lab.classList.toggle('nc-legend-hidden',!check.checked);
       glyph.setAttribute('aria-hidden','true');glyph.textContent=legendGlyph(s);caption.textContent=s.name+' ('+legendPoints.filter(p=>inSeries(p,s)).length+')';
       lab.append(check,glyph,caption);entries.append(lab);
     }
     if(!legendSeries.length){const empty=document.createElement('span');empty.textContent=labels[3];entries.append(empty);}
-    legendHost.append(entries);const hint=document.createElement('small');hint.className='zg-muted';hint.textContent=labels[4];legendHost.append(hint);
-    const restore=[...legendHost.querySelectorAll('input,button')].find(x=>focusKey?x.dataset.legendSeries===focusKey:focusAction&&x.dataset.legendAction===focusAction);if(restore)restore.focus({preventScroll:true});
+    legendHost.append(entries);const hint=document.createElement('small');hint.className='zg-muted';hint.textContent=legendViewWords[4];legendHost.append(hint);
+    const restore=[...legendHost.querySelectorAll('input,button')].find(x=>focusKey?x.dataset.legendSeries===focusKey:focusView?x.dataset.legendView===focusView:focusAction&&x.dataset.legendAction===focusAction);if(restore)restore.focus({preventScroll:true});
   }
+  function setLegendFocus(key){if(legendFocus===key)return;legendFocus=key;drawPlot();}
+  legendHost.addEventListener('pointerover',e=>{const item=e.target.closest('.nc-legend-entry');if(item&&e.pointerType==='mouse')setLegendFocus(hiddenLegend.has(item.dataset.legendKey)?null:item.dataset.legendKey);});
+  legendHost.addEventListener('pointerout',e=>{const item=e.target.closest('.nc-legend-entry');if(item&&!item.contains(e.relatedTarget))setLegendFocus(null);});
+  legendHost.addEventListener('dblclick',e=>{
+    const item=e.target.closest('.nc-legend-entry');if(!item)return;e.preventDefault();
+    const only=item.dataset.legendKey;hiddenLegend=new Set(legendSeries.map(s=>CP.legendKey(s.key)).filter(k=>k!==only));legendFocus=null;plotChain();
+  });
   legendHost.addEventListener('change',e=>{
+    const view=e.target.closest('input[data-legend-view]');
+    if(view){
+      const name=view.dataset.legendView;
+      if(name==='legend')legendOnFigure=view.checked;else if(name==='points')pointsShown=view.checked;
+      else{const control=chainInput(name);control.checked=view.checked;control.dispatchEvent(new Event('change',{bubbles:true}));}
+      plotChain();return;
+    }
     const item=e.target.closest('input[data-legend-series]');if(!item)return;
     if(item.checked)hiddenLegend.delete(item.dataset.legendSeries);else hiddenLegend.add(item.dataset.legendSeries);
     plotChain();
@@ -2407,6 +2434,7 @@
     for(const s of paintOrder)for(const group of groups){
       const ps=plotPts.concat(modPts).filter(p=>inSeries(p,s)&&p.g===group);if(!ps.length)continue;
       const col=pointColor(ps[0],s);
+      c.globalAlpha=c===pg&&legendFocus&&CP.legendKey(s.key)!==legendFocus?.15:1;
       c.strokeStyle=col;c.lineWidth=(s.shape==='model'?1:1.2)*lw*sc;c.setLineDash(s.shape==='model'?[6*sc,4*sc]:s.id==='hybrid'?[2*sc,3*sc]:[]);
       const hybridSets=visibleSeries.filter(v=>v.id==='hybrid').length,lineMode=modeSetting==='revised'&&hybridSets>1?'changed':modeSetting,revisedLine=showLine&&s.id==='hybrid'&&(lineMode==='revised'||lineMode==='changed');   /* several input sets: each colours only its own changed segments */
       if(revisedLine){c.setLineDash([]);c.lineWidth=1.7*lw*sc;drawRevised(c,px,py,group,ps,lineMode);}
@@ -2418,18 +2446,24 @@
         if(showErr&&p.e>0){c.beginPath();c.moveTo(xx,py(p.y-p.e));c.lineTo(xx,py(p.y+p.e));for(const ey of [p.y-p.e,p.y+p.e]){c.moveTo(xx-3*sc,py(ey));c.lineTo(xx+3*sc,py(ey));}c.stroke();}
         const radius=(s.shape==='model'?1.8:multi?2.8:3.6)*mark*sc;
         const background=sc>1?'#fff':getComputedStyle(document.documentElement).getPropertyValue('--zg-card').trim()||'#fff';
-        CP.paintMarker(c,s.shape,xx,yy,radius,color,p.est||s.open,background);
+        if(pointsShown)CP.paintMarker(c,s.shape,xx,yy,radius,color,p.est||s.open,background);
         if(Number.isFinite(xx)&&Number.isFinite(yy)&&xx>=L&&xx<=Wd-R&&yy>=Tp&&yy<=Hd-B){renderedTotal++;if(p.series==='loaded')renderedGround++;if(p.series==='loaded-isomer')renderedIsomer++;}
         if(chainInput('reference-ring').checked&&chain&&p.r[0]===chain[0]&&p.r[1]===chain[1]){c.strokeStyle='#e5484d';c.lineWidth=1.5*sc;c.beginPath();c.arc(xx,yy,7*sc,0,6.283);c.stroke();}
       }
     }
-    c.restore();
+    c.globalAlpha=1;c.restore();
     if(multi)groups.forEach(gk=>{const ps=plotPts.filter(p=>p.series==='ame'&&p.g===gk&&p.x>=x0&&p.x<=x1);if(!ps.length)return;const p=ps[ps.length-1];c.fillStyle=gcol(gk);c.font=st.tickSize*10/11*sc+'px system-ui';c.textAlign='left';c.fillText(ch+'='+gk,Math.min(px(p.x)+5*sc,Wd-R+4*sc),geom.clampY(p.y)+3*sc);});
     c.textAlign='center';c.fillStyle=sc>1?'#222':ink;c.font=st.titleSize*sc+'px system-ui';titleLines(Wd/sc).forEach((text,i)=>(typeof quantityText==="function"?quantityText:((ctx,...args)=>ctx.fillText(...args)))(c,text,Wd/2,(st.titleSize+2+i*st.titleSize*1.35)*sc));
     c.textAlign='left';c.font=st.legendSize*sc+'px system-ui';
     const legendLines=seriesLegendLines(Wd/sc);
+    if(c===pg){
+      // Click targets for the legend drawn on the figure.
+      legendBoxes=legendLines.filter(line=>line.style).map(line=>{const i=legendLines.indexOf(line),y=(titleHeight(Wd/sc)+12+i*legendRow())*sc;return {key:CP.legendKey(line.style.key),x:L,y:y-legendRow()*.8,w:Math.min(Wd-L-R,c.measureText((line.glyph||legendGlyph(line.style))+'      '+line.text).width+40),h:legendRow()};});
+      const muted=legendSeries.filter(s=>hiddenLegend.has(CP.legendKey(s.key))).length;
+      if(muted&&legendOnFigure){const text=legendViewWords[5].replace('{n}',muted),width=c.measureText(text).width,y=(st.titleSize+2)*sc+titleLines(Wd/sc).length*st.titleSize*1.3*sc;c.save();c.fillStyle='#8a8f98';c.textAlign='right';c.fillText(text,Wd-R,y);c.restore();legendBoxes.push({key:null,x:Wd-R-width,y:y-legendRow()*.8,w:width,h:legendRow()});}
+    }
     legendLines.forEach((line,i)=>{const y=(titleHeight(Wd/sc)+12+i*legendRow())*sc;if(line.first){c.fillStyle=legendColor(line.style);c.fillText(line.glyph||legendGlyph(line.style),L,y);}c.fillStyle=sc>1?'#222':ink;if(line.text.includes('R(N)'))quantityText(c,line.text,L+40*sc,y);else c.fillText(line.text,L+40*sc,y);});
-    c.fillStyle=sc>1?'#222':ink;inputLegendLines(Wd/sc).forEach((text,i)=>c.fillText(text,L,(titleHeight(Wd/sc)+12+legendRow()*(legendLines.length+i))*sc));
+    c.fillStyle=sc>1?'#222':ink;if(legendOnFigure)inputLegendLines(Wd/sc).forEach((text,i)=>c.fillText(text,L,(titleHeight(Wd/sc)+12+legendRow()*(legendLines.length+i))*sc));
     if(c===pg&&pc.dataset){pc.dataset.renderedLoadedCount=String(renderedGround);pc.dataset.renderedIsomerCount=String(renderedIsomer);pc.dataset.renderedPointCount=String(renderedTotal);pc.dataset.plotRect=JSON.stringify({left:L,top:Tp,width:Wd-L-R,height:Hd-B-Tp});}
     if (plotHover && sc === 1 && plotHover.r) {
       const p=plotHover,value=formatPlotMeasurement(p)+' '+(p.unit||PQ[pq.value][2]);
@@ -2482,6 +2516,10 @@
     plotHover = plotAt(e); pointDetail(plotHover);drawPlot();
   });
   pc.addEventListener('mouseleave',()=>{plotHover=null;drawPlot();});
+  const legendAt=e=>{const r=pc.getBoundingClientRect(),x=(e.clientX-r.left)*pc._cw/r.width,y=(e.clientY-r.top)*pc._ch/r.height;return legendBoxes.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);};
+  pc.addEventListener('mousemove',e=>{const hit=legendAt(e);if(hit)pc.style.cursor='pointer';else if(pc.style.cursor==='pointer')pc.style.cursor='grab';setLegendFocus(hit?.key??null);});
+  pc.addEventListener('mouseleave',()=>setLegendFocus(null));
+  pc.addEventListener('click',e=>{const hit=!plotMoved&&legendAt(e);if(!hit)return;e.stopImmediatePropagation();if(hit.key)hiddenLegend.add(hit.key);else hiddenLegend.clear();legendFocus=null;plotChain();});
   pc.addEventListener("click", e => { if(plotMoved)return;const point=plotAt(e); if (point) { pointDetail(point);const r=point.r,k=key(r[0],r[1]);const found=M.get(k)||extraRows.find(x=>key(x[0],x[1])===k)||ownOnlyRows().find(x=>key(x[0],x[1])===k);if(found&&gateAllows(found[0],found[1])){pin=found;zoomTo(pin);showCard(pin);} } });
   function applyPlotView(d){
     if(!d||!['x0','x1','y0','y1'].every(k=>Number.isFinite(d[k]))||d.x1-d.x0<1e-7||d.y1-d.y0<1e-12)return;
@@ -2948,6 +2986,16 @@
   oesLab.textContent='OES · AME2026 · σ / CSV / SVG';
   oesLab.target='_blank';oesLab.rel='noopener';
   window.ZGMassSurface.chainPanel(pc,pq,oesLab.href,()=>chain||pin,quantityHelp);
+  // Pages that are not built from the site templates (JYU) still get the permanent OES links.
+  if(!document.querySelector('[data-oes-links]')){
+    const row=document.createElement('p'),cnRow=precisionLanguage==='zh',title=document.createElement('strong');
+    row.className='zg-small';row.dataset.oesLinks='';row.style.cssText='display:flex;flex-wrap:wrap;gap:.3rem 1rem';
+    title.textContent=cnRow?'奇偶差（OES）页面：':'Odd-even staggering (OES) pages:';row.append(title);
+    for(const [file,extra,en,zh] of [['','','Laboratory','实验室'],['figures.html','','Figures + CSV','图与 CSV 数据'],['atlas.html','&fig=7','3D examples','三维示例'],['ld.html','','LD5 / LD9 fits','LD5 / LD9 拟合']]){
+      const link=document.createElement('a');link.href=new URL(file+'?lang='+precisionLanguage+extra,oesLab.href).href;link.textContent=cnRow?zh:en;row.append(link);
+    }
+    root.prepend(row);
+  }
   // A local comparison window always intersects the shared N/Z gate.
   const nearby=document.createElement('div'),nearNote=document.createElement('small'),spanSelect=document.createElement('select');
   const cn=precisionLanguage==='zh';

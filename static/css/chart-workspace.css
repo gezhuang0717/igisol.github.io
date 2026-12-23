@@ -5,3 +5,16 @@
 
 /* Keep explicit search/zoom navigation below the fixed site header. */
 .nc .nc-canvas{scroll-margin-block-start:5rem}
+
+/* Interactive chain legend: native checkboxes, readable hidden entries. */
+.nc-series-legend{display:block!important;max-width:100%;margin:.5rem 0}.nc-legend-tools,.nc-legend-entries{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.25rem 0}.nc-legend-tools button{min-height:36px}.nc-legend-entry{display:inline-flex!important;align-items:center;gap:.35rem;min-height:32px;padding:.2rem .4rem;border:1px solid var(--zg-border,#8795a744);border-radius:.35rem;cursor:pointer;max-width:100%;white-space:normal}.nc-legend-entry input{margin:0;flex:none}.nc-legend-entry b{color:var(--series-color,currentColor)}.nc-legend-entry span{overflow-wrap:anywhere;white-space:normal}.nc-legend-hidden{opacity:.62}.nc-legend-hidden span{text-decoration:line-through}.nc-legend-entry:focus-within{outline:2px solid currentColor;outline-offset:1px}@media(max-width:700px){.nc-legend-tools button,.nc-legend-entry{min-height:44px}}
+
+/* Chain legend: clickable chips with a line sample in the series colour. */
+.nc-legend-view{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin:.3rem 0}.nc-legend-view label{display:inline-flex;align-items:center;min-height:32px;cursor:pointer}
+.nc-series-legend .nc-legend-entry{border-radius:2rem!important;padding:.25rem .8rem!important;border:2px solid var(--series-color,#8795a7)!important;background:color-mix(in srgb,var(--series-color,#8795a7) 14%,transparent);transition:transform .12s,box-shadow .12s,background .12s;user-select:none}
+.nc-series-legend .nc-legend-entry::before{content:"";width:1.4rem;height:3px;border-radius:2px;background:var(--series-color,currentColor);flex:none}
+.nc-series-legend .nc-legend-entry:hover{transform:translateY(-1px);box-shadow:0 3px 10px color-mix(in srgb,var(--series-color,#8795a7) 45%,transparent)}
+.nc-series-legend .nc-legend-entry.nc-legend-hidden{background:transparent;border-style:dashed!important;box-shadow:none}
+.nc-series-legend .nc-legend-entry.nc-legend-hidden::before{opacity:.3}
+@media(prefers-reduced-motion:reduce){.nc-series-legend .nc-legend-entry{transition:none}.nc-series-legend .nc-legend-entry:hover{transform:none}}
+@media(max-width:700px){.nc-legend-view label{min-height:44px}}
