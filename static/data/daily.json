@@ -1,6 +1,143 @@
 {
   "entries": [
     {
+      "date": "2026-12-23",
+      "type": "preprint",
+      "title": "Large-scale fission properties with BSkG3 II: fission fragment distributions",
+      "summary": "Adrián Sánchez-Fernández et al. — We present a large-scale dataset of fission fragment distributions calculated within a unified framework based on the BSkG3 energy density functional (EDF) and the time-dependent generator coordinate method (TDGCM). Building on the demonstrated…",
+      "url": "https://arxiv.org/abs/2612.36875v1",
+      "source": "arXiv — nuclear masses, Q-values & astrophysics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "arxiv": "2612.36875v1",
+      "collected_at": "2026-12-23",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-23",
+      "type": "job",
+      "title": "Assistant Professor of Physics in Experimental Quantum Physics — NIU, DeKalb, Fermilab",
+      "summary": "North America · deadline 2027-01-30 · JUNIOR. Northern Illinois University (NIU) is seeking two tenure track faculty appointments in the field of Quantum Science and Technology (QST), one housed in the Department of Physics and the other in the Department of Electrical…",
+      "url": "https://inspirehep.net/jobs/3246590",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "deadline": "2027-01-30",
+      "collected_at": "2026-12-23",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-23",
+      "type": "news",
+      "title": "A Possible Hint of a Mighty WIMP",
+      "summary": "Author(s): Abigail M. Kopec A lone, high-energy event in the LUX-ZEPLIN detector is consistent with an interaction involving a weakly interacting massive particle—raising hopes that the detector might have caught a first glimpse of dark matter. [Physics 19, 177] Published Tue…",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.177",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "collected_at": "2026-12-23",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-23",
+      "type": "news",
+      "title": "How Current Destroys Superconductivity",
+      "summary": "Author(s): Charles Day A new theory shows that two different predictions for the maximum possible superconducting current in a thin strip turn out to be equivalent. [Physics 19, s161] Published Tue Dec 22, 2026",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.s161",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "collected_at": "2026-12-23",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-23",
+      "type": "news",
+      "title": "Sodium superoxide: A new window into quantum magnetism",
+      "summary": "Quantum materials are garnering interest because their electronic and magnetic properties can give rise to behaviors that differ fundamentally from those of conventional materials. Among them, low-dimensional quantum spin systems are particularly intriguing. By restricting…",
+      "url": "https://phys.org/news/2026-12-sodium-superoxide-window-quantum-magnetism.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "collected_at": "2026-12-23",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-23",
+      "type": "news",
+      "title": "New method patterns water-loving and water-repelling zones on 3D objects",
+      "summary": "Fog harvesting uses specially engineered surfaces to obtain fresh water from tiny droplets suspended in air. However, designing efficient water-collecting surfaces with complex three-dimensional structures remains challenging. To address this issue, researchers have developed a…",
+      "url": "https://phys.org/news/2026-12-method-patterns-repelling-zones-3d.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "collected_at": "2026-12-23",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-23",
+      "type": "news",
+      "title": "Nanoparticles assemble inside tumor cells in new cancer immunotherapy approach",
+      "summary": "Scientists have recently developed a strategy to build functional nanoparticles directly inside tumor cell mitochondria, triggering pyroptosis and activating long-lasting antitumor immunity. The research, carried out by Professor Han Wei's team from the Hefei Institutes of…",
+      "url": "https://phys.org/news/2026-12-nanoparticles-tumor-cells-cancer-immunotherapy.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "collected_at": "2026-12-23",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-23",
+      "type": "news",
+      "title": "Researchers propose new route to key nuclear parameters behind thorium-229 optical clocks",
+      "summary": "A research team led by Professor Tang Liyan from the Innovation Academy for Precision Measurement Science and Technology of the Chinese Academy of Sciences (CAS) has reported new progress in the precise determination of the nuclear structure properties of thorium-229. The team…",
+      "url": "https://phys.org/news/2026-12-route-key-nuclear-parameters-thorium.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "collected_at": "2026-12-23",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-23",
+      "type": "news",
+      "title": "Three time crystals on a chip lock into a shared rhythm",
+      "summary": "A time crystal is matter that never comes to rest: It keeps oscillating in a steady rhythm, even though nothing drives it in that rhythm. In 2024, researchers at the Paul-Drude-Institut für Festkörperelektronik (PDI) and the Centro Atómico Bariloche and Instituto Balseiro…",
+      "url": "https://phys.org/news/2026-12-crystals-chip-rhythm.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "collected_at": "2026-12-23",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-12-22",
       "type": "preprint",
       "title": "Global analysis of neutrino oscillations and mass ordering in the light of JUNO",
@@ -16238,7 +16375,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-22T22:17:53+00:00",
+    "checked_at": "2026-12-23T06:48:25+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
@@ -16249,20 +16386,20 @@
       {
         "source": "arXiv — nuclear masses, Q-values & astrophysics",
         "status": "PASS",
-        "matched": 2,
-        "new": 0
+        "matched": 3,
+        "new": 1
       },
       {
         "source": "INSPIRE-HEP Jobs — nuclear physics",
         "status": "PASS",
-        "matched": 9,
+        "matched": 7,
         "new": 1
       },
       {
         "source": "APS Physics — news",
         "status": "PASS",
-        "matched": 20,
-        "new": 0
+        "matched": 21,
+        "new": 2
       },
       {
         "source": "Phys.org — nuclear physics",
@@ -16286,7 +16423,7 @@
         "source": "Physical Review C",
         "status": "PASS",
         "matched": 13,
-        "new": 1
+        "new": 0
       },
       {
         "source": "Nature Physics",
@@ -16304,7 +16441,7 @@
         "source": "GANIL news",
         "status": "PASS",
         "matched": 10,
-        "new": 1
+        "new": 0
       },
       {
         "source": "ECT* news & workshops",
