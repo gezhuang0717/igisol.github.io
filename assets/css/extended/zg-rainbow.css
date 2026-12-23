@@ -593,7 +593,7 @@ html.dark .zg-cal-pop{background:#1c1c24;color:#e8e8ef}
   /* Links styled as buttons must occupy their full height in the line box. */
   a.zg-btn{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:0;max-width:100%;min-height:44px;height:auto;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;line-height:1.35;text-align:center;margin-block:.15rem;touch-action:manipulation}
   nav.zg-learning-links,nav.zg-topic-nav,.zg-local-tabs[role="tablist"],#rfq-workbench .zg-local-tabs[role="tablist"],.tf-shell #tf-tabs,.conpt-shell #conpt-tabs,.profile .buttons{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));align-items:stretch;gap:.45rem;min-width:0;max-width:100%;width:100%;box-sizing:border-box
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));grid-auto-rows:min-content;align-items:stretch;gap:.45rem;min-width:0;max-width:100%;width:100%;box-sizing:border-box
   }
   nav.zg-learning-links>a,nav.zg-topic-nav>a,.zg-local-tabs[role="tablist"]>button,#rfq-workbench .zg-local-tabs[role="tablist"]>button,.tf-shell #tf-tabs>button,.conpt-shell #conpt-tabs>button,.profile .buttons>a{
     display:flex;align-items:center;justify-content:center;min-width:0;max-width:100%;width:100%;min-height:44px;height:auto;margin:0;padding:.55rem .65rem;box-sizing:border-box;border-radius:.5rem;white-space:normal;overflow-wrap:anywhere;hyphens:auto;word-break:normal;line-height:1.35;font-size:.95rem;text-align:center;touch-action:manipulation
