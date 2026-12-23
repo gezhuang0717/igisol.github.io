@@ -2878,6 +2878,10 @@
   function refreshExplanation(){chainHint.textContent=window.ZGMassSurface.paper[pq.value]?'':quantityHelp(pq.value);chainHint.hidden=!chainHint.textContent;}
   pq.addEventListener('change',refreshExplanation);refreshExplanation();
   // Folded physics handbook (chart-handbook.js), fed by the same definitions and mass surface as the plots.
+  if(!root.querySelector('[data-nc-handbook]')){ // Older built pages (JYU) have no placeholder.
+    const slot=document.createElement('div'),before=root.querySelector('.nc-editions');slot.dataset.ncHandbook='';
+    before?before.before(slot):root.append(slot);
+  }
   window.ZGChartHandbook?.mount(root.querySelector('[data-nc-handbook]'),{
     lang:precisionLanguage, ...(c=>({uKeV:c.uKeV,meKeV:c.electronU*c.uKeV,codata:c.version.replace('CODATA','CODATA '),evaluation:P.evaluationYear()}))(P.constantsFor(P.evaluationYear())),
     get, derive:(z,n)=>derivedZN(z,n,'ame'), constants:()=>({MEn,MEH,MEa}),
