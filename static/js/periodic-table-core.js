@@ -823,18 +823,35 @@
   }
   // Ions seen per cycle. They are collected during the whole cycle (dead time + measuring time) and may decay while waiting,
   // at most `most` are let in, they decay during the measurement, and the fraction `eff` of the rest is detected.
-  function ionsPerCycle(seconds, {rate, eff, dead, most, life}) {
+  // `load`: unwanted ions in the trap for every ion of interest; they use up part of the limit.
+  function ionsPerCycle(seconds, {rate, eff, dead, most, life, load = 0}) {
     const cycle = dead + seconds, k = life > 0 && Number.isFinite(life) ? Math.LN2 / life : 0, got = k * cycle > 1e-9 ? rate * -Math.expm1(-k * cycle) / k : rate * cycle;
-    return {cycle, detected: Math.min(most, got) * survival(seconds, life) * eff, limited: got > most};
+    return {cycle, detected: Math.min(most / (1 + load), got) * survival(seconds, life) * eff, limited: got * (1 + load) > most};
   }
   // mass in keV, want in keV, times in s. Returns the ions needed and the beam time; `after` = uncertainty (keV) reached in that many seconds of beam.
+  // share: part of the cycles used for the reference ion, which gives refIons detected ions per cycle (0: the reference is not counted);
+  // syst: relative systematic uncertainty. spread = 1/n of the ion + 1/n of the reference, per cycle.
   function measurementPlan(method, seconds, o) {
-    const one = oneIon(method, seconds, o) * o.mass, c = ionsPerCycle(seconds, o), ions = Math.max(1, (one / o.want) ** 2);
-    return {seconds, one, ...c, left: survival(seconds, o.life), ions, beam: c.detected > 0 ? ions / c.detected * c.cycle : Infinity, after: t => (c.detected > 0 ? one / Math.sqrt(c.detected * t / c.cycle) : Infinity)};
+    const share = o.share || 0, one = oneIon(method, seconds, o) * o.mass, c = ionsPerCycle(seconds, o), sys = (o.syst || 0) * o.mass, own = c.detected * (1 - share);
+    const spread = own > 0 ? 1 / own + (share > 0 ? 1 / (o.refIons * share) : 0) : Infinity, room = o.want ** 2 - sys ** 2, first = own > 0 ? c.cycle / own : Infinity;
+    const beam = room > 0 && own > 0 ? Math.max(first, one * one * spread * c.cycle / room) : Infinity;
+    return {seconds, one, ...c, sys, spread, first, left: survival(seconds, o.life), ions: beam / first || Infinity, beam, after: t => (own > 0 ? Math.hypot(one * Math.sqrt(spread * c.cycle / t), sys) : Infinity)};
+  }
+  // Share of the cycles for the reference ion that gives the smallest uncertainty: minimum of 1/(n(1-f)) + 1/(r f).
+  const bestShare = (detected, refIons) => 1 / (1 + Math.sqrt(refIons / detected));
+  // Smallest number of ions per second that reaches the wanted uncertainty within `beam` seconds; Infinity if no rate does.
+  function lowestRate(method, seconds, o, beam) {
+    const need = r => measurementPlan(method, seconds, {...o, rate: r}).beam; let a = -40, b = 40; if (!(need(Math.exp(b)) <= beam)) return Infinity;
+    for (let i = 0; i < 80; i++) { const x = (a + b) / 2; if (need(Math.exp(x)) <= beam) b = x; else a = x; } return Math.exp(b);
+  }
+  // Shortest time from `lo` to `hi` from which on all wanted ions are apart (`ok`), on a logarithmic grid with bisection at the end.
+  function timeApart(ok, lo, hi, n = 400) {
+    const at = i => lo * (hi / lo) ** (i / n); let last = n; if (!ok(hi)) return Infinity; while (last > 0 && ok(at(last - 1))) last--; if (!last) return lo;
+    let a = at(last - 1), b = at(last); for (let i = 0; i < 40; i++) { const x = (a + b) / 2; if (ok(x)) b = x; else a = x; } return b;
   }
   // Measuring time with the smallest uncertainty for a fixed beam time (golden section on the logarithm; `edge`: the longest time allowed is the best).
   function bestTime(method, o, lo, hi) {
-    const f = x => { const p = measurementPlan(method, Math.exp(x), o); return Math.log(p.one) - Math.log(p.detected / p.cycle) / 2; }, g = (Math.sqrt(5) - 1) / 2;
+    const f = x => { const p = measurementPlan(method, Math.exp(x), o); return Math.log(p.one) + Math.log(p.spread * p.cycle) / 2; }, g = (Math.sqrt(5) - 1) / 2;
     let a = Math.log(lo), b = Math.log(hi); { let best = 0, top = Infinity; const n = 200, at = i => a + (b - a) * i / n; for (let i = 0; i <= n; i++) { const v = f(at(i)); if (v < top) { top = v; best = i; } } const l = at(Math.max(0, best - 1)), r = at(Math.min(n, best + 1)); a = l; b = r; }
     for (let i = 0; i < 60; i++) { const x = b - g * (b - a), y = a + g * (b - a); if (f(x) < f(y)) b = y; else a = x; }
     const seconds = Math.exp((a + b) / 2); return {seconds, edge: seconds > hi * 0.995};
@@ -845,7 +862,7 @@
   function icrConversion(detuning, T) { const d = 2 * Math.PI * detuning, g = Math.PI / (2 * T), o = Math.hypot(2 * g, d); return (2 * g / o) ** 2 * Math.sin(o * T / 2) ** 2; }
   const icrTof = F => 62 + 193 / Math.sqrt(1 + 1.876 * F), icrMean = F => 0.92 * icrTof(F) + 0.08 * 255, icrSquare = F => 0.92 * (icrTof(F) ** 2 + 49) + 0.08 * (255 ** 2 + 81);
   const phaseTime = (dnu, blur, k = 1) => (dnu > 0 ? k * 2.354820045 * blur / (2 * Math.PI * dnu) : Infinity);
-  return {survival, oneIon, ionsPerCycle, measurementPlan, bestTime, parseIon, lifeSeconds, fitPeaks, findPeaks, peakShape, countSpectrum, icrConversion, icrMean, icrSquare, phaseTime, erfc, mrInstrument, mrResolvingAt, mrIon, peakOverlap, ptResolving, ptTime, U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, targetIon, MOLECULES, moleculeSet, libraryIons, elementByText, parseNuclide, parseFormula, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, atomCounts, formulaKey, COMPOUNDS, COMPOUND_NAMES, compoundName, knownCompounds, balancedFormulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
+  return {survival, oneIon, ionsPerCycle, measurementPlan, bestTime, bestShare, lowestRate, timeApart, parseIon, lifeSeconds, fitPeaks, findPeaks, peakShape, countSpectrum, icrConversion, icrMean, icrSquare, phaseTime, erfc, mrInstrument, mrResolvingAt, mrIon, peakOverlap, ptResolving, ptTime, U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, targetIon, MOLECULES, moleculeSet, libraryIons, elementByText, parseNuclide, parseFormula, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, atomCounts, formulaKey, COMPOUNDS, COMPOUND_NAMES, compoundName, knownCompounds, balancedFormulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
     unitFor, value, formatNumber, formatValue, rampColor, textColor, originGradient, heatScale, cellStyle, legendCounts, search, trend, niceTicks,
     makeRng, createFindGame, createOriginGame, knownBy, timelineYears, compareRows, bondClass, LAYOUT, rowOffset, tableLayout, CSV_HEADER, csvRows, colourInfo, toCsv, scatter, neighbor, DATA_COLUMNS, dataRows, sortRows, subshells, orbitalFill, electronCount, countryLabel, countryText, countryCounts, CELL_EXTRAS, cellText, fitFont, CELL_TEXT, visualBox, cellLayout, legendItems, layoutChips, wrapText, csvComments};
 });

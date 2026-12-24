@@ -32,3 +32,19 @@ test('best measuring time: 1.45 mean lives when collecting all the time, one mea
  assert.equal(P.bestTime('icr',base,1e-3,10).edge,true);
  for(const k of ['mr','icr','pi']){const x={...o,dead:.01,life:.05,most:3},best=P.bestTime(k,x,1e-3,10),f=t=>P.measurementPlan(k,t,x).beam;for(let t=.002;t<5;t*=1.1)assert.ok(f(t)>=f(best.seconds)*(1-1e-6)||P.measurementPlan(k,t,x).ions===1,k+t);}
 });
+test('unwanted ions, reference ion and systematic error: values by hand',()=>{
+ near(P.ionsPerCycle(.5,{rate:100,eff:.4,dead:0,most:5,load:4}).detected,.4);near(P.ionsPerCycle(.5,{rate:100,eff:.4,dead:0,most:5}).detected,2);
+ const f=.25,o={...base,share:f,refIons:2,syst:1e-8},p=P.measurementPlan('icr',.4,o),n=p.detected,cyc=.42,V=1/(n*.75)+1/(2*.25);near(p.spread,V);near(p.sys,1e-8*o.mass);
+ near(p.after(3600),Math.hypot(p.one*Math.sqrt(V*cyc/3600),1e-8*o.mass));near(p.after(p.beam),5);
+ assert.equal(P.measurementPlan('icr',.4,{...o,syst:1e-7}).beam,Infinity);
+ // Monte Carlo: difference of two averages, ion in 75 % and reference in 25 % of 400 cycles
+ const rng=P.makeRng(11),g=()=>Math.sqrt(-2*Math.log(1-rng()))*Math.cos(2*Math.PI*rng()),N=[Math.round(400*.75*4),Math.round(400*.25*2)];let q=0;const M=3000;for(let i=0;i<M;i++){let a=0,b=0;for(let j=0;j<N[0];j++)a+=g();for(let j=0;j<N[1];j++)b+=g();q+=(a/N[0]-b/N[1])**2;}
+ near(Math.sqrt(q/M),Math.sqrt((1/(4*.75)+1/(2*.25))/400),.05);
+});
+test('best share of the reference, lowest rate, shortest time that separates',()=>{
+ const F=(x)=>1/(6*(1-x))+1/(1.5*x),b=P.bestShare(6,1.5);near(b,2/3);for(let x=.01;x<1;x+=.01)assert.ok(F(x)>=F(b)-1e-12);
+ const o={...base,life:.3,most:5},T=7200,r=P.lowestRate('icr',.3,o,T);assert.ok(P.measurementPlan('icr',.3,{...o,rate:r}).beam<=T*(1+1e-9)&&P.measurementPlan('icr',.3,{...o,rate:r*.99}).beam>T);
+ assert.equal(P.lowestRate('icr',.001,{...o,want:1e-3},T),Infinity);
+ near(P.timeApart(x=>x>=.1234,1e-3,10),.1234,1e-9);assert.equal(P.timeApart(()=>false,1e-3,10),Infinity);assert.equal(P.timeApart(()=>true,1e-3,10),1e-3);
+ near(P.timeApart(x=>x>=.5||x<.01,1e-3,10),.5,1e-9);
+});
