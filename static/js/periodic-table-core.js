@@ -648,6 +648,16 @@
     const sets = ligandSets(species, maxAtoms), out = [], half = targetMz * ppm * 1e-6;
     const lower = x => { let lo = 0, hi = cores.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (cores[mid].mass < x) lo = mid + 1; else hi = mid; } return lo; };
     let total = 0;
+    // Uncertainty of the distance to the ion of interest (relative to its m/q). A nuclide that sits in both ions counts once, with the
+    // difference of its two weights, so a common part cancels; correlations between different nuclides are left out.
+    const uncOf = new Map(nuc.map(n => [n.sym + n.a, n.unc || 0])), targetWeights = new Map([[tn.sym + tn.a, 1 / target.q]]);
+    for (const [sp, n] of ion.parts) targetWeights.set(sp.sym + sp.a, (targetWeights.get(sp.sym + sp.a) || 0) + n / target.q);
+    const sigma = (c, set, q) => {
+      const w = new Map([...targetWeights].map(([k, v]) => [k, -v])), put = (k, v) => w.set(k, (w.get(k) || 0) + v);
+      if (c) put(c.sym + c.a, 1 / q); for (const [sp, n] of set.parts) put(sp.sym + sp.a, n / q);
+      let v = ((set.dE || 0) / U_KEV / q) ** 2 + ((target.excitationUnc || 0) / U_KEV / target.q) ** 2; for (const [k, x] of w) v += (x * (uncOf.get(k) || 0)) ** 2;
+      return Math.sqrt(v) / targetMz;
+    };
     const add = (c, set, q) => {
       const same = q === target.q && composition(c, set.parts) === own, atoms = (c ? 1 : 0) + set.parts.reduce((t, [sp, n]) => t + n, 0), a = (c ? c.a : 0) + set.parts.reduce((t, [sp, n]) => t + sp.a * n, 0);
       if (same && !target.excitationKeV && !set.keV) return; // the target itself
@@ -656,7 +666,7 @@
       if (q > (c ? c.z : 0) + set.parts.reduce((t, [sp, n]) => t + n, 0) * 100) return;
       const mz = ionMz((c ? c.mass : 0) + set.mass, q, c && !set.atoms ? ieSum(c.sym, q) : 0), d = mz - targetMz;
       if (Math.abs(d) > half && !set.hand) return;
-      total++; out.push({kind, hand: !!set.hand, state: set.state || '', keV: set.keV || 0, core: c, parts: set.parts, q, mz, delta: d, ppm: d / targetMz * 1e6, resolving: d === 0 ? Infinity : targetMz / Math.abs(d), abundance: set.abundance, extrapolated: !!(c && c.extrapolated)});
+      total++; out.push({kind, hand: !!set.hand, state: set.state || '', keV: set.keV || 0, core: c, parts: set.parts, q, mz, delta: d, ppm: d / targetMz * 1e6, resolving: d === 0 ? Infinity : targetMz / Math.abs(d), abundance: set.abundance, extrapolated: !!(c && c.extrapolated), sigma: sigma(c, set, q), life: set.state && set.state !== 'g' ? set.life : lifeOf(c)});
     };
     for (let q = 1; q <= qMax; q++) {
       const need = (targetMz + 0) * q + q * ELECTRON_U;
@@ -675,10 +685,10 @@
     }
     if (opts.isobars) for (const n of nuc) if (n.a === totalA && n.z > 0 && !(n === tn && !ion.parts.length)) {
       if (alive(lifeOf(n))) add(n, {parts: [], mass: 0, atoms: 0, abundance: 1, own: true}, target.q);
-      for (const x of (opts.states && opts.states.get(n.z + ',' + n.a)) || []) if (alive(x.life)) add(n, {parts: [], mass: x.keV / U_KEV, atoms: 0, abundance: 1, own: true, state: x.state, keV: x.keV}, target.q); // isomers of the isobars
+      for (const x of (opts.states && opts.states.get(n.z + ',' + n.a)) || []) if (alive(x.life)) add(n, {parts: [], mass: x.keV / U_KEV, atoms: 0, abundance: 1, own: true, state: x.state, keV: x.keV, dE: x.dE, life: x.life}, target.q); // isomers of the isobars
     }
     for (const x of opts.isomers || []) if (Math.abs(x.keV - (target.excitationKeV || 0)) > 1e-9 && alive(x.life)) // the ground state has keV = 0
-      add(tn, {parts: ion.parts, mass: ion.parts.reduce((t, [sp, n]) => t + n * sp.mass, 0) + x.keV / U_KEV, atoms: ion.parts.length, abundance: 1, own: true, state: x.state, keV: x.keV}, target.q);
+      add(tn, {parts: ion.parts, mass: ion.parts.reduce((t, [sp, n]) => t + n * sp.mass, 0) + x.keV / U_KEV, atoms: ion.parts.length, abundance: 1, own: true, state: x.state, keV: x.keV, dE: x.dE, life: x.life}, target.q);
     for (const x of opts.extra || []) { // ions typed by hand, also outside the window
       const key = composition(x.core, x.parts) + '/' + x.q, hit = out.find(c => !c.keV && composition(c.core, c.parts) + '/' + c.q === key);
       if (hit) hit.hand = true; else add(x.core, {parts: x.parts, mass: x.parts.reduce((t, [sp, n]) => t + n * sp.mass, 0), atoms: x.parts.length, abundance: 1, own: true, hand: true}, x.q);
@@ -787,8 +797,8 @@
     const s = Math.sqrt(mz / mzRef), d = Math.abs(s - 1), at = n => inst.offset + s * (inst.through + n * inst.lap);
     // The exit mirror opens half a lap before the ion of interest leaves; every other ion leaves at its next passage.
     const open = inst.total - inst.lap / 2, laps = Math.max(0, Math.ceil(((open - inst.offset) / s - inst.through) / inst.lap - 1e-9));
-    const tof = at(laps), dT = laps === inst.laps ? (s - 1) * inst.flight : tof - inst.total, resolving = inst.fromWidth ? (tof - inst.offset) / (2 * inst.fwhm) : inst.resolving;
-    const width = inst.fromWidth ? inst.fwhm : (tof - inst.offset) / (2 * resolving), separation = Math.abs(dT) / ((inst.fwhm + width) / 2);
+    const tof = at(laps), dT = laps === inst.laps ? (s - 1) * inst.flight : tof - inst.total, own = Math.hypot(inst.base, laps * inst.perLap), resolving = inst.fromWidth ? (tof - inst.offset) / (2 * own) : inst.resolving; // own: width after the laps this ion really makes
+    const width = inst.fromWidth ? own : (tof - inst.offset) / (2 * resolving), separation = Math.abs(dT) / ((inst.fwhm + width) / 2);
     // Shortest flight with both ions on the same lap: d (through + n lap) = criterion * hypot(w0, n growth)
     const w0 = inst.fromWidth ? inst.base : inst.base * (1 + s) / 2, k = criterion, A = (d * inst.lap) ** 2 - (k * inst.perLap) ** 2, B = d * d * inst.through * inst.lap, c = (d * inst.through) ** 2 - (k * w0) ** 2;
     let n = Infinity;
@@ -801,12 +811,41 @@
   // Penning trap, one rectangular quadrupole pulse: FWHM of the resonance = 0.8 / T, so R = nu T / 0.8.
   const ptResolving = (nu, seconds) => nu * seconds / 0.8, ptTime = (nu, resolving) => 0.8 * resolving / nu;
 
+  // ---- plan of a mass measurement ---------------------------------------------------------------------------
+  const survival = (seconds, life) => (life > 0 && Number.isFinite(life) ? Math.pow(2, -seconds / life) : 1);
+  // Relative mass uncertainty of ONE detected ion after `seconds` of measuring time; n ions give 1/sqrt(n) of it.
+  //   mr   Gaussian peak: 1 / (2.355 R)
+  //   icr  c / (nu T): c describes how well a real resonance curve fixes its centre
+  //   pi   two spots with half of the ions each: 2 sigma / (2 pi r nu T), blur = sigma / r
+  function oneIon(method, seconds, {inst, nu, c = 0.9, blur = 0.06}) {
+    if (method === 'mr') return 1 / (2.354820045 * mrResolvingAt(inst, Math.max(0, (seconds * 1e6 - inst.offset - inst.through) / inst.lap)));
+    return method === 'icr' ? c / (nu * seconds) : 2 * blur / (2 * Math.PI * nu * seconds);
+  }
+  // Ions seen per cycle. They are collected during the whole cycle (dead time + measuring time) and may decay while waiting,
+  // at most `most` are let in, they decay during the measurement, and the fraction `eff` of the rest is detected.
+  function ionsPerCycle(seconds, {rate, eff, dead, most, life}) {
+    const cycle = dead + seconds, k = life > 0 && Number.isFinite(life) ? Math.LN2 / life : 0, got = k * cycle > 1e-9 ? rate * -Math.expm1(-k * cycle) / k : rate * cycle;
+    return {cycle, detected: Math.min(most, got) * survival(seconds, life) * eff, limited: got > most};
+  }
+  // mass in keV, want in keV, times in s. Returns the ions needed and the beam time; `after` = uncertainty (keV) reached in that many seconds of beam.
+  function measurementPlan(method, seconds, o) {
+    const one = oneIon(method, seconds, o) * o.mass, c = ionsPerCycle(seconds, o), ions = Math.max(1, (one / o.want) ** 2);
+    return {seconds, one, ...c, left: survival(seconds, o.life), ions, beam: c.detected > 0 ? ions / c.detected * c.cycle : Infinity, after: t => (c.detected > 0 ? one / Math.sqrt(c.detected * t / c.cycle) : Infinity)};
+  }
+  // Measuring time with the smallest uncertainty for a fixed beam time (golden section on the logarithm; `edge`: the longest time allowed is the best).
+  function bestTime(method, o, lo, hi) {
+    const f = x => { const p = measurementPlan(method, Math.exp(x), o); return Math.log(p.one) - Math.log(p.detected / p.cycle) / 2; }, g = (Math.sqrt(5) - 1) / 2;
+    let a = Math.log(lo), b = Math.log(hi); { let best = 0, top = Infinity; const n = 200, at = i => a + (b - a) * i / n; for (let i = 0; i <= n; i++) { const v = f(at(i)); if (v < top) { top = v; best = i; } } const l = at(Math.max(0, best - 1)), r = at(Math.min(n, best + 1)); a = l; b = r; }
+    for (let i = 0; i < 60; i++) { const x = b - g * (b - a), y = a + g * (b - a); if (f(x) < f(y)) b = y; else a = x; }
+    const seconds = Math.exp((a + b) / 2); return {seconds, edge: seconds > hi * 0.995};
+  }
+
   // Penning-trap signals. TOF-ICR: energy conversion by one rectangular excitation pulse (π pulse at resonance) and the mean flight time of the
   // teaching model used by the trap tools (physics.js); PI-ICR: time until two spots are k widths apart, for spot width / radius = blur.
   function icrConversion(detuning, T) { const d = 2 * Math.PI * detuning, g = Math.PI / (2 * T), o = Math.hypot(2 * g, d); return (2 * g / o) ** 2 * Math.sin(o * T / 2) ** 2; }
   const icrTof = F => 62 + 193 / Math.sqrt(1 + 1.876 * F), icrMean = F => 0.92 * icrTof(F) + 0.08 * 255, icrSquare = F => 0.92 * (icrTof(F) ** 2 + 49) + 0.08 * (255 ** 2 + 81);
   const phaseTime = (dnu, blur, k = 1) => (dnu > 0 ? k * 2.354820045 * blur / (2 * Math.PI * dnu) : Infinity);
-  return {parseIon, lifeSeconds, fitPeaks, findPeaks, peakShape, countSpectrum, icrConversion, icrMean, icrSquare, phaseTime, erfc, mrInstrument, mrResolvingAt, mrIon, peakOverlap, ptResolving, ptTime, U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, targetIon, MOLECULES, moleculeSet, libraryIons, elementByText, parseNuclide, parseFormula, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, atomCounts, formulaKey, COMPOUNDS, COMPOUND_NAMES, compoundName, knownCompounds, balancedFormulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
+  return {survival, oneIon, ionsPerCycle, measurementPlan, bestTime, parseIon, lifeSeconds, fitPeaks, findPeaks, peakShape, countSpectrum, icrConversion, icrMean, icrSquare, phaseTime, erfc, mrInstrument, mrResolvingAt, mrIon, peakOverlap, ptResolving, ptTime, U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, targetIon, MOLECULES, moleculeSet, libraryIons, elementByText, parseNuclide, parseFormula, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, atomCounts, formulaKey, COMPOUNDS, COMPOUND_NAMES, compoundName, knownCompounds, balancedFormulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
     unitFor, value, formatNumber, formatValue, rampColor, textColor, originGradient, heatScale, cellStyle, legendCounts, search, trend, niceTicks,
     makeRng, createFindGame, createOriginGame, knownBy, timelineYears, compareRows, bondClass, LAYOUT, rowOffset, tableLayout, CSV_HEADER, csvRows, colourInfo, toCsv, scatter, neighbor, DATA_COLUMNS, dataRows, sortRows, subshells, orbitalFill, electronCount, countryLabel, countryText, countryCounts, CELL_EXTRAS, cellText, fitFont, CELL_TEXT, visualBox, cellLayout, legendItems, layoutChips, wrapText, csvComments};
 });
