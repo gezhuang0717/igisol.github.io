@@ -58,3 +58,31 @@ test('known gases and fragments: C3F8 and CF3 are found and named, also beyond t
  const cf3=lib.find(x=>x.formula==='CF3');assert.ok(cf3.of.some(x=>x.formula==='C3F8'));assert.ok(Math.abs(P.ionMz(cf3.mass,1)-68.994661)<2e-6);
  for(const mol of P.MOLECULES)for(const f of [mol.formula,...mol.fragments])assert.ok(P.moleculeSet(m,nuc,f),f);
 });
+const nb=load('nubase2026.json'),life=new Map(nb.rows.map(r=>[r[0]+','+(r[0]+r[1]),P.lifeSeconds(r[7])]).filter(x=>x[1]!==undefined));
+test('half-life texts of NUBASE2026 agree with its logarithmic column',()=>{
+ let n=0;for(const r of nb.rows){const s=P.lifeSeconds(r[7]);if(s===undefined||!Number.isFinite(s)||r[6]===99||r[6]===null||/^[<>~]/.test(r[7]))continue;n++;assert.ok(Math.abs(Math.log10(s)-r[6])<0.01,`${r[2]}${r[0]+r[1]} ${r[7]} ${r[6]}`);}
+ assert.ok(n>2500,String(n));assert.equal(P.lifeSeconds('stable'),Infinity);assert.ok(Math.abs(P.lifeSeconds('2.080 us')-2.08e-6)<1e-15);
+});
+test('isobars from AME, isomers and a half-life limit',()=>{
+ const base={nuclides:nuc,species:[],maxAtoms:0,core:'natural',natural,target:{z:50,a:132,q:1},qMax:1,ppm:1000,ionization:ion,life,minLife:0.01},iso=[{state:'g',keV:0,life:39.7},{state:'m',keV:4848.52,life:2.08e-6}];
+ const run=o=>P.contaminants({...base,...o}).list,off=run({isobars:false}),on=run({isobars:true,isomers:iso});
+ assert.ok(!off.some(c=>c.kind==='isobar'),'unticked: no isobar');
+ const sb=on.find(c=>label(c)==='Sb132');assert.equal(sb.kind,'isobar');assert.ok(Math.abs((sb.mz-P.targetIon(nuc,base.target,ion).mz)*P.U_KEV+3087.2)<1,String(sb.delta*P.U_KEV));
+ assert.ok(on.filter(c=>c.kind==='isobar').length>6);assert.ok(on.every(c=>!c.core||!(life.get(c.core.z+','+c.core.a)<0.01)));
+ assert.ok(!on.some(c=>c.kind==='isomer'),'a 2 us isomer does not reach the trap');
+ const m1=run({isobars:true,isomers:iso,minLife:0}).find(c=>c.kind==='isomer');assert.equal(m1.state,'m');assert.ok(Math.abs(m1.delta*P.U_KEV-4848.52)<1e-3);
+ const ex=run({isomers:iso,target:{z:50,a:132,q:1,excitationKeV:4848.52}}).filter(c=>c.kind==='isomer');assert.deepEqual(ex.map(c=>c.state),['g']);assert.ok(Math.abs(ex[0].delta*P.U_KEV+4848.52)<1e-3);
+ const few=P.contaminants({...base,isobars:true,limit:2}).list;assert.ok(few.length>6,'isobars are never cut off by the limit');
+});
+test('ions typed by hand',()=>{
+ const t=x=>{const r=P.parseIon(m,nuc,x);return r&&label(r)+'/'+r.q};
+ assert.equal(t('132Sb'),'Sb132/1');assert.equal(t('132Sb+'),'Sb132/1');assert.equal(t('40Ar 2+'),'Ar40/2');assert.equal(t('40Ar++'),'Ar40/2');assert.equal(t('40Ar^2+'),'Ar40/2');
+ assert.equal(t('116Sn16O+'),'Sn116:1,O16:1/1');assert.equal(t('C3F8'),'C12:3,F19:8/1');assert.equal(t('O2+'),'O16:2/1');assert.equal(t('Qq'),null);assert.equal(t('1H 2+'),null);assert.equal(t(''),null);
+ const r=P.contaminants({nuclides:nuc,species:[],maxAtoms:0,core:'none',natural,target:{z:55,a:133,q:1},qMax:1,ppm:10,extra:[P.parseIon(m,nuc,'C3F8'),P.parseIon(m,nuc,'133Ba')],isobars:true});
+ assert.ok(r.list.some(c=>label(c)==='C12:3,F19:8'&&c.hand));assert.equal(r.list.filter(c=>label(c)==='Ba133').length,1);assert.ok(r.list.find(c=>label(c)==='Ba133').hand);
+});
+test('isomers of the isobars are listed with their excitation energy',()=>{
+ const states=new Map(nb.rows.filter(r=>r[11].length).map(r=>[r[0]+','+(r[0]+r[1]),r[11].filter(x=>Number.isFinite(x[1])).map(x=>({state:x[0],keV:x[1],life:P.lifeSeconds(x[2])}))]));
+ const r=P.contaminants({nuclides:nuc,species:[],maxAtoms:0,core:'none',natural,target:{z:55,a:133,q:1},qMax:1,ppm:1000,ionization:ion,life,minLife:0.01,isobars:true,states,isomers:[]}).list;
+ const g=r.find(c=>label(c)==='Xe133'&&!c.state),x=r.find(c=>label(c)==='Xe133'&&c.state==='m');assert.ok(g&&x);assert.ok(Math.abs((x.mz-g.mz)*P.U_KEV-233.221)<0.01,String((x.mz-g.mz)*P.U_KEV));assert.equal(x.kind,'isobar');
+});

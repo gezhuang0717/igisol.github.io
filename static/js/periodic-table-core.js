@@ -569,6 +569,23 @@
     return out;
   }
   // The ion being looked for: nucleus, optionally excited, optionally bound to the atoms in `attached` [{sym, a, n}].
+  // One ion typed by hand: '132Sb', '116Sn16O+', 'C3F8', '40Ar 2+' or '40Ar++'. A number directly after an element counts atoms,
+  // so a charge above 1 needs a space, a ^ or repeated plus signs. Elements without a mass number get their most abundant isotope.
+  function parseIon(m, nuc, text) {
+    const s = String(text || '').normalize('NFKC').trim(), hit = /^(.*?)(?:(?:\s+|\^)(\d{1,2})\+|(\++))?$/.exec(s), q = hit[2] ? Number(hit[2]) : hit[3] ? hit[3].length : 1;
+    // '116Sn16O' means tin-116 with oxygen-16: after an element with a mass number, a number that is a natural isotope of the next element is a mass number.
+    const spaced = hit[1].replace(/-/g, ' ').replace(/(\d[A-Z][a-z]?)(\d{1,3})(?=([A-Z][a-z]?))/g, (all, el, a, next) => ((m.bySym[next] || m.bySym[next[0]] || {iso: []}).iso || []).some(i => i.a === Number(a)) ? el + ' ' + a : all);
+    const list = parseFormula(m, spaced); if (!list || !list.length || q < 1) return null;
+    const parts = list.map(p => { const n = nuc.find(x => x.sym === p.sym && x.a === p.a), iso = m.bySym[p.sym].iso || []; return n && [{sym: p.sym, a: p.a, mass: n.mass, main: n.z < 18 && iso.length > 0 && iso.reduce((x, y) => (y.pct > x.pct ? y : x)).a === p.a}, p.n, n]; });
+    if (parts.some(p => !p) || q > parts.reduce((t, p) => t + p[2].z * p[1], 0)) return null;
+    return parts.length === 1 && parts[0][1] === 1 ? {core: parts[0][2], parts: [], q} : {core: null, parts: parts.map(p => [p[0], p[1]]), q};
+  }
+  // Half-life text of NUBASE ('2.080 us', '39.7 s', '1.2 ky', 'stable') in seconds; undefined when it is not a number.
+  const TIME_UNITS = {ys: 1e-24, zs: 1e-21, as: 1e-18, fs: 1e-15, ps: 1e-12, ns: 1e-9, us: 1e-6, ms: 1e-3, s: 1, m: 60, h: 3600, d: 86400, y: 31556926, ky: 31556926e3, My: 31556926e6, Gy: 31556926e9, Ty: 31556926e12, Py: 31556926e15, Ey: 31556926e18, Zy: 31556926e21, Yy: 31556926e24};
+  function lifeSeconds(text) {
+    if (/^stable/.test(text || '')) return Infinity; const hit = /^([<>~]?)\s*([\d.]+(?:[eE][+-]?\d+)?)\s*([a-zA-Z]+)/.exec(text || '');
+    return hit && TIME_UNITS[hit[3]] ? Number(hit[2]) * TIME_UNITS[hit[3]] : undefined;
+  }
   function targetIon(nuc, target, ionization) {
     const tn = nuc.find(n => n.z === target.z && n.a === target.a); if (!tn) throw new RangeError('unknown target nuclide');
     const parts = (target.attached || []).map(p => { const hit = nuc.find(n => n.sym === p.sym && n.a === p.a); if (!hit) throw new RangeError('unknown attached nuclide ' + p.a + p.sym); return [{sym: p.sym, a: p.a, mass: hit.mass}, p.n]; });
@@ -624,17 +641,22 @@
     const ion = targetIon(nuc, target, ionization), tn = ion.nuclide, targetMz = ion.mz;
     const ieSum = (sym, q) => { const s = ionization && ionization.series && ionization.series[sym]; return s ? s.slice(0, q).reduce((t, v) => t + v, 0) : 0; };
     const composition = (c, parts) => { const by = {}; if (c) by[c.sym + c.a] = 1; for (const [sp, n] of parts) by[sp.sym + sp.a] = (by[sp.sym + sp.a] || 0) + n; return Object.keys(by).sort().map(k => k + ':' + by[k]).join(); };
-    const own = composition(tn, ion.parts);
-    const cores = core === 'none' ? [] : nuc.filter(n => n.z > 0 && (core === 'all' || natural.has(n.sym + n.a))).sort((a, b) => a.mass - b.mass);
+    const own = composition(tn, ion.parts), totalA = tn.a + ion.parts.reduce((t, [sp, n]) => t + sp.a * n, 0);
+    // Half-lives in seconds by "Z,A"; a nuclide without a known value is kept.
+    const lifeOf = c => (c && opts.life ? opts.life.get(c.z + ',' + c.a) : undefined), alive = seconds => !(opts.minLife > 0 && seconds < opts.minLife);
+    const cores = core === 'none' ? [] : nuc.filter(n => n.z > 0 && (core === 'all' || natural.has(n.sym + n.a)) && alive(lifeOf(n))).sort((a, b) => a.mass - b.mass);
     const sets = ligandSets(species, maxAtoms), out = [], half = targetMz * ppm * 1e-6;
     const lower = x => { let lo = 0, hi = cores.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (cores[mid].mass < x) lo = mid + 1; else hi = mid; } return lo; };
     let total = 0;
     const add = (c, set, q) => {
-      if (q === target.q && !target.excitationKeV && composition(c, set.parts) === own) return; // the target itself
+      const same = q === target.q && composition(c, set.parts) === own, atoms = (c ? 1 : 0) + set.parts.reduce((t, [sp, n]) => t + n, 0), a = (c ? c.a : 0) + set.parts.reduce((t, [sp, n]) => t + sp.a * n, 0);
+      if (same && !target.excitationKeV && !set.keV) return; // the target itself
+      const kind = same ? 'isomer' : atoms > 1 ? 'molecule' : q === target.q && a === totalA ? 'isobar' : 'atomic';
+      if (!set.own && (kind === 'isomer' && opts.isomers !== undefined || kind === 'isobar' && opts.isobars !== undefined)) return; // these two groups have their own lists below
       if (q > (c ? c.z : 0) + set.parts.reduce((t, [sp, n]) => t + n, 0) * 100) return;
       const mz = ionMz((c ? c.mass : 0) + set.mass, q, c && !set.atoms ? ieSum(c.sym, q) : 0), d = mz - targetMz;
-      if (Math.abs(d) > half) return;
-      total++; out.push({core: c, parts: set.parts, q, mz, delta: d, ppm: d / targetMz * 1e6, resolving: d === 0 ? Infinity : targetMz / Math.abs(d), abundance: set.abundance, extrapolated: !!(c && c.extrapolated)});
+      if (Math.abs(d) > half && !set.hand) return;
+      total++; out.push({kind, hand: !!set.hand, state: set.state || '', keV: set.keV || 0, core: c, parts: set.parts, q, mz, delta: d, ppm: d / targetMz * 1e6, resolving: d === 0 ? Infinity : targetMz / Math.abs(d), abundance: set.abundance, extrapolated: !!(c && c.extrapolated)});
     };
     for (let q = 1; q <= qMax; q++) {
       const need = (targetMz + 0) * q + q * ELECTRON_U;
@@ -651,8 +673,19 @@
         if (hit) hit.molecule = ion2;
       }
     }
+    if (opts.isobars) for (const n of nuc) if (n.a === totalA && n.z > 0 && !(n === tn && !ion.parts.length)) {
+      if (alive(lifeOf(n))) add(n, {parts: [], mass: 0, atoms: 0, abundance: 1, own: true}, target.q);
+      for (const x of (opts.states && opts.states.get(n.z + ',' + n.a)) || []) if (alive(x.life)) add(n, {parts: [], mass: x.keV / U_KEV, atoms: 0, abundance: 1, own: true, state: x.state, keV: x.keV}, target.q); // isomers of the isobars
+    }
+    for (const x of opts.isomers || []) if (Math.abs(x.keV - (target.excitationKeV || 0)) > 1e-9 && alive(x.life)) // the ground state has keV = 0
+      add(tn, {parts: ion.parts, mass: ion.parts.reduce((t, [sp, n]) => t + n * sp.mass, 0) + x.keV / U_KEV, atoms: ion.parts.length, abundance: 1, own: true, state: x.state, keV: x.keV}, target.q);
+    for (const x of opts.extra || []) { // ions typed by hand, also outside the window
+      const key = composition(x.core, x.parts) + '/' + x.q, hit = out.find(c => !c.keV && composition(c.core, c.parts) + '/' + c.q === key);
+      if (hit) hit.hand = true; else add(x.core, {parts: x.parts, mass: x.parts.reduce((t, [sp, n]) => t + n * sp.mass, 0), atoms: x.parts.length, abundance: 1, own: true, hand: true}, x.q);
+    }
     out.sort((a, b) => Math.abs(a.ppm) - Math.abs(b.ppm) || a.q - b.q);
-    return {targetMz, target: tn, total, truncated: sets.length >= 40000, list: out.slice(0, limit)};
+    const first = c => c.hand || c.kind === 'isobar' || c.kind === 'isomer'; let room = Math.max(0, limit - out.filter(first).length);
+    return {targetMz, target: tn, total, truncated: sets.length >= 40000, list: out.filter(c => first(c) || room-- > 0)};
   }
 
   // ---- MR-TOF and Penning-trap settings of the Contaminants tab ----------------------------------------------
@@ -773,7 +806,7 @@
   function icrConversion(detuning, T) { const d = 2 * Math.PI * detuning, g = Math.PI / (2 * T), o = Math.hypot(2 * g, d); return (2 * g / o) ** 2 * Math.sin(o * T / 2) ** 2; }
   const icrTof = F => 62 + 193 / Math.sqrt(1 + 1.876 * F), icrMean = F => 0.92 * icrTof(F) + 0.08 * 255, icrSquare = F => 0.92 * (icrTof(F) ** 2 + 49) + 0.08 * (255 ** 2 + 81);
   const phaseTime = (dnu, blur, k = 1) => (dnu > 0 ? k * 2.354820045 * blur / (2 * Math.PI * dnu) : Infinity);
-  return {fitPeaks, findPeaks, peakShape, countSpectrum, icrConversion, icrMean, icrSquare, phaseTime, erfc, mrInstrument, mrResolvingAt, mrIon, peakOverlap, ptResolving, ptTime, U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, targetIon, MOLECULES, moleculeSet, libraryIons, elementByText, parseNuclide, parseFormula, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, atomCounts, formulaKey, COMPOUNDS, COMPOUND_NAMES, compoundName, knownCompounds, balancedFormulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
+  return {parseIon, lifeSeconds, fitPeaks, findPeaks, peakShape, countSpectrum, icrConversion, icrMean, icrSquare, phaseTime, erfc, mrInstrument, mrResolvingAt, mrIon, peakOverlap, ptResolving, ptTime, U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, targetIon, MOLECULES, moleculeSet, libraryIons, elementByText, parseNuclide, parseFormula, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, atomCounts, formulaKey, COMPOUNDS, COMPOUND_NAMES, compoundName, knownCompounds, balancedFormulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
     unitFor, value, formatNumber, formatValue, rampColor, textColor, originGradient, heatScale, cellStyle, legendCounts, search, trend, niceTicks,
     makeRng, createFindGame, createOriginGame, knownBy, timelineYears, compareRows, bondClass, LAYOUT, rowOffset, tableLayout, CSV_HEADER, csvRows, colourInfo, toCsv, scatter, neighbor, DATA_COLUMNS, dataRows, sortRows, subshells, orbitalFill, electronCount, countryLabel, countryText, countryCounts, CELL_EXTRAS, cellText, fitFont, CELL_TEXT, visualBox, cellLayout, legendItems, layoutChips, wrapText, csvComments};
 });

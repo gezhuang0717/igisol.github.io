@@ -1,7 +1,7 @@
 /* Periodic-table panel (Games page). Logic: periodic-table-core.js; data: data/periodic-table.json. Panel languages: en zh fi de ja fr. */
 (() => {
   'use strict';
-  const P = window.ZGPeriodicTable;
+  const P = window.ZGPeriodicTable, SELF = (document.currentScript && document.currentScript.src) || ''; // address of this file: the physics notes lie beside it
   if (!P) return;
   // embed: only the Contaminants and Bonding tabs, inside another tool (topic-navigation.js puts them into the trap tools).
   let panels = 0;
@@ -585,8 +585,19 @@
   for (const l of Object.keys(RATIO_UI)) ['r_ratio', 'r_same', 'r_pure', 'r_worst', 'r_drawn'].forEach((k, i) => { CONT_UI[l][k] = RATIO_UI[l][i]; });
   for (const l of Object.keys(HAND_UI)) ['h_range', 'h_left', 'h_right', 'h_pick', 'h_all', 'h_none', 'h_draw'].forEach((k, i) => { CONT_UI[l][k] = HAND_UI[l][i]; });
   for (const l of Object.keys(TIME_UI)) ['x_t0', 'x_out', 'x_grow', 'x_limit', 'x_tip'].forEach((k, i) => { CONT_UI[l][k] = TIME_UI[l][i]; });
+  // Kinds of ions in the Contaminants tab, names of the MR-TOF settings, heading of the physics notes.
+  const KIND_KEYS = ["i_title", "i_isobar", "i_isomer", "i_mol", "i_life", "i_hand", "i_hint", "i_bad", "i_kind", "i_half", "k_isobar", "k_isomer", "k_atomic", "k_molecule", "k_hand", "i_note", "x_time", "x_wid", "x_width", "x_lap", "x_grow", "x_laps_n", "x_tof", "ph_title", "x_set", "ph_fail"], KIND_UI = {
+    en: ["Which ions to look for", "Isobars from AME2026 (same A, same charge)", "Isomers of the same nucleus (NUBASE2026)", "Molecules made of the elements below", "Shortest half-life (ms)", "Add ions by hand", "e.g. 132Sb, 116Sn16O, C3F8, 40Ar 2+", "Not recognised: {x}", "Kind", "Half-life", "isobar", "isomer", "other nuclide or charge", "molecule", "by hand", "Nuclides with a shorter half-life are left out; 0 keeps all. A charge above 1 needs a space: 40Ar 2+.", "Timing of the laps", "Width of the peaks", "Initial bunch width Δt₀, FWHM (ns)", "One lap T of the ion of interest (µs)", "Broadening per lap δt (ps)", "Number of laps N", "Total time of flight t (µs)", "Physics, step by step", "MR-TOF instrument settings and Penning trap", "Physics notes could not be loaded."],
+    zh: ["要查找哪些离子", "AME2026 同量异位素（A 相同、电荷相同）", "同一原子核的同质异能态（NUBASE2026）", "由下列元素组成的分子", "最短半衰期 (ms)", "手动添加离子", "例如 132Sb、116Sn16O、C3F8、40Ar 2+", "无法识别：{x}", "类型", "半衰期", "同量异位素", "同质异能态", "其他核素或电荷态", "分子", "手动添加", "半衰期更短的核素不列出；填 0 保留全部。电荷大于 1 时请加空格：40Ar 2+。", "圈数与时间", "峰宽", "初始束团宽度 Δt₀，FWHM (ns)", "目标离子的单圈时间 T (µs)", "每圈展宽 δt (ps)", "圈数 N", "总飞行时间 t (µs)", "物理原理，逐步讲解", "MR-TOF 与彭宁阱仪器设置", "无法加载物理说明。"],
+    fi: ["Mitä ioneja etsitään", "Isobaarit, AME2026 (sama A, sama varaus)", "Saman ytimen isomeerit (NUBASE2026)", "Molekyylit alla olevista alkuaineista", "Lyhin puoliintumisaika (ms)", "Lisää ioneja käsin", "esim. 132Sb, 116Sn16O, C3F8, 40Ar 2+", "Ei tunnistettu: {x}", "Laji", "Puoliintumisaika", "isobaari", "isomeeri", "muu nuklidi tai varaus", "molekyyli", "käsin", "Lyhytikäisemmät nuklidit jätetään pois; 0 säilyttää kaikki. Yli 1:n varaus vaatii välilyönnin: 40Ar 2+.", "Kierrosten ajoitus", "Piikkien leveys", "Paketin alkuleveys Δt₀, FWHM (ns)", "Tutkittavan ionin kierrosaika T (µs)", "Levenemä kierrosta kohti δt (ps)", "Kierrosten määrä N", "Kokonaislentoaika t (µs)", "Fysiikka vaihe vaiheelta", "MR-TOF-laitteen ja Penningin loukun asetukset", "Fysiikan selityksiä ei voitu ladata."],
+    de: ["Welche Ionen gesucht werden", "Isobare aus AME2026 (gleiches A, gleiche Ladung)", "Isomere desselben Kerns (NUBASE2026)", "Moleküle aus den Elementen unten", "Kürzeste Halbwertszeit (ms)", "Ionen von Hand hinzufügen", "z. B. 132Sb, 116Sn16O, C3F8, 40Ar 2+", "Nicht erkannt: {x}", "Art", "Halbwertszeit", "Isobar", "Isomer", "anderes Nuklid oder andere Ladung", "Molekül", "von Hand", "Kurzlebigere Nuklide entfallen; 0 behält alle. Eine Ladung über 1 braucht ein Leerzeichen: 40Ar 2+.", "Zeiten der Umläufe", "Breite der Peaks", "Anfängliche Paketbreite Δt₀, FWHM (ns)", "Umlaufzeit T des gesuchten Ions (µs)", "Verbreiterung pro Umlauf δt (ps)", "Zahl der Umläufe N", "Gesamte Flugzeit t (µs)", "Physik Schritt für Schritt", "Einstellungen von MR-TOF und Penningfalle", "Die Physik-Erklärungen konnten nicht geladen werden."],
+    ja: ["探すイオンの種類", "AME2026 の同重体（A と電荷が同じ）", "同じ原子核の核異性体（NUBASE2026）", "下の元素からできる分子", "最短の半減期 (ms)", "イオンを手入力で追加", "例：132Sb、116Sn16O、C3F8、40Ar 2+", "認識できません：{x}", "種類", "半減期", "同重体", "核異性体", "他の核種・電荷状態", "分子", "手入力", "これより短寿命の核種は除きます。0 ならすべて残します。電荷が 2 以上のときは空白を入れます：40Ar 2+。", "周回の時間", "ピークの幅", "初期バンチ幅 Δt₀、FWHM (ns)", "目的イオンの 1 周の時間 T (µs)", "1 周あたりの広がり δt (ps)", "周回数 N", "全飛行時間 t (µs)", "物理をステップごとに", "MR-TOF とペニングトラップの設定", "物理の解説を読み込めませんでした。"],
+    fr: ["Quels ions rechercher", "Isobares d’AME2026 (même A, même charge)", "Isomères du même noyau (NUBASE2026)", "Molécules formées des éléments ci-dessous", "Demi-vie la plus courte (ms)", "Ajouter des ions à la main", "p. ex. 132Sb, 116Sn16O, C3F8, 40Ar 2+", "Non reconnu : {x}", "Type", "Demi-vie", "isobare", "isomère", "autre nucléide ou autre charge", "molécule", "à la main", "Les nucléides de demi-vie plus courte sont écartés ; 0 les garde tous. Une charge supérieure à 1 demande une espace : 40Ar 2+.", "Durée des tours", "Largeur des pics", "Largeur initiale du paquet Δt₀, FWHM (ns)", "Durée d’un tour T de l’ion étudié (µs)", "Élargissement par tour δt (ps)", "Nombre de tours N", "Temps de vol total t (µs)", "La physique pas à pas", "Réglages du MR-TOF et du piège de Penning", "Les explications de physique n’ont pas pu être chargées."]};
+  for (const l of Object.keys(KIND_UI)) KIND_KEYS.forEach((k, i) => { CONT_UI[l][k] = KIND_UI[l][i]; });
   for (const l of Object.keys(CONT_UI)) Object.assign(UI[l], CONT_UI[l]);
   for (const l of Object.keys(BOND_UI)) BOND_KEYS.forEach((k, i) => { UI[l][k] = BOND_UI[l][i]; });
+  let notesPromise = null;
+  const loadNotes = () => (window.ZGPhysicsNotes ? Promise.resolve(window.ZGPhysicsNotes) : notesPromise || (notesPromise = new Promise((ok, no) => { const el = document.createElement('script'); el.src = SELF.replace('periodic-table.js', 'physics-notes.js'); el.onload = () => ok(window.ZGPhysicsNotes); el.onerror = () => { notesPromise = null; no(new Error('physics-notes.js')); }; document.head.append(el); })));
   const ATOM_COLOUR = {H: '#f4f6f8', C: '#454b54', N: '#2b59c3', O: '#d63a32', F: '#3fa34d', Cl: '#1f7a5c', Br: '#8b3a2a', I: '#6a2c91', S: '#d9b310', P: '#e07b1f', Si: '#b98d52', B: '#d98880'};
   const PEAK_COLOURS = ['#c0392b', '#d35400', '#7d3c98', '#117a65', '#9a7d0a', '#a93262', '#5d6d7e', '#1e8449'];
   const subNum = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
@@ -690,6 +701,8 @@
     .pt-root .pt-run{margin:.4rem 0;min-height:44px}.pt-root .pt-ok{color:#1b7f3b;white-space:nowrap}.pt-root .pt-bad{color:#c0392b;white-space:nowrap}
     .pt-root .pt-contam .pt-data-scroll{overflow:auto;max-height:30rem}.pt-root .pt-contam table td,.pt-root .pt-contam table th{white-space:nowrap;padding-inline:.4rem}
     .pt-root .pt-player{align-items:center;flex-wrap:wrap}.pt-root .pt-player .pt-slide{flex:1 1 12rem;width:auto}.pt-root .pt-moment{flex:1 1 15rem;font-variant-numeric:tabular-nums}
+    .pt-root .pt-contam .pt-hand{width:24rem}
+    .pt-root .pt-gearbox h5{margin:.55rem 0 .1rem;font-size:.95rem}
     .pt-root .pt-gears{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:.8rem}.pt-root .pt-gearbox{border:1px solid var(--zg-line,#cbd5e1);border-top:5px solid var(--el);border-radius:.8rem;padding:.5rem .8rem;min-width:0}.pt-root .pt-gearbox h4{margin:.1rem 0 .4rem}
     .pt-root .pt-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8rem),1fr));gap:.5rem .7rem;align-items:end;margin:.4rem 0}.pt-root .pt-contam .pt-fields .pt-field{display:flex;flex-direction:column;justify-content:flex-end;gap:.2rem}.pt-root .pt-contam .pt-fields .pt-field input{width:100%;box-sizing:border-box}
     .pt-root input.pt-derived{background:var(--zg-soft,#f1f5f9);border-style:dashed;opacity:.85}.pt-root .pt-slide{width:100%;min-height:32px;accent-color:#7d3c98}
@@ -1433,6 +1446,12 @@
         ...list.flatMap(p => { const col = p.f === formula ? '#2457a5' : '#7d3c98'; return [h('svg:path', {d: `M${p.x} ${base}V104L${p.lx} 92`, stroke: col, 'stroke-width': 2, fill: 'none'}, h('svg:title', {}, `${formulaText(p.f)}⁺ ${p.mz.toFixed(6)}`)), h('svg:text', {x: p.lx + 4, y: 88, transform: `rotate(-90 ${p.lx + 4} 88)`, 'font-size': 12.5, 'font-weight': p.f === formula ? 700 : 500, fill: 'currentColor'}, formulaText(p.f) + '⁺')]; })),
         h('p', {class: 'zg-small zg-muted'}, t('m_spec')));
     }
+    // Explanations with derivations and small calculators (physics-notes.js); one language file is loaded.
+    function physicsNotes(tab) {
+      const box = h('section', {class: 'pt-notes', 'data-notes': tab}, h('h3', {}, '📖 ' + t('ph_title')), h('p', {class: 'zg-small zg-muted', role: 'status'}, t('loading')));
+      loadNotes().then(N => N.mount(box, {tab, lang: S.lang, title: '📖 ' + t('ph_title'), model: m, ion: () => ION, core: P, state: S.cont, data: root.dataset.src})).catch(err => { console.error(err); box.lastChild.textContent = t('ph_fail'); });
+      return box;
+    }
     tabs.bond = () => {
       const host = h('div', {class: 'pt-bond'}), B = S.bond, out = h('div'), ctrl = h('div', {class: 'pt-bond-els'}), MAX = 6;
       const opts = m.elements.map(x => [x.sym, `${x.z} · ${x.sym} · ${name(x)}`]);
@@ -1477,16 +1496,16 @@
           h('details', {class: 'pt-fold'}, h('summary', {}, '📚 ' + t('b_refs')), h('ul', {class: 'zg-small'}, BOND_REFS.map(([text, url]) => h('li', {}, link(text, url))))),
           h('p', {class: 'zg-small zg-muted'}, t('bond_hint')), h('p', {class: 'zg-small zg-muted'}, t('bond_caveat')));
       }
-      draw(); fill(host, h('p', {class: 'zg-muted'}, t('bond_intro')), ctrl, out, panel); return host;
+      draw(); fill(host, h('p', {class: 'zg-muted'}, t('bond_intro')), physicsNotes('bond'), ctrl, out, panel); return host;
     };
 
     // ---- Contaminants tab: molecular and charge-state ions near a target in MR-TOF / Penning traps -------------
-    let AME = null, amePromise = null; const ISOMERS = new Map(); // "Z,A" -> [[label, E keV, half-life, Jπ, …]]
+    let AME = null, amePromise = null; const ISOMERS = new Map(), LIFE = new Map(), LIFE_TEXT = new Map(), STATES = new Map(); // half-lives by "Z,A"; "Z,A" -> [[label, E keV, half-life, Jπ, …]]
     const loadAme = () => amePromise || (amePromise = fetch(root.dataset.src.split('?')[0].replace(/periodic-table\.json$/, 'ame2026.json'))
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(async d => {
         // isomers from NUBASE2026; the panel still works without them
         const nb = await fetch(root.dataset.src.split('?')[0].replace(/periodic-table\.json$/, 'nubase2026.json')).then(r => (r.ok ? r.json() : null)).catch(() => null);
-        for (const r of (nb && nb.rows) || []) if (r[11] && r[11].length) ISOMERS.set(r[0] + ',' + (r[0] + r[1]), r[11].filter(x => Number.isFinite(x[1])));
+        for (const r of (nb && nb.rows) || []) { LIFE_TEXT.set(r[0] + ',' + (r[0] + r[1]), r[7]); const sec = P.lifeSeconds(r[7]); if (sec !== undefined) LIFE.set(r[0] + ',' + (r[0] + r[1]), sec); if (r[11] && r[11].length) { const key = r[0] + ',' + (r[0] + r[1]), list = r[11].filter(x => Number.isFinite(x[1])); ISOMERS.set(key, list); STATES.set(key, list.map(x => ({state: x[0], keV: x[1], life: P.lifeSeconds(x[2])}))); } }
         AME = P.nuclides(d); return AME; }).catch(err => { amePromise = null; throw err; }));
     const ELEM_CHOICES = ['H', 'He', 'C', 'N', 'O', 'F', 'Ne', 'Si', 'S', 'Cl', 'Ar', 'Br', 'Kr', 'Xe'];
     // preset -> [largest atom count of each element, most atoms attached]
@@ -1495,7 +1514,7 @@
       c_p_nc: [{N: 3, C: 4}, 5], c_p_s: [{S: 2, O: 3, H: 1}, 4], c_p_hc: [{H: 8, C: 4}, 8], c_p_fc: [{C: 2, F: 6}, 8],
       c_p_buf: [{He: 2, Ne: 1, Ar: 1}, 4], c_p_ng: [{Ar: 2, Kr: 2, Xe: 1}, 2], c_p_cc: [{C: 10}, 10], c_p_al: [{Na: 1, K: 1, Rb: 1, Cs: 1}, 2]};
     const CONT_SET = {rmr: 100000, mrCalc: false, tof: 10000, width: 0.01, lap: 20, t0: 0, out: null, grow: 0, sep: 1, rpt: 1000000, ptCalc: false, b: 7, t: 100}; // instrument settings and their defaults
-    S.cont = {z: 55, a: 133, q: 1, exc: 0, els: {...PRESETS.c_p_gas[0]}, atoms: 4, typed: false, text: '', state: '', attach: '', combine: false, minor: false, core: 'natural', qmax: 2, ppm: 1000, ...CONT_SET, view: 'tof', zoom: 0, counts: true, n: 400, ratio: 1, sum: true, seed: 1, curve: 'R', log: false, pr: 10, ps: 0.6, f: 1, pick: '', cols: {mr: true, pt: true, info: true}, lib: true, all: false, lines: true, shapes: true, peaks: 15, hand: false, range: {}, handPeaks: false, chosen: [], ratios: {}, logy: false, axis: {pt: 'Hz', mr: 'ppm'}, gap: 'star', tail: 0, bg: 0, fit: 'off', fitw: false, gapOpen: false, result: null};
+    S.cont = {z: 55, a: 133, q: 1, exc: 0, els: {...PRESETS.c_p_gas[0]}, atoms: 4, typed: false, text: '', state: '', attach: '', combine: false, minor: false, core: 'natural', qmax: 2, ppm: 1000, ...CONT_SET, view: 'tof', zoom: 0, counts: true, n: 400, ratio: 1, sum: true, seed: 1, curve: 'R', log: false, pr: 10, ps: 0.6, f: 1, pick: '', cols: {mr: true, pt: true, info: true}, lib: true, isob: true, isom: true, mol: true, life: 10, extra: '', open_gear: true, all: false, lines: true, shapes: true, peaks: 15, hand: false, range: {}, handPeaks: false, chosen: [], ratios: {}, logy: false, axis: {pt: 'Hz', mr: 'ppm'}, gap: 'star', tail: 0, bg: 0, fit: 'off', fitw: false, gapOpen: false, result: null};
     const SOURCES = [
       ['AME2026 (I): input data and adjustment, Chinese Phys. C 50, 120002 (2026)', 'https://doi.org/10.1088/1674-1137/aebcec'],
       ['AME2026 (II): tables and references, Chinese Phys. C 50, 120003 (2026)', 'https://doi.org/10.1088/1674-1137/aebceb'],
@@ -1510,7 +1529,7 @@
       ['R. N. Wolf et al., ISOLTRAP’s multi-reflection time-of-flight mass separator/spectrometer, Int. J. Mass Spectrom. 349–350, 123 (2013)', 'https://doi.org/10.1016/j.ijms.2013.03.020'],
       ['W. R. Plaß, T. Dickel and C. Scheidenberger, Multiple-reflection time-of-flight mass spectrometry, Int. J. Mass Spectrom. 349–350, 134 (2013)', 'https://doi.org/10.1016/j.ijms.2013.06.005']];
     const supNum = n => String(n).replace(/\d/g, d => SUP[d]);
-    const ionText = c => (c.core ? supNum(c.core.a) + c.core.sym : '') + c.parts.map(([sp, n]) => (sp.main ? '' : supNum(sp.a)) + sp.sym + (n > 1 ? String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]) : '')).join('') + chg(c.q);
+    const STATE_MARK = {g: 'ᵍ', m: 'ᵐ', n: 'ⁿ', p: 'ᵖ', r: 'ʳ', x: 'ˣ'}, ionText = c => (c.core ? supNum(c.core.a) + (c.state ? STATE_MARK[c.state] || c.state : '') + c.core.sym : '') + c.parts.map(([sp, n]) => (sp.main ? '' : supNum(sp.a)) + sp.sym + (n > 1 ? String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]) : '')).join('') + chg(c.q);
     const fmtNum = (v, d) => (Number.isFinite(v) ? P.formatNumber(v, S.lang, d) : '∞');
     const rngOf = seed => { let a = seed >>> 0; return () => { a += 0x6D2B79F5; let v = a; v = Math.imul(v ^ v >>> 15, v | 1); v ^= v + Math.imul(v ^ v >>> 7, v | 61); return ((v ^ v >>> 14) >>> 0) / 4294967296; }; };
     function poisson(mean, random) {
@@ -1822,6 +1841,16 @@
         return h('fieldset', {class: 'pt-els pt-target'}, h('legend', {}, t('c_now')),
           check(t('c_typed'), C.typed, v => { C.typed = v; C.text = ''; drawForm(); }), pick, rest, live);
       }
+      // Every group of contaminants can be switched on and off by itself; the result follows at once.
+      function sourceBlock() {
+        const bad = h('span', {class: 'zg-small pt-bad', role: 'alert'}), box = (key, k) => { const el = check(t(key), C[k], v => { C[k] = v; run(); }); (el.matches('input') ? el : el.querySelector('input')).dataset.source = k; return el; };
+        const typed = h('input', {type: 'text', class: 'pt-nucleus pt-hand', value: C.extra, autocomplete: 'off', spellcheck: 'false', placeholder: t('i_hint'), 'data-source': 'extra', onchange: ev => { C.extra = ev.target.value.trim(); warn(); run(); }});
+        const warn = () => { const no = handIons().filter(x => !x.ion).map(x => x.text); bad.textContent = no.length ? t('i_bad', {x: no.join(', ')}) : ''; };
+        const block = h('fieldset', {class: 'pt-els pt-sources'}, h('legend', {}, '🔎 ' + t('i_title')), h('div', {class: 'pt-bar-row'}, box('i_isobar', 'isob'), box('i_isomer', 'isom'), box('i_mol', 'mol'), box('c_lib', 'lib')),
+          h('div', {class: 'pt-bar-row'}, h('label', {class: 'pt-field'}, t('i_life'), h('input', {type: 'number', min: 0, step: 'any', value: C.life, 'data-source': 'life', onchange: ev => { const v = Number(ev.target.value); if (ev.target.value !== '' && v >= 0 && Number.isFinite(v)) C.life = v; ev.target.value = C.life; run(); }})), h('label', {class: 'pt-field'}, t('i_hand'), typed), bad), h('p', {class: 'zg-small zg-muted'}, t('i_note')));
+        warn(); return block;
+      }
+      const handIons = () => C.extra.split(/[,;、，；]/).map(x => x.trim()).filter(Boolean).slice(0, 40).map(text => ({text, ion: P.parseIon(m, AME, text)}));
       function usePreset(k) {
         const [els, atoms] = PRESETS[k];
         if (C.combine) { for (const [sym, n] of Object.entries(els)) C.els[sym] = Math.max(C.els[sym] || 0, n); C.atoms = Math.max(C.atoms, atoms); }
@@ -1831,13 +1860,13 @@
       // Inside a trap tool the long lists are folded, so that the simulation follows soon after the ion of interest.
       const folded = (key, title, ...kids) => (embed ? h('details', {class: 'pt-fold', open: C['open_' + key] ? '' : null, 'data-fold': key, ontoggle: ev => { C['open_' + key] = ev.target.open; }}, h('summary', {}, title), ...kids) : kids);
       function drawForm() {
-        fill(form, targetBlock(), folded('els', '🧪 ' + t('c_elements'),
-          h('fieldset', {class: 'pt-els'}, h('legend', {}, t('c_elements')),
+        fill(form, targetBlock(), sourceBlock(), folded('els', '🧪 ' + t('c_elements'),
+          h('fieldset', {class: 'pt-els'}, embed ? null : h('legend', {}, t('c_elements')),
             h('div', {class: 'pt-bond-chips'}, h('span', {class: 'zg-small zg-muted'}, t('c_presets') + ':'), Object.keys(PRESETS).map(k => h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => usePreset(k)}, t(k))),
               h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { C.els = {}; drawForm(); }}, t('c_clear')), check(t('c_combine'), C.combine, v => { C.combine = v; })),
             h('div', {class: 'pt-els-grid'}, [...ELEM_CHOICES, ...Object.keys(C.els).filter(x => !ELEM_CHOICES.includes(x))].map(sym => h('label', {class: 'pt-el', title: name(m.bySym[sym])}, sym, h('input', {type: 'number', min: 0, max: 12, step: 1, value: C.els[sym] || 0, 'aria-label': sym, onchange: ev => { C.els[sym] = clampCount(ev.target.value); ev.target.value = C.els[sym]; }}),
               ELEM_CHOICES.includes(sym) ? null : h('button', {type: 'button', class: 'zg-btn zg-btn-ghost pt-el-x', 'aria-label': t('c_remove') + ' ' + sym, onclick: ev => { ev.preventDefault(); delete C.els[sym]; drawForm(); }}, '×')))), addRow()),
-          h('div', {class: 'pt-bar-row'}, num(t('c_atoms'), 'atoms', {min: 0, max: 10, step: 1}), check(t('c_minor'), C.minor, v => { C.minor = v; }), check(t('c_lib'), C.lib, v => { C.lib = v; C.result = null; fill(out); }),
+          h('div', {class: 'pt-bar-row'}, num(t('c_atoms'), 'atoms', {min: 0, max: 10, step: 1}), check(t('c_minor'), C.minor, v => { C.minor = v; }),
             select(t('c_core'), C.core, [['none', t('c_core_none')], ['natural', t('c_core_nat')], ['all', t('c_core_all')]], v => { C.core = v; }), num(t('c_qmax'), 'qmax', {min: 1, max: 5, step: 1}), num(t('c_ppm'), 'ppm', {min: 1, max: 20000, step: 'any'}))),
           h('button', {type: 'button', class: 'zg-btn pt-run', onclick: run}, t('c_run')));
         drawSettings();
@@ -1846,9 +1875,10 @@
         fill(out, h('p', {role: 'status'}, t('c_busy')));
         setTimeout(() => {
           try {
-            const species = P.ligandSpecies(m, AME, Object.entries(C.els).map(([sym, max]) => ({sym, max})), C.minor);
+            const species = P.ligandSpecies(m, AME, Object.entries(C.mol ? C.els : {}).map(([sym, max]) => ({sym, max})), C.minor);
             const natural = new Set(m.elements.flatMap(x => (x.iso || []).map(i => x.sym + i.a)));
-            C.result = P.contaminants({nuclides: AME, species, maxAtoms: C.atoms, core: C.core, natural, target: {z: C.z, a: C.a, q: C.q, excitationKeV: C.exc, attached: attached() || []}, qMax: C.qmax, ppm: C.ppm, ionization: ION, limit: 200, library: C.lib ? P.libraryIons(m, AME) : null});
+            C.result = P.contaminants({nuclides: AME, species, maxAtoms: C.atoms, core: C.core, natural, target: {z: C.z, a: C.a, q: C.q, excitationKeV: C.exc, attached: attached() || []}, qMax: C.qmax, ppm: C.ppm, ionization: ION, limit: 200, library: C.lib ? P.libraryIons(m, AME) : null, life: LIFE, minLife: C.life / 1000, isobars: C.isob, states: C.isom ? STATES : null, extra: handIons().map(x => x.ion).filter(Boolean),
+              isomers: C.isom ? [{state: 'g', keV: 0, life: LIFE.get(C.z + ',' + C.a)}, ...(ISOMERS.get(C.z + ',' + C.a) || []).map(x => ({state: x[0], keV: x[1], life: P.lifeSeconds(x[2])}))] : []});
           C.all = false;
             draw();
           } catch (err) { fill(out, h('p', {role: 'alert'}, err.message)); }
@@ -1869,16 +1899,17 @@
         const mrBox = check(t('x_calc'), C.mrCalc, v => { C.mrCalc = v; redraw(); }), tick = mrBox.matches('input') ? mrBox : mrBox.querySelector('input'), ptBox = check(t('x_ptcalc'), C.ptCalc, v => { C.ptCalc = v; redraw(); });
         const keepOffset = () => { C.t0 = Math.min(C.t0, C.tof * 0.99); };
         // A typed width or width per lap describes the bunch, so R has to follow from it; the width that is not typed is kept.
-        const fromWidth = key => { if (C.mrCalc) return; const was = C[key]; C[key] = 0; const i = P.mrInstrument({total: C.tof, lap: C.lap, offset: C.t0, outside: C.out ?? null, resolving: C.rmr}); if (key === 'grow') C.width = tidy(Math.max(0.001, Math.min(500, i.base))); else C.grow = 0; C[key] = was; C.mrCalc = true; tick.checked = true; };
+        const inNs = h('input', {type: 'number', step: 'any', min: 0.001, max: 500000, 'data-set': 'width', onchange: ev => { const v = Number(ev.target.value); if (ev.target.value !== '' && v > 0 && Number.isFinite(v)) { C.width = tidy(Math.min(500, Math.max(1e-6, v / 1000))); fromWidth('width'); } redraw(); }}); // stored in µs, shown in ns
+        const fromWidth = key => { if (C.mrCalc) return; const was = C[key]; C[key] = 0; const i = P.mrInstrument({total: C.tof, lap: C.lap, offset: C.t0, outside: C.out ?? null, resolving: C.rmr}); if (key === 'grow') C.width = tidy(Math.max(1e-6, Math.min(500, i.base))); else C.grow = 0; C[key] = was; C.mrCalc = true; tick.checked = true; };
         const outside = h('input', {type: 'number', step: 'any', min: 0.001, max: 1e6, 'data-set': 'out', onchange: ev => { const v = Number(ev.target.value); if (ev.target.value === '') C.out = null; else if (v > 0 && Number.isFinite(v)) { const n = instrument().laps; C.out = Math.min(1e6, v); C.tof = tidy(Math.min(MAX_TOF, C.t0 + C.out + n * C.lap)); } redraw(); }});
-        fill(gear, h('fieldset', {class: 'pt-els pt-gear'}, h('legend', {}, '⚙ ' + t('x_set')), h('div', {class: 'pt-gears'},
-          h('section', {class: 'pt-gearbox', style: {'--el': '#7d3c98'}}, h('h4', {}, 'MR-TOF'), mrBox, h('div', {class: 'pt-fields'}, field(t('c_rmr'), entry('rmr', 100, 1e8)), field(t('x_tof'), entry('tof', 1, MAX_TOF, keepOffset)), field(t('x_width'), entry('width', 0.001, 500, () => fromWidth('width'))),
-            field(t('x_lap'), entry('lap', 0.1, 10000)), field(t('x_laps'), laps), field(t('x_grow'), entry('grow', 0, 1e6, () => fromWidth('grow'))), field(t('x_out'), outside), field(t('x_t0'), entry('t0', 0, 1e6, keepOffset))), slide, mrNote, h('p', {class: 'zg-small zg-muted'}, t('x_tip'))),
+        fill(gear, h('fieldset', {class: 'pt-els pt-gear'}, embed ? null : h('legend', {}, '⚙ ' + t('x_set')), h('div', {class: 'pt-gears'},
+          h('section', {class: 'pt-gearbox', style: {'--el': '#7d3c98'}}, h('h4', {}, 'MR-TOF'), mrBox, h('h5', {}, '① ' + t('x_time')), h('div', {class: 'pt-fields'}, field(t('x_lap'), entry('lap', 0.1, 10000)), field(t('x_laps_n'), laps), field(t('x_out'), outside), field(t('x_t0'), entry('t0', 0, 1e6, keepOffset)), field(t('x_tof'), entry('tof', 1, MAX_TOF, keepOffset))),
+            h('h5', {}, '② ' + t('x_wid')), h('div', {class: 'pt-fields'}, field(t('x_width'), inNs), field(t('x_grow'), entry('grow', 0, 1e6, () => fromWidth('grow'))), field(t('c_rmr'), entry('rmr', 100, 1e8))), slide, mrNote, h('p', {class: 'zg-small zg-muted'}, t('x_tip'))),
           h('section', {class: 'pt-gearbox', style: {'--el': '#117a65'}}, h('h4', {}, t('x_ptn')), ptBox, h('div', {class: 'pt-fields'}, field(t('x_rpt'), entry('rpt', 100, 1e10)), field(t('c_b'), entry('b', 0.1, 30)), field(t('c_t'), entry('t', 0.1, 1e6))), ptNote,
             h('div', {class: 'pt-bar-row'}, select(t('x_sep'), C.sep, [1, 1.5, 2, 3].map(n => [n, `${P.formatNumber(n, S.lang, 2)} FWHM`]), v => { C.sep = Number(v); redraw(); }), h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { Object.assign(C, CONT_SET); drawSettings(); redraw(); }}, '↺ ' + t('x_reset')))))));
         sync = () => {
           const i = instrument(), nu = targetNu(), R = penningR(nu), put = (el, v, locked) => { if (el !== document.activeElement || el.type === 'range' || locked) el.value = tidy(v); else if (Number(el.value) !== tidy(v)) el.value = tidy(v); el.readOnly = !!locked; el.classList.toggle('pt-derived', !!locked); };
-          put(box.rmr, C.mrCalc ? Math.round(i.resolving) : C.rmr, C.mrCalc); put(box.tof, C.tof); put(box.width, C.mrCalc ? C.width : Number(i.fwhm.toPrecision(6))); put(box.lap, C.lap); put(box.t0, C.t0); put(box.grow, C.mrCalc ? C.grow : 0); if (C.out == null) { outside.value = ''; outside.placeholder = fmtNum(i.through, 6); } else put(outside, C.out); put(laps, i.laps);
+          put(box.rmr, C.mrCalc ? Math.round(i.resolving) : C.rmr, C.mrCalc); put(box.tof, C.tof); put(inNs, Number((i.base * 1000).toPrecision(8))); put(box.lap, C.lap); put(box.t0, C.t0); put(box.grow, C.mrCalc ? C.grow : 0); if (C.out == null) { outside.value = ''; outside.placeholder = fmtNum(i.through, 6); } else put(outside, C.out); put(laps, i.laps);
           if (!sliding) slide.max = Math.max(1000, 2 * i.laps); slide.value = i.laps;
           put(box.rpt, C.ptCalc ? Math.round(R) : C.rpt, C.ptCalc); put(box.b, C.b); put(box.t, C.ptCalc ? C.t : Number((P.ptTime(nu, R) * 1000).toPrecision(5)), !C.ptCalc);
           const line = (name, text) => h('span', {class: 'pt-eq'}, h('b', {}, name), text);
@@ -1891,7 +1922,7 @@
       }
       const isotopes = parts => parts.map(([sp, n]) => sp.a + sp.sym + (n > 1 ? n : '')).join('');
       function sender() { // only inside a trap tool, and only for ground states: the target of that tool receives the same ions
-        const chosen = () => { const near = [...C.result.list].sort((a, b) => Math.abs(a.ppm) - Math.abs(b.ppm)), pick = near.find(c => ionText(c) === C.pick); return [...new Set([pick, ...near].filter(Boolean))].slice(0, 2).map(c => ({text: (c.core ? c.core.a + c.core.sym : '') + isotopes(c.parts), q: c.q, w: Math.min(1000, 50 * ratioOf(C, c))})); };
+        const chosen = () => { const near = C.result.list.filter(c => !c.state).sort((a, b) => Math.abs(a.ppm) - Math.abs(b.ppm)), pick = near.find(c => ionText(c) === C.pick); return [...new Set([pick, ...near].filter(Boolean))].slice(0, 2).map(c => ({text: (c.core ? c.core.a + c.core.sym : '') + isotopes(c.parts), q: c.q, w: Math.min(1000, 50 * ratioOf(C, c))})); };
         return embed && !C.exc && embed.send?.(null) ? h('button', {type: 'button', class: 'zg-btn', 'data-send': '', onclick: () => { const own = P.targetIon(AME, {z: C.z, a: C.a, q: C.q, attached: attached() || []}, ION), i = instrument(), nu = targetNu();
           embed.send({ions: [{text: C.a + m.byZ[C.z].sym + isotopes(own.parts), q: C.q, w: 50}, ...chosen()], scale: Math.sqrt(own.mz / 100), mr: {laps: i.laps, lap: i.lap, through: i.through, offset: i.offset, widthNs: i.base * 1000, broadeningPs: i.perLap * 1e6}, B: C.b, ms: (C.ptCalc ? C.t / 1000 : P.ptTime(nu, C.rpt)) * 1000, radius: C.pr, spot: C.ps}); }}, '🚀 ' + t('s_send')) : null;
       }
@@ -1901,6 +1932,7 @@
         const nu = P.cyclotronHz(res.targetMz, C.b), rPt = penningR(nu), inst = instrument(), k = C.sep; for (const c of res.list) c.mr = P.mrIon(inst, res.targetMz, c.mz, k);
         const mrOk = c => c.mr.separated, ptOk = c => c.resolving * k <= rPt, dnu = c => P.cyclotronHz(c.mz, C.b) - nu, ptMs = c => P.ptTime(nu, c.resolving * k) * 1000, phaseOf = c => { const d = dnu(c) * (C.ptCalc ? C.t / 1000 : P.ptTime(nu, C.rpt)) * 360; return ((d + 180) % 360 + 360) % 360 - 180; }, piMs = c => P.phaseTime(Math.abs(dnu(c)), C.ps / C.pr, k) * 1000, flag = ok => h('span', {class: ok ? 'pt-ok' : 'pt-bad'}, ok ? '✓ ' + t('c_yes') : '✗ ' + t('c_no'));
         const what = c => { const x = c.molecule; if (!x) return ''; const nm = y => `${formulaText(y.formula)} ${P.compoundName(y, S.lang)}`; return [x.is ? nm(x.is) : null, x.of.length ? `${t('c_frag')} ${x.of.slice(0, 2).map(nm).join(', ')}` : null].filter(Boolean).join('; '); };
+        const stateOf = (z, a, st) => (ISOMERS.get(z + ',' + a) || []).find(x => x[0] === st), lifeText = c => (c.state && c.state !== 'g' ? (stateOf(c.core.z, c.core.a, c.state) || [])[2] : c.core && LIFE_TEXT.get(c.core.z + ',' + c.core.a)) || '', lifeOwn = () => (C.state ? (stateOf(C.z, C.a, C.state) || [])[2] : LIFE_TEXT.get(C.z + ',' + C.a)) || '—';
         const signed = (v, d) => (v > 0 ? '+' : '') + fmtNum(v, d), whole = v => (Number.isFinite(v) ? v.toLocaleString(S.lang) : '∞');
         // [group, heading, cell, CSV heading, CSV value, cell of the ion of interest]
         const ref = {tof: C.tof, width: inst.fwhm, resolving: inst.resolving, lap: inst.lap, laps: inst.laps}, COLS = [
@@ -1913,9 +1945,10 @@
           ['mr', t('x_c_dl'), c => signed(c.mr.lapDifference, 3), 'lap_difference_to_ref', c => c.mr.lapDifference, '0'], ['mr', t('x_c_mint'), c => fmtNum(c.mr.minTof, 6), 'shortest_tof_to_separate_us', c => c.mr.minTof, '—'], ['mr', t('x_c_minl'), c => whole(c.mr.minLaps), 'fewest_laps_to_separate', c => c.mr.minLaps, '—'],
           ['pt', t('c_pt'), c => flag(ptOk(c)), 'penning_separated', ptOk, '—'], ['pt', t('c_dnu'), c => signed(dnu(c), 4), 'delta_nu_Hz', dnu, '0'], ['pt', t('x_c_ptt'), c => fmtNum(ptMs(c), 4), 'shortest_excitation_ms', ptMs, '—'],
           ['pt', t('s_phase'), c => signed(phaseOf(c), 4), 'pi_icr_phase_difference_deg', phaseOf, '0'], ['pt', t('s_ptpi'), c => fmtNum(piMs(c), 4), 'shortest_pi_icr_time_ms', piMs, '—'],
+          ['info', t('i_kind'), c => t('k_' + c.kind) + (c.hand ? ` (${t('k_hand')})` : ''), 'kind', c => c.kind + (c.hand ? ' by hand' : ''), '—'], ['info', t('i_half'), lifeText, 'half_life', lifeText, lifeOwn()],
           ['info', t('c_ab'), c => (c.parts.length ? fmtNum(c.abundance * 100, 3) + ' %' : '—'), 'ligand_isotope_fraction', c => c.abundance, '—'], ['info', t('c_what'), what, 'molecule', what, t('c_now')]];
         const cols = COLS.filter(c => !c[0] || C.cols[c[0]]), goal = supNum(C.a) + (C.exc > 0 ? 'ᵐ' : '') + m.byZ[C.z].sym + (C.attach ? '·' + formulaText(C.attach) : '') + chg(C.q);
-        const rows = [h('tr', {class: 'pt-refrow'}, h('th', {}, `★ ${goal} (${t('x_ref')})`), cols.map(c => h('td', {class: c[0] ? 'pt-g-' + c[0] : null}, c[5]))), ...res.list.slice(0, C.all ? res.list.length : 25).map(c => h('tr', {}, h('th', {}, h('input', {type: 'checkbox', class: 'pt-rowpick', 'data-row': ionText(c), 'aria-label': `${t('h_draw')}: ${ionText(c)}`, title: t('h_draw'), onchange: ev => choosePeak(C, ionText(c), ev.target.checked)}), ' ', ionText(c), c.extrapolated ? h('span', {class: 'zg-muted', title: t('c_ex')}, ' #') : null), cols.map(k0 => h('td', {class: k0[0] ? 'pt-g-' + k0[0] : null}, k0[2](c)))))];
+        const rows = [h('tr', {class: 'pt-refrow'}, h('th', {}, `★ ${goal} (${t('x_ref')})`), cols.map(c => h('td', {class: c[0] ? 'pt-g-' + c[0] : null}, c[5]))), ...(C.all ? res.list : [...res.list.filter(c => c.hand), ...res.list.filter(c => !c.hand).slice(0, Math.max(0, 25 - res.list.filter(c => c.hand).length))]).map(c => h('tr', {}, h('th', {}, h('input', {type: 'checkbox', class: 'pt-rowpick', 'data-row': ionText(c), 'aria-label': `${t('h_draw')}: ${ionText(c)}`, title: t('h_draw'), onchange: ev => choosePeak(C, ionText(c), ev.target.checked)}), ' ', ionText(c), c.extrapolated ? h('span', {class: 'zg-muted', title: t('c_ex')}, ' #') : null), cols.map(k0 => h('td', {class: k0[0] ? 'pt-g-' + k0[0] : null}, k0[2](c)))))];
         const finite = v => (typeof v === 'number' && !Number.isFinite(v) ? '' : v), csv = [['ion', ...COLS.map(c => c[3]), 'mass_extrapolated'], ...res.list.map(c => [ionText(c), ...COLS.map(k0 => finite(k0[4](c))), c.extrapolated])];
         const comments = [`ion of interest ${goal}; m/q ${res.targetMz} u`, `MR-TOF: TOF ${C.tof} us; electronic delay ${C.t0} us; lap ${inst.lap} us; laps ${inst.laps}; t0 outside laps ${inst.through} us; initial FWHM ${inst.base} us; width per lap ${inst.perLap} us; FWHM ${inst.fwhm} us; R ${inst.resolving}`, `Penning trap: B ${C.b} T; R ${rPt}; separation criterion ${k} FWHM; excitation or phase time ${(C.ptCalc ? C.t / 1000 : P.ptTime(nu, C.rpt)) * 1000} ms; PI-ICR spot radius ${C.pr} mm, sigma ${C.ps} mm`];
         const tile = (head, big, small, col) => h('div', {class: 'pt-tile', style: {'--el': col}}, h('span', {class: 'zg-small'}, head), h('strong', {}, big), h('span', {class: 'zg-small zg-muted'}, small));
@@ -1977,7 +2010,7 @@
       }
       const foot = h('div', {}, h('details', {class: 'pt-fold'}, h('summary', {}, '💡 ' + t('c_how')), h('p', {class: 'zg-small'}, t('c_how_text')), h('p', {class: 'zg-small'}, t('x_how'))),
         h('details', {class: 'pt-fold'}, h('summary', {}, '📚 ' + t('c_src')), h('p', {class: 'zg-small'}, t('c_cite')), h('ul', {class: 'zg-small'}, SOURCES.map(([text, url]) => h('li', {}, h('a', {href: url, target: '_blank', rel: 'noopener'}, text))))));
-      fill(host, h('p', {class: 'zg-muted'}, t('c_intro')), form, folded('gear', '⚙ ' + t('x_set'), gear), out, foot);
+      fill(host, h('p', {class: 'zg-muted'}, t('c_intro')), physicsNotes('contam'), form, folded('gear', '⚙ ' + t('x_set'), gear), out, foot);
       fill(form, h('p', {role: 'status'}, t('loading')));
       loadAme().then(() => { drawForm(); if (C.result) draw(); else run(); }).catch(() => fill(form, h('p', {role: 'alert'}, t('ame_fail'))));
       return host;
