@@ -1,11 +1,11 @@
 {
-  "checked_at": "2026-12-24T06:26:13+00:00",
+  "checked_at": "2026-12-24T23:01:19+00:00",
   "feeds": [
     {
       "source": "arXiv — ion traps & mass spectrometry",
       "status": "PASS",
       "matched": 1,
-      "new": 1
+      "new": 0
     },
     {
       "source": "arXiv — nuclear masses, Q-values & astrophysics",
@@ -51,9 +51,8 @@
     },
     {
       "source": "Nature Physics",
-      "status": "PASS",
-      "matched": 6,
-      "new": 0
+      "status": "FAILED",
+      "error": "HTTP Error 503: Backend is unhealthy"
     },
     {
       "source": "TRIUMF news",

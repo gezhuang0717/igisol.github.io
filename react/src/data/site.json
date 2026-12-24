@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-24T06:26:14+00:00",
+  "generated": "2026-12-24T23:01:21+00:00",
   "config": {
     "live_theme": "congo",
     "base_url": "https://gezhuang0717.github.io/igisol.github.io/",
@@ -6161,6 +6161,81 @@
       ],
       "lang": "en",
       "published": "2026-12-23",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "news",
+      "title": "Custom protein scaffolds guide crystal growth with atomic precision",
+      "summary": "Researchers at the UW Medicine Institute for Protein Design have taken a major step toward programming the assembly of inorganic materials: They've created proteins that can guide the growth of minerals and do so with atomic-level precision.",
+      "url": "https://phys.org/news/2026-12-custom-protein-scaffolds-crystal-growth.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-24",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "news",
+      "title": "Changing laser color redirects electrons from a single molecule without moving the beam",
+      "summary": "Researchers led by Hirofumi Yanagisawa at Shizuoka University have found a way to control where electrons escape from a single molecule using the color of light. The team included Hirotaka Kitoh-Nishioka of Kindai University and Neill Lambert of the RIKEN Center for Quantum…",
+      "url": "https://phys.org/news/2026-12-laser-redirects-electrons-molecule.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-24",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "news",
+      "title": "Ultrastrong fields reveal a fractional magnetization plateau in a kagome quantum magnet",
+      "summary": "An international research team has observed a 5/9 fractional magnetization plateau in a kagome quantum magnet for the first time. Using ultrahigh magnetic fields of up to 120 teslas (T) at the Institute for Solid State Physics (ISSP) of the University of Tokyo, the researchers…",
+      "url": "https://phys.org/news/2026-12-ultrastrong-fields-reveal-fractional-magnetization.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-24",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "news",
+      "title": "Researchers calculate how flying-focus laser pulses can increase gamma-ray yield",
+      "summary": "Researchers have developed a mathematical model to assess the effectiveness of flying-focus laser pulses in Compton radiation sources. The new model will help create compact, high-power X-ray and gamma-ray sources for medicine, nondestructive materials testing and fundamental…",
+      "url": "https://phys.org/news/2026-12-flying-focus-laser-pulses-gamma.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-24",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "news",
+      "title": "Baryon number may be the missing piece in the cosmic antihelium puzzle, dark matter study suggests",
+      "summary": "A recent Physical Review Letters study proposes a class of models in which dark matter annihilates into particles carrying baryon number, offering a potential explanation for unusual antimatter nuclei tentatively detected by the AMS-02 experiment.",
+      "url": "https://phys.org/news/2026-12-baryon-piece-cosmic-antihelium-puzzle.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-24",
       "collected_at": "2026-12-24",
       "verification_status": "feed-collected"
     },
