@@ -154,6 +154,97 @@
       "verification_status": "feed-collected"
     },
     {
+      "date": "2026-12-24",
+      "type": "preprint",
+      "title": "A compact hollow cylindrical radio-frequency resonator for cryogenic ion traps",
+      "summary": "Yi-Fan Zheng et al. — We present a compact, hollow cylindrical radio-frequency (RF) resonator for cryogenic ion traps. Its central aperture allows the cold stage supporting the ion trap to extend through the resonator without physical contact, thereby thermally isolating the…",
+      "url": "https://arxiv.org/abs/2612.38267v1",
+      "source": "arXiv — ion traps & mass spectrometry",
+      "tags": [
+        "trap"
+      ],
+      "lang": "en",
+      "published": "2026-12-23",
+      "arxiv": "2612.38267v1",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "news",
+      "title": "A dual-atom electrode enables stable hydrogen production at high current densities",
+      "summary": "A newly developed platinum-cobalt dual-atom electrode enables efficient and stable hydrogen production at high current densities with ultralow platinum loading.",
+      "url": "https://phys.org/news/2026-12-dual-atom-electrode-enables-stable.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-23",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "news",
+      "title": "Tiny quantum device turns hidden shifts in light into visible images",
+      "summary": "Physicists have invented a minute quantum device that can reveal the invisible by unveiling phase information in light that the eye cannot distinguish, for example, in transparent cells. The new system is microscopic enough to be integrated onto a chip, unlike current systems…",
+      "url": "https://phys.org/news/2026-12-tiny-quantum-device-hidden-shifts.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-23",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "news",
+      "title": "Detector that misses almost half its photons is all it takes to prove quantum spookiness",
+      "summary": "Griffith University physicists have run the simplest possible cheat-proof test of quantum steering, the spooky action at a distance that challenged Einstein's 1935 view on quantum mechanics, closing a loophole that has stood since the test was first proposed in 2012.",
+      "url": "https://phys.org/news/2026-12-detector-photons-quantum-spookiness.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-23",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "news",
+      "title": "A crystal with handedness could enable low-power brain-inspired computing",
+      "summary": "Conventional computers constantly move information between memory and processing units, consuming time and energy. The brain works differently: It learns by strengthening or weakening synapses, the connections between nerve cells. Brain-inspired, or neuromorphic, electronics…",
+      "url": "https://phys.org/news/2026-12-crystal-handedness-enable-power-brain.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-23",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "news",
+      "title": "NASA's Roman Coronagraph achieves key goal, suppressing stellar glare more than 10 millionfold",
+      "summary": "The Coronagraph Instrument on NASA's Nancy Grace Roman Space Telescope has passed a key milestone. The instrument, which suppresses the light from distant stars to reveal faint planets around them, blocked the light from a star by a factor of more than 10 million. This…",
+      "url": "https://phys.org/news/2026-12-nasa-roman-coronagraph-key-goal.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-23",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-12-23",
       "type": "preprint",
       "title": "Large-scale fission properties with BSkG3 II: fission fragment distributions",
@@ -16528,13 +16619,13 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-24T01:13:33+00:00",
+    "checked_at": "2026-12-24T06:26:13+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
         "status": "PASS",
-        "matched": 0,
-        "new": 0
+        "matched": 1,
+        "new": 1
       },
       {
         "source": "arXiv — nuclear masses, Q-values & astrophysics",
@@ -16552,7 +16643,7 @@
         "source": "APS Physics — news",
         "status": "PASS",
         "matched": 22,
-        "new": 2
+        "new": 0
       },
       {
         "source": "Phys.org — nuclear physics",
@@ -16576,7 +16667,7 @@
         "source": "Physical Review C",
         "status": "PASS",
         "matched": 11,
-        "new": 3
+        "new": 0
       },
       {
         "source": "Nature Physics",
