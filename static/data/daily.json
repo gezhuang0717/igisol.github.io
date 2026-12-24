@@ -1,6 +1,159 @@
 {
   "entries": [
     {
+      "date": "2026-12-24",
+      "type": "news",
+      "title": "Climbing a Molecule’s Vibrational Ladder",
+      "summary": "Author(s): Tianhan Liu The tip of a scanning tunneling microscope drives molecules into highly excited vibrational states with the prospect of controlling chemical reactions at the nanoscale. [Physics 19, s164] Published Wed Dec 23, 2026",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.s164",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-23",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "news",
+      "title": "A Faster Way to Model the Gravitational-Wave Background",
+      "summary": "Author(s): Sophia Chen A new analysis method could dramatically speed up the hunt for the sources that produce the low-frequency background of gravitational waves. [Physics 19, s168] Published Wed Dec 23, 2026",
+      "url": "http://link.aps.org/doi/10.1103/Physics.19.s168",
+      "source": "APS Physics — news",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-23",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "news",
+      "title": "Physicists use light to 'see' an atom, without actually illuminating it",
+      "summary": "Imagine that shining a flashlight into a pitch-black room allowed you to \"see\" an object that was still in the dark, entirely outside of the light's beam. That's essentially what MIT physicists have managed to do at the quantum scale.",
+      "url": "https://phys.org/news/2026-12-physicists-atom-illuminating.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-23",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "news",
+      "title": "Stacked graphene hosts unusual magnetic and superconducting states at its surfaces",
+      "summary": "Graphene, a material composed of a single layer of carbon atoms arranged in a hexagonal honeycomb lattice, is used for various applications due to its numerous advantageous properties. When multiple graphene layers are stacked on top of each other, the way in which they are…",
+      "url": "https://phys.org/news/2026-12-stacked-graphene-hosts-unusual-magnetic.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-23",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "news",
+      "title": "Tuning tin film thickness helps convert electron spin into electrical signals",
+      "summary": "Next-generation computers could use the magnetic properties of electrons to store and process information with less power. Known as spintronics, this approach leverages electron spin, the physical property that makes electrons behave like tiny magnets. To read information…",
+      "url": "https://phys.org/news/2026-12-tuning-tin-thickness-electron-electrical.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-23",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "news",
+      "title": "Quantum interface links more than 100 atoms to one optical fiber while keeping each accessible",
+      "summary": "Connecting quantum devices into larger networks requires interfaces linking individually controllable atoms with photons in optical fibers. In a recent study, researchers from Japan developed a quantum interface coupling more than 100 individually addressable cesium atoms to an…",
+      "url": "https://phys.org/news/2026-12-quantum-interface-links-atoms-optical.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-23",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "news",
+      "title": "How AI and Lean helped us develop a conditional proof of the Yang–Mills mass gap",
+      "summary": "We have a conditional proof of the Yang–Mills mass gap, one of the seven Clay Millennium Prize Problems. Our study, \"Spectral Convergence and Continuum Gap Persistence in Yang-Mills Theory,\" is posted on arXiv as a preprint, and every numbered result is machine-verified by Lean…",
+      "url": "https://phys.org/news/2026-12-ai-conditional-proof-yangmills-mass.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-23",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "paper",
+      "title": "High-order perturbative calculations of nuclear ground states: Automated evaluation of many-body diagrams",
+      "summary": "Author(s): Z. Li, A. Tichai, A. Schwenk, and N. A. Smirnova We advance the many-body perturbation theory (MBPT) calculations of the ground-state energy and radius of closed-shell nuclei beyond third order. Using automated diagram generation and evaluation up to fifth order, we…",
+      "url": "http://link.aps.org/doi/10.1103/rdwh-dhqc",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-23",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "paper",
+      "title": "Mass measurements of neutron-rich nuclides using the Canadian Penning Trap mass spectrometer to inform predictions in the $r$-process rare-earth peak region",
+      "summary": "Author(s): D. Ray et al. Studies aiming to determine the astrophysical origins of nuclei produced by the rapid neutron capture process ($r$ process) rely on nuclear properties as inputs for simulations. The solar abundances can be used as a benchmark for such calculations, with…",
+      "url": "http://link.aps.org/doi/10.1103/17gg-my6y",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-24",
+      "type": "paper",
+      "title": "Neutron dynamics in the fusion of neutron-rich O ions with $^{12}\\mathrm{C}$",
+      "summary": "Author(s): A. Leon, H. Desilets, Rohit Kumar, J. Samol, Z. Berend, R. T. deSouza, C. Ciampi, D. Ackermann, A. Chbihi, M. Basson, S. Brown, K. W. Brown, J. Cory, G. Flores, C. E. McCormick, V. Zerbach, C. Dembski, P. D. O'Malley, W. W. von Seeger, K. Godbey, and A. S. Umar The…",
+      "url": "http://link.aps.org/doi/10.1103/59fk-hqdf",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "collected_at": "2026-12-24",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-12-23",
       "type": "preprint",
       "title": "Large-scale fission properties with BSkG3 II: fission fragment distributions",
@@ -16375,7 +16528,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-23T06:48:25+00:00",
+    "checked_at": "2026-12-24T01:13:33+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
@@ -16387,18 +16540,18 @@
         "source": "arXiv — nuclear masses, Q-values & astrophysics",
         "status": "PASS",
         "matched": 3,
-        "new": 1
+        "new": 0
       },
       {
         "source": "INSPIRE-HEP Jobs — nuclear physics",
         "status": "PASS",
-        "matched": 7,
-        "new": 1
+        "matched": 6,
+        "new": 0
       },
       {
         "source": "APS Physics — news",
         "status": "PASS",
-        "matched": 21,
+        "matched": 22,
         "new": 2
       },
       {
@@ -16422,8 +16575,8 @@
       {
         "source": "Physical Review C",
         "status": "PASS",
-        "matched": 13,
-        "new": 0
+        "matched": 11,
+        "new": 3
       },
       {
         "source": "Nature Physics",
