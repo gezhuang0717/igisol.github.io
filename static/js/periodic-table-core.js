@@ -815,7 +815,7 @@
   const survival = (seconds, life) => (life > 0 && Number.isFinite(life) ? Math.pow(2, -seconds / life) : 1);
   // Relative mass uncertainty of ONE detected ion after `seconds` of measuring time; n ions give 1/sqrt(n) of it.
   //   mr   Gaussian peak: 1 / (2.355 R)
-  //   icr  c / (nu T): c describes how well a real resonance curve fixes its centre
+  //   icr  c / (nu T): c = 1.14 s/D for one pulse scanned over +-2/T (s: spread of the flight times, D: depth of the resonance); 0.9 is a start value without a source
   //   pi   two spots with half of the ions each: 2 sigma / (2 pi r nu T), blur = sigma / r
   function oneIon(method, seconds, {inst, nu, c = 0.9, blur = 0.06}) {
     if (method === 'mr') return 1 / (2.354820045 * mrResolvingAt(inst, Math.max(0, (seconds * 1e6 - inst.offset - inst.through) / inst.lap)));
