@@ -25,7 +25,7 @@
       zh:['对角近似；未提供协方差','文献直接报告的 Eₓ','使用 AME2026/NUBASE2026：2024 年重新确定了 76Cu 基态与异能态。','原发表数据已编辑','基态链图；异能态见下表与影响报告','查看链图','原始论文','源表'],
       fi:['Diagonaalinen approksimaatio; kovarianssi puuttuu','Julkaistu Eₓ','Käytä AME2026/NUBASE2026: 76Cu:n tilat määritettiin uudelleen vuonna 2024.','Julkaistua tietoa muokattu','Perustilojen ketju; isomeerit taulukossa ja vaikutusraportissa','Näytä kuvaaja','Alkuperäinen julkaisu','Lähdetaulukko'],
       de:['Diagonale Näherung; Kovarianz fehlt','Publiziertes Eₓ','AME2026/NUBASE2026 verwenden: 76Cu-Zustände wurden 2024 neu zugeordnet.','Publizierte Daten bearbeitet','Grundzustandskette; Isomere in Tabelle und Auswirkungsbericht','Diagramm anzeigen','Originalpublikation','Quelltabelle'],
-      ja:['対角近似；共分散なし','公表 Eₓ','76Cu の状態は2024年に再同定されたため AME2026/NUBASE2026 を使用。','公表データは編集済み','基底状態の系列；異性体は表と影響レポート','プロットを表示','原論文','出典表'],
+      ja:['対角近似、共分散なし','公表 Eₓ','76Cu の状態は2024年に再同定されたため AME2026/NUBASE2026 を使用。','公表データは編集済み','基底状態の系列。異性体は表と影響レポート','プロットを表示','原論文','出典表'],
       fr:['Approximation diagonale ; covariance inconnue','Eₓ publié','Utiliser AME2026/NUBASE2026 : états de 76Cu réattribués en 2024.','Données publiées modifiées','Chaîne fondamentale ; isomères dans le tableau et le rapport','Afficher le tracé','Publication originale','Table source']
     })[(document.documentElement?.lang||'en').split('-')[0]]||['Diagonal approximation; covariance unavailable','Published Eₓ','Use AME2026/NUBASE2026: 76Cu ground/isomer identities were reassigned in 2024.','Published input edited','Ground-state chain; isomers in table and impact report','Show chain plot','Original publication','Source table'];
     const message=e=>e.message==='historical_cu76'?auditLabels[2]:T.loaded_errors?.[e.message]||String(e.message);

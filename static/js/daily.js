@@ -6,13 +6,13 @@ window.mountDaily=async(root,supplied)=>{
 if(!root||root.dataset.mounted)return;root.dataset.mounted='1';
 const lang=language(root.dataset.lang),zh=lang==='zh',tr=(a,b)=>zh?b:lang==='fr'?({"Daily": "Jour", "Date": "Date", "Events / calls": "Événements et appels", "Facility": "Installation", "Full history": "Tout l’historique", "Group by": "Grouper par", "Monthly": "Mois", "Next month": "Mois suivant", "No entries match these filters.": "Aucun résultat pour ces filtres.", "No facility": "Aucune installation", "No grouping": "Sans regroupement", "Period": "Période", "Preprints": "Prépublications", "Previous month": "Mois précédent", "Reference date": "Date de référence", "Research log": "Journal de recherche", "Six months": "Six mois", "Type": "Type", "Weekly": "Semaine", "Yearly": "Année","English fallback":"Texte en anglais","Last update":"Dernière mise à jour","Helsinki time":"heure d’Helsinki","Opportunity expired":"Offre expirée","published":"publication","event_start":"début de l’événement","event_end":"fin de l’événement","deadline":"date limite","All":"Tout","Search":"Rechercher","Today":"Aujourd’hui","Calendar":"Calendrier","No entries":"Aucune entrée","Events":"Événements","Papers":"Articles","Jobs":"Offres d’emploi","Previous":"Précédent","Next":"Suivant","Show more":"Afficher davantage","Clear":"Effacer","Loading…":"Chargement…","Source":"Source","Facilities":"Installations","All types":"Tous les types","All facilities":"Toutes les installations","Research":"Recherche","News":"Actualités"}[a]||a):a,base=root.dataset.root||'/',prefix=root.dataset.locale||base;
 const feedUI=({
-  en:['Feeds checked','Target checks','Refresh','Saved local copy','Unavailable feeds','Could not load the feed.'],
+  en:['Feeds checked','Scheduled checks','Refresh','Saved local copy','Unavailable feeds','Could not load the feed.'],
   zh:['最近检查','计划检查时间','刷新','本地存档','暂不可用的来源','无法加载数据。'],
-  fi:['Syötteet tarkistettu','Tavoiteajat','Päivitä','Paikallinen kopio','Syötteet, joita ei voitu lukea','Syötteen lataus epäonnistui.'],
+  fi:['Syötteet tarkistettu','Tarkistusajat','Päivitä','Paikallinen kopio','Syötteet, joita ei voitu lukea','Syötteen lataus epäonnistui.'],
   de:['Quellen geprüft','Geplante Prüfzeiten','Aktualisieren','Lokale Kopie','Nicht erreichbare Quellen','Die Daten konnten nicht geladen werden.'],
   ja:['最終確認','確認予定時刻','更新','ローカルの保存版','取得できなかった情報源','データを読み込めませんでした。'],
   fr:['Sources vérifiées','Horaires prévus','Actualiser','Copie locale','Sources indisponibles','Impossible de charger les données.']
-})[lang]||['Feeds checked','Target checks','Refresh','Saved local copy','Unavailable feeds','Could not load the feed.'];
+})[lang]||['Feeds checked','Scheduled checks','Refresh','Saved local copy','Unavailable feeds','Could not load the feed.'];
 const refresh=document.createElement('button');
 refresh.type='button';refresh.className='zg-btn zg-btn-ghost';refresh.textContent=feedUI[2];
 refresh.addEventListener('click',()=>location.reload());

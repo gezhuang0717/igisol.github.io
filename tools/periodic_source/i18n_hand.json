@@ -95,7 +95,7 @@
         "fi": "Kosmisen säteilyn fissio (spallaatio)",
         "de": "Kosmische Strahlung (Spallation)",
         "ja": "宇宙線核破砕",
-        "fr": "Fission par rayons cosmiques (spallation)"
+        "fr": "Spallation par les rayons cosmiques"
       },
       "desc": {
         "en": "Fast cosmic-ray particles break up carbon, nitrogen and oxygen nuclei in interstellar gas, making Li, Be and B.",

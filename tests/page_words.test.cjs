@@ -63,10 +63,10 @@ test("Chinese and Japanese are written in their script, French with its own punc
 
 test("texts with numbers", () => {
   const cases = {
-    "−3 … +3  ·  7 chains": ["−3 … +3 · 7 条链", "−3 … +3 · 7 ketjua", "−3 … +3 · 7 Ketten", "−3 … +3 · 7 系列", "−3 … +3 · 7 chaînes"],
+    "−3 … +3  ·  7 chains": ["−3 … +3 · 7 条链", "−3 … +3 · Ketjuja: 7", "−3 … +3 · 7 Ketten", "−3 … +3 · 7 系列", "−3 … +3 · 7 chaîne(s)"],
     "Applied policy · Z: 2, 8 · N: 2, 8, 20": ["已应用的方案 · Z: 2, 8 · N: 2, 8, 20", "Käytössä oleva valinta · Z: 2, 8 · N: 2, 8, 20", "Angewendete Festlegung · Z: 2, 8 · N: 2, 8, 20", "適用中の設定 · Z: 2, 8 · N: 2, 8, 20", "Choix appliqué · Z: 2, 8 · N: 2, 8, 20"],
     "Z: added 14; removed none": ["Z：新增 14；移除 无", "Z – lisätty: 14; poistettu: ei mitään", "Z – hinzugefügt: 14; entfernt: keine", "Z：追加 14、除外 なし", "Z – ajoutées : 14 ; supprimées : aucune"],
-    "Preview Z = 47–53 · Keeps the x limits. Shared gate off.": ["预览 Z = 47–53 · 保留横轴范围。共享范围未开启。", "Esikatselu Z = 47–53 · X-rajat säilyvät. Yhteinen rajaus pois käytöstä.", "Vorschau Z = 47–53 · x-Grenzen bleiben erhalten. Gemeinsamer Bereich aus.", "プレビュー Z = 47–53 · X の範囲は保持。共有範囲オフ。", "Aperçu Z = 47–53 · Limites en x conservées. Plage partagée désactivée."],
+    "Preview Z = 47–53 · Keeps the x limits. Shared gate off.": ["预览 Z = 47–53 · 保留横轴范围。共享范围未开启。", "Esikatselu Z = 47–53 · X-rajat säilyvät. Yhteinen rajaus pois käytöstä.", "Vorschau Z = 47–53 · x-Grenzen bleiben erhalten. Gemeinsamer Bereich aus.", "プレビュー Z = 47–53 · X の範囲は保持。共通範囲オフ。", "Aperçu Z = 47–53 · Limites en x conservées. Plage partagée désactivée."],
     "⚙ 133Cs +1 · fixed-minus · B = 6.997817054 T": ["⚙ 133Cs +1 · 固定 ν− · B = 6.997817054 T", "⚙ 133Cs +1 · kiinteä ν− · B = 6.997817054 T", "⚙ 133Cs +1 · festes ν− · B = 6.997817054 T", "⚙ 133Cs +1 · ν− 固定 · B = 6.997817054 T", "⚙ 133Cs +1 · ν− fixe · B = 6.997817054 T"],
     "[m] 233.22 keV · isomer · 2.198 d": ["[m] 233.22 keV · 同核异能态 · 2.198 d", "[m] 233.22 keV · isomeeri · 2.198 d", "[m] 233.22 keV · Isomer · 2.198 d", "[m] 233.22 keV · 核異性体 · 2.198 d", "[m] 233.22 keV · isomère · 2.198 d"]
   };
@@ -128,7 +128,7 @@ test("step buttons, emoji labels, status lines, sentences, cut labels", () => {
   assert.equal(translate("Decrease: Total νc turns", "fr"), "Diminuer : Nombre total de tours νc");
   assert.equal(translate("Decrease: q", "fr"), "Diminuer : q");
   assert.equal(translate("🎬 2D/3D Trajectory Cinema", "ja"), "🎬 2D/3D 軌道アニメーション");
-  assert.equal(translate("Fit: unconstrained fit.", "fi"), "Sovitus: sovitus ei rajoitu.");
+  assert.equal(translate("Fit: unconstrained fit.", "fi"), "Sovitus: sovitus ei määräydy.");
   assert.equal(translate("Event σφ = 3.438°; Centroid σφ = 0.344°. Small-angle approximation", "fr"), "σφ d’événement = 3.438° ; σφ du centroïde = 0.344°. Approximation des petits angles");
   assert.equal(translate("V is the zero-to-peak RF voltage; U is the DC voltage. This collisionless transverse model illustrates finite-time transmission. Axial transport, buffer gas, space charge and fringe fields are omitted.", "fr"),
     "V est la tension RF zéro-crête ; U est la tension continue. Ce modèle transverse sans collisions illustre la transmission en temps fini. Le transport axial, le gaz tampon, la charge d’espace et les champs de bord sont omis.");

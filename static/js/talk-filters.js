@@ -2,8 +2,8 @@
   const labels = {
     en: ['Search','Year','Type','All','Invited','Contributed','Reset'],
     zh: ['搜索','年份','类型','全部','邀请报告','投稿报告','重置'],
-    fi: ['Haku','Vuosi','Tyyppi','Kaikki','Kutsuttu','Muu esitelmä','Tyhjennä'],
-    fr: ['Recherche','Année','Type','Tous','Invité','Contribution','Réinitialiser'],
+    fi: ['Haku','Vuosi','Tyyppi','Kaikki','Kutsuesitelmä','Muu esitelmä','Tyhjennä'],
+    fr: ['Recherche','Année','Type','Tous','Invité','Communication','Réinitialiser'],
     de: ['Suche','Jahr','Art','Alle','Eingeladen','Beitrag','Zurücksetzen'],
     ja: ['検索','年','種類','すべて','招待講演','一般講演','リセット']
   };

@@ -174,7 +174,7 @@
       zh: "标定模式：手动参数不生效。取消使用标定频率后即可编辑。",
       fi: "Kalibrointitila: manuaaliset arvot eivät ole käytössä. Poista kalibrointitaajuudet käytöstä muokataksesi niitä.",
       de: "Kalibriermodus: manuelle Werte sind inaktiv. Deaktivieren Sie die Kalibrierfrequenzen, um sie zu ändern.",
-      ja: "校正モード：手動入力は無効です。校正周波数を無効にすると編集できます。",
+      ja: "較正イオンモード：手動入力は無効です。較正イオンの周波数を無効にすると編集できます。",
       fr: "Mode étalonné : les valeurs manuelles sont inactives. Désactivez les fréquences d’étalonnage pour les modifier."
     };
     const inputs = new Set();
