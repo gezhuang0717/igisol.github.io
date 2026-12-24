@@ -236,7 +236,7 @@ jobs:
     needs: deploy
     if: always() && needs.deploy.result == 'success' && github.event_name != 'schedule'
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:
