@@ -878,7 +878,7 @@ with sync_playwright() as pw:
             old=revision(studio);loc("source").select_option(full_id)
             ready(page,source=full_id,after=old)
             def axis_key(control_name, caption):
-                choices=loc(control_name).evaluate("(e)=>Array.from(e.options,o=>[o.value,o.textContent])")
+                choices=loc(control_name).evaluate("(e)=>Array.from(e.options,o=>[o.value,o.dataset.label||o.textContent])")
                 hits=[key for key,label in choices if label==caption]
                 assert len(hits)==1,(control_name,caption)
                 return hits[0]
