@@ -1,6 +1,81 @@
 {
   "entries": [
     {
+      "date": "2026-12-25",
+      "type": "news",
+      "title": "Robotic swimming model reveals strengths and limitations of fluid flow simulations",
+      "summary": "Swimmers propel themselves through water by generating pressure differences between the palm-facing and back-facing surfaces of their hands and forearms. However, directly measuring the pressure distributions across these surfaces during swimming is a challenge. One way to…",
+      "url": "https://phys.org/news/2026-12-robotic-reveals-strengths-limitations-fluid.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-24",
+      "collected_at": "2026-12-25",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-25",
+      "type": "news",
+      "title": "Gallium oxide detector achieves improved energy resolution",
+      "summary": "A new study has improved the energy resolution of a gallium oxide (Ga2O3)-based alpha-particle detector from 4.3% to 3.05%, further enhancing its spectroscopic performance.",
+      "url": "https://phys.org/news/2026-12-gallium-oxide-detector-energy-resolution.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-24",
+      "collected_at": "2026-12-25",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-25",
+      "type": "news",
+      "title": "Electron beam generates luminescent letters on a fiber 100 times thinner than a human hair",
+      "summary": "Future optical fiber networks must transmit not only classical information in the form of binary bits (1s and 0s) but also quantum information in the form of quantum bits (qubits). In the optical world, a single photon can carry one qubit of information, so enabling networks…",
+      "url": "https://phys.org/news/2026-12-electron-generates-luminescent-letters-fiber.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-23",
+      "collected_at": "2026-12-25",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-25",
+      "type": "news",
+      "title": "Modular self-assembly of giant braided molecular architectures from torus links",
+      "summary": "The structural intricacy of braided handicrafts on the macroscale has inspired scientists to design topologically entangled supramolecular architectures at the molecular level. These three-dimensional braided molecular structures may offer hollow cavities and mechanical…",
+      "url": "https://phys.org/news/2026-12-modular-giant-braided-molecular-architectures.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-23",
+      "collected_at": "2026-12-25",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-25",
+      "type": "news",
+      "title": "Tiny magnetic whirlwinds reveal nanoscale flaws inside next-gen quantum devices",
+      "summary": "Brown University physicists have discovered a new method for probing the key physical properties of magnetic tunnel junctions (MTJs), quantum devices used in cutting-edge computer memory systems and ultrapowerful sensors. The technology could improve advanced computer memory…",
+      "url": "https://phys.org/news/2026-12-tiny-magnetic-whirlwinds-reveal-nanoscale.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-22",
+      "collected_at": "2026-12-25",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-12-24",
       "type": "news",
       "title": "Climbing a Molecule’s Vibrational Ladder",
@@ -16694,7 +16769,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-24T23:01:19+00:00",
+    "checked_at": "2026-12-25T08:02:17+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
