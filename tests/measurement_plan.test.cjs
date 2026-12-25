@@ -48,3 +48,9 @@ test('best share of the reference, lowest rate, shortest time that separates',()
  near(P.timeApart(x=>x>=.1234,1e-3,10),.1234,1e-9);assert.equal(P.timeApart(()=>false,1e-3,10),Infinity);assert.equal(P.timeApart(()=>true,1e-3,10),1e-3);
  near(P.timeApart(x=>x>=.5||x<.01,1e-3,10),.5,1e-9);
 });
+test('MR-TOF has its own systematic uncertainty with a least value; ions and statistics are given apart',()=>{
+ const o={...base,syst:8e-9,systMr:3e-8,floorMr:1},m=P.measurementPlan('mr',.01,o),i=P.measurementPlan('icr',.4,o);
+ near(m.sys,Math.max(3e-8*o.mass,1));near(i.sys,8e-9*o.mass);near(P.measurementPlan('mr',.01,{...o,mass:10e6}).sys,1);
+ near(m.got(3600),m.detected*3600/m.cycle);near(m.stat(3600),m.one/Math.sqrt(m.got(3600)));near(m.after(3600),Math.hypot(m.stat(3600),m.sys));
+ assert.ok(m.after(1e9)>=1);
+});

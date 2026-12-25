@@ -830,12 +830,13 @@
   }
   // mass in keV, want in keV, times in s. Returns the ions needed and the beam time; `after` = uncertainty (keV) reached in that many seconds of beam.
   // share: part of the cycles used for the reference ion, which gives refIons detected ions per cycle (0: the reference is not counted);
-  // syst: relative systematic uncertainty. spread = 1/n of the ion + 1/n of the reference, per cycle.
+  // syst: relative systematic uncertainty; for the MR-TOF systMr (relative) and floorMr (keV, the least value) replace it when given.
+  // spread = 1/n of the ion + 1/n of the reference, per cycle. got(t): ions of interest detected in t; stat(t): statistics alone.
   function measurementPlan(method, seconds, o) {
-    const share = o.share || 0, one = oneIon(method, seconds, o) * o.mass, c = ionsPerCycle(seconds, o), sys = (o.syst || 0) * o.mass, own = c.detected * (1 - share);
+    const share = o.share || 0, one = oneIon(method, seconds, o) * o.mass, c = ionsPerCycle(seconds, o), sys = method === 'mr' && o.systMr !== undefined ? Math.max(o.systMr * o.mass, o.floorMr || 0) : (o.syst || 0) * o.mass, own = c.detected * (1 - share);
     const spread = own > 0 ? 1 / own + (share > 0 ? 1 / (o.refIons * share) : 0) : Infinity, room = o.want ** 2 - sys ** 2, first = own > 0 ? c.cycle / own : Infinity;
     const beam = room > 0 && own > 0 ? Math.max(first, one * one * spread * c.cycle / room) : Infinity;
-    return {seconds, one, ...c, sys, spread, first, left: survival(seconds, o.life), ions: beam / first || Infinity, beam, after: t => (own > 0 ? Math.hypot(one * Math.sqrt(spread * c.cycle / t), sys) : Infinity)};
+    return {seconds, one, ...c, sys, spread, first, left: survival(seconds, o.life), ions: beam / first || Infinity, beam, got: t => own * t / c.cycle, stat: t => (own > 0 ? one * Math.sqrt(spread * c.cycle / t) : Infinity), after: t => (own > 0 ? Math.hypot(one * Math.sqrt(spread * c.cycle / t), sys) : Infinity)};
   }
   // Share of the cycles for the reference ion that gives the smallest uncertainty: minimum of 1/(n(1-f)) + 1/(r f).
   const bestShare = (detected, refIons) => 1 / (1 + Math.sqrt(refIons / detected));
