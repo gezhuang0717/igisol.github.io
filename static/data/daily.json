@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "date": "2026-12-27",
+      "type": "news",
+      "title": "Computer simulations challenge the idea that the womb is completely dark",
+      "summary": "The human womb may not be the completely dark environment we once assumed it to be. Given the layers of skin, fat and muscle that light must pass through to reach the womb, it was thought that very little, if any, would make it that far.",
+      "url": "https://phys.org/news/2026-12-simulations-idea-womb-dark.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-26",
+      "collected_at": "2026-12-27",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-12-26",
       "type": "news",
       "title": "Which molecular properties allow us to detect smells? It depends on the smell",
@@ -16784,7 +16799,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-26T07:46:49+00:00",
+    "checked_at": "2026-12-27T00:24:34+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
@@ -16795,13 +16810,13 @@
       {
         "source": "arXiv — nuclear masses, Q-values & astrophysics",
         "status": "PASS",
-        "matched": 1,
+        "matched": 0,
         "new": 0
       },
       {
         "source": "INSPIRE-HEP Jobs — nuclear physics",
         "status": "PASS",
-        "matched": 2,
+        "matched": 0,
         "new": 0
       },
       {
@@ -16814,7 +16829,7 @@
         "source": "Phys.org — nuclear physics",
         "status": "PASS",
         "matched": 30,
-        "new": 0
+        "new": 1
       },
       {
         "source": "Physical Review Letters — Nuclear Physics",
