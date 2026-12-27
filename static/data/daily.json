@@ -16799,7 +16799,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-27T00:24:34+00:00",
+    "checked_at": "2026-12-27T07:43:50+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
@@ -16829,7 +16829,7 @@
         "source": "Phys.org — nuclear physics",
         "status": "PASS",
         "matched": 30,
-        "new": 1
+        "new": 0
       },
       {
         "source": "Physical Review Letters — Nuclear Physics",
