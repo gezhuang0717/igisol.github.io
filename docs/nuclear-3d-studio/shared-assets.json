@@ -1,12 +1,12 @@
 {
   "schema": "nuclear-studio-shared-v1",
   "canonical_repository": "gezhuang0717/gezhuang0717.github.io",
-  "canonical_source_commit": "2c5809f6df1eba360eeed2999fc748f84d8e2ce4",
-  "release": "20261219-Studio-editions",
+  "canonical_source_commit": "897a9192d057ec878dc27e704d70008478d8b91b",
+  "release": "20261229-CoN-symbols",
   "files": {
     "layouts/_shortcodes/nuclide-chart.html": "fd40c9ab6250d9580a478faa1a0ad14a6dff2a3a",
     "data/nuclide_chart_labels.yaml": "2c5b7b93ca9339ce2baae85ed8b4df0582abb41c",
-    "static/js/nuclide-chart.js": "a4639d9db4b5908522e28e47815e3b01987aef13",
+    "static/js/nuclide-chart.js": "a8d2beebc40e9fd70f2ed74b3ccf7458b1bac9c8",
     "static/js/ame-display-precision.js": "48046109cf5234923837b6be3168688acd52150b",
     "static/js/chart-workspace.js": "073e3082db6a961e32bd03c0fb32e988cdbac9d7",
     "static/js/chain-plot.js": "e1d647a243e3835ca350e3c9abfb56ed2b84ff7b",
