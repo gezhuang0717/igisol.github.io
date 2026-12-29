@@ -69,9 +69,9 @@
   const hex2rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const rgb2hex = c => '#' + c.map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
   function mix(a, b, t) { const A = hex2rgb(a), B = hex2rgb(b); return rgb2hex(A.map((x, i) => x + (B[i] - x) * t)); }
-  function rampColor(t) {
-    const x = Math.max(0, Math.min(1, t)) * (RAMP.length - 1), i = Math.min(RAMP.length - 2, Math.floor(x));
-    return mix(RAMP[i], RAMP[i + 1], x - i);
+  function rampColor(t, ramp = RAMP) {
+    const x = Math.max(0, Math.min(1, t)) * (ramp.length - 1), i = Math.min(ramp.length - 2, Math.floor(x));
+    return mix(ramp[i], ramp[i + 1], x - i);
   }
   function textColor(bg) { // WCAG relative luminance: dark text on light fills, white on dark fills
     const [r, g, b] = hex2rgb(bg).map(c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
@@ -84,12 +84,12 @@
     return `linear-gradient(135deg, ${stops.join(', ')})`;
   }
   // Heat-map scale over all elements for one numeric property (optionally logarithmic).
-  function heatScale(m, key, unit, log) {
+  function heatScale(m, key, unit, log, ramp = RAMP) {
     const vals = m.elements.map(e => value(m, e, key, unit)).filter(v => v !== null);
     if (!vals.length) return {min: 0, max: 1, log: false, color: () => null};
     const useLog = !!log && vals.every(v => v > 0), f = v => (useLog ? Math.log10(v) : v);
     const lo = Math.min(...vals), hi = Math.max(...vals), a = f(lo), b = f(hi);
-    return {min: lo, max: hi, log: useLog, color: v => (v === null || v === undefined ? null : rampColor(b === a ? 0.5 : (f(v) - a) / (b - a)))};
+    return {ramp, min: lo, max: hi, log: useLog, color: v => (v === null || v === undefined ? null : rampColor(b === a ? 0.5 : (f(v) - a) / (b - a), ramp))};
   }
   // Fill for one element cell. scheme: block | origin | state | heat.
   function cellStyle(m, e, scheme, opts = {}) {
@@ -277,7 +277,7 @@
   function legendItems(m, scheme, lang, o = {}) {
     if (scheme === 'heat') {
       const key = o.heatKey || 'mass', sc = o.scale || heatScale(m, key, o.unit, o.log);
-      return {chips: [], bar: {lo: sc.min, hi: sc.max, unit: unitFor(m, key, o.unit), log: sc.log, ramp: RAMP.slice(), key}};
+      return {chips: [], bar: {lo: sc.min, hi: sc.max, unit: unitFor(m, key, o.unit), log: sc.log, ramp: (sc.ramp || RAMP).slice(), key}};
     }
     if (scheme === 'origin') { const n = legendCounts(m); return {chips: m.i18n.origins.order.map(c => ({key: c, label: originLabel(m, lang, c), fills: [m.i18n.origins.color[c]], count: n[c]})), bar: null}; }
     if (scheme === 'country') { const n = countryCounts(m); return {chips: m.i18n.countries.order.map(c => ({key: c, label: `${m.i18n.countries.flag[c]} ${countryLabel(m, lang, c)}`, fills: [m.i18n.countries.color[c]], count: n[c]})), bar: null}; }

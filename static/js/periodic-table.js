@@ -647,6 +647,42 @@
     const fullNamesLabel = () => t('fullnames')+' · '+[1,26].map(z=>name(m.elements.find(e=>e.z===z))).join(' / ');
     const cellName = e => P.displayName(e, nameLang());
     const TABS = ['table', 'origins', 'game', 'defs', 'iso', 'ions', 'bond', 'contam', 'trend', 'trendz', 'data', 'sources'];
+    const palettes = {
+      Viridis: P.RAMP, Plasma: ['#0d0887','#7e03a8','#cc4778','#f89540','#f0f921'],
+      Inferno: ['#000004','#57106e','#bc3754','#f98e09','#fcffa4'],
+      Cividis: ['#00224e','#434e6c','#7d7c78','#bcae6c','#fee838'],
+      Blues: ['#f7fbff','#c6dbef','#6baed6','#2171b5','#08306b'],
+      Greys: ['#fafafa','#cfcfcf','#959595','#525252','#111111']
+    };
+    const heatWords = {
+      en:['Heatmap property','Follow numeric cell value','Palette','Reverse colours','Log scale requires positive values'],
+      zh:['热图属性','跟随单元格数值','配色','反转色阶','对数刻度要求所有数值均为正'],
+      de:['Heatmap-Eigenschaft','Zahlenwert der Zelle','Farbskala','Farben umkehren','Logarithmus nur für positive Werte'],
+      fi:['Lämpökartan suure','Solun lukuarvo','Väriasteikko','Käännä värit','Logaritmi edellyttää positiivisia arvoja'],
+      fr:['Propriété de la carte','Valeur numérique des cases','Palette','Inverser les couleurs','Échelle logarithmique pour valeurs positives uniquement'],
+      ja:['ヒートマップの物性','セルの数値に合わせる','配色','色を反転','対数目盛には正の値が必要です']
+    };
+    Object.assign(S,{heatProp:'', palette:'Viridis', reverseHeat:false});
+    const heatProperty = () => S.heatProp || (P.NUMERIC.includes(S.prop) ? S.prop : 'mass');
+    const heatScale = key => {
+      const ramp = palettes[S.palette] || P.RAMP;
+      return P.heatScale(m, key, S.unit, S.log, S.reverseHeat ? [...ramp].reverse() : ramp);
+    };
+    // Move the existing detail panel above the table if the 3-row gap is too small.
+    function fitDetails(grid) {
+      requestAnimationFrame(() => {
+        if (!grid.isConnected || mobile.matches) return;
+        const card = grid.querySelector('.pt-card'), outer = grid.closest('.pt-scroll')?.parentElement;
+        const above = outer?.querySelector(':scope > .pt-card-narrow');
+        if (!card || !above) return;
+        card.classList.remove('pt-outside');
+        above.classList.remove('pt-above');
+        if (card.clientWidth && (card.scrollHeight > card.clientHeight+1 || card.scrollWidth > card.clientWidth+1)) {
+          card.classList.add('pt-outside');
+          above.classList.add('pt-above');
+        }
+      });
+    }
     const numProps = P.NUMERIC;
 
     // ---- shared pieces -----------------------------------------------------------------------
@@ -660,6 +696,12 @@
       fr:['Affichage','Exporter','Effacer','Groupes','Balayez puis touchez un élément','Chercher']
     };
     root.append(h('style',{},`
+    .pt-root .pt-card-head{flex-wrap:wrap}
+    .pt-root .pt-card-head .pt-card-text{flex:1 1 8rem;overflow-wrap:anywhere}
+    .pt-root .pt-grid .pt-card.pt-outside{display:none}
+    .pt-root .pt-card-narrow.pt-above{display:flex}
+    .pt-root .pt-bar-row .pt-field{max-width:100%;min-width:0;box-sizing:border-box}
+    .pt-root .pt-bar-row .pt-field select{min-width:0;max-width:100%}
     @media(max-width:350px){.pt-root .pt-phone-row.pt-phone-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(max-width:760px),(max-width:960px) and (pointer:coarse){
       .pt-root,.pt-root .pt-app,.pt-root .pt-panel,.pt-root .pt-body,.pt-root .pt-head{min-width:0;max-width:100%;box-sizing:border-box}
@@ -754,7 +796,7 @@
     mobile.addEventListener?.('change',()=>{if(S.tab==='table')show()});
     function autoCell() { const w = app.clientWidth || 640; return Math.max(26, Math.min(64, Math.floor((w - 26) / 18) - 2)); }
     function grid(opts) { // opts: scheme, prop, unit, full, highlight(Set), onPick, selected, plain, found(Set), flash(sym, cls)
-      const size = mobile.matches ? Math.max(50,S.cell || 54) : opts.full && nameLang()==='zh' ? Math.max(50,S.cell || autoCell()) : S.cell || autoCell(), scale = opts.scheme === 'heat' ? P.heatScale(m, opts.heatKey || 'mass', opts.unit, S.log) : null;
+      const size = mobile.matches ? Math.max(50,S.cell || 54) : opts.full && nameLang()==='zh' ? Math.max(50,S.cell || autoCell()) : S.cell || autoCell(), scale = opts.scheme === 'heat' ? heatScale(opts.heatKey || 'mass') : null;
       const g = h('div', {class: 'pt-grid', style: {'--pt-cell': size + 'px'}, role: 'group', 'aria-label': t('tab_table')});
       for (let c = 1; c <= 18; c++) g.append(h('span', {class: 'pt-axis', style: {gridRow: 1, gridColumn: c + 1}}, c));
       for(const [period,range] of P.seriesMarkers||[])if(!m.elements.some(e=>e.row===period&&e.col===3))
@@ -784,7 +826,8 @@
     function legend(scheme, scale, prop, unit, onClick, activeFilter) {
       const box = h('div', {class: 'pt-legend'});
       if (scheme === 'heat' && scale) {
-        const stops = P.RAMP.join(', ');
+        const stops = (scale.ramp || P.RAMP).join(', ');
+        box.append(h('strong',{}, P.label(m,S.lang,prop)));
         box.append(h('span', {class: 'pt-bar', style: {background: `linear-gradient(90deg, ${stops})`}}), h('span', {class: 'zg-small'}, `${P.formatNumber(scale.min, S.lang, 4)} … ${P.formatNumber(scale.max, S.lang, 4)} ${P.unitFor(m, prop, unit)}${scale.log ? ' (log)' : ''}`));
       } else if (scheme === 'origin') {
         const counts = P.legendCounts(m);
@@ -940,7 +983,7 @@
       prims.push({k: 'text', x: 0, y: top + px * 0.7, px: px * 1.15, bold: true, txt: `${t('scheme')}: ${schemeName(snap.scheme)}${snap.scheme === 'heat' ? ' – ' + P.label(m, S.lang, snap.heatKey || 'mass') : ''}`}); top += px * 1.5;
       if (items.bar) {
         const b = items.bar, bw = Math.min(width * 0.6, c * 8);
-        prims.push({k: 'grad', x: 0, y: top, w: bw, h: px, stops: b.ramp}, {k: 'text', x: bw + px * 0.6, y: top + px / 2, px, txt: `${P.formatNumber(b.lo, S.lang, 4)} … ${P.formatNumber(b.hi, S.lang, 4)} ${b.unit}${log}`}); top += px * 1.6;
+        prims.push({k: 'grad', x: 0, y: top, w: bw, h: px, stops: snap.scale?.ramp || b.ramp}, {k: 'text', x: bw + px * 0.6, y: top + px / 2, px, txt: `${P.formatNumber(b.lo, S.lang, 4)} … ${P.formatNumber(b.hi, S.lang, 4)} ${b.unit}${log}`}); top += px * 1.6;
       } else {
         const lay = P.layoutChips(items.chips, width, px, measurer(px));
         for (const it of lay.items) prims.push({k: 'rect', x: it.x, y: top + it.y + (it.h - it.dot) / 2, w: it.dot, h: it.dot, fill: it.chip.fills[0]}, {k: 'text', x: it.x + it.dot + px * 0.3, y: top + it.y + it.h / 2, px, txt: it.text});
@@ -1031,10 +1074,10 @@
     function colourNotes(snap) {
       const items = P.legendItems(m, snap.scheme, S.lang, {heatKey: snap.heatKey, unit: snap.unit, scale: snap.scale});
       return [`${t('scheme')}: ${schemeName(snap.scheme)}`, t('key_' + snap.scheme, {log: items.bar && items.bar.log ? ' (log)' : ''}) + ' [colour_class, colour_hex]',
-        ...(items.bar ? [`${P.formatNumber(items.bar.lo, S.lang, 6)} ... ${P.formatNumber(items.bar.hi, S.lang, 6)} ${items.bar.unit}: ${items.bar.ramp.join(' -> ')}; no data: #e5e7eb`] : items.chips.map(c => `${c.fills[0]} = ${c.label} (${c.count})`))];
+        ...(items.bar ? [`${P.formatNumber(items.bar.lo, S.lang, 6)} ... ${P.formatNumber(items.bar.hi, S.lang, 6)} ${items.bar.unit}: ${(snap.scale?.ramp || items.bar.ramp).join(' -> ')}; no data: #e5e7eb`] : items.chips.map(c => `${c.fills[0]} = ${c.label} (${c.count})`))];
     }
     function tableCsv() { // data export of the whole table; options: colour columns and # description lines (both off by default)
-      const heatKey = P.NUMERIC.includes(S.prop) ? S.prop : 'mass', snap = S.snap || {scheme: S.scheme, heatKey, unit: S.unit, scale: S.scheme === 'heat' ? P.heatScale(m, heatKey, S.unit, S.log) : null};
+      const heatKey = heatProperty(), snap = S.snap || {scheme: S.scheme, heatKey, unit: S.unit, scale: S.scheme === 'heat' ? heatScale(heatKey) : null};
       const rows = P.csvRows(m, S.lang, {nameLang: nameLang(), colour: S.exCsvColour ? {scheme: snap.scheme, key: snap.heatKey || 'mass', unit: snap.unit, scale: snap.scale || undefined} : null});
       csvDownload(rows, 'periodic-table-data', S.exCsvDesc ? P.csvComments(m, S.lang, m.i18n.properties.order, S.exCsvColour ? colourNotes(snap) : []) : []);
     }
@@ -1086,13 +1129,30 @@
         if (!rec) return;
         let i = 0; const timer = setInterval(() => { i += 1; if (i >= frames.length) { clearInterval(timer); return; } paint(frames[i]); }, stepMs);
       }
+      function heatControls() {
+        if (S.scheme !== 'heat') return [];
+        const words = heatWords[S.lang] || heatWords.en;
+        const log = check(t('logscale'), S.log, v => { S.log = v; draw(); });
+        if (heatScale(heatProperty()).min <= 0) {
+          const input = log.querySelector('input');
+          input.disabled = true; input.checked = false;
+          log.append(h('small',{},words[4]));
+        }
+        return [
+          select(words[0], S.heatProp, [['',words[1]], ...numProps.map(k=>[k,P.label(m,S.lang,k)])],
+            v => { S.heatProp=v; rebuildBar(); draw(); }, {'data-pt-heat-property':''}),
+          select(words[2], S.palette, Object.keys(palettes).map(k=>[k,k]),
+            v => { S.palette=v; draw(); }, {'data-pt-palette':''}),
+          check(words[3],S.reverseHeat,v=>{ S.reverseHeat=v; draw(); }), log
+        ];
+      }
       function rebuildBar() {
         const videoBtn = S.timeline ? h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', 'data-timeline-video': '', onclick: () => recordTimeline(videoBtn)}, '🎬 ' + t('save_video')) : null;
         yearIn = S.timeline ? h('input', {type: 'range', min: 1650, max: 2020, step: 1, value: S.year, 'aria-label': t('known_by'), oninput: ev => { S.year = Number(ev.target.value); draw(); }}) : null;
         yearOut = S.timeline ? h('output', {class: 'pt-year'}) : null;
         fill(bar, select(t('scheme'), S.scheme, [['block', t('sch_block')], ['origin', t('sch_origin')], ['country', t('sch_country')], ['state', t('sch_state')], ['heat', t('sch_heat')]], v => { S.scheme = v; S.filter = null; rebuildBar(); draw(); }),
-          select(t('show'), S.prop, propOptions(true), v => { S.prop = v; rebuildBar(); draw(); }), unitSelect(S.prop || (S.scheme === 'heat' ? 'mass' : '')), check(fullNamesLabel(), S.full, v => { S.full = v; rebuildBar(); draw(); }), 
-          S.scheme === 'heat' ? check(t('logscale'), S.log, v => { S.log = v; draw(); }) : null,
+          select(t('show'), S.prop, propOptions(true), v => { S.prop = v; rebuildBar(); draw(); }), unitSelect(S.scheme === 'heat' && ['ie','ea'].includes(heatProperty()) ? heatProperty() : S.prop), check(fullNamesLabel(), S.full, v => { S.full = v; rebuildBar(); draw(); }), 
+          ...heatControls(),
           check(t('timeline'), S.timeline, v => { S.timeline = v; if (!v) stopPlay(); rebuildBar(); draw(); }), yearIn, yearOut, S.timeline ? h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: togglePlay}, '▶ ' + t('play')) : null, videoBtn,
           h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', 'data-clear-selection': '', title: t('clear_sel'), onclick: clearSelection}, '✕ ' + t('clear_sel')),
           h('label', {class: 'pt-field'}, t('cell'), h('input', {type: 'range', min: 24, max: 80, step: 1, value: S.cell || autoCell(), oninput: ev => { S.cell = Number(ev.target.value); draw(); }})),
@@ -1111,7 +1171,7 @@
           delta === null ? null : h('p', {class: 'zg-small'}, `Δχ = ${P.formatNumber(delta, S.lang, 3)} – ${t('bond_hint')}`), h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { S.mark = ''; draw(); }}, '× ' + t('close')));
       }
       function draw() {
-        const prop = S.prop || (S.scheme === 'heat' ? 'mass' : S.scheme === 'country' ? 'country' : ''), heatKey = P.NUMERIC.includes(S.prop) ? S.prop : 'mass', found = S.query ? new Set(P.search(m, S.query)) : null, known = S.timeline ? P.knownBy(m, S.year) : null;
+        const prop = S.prop || (S.scheme === 'heat' ? heatProperty() : S.scheme === 'country' ? 'country' : ''), heatKey = heatProperty(), found = S.query ? new Set(P.search(m, S.query)) : null, known = S.timeline ? P.knownBy(m, S.year) : null;
         let hl = found && found.size ? found : null;
         if (S.filter) hl = new Set(m.elements.filter(e => S.scheme === 'origin' ? e.origin.includes(S.filter) : S.scheme === 'country' ? e.cc.includes(S.filter) : e.block === S.filter).map(e => e.sym));
         if (known) hl = hl ? new Set([...hl].filter(x => known.has(x))) : known;
@@ -1122,7 +1182,7 @@
         const e = m.bySym[S.sel], sizeText = () => { const sz = imageSize(S.snap, S.imgScale, S.exKey); return `→ ${sz.W} × ${sz.H} ${t('pixels')}`; };
         const sizeLabel = h('span', {class: 'zg-small zg-muted'}, sizeText()), updateSize = () => { sizeLabel.textContent = sizeText(); }; // pixel size of the image follows scale and colour-key option
         fill(cardEl, ...elementCard(e, true)); fill(narrow, ...elementCard(e));
-        g.el.append(cardEl);
+        g.el.append(cardEl); fitDetails(g.el);
         const oldScroll=body.querySelector('.pt-scroll');
         if(oldScroll)offset=oldScroll.scrollLeft;
         const scroller=h('div',{class:'pt-scroll',tabindex:0,'aria-label':t('tab_table')},g.el);
@@ -1166,7 +1226,7 @@
       function drawTop() {
         const gr = grid({scheme: 'origin', full: S.full, selected: S.showSel ? S.sel : '', highlight: S.filter ? new Set(m.elements.filter(e => e.origin.includes(S.filter)).map(e => e.sym)) : null, hideValue: true, onPick: sym => { S.sel = sym; drawTop(); if (mobile.matches && S.autoDetails) openDialog(m.bySym[sym]); }});
         const e = m.bySym[S.sel], cards = h('div', {class: 'pt-origin-cards'}, m.i18n.origins.order.map(c => h('button', {type: 'button', class: 'pt-origin-card' + (S.filter === c ? ' on' : ''), style: {'--pt-oc': m.i18n.origins.color[c]}, onclick: () => { S.filter = S.filter === c ? null : c; drawTop(); }}, h('b', {}, P.originLabel(m, S.lang, c)), h('span', {}, P.originDesc(m, S.lang, c)))));
-        gr.el.append(h('div', {class: 'pt-card'}, ...elementCard(e, true).filter(Boolean)));
+        gr.el.append(h('div', {class: 'pt-card'}, ...elementCard(e, true).filter(Boolean))); fitDetails(gr.el);
         fill(top, h('div', {class: 'pt-bar-row'}, check(fullNamesLabel(), S.full, v => { S.full = v; drawTop(); }), h('label', {class: 'pt-field'}, `${t('cell_text')} (${Math.round(S.textScale * 100)} %)`, h('input', {type: 'range', min: 50, max: 200, step: 5, value: Math.round(S.textScale * 100), 'aria-label': t('cell_text'), oninput: ev => { S.textScale = Number(ev.target.value) / 100; drawTop(); }}))), h('div', {class: 'pt-card pt-card-narrow'}, ...elementCard(e).filter(Boolean)), h('div', {class: 'pt-scroll'}, gr.el), h('p', {class: 'zg-small zg-muted'}, t('legend_hint')), cards, h('p', {class: 'zg-small zg-muted'}, t('src_caveat')));
       }
       function drawGame() {
