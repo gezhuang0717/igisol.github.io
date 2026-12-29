@@ -197,6 +197,30 @@
       if (state) value = combine([1, value], [1 / K.uKeV, primitive(`${stateEdition}:Ex:${st.id}`, st.excitation.value, st.excitation.uncertainty, st.excitation.value_extrapolated, st.excitation.uncertainty_extrapolated)]);
       return { value, state: st, A, Z: gs.Z, label: `${A}${gs.element}${state ? `[${st.label}]` : ""}`, source: src + (state ? " + " + stateEdition + " excitation" : "") };
     }
+    // Reserve complete element symbols even for absent masses. For an
+    // ambiguous compact isomer suffix, use [m] or an explicit state number.
+    const symbols = new Set(data.states.map(row => row.element.toLowerCase()));
+    function parseNuclide(text) {
+      let name = String(text).trim().replace(/\s/g, "").replace(/^[⁰¹²³⁴⁵⁶⁷⁸⁹]+/, digits =>
+        Array.from(digits, d => "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(d)).join(""));
+      let m, index = 0;
+      if ((m = name.match(/^([A-Za-z]{1,2})[-‐‑–−]?(\d+)(\[[a-z0-9]+\]|m\d*|\*)?$/)))
+        name = m[2] + m[1] + (m[3] || "");
+      if ((m = name.match(/^(\d+[A-Za-z]{1,2})\[([gmnpqrxij]|\d+)\]$/))) {
+        const labels = {g:0,m:1,n:2,p:3,q:4,r:5,x:6,i:8,j:9};
+        index = labels[m[2]] ?? Number(m[2]);
+        name = m[1];
+      } else if ((m = name.match(/^(\d+)([A-Za-z]{1,2})$/)) && symbols.has(m[2].toLowerCase())) {
+        return {name:name.toLowerCase(), index:0};
+      } else if ((m = name.match(/^(\d+)m(\d*)([A-Za-z]{1,2})$/))) {
+        index = Number(m[2] || 1);
+        name = m[1] + m[3];
+      } else if ((m = name.match(/^(\d+[A-Za-z]{1,2})(?:m(\d*)|\*)$/))) {
+        index = Number(m[2] || 1);
+        name = m[1];
+      }
+      return {name:index ? name.toLowerCase() : name, index};
+    }
     function resolve(text, options = {}) {
       let s = String(text).trim().replace(/\s/g, ""), q = options.q ?? 1, w = options.w ?? 1, m;
       if ((m = s.match(/:([\d.]+)$/))) { w = +m[1]; s = s.slice(0, m.index); }
@@ -205,10 +229,9 @@
       else s = s.replace(/\+$/, "");
       if (!Number.isInteger(q) || q < 1 || q > 100 || !numeric(w) || w < 0) throw new Error("Charge must be an integer 1–100; population must be nonnegative.");
       if ((m = s.match(/^([A-Za-z]{1,2})-?(\d+)$/))) s = m[2] + m[1];
-      let explicit = 0;
-      if ((m = s.match(/^(\d+)m(\d*)([A-Za-z]{1,2})$/))) { explicit = +(m[2] || 1); s = m[1] + m[3]; }
-      else if ((m = s.match(/^(\d+[A-Za-z]{1,2})(?:m(\d*)|\*)$/))) { explicit = +(m[2] || 1); s = m[1]; }
-      else if ((m = s.match(/^(\d+)([A-Za-z]{1,2})\[([gmnpqrxij]|\d+)\]$/))) { const labels = { g: 0, m: 1, n: 2, p: 3, q: 4, r: 5, x: 6, i: 8, j: 9 }; explicit = m[3] in labels ? labels[m[3]] : +m[3]; s = m[1] + m[2]; }
+      const parsed = parseNuclide(s);
+      const explicit = parsed.index;
+      s = parsed.name;
       function readings(t) {
         if (!t) return [[]];
         const a = t.match(/^(\d+)([A-Z][a-z]?|[a-z]{1,2})(\d*)/); if (!a) return [];
@@ -240,7 +263,7 @@
       const gs=m&&ground.get(m[2].toLowerCase()+Number(m[1]));
       return gs&&/^\d+$/.test(String(index))?states.get(`${gs.Z}-${gs.N}-${Number(index)}`)||null:null;
     }
-    return { states, groups, ground, resolve, atom, lookupState, metadata: {...data.source,ground_mass_source:ameData.metadata || {description:ameData.source},mass_edition:massEdition,state_edition:stateEdition,constants:K.version} };
+    return { states, groups, ground, resolve, atom, lookupState, parseNuclide, metadata: {...data.source,ground_mass_source:ameData.metadata || {description:ameData.source},mass_edition:massEdition,state_edition:stateEdition,constants:K.version} };
   }
   const loads = new Map();
   function load(catalogueUrl, ameUrl) {

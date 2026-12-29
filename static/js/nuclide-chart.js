@@ -1387,12 +1387,7 @@
 
   /* ---------- source/state presentation (pure; no mass recalculation) ---------- */
   function lookupDisplayState(catalogue,text){
-    let name=String(text).trim().replace(/\s/g,''),index='0',match;
-    const states={g:0,m:1,n:2,p:3,q:4,r:5,x:6,i:8,j:9};
-    if((match=name.match(/^([A-Za-z]{1,2})-?(\d+)$/)))name=match[2]+match[1];
-    if((match=name.match(/^(\d+)m(\d*)([A-Za-z]{1,2})$/))){index=match[2]||'1';name=match[1]+match[3];}
-    else if((match=name.match(/^(\d+[A-Za-z]{1,2})(?:m(\d*)|\*)$/))){index=match[2]||'1';name=match[1];}
-    else if((match=name.match(/^(\d+[A-Za-z]{1,2})\[([gmnpqrxij]|\d+)\]$/))){index=String(states[match[2]]??match[2]);name=match[1];}
+    const {name,index}=catalogue.parseNuclide(text);
     return catalogue.lookupState(name,index);
   }
   function lookupBookmark(catalogue,params){
