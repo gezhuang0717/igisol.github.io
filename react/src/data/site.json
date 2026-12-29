@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-29T00:17:44+00:00",
+  "generated": "2026-12-29T08:48:17+00:00",
   "config": {
     "live_theme": "congo",
     "base_url": "https://gezhuang0717.github.io/igisol.github.io/",
@@ -6037,6 +6037,82 @@
       "tags": [
         "nuclear",
         "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-28",
+      "collected_at": "2026-12-29",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-29",
+      "type": "preprint",
+      "title": "Uncertainty Evaluation of the NIM-Yb+1 Ytterbium Ion Optical Frequency Standard",
+      "summary": "Shaoyang Dai et al. — We report the development of a single-ion ytterbium optical frequency standard, NIM-Yb+1, at the National Institute of Metrology (NIM), China. A single $^{171}$Yb$^+$ ion is trapped in a gold-coated molybdenum end-cap ion trap and cooled to 0.44 mK. The…",
+      "url": "https://arxiv.org/abs/2612.44145v1",
+      "source": "arXiv — ion traps & mass spectrometry",
+      "tags": [
+        "trap"
+      ],
+      "lang": "en",
+      "published": "2026-12-28",
+      "arxiv": "2612.44145v1",
+      "collected_at": "2026-12-29",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-29",
+      "type": "news",
+      "title": "Linking imaging data of lab-grown 3D tissues with their mechanical properties",
+      "summary": "Researchers at Kyushu University, Japan, have found that studies on lab-grown three-dimensional biological tissues frequently leave large amounts of imaging data unanalyzed, rarely linking structural data measurable from images to mechanical properties. A systematic review of…",
+      "url": "https://phys.org/news/2026-12-linking-imaging-lab-grown-3d.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-28",
+      "collected_at": "2026-12-29",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-29",
+      "type": "news",
+      "title": "Researchers propose a new method for detecting quantum coherence",
+      "summary": "Quantum computers and sensors rely on a fundamental property known as quantum coherence, which is the ability of a system to exist in a superposition of several distinct classical states simultaneously. Verifying that a device actually generates and maintains this coherence is…",
+      "url": "https://phys.org/news/2026-12-method-quantum-coherence.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-28",
+      "collected_at": "2026-12-29",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-29",
+      "type": "news",
+      "title": "Scientists predict magnetic structure of materials for spintronics",
+      "summary": "Researchers from Tokyo Metropolitan University and their collaborators have created a computational approach applying a new theoretical framework to predict the direction of spins in magnetic materials. Using \"spin space groups,\" the team proposed a two-step method to…",
+      "url": "https://phys.org/news/2026-12-scientists-magnetic-materials-spintronics.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-28",
+      "collected_at": "2026-12-29",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-29",
+      "type": "news",
+      "title": "Lens-inspired approach could prepare giant quantum states with over 10,000 photons",
+      "summary": "Methods for precisely controlling the quantum states of light could open new possibilities for the development of highly sensitive measurement tools and quantum information processing systems. These states include so-called Fock states, which involve a definite number of…",
+      "url": "https://phys.org/news/2026-12-lens-approach-giant-quantum-states.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
       ],
       "lang": "en",
       "published": "2026-12-28",
