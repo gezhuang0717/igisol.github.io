@@ -1,6 +1,129 @@
 {
   "entries": [
     {
+      "date": "2026-12-29",
+      "type": "news",
+      "title": "Ordered gold nanoparticles spread optical enhancement beyond isolated hot spots",
+      "summary": "A new study has achieved large-area and spatially uniform surface plasmon field enhancement by assembling ultrasmall gold nanoparticles into ordered monolayer superlattices. Led by Professor Yang Liangbao from the Hefei Institutes of Physical Science of the Chinese Academy of…",
+      "url": "https://phys.org/news/2026-12-gold-nanoparticles-optical-isolated-hot.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-28",
+      "collected_at": "2026-12-29",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-29",
+      "type": "news",
+      "title": "Microscope tip focuses infrared light to excite carbon monoxide one vibrational step at a time",
+      "summary": "Selective excitation of molecular vibrations offers a promising route toward controlling chemical reactions. The vibrational energy of a molecule is quantized, forming a ladder of discrete energy levels. Through successive absorption of infrared (IR) photons, molecules can be…",
+      "url": "https://phys.org/news/2026-12-microscope-focuses-infrared-carbon-monoxide.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-28",
+      "collected_at": "2026-12-29",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-29",
+      "type": "news",
+      "title": "Researchers uncover host–guest structures in the amorphous regions of a polymer",
+      "summary": "Understanding how molecules enter and occupy spaces within disordered materials is important for investigating their internal structures. Researchers at Keio University and Kanazawa University have found that when solvent molecules enter the amorphous regions of a polymer, a…",
+      "url": "https://phys.org/news/2026-12-uncover-hostguest-amorphous-regions-polymer.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-28",
+      "collected_at": "2026-12-29",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-29",
+      "type": "news",
+      "title": "Physicists reveal how collective electron interactions can reverse magnetic responses in quantum materials",
+      "summary": "Applying a weak magnetic field to an atomically thin layer of moiré quantum material can trigger a magnetic response in exactly the opposite direction from what conventional simplified theories predict. A new study led by Professor Li Xiao from the Department of Physics at City…",
+      "url": "https://phys.org/news/2026-12-physicists-reveal-electron-interactions-reverse.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-28",
+      "collected_at": "2026-12-29",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-29",
+      "type": "news",
+      "title": "Stability of liquid-helium-free superconducting magnet measured using photons from a single calcium ion",
+      "summary": "The Ion Traps and Lasers Laboratory at the University of Granada (UGR) has used a single calcium ion as a sensor to characterize the magnetic field of a 7-tesla superconducting magnet cooled without liquid helium. The researchers confined the ion in a Penning trap, cooled it…",
+      "url": "https://phys.org/news/2026-12-stability-liquid-helium-free-superconducting.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-28",
+      "collected_at": "2026-12-29",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-29",
+      "type": "paper",
+      "title": "Measurement of the electron capture of $^{76}\\mathrm{As}$ into the first excited state of $^{76}\\mathrm{Ge}$",
+      "summary": "Author(s): Hans F. R. Hoffmann, Björn Lehnert, and Kai Zuber The neutrinoless double $β$ decay of $^{76}\\mathrm{Ge}$ is searched for in the large-scale experiment LEGEND. The measurement of the half-life of this process would give access to the neutrino mass using the nuclear…",
+      "url": "http://link.aps.org/doi/10.1103/2w69-czyv",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-28",
+      "collected_at": "2026-12-29",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-29",
+      "type": "paper",
+      "title": "Glashow-Weinberg relation in isospin-asymmetric nuclear matter",
+      "summary": "Author(s): Kihong Kwon, Daisuke Jido, and Yamato Suda The conservation of the axial-vector currents in nuclear matter with finite isospin asymmetry ${ρ}_{n}/{ρ}_{p}$ is explored in this paper. In explicit calculations in the in-medium chiral perturbation theory, a charged pion…",
+      "url": "http://link.aps.org/doi/10.1103/f6yt-1v74",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-28",
+      "collected_at": "2026-12-29",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-29",
+      "type": "paper",
+      "title": "Superfluid fraction and effective ion mass in the crystalline crust of a neutron star: Role of interband response",
+      "summary": "Author(s): N. Chamel Neutron superfluidity in the inner crust of a neutron star is further investigated, focusing on the role of the interband response in the superfluid fraction and the effective mass of crustal ions induced by their motion through the superfluid. Calculations…",
+      "url": "http://link.aps.org/doi/10.1103/46d8-5j85",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-28",
+      "collected_at": "2026-12-29",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-12-27",
       "type": "news",
       "title": "Computer simulations challenge the idea that the womb is completely dark",
@@ -16799,7 +16922,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-28T08:47:47+00:00",
+    "checked_at": "2026-12-29T00:17:42+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
@@ -16829,7 +16952,7 @@
         "source": "Phys.org — nuclear physics",
         "status": "PASS",
         "matched": 30,
-        "new": 0
+        "new": 5
       },
       {
         "source": "Physical Review Letters — Nuclear Physics",
@@ -16846,8 +16969,8 @@
       {
         "source": "Physical Review C",
         "status": "PASS",
-        "matched": 11,
-        "new": 0
+        "matched": 9,
+        "new": 3
       },
       {
         "source": "Nature Physics",
