@@ -35,3 +35,11 @@ test('Periodic table finds the element while preserving a chart state', () => {
   assert.equal(P.searchIsotope(model,'178m2Hf').state,'n');
   assert.equal(P.searchIsotope(model,'158Xx'),null);
 });
+test('Isotope input keeps the chosen mass and rejects impossible or missing symbols', () => {
+  for (const q of ['158Pm','Pm-158','Pm‑158','158PM','¹⁵⁸Pm']) {
+    assert.deepEqual(P.searchIsotope(model,q),{name:'158Pm',symbol:'Pm',state:''});
+  }
+  assert.deepEqual(P.searchIsotope(model,'158Pm[g]'),{name:'158Pm',symbol:'Pm',state:'g'});
+  assert.equal(P.searchIsotope(model,'1Pm'),null);
+  assert.equal(P.searchIsotope(model,'158'),null);
+});
