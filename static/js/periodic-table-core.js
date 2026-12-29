@@ -113,7 +113,21 @@
 
   // ---- search ----------------------------------------------------------------------------------
   // Symbol, atomic number or name in any language; diacritics and case ignored; best matches first.
+  // Element lookup only. The chart resolves state availability for its own edition.
+  function searchIsotope(m, query) {
+    const raw = String(query || '').normalize('NFKC').trim().replace(/\s/g, '');
+    const tail = raw.match(/\[([gmnpqrxij]|\d+)\]$/);
+    const text = tail ? raw.slice(0, tail.index) : raw;
+    if (!/^(?:\d{1,3}m?\d?[A-Za-z]{1,3}|[A-Za-z]{1,2}[-‐‑–−]?\d{1,3}m?)$/.test(text)) return null;
+    const plain = text.match(/^(\d{1,3})([A-Za-z]{1,2})$/);
+    const exact = plain && m.elements.find(e => e.sym.toLowerCase() === plain[2].toLowerCase());
+    const parsed = exact ? {element:exact, a:Number(plain[1]), state:''} : parseNuclide(m, text.replace(/[‐‑–−]/g, '-'));
+    if (!parsed || !parsed.a || parsed.a < parsed.element.z || (tail && parsed.state)) return null;
+    return {symbol:parsed.element.sym, name:String(parsed.a)+parsed.element.sym, state:tail ? tail[1] : parsed.state};
+  }
   function search(m, query) {
+    const isotope = searchIsotope(m, query);
+    if (isotope) return [isotope.symbol];
     const q = fold(String(query || '').trim());
     if (!q) return [];
     const scored = [];
@@ -864,6 +878,6 @@
   const icrTof = F => 62 + 193 / Math.sqrt(1 + 1.876 * F), icrMean = F => 0.92 * icrTof(F) + 0.08 * 255, icrSquare = F => 0.92 * (icrTof(F) ** 2 + 49) + 0.08 * (255 ** 2 + 81);
   const phaseTime = (dnu, blur, k = 1) => (dnu > 0 ? k * 2.354820045 * blur / (2 * Math.PI * dnu) : Infinity);
   return {survival, oneIon, ionsPerCycle, measurementPlan, bestTime, bestShare, lowestRate, timeApart, parseIon, lifeSeconds, fitPeaks, findPeaks, peakShape, countSpectrum, icrConversion, icrMean, icrSquare, phaseTime, erfc, mrInstrument, mrResolvingAt, mrIon, peakOverlap, ptResolving, ptTime, U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, targetIon, MOLECULES, moleculeSet, libraryIons, elementByText, parseNuclide, parseFormula, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, atomCounts, formulaKey, COMPOUNDS, COMPOUND_NAMES, compoundName, knownCompounds, balancedFormulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
-    unitFor, value, formatNumber, formatValue, rampColor, textColor, originGradient, heatScale, cellStyle, legendCounts, search, trend, niceTicks,
+    unitFor, value, formatNumber, formatValue, rampColor, textColor, originGradient, heatScale, cellStyle, legendCounts, searchIsotope, search, trend, niceTicks,
     makeRng, createFindGame, createOriginGame, knownBy, timelineYears, compareRows, bondClass, LAYOUT, rowOffset, tableLayout, CSV_HEADER, csvRows, colourInfo, toCsv, scatter, neighbor, DATA_COLUMNS, dataRows, sortRows, subshells, orbitalFill, electronCount, countryLabel, countryText, countryCounts, CELL_EXTRAS, cellText, fitFont, CELL_TEXT, visualBox, cellLayout, legendItems, layoutChips, wrapText, csvComments};
 });

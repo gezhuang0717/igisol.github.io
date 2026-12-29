@@ -1092,6 +1092,18 @@
       let offset=S.scrollLeft||0;
       let yearIn = null, yearOut = null;
       S.drawTable = () => draw();
+      function chartLink() {
+        const isotope = P.searchIsotope?.(m,S.query);
+        if (!isotope || !document.querySelector('[data-nuclide-chart]')) return null;
+        const url = new URL(location.href);
+        url.hash = 'nuclide-chart';
+        url.searchParams.set('nuclide',isotope.name);
+        if (isotope.state) url.searchParams.set('state',isotope.state);
+        else url.searchParams.delete('state');
+        const label = {en:'Find on nuclear chart',zh:'在核素图中查找',fi:'Hae nuklidikartalta',ja:'核図表で検索',fr:'Rechercher sur la carte des nucléides',de:'In der Nuklidkarte suchen'};
+        return h('a',{class:'zg-btn zg-btn-ghost',href:url.href,'data-pt-nuclide-link':''},
+          (label[S.lang] || label.en)+' · '+isotope.name+(isotope.state?'['+isotope.state+']':''));
+      }
       const selectSearch=()=>{const r=P.search(m,S.query);if(!S.query.trim()||!r.length)return;S.sel=r[0];search.blur();draw();const cell=body.querySelector('[data-sym="'+S.sel+'"]');cell?.scrollIntoView({block:'nearest',inline:'center',behavior:'auto'});};
       const search = h('input', {type: 'search', class: 'pt-search', enterkeyhint:'search', placeholder: t('search'), 'aria-label': t('search'), value: S.query, oninput: ev => { S.query = ev.target.value; draw(); }, onkeydown: ev => { if (ev.key === 'Enter'&&!ev.isComposing) {ev.preventDefault();selectSearch();} }});
       const pickSearch=h('button',{type:'button',class:'zg-btn pt-select-result',onclick:selectSearch},({en:'Select result',zh:'选择搜索结果',fi:'Valitse hakutulos',de:'Suchergebnis auswählen',ja:'検索結果を選択',fr:'Sélectionner le résultat'})[S.lang]||'Select result');
@@ -1203,7 +1215,7 @@
           requestAnimationFrame(()=>{if(scroller.isConnected){scroller.scrollLeft=offset;remember()}});
         }
         const info=phone?h('div',{},h('div',{class:'pt-phone-head'},h('strong',{},S.showSel?e.z+' · '+e.sym+' · '+name(e):words[4]),S.showSel?button(t('all_props'),()=>openDialog(e)):null),check(t('auto_details'),S.autoDetails,v=>{S.autoDetails=v;try{localStorage.setItem('zg-pt-auto-details',v?'1':'0')}catch(_){}})):narrow;
-        fill(body, info,phone?nav:null,scroller, legend(S.scheme, g.scale, heatKey, S.unit, c => { S.filter = S.filter === c ? null : c; draw(); }, S.filter),
+        fill(body, chartLink(),info,phone?nav:null,scroller, legend(S.scheme, g.scale, heatKey, S.unit, c => { S.filter = S.filter === c ? null : c; draw(); }, S.filter),
           (S.scheme === 'block' || S.scheme === 'origin' || S.scheme === 'country') ? h('p', {class: 'zg-small zg-muted'}, S.scheme === 'origin' ? t('legend_hint') + ' · ' + t('src_caveat') : t('legend_hint')) : null, found ? h('p', {class: 'zg-small'}, t('n_el', {n: found.size})) : null,
           h('p', {class: 'zg-small zg-muted'}, t('kbd_hint')),
           compareBox(),

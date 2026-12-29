@@ -22,3 +22,16 @@ test('Heatmap ramp, cell, exported colour and legend agree for all properties', 
   assert.equal(P.rampColor(0),P.RAMP[0]);
   assert.equal(P.parseNuclide(model,'158Pm').element.sym,'Pm');
 });
+test('Periodic table finds the element while preserving a chart state', () => {
+  for (const q of ['158Pm','158pm','Pm-158','¹⁵⁸Pm','158Pm[g]']) assert.deepEqual(P.search(model,q),['Pm']);
+  for (const e of model.elements) {
+    const A = 2*e.z + 1;
+    assert.equal(P.searchIsotope(model, A+e.sym.toLowerCase()).symbol,e.sym);
+  }
+  assert.equal(P.search(model,'61')[0],'Pm');
+  assert.equal(P.search(model,'iron')[0],'Fe');
+  assert.equal(P.searchIsotope(model,'99mTc').state,'m');
+  assert.equal(P.searchIsotope(model,'99Tc[m]').state,'m');
+  assert.equal(P.searchIsotope(model,'178m2Hf').state,'n');
+  assert.equal(P.searchIsotope(model,'158Xx'),null);
+});
