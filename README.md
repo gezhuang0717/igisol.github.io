@@ -60,3 +60,15 @@ Open http://localhost:1313.
 ## Nuclear Data Studio
 
 See [feature coverage and release acceptance](docs/nuclear-3d-studio/FEATURE_ACCEPTANCE.md) and [numerical validation](docs/nuclear-3d-studio/CORE_VALIDATION.md). Full-precision ± display remains the default. The shared assets are pinned to the canonical scientific release. Browser validation gates the deployment.
+
+## 2026-12-29 · Element heatmaps and chart controls / 元素热图与核素图控件
+
+In Periodic table, choose **Colour by → Property heat map**. Automatic follows a numeric cell property and otherwise shows mass. Choose a specific heatmap property to keep the colours fixed while changing cell text. Try density with Cividis and atomic mass in the cells. Grey indicates unavailable data. The colour key reports the actual scale. The chart keeps its isotope jump table. Expand chain options to change series, filters and axes. Full precision is the initial AME display. Selecting official rounding requests the additional table.
+
+在元素周期表中选择“着色方式 → 性质热图”。自动模式跟随格内的数值属性，非数值属性则按原子质量着色。也可固定热图属性，例如用 Cividis 显示密度，格内显示原子质量。灰色表示缺少数据。核素图保留同位素跳转表，展开链图选项可调整数据系列、筛选和坐标轴。AME 默认显示完整精度，勾选官方舍入值后再加载相应数据。
+
+[Layout and colour calculations](static/js/periodic-table-core.js) · [Controls and exports](static/js/periodic-table.js) · [Chart](static/js/nuclide-chart.js) · [Template](layouts/_shortcodes/nuclide-chart.html) · [Styles](assets/css/custom.css) · [Theme](layouts/_partials/extend-head.html) · [Regression test](tests/periodic-heatmap.test.cjs)
+
+Run `node tests/periodic-heatmap.test.cjs`. The branch checks cover 120 scale combinations and 116,820 computed layouts. Before release, build Hugo, inspect Fe and Og on phone, tablet and desktop in each host, then save, change and restore a setup and compare PNG/SVG with the screen. Check the first rounded-data request and both shortcut toggles.
+
+已通过 120 组色标和 116,820 组布局计算测试。发布前仍须构建网站，实测各尺寸的 Fe 和 Og、设置保存与恢复、图片导出、舍入数据请求和两组快捷键。

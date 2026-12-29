@@ -145,7 +145,7 @@
   // Display-only switch: never change M, mass surfaces, covariance, or point coordinates.
   const precisionAPI=window.ZGAMEPrecision;
   let precisionTables=null, precisionRounded=false, precisionFailed=false;
-  let fullText='',roundedJob=null,wantsRounded=evaluationYear==='2026';
+  let fullText='',roundedJob=null,wantsRounded=false;
   const readPrecision=url=>fetch(url).then(r=>{if(!r.ok)throw Error('Official mass table unavailable');return r.text();});
   function requestPrecision(checked){
     wantsRounded=checked;
@@ -1658,13 +1658,13 @@
     const hintId = "nc-state-" + r[2] + (r[0] + r[1]);
     panel.innerHTML = `
       <h4>${T.state_heading}</h4>
-      <details class="nc-explanation"><summary>${T.loaded_hint_toggle}</summary><p class="nc-state-help">${T.state_intro}</p></details>
+      <details class="nc-explanation"><summary>${T.state_heading}</summary><p class="nc-state-help">${T.state_intro}</p></details>
       <label>${T.state_search}<input type="search" class="nc-state-search" aria-describedby="${hintId}-search"></label>
-      <details class="nc-explanation"><summary>${T.loaded_hint_toggle} · ${T.state_search}</summary><p class="nc-state-help" id="${hintId}-search">${T.state_search_hint}</p></details>
+      <details class="nc-explanation"><summary>${T.state_search}</summary><p class="nc-state-help" id="${hintId}-search">${T.state_search_hint}</p></details>
       <label>${T.state_class}<select class="nc-state-kind" aria-describedby="${hintId}-class">
         <option value="isomer">${T.state_isomers}</option><option value="all">${T.state_all}</option><option value="unclassified">${T.state_pending}</option>
       </select></label>
-      <details class="nc-explanation"><summary>${T.loaded_hint_toggle} · ${T.state_class}</summary><p class="nc-state-help" id="${hintId}-class">${T.state_class_hint}</p></details>
+      <details class="nc-explanation"><summary>${T.state_class}</summary><p class="nc-state-help" id="${hintId}-class">${T.state_class_hint}</p></details>
       <details class="zg-control-help"><summary>${T.state_help_title}</summary><p>${T.state_definitions}</p><p>${T.state_values_hint}</p></details>
       <button type="button" class="zg-btn zg-btn-ghost nc-state-reset">${T.state_reset}</button>
       <p class="nc-state-status" role="status"></p><div class="nc-state-buttons"></div><div class="nc-state-data" aria-live="polite"></div>`;
@@ -4031,7 +4031,7 @@
   syncPrecisionControls();
   if(evaluationYear==='2026'&&precisionAPI&&root.dataset.massFull&&root.dataset.massRounded){
     readPrecision(root.dataset.massFull).then(f=>{
-      fullText=f;precisionTables={full:precisionAPI.parse2026(f,false),rounded:null};refreshPrecisionDisplays();requestPrecision(true);
+      fullText=f;precisionTables={full:precisionAPI.parse2026(f,false),rounded:null};refreshPrecisionDisplays();if(wantsRounded)requestPrecision(true);
     }).catch(error=>{precisionFailed=true;precisionRounded=false;syncPrecisionControls();console.warn('AME precision tables unavailable',error);});
   }else if(evaluationYear==='2026'){precisionFailed=true;syncPrecisionControls();}
   function loadReactions(){
@@ -4151,7 +4151,7 @@
       toggle.setAttribute('aria-expanded',String(!closed));toggle.textContent=labels[closed?0:1];
     }
     toggle.onclick=()=>fold(bar.dataset.folded!=='true');
-    bar.prepend(toggle);fold(matchMedia('(max-width: 640px)').matches);
+    bar.prepend(toggle);fold(true);
     return fold;
   };
   function touchShortcuts(canvas,anchor,kind,buttons,execute){

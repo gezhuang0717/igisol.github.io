@@ -633,7 +633,7 @@
 
   function init(data) {
     const m = P.createModel(data), app = root.querySelector('[data-pt-app]');
-    const S = {lang: LANGS.some(l => l[0] === pageLang) ? pageLang : 'en', tab: 'table', scheme: 'block', prop: '', unit: 'eV', full: true, log: false, cell: 0, sel: 'Fe', mark: '', timeline: false, year: 2020, playTimer: 0, imgScale: 4, textScale: 1, exKey: true, exCsvDesc: false, exCsvColour: false, note: '', filter: null, query: '',
+    const S = {lang: LANGS.some(l => l[0] === pageLang) ? pageLang : 'en', tab: 'table', scheme: 'block', prop: '', heatProperty: '', palette: 'Viridis', unit: 'eV', full: true, log: false, cell: 0, sel: 'Fe', mark: '', timeline: false, year: 2020, playTimer: 0, imgScale: 4, textScale: 1, exKey: true, exCsvDesc: false, exCsvColour: false, note: '', filter: null, query: '',
       trend: {kind: 'group', index: 1, prop: 'mass', lines: true, log: false}, trendz: {prop: 'mass', lines: true, log: false}, iso: 'Fe', find: null, findTimer: 0, findMsg: '', findSeconds: 60, findUseTimer: false, og: null, ogMode: 'select', ogMsg: ''};
     // The outline of the selected element is shown only after the user picks an element (or marks one); Esc or the "Clear selection" button hides it, so saved figures stay clean.
     let selValue = S.sel; Object.defineProperty(S, 'sel', {get: () => selValue, set: v => { selValue = v; S.showSel = true; }, enumerable: true}); S.showSel = false;
@@ -648,6 +648,16 @@
     const cellName = e => P.displayName(e, nameLang());
     const TABS = ['table', 'origins', 'game', 'defs', 'iso', 'ions', 'bond', 'contam', 'trend', 'trendz', 'data', 'sources'];
     const numProps = P.NUMERIC;
+    const heatLabels = {
+      en: ['Heatmap property', 'Palette', 'Automatic'],
+      zh: ['热图属性', '配色方案', '自动'],
+      fi: ['Lämpökartan ominaisuus', 'Väripaletti', 'Automaattinen'],
+      de: ['Heatmap-Eigenschaft', 'Farbpalette', 'Automatisch'],
+      ja: ['ヒートマップの物性', '配色', '自動'],
+      fr: ['Propriété de la carte thermique', 'Palette', 'Automatique']
+    };
+    const automaticKey = () => numProps.includes(S.prop) ? S.prop : 'mass';
+    const colourKey = () => numProps.includes(S.heatProperty) ? S.heatProperty : automaticKey();
 
     // ---- shared pieces -----------------------------------------------------------------------
     const mobile=matchMedia('(max-width:760px), (max-width:960px) and (pointer:coarse)');
@@ -754,7 +764,7 @@
     mobile.addEventListener?.('change',()=>{if(S.tab==='table')show()});
     function autoCell() { const w = app.clientWidth || 640; return Math.max(26, Math.min(64, Math.floor((w - 26) / 18) - 2)); }
     function grid(opts) { // opts: scheme, prop, unit, full, highlight(Set), onPick, selected, plain, found(Set), flash(sym, cls)
-      const size = mobile.matches ? Math.max(50,S.cell || 54) : opts.full && nameLang()==='zh' ? Math.max(50,S.cell || autoCell()) : S.cell || autoCell(), scale = opts.scheme === 'heat' ? P.heatScale(m, opts.heatKey || 'mass', opts.unit, S.log) : null;
+      const size = mobile.matches ? Math.max(50,S.cell || 54) : opts.full && nameLang()==='zh' ? Math.max(50,S.cell || autoCell()) : S.cell || autoCell(), scale = opts.scheme === 'heat' ? P.heatScale(m, opts.heatKey || 'mass', opts.unit, S.log, S.palette) : null;
       const g = h('div', {class: 'pt-grid', style: {'--pt-cell': size + 'px'}, role: 'group', 'aria-label': t('tab_table')});
       for (let c = 1; c <= 18; c++) g.append(h('span', {class: 'pt-axis', style: {gridRow: 1, gridColumn: c + 1}}, c));
       for(const [period,range] of P.seriesMarkers||[])if(!m.elements.some(e=>e.row===period&&e.col===3))
@@ -764,11 +774,12 @@
         const base = opts.plain && !(opts.found && opts.found.has(e.sym)) ? {background: 'var(--zg-soft)', color: 'var(--zg-ink)', striped: false, dim: false}
           : P.cellStyle(m, e, opts.plain ? 'origin' : opts.scheme, {key: opts.heatKey || 'mass', unit: opts.unit, scale, highlight: opts.highlight});
         const nameTxt = opts.full && !opts.hideName ? cellName(e) : '', valTxt = opts.prop && !opts.hideValue ? P.cellText(m, e, opts.prop, S.lang, opts.unit) : '';
+        const heatText = scale ? P.label(m, S.lang, opts.heatKey) + ' · ' + P.formatValue(m, e, opts.heatKey, S.lang, opts.unit) : '';
         const L = P.cellLayout(size, {textScale: S.textScale, sym: e.sym, z: e.z, name: nameTxt, value: valTxt, flag: opts.prop === 'country'});
         const at = (item, extra) => ({left: item.cx + 'px', top: item.cy + 'px', fontSize: item.px + 'px', ...extra});
         const cell = h('button', {type: 'button', class: 'pt-cell' + (base.striped ? ' striped' : '') + (base.dim ? ' dim' : '') + (opts.selected === e.sym ? ' sel' : '') + (opts.marked === e.sym ? ' mark' : ''), 'data-sym': e.sym, tabindex: (opts.selected || 'H') === e.sym ? 0 : -1,
           style: {gridRow: e.row + 1, gridColumn: e.col + 1, background: base.background, color: base.color},
-          title: `${e.z} ${cellName(e)}` + (valTxt && !opts.hideName ? `: ${valTxt}` : ''), 'aria-label': `${e.z} ${e.sym} ${name(e)}`, onclick: ev => opts.onPick(e.sym, ev.shiftKey || ev.ctrlKey || ev.metaKey)},
+          title: `${e.z} ${cellName(e)}` + (valTxt && !opts.hideName ? `: ${valTxt}` : '') + (heatText ? ' — ' + heatText : ''), 'aria-label': `${e.z} ${e.sym} ${name(e)}` + (heatText ? ' — ' + heatText : ''), onclick: ev => opts.onPick(e.sym, ev.shiftKey || ev.ctrlKey || ev.metaKey)},
           h('span', {class: 'pt-z', style: {left: L.z.x + 'px', top: L.z.y + 'px', fontSize: L.z.px + 'px'}}, e.z), h('span', {class: 'pt-sym', style: at(L.sym)}, e.sym),
           L.name ? h('span', {class: 'pt-name', 'data-element-name':nameTxt, style: at(L.name)}, elementNameNode(nameTxt)) : null, L.val ? h('span', {class: 'pt-val', style: at(L.val)}, valTxt) : null);
         g.append(cell);
@@ -784,7 +795,8 @@
     function legend(scheme, scale, prop, unit, onClick, activeFilter) {
       const box = h('div', {class: 'pt-legend'});
       if (scheme === 'heat' && scale) {
-        const stops = P.RAMP.join(', ');
+        box.append(h('strong', {}, P.label(m, S.lang, prop)));
+        const stops = scale.ramp.join(', ');
         box.append(h('span', {class: 'pt-bar', style: {background: `linear-gradient(90deg, ${stops})`}}), h('span', {class: 'zg-small'}, `${P.formatNumber(scale.min, S.lang, 4)} … ${P.formatNumber(scale.max, S.lang, 4)} ${P.unitFor(m, prop, unit)}${scale.log ? ' (log)' : ''}`));
       } else if (scheme === 'origin') {
         const counts = P.legendCounts(m);
@@ -1034,7 +1046,7 @@
         ...(items.bar ? [`${P.formatNumber(items.bar.lo, S.lang, 6)} ... ${P.formatNumber(items.bar.hi, S.lang, 6)} ${items.bar.unit}: ${items.bar.ramp.join(' -> ')}; no data: #e5e7eb`] : items.chips.map(c => `${c.fills[0]} = ${c.label} (${c.count})`))];
     }
     function tableCsv() { // data export of the whole table; options: colour columns and # description lines (both off by default)
-      const heatKey = P.NUMERIC.includes(S.prop) ? S.prop : 'mass', snap = S.snap || {scheme: S.scheme, heatKey, unit: S.unit, scale: S.scheme === 'heat' ? P.heatScale(m, heatKey, S.unit, S.log) : null};
+      const heatKey = colourKey(), snap = S.snap || {scheme: S.scheme, heatKey, unit: S.unit, scale: S.scheme === 'heat' ? P.heatScale(m, heatKey, S.unit, S.log, S.palette) : null};
       const rows = P.csvRows(m, S.lang, {nameLang: nameLang(), colour: S.exCsvColour ? {scheme: snap.scheme, key: snap.heatKey || 'mass', unit: snap.unit, scale: snap.scale || undefined} : null});
       csvDownload(rows, 'periodic-table-data', S.exCsvDesc ? P.csvComments(m, S.lang, m.i18n.properties.order, S.exCsvColour ? colourNotes(snap) : []) : []);
     }
@@ -1091,7 +1103,13 @@
         yearIn = S.timeline ? h('input', {type: 'range', min: 1650, max: 2020, step: 1, value: S.year, 'aria-label': t('known_by'), oninput: ev => { S.year = Number(ev.target.value); draw(); }}) : null;
         yearOut = S.timeline ? h('output', {class: 'pt-year'}) : null;
         fill(bar, select(t('scheme'), S.scheme, [['block', t('sch_block')], ['origin', t('sch_origin')], ['country', t('sch_country')], ['state', t('sch_state')], ['heat', t('sch_heat')]], v => { S.scheme = v; S.filter = null; rebuildBar(); draw(); }),
-          select(t('show'), S.prop, propOptions(true), v => { S.prop = v; rebuildBar(); draw(); }), unitSelect(S.prop || (S.scheme === 'heat' ? 'mass' : '')), check(fullNamesLabel(), S.full, v => { S.full = v; rebuildBar(); draw(); }), 
+          select(t('show'), S.prop, propOptions(true), v => { S.prop = v; rebuildBar(); draw(); }),
+          S.scheme === 'heat' ? select(heatLabels[S.lang][0], S.heatProperty,
+            [['', heatLabels[S.lang][2] + ' · ' + P.label(m, S.lang, automaticKey())], ...numProps.map(k => [k, P.label(m, S.lang, k)])],
+            v => { S.heatProperty = v; rebuildBar(); draw(); }, {'data-pt-property': ''}) : null,
+          S.scheme === 'heat' ? select(heatLabels[S.lang][1], S.palette, Object.keys(P.PALETTES).map(k => [k, k]),
+            v => { S.palette = v; draw(); }, {'data-pt-palette': ''}) : null,
+          unitSelect(S.scheme === 'heat' && ['ie','ea'].includes(colourKey()) ? colourKey() : S.prop), check(fullNamesLabel(), S.full, v => { S.full = v; rebuildBar(); draw(); }),
           S.scheme === 'heat' ? check(t('logscale'), S.log, v => { S.log = v; draw(); }) : null,
           check(t('timeline'), S.timeline, v => { S.timeline = v; if (!v) stopPlay(); rebuildBar(); draw(); }), yearIn, yearOut, S.timeline ? h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: togglePlay}, '▶ ' + t('play')) : null, videoBtn,
           h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', 'data-clear-selection': '', title: t('clear_sel'), onclick: clearSelection}, '✕ ' + t('clear_sel')),
@@ -1111,7 +1129,7 @@
           delta === null ? null : h('p', {class: 'zg-small'}, `Δχ = ${P.formatNumber(delta, S.lang, 3)} – ${t('bond_hint')}`), h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { S.mark = ''; draw(); }}, '× ' + t('close')));
       }
       function draw() {
-        const prop = S.prop || (S.scheme === 'heat' ? 'mass' : S.scheme === 'country' ? 'country' : ''), heatKey = P.NUMERIC.includes(S.prop) ? S.prop : 'mass', found = S.query ? new Set(P.search(m, S.query)) : null, known = S.timeline ? P.knownBy(m, S.year) : null;
+        const prop = S.prop || (S.scheme === 'heat' ? colourKey() : S.scheme === 'country' ? 'country' : ''), heatKey = colourKey(), found = S.query ? new Set(P.search(m, S.query)) : null, known = S.timeline ? P.knownBy(m, S.year) : null;
         let hl = found && found.size ? found : null;
         if (S.filter) hl = new Set(m.elements.filter(e => S.scheme === 'origin' ? e.origin.includes(S.filter) : S.scheme === 'country' ? e.cc.includes(S.filter) : e.block === S.filter).map(e => e.sym));
         if (known) hl = hl ? new Set([...hl].filter(x => known.has(x))) : known;
@@ -1121,7 +1139,9 @@
         if (yearOut) yearOut.textContent = `${t('known_by')}: ${S.year} (${known.size})`;
         const e = m.bySym[S.sel], sizeText = () => { const sz = imageSize(S.snap, S.imgScale, S.exKey); return `→ ${sz.W} × ${sz.H} ${t('pixels')}`; };
         const sizeLabel = h('span', {class: 'zg-small zg-muted'}, sizeText()), updateSize = () => { sizeLabel.textContent = sizeText(); }; // pixel size of the image follows scale and colour-key option
-        fill(cardEl, ...elementCard(e, true)); fill(narrow, ...elementCard(e));
+        fill(cardEl, ...elementCard(e, true));
+        if (S.scheme === 'heat') cardEl.append(h('strong', {class:'zg-small'},
+          P.label(m, S.lang, heatKey) + ' · ' + P.formatValue(m, e, heatKey, S.lang, S.unit))); fill(narrow, ...elementCard(e));
         g.el.append(cardEl);
         const oldScroll=body.querySelector('.pt-scroll');
         if(oldScroll)offset=oldScroll.scrollLeft;
@@ -2161,7 +2181,12 @@
     }
     const EMPTY = {out: null}, whole = () => ({tab: S.tab, page: embed ? null : plain(S), cont: plain(S.cont), bond: {els: [...(S.bond.els || [])], mol: S.bond.mol || ''}, ions: plain(S.ions)});
     const put = d => {
-      if (!embed) take(S, d.page); take(S.cont, d.cont, EMPTY); take(S.ions, d.ions);
+      if (!embed) {
+        take(S, d.page);
+        if (!numProps.includes(d.page?.heatProperty)) S.heatProperty = '';
+        if (!Object.hasOwn(P.PALETTES, d.page?.palette)) S.palette = 'Viridis';
+      }
+      take(S.cont, d.cont, EMPTY); take(S.ions, d.ions);
       if (d.bond && Array.isArray(d.bond.els)) S.bond.els = d.bond.els.filter(x => m.bySym[x]).slice(0, 6); if (d.bond && text(d.bond.mol, 60) && d.bond.mol) S.bond.mol = d.bond.mol;
       S.cont.result = null; if (tabs[d.tab] && (!embed || S.tab === d.tab)) S.tab = d.tab; show();
     };

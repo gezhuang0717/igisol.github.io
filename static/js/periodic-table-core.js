@@ -10,6 +10,14 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, () => {
   'use strict';
   const RAMP = ['#440154', '#3b528b', '#21918c', '#5ec962', '#fde725']; // colour-blind-safe, perceptually even
+  const PALETTES = Object.freeze({
+    Viridis: RAMP,
+    Cividis: ['#00224e','#434e6c','#7d7c78','#bcae6c','#fee838'],
+    Plasma: ['#0d0887','#7e03a8','#cc4778','#f89540','#f0f921'],
+    Inferno: ['#000004','#57106e','#bc3754','#f98e09','#fcffa4'],
+    Magma: ['#000004','#51127c','#b73779','#fc8961','#fcfdbf'],
+    Greys: ['#ffffff','#cccccc','#888888','#444444','#111111']
+  });
   const NUMERIC = ['z', 'mass', 'chi', 'radius', 'ie', 'ea', 'mp', 'bp', 'density', 'year'];
   const DECIMAL_COMMA = new Set(['fi', 'de', 'fr']);
   const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -69,9 +77,9 @@
   const hex2rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const rgb2hex = c => '#' + c.map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
   function mix(a, b, t) { const A = hex2rgb(a), B = hex2rgb(b); return rgb2hex(A.map((x, i) => x + (B[i] - x) * t)); }
-  function rampColor(t) {
-    const x = Math.max(0, Math.min(1, t)) * (RAMP.length - 1), i = Math.min(RAMP.length - 2, Math.floor(x));
-    return mix(RAMP[i], RAMP[i + 1], x - i);
+  function rampColor(t, ramp = RAMP) {
+    const x = Math.max(0, Math.min(1, t)) * (ramp.length - 1), i = Math.min(ramp.length - 2, Math.floor(x));
+    return mix(ramp[i], ramp[i + 1], x - i);
   }
   function textColor(bg) { // WCAG relative luminance: dark text on light fills, white on dark fills
     const [r, g, b] = hex2rgb(bg).map(c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
@@ -84,12 +92,13 @@
     return `linear-gradient(135deg, ${stops.join(', ')})`;
   }
   // Heat-map scale over all elements for one numeric property (optionally logarithmic).
-  function heatScale(m, key, unit, log) {
+  function heatScale(m, key, unit, log, palette = 'Viridis') {
+    const ramp = Object.hasOwn(PALETTES, palette) ? PALETTES[palette] : RAMP;
     const vals = m.elements.map(e => value(m, e, key, unit)).filter(v => v !== null);
-    if (!vals.length) return {min: 0, max: 1, log: false, color: () => null};
+    if (!vals.length) return {ramp, min: 0, max: 1, log: false, color: () => null};
     const useLog = !!log && vals.every(v => v > 0), f = v => (useLog ? Math.log10(v) : v);
     const lo = Math.min(...vals), hi = Math.max(...vals), a = f(lo), b = f(hi);
-    return {min: lo, max: hi, log: useLog, color: v => (v === null || v === undefined ? null : rampColor(b === a ? 0.5 : (f(v) - a) / (b - a)))};
+    return {ramp, min: lo, max: hi, log: useLog, color: v => (v === null || v === undefined ? null : rampColor(b === a ? 0.5 : (f(v) - a) / (b - a), ramp))};
   }
   // Fill for one element cell. scheme: block | origin | state | heat.
   function cellStyle(m, e, scheme, opts = {}) {
@@ -264,8 +273,8 @@
     let f = 1, lay = place('corner', 1);
     const gap = 0.03 * c; // clearance between the atomic number and the texts next to it (glyph edges are not exact)
     const clash = l => ['sym', 'name', 'val'].some(k => l.rects[k] && intersect({...l.rects.z, w: l.rects.z.w + gap}, l.rects[k]));
-    if (clash(lay)) lay = place('row', 1);
-    if (lay.total > c * 0.94) { f = (c * 0.94) / lay.total; lay = place(lay.mode, f); if (lay.mode === 'corner' && clash(lay)) lay = place('row', f); }
+    if (more || zLen > 1 || clash(lay)) lay = place('row', 1);
+    if (lay.total > c * 0.94) { f = (c * 0.94) / lay.total; lay = place(lay.mode, f); if (lay.mode === 'corner' && clash(lay)) { f = Math.min(f, c * 0.94 / place('row', 1).total); lay = place('row', f); } }
     const R = lay.rects, put = (key, px) => (R[key] ? {x: R[key].x, y: R[key].y, w: R[key].w, h: R[key].h, cx: R[key].x + R[key].w / 2, cy: R[key].y + R[key].h / 2, px} : null);
     const hide = (item, px) => (item && px >= 4 ? item : null); // too small to read: not drawn
     return {mode: lay.mode, shrink: f, z: put('z', lay.px.z), sym: put('sym', lay.px.sym), name: hide(put('name', lay.px.name), lay.px.name), val: hide(put('val', lay.px.val), lay.px.val)};
@@ -277,7 +286,7 @@
   function legendItems(m, scheme, lang, o = {}) {
     if (scheme === 'heat') {
       const key = o.heatKey || 'mass', sc = o.scale || heatScale(m, key, o.unit, o.log);
-      return {chips: [], bar: {lo: sc.min, hi: sc.max, unit: unitFor(m, key, o.unit), log: sc.log, ramp: RAMP.slice(), key}};
+      return {chips: [], bar: {lo: sc.min, hi: sc.max, unit: unitFor(m, key, o.unit), log: sc.log, ramp: (sc.ramp || RAMP).slice(), key}};
     }
     if (scheme === 'origin') { const n = legendCounts(m); return {chips: m.i18n.origins.order.map(c => ({key: c, label: originLabel(m, lang, c), fills: [m.i18n.origins.color[c]], count: n[c]})), bar: null}; }
     if (scheme === 'country') { const n = countryCounts(m); return {chips: m.i18n.countries.order.map(c => ({key: c, label: `${m.i18n.countries.flag[c]} ${countryLabel(m, lang, c)}`, fills: [m.i18n.countries.color[c]], count: n[c]})), bar: null}; }
@@ -863,7 +872,7 @@
   function icrConversion(detuning, T) { const d = 2 * Math.PI * detuning, g = Math.PI / (2 * T), o = Math.hypot(2 * g, d); return (2 * g / o) ** 2 * Math.sin(o * T / 2) ** 2; }
   const icrTof = F => 62 + 193 / Math.sqrt(1 + 1.876 * F), icrMean = F => 0.92 * icrTof(F) + 0.08 * 255, icrSquare = F => 0.92 * (icrTof(F) ** 2 + 49) + 0.08 * (255 ** 2 + 81);
   const phaseTime = (dnu, blur, k = 1) => (dnu > 0 ? k * 2.354820045 * blur / (2 * Math.PI * dnu) : Infinity);
-  return {survival, oneIon, ionsPerCycle, measurementPlan, bestTime, bestShare, lowestRate, timeApart, parseIon, lifeSeconds, fitPeaks, findPeaks, peakShape, countSpectrum, icrConversion, icrMean, icrSquare, phaseTime, erfc, mrInstrument, mrResolvingAt, mrIon, peakOverlap, ptResolving, ptTime, U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, targetIon, MOLECULES, moleculeSet, libraryIons, elementByText, parseNuclide, parseFormula, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, atomCounts, formulaKey, COMPOUNDS, COMPOUND_NAMES, compoundName, knownCompounds, balancedFormulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
+  return {survival, oneIon, ionsPerCycle, measurementPlan, bestTime, bestShare, lowestRate, timeApart, parseIon, lifeSeconds, fitPeaks, findPeaks, peakShape, countSpectrum, icrConversion, icrMean, icrSquare, phaseTime, erfc, mrInstrument, mrResolvingAt, mrIon, peakOverlap, ptResolving, ptTime, U_KEV, ELECTRON_U, nuclides, ionMz, cyclotronHz, ligandSpecies, ligandSets, contaminants, targetIon, MOLECULES, moleculeSet, libraryIons, elementByText, parseNuclide, parseFormula, ionSeries, ionTotal, ionGroups, isoelectronic, parseOx, formulas, atomCounts, formulaKey, COMPOUNDS, COMPOUND_NAMES, compoundName, knownCompounds, balancedFormulas, seriesMarkers:[[6,"57–71"],[7,"89–103"]],RAMP, PALETTES, NUMERIC, SCORE, createModel, groupOf, periodOf, label, definition, groupLabel, stateLabel, originLabel, originDesc, displayName,
     unitFor, value, formatNumber, formatValue, rampColor, textColor, originGradient, heatScale, cellStyle, legendCounts, search, trend, niceTicks,
     makeRng, createFindGame, createOriginGame, knownBy, timelineYears, compareRows, bondClass, LAYOUT, rowOffset, tableLayout, CSV_HEADER, csvRows, colourInfo, toCsv, scatter, neighbor, DATA_COLUMNS, dataRows, sortRows, subshells, orbitalFill, electronCount, countryLabel, countryText, countryCounts, CELL_EXTRAS, cellText, fitFont, CELL_TEXT, visualBox, cellLayout, legendItems, layoutChips, wrapText, csvComments};
 });

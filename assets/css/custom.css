@@ -649,3 +649,21 @@ html.dark .zg-cal-pop{background:#1c1c24;color:#e8e8ef}
 
 /* Isotope-jump periodic table on phones: cells scroll sideways instead of overlapping each other */
 @media(max-width:640px){.nc-ptable{grid-template-columns:repeat(18,minmax(44px,1fr))!important;overflow-x:auto;padding-bottom:.4rem}.nc-ptable button:hover{transform:none;box-shadow:none}}
+
+
+/* Preserve the 18 columns inside narrow hosts, including desktop side panels. */
+.nc .nc-ptable{grid-template-columns:repeat(18,minmax(44px,1fr));overflow-x:auto;max-width:100%;padding:.2rem 0 .45rem}
+.nc .nc-ptable button{min-height:44px;line-height:1.15}
+.nc .nc-ptable button:hover,.pt-root .pt-cell:hover{transform:none;outline:2px solid currentColor;outline-offset:-2px}
+.nc .nc-ptable :is(small,i){display:block}
+.pt-root .pt-card{align-self:start;max-height:100%;box-sizing:border-box}
+.pt-root .pt-card-head{flex-wrap:wrap}
+.pt-root .pt-card-text{overflow-wrap:anywhere;flex:1 1 7rem}
+.pt-root .pt-cell.striped .pt-sym{padding:0}
+.pt-root .pt-grid .pt-cell{min-height:0;padding:0;letter-spacing:normal}
+.pt-root .pt-bar-row .pt-field{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.pt-root .pt-field select{box-sizing:border-box;min-width:0}
+.nc [data-figure-save] select,.nc .nc-export select,.nc select[name=nc-colour]{font:inherit;border:1px solid var(--zg-line,#9998);background:var(--zg-card,transparent);color:inherit;border-radius:8px;padding:.35rem .5rem;min-height:2.25rem;max-width:100%;box-sizing:border-box}
+.nc label:has(>select[name=nc-colour]){display:inline-flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+:is(.pt-root,.nc) :is(summary,select,.zg-btn,label:has(input[type=checkbox])){min-height:24px}
+.nc .nc-chain-options>summary{cursor:pointer;font-weight:600;padding-block:.4rem}
