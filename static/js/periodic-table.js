@@ -806,12 +806,12 @@
         const base = opts.plain && !(opts.found && opts.found.has(e.sym)) ? {background: 'var(--zg-soft)', color: 'var(--zg-ink)', striped: false, dim: false}
           : P.cellStyle(m, e, opts.plain ? 'origin' : opts.scheme, {key: opts.heatKey || 'mass', unit: opts.unit, scale, highlight: opts.highlight});
         const nameTxt = opts.full && !opts.hideName ? cellName(e) : '', valTxt = opts.prop && !opts.hideValue ? P.cellText(m, e, opts.prop, S.lang, opts.unit) : '';
-        const L = P.cellLayout(size, {textScale: S.textScale, sym: e.sym, z: e.z, name: nameTxt, value: valTxt, flag: opts.prop === 'country'});
+        const L = P.cellLayout(size, {uniform:true,cjk:nameLang()==='zh',reserveValue:!!opts.prop&&!opts.hideValue,textScale: S.textScale, sym: e.sym, z: e.z, name: nameTxt, value: valTxt, flag: opts.prop === 'country'});
         const at = (item, extra) => ({left: item.cx + 'px', top: item.cy + 'px', fontSize: item.px + 'px', ...extra});
         const cell = h('button', {type: 'button', class: 'pt-cell' + (base.striped ? ' striped' : '') + (base.dim ? ' dim' : '') + (opts.selected === e.sym ? ' sel' : '') + (opts.marked === e.sym ? ' mark' : ''), 'data-sym': e.sym, tabindex: (opts.selected || 'H') === e.sym ? 0 : -1,
           style: {gridRow: e.row + 1, gridColumn: e.col + 1, background: base.background, color: base.color},
           title: `${e.z} ${cellName(e)}` + (valTxt && !opts.hideName ? `: ${valTxt}` : ''), 'aria-label': `${e.z} ${e.sym} ${name(e)}`, onclick: ev => opts.onPick(e.sym, ev.shiftKey || ev.ctrlKey || ev.metaKey)},
-          h('span', {class: 'pt-z', style: {left: L.z.x + 'px', top: L.z.y + 'px', fontSize: L.z.px + 'px'}}, e.z), h('span', {class: 'pt-sym', style: at(L.sym)}, e.sym),
+          h('span', {class: 'pt-z', style: at(L.z,{transform:'translate(-50%,-50%)',textAlign:'center',fontVariantNumeric:'tabular-nums'})}, e.z), h('span', {class: 'pt-sym', style: at(L.sym)}, e.sym),
           L.name ? h('span', {class: 'pt-name', 'data-element-name':nameTxt, style: at(L.name)}, elementNameNode(nameTxt)) : null, L.val ? h('span', {class: 'pt-val', style: at(L.val)}, valTxt) : null);
         g.append(cell);
       }
@@ -946,7 +946,7 @@
     function cellData(e, snap) { // style, texts and layout of one cell for the export (cell edge 48 logical px)
       const st = P.cellStyle(m, e, snap.scheme, {key: snap.heatKey || 'mass', unit: snap.unit, scale: snap.scale, highlight: snap.hl}), nameTxt = snap.full ? P.displayName(e, snap.nameLang || S.lang) : '';
       const valTxt = snap.prop && !snap.hideValue ? P.cellText(m, e, snap.prop, S.lang, snap.unit) : '';
-      return {st, name: nameTxt, value: valTxt, L: P.cellLayout(48, {textScale: snap.textScale || 1, sym: e.sym, z: e.z, name: nameTxt, value: valTxt, flag: snap.prop === 'country'})};
+      return {st, name: nameTxt, value: valTxt, L: P.cellLayout(48, {uniform:true,cjk:(snap.nameLang||S.lang)==='zh',reserveValue:!!snap.prop&&!snap.hideValue,textScale: snap.textScale || 1, sym: e.sym, z: e.z, name: nameTxt, value: valTxt, flag: snap.prop === 'country'})};
     }
     function roundRect(ctx, x, y, w, hh, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + hh, r); ctx.arcTo(x + w, y + hh, x, y + hh, r); ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
     function drawCell(ctx, r, e, snap, c) { // one element cell on a canvas (logical pixels; the context carries the pixel scale)
@@ -959,7 +959,7 @@
       ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.font = `700 ${L.sym.px}px ${FONT}`;
       if (st.striped) { const w = ctx.measureText(e.sym).width + c * 0.14; ctx.fillStyle = 'rgba(255,255,255,.84)'; roundRect(ctx, r.x + L.sym.cx - w / 2, r.y + L.sym.y + L.sym.h * 0.08, w, L.sym.h * 0.86, c * 0.07); ctx.fill(); }
       ctx.fillStyle = st.color; ctx.fillText(e.sym, r.x + L.sym.cx, r.y + L.sym.cy);
-      ctx.textAlign = 'left'; ctx.font = `${L.z.px}px ${FONT}`; ctx.fillText(String(e.z), r.x + L.z.x, r.y + L.z.y + L.z.h / 2);
+      ctx.textAlign = 'center'; ctx.font = `${L.z.px}px ${FONT}`; ctx.fillText(String(e.z), r.x + L.z.cx, r.y + L.z.cy);
       ctx.textAlign = 'center';
       if (L.name && hanPaths[d.name]) {
         const {cx,cy,px}=L.name;
@@ -1032,7 +1032,7 @@
         const r = L.rects[e.sym], d = cellData(e, snap), st = d.st, Y = d.L, g = [`<g${st.dim ? ' opacity="0.2"' : ''}>`, `<rect x="${r.x.toFixed(2)}" y="${r.y.toFixed(2)}" width="${c}" height="${c}" rx="${c * 0.12}" fill="${st.fills.length === 1 ? st.fills[0] : gradient(st.fills)}" stroke="rgba(0,0,0,.22)" stroke-width="${Math.max(0.6, c * 0.015)}"/>`];
         const T = (x, y, px, extra, txt, anchor = 'middle') => `<text x="${(r.x + x).toFixed(2)}" y="${(r.y + y).toFixed(2)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="${px.toFixed(2)}" fill="${st.color}"${extra}>${esc(txt)}</text>`;
         if (st.striped) { const w = Y.sym.px * 0.62 * e.sym.length + c * 0.14; g.push(`<rect x="${(r.x + Y.sym.cx - w / 2).toFixed(2)}" y="${(r.y + Y.sym.y + Y.sym.h * 0.08).toFixed(2)}" width="${w.toFixed(2)}" height="${(Y.sym.h * 0.86).toFixed(2)}" rx="${c * 0.07}" fill="rgba(255,255,255,.84)"/>`); }
-        g.push(T(Y.sym.cx, Y.sym.cy, Y.sym.px, ' font-weight="700"', e.sym), T(Y.z.x, Y.z.y + Y.z.h / 2, Y.z.px, '', String(e.z), 'start'));
+        g.push(T(Y.sym.cx, Y.sym.cy, Y.sym.px, ' font-weight="700"', e.sym), T(Y.z.cx, Y.z.cy, Y.z.px, '', String(e.z), 'middle'));
         if (Y.name && hanPaths[d.name]) {
           const {cx,cy,px}=Y.name;
           g.push(`<path fill="${st.color}" transform="translate(${r.x+cx-px/2} ${r.y+cy-px/2}) scale(${px/1000})" d="${hanPaths[d.name]}"><title>${d.name}</title></path>`);

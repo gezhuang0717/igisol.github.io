@@ -263,6 +263,24 @@
     const base = {
       sym: Math.min(c * (more ? 0.34 : 0.40) * s, c * 0.90 / symW), z: Math.min(c * 0.20 * s, c * 0.26),
       name: name ? Math.min(c * (/^\p{Script=Han}$/u.test(name) ? 0.32 : 0.17) * s, c * 0.94 / nameW) : 0, val: value ? Math.min(c * (o.flag ? 0.30 : 0.18) * s, c * 0.94 / valueEmWidth) : 0};
+    // A table uses shared line centres. Long labels shrink within their own
+    // slot without displacing the atomic number or the neighbouring lines.
+    if (o.uniform) {
+      const weights = [0.20, more || o.reserveValue ? 0.34 : 0.4, name ? (o.cjk ? 0.32 : 0.17) : 0, o.reserveValue || value ? (o.flag ? 0.30 : 0.18) : 0];
+      const sum = weights.reduce((a,b)=>a+b,0);
+      const unit = Math.min(s, 0.94 / (K.lineHeight * sum)) * c;
+      let y = (c - sum * unit * K.lineHeight) / 2;
+      function line(i, limit, em) {
+        const height = weights[i] * unit * K.lineHeight, cy = y + height/2;
+        y += height;
+        const px = Math.min(weights[i] * unit, limit);
+        if (!px || (i > 1 && px < 4)) return null;
+        const w = Math.min(c*.94,em*px), h = px*K.lineHeight;
+        return {cx:c/2,cy,x:(c-w)/2,y:cy-h/2,w,h,px};
+      }
+      return {mode:'row',shrink:unit/(s*c),z:line(0,base.z,zLen*K.digitEm),sym:line(1,base.sym,symW),
+        name:line(2,base.name,nameW),val:line(3,base.val,valueEmWidth)};
+    }
     const intersect = (p, q) => { const a = visualBox(p), b = visualBox(q); return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; };
     function place(mode, f) { // f: common shrink factor
       const px = {sym: base.sym * f, z: base.z * f, name: base.name * f, val: base.val * f}, h = {z: px.z * K.lineHeight, sym: px.sym * K.lineHeight, name: px.name * K.lineHeight, val: px.val * K.lineHeight};
