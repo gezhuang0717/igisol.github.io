@@ -17090,7 +17090,7 @@
     }
   ],
   "health": {
-    "checked_at": "2026-12-30T01:47:33+00:00",
+    "checked_at": "2026-12-30T08:31:38+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
@@ -17108,7 +17108,7 @@
         "source": "INSPIRE-HEP Jobs — nuclear physics",
         "status": "PASS",
         "matched": 2,
-        "new": 2
+        "new": 0
       },
       {
         "source": "APS Physics — news",
@@ -17120,7 +17120,7 @@
         "source": "Phys.org — nuclear physics",
         "status": "PASS",
         "matched": 30,
-        "new": 4
+        "new": 0
       },
       {
         "source": "Physical Review Letters — Nuclear Physics",
