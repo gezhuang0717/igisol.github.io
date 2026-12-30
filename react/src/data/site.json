@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-29T08:48:17+00:00",
+  "generated": "2026-12-30T01:47:34+00:00",
   "config": {
     "live_theme": "congo",
     "base_url": "https://gezhuang0717.github.io/igisol.github.io/",
@@ -5920,6 +5920,98 @@
     }
   ],
   "daily": [
+    {
+      "date": "2026-12-30",
+      "type": "job",
+      "title": "Postdoctoral Fellow — UNAM, Mexico",
+      "summary": "North America · deadline 2027-02-12 · POSTDOC. POSTDOCTORAL POSITION INSTITUTO DE CIENCIAS NUCLEARES UNIVERSIDAD NACIONAL AUTONOMA DE MEXICO The High Energy Physics Department of the Institute of Nuclear Science (ICN) at the National Autonomous University of Mexico (UNAM) in…",
+      "url": "https://inspirehep.net/jobs/3248260",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-28",
+      "deadline": "2027-02-12",
+      "collected_at": "2026-12-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-30",
+      "type": "job",
+      "title": "Postdoctoral Positions in Neutrino Astrophysics, Particle Cosmology and New Physics — Zhongshan U., Zhuhai",
+      "summary": "Asia · deadline 2027-02-21 · POSTDOC. See the original job announcement for details.",
+      "url": "https://inspirehep.net/jobs/3248230",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-27",
+      "deadline": "2027-02-21",
+      "collected_at": "2026-12-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-30",
+      "type": "news",
+      "title": "Researchers develop 4D polarization holography, redefining ecological risk assessment of nanoplastics",
+      "summary": "A research team led by Professor Edmund Lam of the Department of Electrical and Computer Engineering in the Faculty of Engineering at the University of Hong Kong (HKU) has developed Polarization Holographic Imaging Microscopy (PHIM), a four-dimensional (4D) imaging platform…",
+      "url": "https://phys.org/news/2026-12-4d-polarization-holography-redefining-ecological.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-29",
+      "collected_at": "2026-12-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-30",
+      "type": "news",
+      "title": "A pulse of light reverses electron spin alignment without relying on a magnetic field",
+      "summary": "A research team at the University of Regensburg has discovered how light can be used to selectively turn magnetic properties on and off in a material that is otherwise nonmagnetic. The physicists led by Professor Rupert Huber succeeded in controlling the alignment of electron…",
+      "url": "https://phys.org/news/2026-12-pulse-reverses-electron-alignment-magnetic.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-29",
+      "collected_at": "2026-12-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-30",
+      "type": "news",
+      "title": "Corncob waste can produce valuable industrial chemicals",
+      "summary": "Corncobs, the hard, woody parts of ears of corn that hold the seeds, are mostly treated as useless garbage. After the kernels are removed, the cob is discarded. Nigeria produces more than 12 million metric tons (13.2 million U.S. tons) of corn each year. For every kilogram (2.2…",
+      "url": "https://phys.org/news/2026-12-corncob-valuable-industrial-chemicals.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-29",
+      "collected_at": "2026-12-30",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-30",
+      "type": "news",
+      "title": "Layered superconductor withstands extreme magnetic fields",
+      "summary": "Superconductors are materials that exhibit an electrical resistance of zero under suitable conditions of temperature, magnetic field and current. These materials are highly advantageous for the development of many technologies, ranging from medical devices to quantum computers,…",
+      "url": "https://phys.org/news/2026-12-layered-superconductor-extreme-magnetic-fields.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-29",
+      "collected_at": "2026-12-30",
+      "verification_status": "feed-collected"
+    },
     {
       "date": "2026-12-29",
       "type": "news",

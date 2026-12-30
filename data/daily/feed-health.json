@@ -1,11 +1,11 @@
 {
-  "checked_at": "2026-12-29T08:48:15+00:00",
+  "checked_at": "2026-12-30T01:47:33+00:00",
   "feeds": [
     {
       "source": "arXiv — ion traps & mass spectrometry",
       "status": "PASS",
       "matched": 1,
-      "new": 1
+      "new": 0
     },
     {
       "source": "arXiv — nuclear masses, Q-values & astrophysics",
@@ -16,8 +16,8 @@
     {
       "source": "INSPIRE-HEP Jobs — nuclear physics",
       "status": "PASS",
-      "matched": 0,
-      "new": 0
+      "matched": 2,
+      "new": 2
     },
     {
       "source": "APS Physics — news",
@@ -51,8 +51,9 @@
     },
     {
       "source": "Nature Physics",
-      "status": "FAILED",
-      "error": "HTTP Error 503: Backend is unhealthy"
+      "status": "PASS",
+      "matched": 6,
+      "new": 0
     },
     {
       "source": "TRIUMF news",
