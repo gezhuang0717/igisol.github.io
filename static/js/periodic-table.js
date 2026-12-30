@@ -644,7 +644,25 @@
     const t = (key, vars = {}) => (UI[S.lang][key] || UI.en[key] || key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
     const name = e => P.displayName(e, S.lang);
     const nameLang = () => S.lang;
-    const fullNamesLabel = () => t('fullnames')+' · '+[1,26].map(z=>name(m.elements.find(e=>e.z===z))).join(' / ');
+    const fullNamesLabel = () => t('fullnames');
+    const cellWords = () => ({
+      en:['No extra value','Heatmap value','Colour scale','Missing'],
+      zh:['不显示附加值','热图数值','色标','缺失'],
+      de:['Kein Zusatzwert','Wert der Heatmap','Farbskala','Fehlend'],
+      fr:['Aucune valeur','Valeur de la carte','Échelle','Absent'],
+      fi:['Ei lisäarvoa','Lämpökartan arvo','Väriasteikko','Puuttuu'],
+      ja:['追加の値なし','ヒートマップの値','色尺度','欠損']
+    })[S.lang];
+    S.showAutoValue = true;
+    const autoValue = () => S.scheme==='heat' ? heatProperty() : S.scheme==='country' ? 'country' : '';
+    const displayedValue = () => S.prop || (S.showAutoValue ? autoValue() : '');
+    function valueControl(rebuildValueBar) {
+      const options = propOptions(true);
+      options[0] = ['',cellWords()[0]];
+      if (autoValue()) options.unshift(['@auto', S.scheme==='heat' ? cellWords()[1] : P.label(m,S.lang,'country')+' · Auto']);
+      return select(t('show'), !S.prop && S.showAutoValue && autoValue() ? '@auto' : S.prop, options,
+        v=>{S.showAutoValue=v==='@auto'; S.prop=S.showAutoValue?'':v; rebuildValueBar();}, {'data-pt-value':''});
+    }
     const cellName = e => P.displayName(e, nameLang());
     const TABS = ['table', 'origins', 'game', 'defs', 'iso', 'ions', 'bond', 'contam', 'trend', 'trendz', 'data', 'sources'];
     const palettes = {
@@ -827,8 +845,15 @@
       const box = h('div', {class: 'pt-legend'});
       if (scheme === 'heat' && scale) {
         const stops = (scale.ramp || P.RAMP).join(', ');
-        box.append(h('strong',{}, P.label(m,S.lang,prop)));
-        box.append(h('span', {class: 'pt-bar', style: {background: `linear-gradient(90deg, ${stops})`}}), h('span', {class: 'zg-small'}, `${P.formatNumber(scale.min, S.lang, 4)} … ${P.formatNumber(scale.max, S.lang, 4)} ${P.unitFor(m, prop, unit)}${scale.log ? ' (log)' : ''}`));
+        const missing=m.elements.filter(e=>P.value(m,e,prop,unit)===null).length;
+        const mid=scale.log ? Math.sqrt(scale.min*scale.max) : (scale.min+scale.max)/2;
+        const row=()=>h('div',{style:{display:'flex',flexWrap:'wrap',justifyContent:'space-between',gap:'.4rem',alignItems:'center'}});
+        const head=row(),ticks=row();
+        head.append(h('strong',{},P.label(m,S.lang,prop)+' '+P.unitFor(m,prop,unit)),
+          h('span',{class:'zg-small'},S.palette+(S.reverseHeat?' ←':' →')+(scale.log?' · log':'')+(missing?' · '+cellWords()[3]+' '+missing:'')));
+        for(const v of [scale.min,mid,scale.max])ticks.append(h('span',{class:'zg-small'},P.formatNumber(v,S.lang,5)));
+        box.append(h('div',{style:{display:'grid',width:'100%',gap:'.3rem',padding:'.5rem 0',fontVariantNumeric:'tabular-nums'}},head,
+          h('span',{class:'pt-bar',style:{width:'100%',maxWidth:'none',height:'.9rem',background:'linear-gradient(90deg, '+stops+')'}}),ticks));
       } else if (scheme === 'origin') {
         const counts = P.legendCounts(m);
         for (const c of m.i18n.origins.order) box.append(h('button', {type: 'button', class: 'pt-chip' + (activeFilter === c ? ' on' : ''), 'aria-pressed': String(activeFilter === c), title: P.originDesc(m, S.lang, c), onclick: () => onClick(c)},
@@ -989,7 +1014,7 @@
         for (const it of lay.items) prims.push({k: 'rect', x: it.x, y: top + it.y + (it.h - it.dot) / 2, w: it.dot, h: it.dot, fill: it.chip.fills[0]}, {k: 'text', x: it.x + it.dot + px * 0.3, y: top + it.y + it.h / 2, px, txt: it.text});
         top += lay.height + px * 0.3;
       }
-      const desc = t(snap.points ? 'key_points' : 'key_' + snap.scheme, {log}) + (snap.scheme === 'origin' ? ' ' + t('src_caveat') : ''); // charts: "each point", not "each cell"
+      const desc = snap.scheme==='heat' && !snap.points ? heatDescription(snap) : t(snap.points ? 'key_points' : 'key_' + snap.scheme, {log}) + (snap.scheme === 'origin' ? ' ' + t('src_caveat') : ''); // charts: "each point", not "each cell"
       for (const line of P.wrapText(desc, width, measurer(px * 0.92))) { prims.push({k: 'text', x: 0, y: top + px * 0.65, px: px * 0.92, muted: true, txt: line}); top += px * 1.3; }
       return {h: top, prims};
     }
@@ -1071,9 +1096,12 @@
     const chartButtons = (chart, stem) => { const now = typeof chart === 'function' ? chart : () => chart, svg = now(); return [scaleSelect(), svg.getAttribute('data-key') ? check(t('ex_key'), S.exKey, v => { S.exKey = v; }) : null, dlBtn('PNG', 'PNG', () => svgPng(now(), S.imgScale, `${stem}-${stamp()}.png`)), window.zgExport?.pdf ? dlBtn('PDF', 'PDF', () => svgPng(now(),S.imgScale,stem,true)) : null, dlBtn('SVG', 'SVG', () => download(new Blob([inlineSvg(now(), S.exKey).text], {type: 'image/svg+xml'}), `${stem}-${stamp()}.svg`))]; };
     const csvDownload = (rows, stem, comments = []) => download(new Blob(['﻿' + P.toCsv(rows, comments)], {type: 'text/csv;charset=utf-8'}), `${stem}-${stamp()}.csv`);
     // Description lines for the colour columns of the CSV: scheme, its explanation and the colour of every class.
+    function heatDescription(snap) {
+      return cellWords()[2]+' · '+P.label(m,S.lang,snap.heatKey)+(snap.scale?.log?' (log)':'')+' · '+t('show')+' · '+(snap.prop?extraLabel(snap.prop):cellWords()[0])+' · '+cellWords()[3]+' #e5e7eb';
+    }
     function colourNotes(snap) {
       const items = P.legendItems(m, snap.scheme, S.lang, {heatKey: snap.heatKey, unit: snap.unit, scale: snap.scale});
-      return [`${t('scheme')}: ${schemeName(snap.scheme)}`, t('key_' + snap.scheme, {log: items.bar && items.bar.log ? ' (log)' : ''}) + ' [colour_class, colour_hex]',
+      return [`${t('scheme')}: ${schemeName(snap.scheme)}`, (items.bar ? heatDescription(snap) : t('key_' + snap.scheme, {log:''})) + ' [colour_class, colour_hex]',
         ...(items.bar ? [`${P.formatNumber(items.bar.lo, S.lang, 6)} ... ${P.formatNumber(items.bar.hi, S.lang, 6)} ${items.bar.unit}: ${(snap.scale?.ramp || items.bar.ramp).join(' -> ')}; no data: #e5e7eb`] : items.chips.map(c => `${c.fills[0]} = ${c.label} (${c.count})`))];
     }
     function tableCsv() { // data export of the whole table; options: colour columns and # description lines (both off by default)
@@ -1151,7 +1179,7 @@
           log.append(h('small',{},words[4]));
         }
         return [
-          select(words[0], S.heatProp, [['',words[1]], ...numProps.map(k=>[k,P.label(m,S.lang,k)])],
+          select(words[0], S.heatProp, [['','Auto · '+P.label(m,S.lang,P.NUMERIC.includes(S.prop)?S.prop:'mass')], ...numProps.map(k=>[k,P.label(m,S.lang,k)])],
             v => { S.heatProp=v; rebuildBar(); draw(); }, {'data-pt-heat-property':''}),
           select(words[2], S.palette, Object.keys(palettes).map(k=>[k,k]),
             v => { S.palette=v; draw(); }, {'data-pt-palette':''}),
@@ -1163,7 +1191,7 @@
         yearIn = S.timeline ? h('input', {type: 'range', min: 1650, max: 2020, step: 1, value: S.year, 'aria-label': t('known_by'), oninput: ev => { S.year = Number(ev.target.value); draw(); }}) : null;
         yearOut = S.timeline ? h('output', {class: 'pt-year'}) : null;
         fill(bar, select(t('scheme'), S.scheme, [['block', t('sch_block')], ['origin', t('sch_origin')], ['country', t('sch_country')], ['state', t('sch_state')], ['heat', t('sch_heat')]], v => { S.scheme = v; S.filter = null; rebuildBar(); draw(); }),
-          select(t('show'), S.prop, propOptions(true), v => { S.prop = v; rebuildBar(); draw(); }), unitSelect(S.scheme === 'heat' && ['ie','ea'].includes(heatProperty()) ? heatProperty() : S.prop), check(fullNamesLabel(), S.full, v => { S.full = v; rebuildBar(); draw(); }), 
+          valueControl(()=>{rebuildBar();draw();}), unitSelect(S.scheme === 'heat' && ['ie','ea'].includes(heatProperty()) ? heatProperty() : S.prop), check(fullNamesLabel(), S.full, v => { S.full = v; rebuildBar(); draw(); }), 
           ...heatControls(),
           check(t('timeline'), S.timeline, v => { S.timeline = v; if (!v) stopPlay(); rebuildBar(); draw(); }), yearIn, yearOut, S.timeline ? h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: togglePlay}, '▶ ' + t('play')) : null, videoBtn,
           h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', 'data-clear-selection': '', title: t('clear_sel'), onclick: clearSelection}, '✕ ' + t('clear_sel')),
@@ -1183,7 +1211,7 @@
           delta === null ? null : h('p', {class: 'zg-small'}, `Δχ = ${P.formatNumber(delta, S.lang, 3)} – ${t('bond_hint')}`), h('button', {type: 'button', class: 'zg-btn zg-btn-ghost', onclick: () => { S.mark = ''; draw(); }}, '× ' + t('close')));
       }
       function draw() {
-        const prop = S.prop || (S.scheme === 'heat' ? heatProperty() : S.scheme === 'country' ? 'country' : ''), heatKey = heatProperty(), found = S.query ? new Set(P.search(m, S.query)) : null, known = S.timeline ? P.knownBy(m, S.year) : null;
+        const prop = displayedValue(), heatKey = heatProperty(), found = S.query ? new Set(P.search(m, S.query)) : null, known = S.timeline ? P.knownBy(m, S.year) : null;
         let hl = found && found.size ? found : null;
         if (S.filter) hl = new Set(m.elements.filter(e => S.scheme === 'origin' ? e.origin.includes(S.filter) : S.scheme === 'country' ? e.cc.includes(S.filter) : e.block === S.filter).map(e => e.sym));
         if (known) hl = hl ? new Set([...hl].filter(x => known.has(x))) : known;
