@@ -1,0 +1,116 @@
+{
+  "entries": [
+    {
+      "date": "2026-12-31",
+      "type": "news",
+      "title": "Unusual high-energy nuclear recoil leads to a theory that proposes a new fundamental force",
+      "summary": "Dark matter has mostly been an explanation for the universe's excess gravity, which cannot be explained by the observed ordinary matter. So far, no experiments have actually found dark matter particles.",
+      "url": "https://phys.org/news/2026-12-unusual-high-energy-nuclear-recoil.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-30",
+      "collected_at": "2026-12-31",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-31",
+      "type": "news",
+      "title": "A new family of exotic particles made entirely of charm quarks",
+      "summary": "The CMS Collaboration has found compelling evidence for a family of exotic particles containing two charm quarks and two charm antiquarks. The results provide a clearer picture of these states and offer new insights into how the strong interaction binds quarks into composite…",
+      "url": "https://phys.org/news/2026-12-family-exotic-particles-charm-quarks.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-30",
+      "collected_at": "2026-12-31",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-31",
+      "type": "news",
+      "title": "The anatomy of a simple splash of liquid",
+      "summary": "When watched in slow motion, the response to an object falling into water is beautiful. In the video, a drop of water falls onto a smooth surface of water.",
+      "url": "https://phys.org/news/2026-12-anatomy-simple-splash-liquid.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-30",
+      "collected_at": "2026-12-31",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-31",
+      "type": "paper",
+      "title": "Optical Spectroscopy of $^{253,254}\\mathrm{Cf}$ Near the $N=152$ Neutron Shell: Implications for Kilonova Spectra",
+      "summary": "Author(s): Sebastian Berndt et al. We report on the experimental investigation of the californium isotopes $^{253,254}\\mathrm{Cf}$ by laser spectroscopy of two different atomic transitions at the RISIKO mass separator at Mainz University. The experimental results were…",
+      "url": "http://link.aps.org/doi/10.1103/nntw-51l1",
+      "source": "Physical Review Letters — Nuclear Physics",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-29",
+      "collected_at": "2026-12-31",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-31",
+      "type": "paper",
+      "title": "Defect Assignment of the Clock Site in $^{229}\\mathrm{Th}:{\\text{CaF}}_{2}$",
+      "summary": "Author(s): Daniel A. Rehn, Harry W. T. Morgan, Harris E. Mason, H. B. Tran Tan, Ricky Elwell, Igor M. Savukov, Michael J. Martin, Andrei Derevianko, and Eric R. Hudson The performance of solid-state $^{229}\\mathrm{Th}$ nuclear clocks depends sensitively on the microscopic…",
+      "url": "http://link.aps.org/doi/10.1103/1z49-m1tn",
+      "source": "Physical Review Letters — traps, masses & astrophysics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-29",
+      "collected_at": "2026-12-31",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-31",
+      "type": "paper",
+      "title": "Role of shell effects in fission across the Po-Pa region",
+      "summary": "Author(s): Dong-ying Huo, Kang Wu, Zheng Wei, Yu Zhang, Jun-run Wang, and Ze-en Yao The role of fragment shell effects in the transition from symmetric to asymmetric fission remains incompletely understood in the region from Po to Pa. In particular, symmetric charge…",
+      "url": "http://link.aps.org/doi/10.1103/hvv7-yshz",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-30",
+      "collected_at": "2026-12-31",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2026-12-31",
+      "type": "paper",
+      "title": "High-precision mass measurements in the vicinity of $^{100}\\mathrm{Sn}$: Signatures of enhanced $N=50$ shell effects and constraints on x-ray burst nucleosynthesis",
+      "summary": "Author(s): D. S. Hou et al. We report high-precision mass measurements of proton-rich nuclei near the doubly magic nucleus $^{100}\\mathrm{Sn}$ using a multireflection time-of-flight mass spectrograph at the RIKEN RIBF facility. The masses of $^{91}\\mathrm{Rh},…",
+      "url": "http://link.aps.org/doi/10.1103/7pdn-qq9q",
+      "source": "Physical Review C",
+      "tags": [
+        "nuclear",
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-30",
+      "collected_at": "2026-12-31",
+      "verification_status": "feed-collected",
+      "facility_ids": [
+        "riken-ribf"
+      ]
+    }
+  ],
+  "fetched": "2026-12-31T01:31:37+00:00"
+}
