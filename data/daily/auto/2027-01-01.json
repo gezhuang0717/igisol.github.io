@@ -1,0 +1,36 @@
+{
+  "entries": [
+    {
+      "date": "2027-01-01",
+      "type": "job",
+      "title": "Development and Validation of Machine Learning Models for Anomaly Detection in Multichannel Power Supplies for the PRIME-PS Project — INFN, Pisa",
+      "summary": "Europe · deadline 2027-01-29 · POSTDOC. Development and Validation of Machine Learning Models for Anomaly Detection in Multichannel Power Supplies for the PRIME-PS Project The research will develop, train and experimentally validate machine learning models to detect anomalies…",
+      "url": "https://inspirehep.net/jobs/3249633",
+      "source": "INSPIRE-HEP Jobs — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-31",
+      "deadline": "2027-01-29",
+      "collected_at": "2027-01-01",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2027-01-01",
+      "type": "news",
+      "title": "Experiment finds first evidence of solar neutrino absorption on argon",
+      "summary": "Neutrinos are elementary particles with no electric charge that interact very weakly with other matter. While the fusion reactions in the sun produce a vast number of neutrinos, detecting their interactions with other matter can be challenging and requires highly sensitive…",
+      "url": "https://phys.org/news/2026-12-evidence-solar-neutrino-absorption-argon.html",
+      "source": "Phys.org — nuclear physics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-31",
+      "collected_at": "2027-01-01",
+      "verification_status": "feed-collected"
+    }
+  ],
+  "fetched": "2027-01-01T01:48:54+00:00"
+}
