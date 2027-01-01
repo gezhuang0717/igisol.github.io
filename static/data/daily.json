@@ -32,6 +32,22 @@
       "verification_status": "feed-collected"
     },
     {
+      "date": "2027-01-01",
+      "type": "preprint",
+      "title": "Shape evolution and coexistence in neutron-rich odd-$A$ rhodium isotopes",
+      "summary": "Guoyou Qin et al. — We investigate how core polarization links shape evolution and shape coexistence in odd-$A$ Rh isotopes from $^{107}$Rh to $^{121}$Rh. Configuration-constrained potential-energy surfaces for low-lying one-quasiproton states show that the $7/2^+$ ground state…",
+      "url": "https://arxiv.org/abs/2612.49538v1",
+      "source": "arXiv — nuclear masses, Q-values & astrophysics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-31",
+      "arxiv": "2612.49538v1",
+      "collected_at": "2027-01-01",
+      "verification_status": "feed-collected"
+    },
+    {
       "date": "2026-12-31",
       "type": "news",
       "title": "Unusual high-energy nuclear recoil leads to a theory that proposes a new fundamental force",
@@ -17232,7 +17248,7 @@
     }
   ],
   "health": {
-    "checked_at": "2027-01-01T01:48:54+00:00",
+    "checked_at": "2027-01-01T08:53:13+00:00",
     "feeds": [
       {
         "source": "arXiv — ion traps & mass spectrometry",
@@ -17243,14 +17259,14 @@
       {
         "source": "arXiv — nuclear masses, Q-values & astrophysics",
         "status": "PASS",
-        "matched": 0,
-        "new": 0
+        "matched": 1,
+        "new": 1
       },
       {
         "source": "INSPIRE-HEP Jobs — nuclear physics",
         "status": "PASS",
         "matched": 2,
-        "new": 1
+        "new": 0
       },
       {
         "source": "APS Physics — news",
@@ -17262,7 +17278,7 @@
         "source": "Phys.org — nuclear physics",
         "status": "PASS",
         "matched": 30,
-        "new": 1
+        "new": 0
       },
       {
         "source": "Physical Review Letters — Nuclear Physics",

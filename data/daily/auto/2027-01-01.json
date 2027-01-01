@@ -30,7 +30,23 @@
       "published": "2026-12-31",
       "collected_at": "2027-01-01",
       "verification_status": "feed-collected"
+    },
+    {
+      "date": "2027-01-01",
+      "type": "preprint",
+      "title": "Shape evolution and coexistence in neutron-rich odd-$A$ rhodium isotopes",
+      "summary": "Guoyou Qin et al. — We investigate how core polarization links shape evolution and shape coexistence in odd-$A$ Rh isotopes from $^{107}$Rh to $^{121}$Rh. Configuration-constrained potential-energy surfaces for low-lying one-quasiproton states show that the $7/2^+$ ground state…",
+      "url": "https://arxiv.org/abs/2612.49538v1",
+      "source": "arXiv — nuclear masses, Q-values & astrophysics",
+      "tags": [
+        "nuclear"
+      ],
+      "lang": "en",
+      "published": "2026-12-31",
+      "arxiv": "2612.49538v1",
+      "collected_at": "2027-01-01",
+      "verification_status": "feed-collected"
     }
   ],
-  "fetched": "2027-01-01T01:48:54+00:00"
+  "fetched": "2027-01-01T08:53:13+00:00"
 }
