@@ -1,0 +1,50 @@
+{
+  "entries": [
+    {
+      "date": "2027-01-02",
+      "type": "paper",
+      "title": "Kinetically induced bound states in a frustrated Rydberg tweezer array",
+      "summary": "Nature Physics, Published online: 29 December 2026; doi:10.1038/s41567-026-03494-y Binding usually arises from attraction, but kinetic motion offers another route. Experiments in a Rydberg quantum simulator realize mobile hole–magnon bound states formed by relieving kinetic…",
+      "url": "https://www.nature.com/articles/s41567-026-03494-y",
+      "source": "Nature Physics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-29",
+      "collected_at": "2027-01-02",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2027-01-02",
+      "type": "paper",
+      "title": "Probing disorder-driven topological phase transitions using chiral edge modes",
+      "summary": "Nature Physics, Published online: 28 December 2026; doi:10.1038/s41567-026-03540-9 Cold-atom probes of topological bands usually rely on translational symmetry, limiting studies with disorder. Now, chiral edge motion is used to map disorder-driven transitions between…",
+      "url": "https://www.nature.com/articles/s41567-026-03540-9",
+      "source": "Nature Physics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-28",
+      "collected_at": "2027-01-02",
+      "verification_status": "feed-collected"
+    },
+    {
+      "date": "2027-01-02",
+      "type": "paper",
+      "title": "Exciton-polaron Umklapp scattering in Wigner crystals",
+      "summary": "Nature Physics, Published online: 28 December 2026; doi:10.1038/s41567-026-03534-7 Excitonic signatures of electron Wigner crystals have been observed in monolayer transition metal dichalcogenides. Now, exciton-polaron dressing is shown to generate multiple Umklapp branches in…",
+      "url": "https://www.nature.com/articles/s41567-026-03534-7",
+      "source": "Nature Physics",
+      "tags": [
+        "journal"
+      ],
+      "lang": "en",
+      "published": "2026-12-28",
+      "collected_at": "2027-01-02",
+      "verification_status": "feed-collected"
+    }
+  ],
+  "fetched": "2027-01-02T01:50:46+00:00"
+}
